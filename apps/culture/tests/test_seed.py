@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import date
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from io import StringIO
 
@@ -10,6 +10,7 @@ from django.core.management.base import CommandError
 
 from apps.countries.models import City
 from apps.culture.city_health import CITY_COVERAGE_CORE_CATEGORIES, build_city_coverage_health
+from apps.culture.explore import EXPLORE_DESTINATION_LIMIT, build_explore_destinations
 from apps.culture.models import (
     CulturalProfile,
     StoryMoment,
@@ -19,6 +20,7 @@ from apps.culture.models import (
     TypicalPriceConfidence,
     TypicalPriceSourceClass,
 )
+from apps.culture.payment_seed import PAYMENT_PROFILE_COUNTRIES
 from apps.culture.services import build_destination_context
 
 
@@ -37,10 +39,10 @@ def test_story_seed_is_reviewed_published_and_idempotent():
     second = StringIO()
     call_command("seed_story_data", stdout=second)
 
-    assert StoryMoment.objects.count() == 3
-    assert StoryMoment.objects.filter(status=StoryMomentStatus.PUBLISHED).count() == 3
-    assert "created=3, existing=0" in first.getvalue()
-    assert "created=0, existing=3" in second.getvalue()
+    assert StoryMoment.objects.count() == 5
+    assert StoryMoment.objects.filter(status=StoryMomentStatus.PUBLISHED).count() == 5
+    assert "created=5, existing=0" in first.getvalue()
+    assert "created=0, existing=5" in second.getvalue()
 
     euro_cash = StoryMoment.objects.get(external_id="curated:fi-euro-cash-changeover")
     assert euro_cash.source_name == "European Commission"
@@ -455,3 +457,76 @@ def test_wave_three_is_idempotent_and_does_not_invent_other_prices():
         assert [p.category for p in context.prices if p.city_slug == city] == [
             TypicalPriceCategory.TRANSIT
         ]
+
+
+@pytest.mark.django_db
+def test_paris_wave_adds_direct_core_coverage_with_its_own_review_date():
+    call_command("seed_reference_data", stdout=StringIO())
+    output = StringIO()
+    call_command("seed_destination_context", stdout=output)
+
+    assert "City price wave 4 (Paris) is ready: created=4, existing=0." in output.getvalue()
+    prices = {
+        price.category: price
+        for price in TypicalPrice.objects.filter(
+            city_ref__country__iso2="FR", city_ref__slug="paris"
+        )
+    }
+    assert set(prices) == set(CITY_COVERAGE_CORE_CATEGORIES)
+    assert {price.observed_at for price in prices.values()} == {date(2026, 12, 22)}
+    assert all("2026-10-01" not in price.notes for price in prices.values())
+    transit = prices[TypicalPriceCategory.TRANSIT]
+    assert (transit.amount_low, transit.amount_high) == (Decimal("2.55"), Decimal("2.60"))
+    assert transit.source_class == TypicalPriceSourceClass.AUTHORITATIVE
+
+
+@pytest.mark.django_db
+def test_payment_profiles_are_sourced_and_leave_unsupported_fields_blank():
+    call_command("seed_reference_data", stdout=StringIO())
+    call_command("seed_destination_context", stdout=StringIO())
+
+    profiles = {
+        profile.country.iso2: profile
+        for profile in CulturalProfile.objects.select_related("country")
+    }
+    assert set(profiles) == PAYMENT_PROFILE_COUNTRIES | {"JP"}
+    for profile in profiles.values():
+        assert profile.is_published
+        assert profile.summary
+        assert profile.source_name
+        assert profile.source_url.startswith("https://")
+        assert profile.source_url in profile.source_notes
+    # The reviewed Polish page says nothing about tipping, so the product must not either.
+    assert profiles["PL"].tipping == ""
+
+
+@pytest.mark.django_db
+def test_payment_seed_never_overwrites_a_newer_editorial_review():
+    call_command("seed_reference_data", stdout=StringIO())
+    call_command("seed_destination_context", stdout=StringIO())
+    newer = datetime(2027, 3, 1, tzinfo=UTC)
+    CulturalProfile.objects.filter(country__iso2="FR").update(
+        summary="Edited by a reviewer.", verified_at=newer
+    )
+
+    output = StringIO()
+    call_command("seed_destination_context", stdout=output)
+
+    france = CulturalProfile.objects.get(country__iso2="FR")
+    assert france.summary == "Edited by a reviewer."
+    assert france.verified_at == newer
+    assert "Reviewed payment guidance is ready: created=0, existing=12." in output.getvalue()
+
+
+@pytest.mark.django_db
+def test_explore_limit_keeps_every_seeded_scope_reachable():
+    call_command("seed_reference_data", stdout=StringIO())
+    call_command("seed_destination_context", stdout=StringIO())
+
+    destinations = build_explore_destinations(
+        as_of=date(2026, 12, 22), limit=EXPLORE_DESTINATION_LIMIT
+    )
+
+    assert len(destinations) < EXPLORE_DESTINATION_LIMIT
+    # Alphabetically last: the first scopes a too-low cap would drop.
+    assert {"GB", "CH"} <= {destination.country_code for destination in destinations}

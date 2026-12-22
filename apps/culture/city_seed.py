@@ -108,9 +108,10 @@ def _city_prices(
     meal: tuple[str, str],
     groceries: tuple[str, str],
     transit: _PriceSpec | None,
+    reviewed_on: str = "2026-10-01",
 ) -> tuple[_PriceSpec, ...]:
     reviewed_note = (
-        "City-level crowdsourced price range reviewed on 2026-10-01; "
+        f"City-level crowdsourced price range reviewed on {reviewed_on}; "
         "contextual rather than authoritative."
     )
     prices = [
@@ -151,7 +152,7 @@ def _city_prices(
             notes=(
                 "Derived from the source's city-level ranges for a fixed basket: "
                 "1 L milk + 500 g fresh white bread + 1 kg white rice + 12 eggs. "
-                "Reviewed on 2026-10-01; contextual rather than authoritative."
+                f"Reviewed on {reviewed_on}; contextual rather than authoritative."
             ),
             display_order=40,
         )
@@ -470,6 +471,37 @@ _WAVE_THREE_CITIES: tuple[_CitySpec, ...] = (
     ),
 )
 
+_WAVE_FOUR_OBSERVED_AT = date(2026, 12, 22)
+_WAVE_FOUR_VERIFIED_AT = datetime(2026, 12, 22, 12, 0, tzinfo=UTC)
+
+_WAVE_FOUR_CITIES: tuple[_CitySpec, ...] = (
+    _CitySpec(
+        country_code="FR",
+        currency_code="EUR",
+        slug="paris",
+        name="Paris",
+        prices=_city_prices(
+            city_name="Paris",
+            source_url="https://www.numbeo.com/cost-of-living/in/Paris",
+            coffee=("3.00", "6.00"),
+            meal=("12.00", "25.00"),
+            groceries=("6.07", "13.55"),
+            reviewed_on="2026-12-22",
+            transit=_transit_price(
+                label="Metro-Train-RER single ticket",
+                low="2.55",
+                high="2.60",
+                source_name="RATP",
+                source_url="https://www.ratp.fr/en/titres-et-tarifs/ticket-metro-train-rer",
+                notes=(
+                    "Full-fare single ticket reviewed 2026-12-22: €2.55 through 31 December 2026 "
+                    "and €2.60 from 1 January 2027. Airport journeys and reduced fares differ."
+                ),
+            ),
+        ),
+    ),
+)
+
 
 def _seed_curated_city_prices(
     *,
@@ -557,4 +589,14 @@ def seed_curated_city_prices_wave3() -> tuple[int, int]:
         cities=_WAVE_THREE_CITIES,
         observed_at=_WAVE_THREE_OBSERVED_AT,
         verified_at=_WAVE_THREE_VERIFIED_AT,
+    )
+
+
+def seed_curated_city_prices_wave4() -> tuple[int, int]:
+    """Seed the reviewed Paris anchors that accompany the France reference data."""
+
+    return _seed_curated_city_prices(
+        cities=_WAVE_FOUR_CITIES,
+        observed_at=_WAVE_FOUR_OBSERVED_AT,
+        verified_at=_WAVE_FOUR_VERIFIED_AT,
     )

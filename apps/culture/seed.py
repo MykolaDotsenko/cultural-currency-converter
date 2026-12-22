@@ -24,14 +24,19 @@ from apps.culture.services import approve_story_moment, publish_story_moment
 _FINLAND_EURO_SOURCE = (
     "https://economy-finance.ec.europa.eu/euro/eu-countries-and-euro/finland-and-euro_en"
 )
+_FRANCE_EURO_SOURCE = (
+    "https://economy-finance.ec.europa.eu/euro/eu-countries-and-euro/france-and-euro_en"
+)
 _JAPAN_YEN_SOURCE = "https://www.boj.or.jp/en/about/education/oshiete/money/c02.htm"
 
 
 def seed_demo_story_moments() -> tuple[int, int]:
     finland = Country.objects.get(iso2="FI")
+    france = Country.objects.get(iso2="FR")
     japan = Country.objects.get(iso2="JP")
     eur = Currency.objects.get(code="EUR")
     fim = Currency.objects.get(code="FIM")
+    frf = Currency.objects.get(code="FRF")
     jpy = Currency.objects.get(code="JPY")
 
     specifications = (
@@ -68,6 +73,40 @@ def seed_demo_story_moments() -> tuple[int, int]:
             "relevance_weight": 100,
             "countries": (finland,),
             "currencies": (eur, fim),
+        },
+        {
+            "external_id": "curated:fr-euro-adoption",
+            "category": StoryMomentCategory.MONETARY_UNION,
+            "title": "France adopted the euro",
+            "summary": (
+                "France was among the first countries to adopt the euro, on 1 January 1999. "
+                "Everyday cash stayed in French francs until euro notes and coins arrived."
+            ),
+            "start_date": date(1999, 1, 1),
+            "end_date": date(1999, 1, 1),
+            "date_precision": StoryDatePrecision.EXACT_DAY,
+            "source_name": "European Commission",
+            "source_url": _FRANCE_EURO_SOURCE,
+            "relevance_weight": 96,
+            "countries": (france,),
+            "currencies": (eur, frf),
+        },
+        {
+            "external_id": "curated:fr-euro-cash-changeover",
+            "category": StoryMomentCategory.CASH_CHANGEOVER,
+            "title": "Euro cash replaced the French franc",
+            "summary": (
+                "Euro banknotes and coins entered circulation in France on 1 January 2002. "
+                "The franc could be used alongside them until 17 February 2002."
+            ),
+            "start_date": date(2002, 1, 1),
+            "end_date": date(2002, 2, 17),
+            "date_precision": StoryDatePrecision.RANGE,
+            "source_name": "European Commission",
+            "source_url": _FRANCE_EURO_SOURCE,
+            "relevance_weight": 100,
+            "countries": (france,),
+            "currencies": (eur, frf),
         },
         {
             "external_id": "curated:jp-yen-introduction",
