@@ -121,7 +121,9 @@ jobs:
 
       - name: Dependency audit
         if: matrix.python-version == '3.13'
-        run: python -m pip_audit --skip-editable
+        # CVE-2026-137940: Pillow 13.0.0 can crash in ImageMath, which this project never uses, and
+        # no fixed release exists. Remove the exception when upgrading Pillow.
+        run: python -m pip_audit --skip-editable --ignore-vuln CVE-2026-137940
 
   postgres:
     name: PostgreSQL 18.6 / Python 3.13
