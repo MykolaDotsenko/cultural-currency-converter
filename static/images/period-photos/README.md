@@ -15,5 +15,6 @@ Every file here is a derivative of a Wikimedia Commons photograph: cropped, resi
 | CH | Christmas lights on Bahnhofstrasse, Zürich | December 1979 | Patrick Lüthy, ETH-Bibliothek Zürich | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Z%C3%BCrich_Bahnhofstrasse_Weihnachtsbeleuchtung_1979.jpg) |
 | DK | Strøget, Copenhagen | 1970 | Fortepan / Pál Schiffer | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Klosterstraede_%C3%A9s_a_Stroget_keresztez%C5%91d%C3%A9se._Fortepan_30504.jpg) |
 | SE | Sergelgatan, Stockholm | 1966 | Fortepan / Gyöngyi | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Sergelgatan_a_Sergels_torg_fel%C5%91l._Fortepan_23499.jpg) |
+| PL | PKO savings bank, Warsaw | 1981 | Fortepan / Attila Jankó | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Vars%C3%B3._A_PKO_Bank_Rotunda_nevezet%C5%B1_%C3%A9p%C3%BClete_az_ulica_Marszalkowska_%C3%A9s_az_Aleje_Jerozolimskie_keresztez%C5%91d%C3%A9s%C3%A9n%C3%A9l._Fortepan_20798.jpg) |
 
 To add a photograph: check the date and licence on the source page, choose an ordinary street rather than an event, add both sizes, a registry entry with the trip years it may stand for, and a row here. Tests check that all of them agree.

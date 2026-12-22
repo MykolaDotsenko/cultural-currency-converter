@@ -157,6 +157,19 @@ PERIOD_PHOTOS: tuple[PeriodPhoto, ...] = (
         1200,
         994,
     ),
+    PeriodPhoto(
+        "PL",
+        "pko-rotunda-1981",
+        "PKO savings bank, Warsaw",
+        "1981",
+        1976,
+        1989,
+        "Fortepan / Attila Jankó",
+        "CC BY-SA 3.0",
+        "Varsó. A PKO Bank Rotunda nevezetű épülete az ulica Marszalkowska és az Aleje Jerozolimskie kereszteződésénél. Fortepan 20798.jpg",
+        1200,
+        769,
+    ),
 )
 
 
