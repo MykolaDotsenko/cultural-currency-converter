@@ -1957,7 +1957,7 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
     feeProfileSection.getByRole("button", { name: "Delete", exact: true }).click(),
   ]);
   await page.getByText("Payment fee profile deleted.", { exact: false }).waitFor();
-  await page.getByText("No payment fee profiles saved yet.", { exact: false }).waitFor();
+  await page.getByText("None yet. Convert an amount, estimate a payment", { exact: false }).waitFor();
   await page.evaluate(
     ({ key, recent }) => {
       const state = JSON.parse(localStorage.getItem(key) ?? "{}");

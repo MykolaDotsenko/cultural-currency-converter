@@ -1,244 +1,226 @@
 {% extends "base.html" %}
 {% block title %}Account · Cultural Currency Converter{% endblock %}
 {% block content %}
-  <section class="qa-account-panel" aria-labelledby="account-profile-title">
+  <section class="qa-account-home" aria-labelledby="account-profile-title">
     <p class="qa-foundation-kicker">Account</p>
     <h1 id="account-profile-title">{{ user.get_username }}</h1>
     <p class="qa-account-panel__lede">
-      Signed-in saved currencies, pairs, places, comparisons and scenarios are account-owned and available
-      across devices. Browser-only places move to the account only when you explicitly import them.
-      Recent conversion history is browser-only unless you enable cross-device history below.
+      Your defaults, saved presets and privacy choices. Trips, places and comparisons are in Saved.
     </p>
     <div class="qa-account-actions">
       <a class="qa-primary-button" href="{% url 'saved_state' %}">Saved &amp; recent</a>
       <a class="qa-secondary-button" href="{% url 'converter' %}">Converter</a>
     </div>
-    <section class="qa-account-section" aria-labelledby="home-currency-title">
-      <p class="qa-foundation-kicker">Explicit default</p>
-      <h2 id="home-currency-title">Home currency</h2>
-      <p>
-        Optional. This changes only the starting currency in new planning forms. It is never
-        inferred from location, history or saved trips, and it never changes stored calculations.
-      </p>
-      <form method="post" action="{% url 'update_home_currency_preference' %}">
-        {% csrf_token %}
-        <div class="qa-field{% if home_currency_form.home_currency.errors %} qa-field--error{% endif %}">
-          <label class="qa-field__label"
-                 for="{{ home_currency_form.home_currency.id_for_label }}">Home currency</label>
-          {{ home_currency_form.home_currency }}
-          {% if home_currency_form.home_currency.errors %}
-            <p class="qa-field__message qa-field__message--error"
-               id="home_currency-error">{{ home_currency_form.home_currency.errors.0 }}</p>
-          {% else %}
-            <p class="qa-field__message">
-              {% if home_currency_code %}
-                Saved default: {{ home_currency_code }}.
-              {% else %}
-                No account default is saved.
-              {% endif %}
-            </p>
-          {% endif %}
-        </div>
-        <button class="qa-secondary-button" type="submit">Save home currency</button>
-      </form>
-    </section>
-    <section class="qa-account-section"
-             aria-labelledby="explanation-preferences-title">
-      <p class="qa-foundation-kicker">Optional AI presentation</p>
-      <h2 id="explanation-preferences-title">Explanation preferences</h2>
-      <p>
-        These settings may change the language, brevity and emphasis of optional AI explanations.
-        They never change FX rates, local-price evidence, budget assumptions or deterministic
-        calculations.
-      </p>
-      <form method="post" action="{% url 'update_explanation_preferences' %}">
-        {% csrf_token %}
-        <div class="qa-field{% if explanation_preferences_form.preferred_language.errors %} qa-field--error{% endif %}">
-          <label class="qa-field__label"
-                 for="{{ explanation_preferences_form.preferred_language.id_for_label }}">AI explanation language</label>
-          {{ explanation_preferences_form.preferred_language }}
-          {% if explanation_preferences_form.preferred_language.errors %}
-            <p class="qa-field__message qa-field__message--error">{{ explanation_preferences_form.preferred_language.errors.0 }}</p>
-          {% else %}
-            <p class="qa-field__message">Applied only to optional live AI output; tested deterministic fallback copy stays canonical.</p>
-          {% endif %}
-        </div>
-        <div class="qa-field{% if explanation_preferences_form.answer_detail.errors %} qa-field--error{% endif %}">
-          <label class="qa-field__label"
-                 for="{{ explanation_preferences_form.answer_detail.id_for_label }}">Answer detail</label>
-          {{ explanation_preferences_form.answer_detail }}
-          {% if explanation_preferences_form.answer_detail.errors %}
-            <p class="qa-field__message qa-field__message--error">{{ explanation_preferences_form.answer_detail.errors.0 }}</p>
-          {% else %}
-            <p class="qa-field__message">Concise, balanced or detailed within the same grounded fact packet.</p>
-          {% endif %}
-        </div>
-        <div class="qa-field{% if explanation_preferences_form.travel_style.errors %} qa-field--error{% endif %}">
-          <label class="qa-field__label"
-                 for="{{ explanation_preferences_form.travel_style.id_for_label }}">Travel emphasis</label>
-          {{ explanation_preferences_form.travel_style }}
-          {% if explanation_preferences_form.travel_style.errors %}
-            <p class="qa-field__message qa-field__message--error">{{ explanation_preferences_form.travel_style.errors.0 }}</p>
-          {% else %}
-            <p class="qa-field__message">
-              Budget-conscious may emphasize supplied price/cost facts; comfort-first may emphasize
-              supplied payment/cash/card/ATM facts. No recommendation or hidden assumption is added.
-            </p>
-          {% endif %}
-        </div>
-        <button class="qa-secondary-button" type="submit">Save explanation preferences</button>
-      </form>
-    </section>
-    <section class="qa-account-section"
-             aria-labelledby="payment-fee-profiles-title">
-      <p class="qa-foundation-kicker">Reusable assumptions</p>
-      <h2 id="payment-fee-profiles-title">Payment fee profiles</h2>
-      <p>
-        Profiles are explicit assumptions for one exact currency pair. They are never inferred
-        from your card, bank, location or conversion history.
-      </p>
-      {% if payment_fee_profiles %}
-        <div class="qa-saved-list">
-          {% for profile in payment_fee_profiles %}
-            <article class="qa-saved-row">
-              <div class="qa-saved-row__copy">
-                <h3>{{ profile.name }}</h3>
-                <p>
-                  {{ profile.source_currency.code }} → {{ profile.destination_currency.code }}
-                  · {{ profile.fx_markup_percent|floatformat:"-2" }}% markup
-                  · {{ profile.source_fixed_fee|floatformat:"-12" }} {{ profile.source_currency.code }}
-                  + {{ profile.destination_fixed_fee|floatformat:"-12" }} {{ profile.destination_currency.code }}
-                </p>
-              </div>
-              <form method="post" action="{% url 'delete_fee_profile' profile.id %}">
-                {% csrf_token %}
-                <button class="qa-secondary-button" type="submit">Delete</button>
-              </form>
-            </article>
-          {% endfor %}
-        </div>
-      {% else %}
-        <p class="qa-field__message">
-          No payment fee profiles saved yet. Create one from a successful Real Payment Estimate.
-        </p>
-      {% endif %}
-    </section>
-    <section class="qa-account-section" aria-labelledby="budget-presets-title">
-      <p class="qa-foundation-kicker">Reusable planning</p>
-      <h2 id="budget-presets-title">Budget presets</h2>
-      <p>
-        Presets store only your explicit trip length, traveler count and daily reference-basket
-        assumptions. They do not store a destination, currency, FX rate or local prices.
-      </p>
-      {% if budget_presets %}
-        <div class="qa-saved-list">
-          {% for preset in budget_presets %}
-            <article class="qa-saved-row">
-              <div class="qa-saved-row__copy">
-                <h3>{{ preset.name }}</h3>
-                <p>
-                  {{ preset.duration_days }} day{{ preset.duration_days|pluralize }}
-                  · {{ preset.travelers }} traveler{{ preset.travelers|pluralize }}
-                </p>
-                <p class="qa-field__message">
-                  {% for item in preset.items.all %}
-                    {{ item.category_label }} {{ item.units_per_person_per_day|floatformat:"-2" }}{% if not forloop.last %} · {% endif %}
-                  {% endfor %}
-                  per person / day
-                </p>
-              </div>
-              <form method="post" action="{% url 'delete_budget_preset' preset.id %}">
-                {% csrf_token %}
-                <button class="qa-secondary-button" type="submit">Delete</button>
-              </form>
-            </article>
-          {% endfor %}
-        </div>
-      {% else %}
-        <p class="qa-field__message">
-          No budget presets saved yet. Create one from a successful Budget Interpretation.
-        </p>
-      {% endif %}
-    </section>
-    <section class="qa-account-section"
-             aria-labelledby="recent-history-privacy-title">
-      <p class="qa-foundation-kicker">Privacy preference</p>
-      <h2 id="recent-history-privacy-title">Cross-device recent history</h2>
-      {% if recent_history_enabled %}
-        <p>
-          On. Future successful conversions are saved to your account, up to 50 recent entries.
-          Browser-only history from before you enabled this setting is not uploaded automatically.
-        </p>
-        <form method="post" action="{% url 'update_recent_history_preference' %}">
+    <div class="qa-account-grid">
+      <section class="qa-account-section" aria-labelledby="home-currency-title">
+        <p class="qa-foundation-kicker">Travel default</p>
+        <h2 id="home-currency-title">Home currency</h2>
+        <p>New forms start in this currency. Saved trips and past results stay as they are.</p>
+        <form method="post" action="{% url 'update_home_currency_preference' %}">
           {% csrf_token %}
-          <button class="qa-secondary-button"
-                  type="submit"
-                  name="action"
-                  value="disable">Turn off account history</button>
+          <div class="qa-field{% if home_currency_form.home_currency.errors %} qa-field--error{% endif %}">
+            <label class="qa-field__label"
+                   for="{{ home_currency_form.home_currency.id_for_label }}">Home currency</label>
+            {{ home_currency_form.home_currency }}
+            {% if home_currency_form.home_currency.errors %}
+              <p class="qa-field__message qa-field__message--error"
+                 id="home_currency-error">{{ home_currency_form.home_currency.errors.0 }}</p>
+            {% else %}
+              <p class="qa-field__message">
+                {% if home_currency_code %}
+                  Saved: {{ home_currency_code }}.
+                {% else %}
+                  Not set. We never guess it from your location.
+                {% endif %}
+              </p>
+            {% endif %}
+          </div>
+          <button class="qa-secondary-button" type="submit">Save home currency</button>
         </form>
-      {% else %}
+      </section>
+      <section class="qa-account-section"
+               aria-labelledby="recent-history-privacy-title">
+        <p class="qa-foundation-kicker">Privacy</p>
+        <h2 id="recent-history-privacy-title">Recent conversions on every device</h2>
+        {% if recent_history_enabled %}
+          <p>
+            On. New conversions are saved to your account, up to the latest 50. Earlier ones from this
+            browser are not uploaded.
+          </p>
+          <form method="post" action="{% url 'update_recent_history_preference' %}">
+            {% csrf_token %}
+            <button class="qa-secondary-button"
+                    type="submit"
+                    name="action"
+                    value="disable">Turn off account history</button>
+          </form>
+        {% else %}
+          <p>
+            Off by default. Conversions stay in this browser. If you turn this on, new ones are saved to
+            your account and earlier ones stay here.
+          </p>
+          <form method="post" action="{% url 'update_recent_history_preference' %}">
+            {% csrf_token %}
+            <button class="qa-secondary-button"
+                    type="submit"
+                    name="action"
+                    value="enable">Turn on account history</button>
+          </form>
+        {% endif %}
+      </section>
+      <section class="qa-account-section qa-account-section--wide"
+               aria-labelledby="explanation-preferences-title">
+        <p class="qa-foundation-kicker">Optional AI</p>
+        <h2 id="explanation-preferences-title">How AI explains things</h2>
         <p>
-          Off by default. Conversions stay in this browser only. Turning this on starts storing
-          future successful conversions to your account; existing browser history is not imported.
+          These change only the wording of optional AI answers, never a rate, a price or a calculation.
         </p>
-        <form method="post" action="{% url 'update_recent_history_preference' %}">
+        <form method="post" action="{% url 'update_explanation_preferences' %}">
           {% csrf_token %}
-          <button class="qa-secondary-button"
-                  type="submit"
-                  name="action"
-                  value="enable">Turn on account history</button>
-        </form>
-      {% endif %}
-    </section>
-    <section class="qa-account-section" aria-labelledby="recovery-email-heading">
-      <p class="qa-foundation-kicker">Optional account security</p>
-      <h2 id="recovery-email-heading">Recovery email</h2>
-      {% if recovery_email_identity %}
-        <p>
-          {{ recovery_email_identity.email }} —
-          {% if recovery_email_identity.is_verified %}Verified{% else %}Pending confirmation{% endif %}
-        </p>
-      {% else %}
-        <p>No verified email is associated with this account.</p>
-      {% endif %}
-      {% if recovery_email_enabled %}
-        <p>
-          Verify your address by confirming your current password. A one-time email link
-          expires in 30 minutes and requires signing in to this account.
-        </p>
-        <form method="post" action="{% url 'request_recovery_email' %}">
-          {% csrf_token %}
-          {% for field in recovery_email_form %}
-            <div class="qa-field{% if field.errors %} qa-field--error{% endif %}">
+          <div class="qa-account-fields">
+            <div class="qa-field{% if explanation_preferences_form.preferred_language.errors %} qa-field--error{% endif %}">
               <label class="qa-field__label"
-                     for="{{ field.id_for_label }}">{{ field.label }}</label>
-              {{ field }}
-              {% for error in field.errors %}
-                <p class="qa-field__message qa-field__message--error">{{ error }}</p>
-              {% endfor %}
+                     for="{{ explanation_preferences_form.preferred_language.id_for_label }}">AI explanation language</label>
+              {{ explanation_preferences_form.preferred_language }}
+              {% if explanation_preferences_form.preferred_language.errors %}
+                <p class="qa-field__message qa-field__message--error">{{ explanation_preferences_form.preferred_language.errors.0 }}</p>
+              {% else %}
+                <p class="qa-field__message">Built-in answers stay in English.</p>
+              {% endif %}
             </div>
-          {% endfor %}
-          <button class="qa-secondary-button" type="submit">Send verification email</button>
+            <div class="qa-field{% if explanation_preferences_form.answer_detail.errors %} qa-field--error{% endif %}">
+              <label class="qa-field__label"
+                     for="{{ explanation_preferences_form.answer_detail.id_for_label }}">Answer detail</label>
+              {{ explanation_preferences_form.answer_detail }}
+              {% if explanation_preferences_form.answer_detail.errors %}
+                <p class="qa-field__message qa-field__message--error">{{ explanation_preferences_form.answer_detail.errors.0 }}</p>
+              {% else %}
+                <p class="qa-field__message">The facts stay the same at every length.</p>
+              {% endif %}
+            </div>
+            <div class="qa-field{% if explanation_preferences_form.travel_style.errors %} qa-field--error{% endif %}">
+              <label class="qa-field__label"
+                     for="{{ explanation_preferences_form.travel_style.id_for_label }}">Travel emphasis</label>
+              {{ explanation_preferences_form.travel_style }}
+              {% if explanation_preferences_form.travel_style.errors %}
+                <p class="qa-field__message qa-field__message--error">{{ explanation_preferences_form.travel_style.errors.0 }}</p>
+              {% else %}
+                <p class="qa-field__message">
+                  Budget-conscious leans towards prices, comfort-first towards cash, cards and ATMs.
+                </p>
+              {% endif %}
+            </div>
+          </div>
+          <button class="qa-secondary-button" type="submit">Save explanation preferences</button>
         </form>
-      {% else %}
-        <p class="qa-field__message">Recovery email verification is not yet enabled.</p>
-      {% endif %}
-      <p class="qa-field__message">A verified email does not yet activate forgotten-password reset.</p>
-    </section>
-    <section class="qa-account-section" aria-labelledby="account-security-title">
-      <p class="qa-foundation-kicker">Account security</p>
-      <h2 id="account-security-title">Change password</h2>
-      <p>Use your current password to choose a new one. Your saved trips, settings and current signed-in session remain available.</p>
-      <a class="qa-secondary-button" href="{% url 'password_change' %}">Change password</a>
-    </section>
-    <section class="qa-account-danger" aria-labelledby="account-privacy-title">
-      <h2 id="account-privacy-title">Delete account</h2>
-      <p>
-        Saved currencies, pairs, places, comparisons, scenarios and opted-in recent history are account-owned.
-        You can remove supported items from Saved &amp; recent, or permanently delete this account
-        and all account-owned data.
-      </p>
-      <a class="qa-secondary-button" href="{% url 'delete_account' %}">Delete account</a>
-    </section>
+      </section>
+      <section class="qa-account-section"
+               aria-labelledby="payment-fee-profiles-title">
+        <p class="qa-foundation-kicker">Saved presets</p>
+        <h2 id="payment-fee-profiles-title">Payment fee profiles</h2>
+        <p>Your own card or bank fees for one currency pair, ready to reuse in a payment estimate.</p>
+        {% if payment_fee_profiles %}
+          <div class="qa-saved-list">
+            {% for profile in payment_fee_profiles %}
+              <article class="qa-saved-row">
+                <div class="qa-saved-row__copy">
+                  <h3>{{ profile.name }}</h3>
+                  <p>
+                    {{ profile.source_currency.code }} → {{ profile.destination_currency.code }}
+                    · {{ profile.fx_markup_percent|floatformat:"-2" }}% markup
+                    · {{ profile.source_fixed_fee|floatformat:"-12" }} {{ profile.source_currency.code }}
+                    + {{ profile.destination_fixed_fee|floatformat:"-12" }} {{ profile.destination_currency.code }}
+                  </p>
+                </div>
+                <form method="post" action="{% url 'delete_fee_profile' profile.id %}">
+                  {% csrf_token %}
+                  <button class="qa-secondary-button" type="submit">Delete</button>
+                </form>
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="qa-field__message">
+            None yet. Convert an amount, estimate a payment with your fees, then save them.
+          </p>
+        {% endif %}
+      </section>
+      <section class="qa-account-section" aria-labelledby="budget-presets-title">
+        <p class="qa-foundation-kicker">Saved presets</p>
+        <h2 id="budget-presets-title">Budget presets</h2>
+        <p>Trip length, travellers and daily habits you can reuse for any destination.</p>
+        {% if budget_presets %}
+          <div class="qa-saved-list">
+            {% for preset in budget_presets %}
+              <article class="qa-saved-row">
+                <div class="qa-saved-row__copy">
+                  <h3>{{ preset.name }}</h3>
+                  <p>
+                    {{ preset.duration_days }} day{{ preset.duration_days|pluralize }}
+                    · {{ preset.travelers }} traveler{{ preset.travelers|pluralize }}
+                  </p>
+                  <p class="qa-field__message">
+                    {% for item in preset.items.all %}
+                      {{ item.category_label }} {{ item.units_per_person_per_day|floatformat:"-2" }}{% if not forloop.last %} · {% endif %}
+                    {% endfor %}
+                    per person / day
+                  </p>
+                </div>
+                <form method="post" action="{% url 'delete_budget_preset' preset.id %}">
+                  {% csrf_token %}
+                  <button class="qa-secondary-button" type="submit">Delete</button>
+                </form>
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="qa-field__message">
+            None yet. Convert an amount, interpret it as a trip budget, then save the preset.
+          </p>
+        {% endif %}
+      </section>
+      <section class="qa-account-section" aria-labelledby="recovery-email-heading">
+        <p class="qa-foundation-kicker">Security</p>
+        <h2 id="recovery-email-heading">Recovery email</h2>
+        {% if recovery_email_identity %}
+          <p>
+            {{ recovery_email_identity.email }} —
+            {% if recovery_email_identity.is_verified %}Verified{% else %}Pending confirmation{% endif %}
+          </p>
+        {% else %}
+          <p>No email is linked to this account.</p>
+        {% endif %}
+        {% if recovery_email_enabled %}
+          <p>
+            A confirmed email lets you reset a forgotten password. Confirm your password and we will email
+            you a link. It works once, for 30 minutes, while you
+            are signed in here.
+          </p>
+          <form method="post" action="{% url 'request_recovery_email' %}">
+            {% csrf_token %}
+            {% for field in recovery_email_form %}
+              {% include "components/account/field.html" %}
+            {% endfor %}
+            <button class="qa-secondary-button" type="submit">Send verification email</button>
+          </form>
+        {% else %}
+          <p class="qa-field__message">You cannot add one yet, so keep your password safe.</p>
+        {% endif %}
+      </section>
+      <section class="qa-account-section" aria-labelledby="account-security-title">
+        <p class="qa-foundation-kicker">Security</p>
+        <h2 id="account-security-title">Change password</h2>
+        <p>You stay signed in here, and everything you saved stays as it is.</p>
+        <a class="qa-secondary-button" href="{% url 'password_change' %}">Change password</a>
+      </section>
+      <section class="qa-account-danger" aria-labelledby="account-privacy-title">
+        <h2 id="account-privacy-title">Delete account</h2>
+        <p>
+          This permanently removes the account and everything saved in it. You can also remove single items
+          in Saved.
+        </p>
+        <a class="qa-secondary-button" href="{% url 'delete_account' %}">Delete account</a>
+      </section>
+    </div>
   </section>
 {% endblock %}

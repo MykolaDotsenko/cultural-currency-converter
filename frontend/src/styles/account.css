@@ -53,21 +53,97 @@
   gap: var(--qa-space-3);
 }
 
+.qa-account-actions > .qa-secondary-button,
+.qa-account-section > .qa-secondary-button,
+.qa-account-danger > .qa-secondary-button {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Signing in: the reason on one side, the form on the other. */
+.qa-account-entry {
+  display: grid;
+  gap: var(--qa-space-6);
+  width: min(100%, 64rem);
+  margin-inline: auto;
+}
+
+.qa-account-entry h1,
+.qa-account-home h1,
+.qa-account-panel h1 {
+  margin-block: var(--qa-space-2) var(--qa-space-4);
+  font-size: clamp(2.1rem, 4.4vw, 3.6rem);
+  overflow-wrap: anywhere;
+}
+
+.qa-account-entry .qa-account-panel__lede {
+  margin-block-end: var(--qa-space-4);
+}
+
+.qa-account-entry__benefits {
+  display: grid;
+  gap: var(--qa-space-2);
+  margin-block: 0 var(--qa-space-5);
+  padding-inline-start: 1.1rem;
+  list-style: disc;
+}
+
+.qa-account-entry .qa-field__message ul {
+  padding-inline-start: 1.1rem;
+  list-style: disc;
+}
+
+.qa-account-home {
+  width: min(100%, 72rem);
+  margin-inline: auto;
+}
+
+.qa-account-grid {
+  display: grid;
+  gap: var(--qa-space-4);
+  margin-block-start: var(--qa-space-8);
+}
+
 .qa-account-section,
 .qa-account-danger {
   display: grid;
   gap: var(--qa-space-3);
-  margin-block-start: var(--qa-space-10);
-  padding-block-start: var(--qa-space-6);
-  border-block-start: 1px solid var(--color-border-subtle);
+  align-content: start;
+  min-inline-size: 0;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
 }
 
 .qa-account-section h2,
 .qa-account-section p,
 .qa-account-danger h2,
-.qa-account-section p,
 .qa-account-danger p {
   margin: 0;
+}
+
+.qa-account-section h2,
+.qa-account-danger h2 {
+  font-size: 1.35rem;
+}
+
+.qa-account-section form,
+.qa-account-fields {
+  display: grid;
+  gap: var(--qa-space-5);
+}
+
+.qa-account-section form {
+  margin-block-start: var(--qa-space-2);
+}
+
+.qa-account-section .qa-field {
+  align-content: start;
+}
+
+.qa-account-danger {
+  background: transparent;
 }
 
 .qa-account-danger p {
@@ -77,6 +153,27 @@
 .qa-account-section .qa-secondary-button,
 .qa-account-danger .qa-secondary-button {
   justify-self: start;
+}
+
+@media (min-width: 52rem) {
+  .qa-account-entry {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: start;
+  }
+
+  .qa-account-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .qa-account-section--wide,
+  .qa-account-danger {
+    grid-column: 1 / -1;
+  }
+
+  .qa-account-fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 30rem) {

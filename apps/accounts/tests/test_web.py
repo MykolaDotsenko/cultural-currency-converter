@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+import re
 from datetime import UTC, date, datetime
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
+from apps.accounts.forms import PASSWORD_HINT
 from apps.accounts.models import (
     AccountPreferences,
     BudgetPreset,
@@ -27,6 +30,43 @@ PASSWORD = "StrongPass-482!"
 
 @override_settings(VITE_DEV_SERVER_ENABLED=True)
 class AccountWebTests(TestCase):
+    def test_signup_describes_fields_by_elements_that_exist(self):
+        invalid = {"username": "bad name!", "password1": "12345678", "password2": "different"}
+        for response in (
+            self.client.get(reverse("signup")),
+            self.client.post(reverse("signup"), invalid),
+            self.client.post(reverse("login"), {}),
+        ):
+            content = response.content.decode()
+            described = {
+                element_id
+                for value in re.findall(r'aria-describedby="([^"]+)"', content)
+                for element_id in value.split()
+            }
+            self.assertTrue(described)
+            for element_id in described:
+                self.assertIn(f'id="{element_id}"', content)
+
+    def test_password_hint_covers_every_configured_validator(self):
+        names = {
+            validator["NAME"].rsplit(".", 1)[-1] for validator in settings.AUTH_PASSWORD_VALIDATORS
+        }
+
+        self.assertEqual(
+            names,
+            {
+                "UserAttributeSimilarityValidator",
+                "MinimumLengthValidator",
+                "CommonPasswordValidator",
+                "NumericPasswordValidator",
+            },
+        )
+        self.assertContains(self.client.get(reverse("signup")), PASSWORD_HINT)
+
+    @override_settings(ACCOUNT_EMAIL_VERIFICATION_ENABLED=False)
+    def test_signup_says_when_a_lost_password_cannot_be_reset(self):
+        self.assertContains(self.client.get(reverse("signup")), "cannot send a reset link")
+
     def test_signup_authenticates_and_redirects_to_saved_state(self):
         response = self.client.post(
             reverse("signup"),
@@ -77,7 +117,7 @@ class AccountWebTests(TestCase):
         self.client.force_login(user)
 
         response = self.client.get(reverse("profile"))
-        self.assertContains(response, "No account default is saved.")
+        self.assertContains(response, "Not set. We never guess it from your location.")
         self.assertFalse(AccountPreferences.objects.filter(user=user).exists())
 
         response = self.client.post(

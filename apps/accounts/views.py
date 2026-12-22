@@ -60,6 +60,7 @@ def _safe_next(request: HttpRequest) -> str:
 @require_http_methods(["GET", "POST"])
 def signup(request: HttpRequest) -> HttpResponse:
     next_url = _safe_next(request)
+    recovery = {"email_recovery_enabled": settings.ACCOUNT_EMAIL_VERIFICATION_ENABLED}
     if request.user.is_authenticated:
         return redirect(next_url or reverse("profile"))
 
@@ -72,6 +73,7 @@ def signup(request: HttpRequest) -> HttpResponse:
                     "accounts/signup.html",
                     {
                         "form": SignUpForm(),
+                        **recovery,
                         "next": next_url,
                         "auth_guard_error": "Too many sign-up attempts. Please try again later.",
                     },
@@ -87,6 +89,7 @@ def signup(request: HttpRequest) -> HttpResponse:
                 "accounts/signup.html",
                 {
                     "form": SignUpForm(),
+                    **recovery,
                     "next": next_url,
                     "auth_guard_error": "Sign-up is temporarily unavailable. Please try again later.",
                 },
@@ -101,14 +104,14 @@ def signup(request: HttpRequest) -> HttpResponse:
         login(request, user)
         messages.success(
             request,
-            "Account created. Saved pairs can now sync across signed-in devices.",
+            "Your account is ready. What you save now is on every device you sign in to.",
         )
         return redirect(next_url or reverse("saved_state"))
 
     return render(
         request,
         "accounts/signup.html",
-        {"form": form, "next": next_url},
+        {"form": form, "next": next_url, **recovery},
     )
 
 
