@@ -270,6 +270,22 @@ def test_same_currency_api_is_provider_free(client, api_reference_data):
 
 
 @pytest.mark.django_db
+def test_padded_dot_decimal_keeps_its_v1_meaning(client, api_reference_data):
+    response = _post_json(
+        client,
+        {
+            "amount": "12.500",
+            "sourceCurrency": "EUR",
+            "destinationCurrency": "EUR",
+            "rateMode": "latest",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json()["data"]["conversion"]["outputAmount"] == "12.50"
+
+
+@pytest.mark.django_db
 def test_api_rejects_non_string_decimal_unknown_fields_and_bad_content_type(
     client,
     api_reference_data,

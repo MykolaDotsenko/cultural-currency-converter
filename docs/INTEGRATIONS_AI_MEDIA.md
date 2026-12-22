@@ -242,7 +242,7 @@ The configured provider/model is an implementation choice and may change after q
 
 ## Multimodal inputs
 
-Camera amount extraction and explicit confirmed-spend handoff are available for saved budget scenarios. Voice remains a future capability.
+Camera amount extraction and explicit confirmed-spend handoff are available for saved budget scenarios. Voice is limited to dictating one conversion phrase into the quick-convert field.
 
 The Camera boundary is intentionally stricter than ordinary destination context:
 
@@ -267,7 +267,7 @@ Browser/release-quality CI exercises the complete upload → candidate → confi
 
 The implemented Camera-confirmed spend handoff consumes the signed confirmation token through the existing idempotent `SavedScenarioSpendEntry` service. It persists no raw media and creates no parallel receipt ledger.
 
-Voice, if introduced later, requires an equivalent explicit capture/minimized-retention contract.
+Voice uses the browser's own `SpeechRecognition` and starts only on an explicit press. The browser may send audio to its vendor's speech service, which the interface says when listening starts and on the quick-convert page; this application receives only the text the person reviews and submits. That text is parsed deterministically, sent by POST, and neither stored nor logged. Server-side transcription, if introduced later, requires its own explicit capture/minimized-retention contract.
 
 Prefer on-device extraction when it can meet the same accuracy and trust requirements with less external data transfer.
 

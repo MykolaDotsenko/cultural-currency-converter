@@ -5,6 +5,7 @@ from decimal import Decimal
 from django.conf import settings
 from django.utils.formats import date_format
 
+from apps.common.number_text import group_thousands
 from apps.exchange.ai.contextual import (
     BUDGET_AI_CAPABILITY,
     BudgetExplanationIntent,
@@ -26,7 +27,7 @@ from apps.exchange.money_context import MoneyContext
 
 
 def _money_text(value: Decimal, *, minor_units: int) -> str:
-    return f"{value:.{minor_units}f}"
+    return group_thousands(f"{value:.{minor_units}f}")
 
 
 def _decimal_text(value: Decimal) -> str:

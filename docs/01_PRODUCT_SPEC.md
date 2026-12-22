@@ -420,7 +420,7 @@ Likely future areas include:
 
 - a native mobile client on top of the shipped read-only API v1;
 - account and saved-trip access through a versioned API;
-- voice input and personalized trip covers;
+- spoken answers and voice beyond a single conversion phrase, and personalized trip covers;
 - richer sourced destination data;
 - research into historical purchasing power.
 

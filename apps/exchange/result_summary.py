@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from decimal import ROUND_FLOOR, Decimal
 from enum import StrEnum
 
+from django.utils.formats import date_format
+
 from apps.culture.services import PurchaseEquivalent
 from apps.exchange.domain import ConversionResult
 from apps.exchange.money_context import MoneyContext, MoneyContextState
@@ -94,7 +96,9 @@ def build_smart_result_summary(
             return SmartResultSummary(
                 kind=SmartResultSummaryKind.LOCAL_VALUE,
                 text=f"{price.label}: {coverage} at reviewed prices for {price.scope_label}.",
-                evidence_label=(f"Observed {price.observed_at.isoformat()} · {price.source_name}"),
+                evidence_label=(
+                    f"Observed {date_format(price.observed_at, 'j M Y')} · {price.source_name}"
+                ),
                 evidence_url=price.source_url,
             )
 
@@ -107,7 +111,7 @@ def build_smart_result_summary(
                     f"guidance for {context.destination_context.country_name} is available below."
                 ),
                 evidence_label=(
-                    f"Verified {payment.verified_at.date().isoformat()} · {payment.source_name}"
+                    f"Verified {date_format(payment.verified_at, 'j M Y')} · {payment.source_name}"
                 ),
                 evidence_url=payment.source_url,
             )
@@ -155,7 +159,7 @@ def build_supporting_money_insights(
                     title="At the card terminal",
                     text=payment.dcc_warning.strip(),
                     evidence_label=(
-                        f"Reviewed {payment.verified_at.date().isoformat()} · {payment.source_name}"
+                        f"Reviewed {date_format(payment.verified_at, 'j M Y')} · {payment.source_name}"
                     ),
                     evidence_url=payment.source_url,
                     detail_href="#payment-context",
@@ -173,7 +177,7 @@ def build_supporting_money_insights(
                     kind="holiday",
                     title="National holiday",
                     text=(
-                        f"{holiday.name} on {holiday.date.isoformat()} may affect opening "
+                        f"{holiday.name} on {date_format(holiday.date, 'j M Y')} may affect opening "
                         "hours. Confirm hours with each bank, shop or service."
                     ),
                     evidence_label=f"National calendar · {holiday.source_name}",
@@ -201,7 +205,9 @@ def build_supporting_money_insights(
                     f"For the reviewed {price.scope_label} price range, this amount "
                     f"corresponds to {purchase_phrase}. Actual prices can vary."
                 ),
-                evidence_label=(f"Observed {price.observed_at.isoformat()} · {price.source_name}"),
+                evidence_label=(
+                    f"Observed {date_format(price.observed_at, 'j M Y')} · {price.source_name}"
+                ),
                 evidence_url=price.source_url,
                 detail_href="#everyday-value",
                 detail_label="Price context",

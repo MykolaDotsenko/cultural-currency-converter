@@ -16,7 +16,7 @@ from apps.exchange.api_v1 import (
     _submission_error_response,
 )
 from apps.exchange.domain import FxDomainError
-from apps.exchange.forms import ShoppingCalculationForm
+from apps.exchange.forms import ShoppingCalculationForm, api_decimal_text
 from apps.exchange.providers.base import FxProviderError
 from apps.exchange.services import quote_conversion
 from apps.exchange.shopping import ShoppingCalculationError, calculate_shopping_estimate
@@ -61,7 +61,9 @@ def api_v1_shopping_estimate(request: HttpRequest) -> JsonResponse:
             },
         )
 
-    form = ShoppingCalculationForm({_SHOPPING_FIELDS[key]: value for key, value in payload.items()})
+    form = ShoppingCalculationForm(
+        {_SHOPPING_FIELDS[key]: api_decimal_text(value) for key, value in payload.items()}
+    )
     if not form.is_valid():
         return _api_error(
             code="validation_error",

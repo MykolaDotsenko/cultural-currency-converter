@@ -125,7 +125,7 @@ def test_current_reviewed_price_anchor_produces_local_value_summary():
 
     assert summary.kind is SmartResultSummaryKind.LOCAL_VALUE
     assert summary.text == "Cup of coffee: about 29–34 at reviewed prices for Tokyo."
-    assert summary.evidence_label == "Observed 2026-08-01 · Reviewed price source"
+    assert summary.evidence_label == "Observed 1 Aug 2026 · Reviewed price source"
     assert summary.evidence_url == "https://example.org/coffee"
 
 
@@ -171,7 +171,7 @@ def test_payment_guidance_is_used_when_no_price_anchor_is_available():
 
     assert summary.kind is SmartResultSummaryKind.PAYMENT
     assert "reviewed payment guidance for Japan is available below" in summary.text
-    assert summary.evidence_label == ("Verified 2026-09-20 · Official payment source")
+    assert summary.evidence_label == ("Verified 20 Sep 2026 · Official payment source")
     assert summary.evidence_url == "https://example.org/payment"
 
 
@@ -272,7 +272,7 @@ def test_supporting_insights_reuse_distinct_reviewed_payment_holiday_and_price_f
     assert insights[0].detail_href == "#payment-context"
     assert "Prefer the local currency" in insights[0].text
     assert insights[0].evidence_url == "https://example.org/payment"
-    assert "Reviewed national holiday on 2026-10-03" in insights[1].text
+    assert "Reviewed national holiday on 3 Oct 2026" in insights[1].text
     assert "Confirm hours" in insights[1].text
     assert insights[1].evidence_url == "https://example.org/holiday"
     assert insights[2].title == "Everyday value · Transit single ticket"

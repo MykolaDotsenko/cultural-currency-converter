@@ -20,7 +20,12 @@ from apps.exchange.domain import (
     HistoricalObservationUnavailable,
     HistoricalOutOfCoverage,
 )
-from apps.exchange.forms import RATE_MODE_HISTORICAL, RATE_MODE_LATEST, CurrentConversionForm
+from apps.exchange.forms import (
+    RATE_MODE_HISTORICAL,
+    RATE_MODE_LATEST,
+    CurrentConversionForm,
+    api_decimal_text,
+)
 from apps.exchange.money_context import MoneyContext
 from apps.exchange.product_context import lookup_product_identity_cached
 from apps.exchange.providers.base import (
@@ -193,7 +198,7 @@ def _conversion_form_payload(payload: dict[str, object]) -> dict[str, str]:
     rate_mode = payload.get("rateMode", RATE_MODE_LATEST)
     requested_date = payload.get("requestedDate", "")
     return {
-        "amount": payload.get("amount", "") if isinstance(payload.get("amount"), str) else "",
+        "amount": api_decimal_text(_optional_text(payload, "amount")),
         "source_country": _optional_text(payload, "sourceCountry"),
         "source_currency": _optional_text(payload, "sourceCurrency"),
         "destination_country": _optional_text(payload, "destinationCountry"),

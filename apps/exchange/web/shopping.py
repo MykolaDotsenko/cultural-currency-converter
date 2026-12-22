@@ -11,6 +11,7 @@ from django.utils.cache import patch_cache_control, patch_vary_headers
 from django.utils.formats import date_format
 from django.views.decorators.http import require_http_methods
 
+from apps.common.number_text import group_thousands
 from apps.countries.theme_profiles import country_theme_key
 from apps.exchange.cache import LatestQuoteGateway
 from apps.exchange.domain import FxDomainError
@@ -43,7 +44,7 @@ logger = logging.getLogger("cultural_currency.exchange")
 
 
 def _money_text(value, *, minor_units: int) -> str:
-    return f"{value:.{minor_units}f}"
+    return group_thousands(f"{value:.{minor_units}f}")
 
 
 def _product_component(identity: ProductIdentity) -> dict[str, object]:

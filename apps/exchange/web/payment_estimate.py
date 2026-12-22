@@ -10,6 +10,7 @@ from django.utils.formats import date_format
 from django.views.decorators.http import require_POST
 
 from apps.accounts.forms import PaymentFeeProfileNameForm
+from apps.common.number_text import group_thousands
 from apps.countries.models import Currency
 from apps.exchange.budget_snapshot import (
     BudgetContextTokenError,
@@ -40,7 +41,7 @@ logger = logging.getLogger("cultural_currency.exchange")
 
 
 def _money_text(value, *, minor_units: int) -> str:
-    return f"{value:.{minor_units}f}"
+    return group_thousands(f"{value:.{minor_units}f}")
 
 
 def _matching_budget_context(

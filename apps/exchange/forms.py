@@ -16,6 +16,7 @@ from apps.exchange.budget import (
 )
 from apps.exchange.domain import RateSeriesRangeError, normalize_currency_code
 from apps.exchange.payment_estimate import MAX_FX_MARKUP_PERCENT
+from apps.exchange.quick_phrase import PhraseCurrency, PhrasePlace
 from apps.exchange.shopping import (
     MAX_SHOPPING_FX_MARKUP_PERCENT,
     ShoppingAssumptions,
@@ -30,6 +31,7 @@ RATE_MODE_CHOICES = (
     (RATE_MODE_HISTORICAL, "Historical date"),
 )
 _AMOUNT_PATTERN = re.compile(r"^\d+(?:[.,]\d+)?$")
+_API_PADDED_DECIMAL_PATTERN = re.compile(r"^\d{1,3}\.\d{2}0$")
 # "17 450" is unambiguous: a space can only separate thousands, never a fraction.
 _SPACE_GROUPED_PATTERN = re.compile(r"^\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:[.,]\d+)?$")
 
@@ -55,8 +57,9 @@ def parse_amount_text(value: str, *, minor_units: int) -> Decimal:
     if (
         separator
         and len(fraction) == 3
-        and len(significant_fraction) == 3
         and len(integer) <= 3
+        # "1,500" may mean fifteen hundred, so trailing zeros do not make it a safe decimal.
+        and int(integer) > 0
         and minor_units != 3
     ):
         raise forms.ValidationError(
@@ -74,6 +77,17 @@ def parse_amount_text(value: str, *, minor_units: int) -> Decimal:
     if amount > MAX_CONVERSION_AMOUNT:
         raise forms.ValidationError("Enter an amount no greater than 1,000,000,000.")
     return amount
+
+
+def api_decimal_text(value: str) -> str:
+    """Drop one redundant zero from a machine decimal such as ``12.500``.
+
+    A person typing ``1.500`` may mean fifteen hundred, so web input rejects it. API v1 defines a
+    dot as the decimal separator and has always accepted that padding.
+    """
+
+    text = value.strip()
+    return text[:-1] if _API_PADDED_DECIMAL_PATTERN.fullmatch(text) else value
 
 
 DestinationResolution = tuple[Country, City | None, Currency]
@@ -132,6 +146,32 @@ def _destination_reference_choices() -> tuple[
         destination_choices.append(("Countries", country_choices))
 
     return currency_by_code, destination_by_token, currency_choices, destination_choices
+
+
+def phrase_reference_data() -> tuple[
+    tuple[PhraseCurrency, ...], tuple[PhrasePlace, ...], dict[str, int]
+]:
+    """Describe every currency and place a typed or dictated phrase may name."""
+
+    currencies, destinations, _currency_choices, _destination_choices = (
+        _destination_reference_choices()
+    )
+    return (
+        tuple(
+            PhraseCurrency(code=currency.code, name=currency.name, symbol=currency.symbol)
+            for currency in currencies.values()
+        ),
+        tuple(
+            PhrasePlace(
+                country_code=country.iso2,
+                name=city.name if city is not None else country.name,
+                currency_code=currency.code,
+                city_slug=city.slug if city is not None else "",
+            )
+            for country, city, currency in destinations.values()
+        ),
+        {currency.code: currency.minor_units for currency in currencies.values()},
+    )
 
 
 def comparison_destination_handoff_supported(country_code: str, city_slug: str = "") -> bool:

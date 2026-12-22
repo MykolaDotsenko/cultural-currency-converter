@@ -26,6 +26,7 @@ from apps.exchange.web.gateways import (
 from apps.exchange.web.history import historical_series_view
 from apps.exchange.web.payment_estimate import payment_estimate_view
 from apps.exchange.web.picker import picker_options_view
+from apps.exchange.web.quick_phrase import quick_phrase_view
 from apps.exchange.web.same_amount import same_amount_destinations_view
 from apps.exchange.web.share import conversion_share_card_svg_view, conversion_share_card_view
 from apps.exchange.web.shopping import shopping_calculation_view
@@ -43,6 +44,10 @@ def converter(request: HttpRequest) -> HttpResponse:
         record_recent_conversion_fn=record_recent_conversion,
         is_user_favourite_fn=is_user_favourite,
     )
+
+
+def quick_phrase(request: HttpRequest) -> HttpResponse:
+    return quick_phrase_view(request)
 
 
 def destination_mode(request: HttpRequest) -> HttpResponse:
