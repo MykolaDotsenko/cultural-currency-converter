@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 from django.conf import settings
-from django.http import HttpRequest, HttpResponse
+from django.contrib.staticfiles import finders
+from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.template.loader import render_to_string
 from django.templatetags.static import static
@@ -60,6 +62,18 @@ def web_app_manifest(request: HttpRequest) -> HttpResponse:
         content_type="application/manifest+json",
     )
     response["Cache-Control"] = "public, max-age=3600"
+    return response
+
+
+@require_GET
+def favicon(request: HttpRequest) -> HttpResponse:
+    """Serve the site icon at the address every browser and link preview tries by convention."""
+
+    path = finders.find("pwa/icon-192.png")
+    if path is None:
+        raise Http404
+    response = HttpResponse(Path(path).read_bytes(), content_type="image/png")
+    response["Cache-Control"] = "public, max-age=86400"
     return response
 
 

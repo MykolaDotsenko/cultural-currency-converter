@@ -278,12 +278,12 @@ def _moment_chapter(moment: StoryMoment) -> StoryChapter:
 def _range_text(start: date | None, end: date | None) -> str:
     if start and end:
         if start == end:
-            return f" on {start.isoformat()}"
-        return f" from {start.isoformat()} through {end.isoformat()}"
+            return f" on {date_format(start, 'j M Y')}"
+        return f" from {date_format(start, 'j M Y')} through {date_format(end, 'j M Y')}"
     if start:
-        return f" from {start.isoformat()} onward"
+        return f" from {date_format(start, 'j M Y')} onward"
     if end:
-        return f" through {end.isoformat()}"
+        return f" through {date_format(end, 'j M Y')}"
     return ""
 
 
@@ -306,7 +306,7 @@ def _format_temporal_date(value: date, *, precision: str) -> str:
         return value.strftime("%B %Y")
     if precision == StoryDatePrecision.ERA:
         return str(value.year)
-    return value.isoformat()
+    return date_format(value, "j M Y")
 
 
 def _temporal_scope(
@@ -318,7 +318,7 @@ def _temporal_scope(
     if start and end:
         start_text = _format_temporal_date(start, precision=precision)
         end_text = _format_temporal_date(end, precision=precision)
-        return start_text if start == end else f"{start_text}–{end_text}"
+        return start_text if start == end else f"{start_text} – {end_text}"
     if start:
         return f"{_format_temporal_date(start, precision=precision)} onward"
     if end:

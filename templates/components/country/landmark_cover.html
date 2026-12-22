@@ -1,5 +1,8 @@
 <figure class="qa-landmark-cover{% if modifier %} qa-landmark-cover--{{ modifier }}{% endif %}"
-        data-landmark-cover>
+        data-landmark-cover{% if lazy %}
+        data-landmark-deferred{% endif %}>
+  {# A deferred photo is requested once its card is on screen; without scripts it is a plain image. #}
+  {% if lazy %}<noscript>{% endif %}
   <img class="qa-landmark-cover__image"
        src="{{ scene.src }}"
        srcset="{{ scene.srcset }}"
@@ -9,6 +12,7 @@
        alt=""
        {% if lazy %}loading="lazy"{% endif %}
        decoding="async">
+  {% if lazy %}</noscript>{% endif %}
   <figcaption class="qa-landmark-cover__caption">
     <span class="qa-landmark-cover__name">{{ scene.landmark }}</span>
     {% if not hide_credit %}

@@ -53,9 +53,38 @@
 }
 
 .qa-landmark-cover--card {
+  /* The shape is fixed, so a photo that arrives late moves nothing. */
   aspect-ratio: 16 / 10;
-  /* The shape is fixed, so a photo far below costs neither a request nor a layout shift. */
-  content-visibility: auto;
+}
+
+/* Results side by side: each place opens with its own photograph. */
+.qa-landmark-cover--side {
+  block-size: clamp(9rem, 20vw, 15rem);
+  margin-block-end: var(--qa-space-5);
+  border-radius: var(--radius-lg);
+}
+
+.qa-landmark-cover--side .qa-landmark-cover__credit {
+  font-size: 0.68rem;
+}
+
+.qa-destination-comparison__grid {
+  gap: clamp(1rem, 2.5vw, 2rem);
+  margin-block-start: var(--qa-space-6);
+  border-block-end: 0;
+}
+
+.qa-destination-comparison-side > .qa-saved-row__actions {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  margin-block-start: var(--qa-space-5);
+}
+
+.qa-destination-comparison__grid > .qa-destination-comparison-side {
+  padding: clamp(1rem, 2.5vw, 1.75rem);
+  border: 1px solid var(--qa-hairline);
+  border-radius: var(--radius-xl);
+  box-shadow: none;
 }
 
 .qa-landmark-cover--hero {
@@ -493,6 +522,8 @@
 }
 
 .qa-place-hero a.qa-secondary-button,
+.qa-destination-comparison-side a.qa-secondary-button,
+.qa-same-amount-card a.qa-secondary-button,
 .qa-returning-trip-home--cover a.qa-secondary-button,
 .qa-trip-money-pass--cover a.qa-secondary-button {
   display: inline-flex;

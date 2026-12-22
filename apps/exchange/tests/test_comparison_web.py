@@ -177,7 +177,7 @@ def test_comparison_get_is_provider_free(client, comparison_reference_data):
         response = client.get(reverse("destination_comparison"))
 
     assert response.status_code == 200
-    assert b"Same money. Two places. Visible assumptions." in response.content
+    assert b"Same money. Two places." in response.content
     assert b"Tokyo, Japan" in response.content
     assert b"Norway" in response.content
     assert b"Rates are requested only after you submit." in response.content
@@ -313,7 +313,11 @@ def test_comparison_post_uses_two_trusted_conversions_and_preserves_scope(
     body = response.content
     assert b"Tokyo, Japan" in body
     assert b"Norway" in body
-    assert b"87250" in body
+    assert "87\u00a0250" in body.decode()
+    # The result comes first: the form folds away and each side opens with its photograph.
+    form_panel = body[body.index(b"qa-destination-comparison__instrument") :][:120]
+    assert b"open" not in form_panel.split(b">")[0]
+    assert body.count(b"data-landmark-cover") == 2
     assert b"5900.00" in body
     assert body.count(b"ECB") >= 2
     assert b"Tokyo price source" in body
@@ -627,7 +631,7 @@ def test_comparison_frontend_exposes_full_backend_context_contract(
     assert right["theme"] == "no"
 
     body = response.content
-    assert b"Same explicit basket on both sides" in body
+    assert b"Same basket on both sides" in body
     assert body.count(b"Reviewed local context assembled as of") == 2
     assert b"City evidence" in body
     assert b"National fallback" in body
