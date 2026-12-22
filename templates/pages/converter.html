@@ -22,6 +22,7 @@
     {% include "travel/returning_trip_home.html" %}
   {% endif %}
   {% include "components/converter/current_panel.html" %}
+  {{ country_scenes|json_script:"country-scene-data" }}
   <nav class="qa-product-paths qa-product-paths--after-core"
        aria-label="More ways to use Cultural Currency">
     <a class="qa-product-paths__item qa-product-paths__item--active"

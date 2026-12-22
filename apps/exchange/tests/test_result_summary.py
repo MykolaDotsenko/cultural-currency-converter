@@ -124,10 +124,7 @@ def test_current_reviewed_price_anchor_produces_local_value_summary():
     )
 
     assert summary.kind is SmartResultSummaryKind.LOCAL_VALUE
-    assert summary.text == (
-        "Using the reviewed Tokyo price anchor for Cup of coffee, this amount corresponds to "
-        "about 29–34 typical purchases."
-    )
+    assert summary.text == "Cup of coffee: about 29–34 at reviewed prices for Tokyo."
     assert summary.evidence_label == "Observed 2026-08-01 · Reviewed price source"
     assert summary.evidence_url == "https://example.org/coffee"
 

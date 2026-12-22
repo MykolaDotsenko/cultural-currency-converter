@@ -248,6 +248,20 @@ The explicit Offline Destination Pack remains the portable saved-trip snapshot. 
 
 **Revisit when:** a reviewed encrypted/user-controlled offline-state design can preserve ownership, deletion, freshness and stale/live semantics across sign-out and device-sharing scenarios.
 
+## ADR-023 — Converter halves show licensed landmark photographs as static files
+
+**Status:** active
+
+Choosing a country or currency turns that half of the converter into the country: its palette plus a photograph of its best-known landmark. The photographs are cropped WebP files in `static/images/country-backdrops/`, described by a code-reviewed registry in `apps/countries/backdrops.py` with creator, licence and source page.
+
+**What changed:** earlier guidance treated landmarks as a last resort and rejected split-screen country styling. The product owner asked for exactly this effect, because the choice of a country should be felt immediately. Restraint now comes from the boundaries in the design system (opaque control plates, no flags or motifs, visible credit) instead of from avoiding the landmark.
+
+**Why static files and not managed media:** the scene is the first thing a visitor sees, so it must survive a fresh deployment, an empty database and the unresolved Render storage question (#302). The set is small, changes rarely and needs no runtime editing. Managed media keeps owning editorial, historical and social roles.
+
+**Consequences:** adding a country means adding one registry entry and two files in the same reviewed change; tests fail when either is missing or too heavy. Share-alike photographs stay under their own licence, and the credits file ships next to them.
+
+**Revisit when:** editors need to change the photographs without a release, or the set grows enough to matter for repository size.
+
 ## Adding/changing a decision
 
 Create or update an ADR when a change affects a durable project-wide choice.

@@ -202,6 +202,10 @@ h3 {
   font-size: 0.78rem;
 }
 
+.qa-field__message--error {
+  color: var(--color-danger);
+}
+
 .qa-workspace__pair {
   overflow: hidden;
   border-block: 1px solid var(--qa-hairline);
@@ -734,7 +738,6 @@ h3 {
   gap: var(--qa-space-8);
 }
 
-.qa-payment-estimate__heading > div,
 .qa-payment-estimate__heading h3 {
   max-width: 20ch;
   font-size: clamp(1.55rem, 3vw, 2.25rem);

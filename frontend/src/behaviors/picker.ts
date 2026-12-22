@@ -1,5 +1,6 @@
 import Combobox from "@github/combobox-nav";
 
+import { syncCountryScene } from "./country-scene";
 import { requestFocusRestore } from "./current-converter";
 
 const activeComboboxes = new WeakMap<HTMLInputElement, Combobox>();
@@ -36,6 +37,7 @@ function commitOption(dialog: HTMLDialogElement, option: HTMLElement): void {
 
   countrySelect.value = countryCode;
   currencySelect.value = currencyCode;
+  syncCountryScene(form, side);
 
   const country = trigger.querySelector<HTMLElement>(".qa-selector-trigger__country");
   const currency = trigger.querySelector<HTMLElement>(".qa-selector-trigger__currency");
