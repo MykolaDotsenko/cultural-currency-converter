@@ -412,27 +412,27 @@ def build_explore_collections(
         ExploreCollectionKind.CITY_MONEY_PROFILES: (
             "city-money-profiles",
             "City money profiles",
-            "Reviewed city scopes with direct local money evidence.",
+            "Cities with their own checked prices.",
         ),
         ExploreCollectionKind.CURRENCY_STORIES: (
             "currency-stories",
             "Currency stories",
-            "Published reviewed stories tied to canonical currencies or countries.",
+            "How today's money came to be.",
         ),
         ExploreCollectionKind.CASH_CARD_BEHAVIOUR: (
             "cash-card-behaviour",
             "Cash and card behaviour",
-            "Reviewed country payment guidance with explicit provenance.",
+            "Where cards work and when to carry cash.",
         ),
         ExploreCollectionKind.SHARED_CURRENCY_COUNTRIES: (
             "shared-currency-countries",
             "Countries sharing a currency",
-            "Current-primary currency relationships shared by multiple countries.",
+            "One currency, several countries.",
         ),
         ExploreCollectionKind.RECENTLY_REVIEWED_DESTINATIONS: (
             "recently-reviewed-destinations",
             "Recently reviewed destinations",
-            "Destination context ordered by evidence date, never by popularity or value.",
+            "Newest checks first, never by popularity or price.",
         ),
     }
 

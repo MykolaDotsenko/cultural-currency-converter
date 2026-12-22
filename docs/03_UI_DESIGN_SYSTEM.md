@@ -67,7 +67,7 @@ The two halves of the converter input are the one place where a landmark is the 
 - a country without a photograph keeps the plain atmosphere treatment, never a placeholder;
 - the scene is server-rendered, so it works without JavaScript, and it never supports a factual or financial claim.
 
-Everywhere else the editorial photography rules below still apply.
+The same photographs identify a place elsewhere: country cards in Explore, the country money guide, a saved trip and the returning-trip card. There the photo sits beside or above the facts, never behind them, and carries the landmark name and credit on itself. A city page shows the photograph only when the landmark stands in that very city; Tokyo, for example, never borrows Mount Fuji. For all other imagery the editorial photography rules below still apply.
 
 The bilateral workspace may show two different country atmospheres at once, but both sides must still feel like one **Quiet Atlas Premium** product.
 

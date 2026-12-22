@@ -258,6 +258,8 @@ Choosing a country or currency turns that half of the converter into the country
 
 **Why static files and not managed media:** the scene is the first thing a visitor sees, so it must survive a fresh deployment, an empty database and the unresolved Render storage question (#302). The set is small, changes rarely and needs no runtime editing. Managed media keeps owning editorial, historical and social roles.
 
+**Where it applies:** the converter halves, Explore country cards, country money guides, city money profiles whose own landmark is pictured, and saved-trip covers. All read the same registry; none stores a photo choice with user data.
+
 **Consequences:** adding a country means adding one registry entry and two files in the same reviewed change; tests fail when either is missing or too heavy. Share-alike photographs stay under their own licence, and the credits file ships next to them.
 
 **Revisit when:** editors need to change the photographs without a release, or the set grows enough to matter for repository size.

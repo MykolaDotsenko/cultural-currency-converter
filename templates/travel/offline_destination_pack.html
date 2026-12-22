@@ -1,3 +1,4 @@
+{% load money %}
 <!DOCTYPE html>
 <html lang="en"
       data-offline-pack-version="{{ pack.schema_version }}"
@@ -70,8 +71,8 @@
         <section aria-labelledby="fx-title">
           <p class="eyebrow">Stored FX reference</p>
           <h2 id="fx-title">
-            {{ pack.fx_reference.source_amount|floatformat:"-12" }} {{ pack.fx_reference.source_currency }}
-            → {{ pack.fx_reference.destination_amount|floatformat:"-12" }} {{ pack.fx_reference.destination_currency }}
+            {{ pack.fx_reference.source_amount|floatformat:"-12"|grouped }} {{ pack.fx_reference.source_currency }}
+            → {{ pack.fx_reference.destination_amount|floatformat:"-12"|grouped }} {{ pack.fx_reference.destination_currency }}
           </h2>
           <p class="metric">Rate {{ pack.fx_reference.rate|floatformat:"-18" }}</p>
           <p>
@@ -95,19 +96,19 @@
           </p>
           <h2 id="budget-title">
             {% if pack.trip_budget.is_over_reference %}
-              {{ pack.trip_budget.over_reference|floatformat:"-12" }} {{ pack.fx_reference.destination_currency }} over reference
+              {{ pack.trip_budget.over_reference|floatformat:"-12"|grouped }} {{ pack.fx_reference.destination_currency }} over reference
             {% else %}
-              {{ pack.trip_budget.remaining|floatformat:"-12" }} {{ pack.fx_reference.destination_currency }} remaining
+              {{ pack.trip_budget.remaining|floatformat:"-12"|grouped }} {{ pack.fx_reference.destination_currency }} remaining
             {% endif %}
           </h2>
           <p>
-            Saved reference {{ pack.trip_budget.reference_budget|floatformat:"-12" }}
+            Saved reference {{ pack.trip_budget.reference_budget|floatformat:"-12"|grouped }}
             {{ pack.fx_reference.destination_currency }} · confirmed spend
-            {{ pack.trip_budget.confirmed_spend|floatformat:"-12" }} {{ pack.fx_reference.destination_currency }}
+            {{ pack.trip_budget.confirmed_spend|floatformat:"-12"|grouped }} {{ pack.fx_reference.destination_currency }}
           </p>
           {% if pack.budget_basis == "payment_estimate" %}
             <p class="muted">
-              Saved planning basis {{ pack.planning_destination_amount|floatformat:"-12" }}
+              Saved planning basis {{ pack.planning_destination_amount|floatformat:"-12"|grouped }}
               {{ pack.fx_reference.destination_currency }} · explicit assumptions:
               {{ pack.fx_markup_percent|floatformat:"-2" }}% FX markup ·
               {{ pack.source_fixed_fee|floatformat:"-12" }} {{ pack.fx_reference.source_currency }}
@@ -118,7 +119,7 @@
           {% endif %}
           {% if pack.trip_budget.remaining_per_day is not None %}
             <p class="muted">
-              About {{ pack.trip_budget.remaining_per_day|floatformat:"-12" }}
+              About {{ pack.trip_budget.remaining_per_day|floatformat:"-12"|grouped }}
               {{ pack.fx_reference.destination_currency }} per remaining reference day
               · {{ pack.trip_budget.days }} day{{ pack.trip_budget.days|pluralize }}
             </p>

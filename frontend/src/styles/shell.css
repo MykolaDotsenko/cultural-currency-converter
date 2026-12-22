@@ -779,6 +779,25 @@
   body[data-account-authenticated="true"] .qa-primary-nav {
     grid-row: 3;
   }
+
+  body[data-account-authenticated="true"] .qa-header-actions > *,
+  body[data-account-authenticated="true"] .qa-header-actions form {
+    width: auto;
+  }
+}
+
+/* From 22.5rem up the wordmark and both actions fit on one line. */
+@media (min-width: 22.5rem) and (max-width: 30rem) {
+  body[data-account-authenticated="true"] .qa-shell__header .qa-header-actions {
+    grid-column: 2;
+    grid-row: 1;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+  }
+
+  body[data-account-authenticated="true"] .qa-primary-nav {
+    grid-row: 2;
+  }
 }
 
 /* Context actions are only for a real owner-scoped active/started trip. */
@@ -874,5 +893,14 @@
   .qa-primary-nav__link:focus-visible,
   .qa-shell__header .qa-brand:focus-visible {
     outline-color: Highlight;
+  }
+}
+
+/* Five labels share a 320px row: keep each word whole while the text is at its default size. */
+@media (max-width: 22.49rem) {
+  .qa-primary-nav__link {
+    padding-inline: 0;
+    font-size: 0.72rem;
+    letter-spacing: -0.02em;
   }
 }

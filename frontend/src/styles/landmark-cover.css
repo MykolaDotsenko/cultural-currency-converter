@@ -1,0 +1,553 @@
+/* Landmark covers reuse the converter's licensed photographs wherever a place is the subject:
+   Explore cards, country and city guides, and a saved trip. Text never sits on the bare photo. */
+
+.qa-landmark-cover {
+  position: relative;
+  min-inline-size: 0;
+  margin: 0;
+  overflow: hidden;
+  background: var(--qa-context-soft, var(--color-surface-soft));
+}
+
+.qa-landmark-cover__image {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.qa-landmark-cover__caption {
+  position: absolute;
+  inset-block-end: var(--qa-space-3);
+  inset-inline: var(--qa-space-3);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  align-items: end;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.qa-landmark-cover__name,
+.qa-landmark-cover__credit {
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--radius-sm);
+  background: rgb(16 20 18 / 0.74);
+  color: #fff;
+}
+
+.qa-landmark-cover__name {
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.qa-landmark-cover__credit {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.qa-landmark-cover--card .qa-landmark-cover__credit {
+  font-size: 0.68rem;
+}
+
+.qa-landmark-cover--card {
+  aspect-ratio: 16 / 10;
+  /* The shape is fixed, so a photo far below costs neither a request nor a layout shift. */
+  content-visibility: auto;
+}
+
+.qa-landmark-cover--hero {
+  min-block-size: 16rem;
+}
+
+.qa-landmark-cover--trip {
+  block-size: clamp(12rem, 26vw, 19rem);
+}
+
+.qa-landmark-cover--trip .qa-landmark-cover__image {
+  object-position: 50% 30%;
+}
+
+/* Country and city guides: the words and the place share the first screen. */
+.qa-foundation-intro.qa-place-hero {
+  max-width: none;
+  display: grid;
+  gap: 0 clamp(1.5rem, 4vw, 3.5rem);
+  align-content: center;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 0 0 1px var(--qa-hairline);
+}
+
+.qa-place-hero > :not(.qa-landmark-cover) {
+  margin-inline: var(--qa-space-5);
+}
+
+.qa-place-hero > .qa-foundation-kicker {
+  margin-block-start: var(--qa-space-5);
+}
+
+.qa-place-hero > :last-child {
+  margin-block-end: var(--qa-space-6);
+}
+
+@media (min-width: 64rem) {
+  .qa-foundation-intro.qa-place-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: 1fr repeat(3, auto) 1fr;
+    min-block-size: 27rem;
+  }
+
+  .qa-place-hero > .qa-landmark-cover {
+    grid-column: 2;
+    grid-row: 1 / -1;
+  }
+
+  .qa-place-hero > :not(.qa-landmark-cover) {
+    grid-column: 1;
+    margin-inline: clamp(1.5rem, 3vw, 2.75rem) 0;
+  }
+
+  .qa-place-hero > .qa-foundation-kicker {
+    align-self: end;
+  }
+}
+
+/* Saved trip: the cover bleeds to the card edge above the money that matters. */
+.qa-trip-money-pass--cover {
+  overflow: hidden;
+}
+
+.qa-trip-money-pass > .qa-landmark-cover {
+  margin: calc(-1 * clamp(1.5rem, 4vw, 2.75rem)) calc(-1 * clamp(1.5rem, 4vw, 2.75rem)) 0;
+}
+
+/* The returning trip is one card: the place, the money left, the next action. */
+.qa-returning-trip-home--cover.qa-returning-trip-home {
+  gap: 0;
+  margin-block-end: var(--qa-space-6);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--qa-hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+}
+
+.qa-returning-trip-home--cover > :not(.qa-landmark-cover) {
+  margin-inline: var(--qa-space-5);
+}
+
+.qa-returning-trip-home--cover > .qa-saved-section__heading {
+  display: grid;
+  inline-size: auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--qa-space-4);
+  margin-block-start: var(--qa-space-5);
+}
+
+.qa-returning-trip-home--cover .qa-saved-row__actions {
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.qa-returning-trip-home--cover > .qa-saved-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0 var(--qa-space-5);
+  margin-block-start: var(--qa-space-4);
+  border-block-end: 0;
+}
+
+.qa-returning-trip-home--cover .qa-saved-row {
+  align-items: start;
+  padding-block: var(--qa-space-3);
+  border: 0;
+}
+
+.qa-returning-trip-home--cover .qa-saved-row h3 {
+  color: var(--color-muted);
+  font-size: var(--text-body-sm);
+}
+
+.qa-returning-trip-home--cover .qa-saved-row h3 + p {
+  color: var(--color-ink);
+  font-weight: 620;
+}
+
+.qa-returning-trip-home--cover > .qa-saved-state__privacy {
+  margin-block: 0 var(--qa-space-4);
+  padding: 0;
+  border: 0;
+}
+
+@media (max-width: 47.99rem) {
+  .qa-returning-trip-home--cover .qa-landmark-cover {
+    block-size: 9rem;
+  }
+
+  .qa-returning-trip-home--cover .qa-saved-row__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .qa-returning-trip-home--cover .qa-saved-row__actions > .qa-primary-button {
+    grid-column: 1 / -1;
+  }
+
+  .qa-returning-trip-home--cover .qa-saved-row__actions .qa-secondary-button {
+    inline-size: 100%;
+    block-size: 100%;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+.qa-returning-trip-home--cover .qa-landmark-cover__credit {
+  font-size: 0.68rem;
+}
+
+@media (min-width: 64rem) {
+  .qa-returning-trip-home--cover.qa-returning-trip-home {
+    display: grid;
+    grid-template-columns: minmax(16rem, 0.42fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+  }
+
+  .qa-returning-trip-home--cover > .qa-landmark-cover {
+    grid-row: 1 / -1;
+    block-size: 100%;
+  }
+
+  .qa-returning-trip-home--cover > :not(.qa-landmark-cover) {
+    grid-column: 2;
+  }
+}
+
+/* Explore: a country is recognised by its place first and its currency code second. */
+.qa-explore-directory .qa-explore-region > .qa-saved-list {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: clamp(1.25rem, 2.5vw, 2rem);
+  margin-block-start: var(--qa-space-6);
+  border: 0;
+}
+
+.qa-explore-directory .qa-explore-country {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--qa-hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+}
+
+.qa-explore-country > .qa-saved-row__copy {
+  padding: var(--qa-space-5) var(--qa-space-5) 0;
+}
+
+.qa-explore-country > .qa-saved-row__actions {
+  order: 1;
+  padding: var(--qa-space-2) var(--qa-space-5) var(--qa-space-4);
+}
+
+.qa-explore-country .qa-explore-city-list {
+  margin-block-start: var(--qa-space-3);
+  border-block-end: 0;
+}
+
+.qa-explore-country .qa-explore-city-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--qa-space-3);
+  align-items: center;
+  justify-content: space-between;
+  padding-block: var(--qa-space-1);
+}
+
+.qa-explore-directory > .qa-saved-state {
+  gap: clamp(2rem, 4vw, 3rem) clamp(1.25rem, 2.5vw, 2rem);
+  margin-block-start: var(--qa-space-6);
+}
+
+.qa-explore-directory .qa-explore-region {
+  padding-block-start: 0;
+}
+
+.qa-explore-region > .qa-saved-section__heading h3 {
+  margin: 0;
+  font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+}
+
+.qa-explore-region > .qa-saved-section__heading {
+  padding-block-end: var(--qa-space-3);
+}
+
+/* A region with one or two places shares its row with the next one instead of leaving a gap. */
+@media (min-width: 64rem) {
+  .qa-explore-directory > .qa-saved-state {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .qa-explore-directory .qa-explore-region {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-content: start;
+  }
+
+  .qa-explore-directory .qa-explore-region > * {
+    grid-column: 1 / -1;
+  }
+
+  .qa-explore-directory .qa-explore-region > .qa-saved-list {
+    grid-template-columns: subgrid;
+  }
+
+  .qa-explore-directory .qa-explore-region:not(:has(.qa-explore-country:nth-child(3))) {
+    grid-column: span 2;
+  }
+
+  .qa-explore-directory .qa-explore-region:not(:has(.qa-explore-country:nth-child(2))) {
+    grid-column: span 1;
+  }
+}
+
+.qa-explore-directory .qa-explore-region-nav {
+  justify-content: flex-start;
+}
+
+.qa-explore-collections > .qa-saved-state {
+  gap: 0;
+  margin-block-start: var(--qa-space-6);
+}
+
+.qa-explore-collection {
+  border-block-start: 1px solid var(--qa-hairline);
+}
+
+.qa-explore-collection:last-child {
+  border-block-end: 1px solid var(--qa-hairline);
+}
+
+.qa-explore-collection > summary {
+  position: relative;
+  padding: var(--qa-space-4) 2.5rem var(--qa-space-4) 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.qa-explore-collection > summary::-webkit-details-marker {
+  display: none;
+}
+
+.qa-explore-collection > summary::after {
+  position: absolute;
+  inset-block-start: var(--qa-space-4);
+  inset-inline-end: var(--qa-space-2);
+  color: var(--color-brand);
+  font-size: 1.5rem;
+  line-height: 1.2;
+  content: "+";
+}
+
+.qa-explore-collection[open] > summary::after {
+  content: "\2212";
+}
+
+.qa-explore-collection > summary h3 {
+  margin: 0;
+  font-size: clamp(1.15rem, 2vw, 1.4rem);
+  font-weight: 560;
+  letter-spacing: -0.025em;
+}
+
+.qa-explore-collection > summary p {
+  max-width: 64ch;
+  margin: var(--qa-space-1) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-body-sm);
+}
+
+.qa-explore-collection > summary:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.qa-explore-collection > .qa-saved-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: var(--qa-space-5);
+  padding-block-end: var(--qa-space-6);
+  border: 0;
+}
+
+.qa-explore-collection .qa-explore-collection-item {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: space-between;
+  padding: var(--qa-space-4) var(--qa-space-5);
+  border: 1px solid var(--qa-hairline);
+  border-radius: var(--radius-md);
+}
+
+/* Country and city guides: the price is the answer, so it is the largest thing on its card. */
+.qa-place-guide .qa-price-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--qa-space-4);
+  border: 0;
+}
+
+.qa-price-card--fact.qa-price-card {
+  gap: var(--qa-space-2);
+  align-content: start;
+  padding: var(--qa-space-5);
+  border: 1px solid var(--qa-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.qa-price-card--fact .qa-price-card__label {
+  min-height: 0;
+  color: var(--color-muted);
+}
+
+.qa-price-card--fact.qa-price-card .qa-price-card__price {
+  max-width: none;
+  color: var(--color-ink);
+  font-size: clamp(1.2rem, 1.9vw, 1.45rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 560;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.qa-price-card--fact .qa-price-card__equivalent {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-body-sm);
+  font-weight: 450;
+  letter-spacing: 0;
+  line-height: 1.45;
+}
+
+.qa-place-guide .qa-context-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: var(--qa-space-4);
+  margin-block: var(--qa-space-5);
+}
+
+.qa-place-guide .qa-context-facts > div {
+  padding: var(--qa-space-4) var(--qa-space-5);
+  border: 1px solid var(--qa-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.qa-place-guide .qa-context-facts dt {
+  margin-block-end: var(--qa-space-1);
+  font-weight: 680;
+}
+
+.qa-place-guide .qa-context-facts dd {
+  margin: 0;
+  color: var(--color-muted);
+  line-height: 1.55;
+}
+
+.qa-shell__main:has(> .qa-place-hero) {
+  padding-block-start: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+/* Without a landmark the hero stays a plain card, with the same inner rhythm. */
+.qa-foundation-intro.qa-country-atmosphere:not(.qa-place-hero) {
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  border: 1px solid var(--qa-hairline);
+  border-radius: var(--radius-lg);
+}
+
+.qa-foundation-intro.qa-country-atmosphere:not(.qa-place-hero) > .qa-context-freshness-note {
+  margin-block: var(--qa-space-4) var(--qa-space-5);
+  padding: 0;
+  border: 0;
+  color: var(--color-muted);
+}
+
+.qa-place-hero h1 {
+  margin-block-end: var(--qa-space-4);
+  font-size: clamp(2.25rem, 5vw, 4rem);
+}
+
+.qa-place-hero .qa-foundation-lede {
+  font-size: 1.05rem;
+}
+
+.qa-place-hero > .qa-context-freshness-note {
+  margin-block: var(--qa-space-4) var(--qa-space-5);
+  padding: 0;
+  border: 0;
+  color: var(--color-muted);
+}
+
+.qa-place-hero a.qa-secondary-button,
+.qa-returning-trip-home--cover a.qa-secondary-button,
+.qa-trip-money-pass--cover a.qa-secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qa-place-hero .qa-saved-row__actions {
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.qa-price-card__price small {
+  color: var(--color-muted);
+  font-size: 0.6em;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.qa-guide-map .qa-guide-map__links {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+}
+
+.qa-guide-map .qa-guide-map__link {
+  min-height: 0;
+}
+
+@media (max-width: 40rem) {
+  .qa-landmark-cover--card .qa-landmark-cover__credit {
+    font-size: 0.68rem;
+  }
+
+  .qa-landmark-cover--card {
+    aspect-ratio: 2 / 1;
+  }
+
+  .qa-explore-directory .qa-explore-region-nav {
+    display: flex;
+    flex-flow: row wrap;
+  }
+
+  .qa-explore-directory .qa-explore-region-nav > * {
+    inline-size: auto;
+  }
+}
+
+@media (forced-colors: active) {
+  .qa-landmark-cover__name,
+  .qa-landmark-cover__credit {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .qa-landmark-cover__credit {
+    color: LinkText;
+  }
+}

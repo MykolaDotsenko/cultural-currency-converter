@@ -18,8 +18,18 @@ def country_scene_component(country_code: str) -> dict[str, str] | None:
         "srcset": ", ".join(f"{url} {width}w" for url, width in sources),
         "landmark": backdrop.landmark,
         "credit": backdrop.credit,
+        "author_line": backdrop.author_line,
         "source_url": backdrop.source_url,
     }
+
+
+def city_scene_component(country_code: str, city_slug: str) -> dict[str, str] | None:
+    """Return the country's landmark photograph only when it was taken in this very city."""
+
+    backdrop = country_backdrop(country_code)
+    if backdrop is None or not city_slug or backdrop.city_slug != city_slug:
+        return None
+    return country_scene_component(country_code)
 
 
 def build_country_scene_map() -> dict[str, dict[str, object]]:

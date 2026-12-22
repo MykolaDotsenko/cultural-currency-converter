@@ -190,10 +190,7 @@ def test_explore_country_card_and_region_link_to_reviewed_country_guide(
     assert response.status_code == 200
     href = reverse("country_money_profile", args=("JP",))
     assert href.encode() in response.content
-    assert (
-        b"View country money guide" in response.content
-        or b"Country money guide" in response.content
-    )
+    assert b"Country guide" in response.content
 
 
 @pytest.mark.django_db
@@ -283,3 +280,25 @@ def test_country_guide_evidence_map_has_only_real_targets_without_fx(client, rev
     assert "#country-profile-next-title" in parser.links
     assert all(link.startswith("#") and link[1:] in parser.ids for link in parser.links)
     gateway_factory.assert_not_called()
+
+
+@pytest.mark.django_db
+def test_country_guide_shows_its_landmark_with_credit(client, reviewed_country_data):
+    body = client.get(reverse("country_money_profile", args=("JP",))).content.decode()
+
+    assert body.count("data-landmark-cover") == 1
+    assert "Mount Fuji" in body
+    assert "CC BY-SA" in body
+
+
+@pytest.mark.django_db
+def test_country_guide_works_without_a_landmark(client, reviewed_country_data, monkeypatch):
+    monkeypatch.setattr(
+        "apps.culture.country_profile.country_scene_component", lambda _country_code: None
+    )
+
+    response = client.get(reverse("country_money_profile", args=("JP",)))
+
+    assert response.status_code == 200
+    assert b"data-landmark-cover" not in response.content
+    assert b"Money in Japan" in response.content

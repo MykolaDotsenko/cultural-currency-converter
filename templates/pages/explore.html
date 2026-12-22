@@ -9,11 +9,15 @@
 {% endblock %}
 {% block content %}
   <section class="qa-product-intro" aria-labelledby="explore-title">
-    <p class="qa-foundation-kicker">Explore · reviewed money context</p>
+    <p class="qa-foundation-kicker">Explore</p>
     <h1 id="explore-title">Know the money before you know the place.</h1>
     <p class="qa-foundation-lede">
-      A curated view of local currency, everyday price anchors, payment behaviour and sourced
-      money stories. No popularity list, no “cheapest” ranking and no AI-generated facts.
+      Pick a place to see its currency, everyday prices and how people pay there.
+      {% if explore_stats.country_count %}
+        {{ explore_stats.country_count }} countr{{ explore_stats.country_count|pluralize:"y,ies" }}
+        and {{ explore_stats.city_count }} cit{{ explore_stats.city_count|pluralize:"y,ies" }}, every
+        fact with its source. No popularity or “cheapest” ranking.
+      {% endif %}
     </p>
   </section>
   {% if explore_error %}
@@ -26,69 +30,21 @@
     </section>
   {% else %}
     <div class="qa-saved-state qa-explore-page">
-      <section class="qa-saved-section qa-explore-overview"
-               aria-labelledby="explore-coverage-title">
-        <div class="qa-saved-section__heading">
-          <div>
-            <p class="qa-foundation-kicker">Coverage you can inspect</p>
-            <h2 id="explore-coverage-title">Reviewed, scoped, current.</h2>
-            <p>Only destinations and collections that survive the same evidence rules as the converter appear here.</p>
-          </div>
-        </div>
-        <div class="qa-price-grid" aria-label="Explore coverage">
-          <article class="qa-price-card">
-            <p class="qa-price-card__label">Countries</p>
-            <p class="qa-price-card__price">{{ explore_stats.country_count }}</p>
-          </article>
-          <article class="qa-price-card">
-            <p class="qa-price-card__label">Cities</p>
-            <p class="qa-price-card__price">{{ explore_stats.city_count }}</p>
-          </article>
-          <article class="qa-price-card">
-            <p class="qa-price-card__label">Regions</p>
-            <p class="qa-price-card__price">{{ explore_stats.region_count }}</p>
-          </article>
-          <article class="qa-price-card">
-            <p class="qa-price-card__label">Collections</p>
-            <p class="qa-price-card__price">{{ explore_stats.collection_count }}</p>
-          </article>
-        </div>
-      </section>
       <nav class="qa-explore-jump-nav" aria-label="Explore sections">
+        <a class="qa-explore-jump-link" href="#regional-directory">Regions &amp; cities</a>
         <a class="qa-explore-jump-link" href="#decision-view">Same amount</a>
         <a class="qa-explore-jump-link" href="#explore-collections">Curated collections</a>
-        <a class="qa-explore-jump-link" href="#regional-directory">Regions &amp; cities</a>
         {% if explore_ai_form %}
           <a class="qa-explore-jump-link" href="#explore-ai">Ask about reviewed facts</a>
         {% endif %}
       </nav>
-      <section class="qa-saved-section qa-explore-decision"
-               id="decision-view"
-               aria-labelledby="explore-same-amount-title">
-        <div class="qa-saved-section__heading">
-          <div>
-            <p class="qa-foundation-kicker">Decision view</p>
-            <h2 id="explore-same-amount-title">One amount · several destinations.</h2>
-            <p>
-              Keep each destination's own currency, reference-rate observation and reviewed local
-              context visible without turning the result into a “cheapest place” ranking.
-            </p>
-          </div>
-          <a class="qa-primary-button"
-             href="{% url 'same_amount_destinations' %}">Compare one amount</a>
-        </div>
-      </section>
       <section class="qa-saved-section qa-explore-directory"
                id="regional-directory"
                aria-labelledby="explore-regions-title">
         <div class="qa-saved-section__heading">
           <div>
-            <p class="qa-foundation-kicker">Browse geographically</p>
-            <h2 id="explore-regions-title">Region → country → city.</h2>
-            <p>
-              Geography comes from canonical country and city records. A city appears only when
-              direct reviewed city evidence survives freshness and provenance rules.
-            </p>
+            <h2 id="explore-regions-title">Where are you going?</h2>
+            <p>A city is listed only when it has its own checked prices.</p>
           </div>
         </div>
         {% if explore_navigation_error %}
@@ -111,7 +67,6 @@
                        aria-labelledby="region-{{ region.slug }}-title">
                 <div class="qa-saved-section__heading">
                   <div>
-                    <p class="qa-foundation-kicker">Region {{ forloop.counter|stringformat:"02d" }}</p>
                     <h3 id="region-{{ region.slug }}-title">{{ region.name }}</h3>
                   </div>
                 </div>
@@ -119,6 +74,9 @@
                   {% for country in region.countries %}
                     <article class="qa-saved-row qa-explore-country qa-country-atmosphere"
                              data-country-theme="{{ country.theme }}">
+                      {% if country.scene %}
+                        {% include "components/country/landmark_cover.html" with scene=country.scene modifier="card" lazy=True sizes="(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 100vw" %}
+                      {% endif %}
                       <div class="qa-saved-row__copy">
                         <p class="qa-foundation-kicker">
                           {{ country.currency_code }}
@@ -144,7 +102,6 @@
                                     <a class="qa-explore-city-link"
                                        href="{{ city.profile_url }}">{{ city.name }}</a>
                                   </h5>
-                                  <p class="qa-saved-row__meta">{{ city.currency_code }} · city money profile</p>
                                 </div>
                                 <div class="qa-saved-row__actions">
                                   <a class="qa-explore-action qa-explore-action--primary"
@@ -181,7 +138,7 @@
                             {% endfor %}
                           </div>
                         {% else %}
-                          <p class="qa-saved-row__meta">No city-level profile is published yet.</p>
+                          <p class="qa-saved-row__meta">No city prices yet.</p>
                         {% endif %}
                       </div>
                       {% if country.converter_url %}
@@ -194,11 +151,13 @@
                              data-place-city-name=""
                              data-place-currency-code="{{ country.currency_code }}">
                           <a class="qa-explore-action qa-explore-action--primary"
-                             href="{{ country.profile_url }}">Country money guide</a>
+                             href="{{ country.profile_url }}">Country guide</a>
                           <a class="qa-explore-action"
                              href="{{ country.converter_url }}">Convert</a>
-                          <a class="qa-explore-action"
-                             href="{{ country.comparison_url }}">Compare</a>
+                          {% if not country.cities %}
+                            <a class="qa-explore-action"
+                               href="{{ country.comparison_url }}">Compare</a>
+                          {% endif %}
                           <button class="qa-explore-save-button"
                                   type="button"
                                   data-save-place
@@ -301,6 +260,21 @@
           purchasing-power index: city and country evidence keep their original scope, freshness and provenance.
         </p>
       </section>
+      <section class="qa-saved-section qa-explore-decision"
+               id="decision-view"
+               aria-labelledby="explore-same-amount-title">
+        <div class="qa-saved-section__heading">
+          <div>
+            <p class="qa-foundation-kicker">Decision view</p>
+            <h2 id="explore-same-amount-title">One amount · several destinations.</h2>
+            <p>
+              See what one sum becomes in several places, each with its own rate and local prices. Nothing here is ranked as cheapest.
+            </p>
+          </div>
+          <a class="qa-primary-button"
+             href="{% url 'same_amount_destinations' %}">Compare one amount</a>
+        </div>
+      </section>
       <section class="qa-saved-section qa-explore-collections"
                id="explore-collections"
                aria-labelledby="explore-collections-title">
@@ -308,10 +282,7 @@
           <div>
             <p class="qa-foundation-kicker">Curated ways in</p>
             <h2 id="explore-collections-title">Start with what matters to you.</h2>
-            <p>
-              Concise previews reuse reviewed evidence already used elsewhere in the product. Open
-              provenance only when you want the detail; the underlying financial truth never changes.
-            </p>
+            <p>Short ways in. Open the evidence under any card to see its sources.</p>
           </div>
         </div>
         {% if explore_collection_error %}
@@ -322,16 +293,13 @@
         {% elif explore_collections %}
           <div class="qa-saved-state">
             {% for collection in explore_collections %}
-              <section class="qa-saved-section qa-explore-collection"
+              <details class="qa-explore-collection"
                        id="collection-{{ collection.slug }}"
-                       aria-labelledby="collection-{{ collection.slug }}-title">
-                <div class="qa-saved-section__heading">
-                  <div>
-                    <p class="qa-foundation-kicker">{{ forloop.counter|stringformat:"02d" }}</p>
-                    <h3 id="collection-{{ collection.slug }}-title">{{ collection.title }}</h3>
-                    <p>{{ collection.description }}</p>
-                  </div>
-                </div>
+                       {% if forloop.first %}open{% endif %}>
+                <summary>
+                  <h3>{{ collection.title }}</h3>
+                  <p>{{ collection.description }}</p>
+                </summary>
                 <div class="qa-saved-list">
                   {% for item in collection.items %}
                     <article class="qa-saved-row qa-explore-collection-item qa-country-atmosphere{% if item.teaser_image %} qa-explore-collection-item--with-media{% endif %}"
@@ -378,7 +346,7 @@
                     </article>
                   {% endfor %}
                 </div>
-              </section>
+              </details>
             {% endfor %}
           </div>
         {% else %}
@@ -402,8 +370,7 @@
               <p class="qa-foundation-kicker">Optional AI · reviewed facts only</p>
               <h2 id="explore-ai-title">Ask about the facts already here.</h2>
               <p>
-                Optional explanation only. Choose a reviewed destination and one bounded question;
-                rates, prices, payment guidance and evidence remain application-owned.
+                Choose a place and a question. The answer uses only the facts we have checked and never sets a rate or a price.
               </p>
             </div>
           </div>

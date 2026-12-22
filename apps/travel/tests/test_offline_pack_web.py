@@ -161,13 +161,13 @@ def test_owner_downloads_self_contained_offline_pack_with_saved_freshness_semant
 
     text = " ".join(response.content.decode("utf-8").split())
     assert "Offline means stored, not live." in text
-    assert "600 EUR → 120000 JPY" in text
+    assert "600 EUR → 120 000 JPY" in text
     assert "Rate 200" in text
     assert "Effective 1 Oct 2026" in text
     assert "provider ecb" in text
     # Remaining budget deliberately stays anchored to the immutable initial output.
-    assert "100000 JPY remaining" in text
-    assert "Saved reference 104700 JPY" in text
+    assert "100 000 JPY remaining" in text
+    assert "Saved reference 104 700 JPY" in text
     assert "confirmed spend 4700 JPY" in text
     assert "Coffee" in text
     assert "450 –650 JPY" in text or "450–650 JPY" in text
@@ -200,8 +200,8 @@ def test_offline_pack_destination_context_failure_degrades_without_losing_saved_
 
     assert response.status_code == 200
     text = " ".join(response.content.decode("utf-8").split())
-    assert "600 EUR → 120000 JPY" in text
-    assert "100000 JPY remaining" in text
+    assert "600 EUR → 120 000 JPY" in text
+    assert "100 000 JPY remaining" in text
     assert "Context was unavailable when this pack was generated" in text
     assert "No local-price or payment guidance was guessed" in text
 

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load money %}
 {% block title %}{{ scenario.title|default:scenario.get_kind_display }} · Saved scenario{% endblock %}
 {% block head_meta %}
   <meta name="robots" content="noindex">
@@ -37,7 +38,11 @@
     {% endif %}
   </section>
   {% if trip_budget %}
-    <section class="qa-trip-money-pass" aria-labelledby="trip-money-pass-title">
+    <section class="qa-trip-money-pass{% if trip_cover %} qa-trip-money-pass--cover{% endif %}"
+             aria-labelledby="trip-money-pass-title">
+      {% if trip_cover %}
+        {% include "components/country/landmark_cover.html" with scene=trip_cover modifier="trip" sizes="(min-width: 72rem) 70rem, 100vw" %}
+      {% endif %}
       <div class="qa-trip-money-pass__identity">
         <p class="qa-foundation-kicker">Travel money mode</p>
         <h2 id="trip-money-pass-title">
@@ -56,16 +61,16 @@
       <div class="qa-trip-money-pass__money">
         <div>
           <span>Remaining</span>
-          <strong>{{ trip_budget.remaining }} {{ scenario.destination_currency.code }}</strong>
+          <strong>{{ trip_budget.remaining|grouped }} {{ scenario.destination_currency.code }}</strong>
         </div>
         <div>
           <span>Confirmed spend</span>
-          <strong>{{ trip_budget.confirmed_spend }} {{ scenario.destination_currency.code }}</strong>
+          <strong>{{ trip_budget.confirmed_spend|grouped }} {{ scenario.destination_currency.code }}</strong>
         </div>
         {% if trip_budget.has_remaining_per_day %}
           <div>
             <span>{{ trip_budget.day_label|capfirst }}</span>
-            <strong>{{ trip_budget.remaining_per_day }} {{ scenario.destination_currency.code }}</strong>
+            <strong>{{ trip_budget.remaining_per_day|grouped }} {{ scenario.destination_currency.code }}</strong>
           </div>
         {% endif %}
       </div>
@@ -95,7 +100,7 @@
             <span>Stored FX reference</span>
             <strong>
               {% if latest_observation %}
-                {{ latest_observation.output_amount|floatformat:"-12" }}
+                {{ latest_observation.output_amount|floatformat:"-12"|grouped }}
                 {{ scenario.destination_currency.code }}
               {% else %}
                 Saved scenario reference
@@ -104,7 +109,7 @@
           </div>
           <div>
             <span>Trip budget</span>
-            <strong>{{ trip_budget.remaining }} {{ scenario.destination_currency.code }} remaining</strong>
+            <strong>{{ trip_budget.remaining|grouped }} {{ scenario.destination_currency.code }} remaining</strong>
           </div>
           <div>
             <span>Local money guide</span>
@@ -204,10 +209,10 @@
           <div class="qa-saved-row__copy">
             <h3>
               {% if scenario.kind == "shopping" %}
-                {{ scenario.source_amount|floatformat:"-12" }} {{ scenario.source_currency.code }}
+                {{ scenario.source_amount|floatformat:"-12"|grouped }} {{ scenario.source_currency.code }}
                 purchase → {{ scenario.destination_currency.code }} home cost
               {% else %}
-                {{ scenario.source_amount|floatformat:"-12" }} {{ scenario.source_currency.code }}
+                {{ scenario.source_amount|floatformat:"-12"|grouped }} {{ scenario.source_currency.code }}
                 → {{ scenario.destination_currency.code }}
               {% endif %}
             </h3>
@@ -410,25 +415,25 @@
             <div class="qa-saved-row__copy">
               {% if trip_budget.is_over_reference %}
                 <h3>
-                  {{ trip_budget.over_reference }} {{ scenario.destination_currency.code }}
+                  {{ trip_budget.over_reference|grouped }} {{ scenario.destination_currency.code }}
                   over the saved reference
                 </h3>
                 <p>
-                  Confirmed spend {{ trip_budget.confirmed_spend }}
+                  Confirmed spend {{ trip_budget.confirmed_spend|grouped }}
                   {{ scenario.destination_currency.code }} · {{ trip_budget.basis_label|lower }}
-                  {{ trip_budget.reference_budget }} {{ scenario.destination_currency.code }}.
+                  {{ trip_budget.reference_budget|grouped }} {{ scenario.destination_currency.code }}.
                 </p>
               {% else %}
-                <h3>{{ trip_budget.remaining }} {{ scenario.destination_currency.code }} remaining</h3>
+                <h3>{{ trip_budget.remaining|grouped }} {{ scenario.destination_currency.code }} remaining</h3>
                 <p>
-                  Confirmed spend {{ trip_budget.confirmed_spend }}
+                  Confirmed spend {{ trip_budget.confirmed_spend|grouped }}
                   {{ scenario.destination_currency.code }} · {{ trip_budget.basis_label|lower }}
-                  {{ trip_budget.reference_budget }} {{ scenario.destination_currency.code }}.
+                  {{ trip_budget.reference_budget|grouped }} {{ scenario.destination_currency.code }}.
                 </p>
               {% endif %}
               {% if trip_budget.has_remaining_per_day %}
                 <p class="qa-saved-row__meta">
-                  About {{ trip_budget.remaining_per_day }}
+                  About {{ trip_budget.remaining_per_day|grouped }}
                   {{ scenario.destination_currency.code }} {{ trip_budget.day_label }}
                   · {{ trip_budget.days }} day{{ trip_budget.days|pluralize }}
                 </p>
@@ -523,7 +528,7 @@
             {% for entry in spend_entries %}
               <article class="qa-saved-row">
                 <div class="qa-saved-row__copy">
-                  <h3>{{ entry.amount|floatformat:"-12" }} {{ scenario.destination_currency.code }}</h3>
+                  <h3>{{ entry.amount|floatformat:"-12"|grouped }} {{ scenario.destination_currency.code }}</h3>
                   <p class="qa-saved-row__meta">
                     {{ entry.get_source_display }} · recorded {{ entry.recorded_at|date:"j M Y, H:i" }}
                   </p>
@@ -568,7 +573,7 @@
               <div>
                 <dt>Saved planning amount</dt>
                 <dd>
-                  {{ scenario.planning_destination_amount|floatformat:"-12" }}
+                  {{ scenario.planning_destination_amount|floatformat:"-12"|grouped }}
                   {{ scenario.destination_currency.code }}
                 </dd>
               </div>
@@ -807,9 +812,9 @@
           <article class="qa-saved-row">
             <div class="qa-saved-row__copy">
               <h3>
-                {{ latest_observation.input_amount|floatformat:"-12" }} {{ scenario.source_currency.code }}
+                {{ latest_observation.input_amount|floatformat:"-12"|grouped }} {{ scenario.source_currency.code }}
                 →
-                {{ latest_observation.output_amount|floatformat:"-12" }} {{ scenario.destination_currency.code }}
+                {{ latest_observation.output_amount|floatformat:"-12"|grouped }} {{ scenario.destination_currency.code }}
               </h3>
               <p>
                 Rate {{ latest_observation.rate|floatformat:"-18" }}
@@ -836,11 +841,11 @@
               <p class="qa-foundation-kicker">Since you saved this</p>
               <h3>{{ rate_comparison.difference_phrase }}</h3>
               <p>
-                For the same {{ scenario.source_amount|floatformat:"-12" }}
+                For the same {{ scenario.source_amount|floatformat:"-12"|grouped }}
                 {{ scenario.source_currency.code }}, the saved reference was
-                {{ rate_comparison.initial_output }} {{ scenario.destination_currency.code }}
+                {{ rate_comparison.initial_output|grouped }} {{ scenario.destination_currency.code }}
                 and the latest stored reference is
-                {{ rate_comparison.latest_output }} {{ scenario.destination_currency.code }}.
+                {{ rate_comparison.latest_output|grouped }} {{ scenario.destination_currency.code }}.
               </p>
               <p class="qa-saved-row__meta">
                 Reference-rate difference {{ rate_comparison.rate_change_percent }}%
@@ -877,8 +882,8 @@
                     {{ observation.rate|floatformat:"-18" }} {{ scenario.destination_currency.code }}
                   </p>
                   <p class="qa-saved-row__meta">
-                    {{ observation.input_amount|floatformat:"-12" }} {{ scenario.source_currency.code }}
-                    → {{ observation.output_amount|floatformat:"-12" }} {{ scenario.destination_currency.code }}
+                    {{ observation.input_amount|floatformat:"-12"|grouped }} {{ scenario.source_currency.code }}
+                    → {{ observation.output_amount|floatformat:"-12"|grouped }} {{ scenario.destination_currency.code }}
                     · effective {{ observation.effective_date|date:"j M Y" }}
                     · fetched {{ observation.fetched_at|date:"j M Y, H:i" }}
                     {% if observation.provider_keys %}· {{ observation.provider_keys|join:", " }}{% endif %}

@@ -36,7 +36,7 @@ The current product already includes:
 - a CSS custom-property integrity gate plus normalized narrow-layout spacing tokens;
 - Chromium page-level 430/390/360/320 mobile coverage, 640px/320px reflow evidence, Firefox/WebKit smoke, forced-colors/reduced-motion checks and Python/PostgreSQL CI.
 
-The original **92/100** figure is a historical planning snapshot, not a current score. The scoped functional roadmap is shipped through trusted Budget/Comparison AI, except #20 personalized trip covers, #33 voice interaction and the native widget half of #37. Remaining work in this plan is release evidence: final regression, zero-P1 verification, operational runbook/restore evidence and deployed RC certification. Broader product ideas remain future scope rather than blockers for this release candidate.
+The original **92/100** figure is a historical planning snapshot, not a current score. The scoped functional roadmap is shipped through trusted Budget/Comparison AI, except user-chosen covers in #20 (automatic landmark covers are shipped), #33 voice interaction and the native widget half of #37. Remaining work in this plan is release evidence: final regression, zero-P1 verification, operational runbook/restore evidence and deployed RC certification. Broader product ideas remain future scope rather than blockers for this release candidate.
 
 ### Current release status — 2026-12-22
 

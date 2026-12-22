@@ -5,14 +5,6 @@
   gap: clamp(3.75rem, 8vw, 7rem);
 }
 
-.qa-explore-overview {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(24rem, 1.1fr);
-  align-items: end;
-  gap: clamp(2rem, 6vw, 5rem);
-}
-
-.qa-explore-overview .qa-saved-section__heading h2,
 .qa-explore-collections > .qa-saved-section__heading h2,
 .qa-explore-directory > .qa-saved-section__heading h2 {
   max-width: 16ch;
@@ -20,52 +12,6 @@
   font-weight: 480;
   letter-spacing: -0.045em;
   line-height: 1.02;
-}
-
-.qa-explore-overview .qa-price-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.qa-explore-overview .qa-price-card__label {
-  min-height: 0;
-  color: var(--color-tertiary);
-  font-size: 0.7rem;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-}
-
-.qa-explore-overview .qa-price-card__price {
-  margin: 0;
-  color: var(--color-ink);
-  font-size: clamp(2rem, 4vw, 3.25rem);
-  font-variant-numeric: tabular-nums;
-  font-weight: 460;
-  letter-spacing: -0.055em;
-  line-height: 0.95;
-}
-
-.qa-explore-collections > .qa-saved-state {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(2rem, 5vw, 4rem) clamp(1.75rem, 4vw, 3.5rem);
-  margin-block-start: var(--qa-space-8);
-}
-
-.qa-explore-collection {
-  min-width: 0;
-  align-content: start;
-}
-
-.qa-explore-collection .qa-saved-section__heading {
-  min-height: 8rem;
-  align-content: start;
-}
-
-.qa-explore-collection .qa-saved-section__heading h3 {
-  max-width: 18ch;
-  font-size: clamp(1.35rem, 2.5vw, 1.9rem);
-  font-weight: 520;
-  letter-spacing: -0.04em;
 }
 
 .qa-explore-collection-item {
@@ -258,18 +204,8 @@
 }
 
 @media (max-width: 64rem) {
-  .qa-explore-overview,
-  .qa-explore-collections > .qa-saved-state,
   .qa-explore-region > .qa-saved-list {
     grid-template-columns: 1fr;
-  }
-
-  .qa-explore-overview .qa-price-grid {
-    max-width: 36rem;
-  }
-
-  .qa-explore-collection .qa-saved-section__heading {
-    min-height: 0;
   }
 }
 
@@ -285,11 +221,6 @@
     gap: var(--qa-space-12);
   }
 
-  .qa-explore-overview .qa-price-grid {
-    width: 100%;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .qa-explore-collection-item,
   .qa-explore-city-row {
     grid-template-columns: 1fr;
@@ -303,12 +234,6 @@
 
   .qa-explore-region {
     scroll-margin-top: 1rem;
-  }
-}
-
-@media (max-width: 22rem) {
-  .qa-explore-overview .qa-price-grid {
-    grid-template-columns: 1fr;
   }
 }
 
