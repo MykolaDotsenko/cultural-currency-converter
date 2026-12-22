@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from uuid import uuid4
@@ -882,3 +883,27 @@ def test_database_allows_only_one_initial_observation_per_scenario(reference_dat
             provider_keys=initial.provider_keys,
             stale=initial.stale,
         )
+
+
+@pytest.mark.django_db
+def test_real_exchange_rate_cannot_be_saved_without_its_source(reference_data):
+    eur, jpy, _fi, jp, tokyo, _ = reference_data
+    user = User.objects.create_user(username="sourceless-owner", password="StrongPass-482!")
+    conversion = _conversion()
+    sourceless = replace(conversion, quote=replace(conversion.quote, provider_keys=()))
+
+    with pytest.raises(SavedScenarioError):
+        create_saved_scenario(
+            user,
+            spec=SavedScenarioSpec(
+                kind=SavedScenarioKind.TRIP,
+                source_currency=eur,
+                destination_currency=jpy,
+                source_country=None,
+                destination_country=jp,
+                destination_city=tokyo,
+                source_amount=conversion.input_amount,
+            ),
+            conversion=sourceless,
+        )
+    assert not SavedScenario.objects.filter(user=user).exists()

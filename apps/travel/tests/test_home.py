@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 from unittest.mock import patch
 
@@ -68,7 +68,11 @@ def _conversion(
             rate=rate,
             requested_date=None,
             effective_date=effective_date,
-            fetched_at=datetime(2026, 10, 1, 8, tzinfo=UTC),
+            # A rate can never be effective after it was fetched.
+            fetched_at=max(
+                datetime(2026, 10, 1, 8, tzinfo=UTC),
+                datetime.combine(effective_date, time(12), tzinfo=UTC),
+            ),
             provider_policy=DEFAULT_SOURCE_POLICY,
             provider_keys=("ecb",),
             historical=False,
