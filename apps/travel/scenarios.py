@@ -327,7 +327,9 @@ def _create_observation(
         stale=conversion.stale,
     )
     try:
-        observation.full_clean()
+        # One currency has no external source to name; every real exchange rate must keep one.
+        exact = conversion.quote.base_currency == conversion.quote.quote_currency
+        observation.full_clean(exclude={"provider_keys"} if exact else None)
     except ValidationError as exc:
         raise SavedScenarioError(_validation_message(exc)) from exc
     observation.save()
