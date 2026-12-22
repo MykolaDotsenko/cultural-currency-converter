@@ -13,6 +13,7 @@ from django.urls import reverse
 from PIL import Image
 
 from apps.countries.models import City, Country, CountryCurrency, Currency
+from apps.exchange.ai_quota import AIQuotaSurface
 from apps.exchange.camera import (
     CameraAmountCandidate,
     CameraCandidateKind,
@@ -555,3 +556,26 @@ def test_camera_spend_handoff_requires_login(client, camera_scenario):
     assert response.status_code == 302
     assert reverse("login") in response.url
     assert scenario.spend_entries.count() == 0
+
+
+@pytest.mark.django_db
+def test_spent_camera_quota_never_sends_the_image_to_the_provider(client, camera_scenario):
+    owner, scenario = camera_scenario
+    client.force_login(owner)
+
+    with (
+        patch.dict("apps.exchange.ai_quota._LIMITS", {AIQuotaSurface.CAMERA: 0}),
+        patch("apps.travel.camera_web.build_camera_extraction_service") as service_factory,
+    ):
+        response = client.post(
+            reverse("camera_scan_saved_scenario", args=(scenario.pk,)),
+            {
+                "action": "scan",
+                "image": SimpleUploadedFile("menu.png", _png_bytes(), content_type="image/png"),
+            },
+        )
+
+    assert response.status_code == 429
+    assert "Retry-After" in response
+    assert "add the amount to the trip by hand" in _normalized_response_text(response)
+    service_factory.assert_not_called()

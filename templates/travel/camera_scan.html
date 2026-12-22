@@ -46,6 +46,14 @@
         <p>No amount was stored. You can return to the saved trip and add confirmed spend manually.</p>
       </section>
     {% endif %}
+    {% if quota_refusal %}
+      <section class="qa-saved-section"
+               role="status"
+               aria-labelledby="camera-quota-title">
+        <h2 id="camera-quota-title">{{ quota_refusal.title }}</h2>
+        <p>{{ quota_refusal.detail }} You can also add the amount to the trip by hand.</p>
+      </section>
+    {% endif %}
     <section class="qa-saved-section" aria-labelledby="camera-upload-title">
       <div class="qa-saved-section__heading">
         <div>

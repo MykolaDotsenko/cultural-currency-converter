@@ -15,6 +15,10 @@ from apps.culture.services import (
     build_destination_context,
 )
 
+# Every reviewed scope must stay reachable. Keep this above the curated country/city count:
+# a lower cap silently drops the last countries of the alphabet.
+EXPLORE_DESTINATION_LIMIT = 60
+
 
 @dataclass(frozen=True, slots=True)
 class ExploreDestination:
@@ -102,8 +106,10 @@ def build_explore_destinations(
     provenance/freshness rules used by the converter.
     """
 
-    if not 1 <= limit <= 24:
-        raise ValueError("Explore destination limit must be between 1 and 24.")
+    if not 1 <= limit <= EXPLORE_DESTINATION_LIMIT:
+        raise ValueError(
+            f"Explore destination limit must be between 1 and {EXPLORE_DESTINATION_LIMIT}."
+        )
 
     selected_date = as_of or timezone.localdate()
     cutoff = selected_date - PRICE_CONTEXT_MAX_AGE

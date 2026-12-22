@@ -15,6 +15,7 @@ from apps.exchange.ai.intents import (
     ensure_explanation_intent_available,
     parse_explanation_intent,
 )
+from apps.exchange.ai_quota import AIQuotaSurface, consume_ai_quota
 from apps.exchange.trusted_snapshot import (
     TrustedSnapshotTokenError,
     load_trusted_conversion_snapshot_token,
@@ -35,6 +36,7 @@ def conversion_explanation_view(
     explanation = None
     explanation_error = None
     response_status = 200
+    refusal = None
 
     try:
         snapshot = load_trusted_conversion_snapshot_token(token)
@@ -59,22 +61,27 @@ def conversion_explanation_view(
                 "detail": "Choose one of the suggested questions for this conversion.",
             }
         else:
-            service = explanation_service_factory()
-            preferences = explanation_preferences(request.user)
-            if preferences.locale == "en" and not preferences.focus_instruction_suffix:
-                delivery = service.explain(snapshot, intent=intent)
+            refusal = consume_ai_quota(request, AIQuotaSurface.EXPLANATION)
+            if refusal is None:
+                service = explanation_service_factory()
+                preferences = explanation_preferences(request.user)
+                if preferences.locale == "en" and not preferences.focus_instruction_suffix:
+                    delivery = service.explain(snapshot, intent=intent)
+                else:
+                    delivery = service.explain(
+                        snapshot,
+                        intent=intent,
+                        locale=preferences.locale,
+                        focus_instruction_suffix=preferences.focus_instruction_suffix,
+                    )
+                explanation = {
+                    "result": delivery.result,
+                    "cache_status": delivery.cache_status,
+                    "question": intent_spec.question,
+                }
             else:
-                delivery = service.explain(
-                    snapshot,
-                    intent=intent,
-                    locale=preferences.locale,
-                    focus_instruction_suffix=preferences.focus_instruction_suffix,
-                )
-            explanation = {
-                "result": delivery.result,
-                "cache_status": delivery.cache_status,
-                "question": intent_spec.question,
-            }
+                response_status = refusal.status
+                explanation_error = {"title": refusal.title, "detail": refusal.detail}
 
     fragment = is_htmx(request)
     context = {
@@ -86,5 +93,7 @@ def conversion_explanation_view(
         "components/converter/explanation.html" if fragment else "pages/conversion_explanation.html"
     )
     response = render(request, template, context, status=response_status)
+    if refusal is not None:
+        response["Retry-After"] = str(refusal.retry_after)
     patch_vary_headers(response, ["HX-Request"])
     return response

@@ -20,6 +20,7 @@ from apps.exchange.ai.packet_tokens import (
     GroundedPacketTokenError,
     load_grounded_packet_token,
 )
+from apps.exchange.ai_quota import AIQuotaSurface, consume_ai_quota
 from apps.exchange.web.common import is_htmx
 
 ServiceFactory = Callable[[], Any]
@@ -69,6 +70,7 @@ def _contextual_explanation_view(
     explanation = None
     explanation_error = None
     response_status = 200
+    refusal = None
     token = request.POST.get("grounded_explanation_token", "")
 
     try:
@@ -86,6 +88,12 @@ def _contextual_explanation_view(
             ),
         }
     else:
+        refusal = consume_ai_quota(request, AIQuotaSurface.EXPLANATION)
+
+    if refusal is not None:
+        response_status = refusal.status
+        explanation_error = {"title": refusal.title, "detail": refusal.detail}
+    elif explanation_error is None:
         try:
             delivery = explain_contextual_packet(
                 packet,
@@ -139,5 +147,7 @@ def _contextual_explanation_view(
         },
         status=response_status,
     )
+    if refusal is not None:
+        response["Retry-After"] = str(refusal.retry_after)
     patch_vary_headers(response, ["HX-Request"])
     return response

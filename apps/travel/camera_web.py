@@ -12,6 +12,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
+from apps.exchange.ai_quota import AIQuotaSurface, consume_ai_quota
 from apps.exchange.camera import (
     MAX_CAMERA_UPLOAD_BYTES,
     CameraImageError,
@@ -112,6 +113,13 @@ def camera_scan_saved_scenario(
     upload = upload_form.cleaned_data["image"]
     raw = upload.read(MAX_CAMERA_UPLOAD_BYTES + 1)
     content_type = str(getattr(upload, "content_type", "") or "")
+
+    refusal = consume_ai_quota(request, AIQuotaSurface.CAMERA)
+    if refusal is not None:
+        context["quota_refusal"] = refusal
+        response = render(request, "travel/camera_scan.html", context, status=refusal.status)
+        response["Retry-After"] = str(refusal.retry_after)
+        return response
 
     factory = service_factory or build_camera_extraction_service
     try:

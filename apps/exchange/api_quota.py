@@ -43,7 +43,7 @@ def _is_trusted(
     return any(address in network for network in networks)
 
 
-def _client_address(request: HttpRequest) -> str:
+def client_address(request: HttpRequest) -> str:
     """Identify the first untrusted hop from the *right* of a verified chain.
 
     A caller may prepend spoofed values. Only the immediately preceding hop
@@ -79,7 +79,7 @@ def _client_address(request: HttpRequest) -> str:
 
 
 def _origin_token(request: HttpRequest) -> str:
-    origin = _client_address(request)
+    origin = client_address(request)
 
     return hmac.new(
         settings.SECRET_KEY.encode("utf-8"),

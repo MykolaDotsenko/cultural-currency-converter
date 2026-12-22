@@ -14,6 +14,7 @@ from apps.countries.models import City, Country, CountryCurrency, Currency
 from apps.culture.models import CulturalProfile, TypicalPrice
 from apps.exchange.ai.packet_tokens import GroundedPacketTokenError
 from apps.exchange.ai.service import RuntimeExplanationService
+from apps.exchange.ai_quota import AIQuotaSurface
 from apps.exchange.comparison_snapshot import load_saved_comparison_token
 from apps.exchange.domain import DEFAULT_SOURCE_POLICY, RateQuote
 from apps.exchange.providers.base import FxProviderUnavailable
@@ -641,3 +642,27 @@ def test_comparison_frontend_exposes_full_backend_context_contract(
     assert b"Cards are commonly accepted for routine purchases." in body
     assert b"Use clearly identified ATMs and review disclosed fees." in body
     assert b"Follow reviewed local tipping customs." in body
+
+
+@pytest.mark.django_db
+def test_comparison_ai_spent_quota_never_builds_the_service(
+    client,
+    comparison_reference_data,
+    settings,
+):
+    settings.AI_RUNTIME_EXPLANATION_ENABLED = True
+
+    with (
+        patch.dict("apps.exchange.ai_quota._LIMITS", {AIQuotaSurface.EXPLANATION: 0}),
+        patch("apps.exchange.web.contextual_explanation.load_grounded_packet_token"),
+        patch("apps.exchange.views.build_contextual_explanation_service") as service_factory,
+    ):
+        response = client.post(
+            reverse("comparison_explanation"),
+            {"grounded_explanation_token": "valid"},
+            HTTP_HX_REQUEST="true",
+        )
+
+    assert response.status_code == 429
+    assert "Retry-After" in response
+    service_factory.assert_not_called()

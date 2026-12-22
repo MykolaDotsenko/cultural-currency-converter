@@ -9,7 +9,11 @@ from django.utils import timezone
 
 from apps.countries.models import CountryCurrency
 from apps.culture.city_profile import build_city_money_profile
-from apps.culture.explore import ExploreDestination, build_explore_destinations
+from apps.culture.explore import (
+    EXPLORE_DESTINATION_LIMIT,
+    ExploreDestination,
+    build_explore_destinations,
+)
 from apps.culture.models import CulturalProfile, StoryMoment
 from apps.culture.provenance import is_valid_provenance_url
 from apps.culture.services import build_destination_context
@@ -380,7 +384,7 @@ def build_explore_collections(
     destination_rows = (
         destinations
         if destinations is not None
-        else build_explore_destinations(as_of=selected_date, limit=24)
+        else build_explore_destinations(as_of=selected_date, limit=EXPLORE_DESTINATION_LIMIT)
     )
 
     items_by_kind: dict[ExploreCollectionKind, tuple[ExploreCollectionItem, ...]] = {

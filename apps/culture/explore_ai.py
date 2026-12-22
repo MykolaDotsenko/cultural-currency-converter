@@ -7,7 +7,11 @@ from enum import StrEnum
 
 from django.conf import settings
 
-from apps.culture.explore import ExploreDestination, build_explore_destinations
+from apps.culture.explore import (
+    EXPLORE_DESTINATION_LIMIT,
+    ExploreDestination,
+    build_explore_destinations,
+)
 from apps.culture.services import DestinationContext, build_destination_context
 from apps.exchange.ai.contracts import (
     ExplanationInsight,
@@ -130,7 +134,11 @@ def resolve_reviewed_explore_destination(
     *,
     destinations: tuple[ExploreDestination, ...] | None = None,
 ) -> ExploreDestination:
-    reviewed = destinations if destinations is not None else build_explore_destinations(limit=24)
+    reviewed = (
+        destinations
+        if destinations is not None
+        else build_explore_destinations(limit=EXPLORE_DESTINATION_LIMIT)
+    )
     normalized = token.strip()
     for destination in reviewed:
         if destination_token(destination) == normalized:
