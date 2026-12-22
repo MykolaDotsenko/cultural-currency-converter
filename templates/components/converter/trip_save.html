@@ -13,57 +13,59 @@
         The rate you save stays as it is. We check a new one only when you ask.
       </p>
     </div>
-    {% if user.is_authenticated %}
-      <form class="qa-trip-save-form"
-            method="post"
-            action="{% url 'save_trip_scenario' %}">
-        {% csrf_token %}
-        <input type="hidden" name="trip_context_token" value="{{ trip_save.token }}">
-        <label class="qa-field" for="trip-save-name">
+    <form class="qa-trip-save-form"
+          method="post"
+          {% if user.is_authenticated %}action="{% url 'save_trip_scenario' %}"{% else %}action="{% url 'create_device_trip' %}" data-device-trip-form data-saved-url="{% url 'saved_state' %}"{% endif %}>
+      {% csrf_token %}
+      <input type="hidden" name="trip_context_token" value="{{ trip_save.token }}">
+      <label class="qa-field" for="trip-save-name">
+        <span class="qa-field__label">
+          Trip name <span class="qa-field__optional">Optional</span>
+        </span>
+        <input class="qa-text-input"
+               id="trip-save-name"
+               type="text"
+               name="title"
+               maxlength="120"
+               autocomplete="off"
+               placeholder="{{ trip_save.destination_name }} trip">
+      </label>
+      <div class="qa-trip-save-form__dates">
+        <label class="qa-field" for="trip-save-start">
           <span class="qa-field__label">
-            Trip name <span class="qa-field__optional">Optional</span>
+            Starts <span class="qa-field__optional">Optional</span>
           </span>
           <input class="qa-text-input"
-                 id="trip-save-name"
-                 type="text"
-                 name="title"
-                 maxlength="120"
-                 autocomplete="off"
-                 placeholder="{{ trip_save.destination_name }} trip">
+                 id="trip-save-start"
+                 type="date"
+                 name="travel_start_date"
+                 autocomplete="off">
         </label>
-        <div class="qa-trip-save-form__dates">
-          <label class="qa-field" for="trip-save-start">
-            <span class="qa-field__label">
-              Starts <span class="qa-field__optional">Optional</span>
-            </span>
-            <input class="qa-text-input"
-                   id="trip-save-start"
-                   type="date"
-                   name="travel_start_date"
-                   autocomplete="off">
-          </label>
-          <label class="qa-field" for="trip-save-end">
-            <span class="qa-field__label">
-              Ends <span class="qa-field__optional">Optional</span>
-            </span>
-            <input class="qa-text-input"
-                   id="trip-save-end"
-                   type="date"
-                   name="travel_end_date"
-                   autocomplete="off">
-          </label>
-        </div>
-        <button class="qa-primary-button" type="submit">Save trip</button>
-      </form>
-    {% else %}
-      <div class="qa-trip-save-entry__signin">
-        <p>
-          Pair bookmarks can stay on this browser. A saved trip uses your account so its original
-          reference and later re-checks remain available across devices.
-        </p>
-        <a class="qa-primary-button"
-           href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Sign in to save trip</a>
+        <label class="qa-field" for="trip-save-end">
+          <span class="qa-field__label">
+            Ends <span class="qa-field__optional">Optional</span>
+          </span>
+          <input class="qa-text-input"
+                 id="trip-save-end"
+                 type="date"
+                 name="travel_end_date"
+                 autocomplete="off">
+        </label>
       </div>
-    {% endif %}
+      {% if user.is_authenticated %}
+        <button class="qa-primary-button" type="submit">Save trip</button>
+      {% else %}
+        <button class="qa-primary-button" type="submit" disabled>Save trip on this device</button>
+        <p class="qa-trip-save-entry__trust"
+           role="status"
+           data-device-trip-status>
+          No account needed. To see it on other devices too,
+          <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">sign in and save it there</a>.
+        </p>
+        <noscript>
+          <p class="qa-trip-save-entry__trust">Saving on this device needs JavaScript. Signing in works without it.</p>
+        </noscript>
+      {% endif %}
+    </form>
   </section>
 {% endwith %}

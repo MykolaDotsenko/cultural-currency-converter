@@ -727,6 +727,40 @@ def _scenario_metadata_from_snapshot(
     return source_currency, destination_currency, destination_country, destination_city
 
 
+def trip_spec_from_snapshot(
+    snapshot: TrustedBudgetContextSnapshot,
+    *,
+    title: str,
+    start_date: date | None,
+    end_date: date | None,
+) -> SavedScenarioSpec:
+    """Describe a trip from a trusted conversion, wherever the trip was kept before."""
+
+    (
+        source_currency,
+        destination_currency,
+        destination_country,
+        destination_city,
+    ) = _scenario_metadata_from_snapshot(snapshot)
+    return SavedScenarioSpec(
+        kind=SavedScenarioKind.TRIP,
+        title=title
+        or _scenario_default_title(
+            destination_country=destination_country,
+            destination_city=destination_city,
+            suffix="trip",
+        ),
+        source_currency=source_currency,
+        destination_currency=destination_currency,
+        source_country=None,
+        destination_country=destination_country,
+        destination_city=destination_city,
+        source_amount=snapshot.conversion.input_amount,
+        travel_start_date=start_date,
+        travel_end_date=end_date,
+    )
+
+
 @login_required
 @require_POST
 def save_trip_scenario(request: HttpRequest) -> HttpResponse:
@@ -744,13 +778,29 @@ def save_trip_scenario(request: HttpRequest) -> HttpResponse:
         )
         return redirect("converter")
 
+    planning_form = SavedScenarioPlanningForm(request.POST)
+    if not planning_form.is_valid():
+        logger.warning(
+            "saved_trip_scenario_rejected",
+            extra={
+                "error_code": "invalid_trip_planning",
+                "form_fields": sorted(planning_form.errors.keys()),
+            },
+        )
+        first_error = next(
+            (str(message) for errors in planning_form.errors.values() for message in errors),
+            "The saved trip details are invalid.",
+        )
+        messages.error(request, f"Could not save trip: {first_error}")
+        return redirect("converter")
+
     try:
-        (
-            source_currency,
-            destination_currency,
-            destination_country,
-            destination_city,
-        ) = _scenario_metadata_from_snapshot(snapshot)
+        spec = trip_spec_from_snapshot(
+            snapshot,
+            title=str(planning_form.cleaned_data.get("title") or ""),
+            start_date=planning_form.cleaned_data.get("travel_start_date"),
+            end_date=planning_form.cleaned_data.get("travel_end_date"),
+        )
     except (Currency.DoesNotExist, Country.DoesNotExist, City.DoesNotExist) as exc:
         logger.warning(
             "saved_trip_scenario_rejected",
@@ -777,41 +827,6 @@ def save_trip_scenario(request: HttpRequest) -> HttpResponse:
             "Saved trips are temporarily unavailable. Your conversion was not changed.",
         )
         return redirect("converter")
-
-    planning_form = SavedScenarioPlanningForm(request.POST)
-    if not planning_form.is_valid():
-        logger.warning(
-            "saved_trip_scenario_rejected",
-            extra={
-                "error_code": "invalid_trip_planning",
-                "form_fields": sorted(planning_form.errors.keys()),
-            },
-        )
-        first_error = next(
-            (str(message) for errors in planning_form.errors.values() for message in errors),
-            "The saved trip details are invalid.",
-        )
-        messages.error(request, f"Could not save trip: {first_error}")
-        return redirect("converter")
-
-    raw_title = str(planning_form.cleaned_data.get("title") or "")
-    title = raw_title or _scenario_default_title(
-        destination_country=destination_country,
-        destination_city=destination_city,
-        suffix="trip",
-    )
-    spec = SavedScenarioSpec(
-        kind=SavedScenarioKind.TRIP,
-        title=title,
-        source_currency=source_currency,
-        destination_currency=destination_currency,
-        source_country=None,
-        destination_country=destination_country,
-        destination_city=destination_city,
-        source_amount=snapshot.conversion.input_amount,
-        travel_start_date=planning_form.cleaned_data.get("travel_start_date"),
-        travel_end_date=planning_form.cleaned_data.get("travel_end_date"),
-    )
 
     try:
         scenario = create_saved_scenario(

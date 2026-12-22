@@ -1,9 +1,11 @@
 {% extends "base.html" %}
+{% load vite %}
 {% block title %}Saved & recent · Cultural Currency Converter{% endblock %}
 {% block head_meta %}
   <meta name="robots" content="noindex">
   <meta name="description"
         content="Review saved travel-money scenarios, currency pairs and recent conversion history.">
+  {% vite_asset "frontend/src/styles/pages/saved-trips.css" %}
 {% endblock %}
 {% block content %}
   <section class="qa-foundation-intro qa-saved-intro"
@@ -18,8 +20,8 @@
       </p>
     {% else %}
       <p class="qa-foundation-lede">
-        These favourites and recent conversions are stored only in this browser. They are not
-        uploaded to an account or copied to the server.
+        Everything here is kept in this browser, without an account. The server draws your trips and
+        checks rates when you ask, but keeps no copy.
       </p>
     {% endif %}
   </section>
@@ -63,6 +65,7 @@
         {% include "travel/returning_trip_home.html" with returning_trip_home=saved_trip_focus %}
       </section>
     {% endif %}
+    {% include "travel/device_trips.html" %}
     {% if not user.is_authenticated %}
       <section class="qa-saved-section qa-trip-drafts"
                aria-labelledby="local-trip-drafts-title">

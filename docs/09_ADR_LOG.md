@@ -302,6 +302,22 @@ Prices alone understate how heavy a sum was: people also earned less. Next to to
 
 **Revisit when:** a reviewed wage or household-income series becomes available.
 
+## ADR-026 — Trips without an account are signed by the server and kept by the browser
+
+**Status:** active
+
+Saving a trip used to start with a sign-in wall, so most first visits left nothing to come back to.
+
+**Decision:** the server signs the shown result (sum, rate, date, destination, title and travel dates) and returns it as opaque text. The browser keeps up to ten such texts. The server stores no copy. It draws the cards and checks a new rate only when the browser sends a trip back.
+
+**Why signed:** a trip moved to an account becomes an immutable FX observation. The signature proves that this service really showed that rate, so nobody can plant an invented one. The offer on the result expires after a day; a kept trip does not, because its own signature covers it.
+
+**Moving to an account:** only by an explicit action after sign-in. Each trip has an identifier that is unique per account (`import_key`), so a repeated or interrupted move cannot create a copy, and only confirmed trips leave the browser.
+
+**Limits:** clearing site data deletes the trips. Rotating `SECRET_KEY` without a fallback key makes them unreadable, and the card then says so. Budget and shopping scenarios still need an account.
+
+**Revisit when:** trips need to reach a second device without an account.
+
 ## Adding/changing a decision
 
 Create or update an ADR when a change affects a durable project-wide choice.

@@ -77,8 +77,12 @@ def create_saved_scenario(
     *,
     spec: SavedScenarioSpec,
     conversion: ConversionResult,
+    import_key: UUID | None = None,
 ) -> SavedScenario:
-    """Create one user-owned scenario with an immutable initial FX observation."""
+    """Create one user-owned scenario with an immutable initial FX observation.
+
+    ``import_key`` names a trip that came from a browser: importing it again returns the first copy.
+    """
 
     if not user.is_authenticated or user.pk is None:
         raise SavedScenarioError("Authentication is required to save a scenario.")
@@ -116,6 +120,10 @@ def create_saved_scenario(
     user_model = get_user_model()
     with transaction.atomic():
         user_model.objects.select_for_update().get(pk=user.pk)
+        if import_key is not None:
+            imported = SavedScenario.objects.filter(user=user, import_key=import_key).first()
+            if imported is not None:
+                return imported
         if SavedScenario.objects.filter(user=user).count() >= MAX_ACCOUNT_SCENARIOS:
             raise SavedScenarioError(
                 f"An account may store at most {MAX_ACCOUNT_SCENARIOS} saved scenarios."
@@ -123,6 +131,7 @@ def create_saved_scenario(
 
         scenario = SavedScenario(
             user=user,
+            import_key=import_key,
             kind=spec.kind,
             title=spec.title.strip(),
             source_currency=spec.source_currency,

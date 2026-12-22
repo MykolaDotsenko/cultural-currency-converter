@@ -33,7 +33,8 @@ def test_current_conversion_surfaces_canon_decision_layer_and_cultural_portal(
     assert 'data-decision-card="budget"' in body
     assert "What does this money mean there?" in body
     assert "Keep this trip, not just the currency pair." in body
-    assert "Sign in to save trip" in body
+    assert "Save trip on this device" in body
+    assert "sign in and save it there" in body
     assert "data-trip-save-entry" in body
     assert "Culture &amp; currency portal" in body
     assert "Discover the place behind the money." in body

@@ -1,0 +1,39 @@
+{# Trips kept in this browser. JavaScript reads them; without it the section stays hidden. #}
+<section class="qa-saved-section qa-device-trips"
+         aria-labelledby="device-trips-title"
+         data-device-trips
+         data-cards-url="{% url 'device_trip_cards' %}"
+         data-check-url="{% url 'check_device_trip' %}"
+         data-import-url="{% if user.is_authenticated %}{% url 'import_device_trips' %}{% endif %}"
+         data-csrf-token="{{ csrf_token }}"
+         {% if user.is_authenticated %}hidden{% endif %}>
+  <div class="qa-saved-section__heading">
+    <div>
+      <p class="qa-foundation-kicker">On this device</p>
+      <h2 id="device-trips-title">Your trips</h2>
+      {% if user.is_authenticated %}
+        <p>You saved these before signing in. Move them to your account to open them anywhere.</p>
+      {% else %}
+        <p>
+          Kept in this browser only. Clearing site data removes them.
+          <a href="{% url 'login' %}?next={{ request.path|urlencode }}">Sign in</a> to keep them in an
+          account.
+        </p>
+      {% endif %}
+    </div>
+    {% if user.is_authenticated %}
+      <button class="qa-primary-button"
+              type="button"
+              data-device-trips-import>Move to my account</button>
+    {% endif %}
+  </div>
+  <p class="qa-saved-state__storage-note"
+     role="status"
+     data-device-trips-status
+     hidden></p>
+  <div class="qa-device-trips__list" data-device-trips-list></div>
+  <p class="qa-saved-empty" data-device-trips-empty>
+    <span>Trips you save appear here. Convert an amount for a country you want to visit, then choose Save trip.</span>
+    <a class="qa-saved-row__text-action" href="{% url 'converter' %}">Convert an amount</a>
+  </p>
+</section>

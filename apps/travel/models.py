@@ -459,6 +459,8 @@ class SavedScenario(models.Model):
         on_delete=models.CASCADE,
         related_name="saved_scenarios",
     )
+    # Set only for a trip moved here from a browser, so a repeated import cannot copy it.
+    import_key = models.UUIDField(null=True, blank=True, editable=False)
     kind = models.CharField(max_length=16, choices=SavedScenarioKind.choices)
     title = models.CharField(max_length=120, blank=True)
     source_currency = models.ForeignKey(
@@ -532,6 +534,11 @@ class SavedScenario(models.Model):
     class Meta:
         ordering = ("-updated_at", "-id")
         constraints = [
+            models.UniqueConstraint(
+                fields=("user", "import_key"),
+                condition=Q(import_key__isnull=False),
+                name="unique_scenario_import_per_user",
+            ),
             models.CheckConstraint(
                 condition=Q(kind__in=SavedScenarioKind.values),
                 name="scenario_kind_valid",
