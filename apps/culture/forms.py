@@ -7,7 +7,10 @@ from django.utils import timezone
 
 from apps.countries.models import Country, Currency
 from apps.culture.explore_ai import available_explore_explanation_intents
+from apps.culture.money_history import MONEY_COUNTRIES, load_money_history
 from apps.culture.story import StoryRequest
+from apps.culture.time_machine import DIRECTION_NOW, DIRECTION_THEN, year_range
+from apps.exchange.forms import parse_amount_text
 
 
 class ExploreExplanationForm(forms.Form):
@@ -110,4 +113,72 @@ class CurrentDestinationContextForm(forms.Form):
         if not Currency.objects.filter(code=currency_code).exists():
             self.add_error("currency", "Unknown destination currency.")
 
+        return cleaned
+
+
+class TimeMachineForm(forms.Form):
+    """One trip through time. Every field has a plain default, so a shared link stays readable."""
+
+    country = forms.ChoiceField(label="Country")
+    year = forms.IntegerField(
+        label="Year",
+        error_messages={"required": "Enter a year.", "invalid": "Enter a year such as 1972."},
+    )
+    amount = forms.CharField(
+        label="Amount", max_length=24, error_messages={"required": "Enter an amount."}
+    )
+    direction = forms.ChoiceField(
+        label="This is",
+        choices=((DIRECTION_THEN, "money of that year"), (DIRECTION_NOW, "today's money")),
+        required=False,
+    )
+    to = forms.ChoiceField(label="Then take it to", required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        countries = sorted((country.name, code) for code, country in MONEY_COUNTRIES.items())
+        choices = [(code, name) for name, code in countries]
+        self.fields["country"].choices = choices
+        # Rates are recorded against the US dollar, so the United States has no row of its own.
+        rates = {"US", *load_money_history().exchange_rates}
+        self.fields["to"].choices = [
+            ("", "Choose for me"),
+            *((code, name) for code, name in choices if code in rates),
+        ]
+        for name in ("country", "direction", "to"):
+            self.fields[name].widget.attrs["class"] = "qa-native-select"
+        for name in ("year", "amount"):
+            self.fields[name].widget.attrs["class"] = "qa-native-input"
+        self.fields["year"].widget.attrs.update(
+            {"min": min(year_range(code)[0] for code in MONEY_COUNTRIES), "inputmode": "numeric"}
+        )
+        self.fields["amount"].widget.attrs.update({"inputmode": "decimal", "autocomplete": "off"})
+
+    def clean_direction(self) -> str:
+        return self.cleaned_data["direction"] or DIRECTION_THEN
+
+    def clean(self):
+        cleaned = super().clean()
+        country = MONEY_COUNTRIES.get(cleaned.get("country", ""))
+        year = cleaned.get("year")
+        if country is None or year is None:
+            return cleaned
+        first, last = year_range(country.iso2)
+        if not first <= year <= last:
+            self.add_error("year", f"For {country.name}, choose a year from {first} to {last}.")
+            return cleaned
+        if "amount" in cleaned:
+            era = (
+                country.current_era
+                if cleaned.get("direction") == DIRECTION_NOW
+                else country.era(year)
+            )
+            try:
+                amount = parse_amount_text(cleaned["amount"], minor_units=era.minor_units)
+            except forms.ValidationError as exc:
+                self.add_error("amount", exc)
+            else:
+                if amount <= 0:
+                    self.add_error("amount", "Enter an amount above zero.")
+                cleaned["amount"] = amount
         return cleaned

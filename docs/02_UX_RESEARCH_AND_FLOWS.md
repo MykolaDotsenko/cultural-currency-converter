@@ -88,6 +88,10 @@ Historical mode should make the temporal boundary obvious:
 
 Historical charts and Then & Now are explanatory features, not trading/investment surfaces.
 
+### Time machine
+
+The time machine starts with a question, not a form: today’s trip names a country, a year and a sum, and offers three guesses. The answer leads with one number in today’s money; prices, the border crossing, the currency and the price line follow. Every step onward is one tap: the next year, another decade, another country, a surprise. All trips are plain links, so they work without JavaScript and can be shared. There are no streaks, scores or reminders; the reason to return is a new trip each day.
+
 ## Current Real Payment Estimate
 
 The shipped current-conversion flow includes a progressive Real Payment Estimate for non-identity currency pairs.

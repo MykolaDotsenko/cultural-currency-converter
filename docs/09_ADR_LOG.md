@@ -266,6 +266,26 @@ Choosing a country or currency turns that half of the converter into the country
 
 **Revisit when:** editors need to change the photographs without a release, or the set grows enough to matter for repository size.
 
+## ADR-024 — The time machine estimates past purchasing power from yearly consumer price indexes
+
+**Status:** active
+
+`/time-machine/` answers "what was this money worth?" for 15 countries from 1960 on. It replaces the earlier position that purchasing power over time stays research until a defensible method exists: this is that method, with its limits on the page.
+
+**Method:** an amount is converted to the current currency at the fixed official changeover ratio, then multiplied by the ratio of two yearly national consumer price indexes. Estimates are rounded to three significant digits and always called "about". A trip across a border uses the average market exchange rate of the year and then the destination's own index; both sides are compared in the last year both records cover.
+
+**Data:** World Bank consumer price index (CC BY 4.0), Federal Reserve H.10 yearly average rates through the `datasets/exchange-rates` package (PDDL) and The Economist's Big Mac prices (CC BY 4.0). `scripts/build_money_history.py` turns reviewed local copies into `apps/culture/data/money_history.json`, which records retrieval date and file checksums. The page never calls a provider and never reads the database for these figures.
+
+**What it does not claim:** wages, rent, living standards, what one person could afford, or which country was cheaper. An index follows a changing national basket, so distant years are rougher. Missing evidence is stated and never filled in: Poland has no exchange-rate row, and Big Mac prices start in different years. Poland before 1990 carries an extra note, because official prices hid shortages.
+
+**Relation to historical FX:** they stay separate. A historical exchange rate alone still says nothing about purchasing power, and Historical Series, saved results and budgets do not use this index.
+
+**Photographs:** a trip shows a licensed street photograph from those years when one is on file (`apps/culture/period_photos.py`), captioned with its real place and date. Otherwise it shows today's landmark, labelled "Today". A photograph never supports a price.
+
+**Styles:** the page has its own stylesheet under a separate 3 KiB budget, so other pages do not pay for it.
+
+**Revisit when:** a source changes its method or licence, a country joins the euro, or wage data of equal quality becomes available.
+
 ## Adding/changing a decision
 
 Create or update an ADR when a change affects a durable project-wide choice.

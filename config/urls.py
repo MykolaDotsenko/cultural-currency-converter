@@ -9,6 +9,7 @@ from apps.common.health import health_live, health_ready, health_revision
 from apps.common.pwa import favicon, offline_shell, service_worker, web_app_manifest
 from apps.common.security import csp_report
 from apps.common.views import converter_preview, rate_series_preview, shell_preview
+from apps.culture.time_machine_views import time_machine
 from apps.culture.views import (
     city_money_profile,
     country_money_profile,
@@ -137,6 +138,7 @@ urlpatterns = [
     path("payment/estimate/", payment_estimate, name="payment_estimate"),
     path("budget/interpret/", budget_interpretation, name="budget_interpretation"),
     path("budget/explain/", budget_explanation, name="budget_explanation"),
+    path("time-machine/", time_machine, name="time_machine"),
     path("story/", money_culture_story, name="money_culture_story"),
     path(
         "destination/current-context/",

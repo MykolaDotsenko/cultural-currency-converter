@@ -7,6 +7,9 @@ const repositoryRoot = fileURLToPath(new URL("../", import.meta.url));
 const buildDirectory = fileURLToPath(new URL("../static/build/", import.meta.url));
 const cacheDirectory = fileURLToPath(new URL("./node_modules/.vite/", import.meta.url));
 const applicationEntry = fileURLToPath(new URL("./src/app.ts", import.meta.url));
+const timeMachineStyles = fileURLToPath(
+  new URL("./src/styles/pages/time-machine.css", import.meta.url),
+);
 const developmentOrigin = "http://127.0.0.1:5173";
 const productionAssetBase = "/static/build/";
 
@@ -28,6 +31,7 @@ export default defineConfig(({ command }) => ({
     rolldownOptions: {
       input: {
         app: applicationEntry,
+        "page-time-machine": timeMachineStyles,
       },
     },
   },

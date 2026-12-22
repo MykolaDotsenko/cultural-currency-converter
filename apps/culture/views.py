@@ -46,6 +46,7 @@ from apps.culture.media import select_destination_media
 from apps.culture.presentation import build_destination_context_component
 from apps.culture.services import build_destination_context
 from apps.culture.story import compose_story
+from apps.culture.time_machine_presentation import daily_trip_component
 from apps.exchange.ai_quota import AIQuotaSurface, consume_ai_quota
 from apps.media.models import MediaRole
 from apps.media.presentation import (
@@ -272,6 +273,7 @@ def explore(request: HttpRequest) -> HttpResponse:
             "explore_regions": region_components,
             "explore_collections": collection_components,
             "explore_stats": explore_stats,
+            "daily_trip": daily_trip_component(selected_date),
             "explore_error": explore_error,
             "explore_collection_error": collection_error,
             "explore_navigation_error": navigation_error,

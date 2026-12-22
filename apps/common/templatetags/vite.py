@@ -159,6 +159,12 @@ def _render_production_asset(entry: str) -> SafeString:
     entry_chunk = _require_chunk(manifest, entry)
     imported_chunks = _imported_chunks(manifest, entry)
 
+    if entry.endswith(".css"):
+        # A page stylesheet has no script of its own.
+        return format_html(
+            '<link rel="stylesheet" href="{}">', _static_asset_url(str(entry_chunk["file"]))
+        )
+
     css_files = list(_string_list(entry_chunk, "css", chunk_key=entry))
     for imported_chunk in imported_chunks:
         imported_file = str(imported_chunk["file"])

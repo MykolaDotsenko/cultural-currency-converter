@@ -12,6 +12,7 @@ from django.utils.formats import date_format
 from apps.common.number_text import group_thousands
 from apps.countries.scene_presentation import build_country_scene_map, country_scene_component
 from apps.countries.theme_profiles import country_theme_key, country_theme_profile
+from apps.culture.time_machine_presentation import conversion_time_link, daily_trip_component
 from apps.exchange.ai.intents import available_explanation_intents
 from apps.exchange.budget_presentation import build_budget_component
 from apps.exchange.domain import ConversionResult, ObservationGranularity
@@ -443,6 +444,12 @@ def build_result_component(
             "href": share_href,
             "label": "Share conversion",
         },
+        "time_machine": conversion_time_link(
+            country_code=source_country_code,
+            currency_code=result.quote.base_currency,
+            amount=result.input_amount,
+            year=story_date.year if historical else None,
+        ),
         "money_culture_story": {
             "href": f"{reverse('money_culture_story')}?{urlencode(story_params)}",
             "historical": historical,
@@ -647,6 +654,7 @@ def build_converter_context(
     return {
         "form": form,
         "country_scenes": build_country_scene_map(),
+        "daily_trip": daily_trip_component(timezone.localdate()),
         "source": _selection_context(form, "source"),
         "destination": _selection_context(form, "destination"),
         "result_component": (

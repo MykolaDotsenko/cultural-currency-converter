@@ -490,6 +490,11 @@
                 Open a short sourced snapshot first, then go deeper into currency eras and reviewed
                 money history only if you want to.
               </p>
+              {% if result_component.time_machine %}
+                <p>
+                  <a href="{{ result_component.time_machine.href }}">{{ result_component.time_machine.label }}</a>
+                </p>
+              {% endif %}
             </div>
             <a class="qa-secondary-button"
                href="{{ result_component.money_culture_story.href }}"
@@ -621,6 +626,9 @@
   {% include "components/converter/picker_dialog.html" with side="source" role_label="source" %}
   {% include "components/converter/picker_dialog.html" with side="destination" role_label="destination" %}
   {% if money_studio_visible %}
+    {% if daily_trip %}
+      {% include "components/culture/daily_trip_card.html" %}
+    {% endif %}
     {% include "components/converter/money_studio.html" %}
   {% endif %}
 </section>

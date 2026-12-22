@@ -1,0 +1,68 @@
+<figure class="qa-tm-chart" aria-labelledby="time-machine-chart-title">
+  <figcaption>
+    <h2 id="time-machine-chart-title">How prices climbed in {{ trip.place }}</h2>
+    <p>
+      What the same shopping cost each year, counted in today’s {{ trip.today_money }}.
+      {% if trip.charts.0.bands %}The strip below the years shows what people paid with.{% endif %}
+    </p>
+  </figcaption>
+  {% for chart in trip.charts %}
+    <svg class="qa-tm-chart__svg qa-tm-chart__svg--{{ chart.name }}"
+         viewBox="0 0 {{ chart.width }} {{ chart.height }}"
+         aria-hidden="true"
+         focusable="false">
+      {% for tick in chart.ticks %}
+        <line class="qa-tm-chart__grid" x1="{{ chart.left }}" x2="{{ chart.right }}" y1="{{ tick.y }}" y2="{{ tick.y }}" />
+        <text class="qa-tm-chart__label" x="{{ chart.left|add:-8 }}" y="{{ tick.y }}" dy="4" text-anchor="end">{{ tick.label }}</text>
+      {% endfor %}
+      {% for year in chart.years %}
+        <text class="qa-tm-chart__label" x="{{ year.x }}" y="{{ chart.axis_y }}" text-anchor="middle">{{ year.label }}</text>
+      {% endfor %}
+      {% for band in chart.bands %}
+        <rect class="qa-tm-chart__band" x="{{ band.x }}" y="{{ chart.band_y }}" width="{{ band.width }}" height="20" rx="3" />
+        {% if band.label %}
+          <text class="qa-tm-chart__band-label" x="{{ band.middle }}" y="{{ chart.band_text_y }}" text-anchor="middle">{{ band.label }}</text>
+        {% endif %}
+      {% endfor %}
+      <polygon class="qa-tm-chart__area" points="{{ chart.area }}" />
+      <polyline class="qa-tm-chart__line" points="{{ chart.line }}" />
+      <line class="qa-tm-chart__now" x1="{{ chart.marker.x }}" x2="{{ chart.marker.x }}" y1="{{ chart.top }}" y2="{{ chart.baseline }}" />
+      <circle class="qa-tm-chart__dot" cx="{{ chart.end.x }}" cy="{{ chart.end.y }}" r="5" />
+      <circle class="qa-tm-chart__dot" cx="{{ chart.marker.x }}" cy="{{ chart.marker.y }}" r="6" />
+      <text class="qa-tm-chart__marker" x="{{ chart.marker.text_x }}" y="{{ chart.top }}" dy="-8" text-anchor="{{ chart.marker.anchor }}">{{ trip.year }}: {{ trip.marker_text }}</text>
+      {% if chart.slots %}
+        <g hx-target="#time-machine-view" hx-select="#time-machine-view" hx-select-oob="#time-machine-status:innerHTML" hx-swap="outerHTML transition:true show:none" hx-push-url="true">
+        {% for slot in chart.slots %}
+          <g class="qa-tm-chart__slot" hx-get="{{ slot.url }}">
+          <title>Go to {{ slot.year }}</title>
+          <rect x="{{ slot.x }}" y="{{ chart.top }}" width="{{ slot.width }}" height="{{ chart.height_plot }}" />
+          <circle cx="{{ slot.cx }}" cy="{{ slot.cy }}" r="5" />
+          </g>
+        {% endfor %}
+        </g>
+      {% endif %}
+    </svg>
+  {% endfor %}
+  <details class="qa-tm-chart__table">
+    <summary class="qa-tool-panel__toggle">See the numbers by decade</summary>
+    <table>
+      <caption class="qa-visually-hidden">
+        What the same shopping cost in {{ trip.place }}, in the money of each year
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Year</th>
+          <th scope="col">The same shopping cost</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in trip.table %}
+          <tr>
+            <th scope="row">{{ row.year }}</th>
+            <td>{{ row.price }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </details>
+</figure>
