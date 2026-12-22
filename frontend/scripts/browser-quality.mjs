@@ -2175,12 +2175,9 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
       const registration = await navigator.serviceWorker.register("/service-worker.js", {
         scope: "/",
       });
+      // The reload below hands the page to the active worker. Waiting for "controllerchange" here
+      // hung forever whenever the worker had claimed its clients before this page existed.
       await navigator.serviceWorker.ready;
-      if (!navigator.serviceWorker.controller) {
-        await new Promise((resolve) => {
-          navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true });
-        });
-      }
       return registration.scope;
     });
     await page.reload({ waitUntil: "networkidle" });
