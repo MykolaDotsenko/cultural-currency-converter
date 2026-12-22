@@ -117,7 +117,8 @@ def test_shared_currency_name_offers_answers_that_work():
 @pytest.mark.django_db
 class TestQuickPhraseView:
     @pytest.fixture(autouse=True)
-    def reference_data(self):
+    def reference_data(self, settings):
+        settings.VITE_DEV_SERVER_ENABLED = True
         call_command("seed_reference_data", verbosity=0)
         call_command("seed_destination_context", verbosity=0)
 
