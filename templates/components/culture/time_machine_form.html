@@ -1,0 +1,39 @@
+<form method="get" action="{% url 'time_machine' %}" class="qa-tm-form">
+  {% if form.errors %}
+    <div class="qa-inline-alert qa-inline-alert--error"
+         id="time-machine-errors"
+         role="alert">
+      <h3>Check these details</h3>
+      <ul>
+        {% for field in form %}
+          {% for error in field.errors %}
+            <li><a href="#{{ field.id_for_label }}">{{ field.label }}: {{ error }}</a></li>
+          {% endfor %}
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+  <div class="qa-tm-form__fields">
+    <label class="qa-field">
+      <span class="qa-field__label">{{ form.country.label }}</span>
+      {{ form.country }}
+    </label>
+    <label class="qa-field{% if form.year.errors %} qa-field--error{% endif %}">
+      <span class="qa-field__label">{{ form.year.label }}</span>
+      {{ form.year }}
+    </label>
+    <label class="qa-field{% if form.amount.errors %} qa-field--error{% endif %}">
+      <span class="qa-field__label">{{ form.amount.label }}</span>
+      {{ form.amount }}
+    </label>
+    <label class="qa-field">
+      <span class="qa-field__label">{{ form.direction.label }}</span>
+      {{ form.direction }}
+    </label>
+    <label class="qa-field">
+      <span class="qa-field__label">{{ form.to.label }}</span>
+      {{ form.to }}
+    </label>
+  </div>
+  <button class="qa-primary-button" type="submit">Travel there</button>
+</form>

@@ -1,0 +1,49 @@
+{% if daily %}
+  <section class="qa-tm-hero" aria-labelledby="time-machine-title">
+    {% if daily.scene %}
+      {% include "components/country/landmark_cover.html" with scene=daily.scene modern_photo=daily.modern_photo modifier="tm" sizes="(min-width: 64rem) 34rem, 100vw" %}
+    {% endif %}
+    <div class="qa-tm-hero__body">
+      <p class="qa-foundation-kicker">Time machine · trip of the day, {{ daily.date }}</p>
+      <h1 id="time-machine-title">{{ daily.country_name }} <span class="qa-tm-year">{{ daily.year }}</span></h1>
+      <p class="qa-tm-question">
+        You have <strong>{{ daily.amount }}</strong> in your pocket. What is that in today’s money?
+      </p>
+      <ul class="qa-tm-options" aria-label="Your guess">
+        {% for option in daily.options %}
+          <li><a class="qa-secondary-button" href="{{ option.url }}">{{ option.text }}</a></li>
+        {% endfor %}
+      </ul>
+      <p class="qa-tm-links">
+        <a href="{{ daily.url }}">Just show me</a>
+        <a href="{% url 'time_machine' %}?surprise=1" rel="nofollow">Surprise me instead</a>
+      </p>
+    </div>
+  </section>
+{% else %}
+  <section class="qa-foundation-intro" aria-labelledby="time-machine-title">
+    <p class="qa-foundation-kicker">Time machine</p>
+    <h1 id="time-machine-title">That trip needs a small fix.</h1>
+  </section>
+{% endif %}
+<section class="qa-tool-panel" aria-labelledby="time-machine-form-title">
+  <h2 id="time-machine-form-title" class="qa-tm-heading">Choose your own year</h2>
+  {% include "components/culture/time_machine_form.html" %}
+</section>
+{% if featured_stops %}
+  <section aria-labelledby="time-machine-stops-title">
+    <h2 id="time-machine-stops-title" class="qa-tm-heading">Years when money itself changed</h2>
+    <ul class="qa-tm-cards">
+      {% for stop in featured_stops %}
+        <li>
+          <a class="qa-tm-card qa-tm-card--link" href="{{ stop.url }}">
+            <span class="qa-foundation-kicker">{{ stop.place }}</span>
+            <strong class="qa-tm-year">{{ stop.year }}</strong>
+            <span>{{ stop.teaser }}</span>
+            <span class="qa-tm-card__sum">{{ stop.then }} <span aria-hidden="true">→</span> about {{ stop.now }} today</span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}

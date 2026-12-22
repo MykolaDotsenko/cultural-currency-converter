@@ -489,7 +489,7 @@ Keep source and destination culturally legible together without creating two unr
 
 Enforce the invariant:
 
-**historical FX is not historical purchasing power.**
+**historical FX is not historical purchasing power.** The time machine estimates purchasing power separately, from price indexes (ADR-024).
 
 Audit code, templates, copy and tests for misleading language.
 

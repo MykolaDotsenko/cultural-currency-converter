@@ -35,6 +35,7 @@ const SURFACES = [
     name: "money-culture-story",
     path: "/story/?source_country=FI&source_currency=EUR&destination_country=JP&destination_currency=JPY&selected_date=2026-09-21&historical=0",
   },
+  { name: "time-machine", path: "/time-machine/?country=FI&year=1972&amount=100" },
   { name: "saved-state", path: "/saved/" },
   { name: "account-login", path: "/accounts/login/" },
   { name: "account-signup", path: "/accounts/signup/" },
@@ -1957,7 +1958,9 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
     feeProfileSection.getByRole("button", { name: "Delete", exact: true }).click(),
   ]);
   await page.getByText("Payment fee profile deleted.", { exact: false }).waitFor();
-  await page.getByText("None yet. Convert an amount, estimate a payment", { exact: false }).waitFor();
+  await page
+    .getByText("None yet. Convert an amount, estimate a payment", { exact: false })
+    .waitFor();
   await page.evaluate(
     ({ key, recent }) => {
       const state = JSON.parse(localStorage.getItem(key) ?? "{}");
@@ -3574,6 +3577,55 @@ async function assertCountryMoneyGuideQuality(page) {
   await assertAxe(page, "country-guide/interactive");
 }
 
+async function assertTimeMachineFlow(page, consoleErrors) {
+  await page.goto(`${BASE_URL}/time-machine/`, { waitUntil: "load" });
+  await page.getByText("trip of the day", { exact: false }).first().waitFor();
+  const guesses = page.locator('a[href*="guess="]');
+  assert((await guesses.count()) === 3, "time-machine: the daily question needs three answers");
+  await guesses.nth(1).click();
+  await page.getByText("You guessed", { exact: false }).waitFor();
+
+  await page.goto(`${BASE_URL}/time-machine/?country=FI&year=1972&amount=100`, {
+    waitUntil: "load",
+  });
+  await assertLandmarkCover(page, "Aleksanterinkatu, Helsinki, November 1968");
+  await page.evaluate(() => {
+    window.__timeMachineDocument = true;
+  });
+  await page.getByRole("link", { name: "1980", exact: true }).click();
+  await page.waitForURL(/year=1980/);
+  await page.getByRole("heading", { level: 1, name: "Finland 1980" }).waitFor();
+  const arrived = await page.evaluate(() => ({
+    sameDocument: window.__timeMachineDocument === true,
+    focused: document.activeElement?.id ?? "",
+    status: document.querySelector("#time-machine-status")?.textContent?.trim() ?? "",
+    title: document.title,
+  }));
+  assert(
+    arrived.sameDocument &&
+      arrived.focused === "tm-stop-1980" &&
+      arrived.status.startsWith("Finland, 1980:") &&
+      arrived.title.includes("Finland, 1980"),
+    `time-machine: changing the year lost focus, title or announcement: ${JSON.stringify(arrived)}`,
+  );
+  await assertAxe(page, "time-machine/year-changed");
+  await page.goBack();
+  await page.getByRole("heading", { level: 1, name: "Finland 1972" }).waitFor();
+
+  await page.getByText("See the numbers by decade").click();
+  await page.getByText("How we worked this out").click();
+  await page.getByText("Change the country, year or amount").click();
+  await assertAxe(page, "time-machine/expanded");
+  await assertNoHorizontalOverflow(page, "time-machine/expanded");
+  await page.getByLabel("Amount", { exact: true }).fill("1,500");
+  await page.locator("#time-machine-view form button[type=submit]").click();
+  await page.getByText("That trip needs a small fix.", { exact: false }).waitFor();
+  await assertAxe(page, "time-machine/error");
+  // The browser reports the deliberate 400 response as a console error.
+  const unexpected = consoleErrors.filter((text) => !text.includes("400"));
+  consoleErrors.splice(0, consoleErrors.length, ...unexpected);
+}
+
 async function assertCityProfileQuality(page) {
   await page.getByRole("heading", { level: 1 }).waitFor();
 
@@ -4163,6 +4215,7 @@ const activeSurfaces =
           "destination-comparison",
           "explore",
           "city-money-profile",
+          "time-machine",
           "money-culture-story",
           "saved-state",
           "rate-series",
@@ -4258,6 +4311,10 @@ try {
 
       if (surface.name === "country-money-guide" && viewport.name === "wide-1440") {
         await assertCountryMoneyGuideQuality(page);
+      }
+
+      if (surface.name === "time-machine" && ["wide-1440", "mobile-390"].includes(viewport.name)) {
+        await assertTimeMachineFlow(page, consoleErrors);
       }
 
       if (surface.name === "money-culture-story" && viewport.name === "wide-1440") {

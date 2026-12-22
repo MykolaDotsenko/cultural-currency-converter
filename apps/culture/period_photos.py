@@ -1,0 +1,162 @@
+"""Licensed street photographs that show a country in the years being visited.
+
+Presentation only: a photograph never supports a price. The caption always names the real place and
+year, and a trip outside a photograph's years keeps today's landmark instead. Files live in
+``static/images/period-photos``; creators and licences are listed in its README.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from urllib.parse import quote
+
+from django.templatetags.static import static
+
+PERIOD_PHOTO_WIDTHS = (640, 1200)
+
+
+@dataclass(frozen=True, slots=True)
+class PeriodPhoto:
+    country_code: str
+    slug: str
+    place: str
+    dated: str
+    # The trip years this street may stand for.
+    first_year: int
+    last_year: int
+    creator: str
+    licence: str
+    file_name: str
+    width: int
+    height: int
+
+    def static_path(self, width: int) -> str:
+        return f"images/period-photos/{self.country_code.lower()}-{self.slug}-{width}.webp"
+
+    @property
+    def source_url(self) -> str:
+        return "https://commons.wikimedia.org/wiki/File:" + quote(self.file_name.replace(" ", "_"))
+
+
+PERIOD_PHOTOS: tuple[PeriodPhoto, ...] = (
+    PeriodPhoto(
+        "FI",
+        "aleksanterinkatu-1968",
+        "Aleksanterinkatu, Helsinki",
+        "November 1968",
+        1963,
+        1974,
+        "Simo Rista, Helsinki City Museum",
+        "CC BY 4.0",
+        "Helsinki 1968, Aleksanterinkatu 21 - ser014832 - hkm.HKMS000005-km0000nk67.jpg",
+        1200,
+        764,
+    ),
+    PeriodPhoto(
+        "JP",
+        "ginza-1971",
+        "Ginza, Tokyo",
+        "1971",
+        1965,
+        1979,
+        "Wilford Peloquin",
+        "CC BY 2.0",
+        "831a Ginza, Tokyo, Japan 1971 (51420453077).jpg",
+        1200,
+        1200,
+    ),
+    PeriodPhoto(
+        "FR",
+        "paris-traffic-1965",
+        "Traffic police, Paris",
+        "1965",
+        1960,
+        1973,
+        "Willem van de Poll, Nationaal Archief",
+        "CC0",
+        "Agent regelt het verkeer, Bestanddeelnr 254-0638.jpg",
+        1200,
+        1000,
+    ),
+    PeriodPhoto(
+        "GB",
+        "piccadilly-circus-1960",
+        "Piccadilly Circus, London",
+        "September 1960",
+        1960,
+        1970,
+        "Ben Brooksbank",
+        "CC BY-SA 2.0",
+        "Piccadilly Circus, 1960 - geograph.org.uk - 4660469.jpg",
+        1200,
+        667,
+    ),
+    PeriodPhoto(
+        "US",
+        "47th-street-1973",
+        "47th Street, Chicago",
+        "June 1973",
+        1965,
+        1980,
+        "John H. White, US National Archives",
+        "public domain",
+        "SCENE IN SOUTH SIDE CHICAGO ON 47TH STREET, A BUSY THOROUGHFARE WHERE MANY SMALL BLACK "
+        "BUSINESSES ARE LOCATED MANY OF... - NARA - 556224.jpg",
+        1200,
+        800,
+    ),
+    PeriodPhoto(
+        "SG",
+        "raffles-square-1963",
+        "Raffles Square, Singapore",
+        "about 1963",
+        1960,
+        1971,
+        "David Pirmann",
+        "CC BY 2.0",
+        "SG Singapore Raffles Square - 1963 (W63-K27-15).jpg",
+        1200,
+        800,
+    ),
+    PeriodPhoto(
+        "CH",
+        "bahnhofstrasse-1979",
+        "Christmas lights on Bahnhofstrasse, Zürich",
+        "December 1979",
+        1973,
+        1986,
+        "Patrick Lüthy, ETH-Bibliothek Zürich",
+        "CC BY-SA 4.0",
+        "Zürich Bahnhofstrasse Weihnachtsbeleuchtung 1979.jpg",
+        1200,
+        955,
+    ),
+)
+
+
+def period_photo(country_code: str, year: int) -> PeriodPhoto | None:
+    return next(
+        (
+            photo
+            for photo in PERIOD_PHOTOS
+            if photo.country_code == country_code and photo.first_year <= year <= photo.last_year
+        ),
+        None,
+    )
+
+
+def period_photo_component(country_code: str, year: int) -> dict[str, object] | None:
+    """The same shape as a landmark scene, so one cover template shows both."""
+
+    photo = period_photo(country_code, year)
+    if photo is None:
+        return None
+    sources = [(static(photo.static_path(width)), width) for width in PERIOD_PHOTO_WIDTHS]
+    return {
+        "src": sources[-1][0],
+        "srcset": ", ".join(f"{url} {width}w" for url, width in sources),
+        "landmark": f"{photo.place}, {photo.dated}",
+        "author_line": f"{photo.creator}, {photo.licence}, cropped",
+        "source_url": photo.source_url,
+        "height": photo.height,
+    }

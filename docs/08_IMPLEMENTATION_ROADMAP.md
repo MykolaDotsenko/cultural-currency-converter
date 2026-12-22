@@ -355,7 +355,9 @@ After the scoped budget interpretation and saved-scenario work above has real us
 
 ## Research: historical purchasing power
 
-Historical FX and historical purchasing power are different questions. Shipping purchasing-power claims requires defensible datasets, methodology, provenance and uncertainty communication.
+Historical FX and historical purchasing power are different questions. The first defensible slice is shipped: the **Time machine** (`/time-machine/`, ADR-024) estimates past sums from yearly consumer price indexes for 15 countries, with a daily guess, a price line, neighbouring years and period street photographs.
+
+Still open: wage-based comparisons, official prices of everyday goods across countries, more period photographs, and exchange rates for Poland. Each needs its own source, licence and method review first.
 
 ## Production hardening
 

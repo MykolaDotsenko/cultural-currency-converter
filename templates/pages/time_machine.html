@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load vite %}
+{% block title %}
+  {% if trip %}
+    {{ trip.start }} in {{ trip.place }}, {{ trip.year }} · Time machine
+  {% else %}
+    Money time machine · Cultural Currency Converter
+  {% endif %}
+{% endblock %}
+{% block head_meta %}
+  <meta name="description"
+        content="{% if trip %}What {{ trip.start }} meant in {{ trip.place }} in {{ trip.year }}, estimated from official yearly price records.{% else %}Pick a country and a year since 1960 and see what its money was really worth.{% endif %}">
+  {% vite_asset "frontend/src/styles/pages/time-machine.css" %}
+{% endblock %}
+{% block content %}
+  <p id="time-machine-status" class="qa-visually-hidden" role="status">
+    {% if trip %}{{ trip.country_name }}, {{ trip.year }}: {{ trip.start }} is about {{ trip.result }}.{% endif %}
+  </p>
+  <div id="time-machine-view" class="qa-tm" data-country-theme="{{ theme }}">
+    {% if trip %}
+      {% include "components/culture/time_machine_trip.html" %}
+    {% else %}
+      {% include "components/culture/time_machine_start.html" %}
+    {% endif %}
+  </div>
+{% endblock %}

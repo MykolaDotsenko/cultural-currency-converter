@@ -18,6 +18,7 @@ from apps.culture.calendar import CalendarContext
 from apps.culture.economic import EconomicContext
 from apps.culture.presentation import economic_metric_component, holiday_item_component
 from apps.culture.services import PaymentContext, TypicalPriceContext, build_destination_context
+from apps.culture.time_machine_presentation import country_time_link
 
 
 @dataclass(frozen=True, slots=True)
@@ -195,6 +196,7 @@ def build_country_money_profile_component(profile: CountryMoneyProfile) -> dict[
         "country_name": profile.country_name,
         "currency_code": profile.currency_code,
         "currency_name": profile.currency_name,
+        "time_machine_url": country_time_link(destination),
         "theme": country_theme_key(destination),
         "scene": country_scene_component(destination),
         "as_of": date_format(profile.as_of, "j M Y"),

@@ -32,6 +32,7 @@
     <div class="qa-saved-state qa-explore-page">
       <nav class="qa-explore-jump-nav" aria-label="Explore sections">
         <a class="qa-explore-jump-link" href="#regional-directory">Regions &amp; cities</a>
+        <a class="qa-explore-jump-link" href="#time-machine-entry">Time machine</a>
         <a class="qa-explore-jump-link" href="#decision-view">Same amount</a>
         <a class="qa-explore-jump-link" href="#explore-collections">Curated collections</a>
         {% if explore_ai_form %}
@@ -259,6 +260,21 @@
           Reviewed as of {{ explore_as_of|date:"j M Y" }}. Explore is descriptive, not a
           purchasing-power index: city and country evidence keep their original scope, freshness and provenance.
         </p>
+      </section>
+      <section class="qa-saved-section qa-explore-decision"
+               id="time-machine-entry"
+               aria-labelledby="explore-time-title">
+        <div class="qa-saved-section__heading">
+          <div>
+            <p class="qa-foundation-kicker">Time machine</p>
+            <h2 id="explore-time-title">Now go there in another year.</h2>
+            <p>
+              Today’s trip: {{ daily_trip.country_name }}, {{ daily_trip.year }}, with
+              {{ daily_trip.amount }} in your pocket. Guess what it is worth now.
+            </p>
+          </div>
+          <a class="qa-primary-button" href="{% url 'time_machine' %}">Take today’s trip</a>
+        </div>
       </section>
       <section class="qa-saved-section qa-explore-decision"
                id="decision-view"

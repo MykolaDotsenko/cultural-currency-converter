@@ -10,6 +10,8 @@ export const PERFORMANCE_BUDGETS = Object.freeze({
   coreJavaScriptGzipBytes: 32 * 1024,
   totalJavaScriptGzipBytes: 128 * 1024,
   stylesheetGzipBytes: 32 * 1024,
+  // A stylesheet that one page adds on top of the shared one.
+  pageStylesheetGzipBytes: 3 * 1024,
   rateChartGzipBytes: 80 * 1024,
   converterEnhancementsGzipBytes: 12 * 1024,
   localSavedStateGzipBytes: 16 * 1024,
@@ -83,7 +85,9 @@ export async function measureBuildAssets() {
   const javascript = await measureFiles(javascriptNames, (name) =>
     coreAssetNames.has(name) ? "core" : "dynamic",
   );
-  const stylesheets = await measureFiles(stylesheetNames);
+  const allStylesheets = await measureFiles(stylesheetNames);
+  const pageStylesheets = allStylesheets.filter((file) => file.name.startsWith("page-"));
+  const stylesheets = allStylesheets.filter((file) => !file.name.startsWith("page-"));
   const coreFiles = javascript.filter((file) => file.loadingClass === "core");
   const dynamicFiles = javascript.filter((file) => file.loadingClass === "dynamic");
 
@@ -91,6 +95,7 @@ export async function measureBuildAssets() {
     files: javascript,
     javascript,
     stylesheets,
+    pageStylesheets,
     coreFiles,
     dynamicFiles,
     namedDynamicFiles: {
@@ -120,6 +125,11 @@ export function assertBuildPerformanceBudgets(evidence, budgets = PERFORMANCE_BU
     ["core JavaScript gzip", evidence.coreGzipBytes, budgets.coreJavaScriptGzipBytes],
     ["total JavaScript gzip", evidence.totalJavaScriptGzipBytes, budgets.totalJavaScriptGzipBytes],
     ["stylesheet gzip", evidence.stylesheetGzipBytes, budgets.stylesheetGzipBytes],
+    ...evidence.pageStylesheets.map((file) => [
+      `${file.name} gzip`,
+      file.gzipBytes,
+      budgets.pageStylesheetGzipBytes,
+    ]),
     [
       "rate-chart chunk gzip",
       evidence.namedDynamicFiles.rateChart.gzipBytes,

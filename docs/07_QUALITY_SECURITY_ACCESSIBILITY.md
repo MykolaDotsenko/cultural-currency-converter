@@ -273,6 +273,9 @@ The 2026-10-02 green production build after the demand-loading and Saved-continu
 - all JavaScript across core and lazy chunks: about 83.24 kB gzip;
 - application stylesheet: about 20.66 kB gzip.
 
+A page may load one extra stylesheet of its own, named `page-*` and limited to 3 KiB gzip. It keeps a
+distinctive page such as the time machine from adding weight to every other page.
+
 Shared HTMX, typography, CSS and the small race-sensitive AI interaction controller stay in the
 core entry. Converter/picker, consolidated local Saved behaviour and rate-chart behaviour are
 demand-loaded from DOM contracts and rediscovered after HTMX swaps. The former chart-loader wrapper

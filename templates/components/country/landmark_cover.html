@@ -8,13 +8,13 @@
        srcset="{{ scene.srcset }}"
        sizes="{{ sizes }}"
        width="1200"
-       height="900"
+       height="{{ scene.height|default:900 }}"
        alt=""
        {% if lazy %}loading="lazy"{% endif %}
        decoding="async">
   {% if lazy %}</noscript>{% endif %}
   <figcaption class="qa-landmark-cover__caption">
-    <span class="qa-landmark-cover__name">{{ scene.landmark }}</span>
+    <span class="qa-landmark-cover__name">{% if modern_photo %}Today: {% endif %}{{ scene.landmark }}</span>
     {% if not hide_credit %}
       <a class="qa-landmark-cover__credit"
          href="{{ scene.source_url }}">Photo: {{ scene.author_line }}</a>

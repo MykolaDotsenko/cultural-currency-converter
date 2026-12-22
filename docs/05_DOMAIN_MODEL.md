@@ -88,7 +88,7 @@ The result carries known low/high reference totals, per-person daily budget, sou
 
 Current neutral bands are **below reference**, **within reference range** and **above reference range**. They compare only against the explicit reference basket; they are not universal “cheap/expensive”, lifestyle or financial-advice labels.
 
-Historical FX is not eligible for current budget interpretation because current typical-price context is not historical purchasing-power data.
+Historical FX is not eligible for current budget interpretation because current typical-price context is not historical purchasing-power data. The time machine is a separate read-only estimate from yearly price indexes (ADR-024): it stores nothing, and its figures are never used for budgets, saved results or conversions.
 
 ## DestinationComparison
 

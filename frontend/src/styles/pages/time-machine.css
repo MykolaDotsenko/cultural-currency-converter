@@ -1,0 +1,436 @@
+/* Loaded only by /time-machine/, so no other page pays for it. */
+
+.qa-tm {
+  display: grid;
+  max-width: 72rem;
+  gap: clamp(1.5rem, 3.5vw, 2.75rem);
+  margin-inline: auto;
+}
+
+.qa-shell__main:has(> .qa-tm) {
+  padding-block-start: clamp(1rem, 2.5vw, 2rem);
+}
+
+.qa-tm > * {
+  min-inline-size: 0;
+}
+
+.qa-tm-hero {
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, var(--qa-context-soft), var(--color-surface) 70%);
+  box-shadow:
+    0 0 0 1px var(--qa-hairline),
+    var(--qa-shadow-premium);
+}
+
+.qa-tm-hero > .qa-landmark-cover {
+  block-size: clamp(14rem, 62vw, 22rem);
+}
+
+.qa-tm-hero__body {
+  align-self: center;
+  padding: clamp(1.25rem, 4vw, 3rem);
+}
+
+.qa-tm-hero h1 {
+  max-width: none;
+  margin: 0;
+  font-size: clamp(1.35rem, 3vw, 1.9rem);
+  font-weight: 560;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+
+.qa-tm-year {
+  font-variant-numeric: tabular-nums;
+}
+
+.qa-tm-hero .qa-tm-year {
+  display: block;
+  color: var(--qa-context-accent);
+  font-size: clamp(4.25rem, 15vw, 8.5rem);
+  font-weight: 640;
+  letter-spacing: -0.055em;
+  line-height: 0.95;
+  white-space: nowrap;
+}
+
+.qa-tm-sum,
+.qa-tm-question {
+  margin-block: var(--qa-space-5) var(--qa-space-3);
+  font-size: var(--text-body-lg);
+  line-height: 1.5;
+}
+
+.qa-tm-sum > * {
+  display: block;
+}
+
+.qa-tm-sum__to {
+  font-size: clamp(2.25rem, 7vw, 3.6rem);
+  font-weight: 620;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.qa-tm-guess {
+  margin-block: var(--qa-space-4) 0;
+  padding: 0.65rem 0.9rem;
+  border-inline-start: 3px solid var(--qa-context-accent);
+  background: var(--color-surface);
+}
+
+.qa-tm-hero__fact,
+.qa-tm-card__note,
+.qa-tm-chart figcaption p {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.qa-tm-caution {
+  margin-block-start: var(--qa-space-3);
+}
+
+.qa-tm-options,
+.qa-tm-links,
+.qa-tm-stops,
+.qa-tm-places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qa-space-2);
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qa-tm-options .qa-secondary-button {
+  min-inline-size: 6rem;
+  min-block-size: 3.25rem;
+  background: var(--color-surface);
+  font-size: 1.1rem;
+}
+
+.qa-tm-links {
+  gap: var(--qa-space-2) var(--qa-space-5);
+}
+
+.qa-tm-hero .qa-tm-links {
+  margin-block-start: var(--qa-space-4);
+}
+
+.qa-tm-links a:not(.qa-primary-button) {
+  min-block-size: 2.75rem;
+  align-content: center;
+  color: var(--color-brand);
+}
+
+.qa-tm-stops {
+  gap: var(--qa-space-3) var(--qa-space-5);
+}
+
+.qa-tm-stops > ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qa-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qa-tm-stops .qa-secondary-button {
+  display: inline-block;
+  align-content: center;
+  white-space: nowrap;
+}
+
+.qa-tm-stop,
+.qa-tm-places a {
+  display: inline-block;
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  align-content: center;
+  padding-inline: 0.7rem;
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  text-decoration: none;
+}
+
+.qa-tm-places {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.25rem), 1fr));
+  align-items: stretch;
+}
+
+.qa-tm-places span {
+  display: block;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.qa-tm-places a {
+  display: block;
+  block-size: 100%;
+  padding-block: 0.6rem;
+  text-align: start;
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--qa-hairline);
+}
+
+.qa-tm-stop[aria-current] {
+  background: var(--qa-context-accent);
+  color: var(--color-inverse);
+  font-weight: 650;
+}
+
+:is(.qa-tm-stop:not([aria-current]), .qa-tm-places a, .qa-tm-card--link):hover {
+  background: var(--qa-context-soft);
+}
+
+:is(.qa-tm-stop, .qa-tm-places a, .qa-tm-card--link, .qa-tm-links a):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.qa-tm-heading,
+.qa-tm-chart h2 {
+  margin: 0 0 var(--qa-space-4);
+  font-size: var(--text-heading-3);
+  font-weight: 560;
+}
+
+.qa-tm-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: var(--qa-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qa-tm-card {
+  display: grid;
+  block-size: 100%;
+  align-content: start;
+  gap: var(--qa-space-3);
+  padding: clamp(1.1rem, 2.5vw, 1.6rem);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--qa-hairline);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.qa-tm-card > * {
+  margin: 0;
+}
+
+.qa-tm-card .qa-tm-year {
+  font-size: 2.6rem;
+  font-weight: 620;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.qa-tm-card__sum {
+  font-size: 1.15rem;
+  font-weight: 620;
+  line-height: 1.35;
+}
+
+.qa-tm-card--link .qa-tm-card__sum {
+  color: var(--color-brand);
+  font-size: 1rem;
+}
+
+.qa-tm-card__note {
+  font-size: var(--text-meta);
+}
+
+.qa-tm-form,
+.qa-tm-form__fields {
+  display: grid;
+  gap: var(--qa-space-4);
+}
+
+.qa-tm-form__fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+}
+
+.qa-tm-form .qa-native-input {
+  inline-size: 100%;
+  min-block-size: 3rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--qa-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.qa-tm-form .qa-native-input:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.qa-tm-form .qa-primary-button {
+  justify-self: start;
+}
+
+.qa-tm-chart {
+  margin: 0;
+}
+
+.qa-tm-chart__svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  margin-block: var(--qa-space-4) var(--qa-space-3);
+  overflow: visible;
+}
+
+.qa-tm-chart__svg:not(.qa-tm-chart__svg--compact) {
+  display: none;
+}
+
+.qa-tm-chart text {
+  fill: var(--color-muted);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.qa-tm-chart .qa-tm-chart__marker {
+  fill: var(--color-ink);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.qa-tm-chart__grid {
+  stroke: var(--qa-hairline);
+}
+
+.qa-tm-chart__band {
+  fill: var(--qa-context-soft);
+}
+
+.qa-tm-chart .qa-tm-chart__band-label {
+  fill: var(--color-ink);
+}
+
+.qa-tm-chart__area {
+  fill: var(--qa-context-accent);
+  fill-opacity: 0.1;
+}
+
+.qa-tm-chart__line {
+  fill: none;
+  stroke: var(--qa-context-accent);
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.qa-tm-chart__now {
+  stroke: var(--color-ink);
+  stroke-opacity: 0.45;
+}
+
+.qa-tm-chart__dot {
+  fill: var(--qa-context-accent);
+  stroke: var(--color-canvas);
+  stroke-width: 2;
+}
+
+.qa-tm-chart__slot {
+  cursor: pointer;
+}
+
+.qa-tm-chart__slot > rect {
+  fill: transparent;
+}
+
+.qa-tm-chart__slot > circle {
+  opacity: 0;
+  fill: var(--color-ink);
+}
+
+.qa-tm-chart__slot:hover > circle {
+  opacity: 1;
+}
+
+.qa-tm-chart table {
+  inline-size: min(100%, 26rem);
+  border-collapse: collapse;
+}
+
+.qa-tm-chart :is(th, td) {
+  padding-block: 0.5rem;
+  border-block-end: 1px solid var(--qa-hairline);
+  text-align: start;
+}
+
+.qa-tm-chart td {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.qa-tm-chart th:last-child {
+  text-align: end;
+}
+
+@media (min-width: 36rem) and (max-width: 63.99rem) {
+  .qa-tm-chart .qa-tm-chart__svg--medium {
+    display: block;
+  }
+
+  .qa-tm-chart .qa-tm-chart__svg--compact {
+    display: none;
+  }
+}
+
+@media (min-width: 64rem) {
+  .qa-tm-chart .qa-tm-chart__svg--wide {
+    display: block;
+  }
+
+  .qa-tm-chart .qa-tm-chart__svg--compact {
+    display: none;
+  }
+
+  .qa-tm-hero {
+    min-block-size: 31rem;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  }
+
+  .qa-tm-hero > .qa-landmark-cover {
+    grid-column: 2;
+    grid-row: 1;
+    block-size: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .qa-tm-hero,
+  .qa-tm-card,
+  .qa-tm-places a,
+  .qa-tm-stop[aria-current] {
+    border: 1px solid CanvasText;
+  }
+
+  .qa-tm-chart__line {
+    stroke: CanvasText;
+  }
+
+  .qa-tm-chart text {
+    fill: CanvasText;
+  }
+}

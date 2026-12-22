@@ -72,6 +72,14 @@
             <span class="qa-guide-map__arrow" aria-hidden="true">↘</span>
           </a>
         {% endif %}
+        {% if country_profile.time_machine_url %}
+          <a class="qa-guide-map__link"
+             href="{{ country_profile.time_machine_url }}">
+            <span class="qa-guide-map__link-title">Back in time</span>
+            <span class="qa-guide-map__status">What money meant here in 1980</span>
+            <span class="qa-guide-map__arrow" aria-hidden="true">→</span>
+          </a>
+        {% endif %}
         <a class="qa-guide-map__link" href="#country-profile-next-title">
           <span class="qa-guide-map__link-title">Continue planning</span>
           <span class="qa-guide-map__status">Use trusted tools</span>

@@ -294,6 +294,7 @@ The web product currently supports:
 - browser-local My Places with versioned, validated, deduplicated and retention-bounded storage plus owner-scoped durable My Places with explicit local→account import and current-currency re-resolution;
 - SavedComparison persistence for canonical inputs/explicit basket assumptions only, with provider-free Reopen and explicit canonical Re-check;
 - deterministic money/culture storytelling, Historical Series chronology and reviewed currency-era / previous-currency exploration while keeping historical FX separate from historical purchasing power; historical story chapters can carry independently selected date-scoped sourced evidence plus source publication/retrieval/review metadata and explicit causal-support semantics;
+- a **Time machine** that says what a sum meant in one of 15 countries in any year since 1960: today’s equivalent, a real Big Mac price where one exists, what the money became across a border, the currency people paid with, a shared trip of the day with a guess, and period street photographs. Estimates come from yearly consumer price indexes under ADR-024 and make no claim about wages, living standards or cheaper countries;
 - restrained source → destination presentation with provenance-aware managed destination media and graceful no-media rendering; managed media exposes public-safe creator/rights/retrieval/original-source provenance, human-readable authenticity/temporal-match labels, curated Explore country teasers and managed social-preview metadata without exposing internal fallback/selection mechanics;
 - optional structured AI explanation with deterministic fallback and server-approved grounded quick prompts; Explore AI uses a separate explicit POST over one reviewed destination and intent while Explore GET remains provider-free;
 - anonymous browser-local favourites and recent conversions, account-owned favourites and separately opt-in account recent history;
@@ -422,6 +423,6 @@ Likely future areas include:
 - account and saved-trip access through a versioned API;
 - spoken answers and voice beyond a single conversion phrase, and personalized trip covers;
 - richer sourced destination data;
-- research into historical purchasing power.
+- wage-based and everyday-goods views of the past, beyond the consumer-price time machine.
 
 These are directions, not fixed implementation commitments. Technology choices should be re-evaluated when each area becomes active.

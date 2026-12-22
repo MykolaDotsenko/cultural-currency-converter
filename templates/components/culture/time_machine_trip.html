@@ -1,0 +1,158 @@
+<section class="qa-tm-hero" aria-labelledby="time-machine-title">
+  {% if trip.scene %}
+    {% include "components/country/landmark_cover.html" with scene=trip.scene modern_photo=trip.modern_photo modifier="tm" sizes="(min-width: 64rem) 34rem, 100vw" %}
+  {% endif %}
+  <div class="qa-tm-hero__body">
+    <p class="qa-foundation-kicker">Time machine</p>
+    <h1 id="time-machine-title">{{ trip.country_name }} <span class="qa-tm-year">{{ trip.year }}</span></h1>
+    {% if trip.guess %}
+      <p class="qa-tm-guess">You guessed {{ trip.guess.text }}. <strong>{{ trip.guess.verdict }}</strong></p>
+    {% endif %}
+    <p class="qa-tm-sum">
+      <span class="qa-tm-sum__from">
+        {{ trip.start }}
+        {% if trip.from_now %}today{% else %}in {{ trip.year }}{% endif %}
+        {% if trip.from_now %}was worth about{% else %}is worth about{% endif %}
+      </span>
+      <strong class="qa-tm-sum__to">{{ trip.result }}</strong>
+      <span class="qa-tm-sum__from">{% if trip.from_now %}in {{ trip.year }}{% else %}in today’s shops{% endif %}</span>
+    </p>
+    <p class="qa-tm-hero__fact">{{ trip.factor }} {{ trip.that_year }}</p>
+    {% if trip.caution %}<p class="qa-tm-hero__fact qa-tm-caution">{{ trip.caution }}</p>{% endif %}
+  </div>
+</section>
+<nav class="qa-tm-stops"
+     aria-label="Travel to another year"
+     hx-target="#time-machine-view"
+     hx-select="#time-machine-view"
+     hx-select-oob="#time-machine-status:innerHTML"
+     hx-swap="outerHTML transition:true show:none"
+     hx-push-url="true">
+  <ul>
+    {% if trip.previous %}
+      <li>
+        <a id="tm-previous"
+           class="qa-secondary-button"
+           href="{{ trip.previous.url }}"
+           hx-get="{{ trip.previous.url }}"><span aria-hidden="true">←</span> {{ trip.previous.year }}</a>
+      </li>
+    {% endif %}
+    {% if trip.next %}
+      <li>
+        <a id="tm-next"
+           class="qa-secondary-button"
+           href="{{ trip.next.url }}"
+           hx-get="{{ trip.next.url }}">{{ trip.next.year }} <span aria-hidden="true">→</span></a>
+      </li>
+    {% endif %}
+  </ul>
+  <ul>
+    {% for stop in trip.stops %}
+      <li>
+        <a id="tm-stop-{{ stop.year }}"
+           class="qa-tm-stop"
+           href="{{ stop.url }}"
+           hx-get="{{ stop.url }}"
+           {% if stop.current %} aria-current="true"{% endif %}>{{ stop.year }}</a>
+      </li>
+    {% endfor %}
+  </ul>
+</nav>
+<details class="qa-tool-panel">
+  <summary class="qa-tool-panel__toggle">Change the country, year or amount</summary>
+  {% include "components/culture/time_machine_form.html" %}
+</details>
+<ul class="qa-tm-cards" aria-label="What that money meant">
+  <li class="qa-tm-card">
+    <h2 class="qa-foundation-kicker">A feel for prices</h2>
+    {% if trip.burger.available %}
+      <p class="qa-tm-card__sum">A Big Mac cost {{ trip.burger.then_price }}</p>
+      <p>
+        {{ trip.then }} bought {{ trip.burger.then_count }}. {{ trip.now }} today buys
+        {{ trip.burger.now_count }}, at {{ trip.burger.now_price }} each.
+      </p>
+      <p class="qa-tm-card__note">
+        {{ trip.burger.insight }}
+        Prices from {{ trip.burger.then_month }} and {{ trip.burger.now_month }}{% if trip.burger.euro_area %}; the earlier one is the euro area average{% endif %}.
+      </p>
+    {% else %}
+      <p class="qa-tm-card__sum">{{ trip.yardstick.now }} of shopping cost {{ trip.yardstick.then }}</p>
+      <p>That is ordinary shopping today, at the prices of {{ trip.year }}.</p>
+      {% if trip.burger.first_year %}
+        <p class="qa-tm-card__note">
+          For one real price tag, <a href="{{ trip.burger.url }}">jump to {{ trip.burger.first_year }}</a>,
+          the first year we have a Big Mac price here.
+        </p>
+      {% endif %}
+    {% endif %}
+  </li>
+  {% if trip.journey %}
+    <li class="qa-tm-card">
+      <h2 class="qa-foundation-kicker">Across the border: {{ trip.journey.country_name }}</h2>
+      {% if trip.journey.available %}
+        <p class="qa-tm-card__sum">{{ trip.then }} became {{ trip.journey.exchanged_then }}</p>
+        <p>
+          That bought what {{ trip.journey.worth_today }} buys in {{ trip.journey.place }} now.
+          {{ trip.journey.insight }}
+        </p>
+        <p class="qa-tm-card__note">
+          Today’s side: {{ trip.journey.home_today }} became {{ trip.journey.exchanged_today }} in
+          {{ trip.journey.today_year }}. Both use the average rate of the year, without fees.
+        </p>
+      {% else %}
+        <p class="qa-tm-card__sum">No exchange rate for {{ trip.year }}</p>
+        {% if trip.journey.first_year %}
+          <p>Yearly rates for this pair start in {{ trip.journey.first_year }}.</p>
+          <p><a href="{{ trip.journey.url }}">Jump to {{ trip.journey.first_year }}</a></p>
+        {% else %}
+          <p>We have no yearly rates for {{ trip.place }}, so this trip stays inside the country.</p>
+        {% endif %}
+      {% endif %}
+    </li>
+  {% endif %}
+  <li class="qa-tm-card">
+    <h2 class="qa-foundation-kicker">The money itself</h2>
+    <p class="qa-tm-card__sum">People paid in {{ trip.money.plural }}</p>
+    {% if trip.money.spelled %}<p>Out loud, that was {{ trip.money.spelled }}.</p>{% endif %}
+    <p>{{ trip.money.note }}</p>
+    {% if trip.money.source_url %}
+      <p class="qa-tm-card__note">Source: <a href="{{ trip.money.source_url }}">{{ trip.money.source_label }}</a></p>
+    {% endif %}
+  </li>
+</ul>
+{% include "components/culture/time_machine_chart.html" %}
+{% if trip.elsewhere %}
+  <section aria-labelledby="time-machine-elsewhere-title">
+    <h2 id="time-machine-elsewhere-title" class="qa-tm-heading">Meanwhile, in {{ trip.year }}</h2>
+    <ul class="qa-tm-places">
+      {% for place in trip.elsewhere %}
+        <li><a href="{{ place.url }}"><strong>{{ place.name }}</strong> <span>{{ place.amount }} then</span> <span>about {{ place.today }} today</span></a></li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}
+<p class="qa-tm-links">
+  <a class="qa-primary-button"
+     href="{% url 'time_machine' %}?surprise=1"
+     rel="nofollow">Surprise me</a>
+  <a href="{% url 'time_machine' %}">Trip of the day</a>
+  <a href="{{ trip.guide_url }}">{{ trip.country_name }} money guide</a>
+  <a href="{{ trip.convert_url }}">Convert to {{ trip.today_money }} now</a>
+</p>
+<details class="qa-tool-panel">
+  <summary class="qa-tool-panel__toggle">How we worked this out</summary>
+  <p>
+    We compare the average consumer price level of {{ trip.year }} with {{ trip.today_year }}, the
+    latest full year on record, so “today” means {{ trip.today_year }}. Where a country changed its
+    money, we use the official fixed rate.
+  </p>
+  <p>
+    It is an estimate of ordinary shop prices, not of wages, rent or one person’s life. What people
+    buy changes too, so the further back you go, the rougher it gets.
+  </p>
+  <ul>
+    <li>Prices: <a href="https://data.worldbank.org/indicator/FP.CPI.TOTL">World Bank</a>, consumer price index from the IMF, CC BY 4.0</li>
+    <li>Yearly exchange rates: <a href="https://www.federalreserve.gov/releases/h10/">US Federal Reserve, H.10</a>, averaged by us from monthly rates</li>
+    <li>Burger prices: <a href="https://github.com/TheEconomist/big-mac-data">The Economist Big Mac index</a>, CC BY 4.0</li>
+  </ul>
+</details>

@@ -1,0 +1,15 @@
+<section id="trip-of-the-day"
+         class="qa-tool-panel qa-daily-trip"
+         aria-labelledby="daily-trip-title">
+  <p class="qa-foundation-kicker">Time machine · {{ daily_trip.date }}</p>
+  <h2 id="daily-trip-title">Today’s trip: {{ daily_trip.country_name }}, {{ daily_trip.year }}</h2>
+  <p>
+    You have <strong>{{ daily_trip.amount }}</strong> in your pocket. What is that in today’s money?
+  </p>
+  <ul class="qa-daily-trip__options" aria-label="Your guess">
+    {% for option in daily_trip.options %}
+      <li><a class="qa-secondary-button" href="{{ option.url }}">{{ option.text }}</a></li>
+    {% endfor %}
+    <li><a class="qa-saved-row__action" href="{% url 'time_machine' %}">Choose another year</a></li>
+  </ul>
+</section>

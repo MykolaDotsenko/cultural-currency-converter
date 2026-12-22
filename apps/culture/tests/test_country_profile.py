@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 from dataclasses import replace
 from datetime import UTC, date, datetime
 from decimal import Decimal
@@ -278,7 +279,11 @@ def test_country_guide_evidence_map_has_only_real_targets_without_fx(client, rev
     assert "#country-profile-payment-title" in parser.links
     assert "#country-profile-prices-title" in parser.links
     assert "#country-profile-next-title" in parser.links
-    assert all(link.startswith("#") and link[1:] in parser.ids for link in parser.links)
+    anchors = [link for link in parser.links if link.startswith("#")]
+    assert all(link[1:] in parser.ids for link in anchors)
+    # The one entry that leaves the page is the time machine, and it opens a real trip.
+    (time_machine,) = set(parser.links) - set(anchors)
+    assert client.get(html.unescape(time_machine)).status_code == 200
     gateway_factory.assert_not_called()
 
 

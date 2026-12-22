@@ -15,6 +15,7 @@ console.log(
         coreJavaScriptGzipBytes: evidence.coreGzipBytes,
         totalJavaScriptGzipBytes: evidence.totalJavaScriptGzipBytes,
         stylesheetGzipBytes: evidence.stylesheetGzipBytes,
+        pageStylesheetGzipBytes: evidence.pageStylesheets.map((file) => file.gzipBytes),
         rateChartGzipBytes: evidence.namedDynamicFiles.rateChart.gzipBytes,
         localSavedStateGzipBytes: evidence.namedDynamicFiles.localSavedState.gzipBytes,
       },
