@@ -36,9 +36,13 @@ The current product already includes:
 - a CSS custom-property integrity gate plus normalized narrow-layout spacing tokens;
 - Chromium page-level 430/390/360/320 mobile coverage, 640px/320px reflow evidence, Firefox/WebKit smoke, forced-colors/reduced-motion checks and Python/PostgreSQL CI.
 
-The original **92/100** figure is a historical planning snapshot, not a current score. The scoped 36-item functional roadmap is complete through trusted Budget/Comparison AI. Remaining work in this plan is release evidence: final regression, zero-P1 verification, operational runbook/restore evidence and deployed RC certification. Broader product ideas remain future scope rather than blockers for this release candidate.
+The original **92/100** figure is a historical planning snapshot, not a current score. The scoped functional roadmap is shipped through trusted Budget/Comparison AI, except #20 personalized trip covers, #33 voice interaction and the native widget half of #37. Remaining work in this plan is release evidence: final regression, zero-P1 verification, operational runbook/restore evidence and deployed RC certification. Broader product ideas remain future scope rather than blockers for this release candidate.
 
-### Current release status — 2026-10-08
+### Current release status — 2026-12-22
+
+The release gate remains **blocked** by two open P1 issues: [#268](https://github.com/MykolaDotsenko/cultural-currency-converter/issues/268) (unprotected `master`) and [#302](https://github.com/MykolaDotsenko/cultural-currency-converter/issues/302) (Render data persistence). #266 is closed, but the drift monitor still reports `revision_mismatch`, so the live site is not the current `master`. The October 8 snapshot below is kept as history; its resolution sequence still applies.
+
+### Superseded release status — 2026-10-08
 
 The release gate is **blocked**, despite extensive passing repository CI.
 GitHub has two open P1 issues: [#266](https://github.com/MykolaDotsenko/cultural-currency-converter/issues/266) for stale Render live deployment/configuration drift and missing deployed-RC evidence, and [#268](https://github.com/MykolaDotsenko/cultural-currency-converter/issues/268) for unenforced `master` branch protection / required CI. The October 3 zero-P1 snapshot in release history no longer describes the current state.
@@ -767,6 +771,8 @@ Protect expensive or abuse-prone surfaces, especially:
 - Camera;
 - authentication;
 - comparison/context endpoints where necessary.
+
+**Current slice:** the public API, sign-in/sign-up and Open Food Facts lookups were already bounded. Every web AI explanation (conversion, budget, comparison, Explore) and every Camera scan now also spends a per-person budget before a provider is built: 30 explanations and 12 scans per ten minutes, counted by account when signed in and by verified origin otherwise. A spent budget answers 429 with `Retry-After`; an unavailable shared cache fails closed with 503. The conversion itself is never affected.
 
 ## PR #243 — Retry and circuit policy
 

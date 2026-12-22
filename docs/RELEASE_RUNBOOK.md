@@ -439,6 +439,16 @@ the present TypicalPrice model has no explicit validity-end date. Refresh
 these operator tariffs after publication of later prices, and do not
 auto-refresh the hosted demo until durable data topology is verified.
 
+## Paris anchors and reviewed payment guidance
+
+`seed_reference_data` now includes France with its franc and euro eras, and
+`seed_destination_context` adds Paris (all four core categories) plus payment
+guidance for twelve countries. Both commands are idempotent and never replace a
+payment profile that was reviewed later than the seeded one. The payment and
+Paris sources were read on 2026-12-22 **through indexed search excerpts, not the
+full pages**; an operator should open each stored source link once before
+importing these rows into a persistent database.
+
 ## Guarded economic-context scheduled ingestion (PR-07)
 
 The existing World Bank, Eurostat and OECD ingestion command already validates

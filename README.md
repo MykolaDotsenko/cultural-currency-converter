@@ -41,7 +41,7 @@ Those boundaries are more important to this project than adding another conversi
 - barcode-driven Open Food Facts product identity in Shopping, with cache/throttle/ODbL attribution and a signed carry-forward token while shelf price remains explicit user-confirmed input;
 - deterministic at-a-glance result summaries that prioritize historical/stale/exact trust semantics and only use reviewed Money Context anchors when available;
 - a fast four-card post-conversion decision layer for local buying power, payment reality, reviewed money tips and budget meaning, with deeper evidence kept behind progressive disclosure;
-- bilateral source/destination atmosphere previews driven by curated country-theme profiles, plus an accessible Culture & Currency portal that starts with a compact sourced snapshot and can expose canonical previous-currency context;
+- bilateral country scenes in the converter: choosing a country or currency turns that half of the screen into the country, with its palette and a licensed, credited photograph of its best-known landmark, plus an accessible Culture & Currency portal that starts with a compact sourced snapshot and can expose canonical previous-currency context;
 - destination-first planning that resolves a country or canonical city into its current primary local currency and reuses the canonical converter/Money Context path;
 - deterministic budget interpretation against explicit sourced reference-basket assumptions, with account-owned reusable assumption presets that never store destination, FX or price evidence;
 - side-by-side destination comparison for one source budget across two explicit country/canonical-city scopes, preserving each side's rate source/date, local-price provenance and payment context without ranking destinations;
@@ -66,7 +66,8 @@ Those boundaries are more important to this project than adding another conversi
 - restrained source → destination result identity and provenance-aware managed media with graceful no-media rendering, public-safe creator/rights/retrieval/original-source disclosure, human-readable authenticity/temporal-match labels, managed social previews, plus sourced Finland/Japan/France P01–P04 showcase manifests with reviewed focal points, responsive-width plans, idempotent derivative generation and strict deployment-readiness reporting;
 - optional Gemini structured insight with deterministic fallback, server-approved contextual quick prompts and per-section grounding against trusted structured packets; Explore AI is an explicit POST over a reviewed destination/intent while Explore GET remains provider-free;
 - demand-loaded converter/picker, saved-state and rate-chart enhancements with HTMX re-discovery and browser route-isolation checks;
-- browser-local anonymous favourites and recent conversions, signed-in favourite ownership and opt-in cross-device history.
+- per-person budgets for optional AI explanations and Camera scans, so paid providers are never called unmetered;
+- browser-local anonymous favourites, recent conversions and input-only trip drafts, signed-in favourite ownership and opt-in cross-device history.
 
 ## Architecture
 
