@@ -29,8 +29,8 @@
         This page preserves the explicit purchase assumptions and trusted FX observation that were
         saved with your account. Re-checks never rewrite that original purchase estimate.
       {% elif scenario.kind == "trip" %}
-        This page preserves the destination and trusted FX observation you chose to keep.
-        Rate and local-context re-checks are explicit and never overwrite the original observation.
+        Your destination and the rate from the day you saved it. Check a new rate whenever you like:
+        the original stays here to compare with.
       {% else %}
         This page preserves the planning assumptions and trusted FX observation that were saved
         with your account. It does not silently refresh rates or local prices.
@@ -247,7 +247,7 @@
                 {{ scenario.duration_days }} day{{ scenario.duration_days|pluralize }}
                 · {{ scenario.travelers }} traveler{{ scenario.travelers|pluralize }}
               {% elif scenario.kind == "trip" %}
-                Lightweight trip · no budget assumptions saved
+                Trip without a budget
               {% else %}
                 No duration saved
               {% endif %}

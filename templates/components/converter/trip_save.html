@@ -6,13 +6,11 @@
       <p class="qa-foundation-kicker">Save &amp; return</p>
       <h2 id="trip-save-title">Keep this trip, not just the currency pair.</h2>
       <p>
-        Save the current reference conversion and {{ trip_save.destination_name }} destination as
-        a re-checkable trip. Nothing refreshes automatically; later rate and local-context checks
-        stay explicit.
+        Save this amount and rate for {{ trip_save.destination_name }}, then come back to see what
+        has changed.
       </p>
       <p class="qa-trip-save-entry__trust">
-        The saved initial FX observation remains immutable. Optional travel dates are planning
-        anchors only, not exchange recommendations or automatic reminders.
+        The rate you save stays as it is. We check a new one only when you ask.
       </p>
     </div>
     {% if user.is_authenticated %}
