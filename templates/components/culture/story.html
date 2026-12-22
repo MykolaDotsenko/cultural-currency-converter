@@ -34,10 +34,7 @@
         <div class="qa-story-snapshot__heading">
           <p class="qa-foundation-kicker">15-second snapshot</p>
           <h3 id="culture-currency-snapshot-title">Culture &amp; currency, without the encyclopedia.</h3>
-          <p>
-            Start with the money story that matters to this conversion. Deeper reviewed history stays
-            below if you want it.
-          </p>
+          <p>The short version first. The longer history is below if you want it.</p>
         </div>
         <div class="qa-story-snapshot__grid">
           {% if story_destination_snapshot %}
@@ -125,10 +122,7 @@
           <div class="qa-story-section__heading">
             <p class="qa-foundation-kicker">Currency eras</p>
             <h3 id="currency-era-story-title">Which currency relationship applies here</h3>
-            <p>
-              These records come from the canonical country–currency timeline. They describe currency
-              usage for this context; they do not estimate historical purchasing power.
-            </p>
+            <p>The money each country uses, and since when. This says nothing about what it could buy.</p>
           </div>
           <div class="qa-story-era-grid">
             {% for chapter in story.currency_era_chapters %}
@@ -162,10 +156,7 @@
           <div class="qa-story-section__heading">
             <p class="qa-foundation-kicker">Previous currency context</p>
             <h3 id="previous-currency-story-title">What came before the current primary currency</h3>
-            <p>
-              This comes from the canonical country–currency timeline. It does not reconstruct
-              historical prices or imply a cause for exchange-rate changes.
-            </p>
+            <p>The money people used earlier. Old prices are not reconstructed here.</p>
           </div>
           <div class="qa-story-era-grid">
             {% for chapter in story.previous_currency_chapters %}
@@ -199,10 +190,7 @@
           <div class="qa-story-section__heading">
             <p class="qa-foundation-kicker">Reviewed history</p>
             <h3 id="reviewed-money-history-title">Published money-history moments</h3>
-            <p>
-              Each item is independently reviewed and sourced. Ordering reflects editorial relevance,
-              not a claim that one event caused an exchange-rate movement.
-            </p>
+            <p>Each moment has its own checked source. None is said to have moved an exchange rate.</p>
           </div>
           <div class="qa-story-chapters">
             {% for item in story_chapter_items %}

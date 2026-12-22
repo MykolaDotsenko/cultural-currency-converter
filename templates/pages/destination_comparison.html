@@ -8,12 +8,13 @@
   <section class="qa-foundation-intro qa-destination-comparison-intro"
            aria-labelledby="destination-comparison-title">
     <p class="qa-foundation-kicker">Destination comparison</p>
-    <h1 id="destination-comparison-title">Same money. Two places. Visible assumptions.</h1>
-    <p class="qa-foundation-lede">
-      Compare one source amount across two explicit destinations using the same trip duration,
-      traveler count and daily reference basket. Each side keeps its own currency, city or national
-      scope, rate date, provider attribution and local-price provenance.
-    </p>
+    <h1 id="destination-comparison-title">Same money. Two places.</h1>
+    {% if not comparison %}
+      <p class="qa-foundation-lede">
+        See what one budget becomes in two destinations: the local amount, how it sits against
+        everyday prices, and how people pay there.
+      </p>
+    {% endif %}
   </section>
   {% if request.GET.left_destination and not comparison %}
     <aside class="qa-continuity-note" aria-label="Explore comparison handoff">
@@ -26,14 +27,13 @@
   {% endif %}
   <section class="qa-destination-comparison"
            aria-labelledby="destination-comparison-form-title">
-    <div class="qa-destination-comparison__instrument">
+    <details class="qa-tool-panel qa-destination-comparison__instrument"
+             {% if not comparison %}open{% endif %}>
+      <summary class="qa-tool-panel__toggle"
+               {% if not comparison %}hidden{% endif %}>Change the amount, places or trip</summary>
       <div class="qa-destination-comparison__heading">
-        <p class="qa-foundation-kicker">Build one comparable scenario</p>
-        <h2 id="destination-comparison-form-title">What does this budget look like in each place?</h2>
-        <p>
-          This is a descriptive comparison, not a “cheaper destination” ranking or purchasing-power
-          index. Missing categories stay missing instead of being guessed.
-        </p>
+        <h2 id="destination-comparison-form-title">Your budget and two places</h2>
+        <p>We show both sides and never pick a winner. A price we have not checked is marked as missing.</p>
       </div>
       {% if form.errors %}
         <div class="qa-inline-alert qa-inline-alert--error"
@@ -72,7 +72,7 @@
                 <span class="qa-field__message qa-field__message--error"
                       id="amount-error">{{ form.amount.errors.0 }}</span>
               {% else %}
-                <span class="qa-field__message">One source budget used on both sides.</span>
+                <span class="qa-field__message">The same amount goes to both places.</span>
               {% endif %}
             </label>
             <label class="qa-field{% if form.source_currency.errors %} qa-field--error{% endif %}">
@@ -86,25 +86,21 @@
           </div>
           <div class="qa-destination-comparison__destinations">
             <label class="qa-field{% if form.left_destination.errors %} qa-field--error{% endif %}">
-              <span class="qa-foundation-kicker">A</span>
               <span class="qa-field__label">{{ form.left_destination.label }}</span>
               {{ form.left_destination }}
               {% if form.left_destination.errors %}
                 <span class="qa-field__message qa-field__message--error"
                       id="left_destination-error">{{ form.left_destination.errors.0 }}</span>
               {% else %}
-                <span class="qa-field__message">Choose a city when city-scoped context is available.</span>
+                <span class="qa-field__message">A city has its own prices; a country uses national ones.</span>
               {% endif %}
             </label>
             <label class="qa-field{% if form.right_destination.errors %} qa-field--error{% endif %}">
-              <span class="qa-foundation-kicker">B</span>
               <span class="qa-field__label">{{ form.right_destination.label }}</span>
               {{ form.right_destination }}
               {% if form.right_destination.errors %}
                 <span class="qa-field__message qa-field__message--error"
                       id="right_destination-error">{{ form.right_destination.errors.0 }}</span>
-              {% else %}
-                <span class="qa-field__message">Country scope remains distinct from city scope.</span>
               {% endif %}
             </label>
           </div>
@@ -117,7 +113,7 @@
                       id="duration_days-error">{{ form.duration_days.errors.0 }}</span>
               {% endif %}
               <span class="qa-field__message"
-                    id="duration_days-hint">Same calendar duration on both sides.</span>
+                    id="duration_days-hint">Days, the same in both places.</span>
             </label>
             <label class="qa-field{% if form.travelers.errors %} qa-field--error{% endif %}">
               <span class="qa-field__label">{{ form.travelers.label }}</span>
@@ -126,15 +122,13 @@
                 <span class="qa-field__message qa-field__message--error"
                       id="travelers-error">{{ form.travelers.errors.0 }}</span>
               {% endif %}
-              <span class="qa-field__message"
-                    id="travelers-hint">Same number of travelers on both sides.</span>
+              <span class="qa-field__message" id="travelers-hint">The same in both places.</span>
             </label>
           </div>
           <fieldset class="qa-destination-comparison__basket">
             <legend class="qa-field__label">Daily reference basket</legend>
             <p class="qa-field__message">
-              These are explicit editable units per person per day. They are comparison assumptions,
-              not a claim about what every traveler spends.
+              How much of each one person has in a day. Change it to match your own habits.
             </p>
             <div class="qa-destination-comparison__basket-grid">
               {% for field in comparison_category_fields %}
@@ -145,33 +139,28 @@
                     <span class="qa-field__message qa-field__message--error"
                           id="{{ field.html_name }}-error">{{ field.errors.0 }}</span>
                   {% endif %}
-                  <span class="qa-field__message" id="{{ field.html_name }}-hint">
-                    Editable units per person per day, applied identically to both destinations.
-                  </span>
+                  <span class="qa-field__message" id="{{ field.html_name }}-hint">Times a day</span>
                 </label>
               {% endfor %}
             </div>
           </fieldset>
           <div class="qa-destination-comparison__action">
             <button class="qa-primary-button" type="submit">Compare destinations</button>
-            <p>
-              Rates are requested only after you submit. The result keeps each provider observation
-              and effective date visible rather than forcing both destinations into one artificial rate.
-            </p>
+            <p>Rates are requested only after you submit. Each side shows its own rate, date and source.</p>
           </div>
         </form>
       {% else %}
         {% url 'converter' as converter_url %}
         {% include "components/product_state.html" with state="unavailable" label="Reference data unavailable" title="Destination reference data is unavailable." detail="Comparison needs at least two resolvable current destination scopes." action_href=converter_url action_label="Open converter" %}
       {% endif %}
-    </div>
+    </details>
   </section>
   {% if comparison %}
     <section class="qa-destination-comparison__results"
              aria-labelledby="destination-comparison-results-title">
       <div class="qa-destination-comparison__results-heading">
         <div>
-          <p class="qa-foundation-kicker">Side-by-side context</p>
+          <p class="qa-foundation-kicker">Side by side</p>
           <h2 id="destination-comparison-results-title">
             {{ comparison.source_amount }} {{ comparison.source_currency_code }}
             · {{ comparison.duration_days }} day{{ comparison.duration_days|pluralize }}
@@ -180,15 +169,15 @@
         </div>
         <p>
           {% if comparison.coverage_complete %}
-            All selected basket categories are sourced on both sides.
+            Both sides have checked prices for everything in the basket.
           {% else %}
-            Coverage is partial. Known rows remain visible; missing rows are not estimated.
+            Coverage is partial. Missing prices are marked, not estimated.
           {% endif %}
         </p>
       </div>
       <div class="qa-continuity-note" aria-label="Shared comparison assumptions">
         <div>
-          <strong>Same explicit basket on both sides</strong>
+          <strong>Same basket on both sides</strong>
           <span>
             {% for item in comparison.selected_categories %}
               {{ item.label }} {{ item.units }}/person/day{% if not forloop.last %} · {% endif %}
@@ -196,11 +185,11 @@
           </span>
         </div>
         <span>
-          Shared sourced coverage:
+          Checked in both places:
           {% if comparison.shared_categories %}
             {{ comparison.shared_categories|join:", " }}
           {% else %}
-            none of the selected categories are sourced on both sides
+            nothing from this basket yet
           {% endif %}
         </span>
       </div>
@@ -215,8 +204,8 @@
       <div class="qa-destination-comparison__caveat">
         <strong>No winner is calculated.</strong>
         <span>
-          Different local currencies, scopes and incomplete price coverage are kept explicit.
-          This is not a universal cost-of-living index, purchasing-power-parity measure or financial advice.
+          The two places use different currencies and prices. This is not a cost-of-living index,
+          a purchasing-power-parity measure or financial advice.
         </span>
       </div>
       {% if comparison.ai_explanation %}

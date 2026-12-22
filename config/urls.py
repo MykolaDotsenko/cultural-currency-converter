@@ -6,7 +6,7 @@ from django.contrib import admin
 from django.urls import include, path
 
 from apps.common.health import health_live, health_ready, health_revision
-from apps.common.pwa import offline_shell, service_worker, web_app_manifest
+from apps.common.pwa import favicon, offline_shell, service_worker, web_app_manifest
 from apps.common.security import csp_report
 from apps.common.views import converter_preview, rate_series_preview, shell_preview
 from apps.culture.views import (
@@ -277,6 +277,7 @@ urlpatterns = [
         name="clear_recent_conversions",
     ),
     path("accounts/", include("apps.accounts.urls")),
+    path("favicon.ico", favicon, name="favicon"),
     path("manifest.webmanifest", web_app_manifest, name="web_app_manifest"),
     path("service-worker.js", service_worker, name="service_worker"),
     path("offline/", offline_shell, name="offline_shell"),

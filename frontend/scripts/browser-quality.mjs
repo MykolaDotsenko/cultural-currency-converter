@@ -4041,6 +4041,28 @@ async function assertPwaFoundation(browser) {
   }
 }
 
+async function assertHeadingIsNotCovered(page, label) {
+  const problems = await page.evaluate(() => {
+    const main = document.querySelector("main");
+    const heading = document.querySelector("h1");
+    if (!main || !heading || !main.contains(heading)) return [];
+    const frame = main.getBoundingClientRect();
+    const title = heading.getBoundingClientRect();
+    const found = [];
+    for (const block of main.querySelectorAll("h2, form")) {
+      const box = block.getBoundingClientRect();
+      if (box.width === 0 || box.height === 0 || block.contains(heading)) continue;
+      const name = `${block.tagName.toLowerCase()} "${(block.textContent ?? "").trim().slice(0, 40)}"`;
+      const overlapX = Math.min(box.right, title.right) - Math.max(box.left, title.left);
+      const overlapY = Math.min(box.bottom, title.bottom) - Math.max(box.top, title.top);
+      if (overlapX > 1 && overlapY > 1) found.push(`${name} covers the page heading`);
+      if (box.top < frame.top - 1) found.push(`${name} escapes above the page content`);
+    }
+    return found;
+  });
+  assert(problems.length === 0, `${label}: ${problems.join("; ")}`);
+}
+
 async function openSurface(page, surface) {
   const response = await page.goto(`${BASE_URL}${surface.path}`, { waitUntil: "networkidle" });
   await waitForStableLayout(page);
@@ -4051,6 +4073,7 @@ async function openSurface(page, surface) {
   await assertContentSecurityPolicyHeader(response, surface.name);
   const h1Count = await page.locator("h1").count();
   assert(h1Count === 1, `${surface.name}: expected exactly one H1, found ${h1Count}`);
+  await assertHeadingIsNotCovered(page, surface.name);
   return response;
 }
 

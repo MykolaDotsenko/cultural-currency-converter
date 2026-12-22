@@ -1,5 +1,8 @@
 <article class="qa-destination-comparison-side qa-country-atmosphere"
          data-country-theme="{{ side.theme }}">
+  {% if side.scene %}
+    {% include "components/country/landmark_cover.html" with scene=side.scene modifier="side" sizes="(min-width: 56rem) 38rem, 100vw" %}
+  {% endif %}
   <div class="qa-destination-comparison-side__heading">
     <div>
       <p class="qa-foundation-kicker">
@@ -10,38 +13,6 @@
     <p class="qa-destination-comparison-side__amount">
       {{ side.converted_amount }} <span>{{ side.currency_code }}</span>
     </p>
-  </div>
-  <dl class="qa-destination-comparison-side__rate">
-    <div>
-      <dt>Reference rate</dt>
-      <dd>
-        1 {{ comparison.source_currency_code }} = {{ side.rate }} {{ side.currency_code }}
-      </dd>
-    </div>
-    <div>
-      <dt>Effective date</dt>
-      <dd>{{ side.effective_date }}{% if side.stale %} · stale fallback{% endif %}</dd>
-    </div>
-    <div>
-      <dt>Provider</dt>
-      <dd>
-        {{ side.providers }}
-      </dd>
-    </div>
-  </dl>
-  <div class="qa-context-freshness-note"
-       role="status"
-       aria-label="{{ side.destination_name }} reviewed local context status">
-    {% if side.context_state == "available" %}
-      Reviewed local context assembled as of {{ side.context_as_of }}.
-    {% elif side.context_state == "degraded" %}
-      Reviewed local context is temporarily unavailable as of {{ side.context_as_of }}.
-      The trusted FX observation above remains valid and missing local facts are not inferred.
-    {% elif side.context_state == "empty" %}
-      No reviewed current local price or payment context is available as of {{ side.context_as_of }}.
-    {% else %}
-      Local context is not applicable to this comparison side as of {{ side.context_as_of }}.
-    {% endif %}
   </div>
   <section class="qa-destination-comparison-side__budget"
            aria-label="{{ side.destination_name }} budget interpretation">
@@ -61,23 +32,23 @@
     </div>
     <dl class="qa-destination-comparison-side__facts">
       <div>
-        <dt>Available amount</dt>
+        <dt>Your budget here</dt>
         <dd>
           {{ side.budget.available_budget }} {{ side.currency_code }}
         </dd>
       </div>
       <div>
-        <dt>Known basket range</dt>
+        <dt>Basket for the trip</dt>
         <dd>
           {{ side.budget.reference_low }}–{{ side.budget.reference_high }}
           {{ side.currency_code }}
         </dd>
       </div>
       <div>
-        <dt>Coverage</dt>
+        <dt>Prices</dt>
         <dd>
           {% if side.budget.complete %}
-            All selected categories matched sourced anchors.
+            Every item has a checked price.
           {% else %}
             Missing: {{ side.budget.missing_categories|join:", " }}
           {% endif %}
@@ -172,6 +143,38 @@
       No payment behaviour is inferred from price or FX data.
     </div>
   {% endif %}
+  <dl class="qa-destination-comparison-side__rate">
+    <div>
+      <dt>Reference rate</dt>
+      <dd>
+        1 {{ comparison.source_currency_code }} = {{ side.rate }} {{ side.currency_code }}
+      </dd>
+    </div>
+    <div>
+      <dt>Effective date</dt>
+      <dd>{{ side.effective_date }}{% if side.stale %} · stale fallback{% endif %}</dd>
+    </div>
+    <div>
+      <dt>Provider</dt>
+      <dd>
+        {{ side.providers }}
+      </dd>
+    </div>
+  </dl>
+  <div class="qa-context-freshness-note"
+       role="status"
+       aria-label="{{ side.destination_name }} reviewed local context status">
+    {% if side.context_state == "available" %}
+      Reviewed local context assembled as of {{ side.context_as_of }}.
+    {% elif side.context_state == "degraded" %}
+      Reviewed local context is temporarily unavailable as of {{ side.context_as_of }}.
+      The trusted FX observation above remains valid and missing local facts are not inferred.
+    {% elif side.context_state == "empty" %}
+      No reviewed current local price or payment context is available as of {{ side.context_as_of }}.
+    {% else %}
+      Local context is not applicable to this comparison side as of {{ side.context_as_of }}.
+    {% endif %}
+  </div>
   <div class="qa-saved-row__actions"
        aria-label="{{ side.destination_name }} canonical actions">
     <a class="qa-primary-button" href="{{ side.converter_url }}">Open conversion</a>

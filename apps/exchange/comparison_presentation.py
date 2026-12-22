@@ -7,6 +7,8 @@ from django.conf import settings
 from django.urls import reverse
 from django.utils.formats import date_format
 
+from apps.common.number_text import group_thousands
+from apps.countries.scene_presentation import country_scene_component
 from apps.countries.theme_profiles import country_theme_key
 from apps.exchange.ai.contextual import (
     COMPARISON_AI_CAPABILITY,
@@ -20,7 +22,7 @@ from apps.exchange.comparison import DestinationComparison, DestinationCompariso
 
 
 def _money_text(value: Decimal, *, minor_units: int) -> str:
-    return f"{value:.{minor_units}f}"
+    return group_thousands(f"{value:.{minor_units}f}")
 
 
 def _decimal_text(value: Decimal) -> str:
@@ -37,6 +39,15 @@ def _band_label(band: BudgetBand | None) -> str:
         BudgetBand.ABOVE_REFERENCE: "Above this reference basket",
     }
     return labels.get(band, "")
+
+
+def _provider_label(side: DestinationComparisonSide) -> str:
+    quote = side.conversion.quote
+    if quote.base_currency == quote.quote_currency:
+        return "Same currency, no exchange needed"
+    return (
+        ", ".join(key.upper() for key in quote.provider_keys) or "Provider attribution unavailable"
+    )
 
 
 def _destination_token(side: DestinationComparisonSide) -> str:
@@ -94,14 +105,12 @@ def _side_component(
         "destination_country_code": side.destination_country_code,
         "destination_city_slug": side.destination_city_slug,
         "theme": country_theme_key(side.destination_country_code),
+        "scene": country_scene_component(side.destination_country_code),
         "currency_code": side.currency_code,
         "converted_amount": _money_text(side.converted_amount, minor_units=minor_units),
         "rate": _decimal_text(side.conversion.quote.rate),
         "effective_date": date_format(side.conversion.quote.effective_date, "j M Y"),
-        "providers": (
-            ", ".join(key.upper() for key in side.conversion.quote.provider_keys)
-            or "Provider attribution unavailable"
-        ),
+        "providers": _provider_label(side),
         "stale": side.conversion.stale,
         "context_state": side.destination_state.value,
         "context_as_of": date_format(side.context_as_of, "j M Y"),

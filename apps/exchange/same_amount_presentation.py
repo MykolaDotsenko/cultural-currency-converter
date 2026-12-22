@@ -6,11 +6,13 @@ from urllib.parse import urlencode
 from django.urls import reverse
 from django.utils.formats import date_format
 
+from apps.common.number_text import group_thousands
+from apps.countries.scene_presentation import country_scene_component
 from apps.exchange.same_amount import SameAmountAcrossDestinations, SameAmountDestinationSnapshot
 
 
 def _money_text(value: Decimal, *, minor_units: int) -> str:
-    return f"{value:.{minor_units}f}"
+    return group_thousands(f"{value:.{minor_units}f}")
 
 
 def _provider_label(item: SameAmountDestinationSnapshot) -> str:
@@ -107,6 +109,7 @@ def _destination_component(
         "token": item.token,
         "scope_label": item.scope_label,
         "country_code": item.country_code,
+        "scene": country_scene_component(item.country_code),
         "city_slug": item.city_slug,
         "currency_code": item.currency_code,
         "output_amount": _money_text(conversion.output_amount, minor_units=item.minor_units),

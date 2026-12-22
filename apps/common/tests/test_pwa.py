@@ -77,3 +77,10 @@ class PwaSurfaceTests(SimpleTestCase):
             with Image.open(path) as image:
                 assert image.format == "PNG"
                 assert image.size == (size, size)
+
+    def test_favicon_answers_at_the_conventional_address(self) -> None:
+        response = self.client.get("/favicon.ico")
+
+        assert response.status_code == 200
+        assert response["Content-Type"] == "image/png"
+        assert response.content.startswith(b"\x89PNG")

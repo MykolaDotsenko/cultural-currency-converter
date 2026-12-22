@@ -1,3 +1,5 @@
+import { enhanceDeferredLandmarks } from "./behaviors/deferred-landmarks";
+
 type EnhancementRoot = Document | Element;
 
 let converterEnhancementsModule: Promise<
@@ -89,6 +91,7 @@ function loadRateCharts(root: EnhancementRoot): void {
 }
 
 export function loadEnhancements(root: EnhancementRoot = document): void {
+  enhanceDeferredLandmarks(root);
   loadCurrentConverter(root);
   loadLocalSavedState(root);
   loadLocalTripDrafts(root);

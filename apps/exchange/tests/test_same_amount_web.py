@@ -169,6 +169,9 @@ def test_same_amount_get_is_provider_free_and_exposes_premium_contract(
     assert b"View across destinations" in response.content
     assert b"Tokyo, Japan" in response.content
     assert b"Toronto, Canada" in response.content
+    # The dropdown prompt must never become a selectable destination.
+    assert b"Choose a country or city" not in response.content
+    assert b'name="destinations" value=""' not in response.content
     provider_factory.assert_not_called()
 
 
@@ -195,7 +198,11 @@ def test_same_amount_post_preserves_selection_order_and_independent_fx_semantics
     assert toronto_index < tokyo_index < norway_index
 
     assert b"151.00" in body
-    assert b"17450" in body
+    assert "17\u00a0450" in body.decode()
+    # The result comes first, so the form folds away.
+    form_panel = body[body.index(b"qa-same-amount__instrument") :].split(b">")[0]
+    assert b"open" not in form_panel
+    assert body.count(b"data-landmark-cover") == 3
     assert b"1180.00" in body
     assert body.count(b"ECB") >= 3
     assert b"Toronto coffee source" in body
@@ -260,7 +267,7 @@ def test_same_amount_all_provider_failures_return_service_unavailable_without_in
     assert response.status_code == 503
     assert b"Reference rate unavailable" in response.content
     assert b"151.00" not in response.content
-    assert b"17450" not in response.content
+    assert "17\u00a0450" not in response.content.decode()
     assert b"do not leak me" not in response.content
 
 

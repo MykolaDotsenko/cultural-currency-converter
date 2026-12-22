@@ -881,7 +881,10 @@ class SameAmountDestinationsForm(forms.Form):
             destination_choices,
         ) = _destination_reference_choices()
         self.fields["source_currency"].choices = currency_choices
-        self.fields["destinations"].choices = destination_choices
+        # The empty prompt belongs to a dropdown; as a checkbox it would be a fake destination.
+        self.fields["destinations"].choices = [
+            choice for choice in destination_choices if choice[0]
+        ]
 
         self.fields["amount"].widget.attrs.update(
             {

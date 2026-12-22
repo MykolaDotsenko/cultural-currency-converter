@@ -237,6 +237,10 @@ def test_explore_page_is_provider_free_and_links_back_to_canonical_converter(
     assert b"Tokyo" in response.content
     assert b"Mount Fuji" in response.content
     assert b"data-landmark-cover" in response.content
+    # Catalogue photos wait for their card and stay plain images without scripts.
+    assert response.content.count(b"data-landmark-deferred") == response.content.count(
+        b"<noscript>"
+    )
     assert b"No popularity or" in response.content
     assert b"destination_city_slug=tokyo" in response.content
     assert b"load=1" in response.content

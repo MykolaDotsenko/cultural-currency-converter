@@ -10,22 +10,20 @@
     <p class="qa-foundation-kicker">Explore · same amount</p>
     <h1 id="same-amount-title">One amount. Several places. No artificial winner.</h1>
     <p class="qa-foundation-lede">
-      See the same source amount through each destination's own current currency, reference-rate
-      observation and reviewed local money context. Nothing is normalized into a hidden
-      cost-of-living or purchasing-power score.
+      See what one sum becomes in several places, each with its own rate and local prices.
     </p>
   </section>
   <section class="qa-same-amount" aria-labelledby="same-amount-form-title">
-    <div class="qa-same-amount__instrument">
+    <details class="qa-same-amount__instrument"
+             {% if not same_amount %}open{% endif %}>
+      <summary class="qa-tool-panel__toggle"
+               {% if not same_amount %}hidden{% endif %}>Change the amount or places</summary>
       <div class="qa-same-amount__heading">
         <div>
           <p class="qa-foundation-kicker">Build the view</p>
           <h2 id="same-amount-form-title">Choose two to four destinations.</h2>
         </div>
-        <p>
-          Your selected destinations stay in a stable submitted order. Results are never re-sorted
-          by converted amount, local prices or any inferred notion of value.
-        </p>
+        <p>Results keep a fixed order and are never sorted by price or value.</p>
       </div>
       {% if form.errors %}
         <div class="qa-inline-alert qa-inline-alert--error"
@@ -72,10 +70,7 @@
           </div>
           <fieldset class="qa-same-amount__destination-fieldset{% if form.destinations.errors %} qa-field--error{% endif %}">
             <legend class="qa-field__label">{{ form.destinations.label }}</legend>
-            <p class="qa-field__message">
-              Choose explicit city scope when reviewed city evidence exists; country and city
-              evidence remain separate throughout the result.
-            </p>
+            <p class="qa-field__message">A city has its own checked prices; a country uses national ones.</p>
             <div class="qa-same-amount__choice-panel">{{ form.destinations }}</div>
             {% if form.destinations.errors %}
               <p class="qa-field__message qa-field__message--error"
@@ -84,17 +79,14 @@
           </fieldset>
           <div class="qa-same-amount__action">
             <button class="qa-primary-button" type="submit">View across destinations</button>
-            <p>
-              Current FX is requested only after you submit. Each destination keeps its own provider,
-              effective date, stale state and context provenance.
-            </p>
+            <p>Rates are requested only after you submit. Each place shows its own rate, date and source.</p>
           </div>
         </form>
       {% else %}
         {% url 'explore' as explore_url %}
         {% include "components/product_state.html" with state="unavailable" label="Reference data unavailable" title="Destination reference data is unavailable." detail="This view needs at least two current destination scopes." action_href=explore_url action_label="Back to Explore" %}
       {% endif %}
-    </div>
+    </details>
   </section>
   {% if same_amount %}
     <section class="qa-same-amount__results"
@@ -107,10 +99,7 @@
             across your selected destinations
           </h2>
         </div>
-        <p>
-          Each card is independent. A provider failure on one destination never invalidates
-          successful observations on the others.
-        </p>
+        <p>Each place stands on its own. If one rate is unavailable, the others still count.</p>
       </div>
       {% if same_amount.partial %}
         {% include "components/product_state.html" with state="partial" label="Partial result" title="Part of the view is unavailable." detail="Successful destination observations remain valid and are shown below." %}
@@ -119,6 +108,9 @@
         {% for item in same_amount.items %}
           <article class="qa-same-amount-card{% if not item.available %} qa-same-amount-card--unavailable{% endif %}"
                    data-destination-token="{{ item.token }}">
+            {% if item.scene %}
+              {% include "components/country/landmark_cover.html" with scene=item.scene modifier="side" sizes="(min-width: 56rem) 34rem, 100vw" %}
+            {% endif %}
             <header class="qa-same-amount-card__header">
               <div>
                 <p class="qa-foundation-kicker">

@@ -10,14 +10,12 @@
     <p class="qa-foundation-kicker">Destination mode</p>
     <h1 id="destination-mode-title">Start with the place.</h1>
     <p class="qa-foundation-lede">
-      Tell us what money you have and where you are going. We resolve the current primary local
-      currency, then continue through the same trusted converter, rate source and Money Context
-      Engine.
+      Tell us what money you have and where you are going. We find the local currency for you.
     </p>
   </section>
   <section class="qa-destination-mode"
            aria-labelledby="destination-mode-form-title">
-    <div class="qa-destination-mode__instrument">
+    <div class="qa-tool-panel qa-destination-mode__instrument">
       {% if replanned_from_history %}
         <p class="qa-context-freshness-note">
           A new plan from recent history. Valid starting inputs and the selected destination
@@ -26,7 +24,6 @@
         </p>
       {% endif %}
       <div class="qa-destination-mode__heading">
-        <p class="qa-foundation-kicker">Plan a reference conversion</p>
         <h2 id="destination-mode-form-title">What does my money mean there?</h2>
       </div>
       {% if form.errors %}
@@ -88,18 +85,12 @@
               <p class="qa-field__message qa-field__message--error"
                  id="destination-error">{{ form.destination.errors.0 }}</p>
             {% else %}
-              <p class="qa-field__message">
-                Choose a city when available for city-scoped local-value context, or choose the
-                country for national context.
-              </p>
+              <p class="qa-field__message">A city has its own prices; a country uses national ones.</p>
             {% endif %}
           </div>
           <div class="qa-destination-mode__action">
             <button class="qa-primary-button" type="submit">Open destination conversion</button>
-            <p>
-              No rate is requested on this page. The next screen uses the canonical converter and
-              shows the provider and effective date.
-            </p>
+            <p>No rate is requested on this page. The next screen shows it with its date and source.</p>
           </div>
         </form>
       {% else %}
@@ -111,25 +102,25 @@
       {% endif %}
     </div>
     <aside class="qa-destination-mode__principles"
-           aria-label="Destination mode trust model">
-      <p class="qa-foundation-kicker">Same engine, less setup</p>
+           aria-label="What you will see next">
+      <p class="qa-foundation-kicker">What you will see next</p>
       <dl>
         <div>
-          <dt>Currency</dt>
+          <dt>Your money in local currency</dt>
           <dd>
-            Resolved from the current primary country-currency relationship.
+            With the rate, its date and where it came from.
           </dd>
         </div>
         <div>
-          <dt>City context</dt>
+          <dt>What it buys</dt>
           <dd>
-            Applied only when a canonical city is explicitly selected.
+            Coffee, a meal and transport, where we have checked prices.
           </dd>
         </div>
         <div>
-          <dt>Rate trust</dt>
+          <dt>How to pay</dt>
           <dd>
-            Provider, effective date, stale state and payment caveats stay unchanged.
+            Cards, cash, ATMs and tips for that country.
           </dd>
         </div>
       </dl>
