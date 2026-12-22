@@ -8,7 +8,6 @@ let converterEnhancementsModule: Promise<
 > | null = null;
 let localSavedStateModule: Promise<typeof import("./behaviors/local-saved-state")> | null = null;
 let offlineTripModule: Promise<typeof import("./behaviors/offline-trip")> | null = null;
-let localTripDraftsModule: Promise<typeof import("./behaviors/local-trip-drafts")> | null = null;
 let deviceTripsModule: Promise<typeof import("./behaviors/device-trips")> | null = null;
 let rateChartModule: Promise<typeof import("./behaviors/rate-chart")> | null = null;
 let barcodeScannerModule: Promise<typeof import("./behaviors/shopping-barcode-scanner")> | null =
@@ -49,19 +48,12 @@ function loadLocalSavedState(root: EnhancementRoot): void {
 }
 
 function loadDeviceTrips(root: EnhancementRoot): void {
-  if (!contains(root, "[data-device-trip-form], [data-device-trips]")) return;
+  if (!contains(root, "[data-device-trip-form], [data-device-trips], [data-trip-draft-prefill]"))
+    return;
   deviceTripsModule ??= import("./behaviors/device-trips");
   void deviceTripsModule
     .then((module) => module.enhanceDeviceTrips())
     .catch((error: unknown) => reportEnhancementFailure("Device trips", error));
-}
-
-function loadLocalTripDrafts(root: EnhancementRoot): void {
-  if (!contains(root, "[data-trip-draft-form], [data-trip-draft-prefill]")) return;
-  localTripDraftsModule ??= import("./behaviors/local-trip-drafts");
-  void localTripDraftsModule
-    .then((module) => module.enhanceLocalTripDrafts())
-    .catch((error: unknown) => reportEnhancementFailure("Local trip drafts", error));
 }
 
 function loadOfflineTrip(root: EnhancementRoot): void {
@@ -106,7 +98,6 @@ export function loadEnhancements(root: EnhancementRoot = document): void {
   loadCurrentConverter(root);
   loadLocalSavedState(root);
   loadDeviceTrips(root);
-  loadLocalTripDrafts(root);
   loadOfflineTrip(root);
   loadShareCards(root);
   loadRateCharts(root);

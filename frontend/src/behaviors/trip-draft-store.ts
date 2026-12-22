@@ -1,4 +1,7 @@
-/** Local-only, explicit trip input drafts. No FX, receipts or server-owned state. */
+/**
+ * Trip drafts saved by an earlier version: inputs only, never a rate. They can still be opened and
+ * removed. New trips are kept by device-trip-store.
+ */
 export const TRIP_DRAFT_KEY = "cultural-currency:trip-drafts:v1";
 export const TRIP_HANDOFF_KEY = "cultural-currency:trip-draft-handoff:v1";
 const VERSION = 1;
@@ -135,13 +138,6 @@ export function saveTripDrafts(storage: DraftStorage | null, drafts: TripDraft[]
   } catch {
     return false;
   }
-}
-
-export function upsertTripDraft(drafts: TripDraft[], item: TripDraft): TripDraft[] | null {
-  const normalized = normalizeTripDraft(item);
-  if (!normalized) return null;
-  const next = [normalized, ...drafts.filter((draft) => draft.id !== item.id)];
-  return next.length <= MAX_DRAFTS ? next : null;
 }
 
 export function clearTripDrafts(storage: DraftStorage | null): boolean {

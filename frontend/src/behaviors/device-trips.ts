@@ -6,6 +6,8 @@ import {
   type StoredTrip,
   writeTrips,
 } from "./device-trip-store";
+import { TRIP_DRAFT_KEY } from "./trip-draft-store";
+import { draftCards, prefillFromDraft } from "./trip-drafts";
 
 const OFFLINE = "We could not reach the server. Your trips are still on this device.";
 
@@ -79,7 +81,7 @@ function wireForm(form: HTMLFormElement): void {
 }
 
 function wireSection(section: HTMLElement): void {
-  const { cardsUrl, checkUrl, importUrl, csrfToken } = section.dataset;
+  const { cardsUrl, checkUrl, importUrl, csrfToken, plannerUrl } = section.dataset;
   const list = section.querySelector<HTMLElement>("[data-device-trips-list]");
   const empty = section.querySelector<HTMLElement>("[data-device-trips-empty]");
   const status = section.querySelector<HTMLElement>("[data-device-trips-status]");
@@ -128,11 +130,7 @@ function wireSection(section: HTMLElement): void {
         say("The trip could not be removed.");
         return;
       }
-      element.remove();
-      settle();
-      say("Trip removed from this device.");
-      const next = list.querySelector<HTMLElement>("button, a");
-      (next ?? empty.querySelector<HTMLElement>("a"))?.focus();
+      removed(element, "Trip removed from this device.");
     });
     return element;
   };
@@ -141,33 +139,56 @@ function wireSection(section: HTMLElement): void {
     const none = list.childElementCount === 0;
     empty.hidden = !none;
     if (importUrl) section.hidden = none;
+    for (const part of section.querySelectorAll<HTMLElement>("[data-device-trips-movable]")) {
+      part.hidden = !list.querySelector("[data-device-trip]");
+    }
+  };
+
+  const removed = (element: HTMLElement, message: string) => {
+    element.remove();
+    settle();
+    say(message);
+    const next = list.querySelector<HTMLElement>("button, a");
+    (next ?? empty.querySelector<HTMLElement>("a"))?.focus();
+  };
+
+  const drafts = (): HTMLElement[] => {
+    const template = section.querySelector<HTMLTemplateElement>("[data-trip-draft-template]");
+    if (!template || !plannerUrl) return [];
+    return draftCards({
+      template,
+      plannerUrl,
+      say,
+      onRemoved: (element) => removed(element, "Draft removed from this device."),
+    });
   };
 
   const draw = async () => {
     const { status: state, trips } = readTrips();
-    if (state !== "ok") {
-      say(
-        state === "invalid"
-          ? "The trips saved in this browser could not be read."
-          : "This browser does not allow saving. Sign in to keep trips in an account.",
-      );
-      return;
+    // Drafts need no server, so they stay reachable even when the trips cannot be drawn.
+    const waiting = drafts();
+    let drawn: HTMLElement[] = [];
+    let problem = {
+      ok: "",
+      invalid: "The trips saved in this browser could not be read.",
+      unavailable: "This browser does not allow saving. Sign in to keep trips in an account.",
+    }[state];
+    if (trips.length > 0) {
+      empty.hidden = true;
+      try {
+        const { cards } = (await send(cardsUrl, trips)) as { cards: string[] };
+        drawn = trips.flatMap((trip, index) => card(cards[index] ?? "", trip) ?? []);
+      } catch (error) {
+        problem = reason(error);
+      }
     }
-    if (trips.length === 0) {
-      list.replaceChildren();
-      settle();
-      return;
+    list.replaceChildren(...drawn, ...waiting);
+    settle();
+    if (problem) {
+      empty.hidden = true;
+      section.hidden = false;
     }
-    empty.hidden = true;
-    section.hidden = false;
-    try {
-      const { cards } = (await send(cardsUrl, trips)) as { cards: string[] };
-      const drawn = trips.map((trip, index) => card(cards[index] ?? "", trip));
-      list.replaceChildren(...drawn.filter((item) => item !== null));
-      say("");
-    } catch (error) {
-      say(reason(error));
-    }
+    say(problem);
   };
 
   const move = section.querySelector<HTMLButtonElement>("[data-device-trips-import]");
@@ -198,12 +219,13 @@ function wireSection(section: HTMLElement): void {
   }
 
   window.addEventListener("storage", (event) => {
-    if (event.key === DEVICE_TRIPS_KEY) void draw();
+    if (event.key === DEVICE_TRIPS_KEY || event.key === TRIP_DRAFT_KEY) void draw();
   });
   void draw();
 }
 
 export function enhanceDeviceTrips(): void {
+  prefillFromDraft();
   for (const form of document.querySelectorAll<HTMLFormElement>("[data-device-trip-form]")) {
     wireForm(form);
   }

@@ -316,6 +316,8 @@ Saving a trip used to start with a sign-in wall, so most first visits left nothi
 
 **Limits:** clearing site data deletes the trips. Rotating `SECRET_KEY` without a fallback key makes them unreadable, and the card then says so. Budget and shopping scenarios still need an account.
 
+**Older drafts:** input-only trip drafts are shown in the same list and drawn in the browser. They are not converted into trips automatically: that would send their inputs to the server and attach a rate the person never saw.
+
 **Revisit when:** trips need to reach a second device without an account.
 
 ## Adding/changing a decision

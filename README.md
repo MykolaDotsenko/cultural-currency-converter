@@ -69,7 +69,7 @@ Those boundaries are more important to this project than adding another conversi
 - demand-loaded converter/picker, saved-state and rate-chart enhancements with HTMX re-discovery and browser route-isolation checks;
 - per-person budgets for optional AI explanations and Camera scans, so paid providers are never called unmetered;
 - trips saved without an account, kept in the browser with their original rate and movable to an account on request;
-- browser-local anonymous favourites, recent conversions and input-only trip drafts, signed-in favourite ownership and opt-in cross-device history.
+- browser-local anonymous favourites, recent conversions, signed-in favourite ownership and opt-in cross-device history.
 
 ## Architecture
 

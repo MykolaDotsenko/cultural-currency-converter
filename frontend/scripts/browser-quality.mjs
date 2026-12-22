@@ -1364,48 +1364,33 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
 }
 
 async function assertAnonymousTripDraftFlow(page) {
-  const form = page.locator("[data-trip-draft-form]");
-  await form.waitFor({ state: "visible" });
-  await page.waitForFunction(() => {
-    const button = document.querySelector("[data-trip-draft-save]");
-    return button instanceof HTMLButtonElement && !button.disabled;
+  // Drafts can no longer be created, but the ones people already have must keep working.
+  await page.evaluate(() => {
+    const draft = {
+      id: "a7000000-a928-4618-bbe7-dc684ab102d4",
+      title: "Tokyo QA draft",
+      destination: "JP:tokyo",
+      sourceCurrency: "EUR",
+      amount: "550.75",
+      travelers: 2,
+      durationDays: 10,
+      startDate: "2026-12-01",
+      updatedAt: "2026-11-01T10:00:00.000Z",
+    };
+    localStorage.setItem(
+      "cultural-currency:trip-drafts:v1",
+      JSON.stringify({ version: 1, drafts: [draft] }),
+    );
   });
-  await form.locator('input[name="title"]').fill("Tokyo QA draft");
-  await form.locator('input[name="destination"]').fill("JP:tokyo");
-  await form.locator('input[name="sourceCurrency"]').fill("EUR");
-  await form.locator('input[name="amount"]').fill("300.50");
-  await form.locator('input[name="travelers"]').fill("2");
-  await form.locator('input[name="durationDays"]').fill("10");
-  await form.locator('input[name="startDate"]').fill("2026-12-01");
+  await page.reload({ waitUntil: "networkidle" });
+  const card = page.locator("[data-trip-draft]");
+  await card.getByRole("heading", { name: "Tokyo QA draft" }).waitFor();
+  await card.getByText("Tokyo, Japan", { exact: true }).waitFor();
+  await card.getByText("2 travellers, 10 days, from 1 Dec 2026", { exact: true }).waitFor();
+  await assertAxe(page, "saved-state/trip-draft");
+  await assertNoHorizontalOverflow(page, "saved-state/trip-draft");
 
-  await form.getByRole("button", { name: "Save local draft" }).click();
-  const first = await page.evaluate(() =>
-    JSON.parse(localStorage.getItem("cultural-currency:trip-drafts:v1") ?? "{}"),
-  );
-  assert(first.drafts?.length === 1, "local-trip: explicit save did not persist exactly one draft");
-  assert(
-    first.drafts[0]?.amount === "300.50" && first.drafts[0]?.destination === "JP:tokyo",
-    "local-trip: canonical input snapshot incorrect",
-  );
-  assert(
-    !("rate" in first.drafts[0]) && !("userId" in first.drafts[0]),
-    "local-trip: private draft persisted derived FX or account state",
-  );
-
-  await page.getByRole("button", { name: "Edit local trip draft: Tokyo QA draft" }).click();
-  await form.locator('input[name="amount"]').fill("550.75");
-  await form.getByRole("button", { name: "Update local draft" }).click();
-  const edited = await page.evaluate(() =>
-    JSON.parse(localStorage.getItem("cultural-currency:trip-drafts:v1") ?? "{}"),
-  );
-  assert(
-    edited.drafts?.length === 1 && edited.drafts[0]?.amount === "550.75",
-    "local-trip: edit duplicated or failed to update the draft",
-  );
-
-  await page
-    .getByRole("button", { name: "Continue planning local trip draft: Tokyo QA draft" })
-    .click();
+  await card.getByRole("button", { name: "Continue planning" }).click();
   await page.waitForURL((url) => url.pathname === "/destination/");
   const url = new URL(page.url());
   assert(
@@ -1416,9 +1401,7 @@ async function assertAnonymousTripDraftFlow(page) {
   );
   await page
     .locator("[data-trip-draft-prefill-status]")
-    .getByText("Draft amount, currency and destination restored on this page only.", {
-      exact: false,
-    })
+    .getByText("Filled in from your draft.", { exact: false })
     .waitFor();
   assert(
     (await page.locator('input[name="amount"]').inputValue()) === "550.75",
@@ -1436,9 +1419,10 @@ async function assertAnonymousTripDraftFlow(page) {
   );
 
   await page.goto(`${BASE_URL}/saved/`, { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: "Remove local trip draft: Tokyo QA draft" }).waitFor();
+  await card.waitFor();
   page.once("dialog", (dialog) => dialog.accept());
-  await page.getByRole("button", { name: "Remove local trip draft: Tokyo QA draft" }).click();
+  await card.getByRole("button", { name: "Remove" }).click();
+  await page.locator("[data-device-trips-empty]").waitFor();
   const cleared = await page.evaluate(() =>
     JSON.parse(localStorage.getItem("cultural-currency:trip-drafts:v1") ?? "{}"),
   );
@@ -3026,10 +3010,6 @@ async function assertNoJavaScriptSavedStateFallback(browser) {
       await page.locator("[data-recents-empty]").isHidden(),
       "no-js Saved page falsely claimed that recent history was empty",
     );
-    assert(
-      await page.locator("[data-trip-draft-save]").isDisabled(),
-      "no-js Saved page exposed an enabled private draft submission",
-    );
     await assertNoHorizontalOverflow(page, "saved-state/no-js");
 
     return {
@@ -3639,12 +3619,14 @@ async function assertCountryMoneyGuideQuality(page) {
 }
 
 async function assertTimeMachineFlow(page, consoleErrors) {
-  await page.goto(`${BASE_URL}/time-machine/`, { waitUntil: "load" });
+  // Leaving while a module still loads makes Firefox report the cancelled import as an error.
+  await page.goto(`${BASE_URL}/time-machine/`, { waitUntil: "networkidle" });
   await page.getByText("trip of the day", { exact: false }).first().waitFor();
   const guesses = page.locator('a[href*="guess="]');
   assert((await guesses.count()) === 3, "time-machine: the daily question needs three answers");
   await guesses.nth(1).click();
   await page.getByText("You guessed", { exact: false }).waitFor();
+  await page.waitForLoadState("networkidle");
 
   await page.goto(`${BASE_URL}/time-machine/?country=FI&year=1972&amount=100`, {
     waitUntil: "load",

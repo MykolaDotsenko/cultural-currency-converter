@@ -7,7 +7,6 @@ import {
   readTripDrafts,
   saveTripDrafts,
   TRIP_DRAFT_KEY,
-  upsertTripDraft,
 } from "../src/behaviors/trip-draft-store.ts";
 
 const draft = Object.freeze({
@@ -57,11 +56,11 @@ test("explicitly saved valid draft is returned without FX or personal account st
   }
 });
 
-test("upsert edits without creating a duplicate; remove requires explicit save", () => {
+test("a changed list is stored only by an explicit save", () => {
   const local = storage();
   assert.equal(saveTripDrafts(local, [draft]), true);
   const updated = { ...draft, amount: "500.00" };
-  const next = upsertTripDraft(readTripDrafts(local).drafts, updated);
+  const next = [updated];
   assert.ok(next);
   assert.equal(next.length, 1);
   assert.equal(readTripDrafts(local).drafts[0].amount, "300.50");
@@ -104,7 +103,6 @@ test("hard cap of eight drafts and IDs are enforced", () => {
   assert.equal(saveTripDrafts(local, entries), true);
   assert.equal(saveTripDrafts(local, [...entries, draft]), false);
   assert.equal(saveTripDrafts(local, [draft, draft]), false);
-  assert.equal(upsertTripDraft(entries, draft), null);
 });
 
 test("blocked storage never crashes or loses the previously stored value", () => {
