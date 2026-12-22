@@ -404,7 +404,7 @@ def test_confirmed_camera_amount_can_be_explicitly_added_to_trip_budget(
 
     detail = client.get(response.url)
     text = _normalized_response_text(detail)
-    assert "99950 JPY remaining" in text
+    assert "99 950 JPY remaining" in text
     assert "Camera-confirmed" in text
 
 

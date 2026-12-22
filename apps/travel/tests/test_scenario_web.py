@@ -234,15 +234,15 @@ def test_payment_adjusted_budget_can_be_saved_and_reopens_with_adjusted_baseline
     assert detail.status_code == 200
     assert b"Payment-adjusted trip budget" not in detail.content
     assert b"payment-adjusted amount you explicitly saved" in detail.content
-    assert b"101292 JPY remaining" in detail.content
+    assert b"101\xc2\xa0292 JPY remaining" in detail.content
     assert b"Saved payment assumptions" in detail.content
-    assert b"104700" in detail.content
+    assert b"104\xc2\xa0700" in detail.content
 
     offline = client.get(reverse("download_offline_destination_pack", args=(scenario.pk,)))
     assert offline.status_code == 200
     offline_text = " ".join(offline.content.decode("utf-8").split())
     assert "Payment-adjusted Trip Budget Remaining" in offline_text
-    assert "Saved planning basis 101292 JPY" in offline_text
+    assert "Saved planning basis 101 292 JPY" in offline_text
     assert "stored FX reference remains separate" in offline_text
 
 
@@ -422,7 +422,7 @@ def test_saved_scenario_detail_renders_explicit_budget_and_converter_return(
     assert b"Tokyo spring budget" in response.content
     assert b"Casual Meal" in response.content
     assert b"2 per person / day" in response.content
-    assert b"104700" in response.content
+    assert b"104\xc2\xa0700" in response.content
     assert b"effective 30 Sep 2026" in response.content
     assert b"Re-run conversion" in response.content
     assert b"amount=600" in response.content
@@ -526,9 +526,9 @@ def test_saved_scenario_explicit_local_context_refresh_uses_latest_stored_observ
         city_slug="tokyo",
     )
     assert b'data-saved-local-context-state="available"' in response.content
-    assert b"108000 JPY" in response.content
+    assert b"108\xc2\xa0000 JPY" in response.content
     assert b"effective 1 Oct 2026" in response.content
-    assert b"104700" in response.content
+    assert b"104\xc2\xa0700" in response.content
     assert b"Cards are widely accepted." in response.content
     assert b"Reviewed payments" in response.content
     assert b"does not refresh the FX rate" in response.content
@@ -729,8 +729,8 @@ def test_owner_can_recheck_scenario_without_overwriting_initial_observation(
     assert detail.status_code == 200
     assert b"3300 JPY more" in detail.content
     assert b"Reference-rate difference +3.2%" in detail.content
-    assert b"104700 JPY" in detail.content
-    assert b"108000 JPY" in detail.content
+    assert b"104\xc2\xa0700 JPY" in detail.content
+    assert b"108\xc2\xa0000 JPY" in detail.content
     assert b"Reference-rate history" in detail.content
     assert b"2 stored observations" in detail.content
     assert b"fetched" in detail.content

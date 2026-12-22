@@ -6,8 +6,12 @@ from django.core.management import call_command
 from PIL import Image
 
 from apps.countries.backdrops import BACKDROP_WIDTHS, COUNTRY_BACKDROPS, country_backdrop
-from apps.countries.models import Country
-from apps.countries.scene_presentation import build_country_scene_map, country_scene_component
+from apps.countries.models import City, Country
+from apps.countries.scene_presentation import (
+    build_country_scene_map,
+    city_scene_component,
+    country_scene_component,
+)
 
 _BACKDROP_ROOT = settings.BASE_DIR / "static" / "images" / "country-backdrops"
 _MAX_BYTES = {640: 60_000, 1200: 170_000}
@@ -60,3 +64,28 @@ def test_country_without_a_photograph_keeps_the_plain_atmosphere():
     italy = build_country_scene_map()["IT"]
     assert italy["scene"] is None
     assert italy["atmosphere"]
+
+
+@pytest.mark.django_db
+def test_city_landmarks_name_a_real_city_of_that_country():
+    call_command("seed_reference_data", verbosity=0)
+    call_command("seed_destination_context", verbosity=0)
+
+    known = set(City.objects.values_list("country__iso2", "slug"))
+    with_city = {
+        (code, backdrop.city_slug)
+        for code, backdrop in COUNTRY_BACKDROPS.items()
+        if backdrop.city_slug
+    }
+    published = {pair for pair in with_city if pair in known}
+
+    assert ("FR", "paris") in published
+    for code, slug in with_city:
+        assert city_scene_component(code, slug) == country_scene_component(code)
+
+
+@pytest.mark.parametrize(
+    ("country", "city"), [("JP", "tokyo"), ("CH", "zurich"), ("PL", "warsaw"), ("FR", "")]
+)
+def test_a_city_never_borrows_a_landmark_from_elsewhere(country, city):
+    assert city_scene_component(country, city) is None

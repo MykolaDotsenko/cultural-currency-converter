@@ -2,7 +2,7 @@
 
 This document records what can be demonstrated for the current web product and what still requires deployment-specific evidence.
 
-The core functional roadmap is shipped, including signed trusted Budget and Destination Comparison AI. Three scoped items are **not** implemented and are not claimed: #20 personalized trip covers, #33 voice interaction and the native widget half of #37 (in-app quick actions and PWA shortcuts exist). None of them blocks certification, which is therefore a **release-evidence exercise** rather than a feature-development phase.
+The core functional roadmap is shipped, including signed trusted Budget and Destination Comparison AI. Three scoped items are **not** fully implemented and are not claimed: user-chosen covers in #20 (automatic landmark covers are shipped), #33 voice interaction and the native widget half of #37 (in-app quick actions and PWA shortcuts exist). None of them blocks certification, which is therefore a **release-evidence exercise** rather than a feature-development phase.
 
 ## Candidate baseline
 

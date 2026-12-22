@@ -2974,7 +2974,7 @@ async function assertNoJavaScriptExplore(browser) {
     await page
       .getByRole("heading", { name: "Know the money before you know the place." })
       .waitFor();
-    await page.getByRole("heading", { name: "Region → country → city." }).waitFor();
+    await page.getByRole("heading", { name: "Where are you going?" }).waitFor();
     assert(
       (await page.locator(".qa-explore-collection").count()) >= 4,
       "explore/no-js: curated collections disappeared without JavaScript",
@@ -3414,8 +3414,26 @@ async function assertSameAmountQuality(page) {
   );
   await assertAxe(page, "same-amount/interactive");
 }
+async function assertLandmarkCover(page, expectedLandmark) {
+  const cover = page.locator("[data-landmark-cover]").first();
+  await cover.scrollIntoViewIfNeeded();
+  await cover.locator("img").evaluate((image) => image.decode());
+  const state = await cover.evaluate((element) => ({
+    text: element.textContent ?? "",
+    photoWidth: element.querySelector("img")?.naturalWidth ?? 0,
+    credit: element.querySelector("a")?.getAttribute("href") ?? "",
+  }));
+  assert(
+    state.text.includes(expectedLandmark) &&
+      state.photoWidth > 0 &&
+      state.credit.startsWith("https://commons.wikimedia.org/"),
+    `landmark-cover: photo, name or credit is missing: ${JSON.stringify(state)}`,
+  );
+}
+
 async function assertCountryMoneyGuideQuality(page) {
   await page.getByRole("heading", { name: "Money in Japan", level: 1 }).waitFor();
+  await assertLandmarkCover(page, "Mount Fuji");
 
   assert(
     (await page.getByText("without requesting an exchange rate", { exact: false }).count()) === 1,
@@ -3549,7 +3567,7 @@ async function assertCityProfileQuality(page) {
 async function assertExploreFlow(page) {
   await page.getByRole("heading", { name: "Know the money before you know the place." }).waitFor();
   await page.getByRole("heading", { name: "Start with what matters to you." }).waitFor();
-  await page.getByRole("heading", { name: "Region → country → city." }).waitFor();
+  await page.getByRole("heading", { name: "Where are you going?" }).waitFor();
 
   const jumpNav = page.locator(".qa-explore-jump-nav");
   assert(

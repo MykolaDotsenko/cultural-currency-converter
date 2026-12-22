@@ -779,6 +779,25 @@
   body[data-account-authenticated="true"] .qa-primary-nav {
     grid-row: 3;
   }
+
+  body[data-account-authenticated="true"] .qa-header-actions > *,
+  body[data-account-authenticated="true"] .qa-header-actions form {
+    width: auto;
+  }
+}
+
+/* From 22.5rem up the wordmark and both actions fit on one line. */
+@media (min-width: 22.5rem) and (max-width: 30rem) {
+  body[data-account-authenticated="true"] .qa-shell__header .qa-header-actions {
+    grid-column: 2;
+    grid-row: 1;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+  }
+
+  body[data-account-authenticated="true"] .qa-primary-nav {
+    grid-row: 2;
+  }
 }
 
 /* Context actions are only for a real owner-scoped active/started trip. */

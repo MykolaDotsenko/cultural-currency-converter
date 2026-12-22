@@ -164,9 +164,20 @@ def test_city_money_profile_view_renders_reviewed_scope_without_fx(client, seede
     assert b"Japanese yen" in response.content
     assert b"Context assembled as of" in response.content
     assert b"Tokyo Metro regular ticket" in response.content
-    assert b"does not request a live FX rate" in response.content
+    assert b"No live rate" in response.content
     assert b"cost-of-living score" in response.content
     assert b"Convert for Tokyo" in response.content
+    # The country landmark was not photographed in Tokyo, so the city page shows no photo.
+    assert b"data-landmark-cover" not in response.content
+
+
+@pytest.mark.django_db
+def test_city_money_profile_shows_only_a_landmark_of_that_city(client, seeded_city_context):
+    paris = client.get(reverse("city_money_profile", args=("FR", "paris"))).content.decode()
+
+    assert "data-landmark-cover" in paris
+    assert "Eiffel Tower, Paris" in paris
+    assert "https://commons.wikimedia.org/wiki/File:" in paris
 
 
 @pytest.mark.django_db
@@ -213,7 +224,6 @@ def test_explore_city_card_links_to_city_money_profile(client, seeded_city_conte
     assert reverse("city_money_profile", args=("JP", "tokyo")).encode() in response.content
     assert b"Tokyo" in response.content
     assert b"JPY" in response.content
-    assert b"city money profile" in response.content
     assert b'data-country-theme="jp"' in response.content
     assert b"Convert" in response.content
 

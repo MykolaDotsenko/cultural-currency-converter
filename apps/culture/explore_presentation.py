@@ -6,6 +6,7 @@ from urllib.parse import urlencode
 from django.urls import reverse
 
 from apps.common.presentation.media_view_models import ImageViewModel
+from apps.countries.scene_presentation import country_scene_component
 from apps.countries.theme_profiles import country_theme_key
 from apps.culture.explore import ExploreDestination
 from apps.culture.explore_collections import (
@@ -128,6 +129,7 @@ def build_explore_region_components(
                     "subregion": country.subregion,
                     "currency_code": country.currency_code,
                     "theme": country_theme_key(country.country_code),
+                    "scene": country_scene_component(country.country_code),
                     "has_country_scope": country.has_country_scope,
                     "profile_url": _country_profile_url(country_code=country.country_code),
                     "converter_url": (

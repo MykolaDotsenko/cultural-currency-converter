@@ -1,0 +1,19 @@
+<figure class="qa-landmark-cover{% if modifier %} qa-landmark-cover--{{ modifier }}{% endif %}"
+        data-landmark-cover>
+  <img class="qa-landmark-cover__image"
+       src="{{ scene.src }}"
+       srcset="{{ scene.srcset }}"
+       sizes="{{ sizes }}"
+       width="1200"
+       height="900"
+       alt=""
+       {% if lazy %}loading="lazy"{% endif %}
+       decoding="async">
+  <figcaption class="qa-landmark-cover__caption">
+    <span class="qa-landmark-cover__name">{{ scene.landmark }}</span>
+    {% if not hide_credit %}
+      <a class="qa-landmark-cover__credit"
+         href="{{ scene.source_url }}">Photo: {{ scene.author_line }}</a>
+    {% endif %}
+  </figcaption>
+</figure>

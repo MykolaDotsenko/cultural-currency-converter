@@ -1,6 +1,10 @@
-<section class="qa-saved-section qa-returning-trip-home qa-country-atmosphere"
+{% load money %}
+<section class="qa-saved-section qa-returning-trip-home qa-country-atmosphere{% if returning_trip_home.cover %} qa-returning-trip-home--cover{% endif %}"
          data-country-theme="{{ returning_trip_home.theme }}"
          aria-labelledby="returning-trip-home-title">
+  {% if returning_trip_home.cover %}
+    {% include "components/country/landmark_cover.html" with scene=returning_trip_home.cover modifier="trip" sizes="(min-width: 72rem) 70rem, 100vw" %}
+  {% endif %}
   <div class="qa-saved-section__heading">
     <div>
       <p class="qa-foundation-kicker">{{ returning_trip_home.kicker }}</p>
@@ -42,18 +46,18 @@
           </h3>
           {% if returning_trip_home.trip_budget.is_over_reference %}
             <p>
-              {{ returning_trip_home.trip_budget.over_reference|floatformat:"-12" }}
+              {{ returning_trip_home.trip_budget.over_reference|floatformat:"-12"|grouped }}
               {{ returning_trip_home.scenario.destination_currency.code }} over the saved reference
             </p>
           {% else %}
             <p>
-              {{ returning_trip_home.trip_budget.remaining|floatformat:"-12" }}
+              {{ returning_trip_home.trip_budget.remaining|floatformat:"-12"|grouped }}
               {{ returning_trip_home.scenario.destination_currency.code }} remaining
             </p>
           {% endif %}
           {% if returning_trip_home.trip_budget.remaining_per_day is not None %}
             <p class="qa-saved-row__meta">
-              About {{ returning_trip_home.trip_budget.remaining_per_day|floatformat:"-12" }}
+              About {{ returning_trip_home.trip_budget.remaining_per_day|floatformat:"-12"|grouped }}
               {{ returning_trip_home.scenario.destination_currency.code }} {{ returning_trip_home.budget_day_label }}
             </p>
           {% endif %}
@@ -77,7 +81,7 @@
         <div class="qa-saved-row__copy">
           <h3>Saved FX baseline</h3>
           <p>
-            {{ returning_trip_home.initial_observation.output_amount|floatformat:"-12" }}
+            {{ returning_trip_home.initial_observation.output_amount|floatformat:"-12"|grouped }}
             {{ returning_trip_home.scenario.destination_currency.code }}
           </p>
           <p class="qa-saved-row__meta">

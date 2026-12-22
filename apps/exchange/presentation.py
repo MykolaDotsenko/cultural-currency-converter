@@ -9,6 +9,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
 
+from apps.common.number_text import group_thousands
 from apps.countries.scene_presentation import build_country_scene_map, country_scene_component
 from apps.countries.theme_profiles import country_theme_key, country_theme_profile
 from apps.exchange.ai.intents import available_explanation_intents
@@ -40,16 +41,7 @@ def _money_text(value: Decimal, *, minor_units: int) -> str:
 
 
 def _grouped_money_text(value: Decimal, *, minor_units: int) -> str:
-    """Group five or more integer digits with a no-break space.
-
-    A space is never mistaken for a decimal separator, and the amount field accepts it back.
-    """
-
-    text = _money_text(value, minor_units=minor_units)
-    integer, separator, fraction = text.partition(".")
-    if len(integer.lstrip("-")) < 5:
-        return text
-    return f"{int(integer):,}".replace(",", "\u00a0") + separator + fraction
+    return group_thousands(_money_text(value, minor_units=minor_units))
 
 
 def _selected_value(form: CurrentConversionForm, field_name: str) -> str:

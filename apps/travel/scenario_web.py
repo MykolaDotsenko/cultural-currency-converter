@@ -18,6 +18,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from apps.countries.models import City, Country, Currency
+from apps.countries.scene_presentation import country_scene_component
 from apps.culture.presentation import build_destination_context_component
 from apps.culture.services import DestinationContext, build_destination_context
 from apps.exchange.budget import BudgetAssumptions
@@ -640,6 +641,11 @@ def _scenario_detail_context(
         "rate_comparison": rate_comparison,
         "trip_schedule": trip_schedule,
         "trip_budget": trip_budget,
+        "trip_cover": (
+            country_scene_component(scenario.destination_country.iso2)
+            if scenario.destination_country is not None
+            else None
+        ),
         "shopping": shopping,
         "local_context_requested": local_context_requested,
         "local_context": local_context,

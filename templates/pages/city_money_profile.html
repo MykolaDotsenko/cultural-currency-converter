@@ -20,19 +20,20 @@
       </div>
     </section>
   {% elif city_profile %}
-    <section class="qa-foundation-intro qa-city-profile__hero qa-country-atmosphere"
+    <section class="qa-foundation-intro qa-city-profile__hero qa-country-atmosphere{% if city_profile.scene %} qa-place-hero{% endif %}"
              data-country-theme="{{ city_profile.theme }}"
              aria-labelledby="city-profile-title">
+      {% if city_profile.scene %}
+        {% include "components/country/landmark_cover.html" with scene=city_profile.scene modifier="hero" sizes="(min-width: 64rem) 34rem, 100vw" %}
+      {% endif %}
       <p class="qa-foundation-kicker">City money profile · reviewed current context</p>
       <h1 id="city-profile-title">{{ city_profile.scope_label }}</h1>
       <p class="qa-foundation-lede">
         Current local currency: <strong>{{ city_profile.currency_name }} · {{ city_profile.currency_code }}</strong>.
-        This page uses reviewed price and payment context only. It does not request a live FX rate,
-        calculate a cost-of-living score or rank this city against another place.
+        Everyday prices and how to pay, from checked sources. No live rate, cost-of-living score or ranking.
       </p>
       <p class="qa-context-freshness-note">
-        Context assembled as of {{ city_profile.as_of }}. Price observation dates and payment-review
-        dates remain visible separately below.
+        Context assembled as of {{ city_profile.as_of }}. Every fact below shows its own date and source.
       </p>
       <div class="qa-city-profile__hero-actions"
            aria-label="City money profile actions">
@@ -50,25 +51,22 @@
          aria-labelledby="city-guide-map-title">
       <div class="qa-guide-map__heading">
         <p class="qa-foundation-kicker">Your guide at a glance</p>
-        <h2 id="city-guide-map-title">Find the evidence you need.</h2>
-        <p>Jump to the original sourced section. Missing information stays visibly missing.</p>
+        <h2 id="city-guide-map-title">Go straight to what you need.</h2>
+        <p>Anything we have not checked is marked as missing.</p>
       </div>
       <div class="qa-guide-map__links">
         <a class="qa-guide-map__link" href="#city-profile-evidence-title">
-          <span class="qa-guide-map__index" aria-hidden="true">01</span>
           <span class="qa-guide-map__link-title">Reviewed prices</span>
-          <span class="qa-guide-map__status">{{ city_profile.direct_price_count }} city · {{ city_profile.national_fallback_count }} national fallback</span>
+          <span class="qa-guide-map__status">{{ city_profile.direct_price_count }} city{% if city_profile.national_fallback_count %} · {{ city_profile.national_fallback_count }} national fallback{% endif %}</span>
           <span class="qa-guide-map__arrow" aria-hidden="true">↘</span>
         </a>
         <a class="qa-guide-map__link" href="#city-profile-payment-title">
-          <span class="qa-guide-map__index" aria-hidden="true">02</span>
           <span class="qa-guide-map__link-title">Payment guidance</span>
           <span class="qa-guide-map__status">{% if city_profile.payment %}Country-reviewed guidance{% else %}No reviewed guidance{% endif %}</span>
           <span class="qa-guide-map__arrow" aria-hidden="true">↘</span>
         </a>
         {% if city_profile.economic %}
           <a class="qa-guide-map__link" href="#city-profile-economic-title">
-            <span class="qa-guide-map__index" aria-hidden="true">03</span>
             <span class="qa-guide-map__link-title">Economic context</span>
             <span class="qa-guide-map__status">National statistics</span>
             <span class="qa-guide-map__arrow" aria-hidden="true">↘</span>
@@ -76,21 +74,19 @@
         {% endif %}
         {% if city_profile.calendar %}
           <a class="qa-guide-map__link" href="#city-profile-calendar-title">
-            <span class="qa-guide-map__index" aria-hidden="true">04</span>
             <span class="qa-guide-map__link-title">Public holidays</span>
             <span class="qa-guide-map__status">National calendar</span>
             <span class="qa-guide-map__arrow" aria-hidden="true">↘</span>
           </a>
         {% endif %}
         <a class="qa-guide-map__link" href="#city-profile-next-title">
-          <span class="qa-guide-map__index" aria-hidden="true">05</span>
           <span class="qa-guide-map__link-title">Continue planning</span>
           <span class="qa-guide-map__status">Use trusted tools</span>
           <span class="qa-guide-map__arrow" aria-hidden="true">↘</span>
         </a>
       </div>
     </nav>
-    <section class="qa-saved-state qa-city-profile"
+    <section class="qa-saved-state qa-city-profile qa-place-guide"
              aria-labelledby="city-profile-evidence-title">
       <div class="qa-saved-section">
         <div class="qa-saved-section__heading">
@@ -102,16 +98,16 @@
               {% if city_profile.national_fallback_count %}
                 · {{ city_profile.national_fallback_count }} clearly labelled national fallback{{ city_profile.national_fallback_count|pluralize }}
               {% endif %}
-              · evidence observed {{ city_profile.earliest_price_observed }}–{{ city_profile.latest_price_observed }}.
+              · evidence observed {{ city_profile.earliest_price_observed }}{% if city_profile.latest_price_observed != city_profile.earliest_price_observed %}–{{ city_profile.latest_price_observed }}{% endif %}.
             </p>
           </div>
         </div>
         <div class="qa-price-grid">
           {% for price in city_profile.prices %}
-            <article class="qa-price-card qa-city-profile__price-card">
+            <article class="qa-price-card qa-price-card--fact qa-city-profile__price-card">
               <div>
                 <p class="qa-price-card__label">{{ price.label }}</p>
-                <p class="qa-price-card__price">{{ price.price_text }} typical</p>
+                <p class="qa-price-card__price">{{ price.price_text }} <small>typical</small></p>
               </div>
               <div class="qa-city-profile__price-scope">
                 <span class="qa-city-profile__scope-badge{% if not price.is_city_scope %} qa-city-profile__scope-badge--fallback{% endif %}">
@@ -182,7 +178,7 @@
           <div class="qa-price-grid">
             {% if city_profile.economic.inflation %}
               {% with metric=city_profile.economic.inflation %}
-                <article class="qa-price-card">
+                <article class="qa-price-card qa-price-card--fact">
                   <p class="qa-price-card__label">{{ metric.label }}</p>
                   <p class="qa-price-card__price">{{ metric.value_text }}</p>
                   <p class="qa-price-card__equivalent">{{ metric.interpretation }}</p>
@@ -193,7 +189,7 @@
             {% endif %}
             {% if city_profile.economic.price_level %}
               {% with metric=city_profile.economic.price_level %}
-                <article class="qa-price-card">
+                <article class="qa-price-card qa-price-card--fact">
                   <p class="qa-price-card__label">{{ metric.label }}</p>
                   <p class="qa-price-card__price">{{ metric.value_text }}</p>
                   <p class="qa-price-card__equivalent">{{ metric.interpretation }}</p>
@@ -218,7 +214,7 @@
           </div>
           <div class="qa-price-grid">
             {% for holiday in city_profile.calendar.today %}
-              <article class="qa-price-card">
+              <article class="qa-price-card qa-price-card--fact">
                 <p class="qa-price-card__label">National holiday today</p>
                 <p class="qa-price-card__price">{{ holiday.name }}</p>
                 <p class="qa-price-card__equivalent">{{ holiday.date }}</p>
@@ -227,7 +223,7 @@
               </article>
             {% endfor %}
             {% for holiday in city_profile.calendar.upcoming %}
-              <article class="qa-price-card">
+              <article class="qa-price-card qa-price-card--fact">
                 <p class="qa-price-card__label">Upcoming national holiday</p>
                 <p class="qa-price-card__price">{{ holiday.name }}</p>
                 <p class="qa-price-card__equivalent">{{ holiday.date }}</p>

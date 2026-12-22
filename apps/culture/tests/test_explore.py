@@ -233,10 +233,11 @@ def test_explore_page_is_provider_free_and_links_back_to_canonical_converter(
     assert response.status_code == 200
     assert b"Know the money before you know the place." in response.content
     assert b"Start with what matters to you." in response.content
-    assert "Region → country → city.".encode() in response.content
+    assert b"Where are you going?" in response.content
     assert b"Tokyo" in response.content
-    assert b"city money profile" in response.content
-    assert b"No popularity list" in response.content
+    assert b"Mount Fuji" in response.content
+    assert b"data-landmark-cover" in response.content
+    assert b"No popularity or" in response.content
     assert b"destination_city_slug=tokyo" in response.content
     assert b"load=1" in response.content
     assert b"left_destination=JP%3Atokyo" in response.content
@@ -333,7 +334,7 @@ def test_explore_collection_failure_degrades_without_hiding_regional_navigation(
 
     assert response.status_code == 200
     assert b"Curated collections are temporarily unavailable." in response.content
-    assert "Region → country → city.".encode() in response.content
+    assert b"Where are you going?" in response.content
     assert b"Tokyo" in response.content
 
 
