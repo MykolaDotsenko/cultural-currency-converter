@@ -82,7 +82,5 @@ class ExplanationPreferenceTests(TestCase):
         content = response.content.decode()
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn("Explanation preferences", content)
-        self.assertIn("never change FX rates", content)
-        self.assertIn("budget assumptions", content)
-        self.assertIn("deterministic", content)
+        self.assertIn("How AI explains things", content)
+        self.assertIn("never a rate, a price or a calculation", " ".join(content.split()))

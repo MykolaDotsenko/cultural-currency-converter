@@ -9,6 +9,11 @@ from apps.countries.models import Currency
 
 User = get_user_model()
 
+# One sentence for the validators in AUTH_PASSWORD_VALIDATORS.
+PASSWORD_HINT = (
+    "At least 8 characters. Not a common password, not only numbers and not close to your username."
+)
+
 
 class QuietAuthenticationForm(AuthenticationForm):
     def __init__(self, request=None, *args, **kwargs):
@@ -30,6 +35,9 @@ class QuietPasswordChangeForm(PasswordChangeForm):
         for field in self.fields.values():
             field.widget.attrs["class"] = "qa-text-input"
         self.fields["old_password"].label = "Current password"
+        self.fields["new_password1"].help_text = PASSWORD_HINT
+        self.fields["new_password2"].label = "Repeat new password"
+        self.fields["new_password2"].help_text = ""
         self.fields["old_password"].widget.attrs.pop("autofocus", None)
         self.fields["old_password"].widget.attrs["autocomplete"] = "current-password"
         self.fields["new_password1"].widget.attrs["autocomplete"] = "new-password"
@@ -47,6 +55,10 @@ class SignUpForm(UserCreationForm):
         self.fields["username"].widget.attrs.update(
             {"class": "qa-text-input", "autocomplete": "username"}
         )
+        self.fields["username"].help_text = "Letters, digits and @ . + - _ only."
+        self.fields["password1"].help_text = PASSWORD_HINT
+        self.fields["password2"].label = "Repeat password"
+        self.fields["password2"].help_text = ""
         self.fields["password1"].widget.attrs.update(
             {"class": "qa-text-input", "autocomplete": "new-password"}
         )
