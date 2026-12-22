@@ -1445,6 +1445,47 @@ async function assertAnonymousTripDraftFlow(page) {
   assert(cleared.drafts?.length === 0, "local-trip: explicit remove did not clear draft");
 }
 
+async function assertDeviceTripFlow(page) {
+  const kept = () =>
+    page.evaluate(
+      () =>
+        JSON.parse(localStorage.getItem("cultural-currency:device-trips:v1") ?? '{"trips":[]}')
+          .trips.length,
+    );
+  const form = page.locator("[data-device-trip-form]");
+  await page.goto(
+    `${BASE_URL}/?convert=1&amount=600&source_country=FI&source_currency=EUR&destination_country=JP&destination_currency=JPY&rate_mode=latest`,
+    { waitUntil: "networkidle" },
+  );
+  await form.locator('input[name="title"]').fill("Device QA trip");
+  await form.getByRole("button", { name: "Save trip on this device" }).click();
+  const open = form.getByRole("link", { name: "Open it in Saved" });
+  await open.waitFor();
+  assert((await kept()) === 1, "device-trip: saving did not keep the trip in this browser");
+  assert(
+    await open.evaluate((link) => link === document.activeElement),
+    "device-trip: saving lost keyboard focus",
+  );
+  await open.click();
+
+  const card = page.locator("[data-device-trip]");
+  await card.getByRole("heading", { name: "Device QA trip" }).waitFor();
+  const check = card.getByRole("button", { name: "Check the rate now" });
+  await check.click();
+  await card.getByText("when you saved it", { exact: false }).nth(1).waitFor();
+  await page.waitForFunction(
+    () => document.activeElement?.hasAttribute("data-device-trip-check") === true,
+  );
+  await waitForSettledPage(page);
+  await assertAxe(page, "saved-state/device-trip");
+  await assertNoHorizontalOverflow(page, "saved-state/device-trip");
+
+  page.once("dialog", (dialog) => dialog.accept());
+  await card.getByRole("button", { name: "Remove" }).click();
+  await page.locator("[data-device-trips-empty]").waitFor();
+  assert((await kept()) === 0, "device-trip: remove kept the trip in this browser");
+}
+
 async function assertSavedStateFlow(page) {
   const neutralStatus = page.locator("[data-local-storage-status]");
   await page.waitForFunction(() => {
@@ -1776,6 +1817,7 @@ async function assertSavedStateFlow(page) {
   await page.getByRole("heading", { name: "EUR → JPY" }).waitFor();
   await assertAxe(page, "saved-state/populated");
   await assertAnonymousTripDraftFlow(page);
+  await assertDeviceTripFlow(page);
 }
 
 async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
@@ -2960,6 +3002,11 @@ async function assertNoJavaScriptSavedStateFallback(browser) {
         .getByRole("link", { name: "Saved & recent" })
         .isVisible(),
       "no-js converter should retain a path to the Saved & recent explanation",
+    );
+
+    assert(
+      await page.locator("[data-device-trip-form] button").isDisabled(),
+      "no-js converter exposed a device-trip form that cannot save",
     );
 
     const savedResponse = await page.goto(`${BASE_URL}/saved/`, { waitUntil: "networkidle" });

@@ -44,6 +44,12 @@ from apps.exchange.views import (
     shopping_calculation,
 )
 from apps.travel.camera_web import add_confirmed_camera_spend, camera_scan_saved_scenario
+from apps.travel.device_trip_web import (
+    check_device_trip,
+    create_device_trip,
+    device_trip_cards,
+    import_device_trips,
+)
 from apps.travel.notification_web import (
     configure_saved_scenario_notification,
     delete_saved_scenario_notification,
@@ -159,6 +165,10 @@ urlpatterns = [
         mark_notification_read,
         name="mark_notification_read",
     ),
+    path("saved/device-trips/", device_trip_cards, name="device_trip_cards"),
+    path("saved/device-trips/create/", create_device_trip, name="create_device_trip"),
+    path("saved/device-trips/check/", check_device_trip, name="check_device_trip"),
+    path("saved/device-trips/import/", import_device_trips, name="import_device_trips"),
     path(
         "saved/scenarios/trip/create/",
         save_trip_scenario,

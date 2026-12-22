@@ -1,0 +1,89 @@
+/* Trips kept in this browser. Loaded only by the Saved page. */
+
+.qa-device-trips__list {
+  display: grid;
+  gap: var(--qa-space-5);
+}
+
+.qa-device-trip {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--qa-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.qa-device-trip .qa-landmark-cover {
+  block-size: 10rem;
+  border-radius: 0;
+}
+
+.qa-device-trip__body {
+  display: grid;
+  gap: var(--qa-space-2);
+  align-content: center;
+  min-inline-size: 0;
+  padding: var(--qa-space-5);
+}
+
+.qa-device-trip__body > * {
+  margin: 0;
+}
+
+.qa-device-trip h3 {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.qa-device-trip__place {
+  color: var(--color-muted);
+}
+
+.qa-device-trip__sum {
+  font-size: 1.2rem;
+  font-weight: 650;
+}
+
+.qa-device-trip__latest:not(:empty) p {
+  margin: 0;
+}
+
+.qa-device-trip__latest strong {
+  display: block;
+  font-size: 1.2rem;
+}
+
+.qa-device-trip__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qa-space-2);
+  margin-block-start: var(--qa-space-3);
+}
+
+.qa-device-trip__actions > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 30rem) {
+  .qa-device-trip__actions > * {
+    flex: 1 1 8rem;
+  }
+
+  .qa-device-trip__actions > .qa-primary-button {
+    flex-basis: 100%;
+  }
+}
+
+@media (min-width: 48rem) {
+  .qa-device-trip:has(> .qa-landmark-cover) {
+    grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+  }
+
+  .qa-device-trip .qa-landmark-cover {
+    block-size: 100%;
+    min-block-size: 14rem;
+  }
+}

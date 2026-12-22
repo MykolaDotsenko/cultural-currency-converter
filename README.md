@@ -23,7 +23,7 @@ The arithmetic is the easy part. A useful currency product also has to answer:
 - **Which rate was used?** Current and historical conversions keep source and effective-date semantics explicit.
 - **What happens when a provider fails?** Core conversion still works if optional media, enrichment or AI is unavailable.
 - **Where did local context come from?** Destination content and managed media keep provenance instead of presenting generated filler as fact.
-- **Who owns saved data?** Anonymous favourites, recent conversions and My Places stay browser-local. Signed-in favourites, saved scenarios, SavedComparison and My Places are owner-scoped; browser-local My Places move to the account only through an explicit import action.
+- **Who owns saved data?** Anonymous trips, favourites, recent conversions and My Places stay browser-local. Signed-in favourites, saved scenarios, SavedComparison and My Places are owner-scoped; browser-local trips and My Places move to the account only through an explicit import action.
 
 Those boundaries are more important to this project than adding another conversion widget.
 
@@ -68,6 +68,7 @@ Those boundaries are more important to this project than adding another conversi
 - optional Gemini structured insight with deterministic fallback, server-approved contextual quick prompts and per-section grounding against trusted structured packets; Explore AI is an explicit POST over a reviewed destination/intent while Explore GET remains provider-free;
 - demand-loaded converter/picker, saved-state and rate-chart enhancements with HTMX re-discovery and browser route-isolation checks;
 - per-person budgets for optional AI explanations and Camera scans, so paid providers are never called unmetered;
+- trips saved without an account, kept in the browser with their original rate and movable to an account on request;
 - browser-local anonymous favourites, recent conversions and input-only trip drafts, signed-in favourite ownership and opt-in cross-device history.
 
 ## Architecture
