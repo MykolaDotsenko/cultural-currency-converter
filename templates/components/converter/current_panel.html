@@ -78,81 +78,86 @@
             {{ form.amount.errors.0 }}
           </p>
         {% else %}
-          <p class="qa-field__message" id="amount-hint">
-            Use a decimal point or comma. No thousands separator.
-          </p>
+          <p class="qa-field__message" id="amount-hint">Use a decimal point or comma.</p>
         {% endif %}
       </div>
     </div>
     <div class="qa-workspace__pair">
       <section class="qa-workspace__context qa-workspace__context--source"
                {% if source.theme %}data-country-theme="{{ source.theme }}"{% endif %}
+               data-country-side="source"
+               data-scene-country="{{ source.country_code }}"
                aria-labelledby="current-source-title">
-        <p class="qa-workspace__role" id="current-source-title">Source</p>
-        <div class="qa-selection-fallback"
-             data-native-selection="source"
-             data-has-errors="{% if form.source_country.errors or form.source_currency.errors %}true{% else %}false{% endif %}">
-          <div class="qa-field">
-            <label class="qa-field__label"
-                   for="{{ form.source_country.id_for_label }}">Source country</label>
-            {{ form.source_country }}
-            {% if form.source_country.errors %}
-              <p class="qa-field__message qa-field__message--error"
-                 id="source_country-error">{{ form.source_country.errors.0 }}</p>
-            {% endif %}
-          </div>
-          <div class="qa-field">
-            <label class="qa-field__label" for="{{ form.source_currency.id_for_label }}">
-              Source currency
-            </label>
-            {{ form.source_currency }}
-            {% if form.source_currency.errors %}
-              <p class="qa-field__message qa-field__message--error"
-                 id="source_currency-error">{{ form.source_currency.errors.0 }}</p>
-            {% endif %}
-          </div>
-        </div>
-        <button class="qa-selector-trigger"
-                id="source-picker-trigger"
-                type="button"
-                hidden
-                data-picker-trigger="source"
-                aria-haspopup="dialog"
-                aria-expanded="false"
-                aria-label="Change source country or currency. Current source: {{ source.country_name }}, {{ source.currency_name }}{% if source.currency_code %} {{ source.currency_code }}{% endif %}.">
-          <span class="qa-selector-trigger__copy">
-            <span class="qa-selector-trigger__country">{{ source.country_name }}</span>
-            <span class="qa-selector-trigger__currency">
-              {{ source.currency_name }}{% if source.currency_code %} · {{ source.currency_code }}{% endif %}
-            </span>
-          </span>
-          <span class="qa-selector-trigger__chevron" aria-hidden="true">
-            {% include "components/icons/chevron_down.html" %}
-          </span>
-        </button>
-        {% if source.atmosphere %}
-          <div class="qa-country-preview">
-            <div class="qa-country-preview__copy">
-              <span class="qa-country-preview__label">Place atmosphere</span>
-              <p>{{ source.atmosphere|capfirst }}</p>
-              {% if source.editorial_cue %}
-                <span>{{ source.editorial_cue|capfirst }}</span>
+        <div class="qa-country-plate">
+          <p class="qa-workspace__role" id="current-source-title">Source</p>
+          <div class="qa-selection-fallback"
+               data-native-selection="source"
+               data-has-errors="{% if form.source_country.errors or form.source_currency.errors %}true{% else %}false{% endif %}">
+            <div class="qa-field">
+              <label class="qa-field__label"
+                     for="{{ form.source_country.id_for_label }}">Source country</label>
+              {{ form.source_country }}
+              {% if form.source_country.errors %}
+                <p class="qa-field__message qa-field__message--error"
+                   id="source_country-error">{{ form.source_country.errors.0 }}</p>
               {% endif %}
             </div>
-            {% if result_component.money_culture_story %}
-              <a class="qa-cultural-portal-trigger"
-                 href="{{ result_component.money_culture_story.href }}"
-                 hx-get="{{ result_component.money_culture_story.href }}"
-                 hx-target="#money-culture-story-slot"
-                 hx-swap="innerHTML"
-                 hx-sync="#money-culture-story-slot:replace"
-                 aria-label="Open culture and currency insight">
-                <span aria-hidden="true">?</span>
-                <span>Culture</span>
-              </a>
-            {% endif %}
+            <div class="qa-field">
+              <label class="qa-field__label" for="{{ form.source_currency.id_for_label }}">
+                Source currency
+              </label>
+              {{ form.source_currency }}
+              {% if form.source_currency.errors %}
+                <p class="qa-field__message qa-field__message--error"
+                   id="source_currency-error">{{ form.source_currency.errors.0 }}</p>
+              {% endif %}
+            </div>
           </div>
-        {% endif %}
+          <button class="qa-selector-trigger"
+                  id="source-picker-trigger"
+                  type="button"
+                  hidden
+                  data-picker-trigger="source"
+                  aria-haspopup="dialog"
+                  aria-expanded="false"
+                  aria-label="Change source country or currency. Current source: {{ source.country_name }}, {{ source.currency_name }}{% if source.currency_code %} {{ source.currency_code }}{% endif %}.">
+            <span class="qa-selector-trigger__copy">
+              <span class="qa-selector-trigger__country">{{ source.country_name }}</span>
+              <span class="qa-selector-trigger__currency">
+                {{ source.currency_name }}{% if source.currency_code %} · {{ source.currency_code }}{% endif %}
+              </span>
+            </span>
+            <span class="qa-selector-trigger__chevron" aria-hidden="true">
+              {% include "components/icons/chevron_down.html" %}
+            </span>
+          </button>
+          {% if source.atmosphere %}
+            <div class="qa-country-preview">
+              <div class="qa-country-preview__copy"
+                   data-country-atmosphere
+                   {% if source.scene %}hidden{% endif %}>
+                <span class="qa-country-preview__label">Place atmosphere</span>
+                <p>{{ source.atmosphere|capfirst }}</p>
+                {% if source.editorial_cue %}
+                  <span>{{ source.editorial_cue|capfirst }}</span>
+                {% endif %}
+              </div>
+              {% if result_component.money_culture_story %}
+                <a class="qa-cultural-portal-trigger"
+                   href="{{ result_component.money_culture_story.href }}"
+                   hx-get="{{ result_component.money_culture_story.href }}"
+                   hx-target="#money-culture-story-slot"
+                   hx-swap="innerHTML"
+                   hx-sync="#money-culture-story-slot:replace"
+                   aria-label="Open culture and currency insight">
+                  <span aria-hidden="true">?</span>
+                  <span>Culture</span>
+                </a>
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+        {% include "components/converter/country_scene.html" with scene=source.scene %}
       </section>
       <div class="qa-workspace__swap">
         <button class="qa-swap-button"
@@ -166,71 +171,78 @@
       </div>
       <section class="qa-workspace__context qa-workspace__context--destination"
                {% if destination.theme %}data-country-theme="{{ destination.theme }}"{% endif %}
+               data-country-side="destination"
+               data-scene-country="{{ destination.country_code }}"
                aria-labelledby="current-destination-title">
-        <p class="qa-workspace__role" id="current-destination-title">Destination</p>
-        <div class="qa-selection-fallback"
-             data-native-selection="destination"
-             data-has-errors="{% if form.destination_country.errors or form.destination_currency.errors %}true{% else %}false{% endif %}">
-          <div class="qa-field">
-            <label class="qa-field__label"
-                   for="{{ form.destination_country.id_for_label }}">Destination country</label>
-            {{ form.destination_country }}
-            {% if form.destination_country.errors %}
-              <p class="qa-field__message qa-field__message--error"
-                 id="destination_country-error">{{ form.destination_country.errors.0 }}</p>
-            {% endif %}
-          </div>
-          <div class="qa-field">
-            <label class="qa-field__label"
-                   for="{{ form.destination_currency.id_for_label }}">Destination currency</label>
-            {{ form.destination_currency }}
-            {% if form.destination_currency.errors %}
-              <p class="qa-field__message qa-field__message--error"
-                 id="destination_currency-error">{{ form.destination_currency.errors.0 }}</p>
-            {% endif %}
-          </div>
-        </div>
-        <button class="qa-selector-trigger"
-                id="destination-picker-trigger"
-                type="button"
-                hidden
-                data-picker-trigger="destination"
-                aria-haspopup="dialog"
-                aria-expanded="false"
-                aria-label="Change destination country or currency. Current destination: {{ destination.country_name }}, {{ destination.currency_name }}{% if destination.currency_code %} {{ destination.currency_code }}{% endif %}.">
-          <span class="qa-selector-trigger__copy">
-            <span class="qa-selector-trigger__country">{{ destination.country_name }}</span>
-            <span class="qa-selector-trigger__currency">
-              {{ destination.currency_name }}{% if destination.currency_code %} · {{ destination.currency_code }}{% endif %}
-            </span>
-          </span>
-          <span class="qa-selector-trigger__chevron" aria-hidden="true">
-            {% include "components/icons/chevron_down.html" %}
-          </span>
-        </button>
-        {% if destination.atmosphere %}
-          <div class="qa-country-preview">
-            <div class="qa-country-preview__copy">
-              <span class="qa-country-preview__label">Place atmosphere</span>
-              <p>{{ destination.atmosphere|capfirst }}</p>
-              {% if destination.editorial_cue %}
-                <span>{{ destination.editorial_cue|capfirst }}</span>
+        <div class="qa-country-plate">
+          <p class="qa-workspace__role" id="current-destination-title">Destination</p>
+          <div class="qa-selection-fallback"
+               data-native-selection="destination"
+               data-has-errors="{% if form.destination_country.errors or form.destination_currency.errors %}true{% else %}false{% endif %}">
+            <div class="qa-field">
+              <label class="qa-field__label"
+                     for="{{ form.destination_country.id_for_label }}">Destination country</label>
+              {{ form.destination_country }}
+              {% if form.destination_country.errors %}
+                <p class="qa-field__message qa-field__message--error"
+                   id="destination_country-error">{{ form.destination_country.errors.0 }}</p>
               {% endif %}
             </div>
-            {% if result_component.money_culture_story %}
-              <a class="qa-cultural-portal-trigger"
-                 href="{{ result_component.money_culture_story.href }}"
-                 hx-get="{{ result_component.money_culture_story.href }}"
-                 hx-target="#money-culture-story-slot"
-                 hx-swap="innerHTML"
-                 hx-sync="#money-culture-story-slot:replace"
-                 aria-label="Open culture and currency insight">
-                <span aria-hidden="true">?</span>
-                <span>Culture</span>
-              </a>
-            {% endif %}
+            <div class="qa-field">
+              <label class="qa-field__label"
+                     for="{{ form.destination_currency.id_for_label }}">Destination currency</label>
+              {{ form.destination_currency }}
+              {% if form.destination_currency.errors %}
+                <p class="qa-field__message qa-field__message--error"
+                   id="destination_currency-error">{{ form.destination_currency.errors.0 }}</p>
+              {% endif %}
+            </div>
           </div>
-        {% endif %}
+          <button class="qa-selector-trigger"
+                  id="destination-picker-trigger"
+                  type="button"
+                  hidden
+                  data-picker-trigger="destination"
+                  aria-haspopup="dialog"
+                  aria-expanded="false"
+                  aria-label="Change destination country or currency. Current destination: {{ destination.country_name }}, {{ destination.currency_name }}{% if destination.currency_code %} {{ destination.currency_code }}{% endif %}.">
+            <span class="qa-selector-trigger__copy">
+              <span class="qa-selector-trigger__country">{{ destination.country_name }}</span>
+              <span class="qa-selector-trigger__currency">
+                {{ destination.currency_name }}{% if destination.currency_code %} · {{ destination.currency_code }}{% endif %}
+              </span>
+            </span>
+            <span class="qa-selector-trigger__chevron" aria-hidden="true">
+              {% include "components/icons/chevron_down.html" %}
+            </span>
+          </button>
+          {% if destination.atmosphere %}
+            <div class="qa-country-preview">
+              <div class="qa-country-preview__copy"
+                   data-country-atmosphere
+                   {% if destination.scene %}hidden{% endif %}>
+                <span class="qa-country-preview__label">Place atmosphere</span>
+                <p>{{ destination.atmosphere|capfirst }}</p>
+                {% if destination.editorial_cue %}
+                  <span>{{ destination.editorial_cue|capfirst }}</span>
+                {% endif %}
+              </div>
+              {% if result_component.money_culture_story %}
+                <a class="qa-cultural-portal-trigger"
+                   href="{{ result_component.money_culture_story.href }}"
+                   hx-get="{{ result_component.money_culture_story.href }}"
+                   hx-target="#money-culture-story-slot"
+                   hx-swap="innerHTML"
+                   hx-sync="#money-culture-story-slot:replace"
+                   aria-label="Open culture and currency insight">
+                  <span aria-hidden="true">?</span>
+                  <span>Culture</span>
+                </a>
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+        {% include "components/converter/country_scene.html" with scene=destination.scene %}
       </section>
     </div>
     <fieldset class="qa-rate-date">
@@ -308,6 +320,17 @@
         <span>Convert</span>
       </button>
     </div>
+    <p class="qa-scene-credits">
+      <span>Photos</span>
+      <a data-scene-credit="source"
+         href="{{ source.scene.source_url }}"
+         rel="noopener"
+         {% if not source.scene %}hidden{% endif %}>{{ source.scene.credit }}</a>
+      <a data-scene-credit="destination"
+         href="{{ destination.scene.source_url }}"
+         rel="noopener"
+         {% if not destination.scene %}hidden{% endif %}>{{ destination.scene.credit }}</a>
+    </p>
     <div class="qa-workspace__result"
          id="conversion-result-region"
          {% if preserve_previous_result %}hx-preserve="true"{% endif %}>
@@ -396,8 +419,8 @@
               <p class="qa-foundation-kicker">Optional AI</p>
               <h3>Useful next questions</h3>
               <p>
-                Choose a bounded question about the signed conversion facts shown here. Gemini
-                cannot change the rate, browse for missing facts or answer an arbitrary prompt.
+                Pick a question about this conversion. The answer uses only the facts shown here
+                and never changes the rate.
               </p>
             </div>
             <input type="hidden"
@@ -581,10 +604,7 @@
       <div class="qa-advanced-planning__heading">
         <p class="qa-foundation-kicker">Go deeper when needed</p>
         <h2 id="advanced-planning-title">Advanced planning tools</h2>
-        <p>
-          The quick decision layer above stays simple. Use these tools only when you want to model
-          explicit fees or build a more detailed trip budget.
-        </p>
+        <p>Add the fees you know, or turn this amount into a daily budget for your trip.</p>
       </div>
       {% if result_component.payment_estimate %}
         <div id="payment-estimate-region">

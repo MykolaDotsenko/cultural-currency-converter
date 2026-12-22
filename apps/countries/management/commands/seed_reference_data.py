@@ -13,6 +13,9 @@ _EURO_FINLAND_SOURCE = (
 _EURO_GERMANY_SOURCE = (
     "https://economy-finance.ec.europa.eu/euro/eu-countries-and-euro/germany-and-euro_en"
 )
+_EURO_FRANCE_SOURCE = (
+    "https://economy-finance.ec.europa.eu/euro/eu-countries-and-euro/france-and-euro_en"
+)
 _SWEDISH_KRONA_SOURCE = "https://www.riksbank.se/en-gb/payments--cash/what-is-money/"
 _DANISH_KRONE_SOURCE = "https://www.nationalbanken.dk/en/what-we-do/stable-prices-monetary-policy-and-the-danish-economy/exchange-rates"
 _NORWEGIAN_KRONE_SOURCE = "https://www.norges-bank.no/en/topics/Statistics/exchange_rates/"
@@ -43,6 +46,7 @@ class Command(BaseCommand):
             "DK": ("DNK", "Denmark", "Europe", "Northern Europe"),
             "NO": ("NOR", "Norway", "Europe", "Northern Europe"),
             "DE": ("DEU", "Germany", "Europe", "Western Europe"),
+            "FR": ("FRA", "France", "Europe", "Western Europe"),
             "SG": ("SGP", "Singapore", "Asia", "South-Eastern Asia"),
             "CA": ("CAN", "Canada", "Americas", "North America"),
             "NZ": ("NZL", "New Zealand", "Oceania", "Australia and New Zealand"),
@@ -66,6 +70,7 @@ class Command(BaseCommand):
             "AUD": ("Australian dollar", "A$", 2, True, None, None),
             "PLN": ("Polish złoty", "zł", 2, True, None, None),
             "FIM": ("Finnish markka", "mk", 2, False, None, date(2001, 12, 31)),
+            "FRF": ("French franc", "F", 2, False, None, date(2001, 12, 31)),
         }
 
         country_rows = {}
@@ -129,6 +134,24 @@ class Command(BaseCommand):
             ("DK", "DKK", True, None, None, "current_primary", _DANISH_KRONE_SOURCE),
             ("NO", "NOK", True, None, None, "current_primary", _NORWEGIAN_KRONE_SOURCE),
             ("DE", "EUR", True, None, None, "current_primary", _EURO_GERMANY_SOURCE),
+            (
+                "FR",
+                "FRF",
+                True,
+                None,
+                date(2001, 12, 31),
+                "historical_primary",
+                _EURO_FRANCE_SOURCE,
+            ),
+            (
+                "FR",
+                "EUR",
+                True,
+                date(2002, 1, 1),
+                None,
+                "current_primary",
+                _EURO_FRANCE_SOURCE,
+            ),
             ("SG", "SGD", True, None, None, "current_primary", _SINGAPORE_DOLLAR_SOURCE),
             ("CA", "CAD", True, None, None, "current_primary", _CANADIAN_DOLLAR_SOURCE),
             ("NZ", "NZD", True, None, None, "current_primary", _NEW_ZEALAND_DOLLAR_SOURCE),

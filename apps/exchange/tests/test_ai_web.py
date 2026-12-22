@@ -15,6 +15,7 @@ from apps.countries.models import Country, CountryCurrency, Currency
 from apps.exchange.ai.contracts import ExplanationInsight, ExplanationResult
 from apps.exchange.ai.intents import ExplanationIntent
 from apps.exchange.ai.service import ExplanationDelivery
+from apps.exchange.ai_quota import AIQuotaSurface
 from apps.exchange.domain import DEFAULT_SOURCE_POLICY, RateQuote
 
 
@@ -165,7 +166,7 @@ def test_converter_never_builds_ai_service_before_explicit_explain_click(client,
     assert response.content.index(b'id="explanation-announcer"') < response.content.index(
         b'id="conversion-explanation-region"'
     )
-    assert b"answer an arbitrary prompt" in response.content
+    assert b"never changes the rate" in response.content
     assert _extract_token(response.content)
     ai_factory.assert_not_called()
     assert len(gateway.calls) == 1
@@ -462,3 +463,31 @@ def test_explanation_endpoint_is_post_only(client, reference_data):
         response = client.get(reverse("conversion_explanation"))
 
     assert response.status_code == 405
+
+
+@pytest.mark.django_db
+def test_spent_quota_answers_kindly_and_never_builds_ai_service(client, reference_data):
+    with (
+        override_settings(AI_RUNTIME_EXPLANATION_ENABLED=True),
+        patch("apps.exchange.views.build_latest_quote_gateway", return_value=FakeGateway()),
+    ):
+        conversion = client.post(reverse("converter"), _payload(), HTTP_HX_REQUEST="true")
+
+    with (
+        override_settings(AI_RUNTIME_EXPLANATION_ENABLED=True),
+        patch.dict("apps.exchange.ai_quota._LIMITS", {AIQuotaSurface.EXPLANATION: 0}),
+        patch("apps.exchange.views.build_runtime_explanation_service") as ai_factory,
+    ):
+        response = client.post(
+            reverse("conversion_explanation"),
+            {
+                "explanation_token": _extract_token(conversion.content),
+                "prompt_id": ExplanationIntent.OVERVIEW.value,
+            },
+            HTTP_HX_REQUEST="true",
+        )
+
+    assert response.status_code == 429
+    assert int(response["Retry-After"]) > 0
+    assert b"Your numbers are not affected" in response.content
+    ai_factory.assert_not_called()

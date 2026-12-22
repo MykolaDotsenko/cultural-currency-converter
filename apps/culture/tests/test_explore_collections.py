@@ -73,7 +73,9 @@ def test_currency_story_collection_is_published_provenance_aware_and_alphabetic(
 
     assert [item.title for item in collection.items] == [
         "Euro cash arrived in Finland",
+        "Euro cash replaced the French franc",
         "Finland adopted the euro",
+        "France adopted the euro",
         "The yen became Japan's currency unit",
     ]
     assert all(item.key.startswith("story:") for item in collection.items)
@@ -85,12 +87,16 @@ def test_currency_story_collection_is_published_provenance_aware_and_alphabetic(
 def test_cash_card_collection_uses_reviewed_current_country_context(seeded_collections):
     collection = next(
         collection
-        for collection in build_explore_collections(as_of=AS_OF)
+        for collection in build_explore_collections(as_of=AS_OF, item_limit=12)
         if collection.kind == ExploreCollectionKind.CASH_CARD_BEHAVIOUR
     )
 
-    assert len(collection.items) == 1
-    japan = collection.items[0]
+    titles = [item.title for item in collection.items]
+    assert titles == sorted(titles)
+    assert {"Finland", "France", "Germany", "Japan"} <= set(titles)
+    # New Zealand and the United States have no reviewed payment profile: absence stays visible.
+    assert not {"New Zealand", "United States"} & set(titles)
+    japan = next(item for item in collection.items if item.key == "payment:JP")
     assert japan.key == "payment:JP"
     assert japan.title == "Japan"
     assert japan.country_codes == ("JP",)
@@ -112,9 +118,9 @@ def test_shared_currency_collection_requires_multiple_current_primary_countries(
     euro = collection.items[0]
     assert euro.key == "shared-currency:EUR"
     assert euro.title == "Euro · EUR"
-    assert euro.country_codes == ("FI", "DE")
+    assert euro.country_codes == ("FI", "FR", "DE")
     assert euro.currency_codes == ("EUR",)
-    assert "Finland, Germany" in euro.summary
+    assert "Finland, France, Germany" in euro.summary
     assert euro.reviewed_on is None
     assert euro.has_provenance is True
 
@@ -129,15 +135,10 @@ def test_recent_destination_collection_orders_by_price_evidence_not_popularity(
         if collection.kind == ExploreCollectionKind.RECENTLY_REVIEWED_DESTINATIONS
     )
 
-    assert [item.title for item in collection.items] == [
-        "Auckland, New Zealand",
-        "Berlin, Germany",
-        "Copenhagen, Denmark",
-        "Helsinki, Finland",
-        "Oslo, Norway",
-        "Singapore, Singapore",
-    ]
-    assert all(item.reviewed_on == AS_OF for item in collection.items)
+    review_dates = [item.reviewed_on for item in collection.items]
+    assert review_dates == sorted(review_dates, reverse=True)
+    same_day = [item.title for item in collection.items if item.reviewed_on == review_dates[0]]
+    assert same_day == sorted(same_day)
     assert all("popular" not in item.summary.casefold() for item in collection.items)
 
 
@@ -170,7 +171,7 @@ def test_invalid_story_provenance_is_suppressed_without_hiding_valid_collection(
     )
 
     assert corrupted.title not in {item.title for item in collection.items}
-    assert len(collection.items) == 2
+    assert len(collection.items) == 4
     assert all(item.has_provenance for item in collection.items)
 
 
@@ -178,6 +179,8 @@ def test_invalid_story_provenance_is_suppressed_without_hiding_valid_collection(
 def test_shared_currency_collection_fails_closed_when_one_relationship_loses_provenance(
     seeded_collections,
 ):
+    # Leave only two euro countries so one lost relationship drops below the shared threshold.
+    CountryCurrency.objects.filter(country__iso2="FR", currency__code="EUR").delete()
     germany_euro = CountryCurrency.objects.get(country__iso2="DE", currency__code="EUR")
     CountryCurrency.objects.filter(pk=germany_euro.pk).update(source="not-a-url")
 
@@ -188,9 +191,7 @@ def test_shared_currency_collection_fails_closed_when_one_relationship_loses_pro
 
 @pytest.mark.django_db
 def test_cash_card_collection_fails_closed_on_invalid_profile_provenance(seeded_collections):
-    CulturalProfile.objects.filter(country__iso2="JP").update(
-        source_url="https://user:secret@example.org/payment"
-    )
+    CulturalProfile.objects.update(source_url="https://user:secret@example.org/payment")
 
     kinds = {collection.kind for collection in build_explore_collections(as_of=AS_OF)}
 
@@ -204,9 +205,9 @@ def test_explore_collection_item_limit_is_bounded():
 
 @pytest.mark.django_db
 def test_collection_composition_reuses_prebuilt_destination_rows(seeded_collections):
-    from apps.culture.explore import build_explore_destinations
+    from apps.culture.explore import EXPLORE_DESTINATION_LIMIT, build_explore_destinations
 
-    destinations = build_explore_destinations(as_of=AS_OF, limit=24)
+    destinations = build_explore_destinations(as_of=AS_OF, limit=EXPLORE_DESTINATION_LIMIT)
     with patch(
         "apps.culture.explore_collections.build_explore_destinations",
         side_effect=AssertionError("destination composition should be reused"),

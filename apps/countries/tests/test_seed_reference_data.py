@@ -118,3 +118,24 @@ def test_international_reference_wave_is_idempotent():
     }
     assert after == before
     assert Currency.objects.filter(code__in={"GBP", "CHF", "AUD", "PLN"}).count() == 4
+
+
+@pytest.mark.django_db
+def test_reference_seed_keeps_the_french_franc_and_euro_eras_separate():
+    call_command("seed_reference_data")
+
+    def primary(on):
+        return [
+            (row.currency.code, row.source)
+            for row in CountryCurrency.objects.on_date(on)
+            .primary()
+            .filter(country__iso2="FR")
+            .select_related("currency")
+        ]
+
+    source = "https://economy-finance.ec.europa.eu/euro/eu-countries-and-euro/france-and-euro_en"
+    assert primary(date(2001, 12, 31)) == [("FRF", source)]
+    assert primary(date(2002, 1, 1)) == [("EUR", source)]
+    franc = Currency.objects.get(code="FRF")
+    assert franc.is_active is False
+    assert franc.active_to == date(2001, 12, 31)

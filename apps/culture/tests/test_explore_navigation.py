@@ -10,7 +10,7 @@ from django.urls import reverse
 
 from apps.common.presentation.media_view_models import ImageViewModel
 from apps.countries.models import Country
-from apps.culture.explore import build_explore_destinations
+from apps.culture.explore import EXPLORE_DESTINATION_LIMIT, build_explore_destinations
 from apps.culture.explore_collections import build_explore_collections
 from apps.culture.explore_navigation import build_explore_regions
 from apps.culture.explore_presentation import (
@@ -30,7 +30,7 @@ def seeded_explore_ux(db):
 
 @pytest.mark.django_db
 def test_regional_explore_groups_only_reviewed_destination_scopes(seeded_explore_ux):
-    destinations = build_explore_destinations(as_of=AS_OF, limit=24)
+    destinations = build_explore_destinations(as_of=AS_OF, limit=EXPLORE_DESTINATION_LIMIT)
     regions = build_explore_regions(destinations)
 
     assert [region.name for region in regions] == [
@@ -46,15 +46,22 @@ def test_regional_explore_groups_only_reviewed_destination_scopes(seeded_explore
         "Japan",
         "Singapore",
     ]
-    assert [country.country_name for country in by_name["Oceania"].countries] == ["New Zealand"]
+    assert [country.country_name for country in by_name["Oceania"].countries] == [
+        "Australia",
+        "New Zealand",
+    ]
 
     europe = by_name["Europe"]
     assert {country.country_name for country in europe.countries} == {
         "Denmark",
         "Finland",
+        "France",
         "Germany",
         "Norway",
+        "Poland",
         "Sweden",
+        "Switzerland",
+        "United Kingdom",
     }
 
     japan = next(country for country in by_name["Asia"].countries if country.country_code == "JP")
@@ -70,7 +77,7 @@ def test_regional_explore_groups_only_reviewed_destination_scopes(seeded_explore
 @pytest.mark.django_db
 def test_regional_explore_keeps_unknown_geography_visible_but_last(seeded_explore_ux):
     Country.objects.filter(iso2="JP").update(region="", subregion="")
-    destinations = build_explore_destinations(as_of=AS_OF, limit=24)
+    destinations = build_explore_destinations(as_of=AS_OF, limit=EXPLORE_DESTINATION_LIMIT)
     regions = build_explore_regions(destinations)
 
     assert regions[-1].name == "Other reviewed destinations"
@@ -83,7 +90,7 @@ def test_regional_explore_keeps_unknown_geography_visible_but_last(seeded_explor
 def test_regional_presentation_preserves_canonical_converter_and_profile_handoffs(
     seeded_explore_ux,
 ):
-    destinations = build_explore_destinations(as_of=AS_OF, limit=24)
+    destinations = build_explore_destinations(as_of=AS_OF, limit=EXPLORE_DESTINATION_LIMIT)
     regions = build_explore_region_components(build_explore_regions(destinations))
 
     asia = next(region for region in regions if region["name"] == "Asia")
@@ -119,7 +126,7 @@ def test_regional_presentation_preserves_canonical_converter_and_profile_handoff
 def test_collection_presentation_uses_curated_country_teaser_without_changing_actions(
     seeded_explore_ux,
 ):
-    destinations = build_explore_destinations(as_of=AS_OF, limit=24)
+    destinations = build_explore_destinations(as_of=AS_OF, limit=EXPLORE_DESTINATION_LIMIT)
     collections = build_explore_collections(
         as_of=AS_OF,
         item_limit=6,
@@ -156,7 +163,7 @@ def test_collection_presentation_uses_curated_country_teaser_without_changing_ac
 
 @pytest.mark.django_db
 def test_collection_presentation_exposes_evidence_and_useful_actions(seeded_explore_ux):
-    destinations = build_explore_destinations(as_of=AS_OF, limit=24)
+    destinations = build_explore_destinations(as_of=AS_OF, limit=EXPLORE_DESTINATION_LIMIT)
     collections = build_explore_collections(
         as_of=AS_OF,
         item_limit=6,

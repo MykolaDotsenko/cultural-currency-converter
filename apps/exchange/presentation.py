@@ -9,6 +9,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
 
+from apps.countries.scene_presentation import build_country_scene_map, country_scene_component
 from apps.countries.theme_profiles import country_theme_key, country_theme_profile
 from apps.exchange.ai.intents import available_explanation_intents
 from apps.exchange.budget_presentation import build_budget_component
@@ -38,6 +39,19 @@ def _money_text(value: Decimal, *, minor_units: int) -> str:
     return f"{value:.{minor_units}f}"
 
 
+def _grouped_money_text(value: Decimal, *, minor_units: int) -> str:
+    """Group five or more integer digits with a no-break space.
+
+    A space is never mistaken for a decimal separator, and the amount field accepts it back.
+    """
+
+    text = _money_text(value, minor_units=minor_units)
+    integer, separator, fraction = text.partition(".")
+    if len(integer.lstrip("-")) < 5:
+        return text
+    return f"{int(integer):,}".replace(",", "\u00a0") + separator + fraction
+
+
 def _selected_value(form: CurrentConversionForm, field_name: str) -> str:
     value = form[field_name].value()
     return str(value or "").upper()
@@ -56,6 +70,7 @@ def _selection_context(form: CurrentConversionForm, side: str) -> dict[str, str]
         "currency_code": currency.code if currency else currency_code,
         "currency_name": currency.name if currency else "Choose currency",
         "theme": country_theme_key(country.iso2) if country else "",
+        "scene": country_scene_component(country.iso2) if country else None,
         "atmosphere": theme_profile.atmosphere if theme_profile else "",
         "editorial_cue": (
             theme_profile.editorial_cues[0]
@@ -318,8 +333,8 @@ def build_result_component(
         else None
     )
     fetched_at = None if same_currency else result.quote.fetched_at.strftime("%d %b %Y · %H:%M UTC")
-    input_text = _money_text(result.input_amount, minor_units=base_minor_units)
-    output_text = _money_text(result.output_amount, minor_units=quote_minor_units)
+    input_text = _grouped_money_text(result.input_amount, minor_units=base_minor_units)
+    output_text = _grouped_money_text(result.output_amount, minor_units=quote_minor_units)
     rate_text = _decimal_text(result.quote.rate)
 
     source_country_code = _selected_value(form, "source_country")
@@ -639,6 +654,7 @@ def build_converter_context(
 ) -> dict[str, object]:
     return {
         "form": form,
+        "country_scenes": build_country_scene_map(),
         "source": _selection_context(form, "source"),
         "destination": _selection_context(form, "destination"),
         "result_component": (

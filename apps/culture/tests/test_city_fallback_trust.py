@@ -12,7 +12,7 @@ from django.utils import timezone
 from apps.countries.models import City, Country, Currency
 from apps.culture.city_health import CITY_COVERAGE_CORE_CATEGORIES, build_city_coverage_health
 from apps.culture.city_profile import build_city_money_profile
-from apps.culture.explore import build_explore_destinations
+from apps.culture.explore import EXPLORE_DESTINATION_LIMIT, build_explore_destinations
 from apps.culture.models import (
     TypicalPrice,
     TypicalPriceCategory,
@@ -145,7 +145,7 @@ def test_stale_only_city_price_context_fails_closed(seeded_context):
     assert report[0].national_fallback_categories == ()
     assert report[0].coverage_score == 0
 
-    destinations = build_explore_destinations(as_of=AS_OF, limit=24)
+    destinations = build_explore_destinations(as_of=AS_OF, limit=EXPLORE_DESTINATION_LIMIT)
     assert all(destination.city_slug != "singapore" for destination in destinations)
 
 

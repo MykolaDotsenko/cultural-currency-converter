@@ -54,7 +54,20 @@ A theme profile may include:
 - prohibited clichés or stereotypes;
 - motion tone for state transitions.
 
-Theme profiles must not prescribe flags, famous people, brands, landmarks or decorative motifs as mandatory identity shortcuts. Real reviewed photography, typography and material atmosphere remain preferred.
+Theme profiles must not prescribe flags, famous people, brands or decorative motifs as identity shortcuts. Real reviewed photography, typography and material atmosphere remain preferred.
+
+### Country scene in the converter
+
+The two halves of the converter input are the one place where a landmark is the point. Choosing a country or currency turns that half into the country: a full-bleed photograph of its best-known landmark, tinted with the country's own palette. This is an explicit product-owner decision (ADR-023), with fixed boundaries:
+
+- real, freely licensed photographs only, with the landmark name visible on the image and a linked photo credit directly below the converter controls;
+- country, currency and every control sit on an opaque plate, so contrast never depends on the photograph;
+- no flags, costumes, souvenirs, country-specific fonts or generated imagery;
+- halves sit side by side on wide screens and stack on phones; the photo fades in only when motion is allowed;
+- a country without a photograph keeps the plain atmosphere treatment, never a placeholder;
+- the scene is server-rendered, so it works without JavaScript, and it never supports a factual or financial claim.
+
+Everywhere else the editorial photography rules below still apply.
 
 The bilateral workspace may show two different country atmospheres at once, but both sides must still feel like one **Quiet Atlas Premium** product.
 

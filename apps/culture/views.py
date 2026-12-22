@@ -20,7 +20,7 @@ from apps.culture.country_profile import (
     build_country_money_profile,
     build_country_money_profile_component,
 )
-from apps.culture.explore import build_explore_destinations
+from apps.culture.explore import EXPLORE_DESTINATION_LIMIT, build_explore_destinations
 from apps.culture.explore_ai import (
     ExploreExplanationError,
     available_explore_explanation_intents,
@@ -46,6 +46,7 @@ from apps.culture.media import select_destination_media
 from apps.culture.presentation import build_destination_context_component
 from apps.culture.services import build_destination_context
 from apps.culture.story import compose_story
+from apps.exchange.ai_quota import AIQuotaSurface, consume_ai_quota
 from apps.media.models import MediaRole
 from apps.media.presentation import (
     select_media_for_display,
@@ -176,7 +177,9 @@ def explore(request: HttpRequest) -> HttpResponse:
     collection_components = ()
 
     try:
-        destinations = build_explore_destinations(as_of=selected_date, limit=24)
+        destinations = build_explore_destinations(
+            as_of=selected_date, limit=EXPLORE_DESTINATION_LIMIT
+        )
     except DatabaseError as exc:
         logger.warning(
             "Explore destination composition failed",
@@ -291,9 +294,12 @@ def explore_explanation(request: HttpRequest) -> HttpResponse:
     explanation = None
     explanation_error = None
     response_status = 200
+    refusal = None
 
     try:
-        destinations = build_explore_destinations(as_of=selected_date, limit=24)
+        destinations = build_explore_destinations(
+            as_of=selected_date, limit=EXPLORE_DESTINATION_LIMIT
+        )
     except DatabaseError:
         logger.exception(
             "Explore AI destination resolution failed",
@@ -319,6 +325,12 @@ def explore_explanation(request: HttpRequest) -> HttpResponse:
                 "detail": "Choose one reviewed destination and one of the suggested questions.",
             }
         else:
+            refusal = consume_ai_quota(request, AIQuotaSurface.EXPLANATION)
+
+        if refusal is not None:
+            response_status = refusal.status
+            explanation_error = {"title": refusal.title, "detail": refusal.detail}
+        elif explanation_error is None:
             try:
                 destination = resolve_reviewed_explore_destination(
                     form.cleaned_data["destination_token"],
@@ -395,6 +407,8 @@ def explore_explanation(request: HttpRequest) -> HttpResponse:
         },
         status=response_status,
     )
+    if refusal is not None:
+        response["Retry-After"] = str(refusal.retry_after)
     patch_vary_headers(response, ["HX-Request"])
     return response
 

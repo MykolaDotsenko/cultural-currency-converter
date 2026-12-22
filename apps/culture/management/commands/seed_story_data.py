@@ -10,8 +10,8 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **options):
-        required_countries = {"FI", "JP"}
-        required_currencies = {"EUR", "FIM", "JPY"}
+        required_countries = {"FI", "FR", "JP"}
+        required_currencies = {"EUR", "FIM", "FRF", "JPY"}
         if (
             set(Country.objects.filter(iso2__in=required_countries).values_list("iso2", flat=True))
             != required_countries

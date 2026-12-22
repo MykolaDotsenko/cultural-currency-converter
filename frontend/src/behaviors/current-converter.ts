@@ -1,5 +1,8 @@
+import { syncCountryScene } from "./country-scene";
+
 let restoreFocusId: string | null = null;
 let focusValidationSummaryAfterSwap = false;
+let revealResultAfterSwap = false;
 
 export function requestFocusRestore(id: string): void {
   restoreFocusId = id;
@@ -21,7 +24,10 @@ function enhanceAutoRefresh(form: HTMLFormElement): void {
   form.dataset.autoRefreshWired = "true";
 
   form.addEventListener("submit", (event) => {
-    focusValidationSummaryAfterSwap = (event as SubmitEvent).submitter !== null;
+    const submitter = (event as SubmitEvent).submitter;
+    focusValidationSummaryAfterSwap = submitter !== null;
+    // Swap keeps the person at the controls; Convert is a request to see the answer.
+    revealResultAfterSwap = submitter !== null && submitter.id !== "swap-contexts";
   });
 
   let amountTimer: number | undefined;
@@ -57,6 +63,9 @@ function enhanceAutoRefresh(form: HTMLFormElement): void {
       const city = form.querySelector<HTMLInputElement>('input[name="destination_city_slug"]');
       if (city) city.value = "";
     }
+
+    const side = /^(source|destination)_(?:country|currency)$/.exec(target.name)?.[1];
+    if (side) syncCountryScene(form, side);
 
     if (target.name === "rate_mode") {
       syncHistoricalDateField(form);
@@ -104,6 +113,25 @@ function announceConversionResult(target: EventTarget | null, status: number | u
   }, 0);
 }
 
+/** The first invalid control a person can actually see; enhanced native selects are collapsed. */
+function visibleInvalidField(): HTMLElement | undefined {
+  const fields = document.querySelectorAll<HTMLElement>("#converter-panel [aria-invalid='true']");
+  return [...fields].find((field) => field.getClientRects().length > 0);
+}
+
+function revealConversionOutcome(succeeded: boolean): void {
+  // Wait one frame: other afterSwap enhancements still collapse the no-script controls above.
+  window.requestAnimationFrame(() => {
+    const panel = document.getElementById("converter-panel");
+    const outcome = succeeded
+      ? document.getElementById("current-conversion-result")
+      : (panel?.querySelector(":scope > [role='alert']") ??
+        visibleInvalidField()?.closest(".qa-workspace__amount, .qa-field"));
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    outcome?.scrollIntoView({ block: "start", behavior: reducedMotion ? "auto" : "smooth" });
+  });
+}
+
 export function enhanceCurrentConverterBehavior(): void {
   const form = document.querySelector<HTMLFormElement>("[data-current-conversion-form]");
   if (form) enhanceAutoRefresh(form);
@@ -139,7 +167,7 @@ document.addEventListener("htmx:beforeSwap", (event) => {
     }>
   ).detail;
 
-  if (![422, 502, 503].includes(detail.xhr.status)) return;
+  if (![422, 429, 502, 503].includes(detail.xhr.status)) return;
 
   // Validation/degraded fragments are intentionally renderable. Only converter
   // failures should mark the previous conversion as preserved; other progressive
@@ -168,12 +196,16 @@ document.addEventListener("htmx:afterSwap", (event) => {
   announceConversionResult(event.target, status);
 
   const target = event.target;
-  const errorSummary =
-    target instanceof Element && target.id === "converter-panel"
-      ? target.querySelector<HTMLElement>("#conversion-error-summary")
-      : null;
-  if (status === 422 && focusValidationSummaryAfterSwap && errorSummary) {
-    errorSummary.focus();
+  const convertedPanel = target instanceof Element && target.id === "converter-panel";
+  if (convertedPanel && revealResultAfterSwap) revealConversionOutcome(status === 200);
+  if (convertedPanel) revealResultAfterSwap = false;
+
+  // One mistake has no summary, so the person is taken straight to the field that needs fixing.
+  const problem = convertedPanel
+    ? (target.querySelector<HTMLElement>("#conversion-error-summary") ?? visibleInvalidField())
+    : null;
+  if (status === 422 && focusValidationSummaryAfterSwap && problem) {
+    problem.focus();
     focusValidationSummaryAfterSwap = false;
     restoreFocusId = null;
     return;
@@ -186,11 +218,13 @@ document.addEventListener("htmx:afterSwap", (event) => {
 });
 
 document.addEventListener("htmx:responseError", () => {
+  revealResultAfterSwap = false;
   focusValidationSummaryAfterSwap = false;
   restoreFocusId = null;
 });
 
 document.addEventListener("htmx:sendError", () => {
+  revealResultAfterSwap = false;
   focusValidationSummaryAfterSwap = false;
   restoreFocusId = null;
 });

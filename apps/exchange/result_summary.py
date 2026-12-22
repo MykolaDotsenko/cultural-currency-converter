@@ -88,15 +88,12 @@ def build_smart_result_summary(
     )
     if context is not None and context.destination_state is MoneyContextState.AVAILABLE:
         for price in context.local_value:
-            purchase_phrase = _purchase_phrase(price.equivalent)
-            if purchase_phrase is None:
+            coverage = _coverage_count(price.equivalent)
+            if coverage is None:
                 continue
             return SmartResultSummary(
                 kind=SmartResultSummaryKind.LOCAL_VALUE,
-                text=(
-                    f"Using the reviewed {price.scope_label} price anchor for {price.label}, "
-                    f"this amount corresponds to {purchase_phrase}."
-                ),
+                text=f"{price.label}: {coverage} at reviewed prices for {price.scope_label}.",
                 evidence_label=(f"Observed {price.observed_at.isoformat()} · {price.source_name}"),
                 evidence_url=price.source_url,
             )
@@ -233,5 +230,24 @@ def _purchase_phrase(equivalent: PurchaseEquivalent) -> str | None:
             f"about {_whole_count(equivalent.minimum_count)}–"
             f"{_whole_count(equivalent.maximum_count)} "
             "typical purchases"
+        )
+    return None
+
+
+def _coverage_count(equivalent: PurchaseEquivalent) -> str | None:
+    """Return the headline count; the caller names the item next to it."""
+
+    if equivalent.status == "zero":
+        return None
+    if equivalent.status == "below_one":
+        return "less than one"
+    if equivalent.status == "up_to":
+        return f"up to {_whole_count(equivalent.maximum_count)}"
+    if equivalent.status == "single":
+        return f"about {_whole_count(equivalent.maximum_count)}"
+    if equivalent.status == "range":
+        return (
+            f"about {_whole_count(equivalent.minimum_count)}–"
+            f"{_whole_count(equivalent.maximum_count)}"
         )
     return None

@@ -580,6 +580,16 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
     `current-converter: invalid submit returned ${invalidSubmitResponse.status()} instead of 422`,
   );
   await page.getByText("Enter zero or a positive amount.").waitFor();
+  // A single mistake must be on screen and focused, or Convert looks like it did nothing.
+  await page.waitForFunction(() => {
+    const box = document.getElementById("amount-error")?.getBoundingClientRect();
+    return (
+      document.activeElement?.id === "id_amount" &&
+      box !== undefined &&
+      box.top >= 0 &&
+      box.bottom <= window.innerHeight
+    );
+  });
 
   await page.locator("#id_source_currency").evaluate((element) => {
     if (!(element instanceof HTMLSelectElement)) {
@@ -614,7 +624,14 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
   // successful conversion itself as failed.
   await page.locator("#id_amount").fill("100");
   await Promise.all([waitForPost(), page.locator(".qa-primary-button").click()]);
-  await page.getByRole("heading", { name: "Estimate what explicit fees may change" }).waitFor();
+  await page.getByRole("heading", { name: "See what fees may take" }).waitFor();
+
+  // A long result is inserted above the footer. Convert must land on the answer, not past it.
+  await page.waitForFunction(() => {
+    const result = document.getElementById("current-conversion-result");
+    const top = result?.getBoundingClientRect().top ?? Number.NaN;
+    return top >= 0 && top < window.innerHeight / 2;
+  });
 
   const bilateralRoute = page.locator("[data-bilateral-route]");
   await bilateralRoute.waitFor();
@@ -2158,12 +2175,9 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
       const registration = await navigator.serviceWorker.register("/service-worker.js", {
         scope: "/",
       });
+      // The reload below hands the page to the active worker. Waiting for "controllerchange" here
+      // hung forever whenever the worker had claimed its clients before this page existed.
       await navigator.serviceWorker.ready;
-      if (!navigator.serviceWorker.controller) {
-        await new Promise((resolve) => {
-          navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true });
-        });
-      }
       return registration.scope;
     });
     await page.reload({ waitUntil: "networkidle" });
@@ -2555,6 +2569,37 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
   );
   await assertNoHorizontalOverflow(page, "returning-trip/e2e");
   await assertAxe(page, "returning-trip/e2e");
+}
+
+async function assertCountryScene(page) {
+  await page.goto(`${BASE_URL}/`, { waitUntil: "networkidle" });
+
+  const half = page.locator('[data-country-side="source"]');
+  await half.locator("[data-scene-landmark]", { hasText: "Helsinki Cathedral" }).waitFor();
+
+  await page.locator("#source-picker-trigger").click();
+  await page.keyboard.type("Sweden");
+  await page
+    .locator("[data-picker-dialog='source'] [data-picker-option]", { hasText: "Sweden" })
+    .first()
+    .click();
+
+  await half.locator("[data-scene-landmark]", { hasText: "Stockholm" }).waitFor();
+  const scene = await half.evaluate((element) => ({
+    theme: element.dataset.countryTheme,
+    image: element.querySelector("[data-scene-image]")?.getAttribute("src") ?? "",
+    credit: document.querySelector("[data-scene-credit='source']")?.textContent ?? "",
+    amountCurrency: document.getElementById("amount-currency")?.textContent?.trim(),
+  }));
+  assert(
+    scene.theme === "se" &&
+      /\/se-/.test(scene.image) &&
+      scene.credit.includes("CC BY-SA") &&
+      scene.amountCurrency === "SEK",
+    `country-scene: half did not become the chosen country: ${JSON.stringify(scene)}`,
+  );
+  await assertNoHorizontalOverflow(page, "country-scene");
+  await assertAxe(page, "country-scene");
 }
 
 async function assertReducedMotion(page, surface) {
@@ -4071,6 +4116,8 @@ try {
         (viewport.name === "wide-1440" ||
           (BROWSER_SCOPE === "full" && viewport.name === "mobile-390"))
       ) {
+        // First, because the flow below must stay the last navigation that asset evidence measures.
+        await assertCountryScene(page);
         await assertCurrentConverterFlow(page, consoleErrors);
       }
 

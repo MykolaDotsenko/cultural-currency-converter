@@ -6,10 +6,12 @@ from apps.culture.city_seed import (
     seed_curated_city_prices_wave1,
     seed_curated_city_prices_wave2,
     seed_curated_city_prices_wave3,
+    seed_curated_city_prices_wave4,
 )
+from apps.culture.payment_seed import PAYMENT_PROFILE_COUNTRIES, seed_reviewed_payment_profiles
 from apps.culture.seed import seed_demo_destination_context
 
-_REQUIRED_COUNTRIES = frozenset({"JP", "FI", "SE", "DK", "NO", "DE", "SG", "CA", "NZ", "CH", "PL"})
+_REQUIRED_COUNTRIES = PAYMENT_PROFILE_COUNTRIES | {"JP", "NZ"}
 _REQUIRED_CURRENCIES = frozenset(
     {"JPY", "EUR", "SEK", "DKK", "NOK", "SGD", "CAD", "NZD", "CHF", "PLN"}
 )
@@ -36,6 +38,8 @@ class Command(BaseCommand):
         wave_one_created, wave_one_existing = seed_curated_city_prices_wave1()
         wave_two_created, wave_two_existing = seed_curated_city_prices_wave2()
         wave_three_created, wave_three_existing = seed_curated_city_prices_wave3()
+        wave_four_created, wave_four_existing = seed_curated_city_prices_wave4()
+        payment_created, payment_existing = seed_reviewed_payment_profiles()
         self.stdout.write(
             self.style.SUCCESS(
                 "Destination context is ready: "
@@ -59,5 +63,17 @@ class Command(BaseCommand):
             self.style.SUCCESS(
                 "City price wave 3 (official transit only) is ready: "
                 f"created={wave_three_created}, existing={wave_three_existing}."
+            )
+        )
+        self.stdout.write(
+            self.style.SUCCESS(
+                "City price wave 4 (Paris) is ready: "
+                f"created={wave_four_created}, existing={wave_four_existing}."
+            )
+        )
+        self.stdout.write(
+            self.style.SUCCESS(
+                "Reviewed payment guidance is ready: "
+                f"created={payment_created}, existing={payment_existing}."
             )
         )

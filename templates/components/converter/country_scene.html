@@ -1,0 +1,13 @@
+<div class="qa-country-scene"
+     data-country-scene
+     {% if not scene %}hidden{% endif %}>
+  <img class="qa-country-scene__image"
+       data-scene-image
+       {% if scene %}src="{{ scene.src }}" srcset="{{ scene.srcset }}"{% endif %}
+       sizes="(min-width: 60rem) 34rem, 100vw"
+       width="1200"
+       height="900"
+       alt=""
+       decoding="async">
+  <p class="qa-country-scene__caption" data-scene-landmark>{{ scene.landmark|default:"" }}</p>
+</div>

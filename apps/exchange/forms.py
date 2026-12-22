@@ -30,6 +30,8 @@ RATE_MODE_CHOICES = (
     (RATE_MODE_HISTORICAL, "Historical date"),
 )
 _AMOUNT_PATTERN = re.compile(r"^\d+(?:[.,]\d+)?$")
+# "17 450" is unambiguous: a space can only separate thousands, never a fraction.
+_SPACE_GROUPED_PATTERN = re.compile(r"^\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:[.,]\d+)?$")
 
 
 def parse_amount_text(value: str, *, minor_units: int) -> Decimal:
@@ -40,10 +42,10 @@ def parse_amount_text(value: str, *, minor_units: int) -> Decimal:
         raise forms.ValidationError("Enter an amount.")
     if text.startswith("-"):
         raise forms.ValidationError("Enter zero or a positive amount.")
+    if _SPACE_GROUPED_PATTERN.fullmatch(text):
+        text = re.sub(r"[ \u00a0\u202f]", "", text)
     if not _AMOUNT_PATTERN.fullmatch(text):
-        raise forms.ValidationError(
-            "Enter an amount such as 1234.56 or 1234,56, without thousands separators."
-        )
+        raise forms.ValidationError("Enter an amount such as 1234.56 or 1 234,56.")
 
     separator = "," if "," in text else "." if "." in text else None
     fraction = text.split(separator, 1)[1] if separator else ""

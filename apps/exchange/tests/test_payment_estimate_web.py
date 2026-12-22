@@ -114,7 +114,7 @@ def test_current_conversion_offers_payment_estimate_without_ai_dependency(client
         response = client.post(reverse("converter"), _payload(), HTTP_HX_REQUEST="true")
 
     assert response.status_code == 200
-    assert b"Estimate what explicit fees may change" in response.content
+    assert b"See what fees may take" in response.content
     token = _extract_payment_token(response.content)
     assert token
     converter_close = response.content.index(b"</form>")
@@ -223,7 +223,7 @@ def test_historical_conversion_does_not_offer_current_payment_estimate(client, r
 
     assert response.status_code == 200
     assert b"Historical reference" in response.content
-    assert b"Estimate what explicit fees may change" not in response.content
+    assert b"See what fees may take" not in response.content
 
 
 @pytest.mark.django_db
@@ -235,7 +235,7 @@ def test_same_currency_result_does_not_offer_fx_payment_estimate(client, referen
     )
 
     assert response.status_code == 200
-    assert b"Estimate what explicit fees may change" not in response.content
+    assert b"See what fees may take" not in response.content
 
 
 @pytest.mark.django_db

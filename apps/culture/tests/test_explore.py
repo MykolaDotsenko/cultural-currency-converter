@@ -17,10 +17,12 @@ from apps.culture.explore_ai import (
     ExploreExplanationIntent,
     build_explore_explanation_context,
     build_explore_explanation_packet,
+    destination_token,
 )
 from apps.culture.models import CulturalProfile, TypicalPrice, TypicalPriceCategory
 from apps.culture.services import PRICE_CONTEXT_MAX_AGE
 from apps.exchange.ai.service import RuntimeExplanationService
+from apps.exchange.ai_quota import AIQuotaSurface
 from apps.media.models import MediaRole
 
 
@@ -216,8 +218,8 @@ def test_explore_suppresses_invalid_provenance_instead_of_publishing_discovery(
 
 
 def test_explore_limit_is_bounded():
-    with pytest.raises(ValueError, match="between 1 and 24"):
-        build_explore_destinations(limit=25)
+    with pytest.raises(ValueError, match="between 1 and 60"):
+        build_explore_destinations(limit=61)
 
 
 @pytest.mark.django_db
@@ -454,3 +456,30 @@ def test_explore_ai_builtin_fallback_rebuilds_trusted_context(
     assert b"Live AI is unavailable" in response.content
     assert b"cheapest" not in response.content.lower()
     assert b"winner" not in response.content.lower()
+
+
+@pytest.mark.django_db
+def test_explore_ai_spent_quota_never_builds_the_service(client, explore_reference_data, settings):
+    settings.AI_RUNTIME_EXPLANATION_ENABLED = True
+    tokyo = next(
+        destination
+        for destination in build_explore_destinations(as_of=explore_reference_data["today"])
+        if destination.city_slug == "tokyo"
+    )
+
+    with (
+        patch.dict("apps.exchange.ai_quota._LIMITS", {AIQuotaSurface.EXPLANATION: 0}),
+        patch("apps.culture.views.build_explore_explanation_service") as service_factory,
+    ):
+        response = client.post(
+            reverse("explore_explanation"),
+            {
+                "destination_token": destination_token(tokyo),
+                "prompt_id": ExploreExplanationIntent.PRICE_EVIDENCE.value,
+            },
+            HTTP_HX_REQUEST="true",
+        )
+
+    assert response.status_code == 429
+    assert "Retry-After" in response
+    service_factory.assert_not_called()

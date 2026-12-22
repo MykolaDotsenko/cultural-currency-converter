@@ -43,6 +43,8 @@ Use these priorities for every country:
 2. **Authentic second** — the environment should remain culturally and physically plausible.
 3. **Iconic only third** — landmarks and instantly recognizable symbols are optional supporting cues, not the primary strategy.
 
+The converter's country scenes are the one deliberate exception: they show a landmark on purpose and are owned by `apps/countries/backdrops.py`, not by the P01–P06 managed roles described here. See ADR-023 and `static/images/country-backdrops/README.md`.
+
 ### Atmosphere over symbols
 
 Country identity should come primarily from light/weather, material and architecture, transport/street rhythm, café/market/retail/payment behaviour, spatial density and restrained country-specific color notes.
