@@ -274,6 +274,8 @@ Anonymous browser storage is useful for convenience but should be described as l
 
 Saving a trip must not start with a sign-in wall. The result offers “Save trip on this device” first and an account second. Saved then shows each trip as a card with the place's landmark, the sum as it was saved and one main action, “Check the rate now”. After sign-in the same trips are offered with “Move to my account”; nothing moves by itself.
 
+Saved has one list of trips. The separate “Trip drafts” form asked for codes such as `JP:tokyo` and stored no rate, while Destination Mode already starts a trip with a proper picker, so the form was removed. Drafts people already have stay in the same list and open in Destination Mode.
+
 Repeated saved/recent row actions should keep concise visible verbs while exposing row-specific accessible names. Collection-wide clear operations are destructive actions and should be visually distinguishable from routine secondary navigation without adding unnecessary confirmation friction.
 
 Signed-in data should respect ownership. Cross-device recent history is separately opt-in; signing in should not silently upload existing local recent activity.

@@ -1,4 +1,4 @@
-{# Trips kept in this browser. JavaScript reads them; without it the section stays hidden. #}
+{# Trips kept in this browser. JavaScript reads them; without it only the explanation shows. #}
 <section class="qa-saved-section qa-device-trips"
          aria-labelledby="device-trips-title"
          data-device-trips
@@ -6,13 +6,17 @@
          data-check-url="{% url 'check_device_trip' %}"
          data-import-url="{% if user.is_authenticated %}{% url 'import_device_trips' %}{% endif %}"
          data-csrf-token="{{ csrf_token }}"
+         data-planner-url="{% url 'destination_mode' %}"
          {% if user.is_authenticated %}hidden{% endif %}>
   <div class="qa-saved-section__heading">
     <div>
       <p class="qa-foundation-kicker">On this device</p>
       <h2 id="device-trips-title">Your trips</h2>
       {% if user.is_authenticated %}
-        <p>You saved these before signing in. Move them to your account to open them anywhere.</p>
+        <p>
+          Kept in this browser.
+          <span data-device-trips-movable>Move trips to your account to open them anywhere.</span>
+        </p>
       {% else %}
         <p>
           Kept in this browser only. Clearing site data removes them.
@@ -24,6 +28,7 @@
     {% if user.is_authenticated %}
       <button class="qa-primary-button"
               type="button"
+              data-device-trips-movable
               data-device-trips-import>Move to my account</button>
     {% endif %}
   </div>
@@ -36,4 +41,24 @@
     <span>Trips you save appear here. Convert an amount for a country you want to visit, then choose Save trip.</span>
     <a class="qa-saved-row__text-action" href="{% url 'converter' %}">Convert an amount</a>
   </p>
+  {# Drafts come from an earlier version. They hold no rate and are drawn without the server. #}
+  <template data-trip-draft-template>
+    <article class="qa-device-trip" data-trip-draft>
+      <div class="qa-device-trip__body">
+        <p class="qa-foundation-kicker">Draft, no rate yet</p>
+        <h3 data-draft-title></h3>
+        <p class="qa-device-trip__place" data-draft-place></p>
+        <p class="qa-device-trip__sum" data-draft-sum></p>
+        <p class="qa-saved-row__meta" data-draft-details></p>
+        <div class="qa-device-trip__actions">
+          <button class="qa-primary-button"
+                  type="button"
+                  data-trip-draft-continue>Continue planning</button>
+          <button class="qa-secondary-button qa-destructive-button"
+                  type="button"
+                  data-trip-draft-remove>Remove</button>
+        </div>
+      </div>
+    </article>
+  </template>
 </section>
