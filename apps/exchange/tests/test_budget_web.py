@@ -189,8 +189,8 @@ def test_payment_adjusted_budget_handoff_preserves_explicit_basis(
     component = response.context["budget_interpretation"]
     assert component["basis"] == "payment_estimate"
     assert component["basis_label"] == "Payment-adjusted estimate"
-    assert component["planning_amount"] == "16717"
-    assert component["reference_amount"] == "17450"
+    assert component["planning_amount"] == "16\u00a0717"
+    assert component["reference_amount"] == "17\u00a0450"
     assert component["payment_estimate"]["fx_markup_percent"] == "2"
     assert b"Use this estimate" not in response.content
     assert b"Payment-adjusted estimate" in response.content
@@ -211,9 +211,9 @@ def test_payment_adjusted_budget_handoff_preserves_explicit_basis(
     assert interpreted.status_code == 200
     result = interpreted.context["budget_interpretation"]
     assert result["basis"] == "payment_estimate"
-    assert result["result"]["available_budget"] == "16717"
+    assert result["result"]["available_budget"] == "16\u00a0717"
     interpreted_text = " ".join(interpreted.content.decode("utf-8").split())
-    assert "Reference FX value: 17450 JPY" in interpreted_text
+    assert "Reference FX value: 17 450 JPY" in interpreted_text
 
 
 @pytest.mark.django_db
@@ -236,10 +236,10 @@ def test_budget_interpretation_uses_signed_conversion_and_explicit_basket(
 
     assert response.status_code == 200
     assert b"Within this reference range" in response.content
-    assert b"17450 JPY" in response.content
+    assert "17\u00a0450 JPY" in response.content.decode()
     assert b"1745 JPY" in response.content
-    assert b"11000" in response.content
-    assert b"26000" in response.content
+    assert "11\u00a0000" in response.content.decode()
+    assert "26\u00a0000" in response.content.decode()
     assert b"999999999" not in response.content
     assert b"not a full trip-cost forecast" in response.content
 
@@ -832,12 +832,12 @@ def test_budget_preset_application_preserves_payment_adjusted_basis(
     component = response.context["budget_interpretation"]
     assert component["basis"] == "payment_estimate"
     assert component["basis_label"] == "Payment-adjusted estimate"
-    assert component["planning_amount"] == "16717"
-    assert component["reference_amount"] == "17450"
+    assert component["planning_amount"] == "16\u00a0717"
+    assert component["reference_amount"] == "17\u00a0450"
     assert component["selected_preset_name"] == "Payment-aware basket"
     assert component["result"]["duration_days"] == 6
     assert component["result"]["travelers"] == 2
-    assert component["result"]["available_budget"] == "16717"
+    assert component["result"]["available_budget"] == "16\u00a0717"
     assert b"Payment-adjusted estimate" in response.content
 
 

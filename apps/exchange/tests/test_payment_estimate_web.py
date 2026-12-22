@@ -139,9 +139,9 @@ def test_payment_estimate_uses_signed_reference_and_only_explicit_assumptions(
     )
 
     assert response.status_code == 200
-    assert b"16717" in response.content
+    assert "16\u00a0717" in response.content.decode()
     assert b"733 JPY" in response.content
-    assert b"17450 JPY" in response.content
+    assert "17\u00a0450 JPY" in response.content.decode()
     assert b"999999999" not in response.content
     assert b"not a bank/card/ATM quote" in response.content
 
@@ -253,7 +253,7 @@ def test_non_javascript_payment_estimate_returns_full_page(client, reference_dat
     assert response.status_code == 200
     assert b"<html" in response.content
     assert b"Reference value, with your assumptions" in response.content
-    assert b"17450 JPY" in response.content
+    assert "17\u00a0450 JPY" in response.content.decode()
 
 
 @pytest.mark.django_db
@@ -360,7 +360,7 @@ def test_fee_profile_application_uses_saved_assumptions_not_submitted_fee_fields
     )
 
     assert response.status_code == 200
-    assert b"16717" in response.content
+    assert "16\u00a0717" in response.content.decode()
     assert b"733 JPY" in response.content
     assert b"Using saved profile" in response.content
     assert b"<strong>ATM</strong>" in response.content

@@ -1,0 +1,103 @@
+.qa-quick-phrase {
+  max-width: 34rem;
+  margin-block-start: var(--qa-space-4);
+}
+
+.qa-quick-phrase__row {
+  display: flex;
+  align-items: center;
+  gap: var(--qa-space-2);
+  margin-block-start: var(--qa-space-2);
+  padding: var(--qa-space-1) var(--qa-space-1) var(--qa-space-1) var(--qa-space-4);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+}
+
+.qa-quick-phrase__row:focus-within {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.qa-quick-phrase__input {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  min-block-size: 2.75rem;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+}
+
+.qa-quick-phrase__input::placeholder {
+  color: var(--color-muted);
+}
+
+.qa-quick-phrase__voice {
+  flex: 0 0 auto;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-brand);
+  cursor: pointer;
+}
+
+.qa-quick-phrase__voice[hidden] {
+  display: none;
+}
+
+.qa-quick-phrase__voice[aria-pressed="true"] {
+  background: var(--color-brand);
+  color: var(--color-surface);
+}
+
+.qa-quick-phrase__row .qa-secondary-button {
+  flex: 0 0 auto;
+  border-radius: var(--radius-pill);
+}
+
+.qa-quick-phrase [data-quick-phrase-status] {
+  margin-block-start: var(--qa-space-3);
+}
+
+.qa-quick-phrase [data-quick-phrase-status]:empty {
+  display: none;
+}
+
+.qa-quick-phrase__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qa-space-2);
+  margin-block-start: var(--qa-space-3);
+}
+
+.qa-quick-phrase-page h1 {
+  font-size: clamp(2.1rem, 4.4vw, 3.6rem);
+}
+
+.qa-quick-phrase-page h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  letter-spacing: -0.01em;
+}
+
+.qa-quick-phrase__examples {
+  max-width: 40rem;
+  margin-block-start: var(--qa-space-7);
+}
+
+.qa-quick-phrase__examples ul {
+  margin-block: var(--qa-space-3) var(--qa-space-5);
+  padding-inline-start: 1.1rem;
+}
+
+@media (forced-colors: active) {
+  .qa-quick-phrase__voice[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
+}

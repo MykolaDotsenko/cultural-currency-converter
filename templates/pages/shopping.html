@@ -5,20 +5,24 @@
         content="Estimate a foreign-currency purchase from explicit item, shipping, known-fee and FX-markup assumptions using a sourced reference rate.">
 {% endblock %}
 {% block content %}
-  <section class="qa-foundation-intro" aria-labelledby="shopping-title">
+  <section class="qa-foundation-intro qa-shopping-intro"
+           aria-labelledby="shopping-title">
     <p class="qa-foundation-kicker">Shopping mode</p>
     <h1 id="shopping-title">Price abroad, cost at home.</h1>
-    <p class="qa-foundation-lede">
-      Enter the foreign-currency item price and only the costs you actually know. We convert the
-      explicit purchase total through the same trusted current FX path, then show any markup
-      assumption separately.
-    </p>
+    {% if not shopping %}
+      <p class="qa-foundation-lede">
+        Enter the price you see and any costs you know. We show what it comes to in your own money.
+      </p>
+    {% endif %}
   </section>
-  <section class="qa-destination-mode" aria-labelledby="shopping-form-title">
-    <div class="qa-destination-mode__instrument">
+  <section class="qa-destination-mode{% if shopping %} qa-destination-mode--folded{% endif %}"
+           aria-labelledby="shopping-form-title">
+    <details class="qa-tool-panel qa-destination-mode__instrument"
+             {% if not shopping %}open{% endif %}>
+      <summary class="qa-tool-panel__toggle"
+               {% if not shopping %}hidden{% endif %}>Change the price or costs</summary>
       <div class="qa-destination-mode__heading">
-        <p class="qa-foundation-kicker">Foreign purchase estimate</p>
-        <h2 id="shopping-form-title">Build the explicit purchase total.</h2>
+        <h2 id="shopping-form-title">What does it cost?</h2>
       </div>
       {% if form.errors %}
         <div class="qa-inline-alert qa-inline-alert--error"
@@ -44,16 +48,109 @@
           <p>{{ shopping_error.detail }}</p>
         </div>
       {% endif %}
-      <section class="qa-context-section"
-               aria-labelledby="shopping-product-context-title">
-        <div>
-          <p class="qa-foundation-kicker">Optional product context</p>
-          <h3 id="shopping-product-context-title">Identify a food product by barcode.</h3>
-          <p>
-            Open Food Facts can add a product name, brand and pack size. It does not supply the
-            shelf price used by this calculator.
-          </p>
+      {% if reference_data_ready %}
+        <form method="post"
+              action="{% url 'shopping_calculation' %}"
+              class="qa-destination-mode__form">
+          {% csrf_token %}
+          {% if product_context_token %}
+            <input type="hidden"
+                   name="product_context_token"
+                   value="{{ product_context_token }}">
+          {% endif %}
+          <div class="qa-field{% if form.purchase_country.errors %} qa-field--error{% endif %}">
+            <label class="qa-field__label"
+                   for="{{ form.purchase_country.id_for_label }}">Purchase country</label>
+            {{ form.purchase_country }}
+            {% if form.purchase_country.errors %}
+              <p class="qa-field__message qa-field__message--error"
+                 id="purchase_country-error">{{ form.purchase_country.errors.0 }}</p>
+            {% else %}
+              <p class="qa-field__message">Optional. Used to check that the currency fits.</p>
+            {% endif %}
+          </div>
+          <div class="qa-destination-mode__money">
+            <div class="qa-field{% if form.purchase_currency.errors %} qa-field--error{% endif %}">
+              <label class="qa-field__label"
+                     for="{{ form.purchase_currency.id_for_label }}">Purchase currency</label>
+              {{ form.purchase_currency }}
+              {% if form.purchase_currency.errors %}
+                <p class="qa-field__message qa-field__message--error"
+                   id="purchase_currency-error">{{ form.purchase_currency.errors.0 }}</p>
+              {% endif %}
+            </div>
+            <div class="qa-field{% if form.home_currency.errors %} qa-field--error{% endif %}">
+              <label class="qa-field__label"
+                     for="{{ form.home_currency.id_for_label }}">Your home currency</label>
+              {{ form.home_currency }}
+              {% if form.home_currency.errors %}
+                <p class="qa-field__message qa-field__message--error"
+                   id="home_currency-error">{{ form.home_currency.errors.0 }}</p>
+              {% endif %}
+            </div>
+          </div>
+          <div class="qa-destination-mode__money">
+            <div class="qa-field{% if form.item_price.errors %} qa-field--error{% endif %}">
+              <label class="qa-field__label"
+                     for="{{ form.item_price.id_for_label }}">Item price</label>
+              {{ form.item_price }}
+              {% if form.item_price.errors %}
+                <p class="qa-field__message qa-field__message--error"
+                   id="item_price-error">{{ form.item_price.errors.0 }}</p>
+              {% endif %}
+            </div>
+            <div class="qa-field{% if form.shipping.errors %} qa-field--error{% endif %}">
+              <label class="qa-field__label" for="{{ form.shipping.id_for_label }}">Shipping</label>
+              {{ form.shipping }}
+              {% if form.shipping.errors %}
+                <p class="qa-field__message qa-field__message--error"
+                   id="shipping-error">{{ form.shipping.errors.0 }}</p>
+              {% endif %}
+            </div>
+          </div>
+          <div class="qa-destination-mode__money">
+            <div class="qa-field{% if form.known_fees.errors %} qa-field--error{% endif %}">
+              <label class="qa-field__label"
+                     for="{{ form.known_fees.id_for_label }}">Known fees</label>
+              {{ form.known_fees }}
+              {% if form.known_fees.errors %}
+                <p class="qa-field__message qa-field__message--error"
+                   id="known_fees-error">{{ form.known_fees.errors.0 }}</p>
+              {% else %}
+                <p class="qa-field__message">Optional, in the purchase currency.</p>
+              {% endif %}
+            </div>
+            <div class="qa-field{% if form.fx_markup_percent.errors %} qa-field--error{% endif %}">
+              <label class="qa-field__label"
+                     for="{{ form.fx_markup_percent.id_for_label }}">Card or bank markup, %</label>
+              {{ form.fx_markup_percent }}
+              {% if form.fx_markup_percent.errors %}
+                <p class="qa-field__message qa-field__message--error"
+                   id="fx_markup_percent-error">{{ form.fx_markup_percent.errors.0 }}</p>
+              {% else %}
+                <p class="qa-field__message">Optional. Use the figure from your own card terms.</p>
+              {% endif %}
+            </div>
+          </div>
+          <div class="qa-destination-mode__action">
+            <button class="qa-primary-button" type="submit">Estimate purchase cost</button>
+            <p>The rate is requested only after you submit.</p>
+          </div>
+        </form>
+      {% else %}
+        <div class="qa-inline-alert" role="status">
+          <h3>Current currency reference data is unavailable.</h3>
+          <p>Shopping mode needs at least two active currencies. The main converter remains available.</p>
+          <a class="qa-secondary-button" href="{% url 'converter' %}">Open converter</a>
         </div>
+      {% endif %}
+      <details class="qa-shopping-product"
+               {% if product_context or product_lookup_message or public_prices_checked %}open{% endif %}>
+        <summary class="qa-tool-panel__toggle">Food product? Add its name by barcode</summary>
+        <p>
+          Open Food Facts can add the name, brand and pack size. The price always stays the one you
+          type.
+        </p>
         <form method="get"
               action="{% url 'shopping_calculation' %}"
               class="qa-inline-form"
@@ -75,8 +172,7 @@
                   aria-describedby="shopping-barcode-scan-help"
                   hidden>Scan with camera</button>
           <p class="qa-field__message" id="shopping-barcode-scan-help">
-            Camera scanning is optional and available only in supported secure browsers.
-            Camera frames stay on your device. Review the detected code before looking up a product.
+            Camera pictures stay on your device. Check the code before you look it up.
           </p>
           <div class="qa-barcode-scanner"
                id="shopping-barcode-scanner-panel"
@@ -194,131 +290,34 @@
             {% endif %}
           </section>
         {% endif %}
-      </section>
-      {% if reference_data_ready %}
-        <form method="post"
-              action="{% url 'shopping_calculation' %}"
-              class="qa-destination-mode__form">
-          {% csrf_token %}
-          {% if product_context_token %}
-            <input type="hidden"
-                   name="product_context_token"
-                   value="{{ product_context_token }}">
-          {% endif %}
-          <div class="qa-field{% if form.purchase_country.errors %} qa-field--error{% endif %}">
-            <label class="qa-field__label"
-                   for="{{ form.purchase_country.id_for_label }}">Purchase country</label>
-            {{ form.purchase_country }}
-            {% if form.purchase_country.errors %}
-              <p class="qa-field__message qa-field__message--error"
-                 id="purchase_country-error">{{ form.purchase_country.errors.0 }}</p>
-            {% else %}
-              <p class="qa-field__message">Optional. It validates the current country-currency relationship.</p>
-            {% endif %}
+      </details>
+    </details>
+    {% if not shopping %}
+      <aside class="qa-destination-mode__principles"
+             aria-label="What this estimate means">
+        <p class="qa-foundation-kicker">What this estimate means</p>
+        <dl>
+          <div>
+            <dt>Known total</dt>
+            <dd>
+              The item, shipping and any fees you enter.
+            </dd>
           </div>
-          <div class="qa-destination-mode__money">
-            <div class="qa-field{% if form.purchase_currency.errors %} qa-field--error{% endif %}">
-              <label class="qa-field__label"
-                     for="{{ form.purchase_currency.id_for_label }}">Purchase currency</label>
-              {{ form.purchase_currency }}
-              {% if form.purchase_currency.errors %}
-                <p class="qa-field__message qa-field__message--error"
-                   id="purchase_currency-error">{{ form.purchase_currency.errors.0 }}</p>
-              {% endif %}
-            </div>
-            <div class="qa-field{% if form.home_currency.errors %} qa-field--error{% endif %}">
-              <label class="qa-field__label"
-                     for="{{ form.home_currency.id_for_label }}">Your home currency</label>
-              {{ form.home_currency }}
-              {% if form.home_currency.errors %}
-                <p class="qa-field__message qa-field__message--error"
-                   id="home_currency-error">{{ form.home_currency.errors.0 }}</p>
-              {% endif %}
-            </div>
+          <div>
+            <dt>Exchange rate</dt>
+            <dd>
+              A reference rate, shown with its date and source.
+            </dd>
           </div>
-          <div class="qa-destination-mode__money">
-            <div class="qa-field{% if form.item_price.errors %} qa-field--error{% endif %}">
-              <label class="qa-field__label"
-                     for="{{ form.item_price.id_for_label }}">Item price</label>
-              {{ form.item_price }}
-              {% if form.item_price.errors %}
-                <p class="qa-field__message qa-field__message--error"
-                   id="item_price-error">{{ form.item_price.errors.0 }}</p>
-              {% endif %}
-            </div>
-            <div class="qa-field{% if form.shipping.errors %} qa-field--error{% endif %}">
-              <label class="qa-field__label" for="{{ form.shipping.id_for_label }}">Shipping</label>
-              {{ form.shipping }}
-              {% if form.shipping.errors %}
-                <p class="qa-field__message qa-field__message--error"
-                   id="shipping-error">{{ form.shipping.errors.0 }}</p>
-              {% endif %}
-            </div>
+          <div>
+            <dt>Unknown costs</dt>
+            <dd>
+              Duties, taxes and card fees you did not enter are listed, never guessed.
+            </dd>
           </div>
-          <div class="qa-destination-mode__money">
-            <div class="qa-field{% if form.known_fees.errors %} qa-field--error{% endif %}">
-              <label class="qa-field__label"
-                     for="{{ form.known_fees.id_for_label }}">Known fees</label>
-              {{ form.known_fees }}
-              {% if form.known_fees.errors %}
-                <p class="qa-field__message qa-field__message--error"
-                   id="known_fees-error">{{ form.known_fees.errors.0 }}</p>
-              {% else %}
-                <p class="qa-field__message">Only fees you know in the purchase currency.</p>
-              {% endif %}
-            </div>
-            <div class="qa-field{% if form.fx_markup_percent.errors %} qa-field--error{% endif %}">
-              <label class="qa-field__label"
-                     for="{{ form.fx_markup_percent.id_for_label }}">FX markup assumption</label>
-              {{ form.fx_markup_percent }}
-              {% if form.fx_markup_percent.errors %}
-                <p class="qa-field__message qa-field__message--error"
-                   id="fx_markup_percent-error">{{ form.fx_markup_percent.errors.0 }}</p>
-              {% else %}
-                <p class="qa-field__message">Optional percentage. This is your assumption, not an issuer quote.</p>
-              {% endif %}
-            </div>
-          </div>
-          <div class="qa-destination-mode__action">
-            <button class="qa-primary-button" type="submit">Estimate purchase cost</button>
-            <p>
-              The reference rate is requested only after you submit. Unknown duties, taxes and
-              unentered issuer or merchant fees are never guessed.
-            </p>
-          </div>
-        </form>
-      {% else %}
-        <div class="qa-inline-alert" role="status">
-          <h3>Current currency reference data is unavailable.</h3>
-          <p>Shopping mode needs at least two active currencies. The main converter remains available.</p>
-          <a class="qa-secondary-button" href="{% url 'converter' %}">Open converter</a>
-        </div>
-      {% endif %}
-    </div>
-    <aside class="qa-destination-mode__principles"
-           aria-label="Shopping estimate trust model">
-      <p class="qa-foundation-kicker">What this estimate means</p>
-      <dl>
-        <div>
-          <dt>Known total</dt>
-          <dd>
-            Item + shipping + only the purchase-currency fees you explicitly enter.
-          </dd>
-        </div>
-        <div>
-          <dt>Reference FX</dt>
-          <dd>
-            Current provider observation with effective date and stale state kept visible.
-          </dd>
-        </div>
-        <div>
-          <dt>Unknown costs</dt>
-          <dd>
-            Duties, taxes and unentered issuer/merchant fees remain unknown rather than inferred.
-          </dd>
-        </div>
-      </dl>
-    </aside>
+        </dl>
+      </aside>
+    {% endif %}
   </section>
   {% if shopping %}
     <section class="qa-payment-estimate qa-country-atmosphere"
@@ -335,10 +334,10 @@
             {% endif %}
             purchase
           </h2>
-          <p>Reference cost and your optional markup assumption stay separate.</p>
+          <p>The cost at the reference rate, plus the markup you entered.</p>
         </div>
         <p class="qa-payment-estimate__reference">
-          {{ shopping.purchase_total }} {{ shopping.purchase_currency }} explicit purchase total
+          {{ shopping.purchase_total }} {{ shopping.purchase_currency }} in total
         </p>
       </div>
       <div class="qa-payment-estimate__result">
@@ -348,7 +347,7 @@
         <dl class="qa-payment-estimate__facts">
           {% if shopping.product %}
             <div>
-              <dt>Product context</dt>
+              <dt>Product</dt>
               <dd>
                 {{ shopping.product.name }}
                 {% if shopping.product.brands %}· {{ shopping.product.brands }}{% endif %}
@@ -375,19 +374,19 @@
             </dd>
           </div>
           <div>
-            <dt>Reference home cost</dt>
+            <dt>At the reference rate</dt>
             <dd>
               {{ shopping.reference_home_cost }} {{ shopping.home_currency }}
             </dd>
           </div>
           <div>
-            <dt>FX markup assumption</dt>
+            <dt>Your markup</dt>
             <dd>
               {{ shopping.fx_markup_percent }}% · {{ shopping.fx_markup_cost }} {{ shopping.home_currency }}
             </dd>
           </div>
           <div>
-            <dt>Reference observation</dt>
+            <dt>Rate date and source</dt>
             <dd>
               {{ shopping.effective_date }} · {{ shopping.providers }}
               {% if shopping.stale %}· stale fallback{% endif %}
@@ -396,14 +395,13 @@
         </dl>
       </div>
       <div class="qa-context-freshness-note" role="note">
-        <strong>Not included unless explicitly known:</strong>
+        <strong>Not included:</strong>
         <ul>
           {% for item in shopping.unknown_costs %}<li>{{ item }}</li>{% endfor %}
         </ul>
       </div>
       <p class="qa-context-disclaimer">
-        This is an informational estimate from a reference FX observation and your explicit
-        assumptions. It is not an executable card, bank, merchant or customs quote.
+        An estimate for orientation, not a quote from a card, bank, shop or customs office.
       </p>
       <div class="qa-payment-estimate__actions">
         {% if user.is_authenticated %}
@@ -420,18 +418,13 @@
                      maxlength="120"
                      autocomplete="off"
                      placeholder="Optional purchase name">
-              <p class="qa-field__message">
-                We store these explicit assumptions and the immutable FX observation, not merchant
-                or card-account data.
-              </p>
+              <p class="qa-field__message">We keep these numbers and the rate, not shop or card details.</p>
             </div>
             <button class="qa-primary-button" type="submit">Save Shopping estimate</button>
           </form>
         {% else %}
-          <p class="qa-context-disclaimer">
-            Sign in to save these exact assumptions and their trusted reference observation.
-          </p>
-          <a class="qa-secondary-button"
+          <p class="qa-context-disclaimer">Sign in to keep this estimate with its rate and date.</p>
+          <a class="qa-secondary-button qa-payment-estimate__sign-in"
              href="{% url 'login' %}?next={% url 'shopping_calculation' %}">Sign in to save</a>
         {% endif %}
       </div>

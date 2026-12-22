@@ -1,0 +1,308 @@
+"""Turn one short travel-money phrase into a canonical conversion request.
+
+Deterministic on purpose: the phrase only selects known currencies and places. It never produces a
+rate, a price or a guess. Anything unclear comes back as a question with ready-made answers.
+"""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass, field
+
+MAX_PHRASE_LENGTH = 120
+
+_AMOUNT = "#"
+_NUMBER_PATTERN = re.compile(r"-?\d(?:[\d .,\u00a0\u202f]*\d)?")
+_WORD_PATTERN = re.compile(r"[a-z]+|#")
+# Words that carry no choice. Any other unknown word stops the conversion instead of being ignored,
+# otherwise "100 pesos to yen" would quietly become euros.
+_FILLER_TEXT = """
+    a about an and are around as at be buy by can change convert converted cost costs do does
+    equal equals exchange for from get give go going have hello hey hi how i if in into is it like
+    many me money much my need of off on or our please price s show spend spending swap t tell that
+    the there these this to trip turn value visit visiting want what when will with worth would you
+    your
+"""
+_FILLER_WORDS = frozenset(_FILLER_TEXT.split())
+_IRREGULAR_PLURALS = {"krone": ("kroner",), "krona": ("kronor",), "yen": ()}
+_EXTRA_CURRENCY_NAMES = {
+    "GBP": ("pound", "british pound", "sterling"),
+    "USD": ("american dollar", "united states dollar"),
+    "AUD": ("aussie dollar",),
+}
+# Written forms that the reference symbol alone would leave ambiguous.
+_EXTRA_SYMBOLS = {"us$": "USD", "au$": "AUD", "ca$": "CAD", "c$": "CAD", "nz$": "NZD"}
+_EXTRA_COUNTRY_NAMES = {
+    "US": ("usa", "us", "america", "united states of america"),
+    "GB": ("uk", "britain", "great britain", "england", "scotland", "wales"),
+}
+
+
+@dataclass(frozen=True, slots=True)
+class PhraseCurrency:
+    code: str
+    name: str
+    symbol: str = ""
+
+
+@dataclass(frozen=True, slots=True)
+class PhrasePlace:
+    country_code: str
+    name: str
+    currency_code: str
+    city_slug: str = ""
+
+
+@dataclass(frozen=True, slots=True)
+class QuickConversion:
+    amount_text: str
+    source_currency: str
+    destination_currency: str
+    source_country: str = ""
+    destination_country: str = ""
+    destination_city_slug: str = ""
+
+
+@dataclass(frozen=True, slots=True)
+class PhraseChoice:
+    label: str
+    phrase: str
+
+
+class QuickPhraseUnclear(Exception):
+    """The phrase needs one more answer from the person who wrote it."""
+
+    def __init__(self, message: str, choices: tuple[PhraseChoice, ...] = ()) -> None:
+        super().__init__(message)
+        self.message = message
+        self.choices = choices
+
+
+@dataclass(frozen=True, slots=True)
+class PhraseVocabulary:
+    currencies: Mapping[str, PhraseCurrency]
+    names: Mapping[tuple[str, ...], frozenset[str]]
+    places: Mapping[tuple[str, ...], PhrasePlace]
+    symbols: Mapping[str, str]
+    symbol_pattern: re.Pattern[str]
+    longest: int
+
+
+@dataclass(slots=True)
+class _Mention:
+    start: int
+    end: int
+    codes: frozenset[str] = field(default_factory=frozenset)
+    place: PhrasePlace | None = None
+
+
+def _fold(text: str) -> str:
+    decomposed = unicodedata.normalize("NFKD", text.lower().replace("ł", "l"))
+    return "".join(char for char in decomposed if not unicodedata.combining(char))
+
+
+def _words(text: str) -> tuple[str, ...]:
+    return tuple(_WORD_PATTERN.findall(_fold(text)))
+
+
+def _with_plurals(words: tuple[str, ...]) -> Iterable[tuple[str, ...]]:
+    yield words
+    *head, last = words
+    for plural in _IRREGULAR_PLURALS.get(last, (f"{last}s",)):
+        yield (*head, plural)
+
+
+def build_phrase_vocabulary(
+    currencies: Iterable[PhraseCurrency],
+    places: Iterable[PhrasePlace],
+) -> PhraseVocabulary:
+    by_code = {currency.code: currency for currency in currencies}
+    names: dict[tuple[str, ...], set[str]] = {}
+    symbols: dict[str, str] = {"$": " dollar "}
+    symbols.update(
+        {symbol: f" {code.lower()} " for symbol, code in _EXTRA_SYMBOLS.items() if code in by_code}
+    )
+
+    for currency in by_code.values():
+        full_name = _words(currency.name)
+        spoken = {full_name, full_name[-1:]}
+        spoken.update(_words(name) for name in _EXTRA_CURRENCY_NAMES.get(currency.code, ()))
+        names.setdefault((currency.code.lower(),), set()).add(currency.code)
+        for words in spoken:
+            for form in _with_plurals(words):
+                names.setdefault(form, set()).add(currency.code)
+
+        symbol = currency.symbol.lower()
+        # Shared symbols such as "$" and "kr" stay ambiguous until the person chooses.
+        if symbol.isascii() and symbol.isalpha():
+            names.setdefault((symbol,), set()).add(currency.code)
+        if symbol and not symbol.isascii():
+            symbols[_fold(symbol)] = f" {currency.code.lower()} "
+        elif symbol.endswith("$") and symbol != "$":
+            symbols[symbol] = f" {currency.code.lower()} "
+
+    by_name: dict[tuple[str, ...], PhrasePlace] = {}
+    for place in places:
+        spoken_names = [place.name]
+        if not place.city_slug:
+            spoken_names.extend(_EXTRA_COUNTRY_NAMES.get(place.country_code, ()))
+        for name in spoken_names:
+            words = _words(name)
+            # A city wins over a country of the same name: its prices are more specific.
+            if words not in by_name or place.city_slug:
+                by_name[words] = place
+
+    return PhraseVocabulary(
+        currencies=by_code,
+        names={words: frozenset(codes) for words, codes in names.items()},
+        places=by_name,
+        symbols=symbols,
+        # A lettered symbol must start its own word: "us$" never contains "s$".
+        symbol_pattern=re.compile(
+            "|".join(
+                rf"(?<![a-z]){re.escape(symbol)}" if symbol[0].isalpha() else re.escape(symbol)
+                for symbol in sorted(symbols, key=len, reverse=True)
+            )
+        ),
+        longest=max((len(words) for words in (*names, *by_name)), default=1),
+    )
+
+
+def _mentions(words: tuple[str, ...], vocabulary: PhraseVocabulary) -> list[_Mention]:
+    found: list[_Mention] = []
+    index = 0
+    while index < len(words):
+        for size in range(min(vocabulary.longest, len(words) - index), 0, -1):
+            span = words[index : index + size]
+            codes = vocabulary.names.get(span)
+            place = vocabulary.places.get(span)
+            if codes is not None:
+                found.append(_Mention(index, index + size, codes=codes))
+            elif place is not None:
+                found.append(_Mention(index, index + size, place=place))
+            else:
+                continue
+            index += size
+            break
+        else:
+            index += 1
+    return found
+
+
+def _follows_from(mention: _Mention, words: tuple[str, ...]) -> bool:
+    before = [word for word in words[: mention.start] if word != "the"]
+    return bool(before) and before[-1] == "from"
+
+
+def interpret_quick_phrase(
+    phrase: str,
+    vocabulary: PhraseVocabulary,
+    *,
+    home_currency: str,
+) -> QuickConversion:
+    """Return one unambiguous conversion, or raise ``QuickPhraseUnclear`` with the next question."""
+
+    text = _fold(phrase.strip())
+    numbers = list(_NUMBER_PATTERN.finditer(text))
+    if not numbers:
+        raise QuickPhraseUnclear("How much? Add an amount, such as 100 euros in Tokyo.")
+    if len(numbers) > 1:
+        raise QuickPhraseUnclear("Use one amount at a time, such as 100 euros in Tokyo.")
+    number = numbers[0]
+    amount_text = number.group()
+
+    spoken = f"{text[: number.start()]} {_AMOUNT} {text[number.end() :]}"
+    spoken = vocabulary.symbol_pattern.sub(
+        lambda match: vocabulary.symbols[match.group()],
+        spoken,
+    )
+    words = tuple(_WORD_PATTERN.findall(spoken))
+    amount_at = words.index(_AMOUNT)
+
+    mentions = _mentions(words, vocabulary)
+    known = {index for mention in mentions for index in range(mention.start, mention.end)}
+    for index, word in enumerate(words):
+        if index not in known and word != _AMOUNT and word not in _FILLER_WORDS:
+            raise QuickPhraseUnclear(
+                f"We do not know \u201c{word}\u201d yet. Try another place or currency."
+            )
+    money = [mention for mention in mentions if mention.place is None]
+    places = [mention for mention in mentions if mention.place is not None]
+
+    def is_source(mention: _Mention) -> bool:
+        return mention.start == amount_at + 1 or mention.end == amount_at
+
+    source_money = next((item for item in money if is_source(item)), None) or next(
+        (item for item in money if _follows_from(item, words)), None
+    )
+    other_money = [item for item in money if item is not source_money]
+    source_place = next((item.place for item in places if _follows_from(item, words)), None)
+    other_places = list(
+        dict.fromkeys(item.place for item in places if item.place is not source_place)
+    )
+    if len(other_money) > 1 or len(other_places) > 1:
+        raise QuickPhraseUnclear("Name one place or currency to convert to, not several.")
+    place = other_places[0] if other_places else None
+
+    def settle(mention: _Mention, hint: PhrasePlace | None) -> str:
+        if len(mention.codes) == 1:
+            return next(iter(mention.codes))
+        if hint is not None and hint.currency_code in mention.codes:
+            return hint.currency_code
+        raise QuickPhraseUnclear(
+            f"Which {words[mention.end - 1]} do you mean?",
+            tuple(
+                PhraseChoice(
+                    label=vocabulary.currencies[code].name,
+                    phrase=" ".join(
+                        amount_text if word == _AMOUNT else word
+                        for word in (
+                            *words[: mention.start],
+                            code,
+                            *words[mention.end :],
+                        )
+                    ),
+                )
+                for code in sorted(mention.codes)
+            ),
+        )
+
+    if source_money is not None:
+        source = settle(source_money, source_place)
+    else:
+        source = source_place.currency_code if source_place is not None else home_currency
+    if source_place is not None and source_place.currency_code != source:
+        source_place = None
+
+    if other_money:
+        destination = settle(other_money[0], place)
+        if place is not None and place.currency_code != destination:
+            if place.currency_code != source or source_place is not None:
+                raise QuickPhraseUnclear(
+                    f"{place.name} does not use {vocabulary.currencies[destination].name}. "
+                    "Name the place or the currency, not both."
+                )
+            source_place, place = place, None
+    elif place is not None and place.currency_code == source and source != home_currency:
+        # "5000 yen in Tokyo" is a price seen abroad, so the answer is money at home.
+        source_place, place, destination = place, None, home_currency
+    elif place is not None:
+        destination = place.currency_code
+    elif source != home_currency:
+        destination = home_currency
+    else:
+        raise QuickPhraseUnclear("Where to? Add a place or a currency, such as in Tokyo or to yen.")
+
+    if source == destination and place is None:
+        raise QuickPhraseUnclear("Both sides use the same currency. Name another one.")
+
+    return QuickConversion(
+        amount_text=amount_text,
+        source_currency=source,
+        destination_currency=destination,
+        source_country=source_place.country_code if source_place is not None else "",
+        destination_country=place.country_code if place is not None else "",
+        destination_city_slug=place.city_slug if place is not None else "",
+    )

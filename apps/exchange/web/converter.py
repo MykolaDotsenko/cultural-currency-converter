@@ -41,7 +41,7 @@ from apps.travel.home import build_returning_trip_home
 logger = logging.getLogger("cultural_currency.exchange")
 
 
-def _country_for_currency(currency_code: str, *, preferred: str = "") -> str:
+def country_for_currency(currency_code: str, *, preferred: str = "") -> str:
     links = CountryCurrency.objects.current().filter(currency__code=currency_code).primary()
     if preferred:
         preferred_match = (
@@ -111,9 +111,9 @@ def _default_initial(*, preferred_source_currency: str = "") -> dict[str, str]:
     )
     return {
         "amount": "100.00",
-        "source_country": _country_for_currency(source_currency, preferred="FI"),
+        "source_country": country_for_currency(source_currency, preferred="FI"),
         "source_currency": source_currency,
-        "destination_country": _country_for_currency(destination_currency, preferred="JP"),
+        "destination_country": country_for_currency(destination_currency, preferred="JP"),
         "destination_currency": destination_currency,
     }
 

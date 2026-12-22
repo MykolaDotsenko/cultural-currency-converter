@@ -138,7 +138,7 @@ def test_signed_product_context_survives_shopping_submit_without_second_lookup(
     body = response.content.decode()
     assert "Hazelnut cocoa spread" in body
     assert "117.00 EUR" in body
-    assert "Product context" in body
+    assert "<dt>Product</dt>" in body
 
 
 @pytest.mark.django_db
@@ -273,8 +273,7 @@ def test_manual_shopping_barcode_lookup_remains_available_without_camera_or_js(
     assert 'type="submit">Look up product</button>' in body
     assert "data-shopping-scan-start" in body
     assert "data-shopping-scan-panel" in body
-    assert "Camera scanning is optional" in body
-    assert "Camera frames stay on your device" in body
-    assert "Review the detected code before looking up a product" in body
+    assert "Camera pictures stay on your device" in body
+    assert "Check the code before you look it up" in body
     lookup.assert_not_called()
     fx.assert_not_called()

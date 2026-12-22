@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}
+  Say it your way · Cultural Currency Converter
+{% endblock %}
+{% block head_meta %}
+  <meta name="robots" content="noindex">
+  <meta name="description"
+        content="Type or say an amount and a place, and get a sourced reference conversion.">
+{% endblock %}
+{% block content %}
+  <section class="qa-foundation-intro qa-quick-phrase-page"
+           aria-labelledby="quick-phrase-title">
+    <p class="qa-foundation-kicker">Quick convert</p>
+    <h1 id="quick-phrase-title">Say it your way.</h1>
+    {% if phrase_message %}
+      <div class="qa-inline-alert"
+           id="quick-phrase-message"
+           role="alert"
+           tabindex="-1">
+        <h2>{{ phrase_message }}</h2>
+        {% if phrase_choices %}
+          <div class="qa-quick-phrase__choices">
+            {% for choice in phrase_choices %}
+              <form method="post" action="{% url 'quick_phrase' %}">
+                {% csrf_token %}
+                <input type="hidden" name="phrase" value="{{ choice.phrase }}">
+                <button class="qa-secondary-button" type="submit">{{ choice.label }}</button>
+              </form>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+    {% include "components/converter/quick_phrase.html" with phrase_label="Amount and place" %}
+    <div class="qa-quick-phrase__examples">
+      <h2>Phrases that work</h2>
+      <ul>
+        <li>100 euros in Tokyo</li>
+        <li>5000 yen to euros</li>
+        <li>250 kr from Sweden to Poland</li>
+      </ul>
+      <p class="qa-field__message">
+        We read only the amount, the currency and the place, and we do not keep the phrase. If you use
+        the microphone, your browser turns speech into text and may send the sound to its own online
+        service. We never receive it.
+      </p>
+      <p>
+        <a href="{% url 'converter' %}">Back to the converter</a>
+      </p>
+    </div>
+  </section>
+{% endblock %}

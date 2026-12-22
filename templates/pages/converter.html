@@ -14,6 +14,9 @@
       Then explore the culture and history behind the currencies.
     </p>
     <p class="qa-product-intro__signature">Two countries. Two worlds. One conversion experience.</p>
+    {% if not returning_trip_home %}
+      {% include "components/converter/quick_phrase.html" %}
+    {% endif %}
   </section>
   {% if returning_trip_home %}
     {% if returning_trip_home.schedule.state == "active" or returning_trip_home.schedule.state == "started" %}

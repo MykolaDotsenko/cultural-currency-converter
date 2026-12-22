@@ -10,6 +10,7 @@ from apps.exchange.forms import (
     BudgetInterpretationForm,
     CurrentConversionForm,
     HistoricalSeriesForm,
+    api_decimal_text,
     parse_amount_text,
 )
 
@@ -21,7 +22,7 @@ from apps.exchange.forms import (
         ("12,50", 2, Decimal("12.50")),
         ("0", 2, Decimal("0")),
         ("100.00", 0, Decimal("100.00")),
-        ("12.500", 2, Decimal("12.500")),
+        ("0.500", 2, Decimal("0.500")),
         ("1.234", 3, Decimal("1.234")),
     ],
 )
@@ -35,9 +36,18 @@ def test_amount_parser_rejects_invalid_or_grouped_input(raw):
         parse_amount_text(raw, minor_units=2)
 
 
-def test_amount_parser_rejects_ambiguous_three_digit_fraction_for_eur():
+@pytest.mark.parametrize("raw", ["1.234", "1,500", "1.500", "12.500", "10,000", "250,000"])
+def test_amount_parser_rejects_ambiguous_three_digit_fraction_for_eur(raw):
     with pytest.raises(ValidationError, match="ambiguous"):
-        parse_amount_text("1.234", minor_units=2)
+        parse_amount_text(raw, minor_units=2)
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [("12.500", "12.50"), ("1.234", "1.234"), ("1,500", "1,500"), ("100.00", "100.00")],
+)
+def test_api_decimal_keeps_padded_dot_decimals_only(raw, expected):
+    assert api_decimal_text(raw) == expected
 
 
 def test_amount_parser_rejects_excess_precision():

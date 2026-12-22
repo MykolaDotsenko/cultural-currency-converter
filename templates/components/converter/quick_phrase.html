@@ -1,0 +1,43 @@
+<form class="qa-quick-phrase"
+      method="post"
+      action="{% url 'quick_phrase' %}"
+      data-quick-phrase>
+  {% csrf_token %}
+  <label class="qa-field__label"
+         for="quick-phrase-input">{{ phrase_label|default:"Say it your way" }}</label>
+  <div class="qa-quick-phrase__row">
+    <input class="qa-quick-phrase__input"
+           id="quick-phrase-input"
+           name="phrase"
+           type="text"
+           maxlength="120"
+           autocomplete="off"
+           autocapitalize="off"
+           enterkeyhint="go"
+           required
+           value="{{ phrase|default:'' }}"
+           placeholder="100 euros in Tokyo"
+           aria-describedby="quick-phrase-status{% if phrase_message %} quick-phrase-message{% endif %}"
+           {% if phrase_message %}aria-invalid="true"{% endif %}>
+    <button class="qa-quick-phrase__voice"
+            type="button"
+            data-quick-phrase-voice
+            aria-pressed="false"
+            aria-label="Speak instead of typing"
+            hidden>
+      <svg viewBox="0 0 24 24"
+           width="20"
+           height="20"
+           aria-hidden="true"
+           focusable="false">
+        <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 4a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0v-5A2.5 2.5 0 0 1 12 4ZM6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3">
+        </path>
+      </svg>
+    </button>
+    <button class="qa-secondary-button" type="submit">Go</button>
+  </div>
+  <p class="qa-field__message"
+     id="quick-phrase-status"
+     role="status"
+     data-quick-phrase-status></p>
+</form>

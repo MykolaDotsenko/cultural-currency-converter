@@ -823,6 +823,10 @@ h3 {
   gap: var(--qa-space-5);
 }
 
+.qa-payment-estimate__fields > .qa-field {
+  align-content: start;
+}
+
 .qa-payment-estimate__fields {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1548,6 +1552,19 @@ h3 {
   margin-block-start: var(--qa-space-2);
 }
 
+/* The busy note follows its button, so the button never starts after an invisible gap. */
+.qa-payment-estimate__actions .qa-loading-indicator,
+.qa-budget-interpretation__actions .qa-loading-indicator {
+  order: 1;
+}
+
+.qa-payment-estimate__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--qa-space-4);
+}
+
 .qa-budget-interpretation__actions {
   display: flex;
   align-items: center;
@@ -1716,6 +1733,54 @@ h3 {
 
 .qa-tool-panel[open] > .qa-tool-panel__toggle:not([hidden]) {
   margin-block-end: var(--qa-space-5);
+}
+
+.qa-shopping-intro h1 {
+  max-width: 24ch;
+  font-size: clamp(2.1rem, 4.4vw, 3.6rem);
+}
+
+.qa-shopping-intro {
+  margin-block-end: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.qa-payment-estimate__sign-in {
+  margin-block-start: var(--qa-space-3);
+}
+
+.qa-destination-mode--folded {
+  display: block;
+}
+
+.qa-shopping-product {
+  margin-block-start: var(--qa-space-6);
+  padding-block-start: var(--qa-space-4);
+  border-block-start: 1px solid var(--qa-hairline);
+}
+
+.qa-shopping-product > .qa-inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--qa-space-3);
+}
+
+.qa-shopping-product .qa-field__label,
+.qa-shopping-product .qa-field__message {
+  flex: 1 0 100%;
+  margin: 0;
+}
+
+.qa-shopping-product .qa-text-input {
+  flex: 1 1 12rem;
+  inline-size: auto;
+}
+
+/* A result tinted by its country is a card, so its text keeps clear of the coloured edge. */
+.qa-payment-estimate.qa-country-atmosphere {
+  margin-block-start: clamp(1.5rem, 3vw, 2.25rem);
+  padding: clamp(1.25rem, 4vw, 2.75rem);
+  border-radius: var(--radius-xl);
 }
 
 details.qa-tool-panel:not([open]) {

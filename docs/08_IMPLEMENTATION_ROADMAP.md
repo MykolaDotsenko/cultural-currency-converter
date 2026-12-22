@@ -291,7 +291,7 @@ The travel-money intelligence concept adds the following non-duplicative user-fa
    - Allow an explicit voice query for travel-money questions when hands-free interaction materially helps, especially on mobile during travel.
    - Route recognized content through the same structured budget/conversion/context services as text.
    - Keep voice optional, privacy-conscious and non-essential to any core workflow.
-   - **Status:** not started.
+   - **Current production slice:** the converter opens with one field for a phrase such as "100 euros in Tokyo", typed or dictated. A deterministic parser (`apps/exchange/quick_phrase.py`, no AI) recognizes only active currencies and supported places, then redirects to the canonical converter. An unknown word, a shared name such as "dollar" or a missing amount returns a question, with one-tap answers where they exist, instead of a guess. The microphone button appears only where the browser offers speech recognition, dictated text is never sent without review, and neither audio nor the phrase is stored. Spoken answers, other languages and voice for budgets or saved trips are not implemented.
 
 Items already represented elsewhere—destination comparison, trip dashboard/detail, saved trips, alerts, share cards and payment profiles—remain part of their existing roadmap entries rather than being duplicated here.
 

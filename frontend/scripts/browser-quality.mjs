@@ -90,6 +90,7 @@ async function assertShoppingBarcodeScanner(browser) {
   await page.goto(`${BASE_URL}/shopping/`, { waitUntil: "networkidle" });
   const input = page.locator("#shopping-barcode");
   const start = page.locator("[data-shopping-scan-start]");
+  await page.locator(".qa-shopping-product > summary").click();
   await start.waitFor({ state: "visible" });
   assert(await input.isEditable(), "shopping scanner: manual input was not editable");
 
@@ -304,6 +305,25 @@ async function assertKeyboardFocus(page, surfaceName) {
         focused.tagName === "A" && focused.text === expectedText,
         `${surfaceName}: expected ${expectedText} header focus, got ${JSON.stringify(focused)}`,
       );
+    }
+
+    if (surfaceName === "current-converter") {
+      // The optional phrase shortcut sits visually above the amount, so it is focused first.
+      // Its microphone exists only where the browser offers speech recognition.
+      const shortcut = page.locator("[data-quick-phrase]");
+      const stops = [
+        shortcut.locator("#quick-phrase-input"),
+        shortcut.locator("[data-quick-phrase-voice]"),
+        shortcut.locator("[type='submit']"),
+      ];
+      for (const stop of stops) {
+        if (!(await stop.isVisible())) continue;
+        await page.keyboard.press("Tab");
+        assert(
+          await stop.evaluate((element) => element === document.activeElement),
+          "current-converter: quick phrase controls were not focused in visual order",
+        );
+      }
     }
 
     await page.keyboard.press("Tab");
@@ -2958,6 +2978,60 @@ async function assertNoJavaScriptSavedStateFallback(browser) {
   }
 }
 
+async function assertQuickPhrase(browser) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    await context.addInitScript(() => {
+      window.__speechStarts = 0;
+      window.SpeechRecognition = class {
+        start() {
+          window.__speechStarts += 1;
+          setTimeout(() => {
+            this.onresult({ results: [[{ transcript: "1,500 dollars in Tokyo" }]] });
+            this.onend();
+          }, 0);
+        }
+        abort() {}
+      };
+    });
+    const page = await context.newPage();
+    await page.goto(`${BASE_URL}/`, { waitUntil: "networkidle" });
+    const input = page.locator("#quick-phrase-input");
+    const voice = page.locator("[data-quick-phrase-voice]");
+    await voice.waitFor({ state: "visible" });
+    assert(
+      (await page.evaluate(() => window.__speechStarts)) === 0,
+      "quick phrase: listened before the visitor asked",
+    );
+
+    await voice.click();
+    await page.waitForFunction(() => document.querySelector("#quick-phrase-input")?.value);
+    assert(
+      (await input.inputValue()) === "1500 dollars in Tokyo",
+      `quick phrase: unexpected dictated text ${await input.inputValue()}`,
+    );
+    assert(
+      new URL(page.url()).pathname === "/" && !new URL(page.url()).search,
+      "quick phrase: dictated text was sent without review",
+    );
+
+    await input.press("Enter");
+    await page.locator("#quick-phrase-message").waitFor();
+    await assertAxe(page, "quick-phrase/question");
+    await page.getByRole("button", { name: "US dollar" }).click();
+    await page.waitForURL((url) => url.searchParams.get("convert") === "1");
+    const { searchParams } = new URL(page.url());
+    assert(
+      searchParams.get("amount") === "1500" &&
+        searchParams.get("source_currency") === "USD" &&
+        searchParams.get("destination_city_slug") === "tokyo",
+      `quick phrase: unexpected conversion ${searchParams}`,
+    );
+  } finally {
+    await context.close();
+  }
+}
+
 async function assertNoJavaScriptExplore(browser) {
   const context = await browser.newContext({
     javaScriptEnabled: false,
@@ -4240,6 +4314,7 @@ try {
 
   if (BROWSER_SCOPE === "full") {
     await assertShoppingBarcodeScanner(browser);
+    await assertQuickPhrase(browser);
     evidence.csp = await assertCspEnforcement(browser);
     evidence.noJavaScript = await assertNoJavaScriptSavedStateFallback(browser);
     evidence.noJavaScriptExplore = await assertNoJavaScriptExplore(browser);
