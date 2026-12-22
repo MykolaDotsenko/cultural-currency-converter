@@ -19,12 +19,15 @@ from apps.culture.time_machine import (
     JourneyView,
     TimeTrip,
     build_burger_view,
+    build_income_view,
     build_journey,
     build_trip,
     daily_trip,
     estimate_text,
     exact_text,
     first_burger_year,
+    friend_trip,
+    income_time_text,
     journey_years,
     ratio_text,
     sample_amount,
@@ -56,6 +59,7 @@ def trip_url(
     direction: str = DIRECTION_THEN,
     to: str = "",
     guess: int | None = None,
+    ask: bool = False,
 ) -> str:
     text = f"{Decimal(amount).normalize():f}"
     query: dict[str, object] = {"country": country, "year": year, "amount": text}
@@ -65,6 +69,8 @@ def trip_url(
         query["to"] = to
     if guess is not None:
         query["guess"] = guess
+    if ask:
+        query["ask"] = 1
     return f"{reverse('time_machine')}?{urlencode(query)}"
 
 
@@ -84,6 +90,13 @@ def daily_trip_component(day: date) -> dict[str, object]:
     return _question_component(trip) | {"date": date_format(day, "j F")}
 
 
+def friend_question_component(trip: TimeTrip) -> dict[str, object] | None:
+    """Any trip turned back into its question, for a link someone sends to a friend."""
+
+    question = None if trip.direction == DIRECTION_NOW else friend_trip(trip)
+    return None if question is None else _question_component(question)
+
+
 def _question_component(trip: DailyTrip) -> dict[str, object]:
     era = trip.country.era(trip.year)
     today = trip.country.current_era
@@ -94,7 +107,7 @@ def _question_component(trip: DailyTrip) -> dict[str, object]:
         "theme": country_theme_key(trip.country.iso2),
         **_scene(trip.country.iso2, trip.year),
         "year": trip.year,
-        "amount": exact_text(Decimal(trip.amount), era),
+        "amount": exact_text(trip.amount, era),
         "options": [
             {
                 "text": exact_text(Decimal(option), today),
@@ -178,6 +191,8 @@ def build_trip_component(trip: TimeTrip, *, to: str, guess: int | None) -> dict[
         "caution": country.caution if trip.year < country.caution_before else "",
         "burger": _burger(trip),
         "yardstick": _yardstick(trip),
+        "income": _income(trip),
+        "share": _share(trip),
         "journey": _journey(trip, MONEY_COUNTRIES[destination], chosen=bool(to)),
         "elsewhere": _elsewhere(country, trip.year),
         "convert_url": f"{reverse('converter')}?"
@@ -213,6 +228,43 @@ def _that_year(country: MoneyCountry, year: int) -> str:
         return f"In {year} prices fell by {amount}."
     text = f"In {year} alone prices rose by {amount}"
     return f"{text}, the steepest year in this record." if change.steepest else f"{text}."
+
+
+def _share(trip: TimeTrip) -> dict[str, str] | None:
+    """The question without its answer, so a friend can guess first."""
+
+    question = None if trip.direction == DIRECTION_NOW else friend_trip(trip)
+    if question is None:
+        return None
+    amount = exact_text(question.amount, trip.era)
+    return {
+        "url": trip_url(trip.country.iso2, trip.year, question.amount, ask=True),
+        "title": f"{amount} in {trip.country.place}, {trip.year}",
+        "text": f"{amount} in {trip.country.place} in {trip.year}: what is that worth today?",
+    }
+
+
+def _income(trip: TimeTrip) -> dict[str, str] | None:
+    view = build_income_view(trip)
+    if view is None:
+        return None
+    if view.weight > Decimal("1.15"):
+        insight = (
+            f"The same shopping took about {ratio_text(view.weight)} times as much income then."
+        )
+    elif view.weight < Decimal("0.87"):
+        insight = f"The same shopping took about {(1 - view.weight) * 100:.0f}% less income then."
+    else:
+        insight = "The same shopping took about the same share of income then."
+    return {
+        "then": f"{then}’s income per person"  # noqa: RUF001
+        if (then := income_time_text(view.days_then)).endswith("of a day")
+        else f"{then} of income per person",
+        "now": income_time_text(view.days_now),
+        "per_day_then": estimate_text(view.per_day_then, trip.era),
+        "per_day_now": estimate_text(view.per_day_now, trip.country.current_era),
+        "insight": insight,
+    }
 
 
 def _guess(trip: TimeTrip, guess: int | None) -> dict[str, object] | None:

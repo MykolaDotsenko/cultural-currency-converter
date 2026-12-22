@@ -13,5 +13,7 @@ Every file here is a derivative of a Wikimedia Commons photograph: cropped, resi
 | US | 47th Street, Chicago | June 1973 | John H. White, US National Archives | public domain | [original](https://commons.wikimedia.org/wiki/File:SCENE_IN_SOUTH_SIDE_CHICAGO_ON_47TH_STREET%2C_A_BUSY_THOROUGHFARE_WHERE_MANY_SMALL_BLACK_BUSINESSES_ARE_LOCATED_MANY_OF..._-_NARA_-_556224.jpg) |
 | SG | Raffles Square, Singapore | about 1963 | David Pirmann | CC BY 2.0 | [original](https://commons.wikimedia.org/wiki/File:SG_Singapore_Raffles_Square_-_1963_%28W63-K27-15%29.jpg) |
 | CH | Christmas lights on Bahnhofstrasse, Zürich | December 1979 | Patrick Lüthy, ETH-Bibliothek Zürich | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Z%C3%BCrich_Bahnhofstrasse_Weihnachtsbeleuchtung_1979.jpg) |
+| DK | Strøget, Copenhagen | 1970 | Fortepan / Pál Schiffer | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Klosterstraede_%C3%A9s_a_Stroget_keresztez%C5%91d%C3%A9se._Fortepan_30504.jpg) |
+| SE | Sergelgatan, Stockholm | 1966 | Fortepan / Gyöngyi | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Sergelgatan_a_Sergels_torg_fel%C5%91l._Fortepan_23499.jpg) |
 
 To add a photograph: check the date and licence on the source page, choose an ordinary street rather than an event, add both sizes, a registry entry with the trip years it may stand for, and a row here. Tests check that all of them agree.

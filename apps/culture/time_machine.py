@@ -1,8 +1,8 @@
 """Compose one trip through time: what a sum meant in a country in a given year.
 
 A trip uses the ratio of two yearly consumer price indexes and, where a country changed its
-money, the official fixed rate. Results are estimates of ordinary shop prices, never of wages or
-of one person's life, and countries are never ranked.
+money, the official fixed rate. Results are estimates of ordinary shop prices. Income is the whole
+economy divided by everyone in it, never a wage or one person's life, and countries are never ranked.
 """
 
 from __future__ import annotations
@@ -23,6 +23,8 @@ from apps.culture.money_history import (
 
 DIRECTION_THEN = "then"
 DIRECTION_NOW = "now"
+# Guesses travel in links, so they stay short whole numbers.
+MAX_GUESS = 1_000_000_000
 _DAILY_LAST_YEAR = 2005
 _DAILY_FIRST_YEAR = {"PL": 1991}
 
@@ -52,6 +54,22 @@ class JourneyView:
         """How far the money went there then, compared with today."""
 
         return self.exchanged_then_today / self.exchanged_today
+
+
+@dataclass(frozen=True, slots=True)
+class IncomeView:
+    """The same shopping measured in days of the country's income per person, then and now."""
+
+    per_day_then: Decimal
+    per_day_now: Decimal
+    days_then: Decimal
+    days_now: Decimal
+
+    @property
+    def weight(self) -> Decimal:
+        """How much heavier the sum weighed on income then than it does now."""
+
+        return self.days_then / self.days_now
 
 
 @dataclass(frozen=True, slots=True)
@@ -134,6 +152,15 @@ def build_burger_view(trip: TimeTrip) -> BurgerView | None:
         then_count=trip.amount_then / then.price,
         now_count=trip.amount_now / now.price,
     )
+
+
+def build_income_view(trip: TimeTrip) -> IncomeView | None:
+    history = load_money_history()
+    then = history.income_per_day(trip.country.iso2, trip.year)
+    now = history.income_per_day(trip.country.iso2, trip.today_year)
+    if then is None or now is None:
+        return None
+    return IncomeView(then, now, trip.amount_then / then, trip.amount_now / now)
 
 
 def first_burger_year(iso2: str) -> int | None:
@@ -256,6 +283,21 @@ def ratio_text(value: Decimal) -> str:
     return group_thousands(f"{amount:f}".removesuffix(".0"))
 
 
+def income_time_text(days: Decimal) -> str:
+    """Days of income in the unit a person would use."""
+
+    if days < Decimal("0.095"):
+        return "under a tenth of a day"
+    if days < Decimal("0.95"):
+        return f"about {rounded(days * 100, digits=2, minor_units=0):f}% of a day"
+    if days < 60:
+        text = ratio_text(days)
+        return f"about {text} {'day' if text == '1' else 'days'}"
+    if days < 730:
+        return f"about {ratio_text(days / 365 * 12)} months"
+    return f"about {ratio_text(days / 365)} years"
+
+
 def shilling_text(amount: Decimal) -> str:
     """Spell a pound sum the way people counted it before decimal money."""
 
@@ -278,13 +320,13 @@ def shilling_text(amount: Decimal) -> str:
 class DailyTrip:
     country: MoneyCountry
     year: int
-    amount: int
+    amount: Decimal
     options: tuple[int, ...]
     answer: int
 
 
-def _pick(day: date, purpose: str, size: int) -> int:
-    digest = hashlib.sha256(f"{purpose}:{day.isoformat()}".encode()).digest()
+def _pick(seed: object, purpose: str, size: int) -> int:
+    digest = hashlib.sha256(f"{purpose}:{seed}".encode()).digest()
     return int.from_bytes(digest[:8]) % size
 
 
@@ -296,12 +338,24 @@ def daily_trip(day: date) -> DailyTrip:
     first, _last = year_range(country.iso2)
     first = _DAILY_FIRST_YEAR.get(country.iso2, first)
     year = first + _pick(day, "year", _DAILY_LAST_YEAR - first + 1)
-    amount = country.era(year).sample_amount
+    amount = Decimal(country.era(year).sample_amount)
     return sample_trip(country, year, amount, shape=_pick(day, "options", 3))
 
 
-def sample_trip(country: MoneyCountry, year: int, amount: int, *, shape: int) -> DailyTrip:
-    trip = build_trip(country, year=year, amount=Decimal(amount), direction=DIRECTION_THEN)
+def friend_trip(trip: TimeTrip) -> DailyTrip | None:
+    """The question behind any trip, or nothing when three fair answers do not exist."""
+
+    amount = rounded(trip.amount_then, minor_units=trip.era.minor_units)
+    if amount <= 0:
+        return None
+    shape = _pick(f"{trip.country.iso2}:{trip.year}:{amount:f}", "options", 3)
+    question = sample_trip(trip.country, trip.year, amount, shape=shape)
+    fair = len(set(question.options)) == 3 and max(question.options) <= MAX_GUESS
+    return question if fair else None
+
+
+def sample_trip(country: MoneyCountry, year: int, amount: Decimal, *, shape: int) -> DailyTrip:
+    trip = build_trip(country, year=year, amount=amount, direction=DIRECTION_THEN)
     # The true value may be the smallest, the middle or the largest choice.
     factors = (("1", "2.4", "5"), ("0.4", "1", "2.4"), ("0.2", "0.45", "1"))[shape]
     minor_units = 0 if trip.amount_now >= 5 else 1

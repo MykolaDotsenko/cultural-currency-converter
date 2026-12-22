@@ -150,10 +150,60 @@ def test_country_names_read_naturally_inside_sentences(visit):
 @pytest.mark.django_db
 def test_the_home_page_asks_the_same_question_as_the_time_machine(client):
     home = client.get("/").context["daily_trip"]
-    start = client.get(reverse("time_machine")).context["daily"]
+    start = client.get(reverse("time_machine")).context["question"]
 
     assert home["options"] == start["options"]
     assert client.get(home["options"][0]["url"]).status_code == 200
+
+
+@pytest.mark.django_db
+def test_income_puts_the_sum_against_the_whole_economy(visit):
+    _response, text = visit(country="FI", year=1972, amount="100")
+    assert "100 markkaa was about 2.8 days of income per person" in text
+    assert "times as much income then." in text
+    assert "not a wage" in text
+
+    _response, text = visit(country="JP", year=1972, amount="1000")
+    assert "¥1000 was about 39% of a day’s income per person" in text  # noqa: RUF001
+
+    _response, text = visit(country="PL", year=1992, amount="100000")
+    assert "of income per person</p>" not in text
+
+
+@pytest.mark.django_db
+def test_a_friend_gets_the_question_without_the_answer(client, visit):
+    _response, text = visit(country="FI", year=1972, amount="100")
+    assert "ask=1" in text
+
+    response, text = visit(country="FI", year=1972, amount="100", ask="1")
+    assert response.status_code == 200
+    assert "Can you guess? 100 markkaa in Finland, 1972" in text
+    assert "is worth about" not in text
+    assert "trip of the day" not in text
+    assert text.count("guess=") == 3
+    head = text[: text.index("</head>")]
+    assert "Take a guess." in head
+    assert "€" not in head
+    for option in response.context["question"]["options"]:
+        assert "You guessed" in client.get(option["url"]).content.decode()
+
+
+@pytest.mark.django_db
+def test_a_question_that_cannot_be_asked_shows_the_trip(visit):
+    response, text = visit(country="FI", year=1972, amount="150", direction="now", ask="1")
+
+    assert response.status_code == 200
+    assert "€150 today was worth about" in text
+    assert "Would a friend guess it?" not in text
+
+
+@pytest.mark.django_db
+def test_a_shared_link_previews_the_street_of_that_year(visit):
+    _response, text = visit(country="FI", year=1972, amount="100")
+
+    assert 'property="og:title" content="100 markkaa in Finland, 1972"' in text
+    assert "About €150 today." in text
+    assert 'content="http://testserver/static/images/period-photos/fi-aleksanterinkatu' in text
 
 
 @pytest.mark.django_db

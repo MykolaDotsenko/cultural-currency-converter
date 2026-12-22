@@ -62,7 +62,8 @@
   <summary class="qa-tool-panel__toggle">Change the country, year or amount</summary>
   {% include "components/culture/time_machine_form.html" %}
 </details>
-<ul class="qa-tm-cards" aria-label="What that money meant">
+<ul class="qa-tm-cards{% if trip.income %} qa-tm-cards--pairs{% endif %}"
+    aria-label="What that money meant">
   <li class="qa-tm-card">
     <h2 class="qa-foundation-kicker">A feel for prices</h2>
     {% if trip.burger.available %}
@@ -86,6 +87,18 @@
       {% endif %}
     {% endif %}
   </li>
+  {% if trip.income %}
+    <li class="qa-tm-card">
+      <h2 class="qa-foundation-kicker">Against the country’s income</h2>
+      <p class="qa-tm-card__sum">{{ trip.then }} was {{ trip.income.then }}</p>
+      <p>{{ trip.now }} today is {{ trip.income.now }}. {{ trip.income.insight }}</p>
+      <p class="qa-tm-card__note">
+        Income per person was {{ trip.income.per_day_then }} a day in {{ trip.year }} and
+        {{ trip.income.per_day_now }} a day in {{ trip.today_year }}. It is the whole economy divided by
+        everyone, not a wage.
+      </p>
+    </li>
+  {% endif %}
   {% if trip.journey %}
     <li class="qa-tm-card">
       <h2 class="qa-foundation-kicker">Across the border: {{ trip.journey.country_name }}</h2>
@@ -120,6 +133,29 @@
     {% endif %}
   </li>
 </ul>
+{% if trip.share %}
+  <section class="qa-tm-share"
+           aria-labelledby="time-machine-share-title"
+           data-share-card
+           data-share-url="{{ trip.share.url }}"
+           data-share-title="{{ trip.share.title }}"
+           data-share-text="{{ trip.share.text }}">
+    <h2 id="time-machine-share-title" class="qa-tm-heading">Would a friend guess it?</h2>
+    <p>Send the question. The answer stays hidden until they choose.</p>
+    <p class="qa-tm-links">
+      <button class="qa-secondary-button"
+              type="button"
+              data-native-share
+              hidden>Share the question</button>
+      <button class="qa-secondary-button"
+              type="button"
+              data-copy-share-link
+              hidden>Copy the link</button>
+      <a href="{{ trip.share.url }}">See the question</a>
+    </p>
+    <p class="qa-tm-card__note" data-share-status aria-live="polite"></p>
+  </section>
+{% endif %}
 {% include "components/culture/time_machine_chart.html" %}
 {% if trip.elsewhere %}
   <section aria-labelledby="time-machine-elsewhere-title">
@@ -147,12 +183,18 @@
     money, we use the official fixed rate.
   </p>
   <p>
-    It is an estimate of ordinary shop prices, not of wages, rent or one person’s life. What people
+    “Income per person” is everything the country produced that year (GDP) divided by everyone in it,
+    children included, and by 365 days. It is not a wage, and it hides the distance between rich and
+    poor.
+  </p>
+  <p>
+    The sum is an estimate of ordinary shop prices, not of wages, rent or one person’s life. What people
     buy changes too, so the further back you go, the rougher it gets.
   </p>
   <ul>
     <li>Prices: <a href="https://data.worldbank.org/indicator/FP.CPI.TOTL">World Bank</a>, consumer price index from the IMF, CC BY 4.0</li>
     <li>Yearly exchange rates: <a href="https://www.federalreserve.gov/releases/h10/">US Federal Reserve, H.10</a>, averaged by us from monthly rates</li>
+    <li>Income per person: World Bank <a href="https://data.worldbank.org/indicator/NY.GDP.MKTP.CD">GDP</a> and <a href="https://data.worldbank.org/indicator/SP.POP.TOTL">population</a>, CC BY 4.0, turned back into local money with the yearly rates above</li>
     <li>Burger prices: <a href="https://github.com/TheEconomist/big-mac-data">The Economist Big Mac index</a>, CC BY 4.0</li>
   </ul>
 </details>

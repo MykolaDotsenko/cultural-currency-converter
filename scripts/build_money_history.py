@@ -1,11 +1,11 @@
 """Build the reviewed money-history dataset used by the time machine.
 
-The script never downloads anything. A maintainer fetches the three open files named in
+The script never downloads anything. A maintainer fetches the open files named in
 ``SOURCES``, reviews them, then runs::
 
     python scripts/build_money_history.py --cpi cpi.csv --fx monthly.csv \
         --burger-old big-mac-historical-source-data.csv --burger-new big-mac-source-data-v2.csv \
-        --retrieved 2026-12-22
+        --gdp gdp.csv --population population.csv --retrieved 2026-12-22
 
 Rounding, the year selection and the sanity checks below are the only transformations.
 """
@@ -45,6 +45,8 @@ EURO_FIRST_CASH_YEAR = 2002
 SOURCES = {
     "cpi": "https://raw.githubusercontent.com/datasets/cpi/main/data/cpi.csv",
     "fx": "https://raw.githubusercontent.com/datasets/exchange-rates/main/data/monthly.csv",
+    "gdp": "https://raw.githubusercontent.com/datasets/gdp/main/data/gdp.csv",
+    "population": "https://raw.githubusercontent.com/datasets/population/main/data/population.csv",
     "burger_old": (
         "https://raw.githubusercontent.com/TheEconomist/big-mac-data/master/source-data/"
         "big-mac-historical-source-data.csv"
@@ -114,6 +116,27 @@ def build_exchange_rates(path: Path) -> dict[str, dict[str, float]]:
     return result
 
 
+def build_income(gdp: Path, population: Path) -> dict[str, dict[str, float]]:
+    """GDP per person and year in current US dollars, for the years both files cover."""
+
+    def values(path: Path) -> dict[tuple[str, int], float]:
+        return {
+            (row["Country Code"], int(row["Year"])): float(row["Value"])
+            for row in _rows(path)
+            if row["Value"]
+        }
+
+    output, people = values(gdp), values(population)
+    return {
+        iso2: {
+            str(year): _significant(output[code, year] / people[code, year])
+            for code, year in sorted(output)
+            if code == iso3 and (code, year) in people
+        }
+        for iso2, (iso3, _name) in COUNTRIES.items()
+    }
+
+
 def build_burger_prices(old: Path, new: Path) -> dict[str, dict[str, list[object]]]:
     """Keep the last published price of each year in the money used that year."""
 
@@ -144,13 +167,15 @@ def build_burger_prices(old: Path, new: Path) -> dict[str, dict[str, list[object
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("cpi", "fx", "burger-old", "burger-new"):
+    for name in ("cpi", "fx", "gdp", "population", "burger-old", "burger-new"):
         parser.add_argument(f"--{name}", type=Path, required=True)
     parser.add_argument("--retrieved", required=True, help="ISO date the files were downloaded")
     options = parser.parse_args()
     files = {
         "cpi": options.cpi,
         "fx": options.fx,
+        "gdp": options.gdp,
+        "population": options.population,
         "burger_old": options.burger_old,
         "burger_new": options.burger_new,
     }
@@ -163,6 +188,7 @@ def main() -> int:
         },
         "price_index": build_price_index(options.cpi),
         "exchange_rates": build_exchange_rates(options.fx),
+        "income_usd": build_income(options.gdp, options.population),
         "burger_prices": build_burger_prices(options.burger_old, options.burger_new),
     }
     lines = json.dumps(payload, indent=1, sort_keys=True)

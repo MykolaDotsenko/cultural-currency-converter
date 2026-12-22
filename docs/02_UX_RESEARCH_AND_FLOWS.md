@@ -90,7 +90,7 @@ Historical charts and Then & Now are explanatory features, not trading/investmen
 
 ### Time machine
 
-The time machine starts with a question, not a form: today’s trip names a country, a year and a sum, and offers three guesses. The answer leads with one number in today’s money; prices, the border crossing, the currency and the price line follow. Every step onward is one tap: the next year, another decade, another country, a surprise. All trips are plain links, so they work without JavaScript and can be shared. There are no streaks, scores or reminders; the reason to return is a new trip each day.
+The time machine starts with a question, not a form: today’s trip names a country, a year and a sum, and offers three guesses. The answer leads with one number in today’s money; prices, the border crossing, the currency and the price line follow. Every step onward is one tap: the next year, another decade, another country, a surprise. A trip can also be sent to a friend as a question, with the answer hidden until they choose. All trips are plain links, so they work without JavaScript and can be shared. There are no streaks, scores or reminders; the reason to return is a new trip each day.
 
 ## Current Real Payment Estimate
 

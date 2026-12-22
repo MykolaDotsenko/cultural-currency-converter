@@ -1,21 +1,21 @@
-{% if daily %}
+{% if question %}
   <section class="qa-tm-hero" aria-labelledby="time-machine-title">
-    {% if daily.scene %}
-      {% include "components/country/landmark_cover.html" with scene=daily.scene modern_photo=daily.modern_photo modifier="tm" sizes="(min-width: 64rem) 34rem, 100vw" %}
+    {% if question.scene %}
+      {% include "components/country/landmark_cover.html" with scene=question.scene modern_photo=question.modern_photo modifier="tm" sizes="(min-width: 64rem) 34rem, 100vw" %}
     {% endif %}
     <div class="qa-tm-hero__body">
-      <p class="qa-foundation-kicker">Time machine · trip of the day, {{ daily.date }}</p>
-      <h1 id="time-machine-title">{{ daily.country_name }} <span class="qa-tm-year">{{ daily.year }}</span></h1>
+      <p class="qa-foundation-kicker">Time machine · {% if question.date %}trip of the day, {{ question.date }}{% else %}can you guess?{% endif %}</p>
+      <h1 id="time-machine-title">{{ question.country_name }} <span class="qa-tm-year">{{ question.year }}</span></h1>
       <p class="qa-tm-question">
-        You have <strong>{{ daily.amount }}</strong> in your pocket. What is that in today’s money?
+        You have <strong>{{ question.amount }}</strong> in your pocket. What is that in today’s money?
       </p>
       <ul class="qa-tm-options" aria-label="Your guess">
-        {% for option in daily.options %}
+        {% for option in question.options %}
           <li><a class="qa-secondary-button" href="{{ option.url }}">{{ option.text }}</a></li>
         {% endfor %}
       </ul>
       <p class="qa-tm-links">
-        <a href="{{ daily.url }}">Just show me</a>
+        <a href="{{ question.url }}">Just show me</a>
         <a href="{% url 'time_machine' %}?surprise=1" rel="nofollow">Surprise me instead</a>
       </p>
     </div>
@@ -28,6 +28,7 @@
 {% endif %}
 <section class="qa-tool-panel" aria-labelledby="time-machine-form-title">
   <h2 id="time-machine-form-title" class="qa-tm-heading">Choose your own year</h2>
+  <p class="qa-tm-hint">Not sure where to go? Try the year you were born.</p>
   {% include "components/culture/time_machine_form.html" %}
 </section>
 {% if featured_stops %}

@@ -11,10 +11,13 @@ from apps.culture.time_machine import (
     DIRECTION_NOW,
     DIRECTION_THEN,
     build_burger_view,
+    build_income_view,
     build_journey,
     build_trip,
     daily_trip,
     estimate_text,
+    friend_trip,
+    income_time_text,
     journey_years,
     ratio_text,
     rounded,
@@ -191,3 +194,72 @@ def test_example_sums_fit_an_ordinary_pocket_even_where_prices_ran_away():
         for year in range(year_range(iso2)[0], year_range(iso2)[1] + 1):
             amount = sample_amount(country, year)
             assert amount == amount.to_integral_value() and amount >= 1, (iso2, year)
+
+
+def test_income_is_the_economy_per_person_in_the_money_of_the_year():
+    history = load_money_history()
+    trip = _trip("FI", 1972, "100")
+    view = build_income_view(trip)
+
+    assert view is not None
+    income = history.income_usd["FI"][1972] * history.exchange_rates["FI"][1972]
+    assert view.per_day_then == income / 365
+    assert 34 < view.per_day_then < 38
+    assert 2.6 < view.days_then < 3
+    assert 1 < view.days_now < 1.2
+    assert view.weight == view.days_then / view.days_now
+
+
+def test_income_needs_an_exchange_rate_for_that_year():
+    assert build_income_view(_trip("FI", 1970, "100")) is None
+    assert build_income_view(_trip("PL", 1992, "100000")) is None
+    assert build_income_view(_trip("SG", 1980, "10")) is None
+    # The dollar needs no exchange rate, so the American record starts with its prices.
+    assert build_income_view(_trip("US", 1960, "10")) is not None
+
+
+@pytest.mark.parametrize("iso2", sorted(MONEY_COUNTRIES))
+def test_income_never_jumps_when_the_money_changes(iso2):
+    """A wrong currency or a missing zero would show as a sudden step."""
+
+    history = load_money_history()
+    country = MONEY_COUNTRIES[iso2]
+    first, last = history.years(iso2)
+    incomes = {
+        year: income / country.era(year).units_per_current
+        for year in range(first, last + 1)
+        if (income := history.income_per_day(iso2, year)) is not None
+    }
+    for year, income in incomes.items():
+        if year + 1 in incomes:
+            assert Decimal("0.8") < incomes[year + 1] / income < Decimal("1.45"), year
+
+
+@pytest.mark.parametrize(
+    ("days", "text"),
+    [
+        ("0.03", "under a tenth of a day"),
+        ("0.44", "about 44% of a day"),
+        ("0.97", "about 1 day"),
+        ("2.79", "about 2.8 days"),
+        ("150", "about 4.9 months"),
+        ("1100", "about 3 years"),
+    ],
+)
+def test_income_time_uses_the_unit_a_person_would(days, text):
+    assert income_time_text(Decimal(days)) == text
+
+
+@pytest.mark.parametrize("iso2", sorted(MONEY_COUNTRIES))
+def test_any_ordinary_trip_can_become_a_question(iso2):
+    first, last = year_range(iso2)
+    for year in range(first, last + 1):
+        trip = _trip(iso2, year, str(sample_amount(MONEY_COUNTRIES[iso2], year)))
+        question = friend_trip(trip)
+        assert question is not None and question == friend_trip(trip)
+        assert question.answer in question.options
+
+
+def test_a_question_needs_three_different_answers():
+    assert friend_trip(_trip("PL", 1992, "10")) is None
+    assert friend_trip(_trip("JP", 1972, "900000000000")) is None

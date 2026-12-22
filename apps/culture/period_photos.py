@@ -131,6 +131,32 @@ PERIOD_PHOTOS: tuple[PeriodPhoto, ...] = (
         1200,
         955,
     ),
+    PeriodPhoto(
+        "DK",
+        "stroget-1970",
+        "Strøget, Copenhagen",
+        "1970",
+        1965,
+        1976,
+        "Fortepan / Pál Schiffer",
+        "CC BY-SA 3.0",
+        "Klosterstraede és a Stroget kereszteződése. Fortepan 30504.jpg",
+        1200,
+        994,
+    ),
+    PeriodPhoto(
+        "SE",
+        "sergelgatan-1966",
+        "Sergelgatan, Stockholm",
+        "1966",
+        1961,
+        1974,
+        "Fortepan / Gyöngyi",
+        "CC BY-SA 3.0",
+        "Sergelgatan a Sergels torg felől. Fortepan 23499.jpg",
+        1200,
+        994,
+    ),
 )
 
 

@@ -1,9 +1,15 @@
+// Each shareable page with the parameter it cannot work without.
+const SHAREABLE_PATHS = new Map([
+  ["/share/conversion/", "snapshot"],
+  ["/time-machine/", "ask"],
+]);
+
 function sameOriginShareUrl(raw: string): string | null {
   try {
     const url = new URL(raw, window.location.origin);
-    if (url.origin !== window.location.origin || url.pathname !== "/share/conversion/") return null;
-    if (!url.searchParams.get("snapshot")) return null;
-    return url.toString();
+    const required = SHAREABLE_PATHS.get(url.pathname);
+    if (url.origin !== window.location.origin || !required) return null;
+    return url.searchParams.get(required) ? url.toString() : null;
   } catch {
     return null;
   }
@@ -29,7 +35,13 @@ async function copyShareUrl(root: HTMLElement, url: string): Promise<void> {
     }
     setStatus(root, "Share link copied.", "feedback");
   } catch {
-    setStatus(root, "Copy failed. Select the Share URL field and copy it manually.", "warning");
+    setStatus(
+      root,
+      root.querySelector("[data-share-url-input]")
+        ? "Copy failed. Select the Share URL field and copy it manually."
+        : "Copy failed. Open the page and copy its address instead.",
+      "warning",
+    );
   }
 }
 
@@ -45,6 +57,7 @@ export function enhanceShareCards(): void {
     }
 
     const copyButton = root.querySelector<HTMLButtonElement>("[data-copy-share-link]");
+    if (copyButton) copyButton.hidden = false;
     copyButton?.addEventListener("click", () => {
       void copyShareUrl(root, url);
     });
