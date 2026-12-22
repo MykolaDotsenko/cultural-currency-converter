@@ -188,6 +188,20 @@ async function waitForStableLayout(page) {
   });
 }
 
+// Colours still in transition after a navigation read as contrast failures, most often in WebKit.
+async function waitForSettledPage(page) {
+  await page.waitForLoadState("load");
+  await waitForStableLayout(page);
+  await page.evaluate(() =>
+    Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((animation) => animation instanceof CSSTransition)
+        .map((animation) => animation.finished),
+    ),
+  );
+}
+
 async function assertNoHorizontalOverflow(page, label) {
   const dimensions = await page.evaluate(() => {
     const clientWidth = document.documentElement.clientWidth;
@@ -3589,6 +3603,25 @@ async function assertTimeMachineFlow(page, consoleErrors) {
     waitUntil: "load",
   });
   await assertLandmarkCover(page, "Aleksanterinkatu, Helsinki, November 1968");
+  const share = page.locator("[data-share-card]");
+  await share.getByRole("button", { name: "Copy the link" }).waitFor();
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: async (text) => {
+          window.__copiedQuestion = text;
+        },
+      },
+    });
+  });
+  await share.getByRole("button", { name: "Copy the link" }).click();
+  await share.getByText("Share link copied.").waitFor();
+  const copied = await page.evaluate(() => window.__copiedQuestion ?? "");
+  assert(
+    copied.startsWith(BASE_URL) && copied.includes("ask=1") && !copied.includes("guess"),
+    `time-machine: the friend link is wrong: ${copied}`,
+  );
   await page.evaluate(() => {
     window.__timeMachineDocument = true;
   });
@@ -3608,6 +3641,9 @@ async function assertTimeMachineFlow(page, consoleErrors) {
       arrived.title.includes("Finland, 1980"),
     `time-machine: changing the year lost focus, title or announcement: ${JSON.stringify(arrived)}`,
   );
+  // The share control arrives with the swapped content and must work there too.
+  await share.getByRole("button", { name: "Copy the link" }).waitFor();
+  await waitForSettledPage(page);
   await assertAxe(page, "time-machine/year-changed");
   await page.goBack();
   await page.getByRole("heading", { level: 1, name: "Finland 1972" }).waitFor();
@@ -3615,11 +3651,13 @@ async function assertTimeMachineFlow(page, consoleErrors) {
   await page.getByText("See the numbers by decade").click();
   await page.getByText("How we worked this out").click();
   await page.getByText("Change the country, year or amount").click();
+  await waitForSettledPage(page);
   await assertAxe(page, "time-machine/expanded");
   await assertNoHorizontalOverflow(page, "time-machine/expanded");
   await page.getByLabel("Amount", { exact: true }).fill("1,500");
   await page.locator("#time-machine-view form button[type=submit]").click();
   await page.getByText("That trip needs a small fix.", { exact: false }).waitFor();
+  await waitForSettledPage(page);
   await assertAxe(page, "time-machine/error");
   // The browser reports the deliberate 400 response as a console error.
   const unexpected = consoleErrors.filter((text) => !text.includes("400"));

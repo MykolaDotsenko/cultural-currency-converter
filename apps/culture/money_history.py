@@ -347,6 +347,8 @@ MONEY_COUNTRIES: dict[str, MoneyCountry] = {country.iso2: country for country in
 class MoneyHistory:
     price_index: dict[str, dict[int, Decimal]]
     exchange_rates: dict[str, dict[int, Decimal]]
+    # GDP per person in US dollars at the market rates of each year.
+    income_usd: dict[str, dict[int, Decimal]]
     burger_prices: dict[str, dict[int, BurgerPrice]]
 
     def years(self, iso2: str) -> tuple[int, int]:
@@ -359,6 +361,13 @@ class MoneyHistory:
         if iso2 == "US":
             return Decimal(1)
         return self.exchange_rates.get(iso2, {}).get(year)
+
+    def income_per_day(self, iso2: str, year: int) -> Decimal | None:
+        """GDP per person and day in the money in use that year. Not a wage."""
+
+        income = self.income_usd.get(iso2, {}).get(year)
+        rate = self.usd_rate(iso2, year)
+        return None if income is None or rate is None else income * rate / 365
 
     def burger(self, iso2: str, year: int) -> BurgerPrice | None:
         return self.burger_prices.get(iso2, {}).get(year)
@@ -377,6 +386,7 @@ def load_money_history() -> MoneyHistory:
     return MoneyHistory(
         price_index=series("price_index"),
         exchange_rates=series("exchange_rates"),
+        income_usd=series("income_usd"),
         burger_prices={
             iso2: {
                 int(year): BurgerPrice(day, Decimal(price), scope == "euro_area")

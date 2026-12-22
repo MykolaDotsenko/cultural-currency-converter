@@ -286,6 +286,22 @@ Choosing a country or currency turns that half of the converter into the country
 
 **Revisit when:** a source changes its method or licence, a country joins the euro, or wage data of equal quality becomes available.
 
+## ADR-025 — The time machine weighs a sum against income per person
+
+**Status:** active
+
+Prices alone understate how heavy a sum was: people also earned less. Next to today's price equivalent, a trip shows how many days of the country's income per person the sum was then, and how many its equivalent is now.
+
+**Method:** GDP per person in current US dollars (World Bank GDP divided by World Bank population, CC BY 4.0) is turned back into the money of that year with the yearly average rate the page already uses, then divided by 365. The World Bank converts at market rates too, so the round trip stays close to the national figure.
+
+**Why not wages:** no open wage series of equal quality covers these countries and years. GDP per person is not a wage. It includes profits and public spending and counts children, so the page never says "earned", names it "income per person" and explains it next to the number.
+
+**Limits:** the card is absent where a yearly rate is missing: before 1971 for most countries, before 1981 for Singapore and always for Poland. Countries are never compared or ranked by it.
+
+**Sharing:** a trip can be sent as its question (`ask=1`), with three possible answers and no answer in the page, title or link preview. Links hold only the country, year and sum.
+
+**Revisit when:** a reviewed wage or household-income series becomes available.
+
 ## Adding/changing a decision
 
 Create or update an ADR when a change affects a durable project-wide choice.

@@ -3,6 +3,8 @@
 {% block title %}
   {% if trip %}
     {{ trip.start }} in {{ trip.place }}, {{ trip.year }} · Time machine
+  {% elif question and not question.date %}
+    Can you guess? {{ question.amount }} in {{ question.place }}, {{ question.year }} · Time machine
   {% else %}
     Money time machine · Cultural Currency Converter
   {% endif %}
@@ -10,6 +12,19 @@
 {% block head_meta %}
   <meta name="description"
         content="{% if trip %}What {{ trip.start }} meant in {{ trip.place }} in {{ trip.year }}, estimated from official yearly price records.{% else %}Pick a country and a year since 1960 and see what its money was really worth.{% endif %}">
+  {% if trip %}
+    <meta property="og:title"
+          content="{{ trip.start }} in {{ trip.place }}, {{ trip.year }}">
+    <meta property="og:description"
+          content="About {{ trip.result }} {% if trip.from_now %}then{% else %}today{% endif %}. {{ trip.factor }}">
+  {% elif question %}
+    <meta property="og:title"
+          content="{{ question.amount }} in {{ question.place }}, {{ question.year }}">
+    <meta property="og:description"
+          content="What is that in today’s money? Take a guess.">
+  {% endif %}
+  <meta property="og:type" content="website">
+  {% include "components/media/social_preview_meta.html" %}
   {% vite_asset "frontend/src/styles/pages/time-machine.css" %}
 {% endblock %}
 {% block content %}

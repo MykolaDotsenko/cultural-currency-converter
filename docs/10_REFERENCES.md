@@ -40,6 +40,7 @@ Verify time-sensitive framework/provider details against current official docume
 - Open Food Facts reuse/licensing: https://openfoodfacts.github.io/openfoodfacts-server/api/tutorials/license-be-on-the-legal-side/
 - Wikimedia Commons: https://commons.wikimedia.org/
 - World Bank consumer price index, packaged: https://github.com/datasets/cpi
+- World Bank GDP and population, packaged: https://github.com/datasets/gdp and https://github.com/datasets/population
 - Federal Reserve H.10 rates, packaged: https://github.com/datasets/exchange-rates
 - The Economist Big Mac index data: https://github.com/TheEconomist/big-mac-data
 - Europeana: https://www.europeana.eu/
