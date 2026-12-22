@@ -54,6 +54,8 @@
 
 .qa-landmark-cover--card {
   aspect-ratio: 16 / 10;
+  /* The shape is fixed, so a photo far below costs neither a request nor a layout shift. */
+  content-visibility: auto;
 }
 
 .qa-landmark-cover--hero {
@@ -393,7 +395,7 @@
 
 /* Country and city guides: the price is the answer, so it is the largest thing on its card. */
 .qa-place-guide .qa-price-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
   gap: var(--qa-space-4);
   border: 0;
 }
@@ -458,6 +460,20 @@
 
 .qa-shell__main:has(> .qa-place-hero) {
   padding-block-start: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+/* Without a landmark the hero stays a plain card, with the same inner rhythm. */
+.qa-foundation-intro.qa-country-atmosphere:not(.qa-place-hero) {
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  border: 1px solid var(--qa-hairline);
+  border-radius: var(--radius-lg);
+}
+
+.qa-foundation-intro.qa-country-atmosphere:not(.qa-place-hero) > .qa-context-freshness-note {
+  margin-block: var(--qa-space-4) var(--qa-space-5);
+  padding: 0;
+  border: 0;
+  color: var(--color-muted);
 }
 
 .qa-place-hero h1 {
