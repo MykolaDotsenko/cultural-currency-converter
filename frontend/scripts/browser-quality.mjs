@@ -274,18 +274,50 @@ async function assertNoHorizontalOverflow(page, label) {
   );
 }
 
+/** Some page questions have no time limit of their own, and one silent page would hold the run. */
+async function answerWithin(seconds, label, question) {
+  let timer;
+  const limit = new Promise((_, reject) => {
+    timer = setTimeout(
+      () => reject(new Error(`${label}: no answer in ${seconds} seconds`)),
+      seconds * 1000,
+    );
+  });
+  try {
+    return await Promise.race([question, limit]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** Contrast can only be judged once a card has finished fading in. */
-async function waitForFinishedMotion(page) {
-  await page.evaluate(() =>
-    Promise.allSettled(
-      document
+async function waitForFinishedMotion(page, label) {
+  const stuck = await answerWithin(
+    20,
+    `${label}: waiting for motion to finish`,
+    page.evaluate(async () => {
+      const running = document
         .getAnimations()
         // Motion that follows the scroll never finishes by itself.
         .filter((motion) => motion.timeline === document.timeline)
-        .filter((motion) => motion.effect?.getComputedTiming().endTime !== Infinity)
-        .map((motion) => motion.finished),
-    ),
+        .filter((motion) => motion.effect?.getComputedTiming().endTime !== Infinity);
+      const limit = new Promise((resolve) => setTimeout(resolve, 6000));
+      await Promise.race([Promise.allSettled(running.map((motion) => motion.finished)), limit]);
+
+      return running
+        .filter((motion) => motion.pending || motion.playState === "running")
+        .map((motion) => {
+          const element = motion.effect?.target;
+          const visible = element?.checkVisibility() ?? false;
+          // Nobody can see motion inside a closed part of the page, so an engine may hold it back.
+          if (!visible) motion.finish();
+          const name = motion.animationName ?? motion.transitionProperty ?? "motion";
+          return { visible, text: `${name} on ${element?.outerHTML.slice(0, 90)}` };
+        });
+    }),
   );
+  const visible = stuck.filter((motion) => motion.visible).map((motion) => motion.text);
+  assert(visible.length === 0, `${label}: motion never finishes: ${visible.join(" | ")}`);
 }
 
 async function assertAxe(page, label) {
@@ -299,13 +331,17 @@ async function assertAxe(page, label) {
 }
 
 async function runAxe(page, label, choose) {
-  await waitForFinishedMotion(page);
-  // axe normally merges results of several frames in a spare blank page. In Firefox that page
-  // sometimes never answers and holds the run. No page here has frames, so the same rules can run
-  // in the page itself.
-  const results = await choose(new AxeBuilder({ page }))
-    .setLegacyMode(BROWSER_ENGINE === "firefox")
-    .analyze();
+  await waitForFinishedMotion(page, label);
+  // axe normally merges results of several frames in a spare blank page. In Firefox and WebKit that
+  // page sometimes never answers and holds the run. No page here has frames, so the same rules can
+  // run in the page itself.
+  const results = await answerWithin(
+    90,
+    `${label}: axe`,
+    choose(new AxeBuilder({ page }))
+      .setLegacyMode(BROWSER_ENGINE !== "chromium")
+      .analyze(),
+  );
   if (results.violations.length > 0) {
     const details = results.violations
       .map((violation) => {
@@ -1055,7 +1091,7 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
   const sourceDialog = page.locator('[data-picker-dialog="source"]');
   const viewport = page.viewportSize();
   if (viewport && viewport.width <= 480) {
-    await waitForFinishedMotion(page);
+    await waitForFinishedMotion(page, "current-converter/country-window");
     const dialogBox = await sourceDialog.boundingBox();
     assert(
       dialogBox &&
@@ -4237,7 +4273,6 @@ async function assertPlanFlow(page) {
   );
   await form.locator('select[name="destination"]').selectOption("NO");
   await preview.getByText("Norway", { exact: true }).waitFor();
-  await waitForFinishedMotion(page);
   await assertAxe(page, "destination-mode/chosen");
 }
 
@@ -4695,6 +4730,11 @@ try {
     evidence.surfaces[surface.name] = {};
 
     for (const viewport of activeViewports) {
+      // The slowest page takes about half a minute, so four minutes means that it hangs.
+      const watchdog = setTimeout(() => {
+        console.error(`${surface.name}/${viewport.name}: the page hangs`);
+        process.exit(1);
+      }, 240_000);
       const context = await browser.newContext({
         viewport: { width: viewport.width, height: viewport.height },
         deviceScaleFactor: 1,
@@ -4834,6 +4874,7 @@ try {
       }
 
       await context.close();
+      clearTimeout(watchdog);
     }
   }
 
