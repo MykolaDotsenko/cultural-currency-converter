@@ -213,7 +213,7 @@ def test_nearest_upcoming_trip_is_selected(home_reference_data):
     assert home.scenario != far
     assert home.schedule.state is TripScheduleState.UPCOMING
     assert home.schedule.days_until_start == 7
-    assert home.primary_action_label == "Open trip"
+    assert home.primary_action_label == "Before you go"
     assert home.budget_day_label == "per day"
 
 
@@ -346,6 +346,7 @@ def test_saved_page_prioritizes_nearest_trip_without_live_fx(
     assert "Re-check reference rate" in html
     assert reverse("recheck_saved_scenario", args=(near.pk,)) in html
     assert "Open trip" in html
+    assert "Before you go" in html
     gateway_factory.assert_not_called()
 
 

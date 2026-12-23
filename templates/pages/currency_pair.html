@@ -13,8 +13,8 @@
 {% endblock %}
 {% block content %}
   <div class="qa-pair" data-country-theme="{{ pair.theme }}">
-    <header class="qa-pair__hero">
-      <div class="qa-note-plate qa-pair__plate">
+    <header class="qa-answer-hero">
+      <div class="qa-note-plate qa-answer-hero__plate">
         {% engraving pair.quote "note" %}
         <p class="qa-foundation-kicker">{{ pair.base_name|capfirst }} to {{ pair.quote_name }}</p>
         {% if pair.rate %}
@@ -32,7 +32,7 @@
         {% endif %}
       </div>
       {% if pair.scene %}
-        {% include "components/country/landmark_cover.html" with scene=pair.scene modifier="pair" sizes="(min-width: 48rem) 34rem, 100vw" %}
+        {% include "components/country/landmark_cover.html" with scene=pair.scene modifier="hero" sizes="(min-width: 48rem) 34rem, 100vw" %}
       {% endif %}
     </header>
     <form class="qa-pair__form"

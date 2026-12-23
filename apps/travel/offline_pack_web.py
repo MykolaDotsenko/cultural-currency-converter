@@ -59,7 +59,7 @@ def download_offline_destination_pack(
 
     body = render_to_string(
         "travel/offline_destination_pack.html",
-        {"pack": pack},
+        {"pack": pack, "minor_units": scenario.destination_currency.minor_units},
         request=request,
     )
     destination_slug = slugify(pack.destination_label) or "destination"
@@ -90,6 +90,7 @@ def offline_trip_snapshot(
         "travel/offline_destination_pack.html",
         {
             "pack": pack,
+            "minor_units": scenario.destination_currency.minor_units,
             "pwa_snapshot": True,
             "snapshot_revision": revision,
         },

@@ -15,7 +15,11 @@
     </div>
     <div class="qa-saved-row__actions">
       <a class="qa-primary-button"
-         href="{{ returning_trip_home.detail_url }}">{{ returning_trip_home.primary_action_label }}</a>
+         href="{{ returning_trip_home.primary_action_url }}">{{ returning_trip_home.primary_action_label }}</a>
+      {% if returning_trip_home.is_upcoming %}
+        <a class="qa-secondary-button"
+           href="{{ returning_trip_home.detail_url }}">Open trip</a>
+      {% endif %}
       <form method="post"
             action="{% url 'recheck_saved_scenario' returning_trip_home.scenario.pk %}">
         {% csrf_token %}
@@ -57,7 +61,7 @@
           {% endif %}
           {% if returning_trip_home.trip_budget.remaining_per_day is not None %}
             <p class="qa-saved-row__meta">
-              About {{ returning_trip_home.trip_budget.remaining_per_day|floatformat:"-12"|grouped }}
+              About {{ returning_trip_home.trip_budget.remaining_per_day|floatformat:returning_trip_home.scenario.destination_currency.minor_units|grouped }}
               {{ returning_trip_home.scenario.destination_currency.code }} {{ returning_trip_home.budget_day_label }}
             </p>
           {% endif %}

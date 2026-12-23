@@ -426,9 +426,9 @@ def test_payment_adjusted_budget_can_be_saved_and_reopens_with_adjusted_baseline
     offline = client.get(reverse("download_offline_destination_pack", args=(scenario.pk,)))
     assert offline.status_code == 200
     offline_text = " ".join(offline.content.decode("utf-8").split())
-    assert "Payment-adjusted Trip Budget Remaining" in offline_text
-    assert "Saved planning basis 101 292 JPY" in offline_text
-    assert "stored FX reference remains separate" in offline_text
+    assert "Budget after fees" in offline_text
+    assert "Budget 101 292 JPY" in offline_text
+    assert "what stays after the fees you entered" in offline_text
 
 
 @pytest.mark.django_db

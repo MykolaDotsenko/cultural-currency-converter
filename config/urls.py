@@ -107,6 +107,7 @@ from apps.travel.share_web import (
     scenario_share_card,
     scenario_share_card_picture,
 )
+from apps.travel.trip_check_web import trip_check
 from apps.travel.views import (
     clear_favourites,
     clear_recent_conversions,
@@ -268,6 +269,7 @@ urlpatterns = [
         edit_saved_scenario,
         name="edit_saved_scenario",
     ),
+    path("saved/scenarios/<int:scenario_id>/check/", trip_check, name="trip_check"),
     path("saved/scenarios/<int:scenario_id>/cover/", trip_cover, name="trip_cover"),
     path(
         "saved/scenarios/<int:scenario_id>/cover/picture.jpg",

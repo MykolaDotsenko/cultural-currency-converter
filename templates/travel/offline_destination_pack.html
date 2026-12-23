@@ -107,39 +107,34 @@
         <section aria-labelledby="budget-title">
           <p class="eyebrow">
             {% if pack.budget_basis == "payment_estimate" %}
-              Payment-adjusted Trip Budget Remaining
+              Budget after fees
             {% else %}
-              Trip Budget Remaining
+              Trip budget
             {% endif %}
           </p>
           <h2 id="budget-title">
             {% if pack.trip_budget.is_over_reference %}
-              {{ pack.trip_budget.over_reference|floatformat:"-12"|grouped }} {{ pack.fx_reference.destination_currency }} over reference
+              {{ pack.trip_budget.over_reference|floatformat:"-12"|grouped }} {{ pack.fx_reference.destination_currency }} over budget
             {% else %}
-              {{ pack.trip_budget.remaining|floatformat:"-12"|grouped }} {{ pack.fx_reference.destination_currency }} remaining
+              {{ pack.trip_budget.remaining|floatformat:"-12"|grouped }} {{ pack.fx_reference.destination_currency }} left
             {% endif %}
           </h2>
           <p>
-            Saved reference {{ pack.trip_budget.reference_budget|floatformat:"-12"|grouped }}
-            {{ pack.fx_reference.destination_currency }} · confirmed spend
+            Budget {{ pack.trip_budget.reference_budget|floatformat:"-12"|grouped }}
+            {{ pack.fx_reference.destination_currency }} · spent
             {{ pack.trip_budget.confirmed_spend|floatformat:"-12"|grouped }} {{ pack.fx_reference.destination_currency }}
           </p>
           {% if pack.budget_basis == "payment_estimate" %}
             <p class="muted">
-              Saved planning basis {{ pack.planning_destination_amount|floatformat:"-12"|grouped }}
-              {{ pack.fx_reference.destination_currency }} · explicit assumptions:
-              {{ pack.fx_markup_percent|floatformat:"-2" }}% FX markup ·
-              {{ pack.source_fixed_fee|floatformat:"-12" }} {{ pack.fx_reference.source_currency }}
-              source fee · {{ pack.destination_fixed_fee|floatformat:"-12" }}
-              {{ pack.fx_reference.destination_currency }} destination fee.
-              The stored FX reference remains separate above.
+              The budget is what stays after the fees you entered: {{ pack.fx_markup_percent|floatformat:"-2" }}% on the rate,
+              {{ pack.source_fixed_fee|floatformat:"-12" }} {{ pack.fx_reference.source_currency }} at home and
+              {{ pack.destination_fixed_fee|floatformat:"-12" }} {{ pack.fx_reference.destination_currency }} there.
             </p>
           {% endif %}
           {% if pack.trip_budget.remaining_per_day is not None %}
             <p class="muted">
-              About {{ pack.trip_budget.remaining_per_day|floatformat:"-12"|grouped }}
-              {{ pack.fx_reference.destination_currency }} per remaining reference day
-              · {{ pack.trip_budget.days }} day{{ pack.trip_budget.days|pluralize }}
+              About {{ pack.trip_budget.remaining_per_day|floatformat:minor_units|grouped }}
+              {{ pack.fx_reference.destination_currency }} a day for {{ pack.trip_budget.days }} day{{ pack.trip_budget.days|pluralize }}
             </p>
           {% endif %}
         </section>

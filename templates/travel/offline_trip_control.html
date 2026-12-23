@@ -1,0 +1,34 @@
+<div class="qa-offline-trip-control"
+     data-offline-trip-control
+     data-offline-trip-scenario-id="{{ scenario.pk }}"
+     data-offline-trip-snapshot-url="{% url 'offline_trip_snapshot' scenario.pk %}"
+     data-offline-trip-detail-url="{% url 'saved_scenario_detail' scenario.pk %}"
+     data-offline-trip-revision="{{ revision }}"
+     data-offline-trip-destination="{{ destination }}">
+  <div class="qa-saved-section__heading">
+    <div>
+      <h2 id="offline-trip-control-title">Take it offline</h2>
+      <p>
+        Your budget, saved rate and local advice without internet. Nothing is stored on this
+        device until you choose Save trip for offline.
+      </p>
+    </div>
+    <div class="qa-saved-row__actions">
+      <button class="qa-secondary-button"
+              type="button"
+              data-offline-trip-save
+              hidden>Save trip for offline</button>
+      <button class="qa-saved-row__text-action"
+              type="button"
+              data-offline-trip-remove
+              hidden>Remove offline copy</button>
+    </div>
+  </div>
+  <p class="qa-saved-row__meta"
+     data-offline-trip-status
+     data-storage-tone="neutral"
+     aria-live="polite">Checking this device…</p>
+  <noscript>
+    <p class="qa-saved-row__meta">Saving in the app needs JavaScript. The file below works without it.</p>
+  </noscript>
+</div>
