@@ -37,7 +37,10 @@ class SavedScenarioMetadataForm(forms.ModelForm):
 
     def __init__(self, *args, instance: SavedScenario, **kwargs):
         super().__init__(*args, instance=instance, **kwargs)
-        if instance.kind != SavedScenarioKind.BUDGET:
+        self.fields["title"].label = "Name"
+        self.fields["travel_start_date"].label = "First day"
+        self.fields["travel_end_date"].label = "Last day"
+        if instance.kind == SavedScenarioKind.SHOPPING:
             self.fields.pop("travel_start_date")
             self.fields.pop("travel_end_date")
 
@@ -47,9 +50,9 @@ class SavedScenarioMetadataForm(forms.ModelForm):
             start = cleaned.get("travel_start_date")
             end = cleaned.get("travel_end_date")
             if end is not None and start is None:
-                self.add_error("travel_start_date", "A start date is required for an end date.")
+                self.add_error("travel_start_date", "Add the first day too.")
             elif start is not None and end is not None and end < start:
-                self.add_error("travel_end_date", "The end date cannot precede the start date.")
+                self.add_error("travel_end_date", "The last day is before the first one.")
         return cleaned
 
 
@@ -95,7 +98,7 @@ def edit_saved_scenario(request: HttpRequest, scenario_id: int) -> HttpResponse:
                 form,
                 status=409,
                 conflict_message=(
-                    "This scenario changed since you opened the editor. Review the latest values."
+                    "This changed since you opened the page. Here are the latest values."
                 ),
             )
 
@@ -105,7 +108,7 @@ def edit_saved_scenario(request: HttpRequest, scenario_id: int) -> HttpResponse:
 
         edited = form.save(commit=False)
         updated_fields = ["title", "updated_at"]
-        if scenario.kind == SavedScenarioKind.BUDGET:
+        if scenario.kind != SavedScenarioKind.SHOPPING:
             updated_fields.extend(("travel_start_date", "travel_end_date"))
         edited.save(update_fields=updated_fields)
         return redirect("saved_scenario_detail", scenario_id=scenario.pk)

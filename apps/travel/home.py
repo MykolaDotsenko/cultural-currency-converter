@@ -12,7 +12,6 @@ from django.db.models import Q, Sum
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.countries.scene_presentation import country_scene_component
 from apps.countries.theme_profiles import country_theme_key
 from apps.culture.services import DestinationContext, build_destination_context
 from apps.travel.models import (
@@ -75,11 +74,9 @@ class ReturningTripHome:
 
     @property
     def cover(self) -> dict[str, str] | None:
-        """Decorative landmark photograph of the destination country, when one is reviewed."""
+        """The photograph chosen for the trip, or the first reviewed one of the place."""
 
-        if self.scenario.destination_country is None:
-            return None
-        return country_scene_component(self.scenario.destination_country.iso2)
+        return self.scenario.cover_scene
 
     @property
     def destination_label(self) -> str:

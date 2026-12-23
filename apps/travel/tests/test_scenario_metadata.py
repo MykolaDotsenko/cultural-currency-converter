@@ -80,7 +80,7 @@ def test_owner_can_update_title_and_dates_without_changing_financial_baseline(
     url = reverse("edit_saved_scenario", args=(scenario.pk,))
     page = client.get(url)
     assert page.status_code == 200
-    assert b"original exchange-rate observation" in page.content
+    assert b"your spending stay as they are" in page.content
     version = page.context["version"]
     response = client.post(
         url,

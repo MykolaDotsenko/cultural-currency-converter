@@ -15,7 +15,7 @@ let deviceTripsModule: Promise<typeof import("./behaviors/device-trips")> | null
 let rateChartModule: Promise<typeof import("./behaviors/rate-chart")> | null = null;
 let barcodeScannerModule: Promise<typeof import("./behaviors/shopping-barcode-scanner")> | null =
   null;
-let familySumModule: Promise<typeof import("./behaviors/family-sum")> | null = null;
+let keepsakeModule: Promise<typeof import("./behaviors/keepsake")> | null = null;
 
 function contains(root: EnhancementRoot, selector: string): boolean {
   if (root instanceof Element && root.matches(selector)) return true;
@@ -77,13 +77,13 @@ function loadShoppingBarcodeScanner(root: EnhancementRoot): void {
     .catch((error: unknown) => reportEnhancementFailure("Shopping barcode scanner", error));
 }
 
-function loadFamilySum(root: EnhancementRoot): void {
-  if (!contains(root, "[data-family-words], [data-print-page]")) return;
+function loadKeepsake(root: EnhancementRoot): void {
+  if (!contains(root, "[data-family-words], [data-print-page], [data-share-picture]")) return;
 
-  familySumModule ??= import("./behaviors/family-sum");
-  void familySumModule
-    .then((module) => module.enhanceFamilySum())
-    .catch((error: unknown) => reportEnhancementFailure("Family sum", error));
+  keepsakeModule ??= import("./behaviors/keepsake");
+  void keepsakeModule
+    .then((module) => module.enhanceKeepsake())
+    .catch((error: unknown) => reportEnhancementFailure("Keepsake", error));
 }
 
 function loadRateCharts(root: EnhancementRoot): void {
@@ -106,7 +106,7 @@ export function loadEnhancements(root: EnhancementRoot = document): void {
   loadLocalSavedState(root);
   loadDeviceTrips(root);
   loadOfflineTrip(root);
-  loadFamilySum(root);
+  loadKeepsake(root);
   loadRateCharts(root);
   loadShoppingBarcodeScanner(root);
 }

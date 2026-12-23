@@ -35,10 +35,10 @@ def city_scene_component(country_code: str, city_slug: str) -> dict[str, str] | 
     photo = next(
         (photo for photo in country_gallery(country_code) if photo.city_slug == city_slug), None
     )
-    return _photo_component(photo) if photo is not None else None
+    return photo_component(photo) if photo is not None else None
 
 
-def _photo_component(photo: CountryPhoto) -> dict[str, str]:
+def photo_component(photo: CountryPhoto) -> dict[str, str]:
     sources = [(static(photo.static_path(width)), width) for width in GALLERY_WIDTHS]
     return {
         "src": sources[-1][0],
@@ -55,7 +55,7 @@ def _photo_component(photo: CountryPhoto) -> dict[str, str]:
 def country_gallery_components(country_code: str) -> tuple[dict[str, str], ...]:
     """Describe the photographs that join the landmark in a country's guide."""
 
-    return tuple(_photo_component(photo) for photo in country_gallery(country_code))
+    return tuple(photo_component(photo) for photo in country_gallery(country_code))
 
 
 def build_country_scene_map() -> dict[str, dict[str, object]]:

@@ -19,7 +19,6 @@ from django.views.decorators.http import require_GET, require_POST
 
 from apps.common.number_text import group_thousands
 from apps.countries.models import City, Country, Currency
-from apps.countries.scene_presentation import country_scene_component
 from apps.culture.presentation import build_destination_context_component
 from apps.culture.services import DestinationContext, build_destination_context
 from apps.culture.trip_in_year_presentation import trip_in_year_link
@@ -646,11 +645,7 @@ def _scenario_detail_context(
         "rate_comparison": rate_comparison,
         "trip_schedule": trip_schedule,
         "trip_budget": trip_budget,
-        "trip_cover": (
-            country_scene_component(scenario.destination_country.iso2)
-            if scenario.destination_country is not None
-            else None
-        ),
+        "trip_cover": scenario.cover_scene,
         "before_you_go": _before_you_go(scenario, initial_observation, as_of=timezone.localdate()),
         "shopping": shopping,
         "local_context_requested": local_context_requested,

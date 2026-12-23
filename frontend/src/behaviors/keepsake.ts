@@ -1,4 +1,6 @@
 /**
+ * Things a person takes with them: printing a page, sharing a picture, and a family's own words.
+ *
  * Shows the family's words on the keepsake while they are typed. The draft lives in this tab only
  * (sessionStorage) and leaves the browser when the person presses "See what others will see".
  */
@@ -32,7 +34,40 @@ export function showWords(target: HTMLElement, text: string): void {
 // Kept outside the page: a page restored by Back has new elements that need their handlers again.
 const ready = new WeakSet<HTMLElement>();
 
-export function enhanceFamilySum(): void {
+/** Hand the picture itself to the phone's share sheet. A private page has no link to give away. */
+async function sharePicture(button: HTMLButtonElement, status: HTMLElement | null): Promise<void> {
+  const say = (text: string) => {
+    if (status) status.textContent = text;
+  };
+  try {
+    const response = await fetch(button.dataset.sharePicture ?? "", { credentials: "same-origin" });
+    if (!response.ok) throw new Error(`Picture answered ${response.status}.`);
+    const file = new File([await response.blob()], button.dataset.sharePictureName ?? "trip.jpg", {
+      type: "image/jpeg",
+    });
+    await navigator.share({ files: [file] });
+    say("Shared.");
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") return;
+    say("Sharing did not work here. Save the picture and send it yourself.");
+  }
+}
+
+function canSharePictures(): boolean {
+  if (typeof navigator.canShare !== "function") return false;
+  return navigator.canShare({ files: [new File([], "trip.jpg", { type: "image/jpeg" })] });
+}
+
+export function enhanceKeepsake(): void {
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-share-picture]")) {
+    if (ready.has(button) || !canSharePictures()) continue;
+    ready.add(button);
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      void sharePicture(button, document.querySelector("[data-share-picture-status]"));
+    });
+  }
+
   for (const button of document.querySelectorAll<HTMLButtonElement>("[data-print-page]")) {
     if (ready.has(button)) continue;
     ready.add(button);

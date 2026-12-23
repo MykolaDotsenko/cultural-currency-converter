@@ -58,6 +58,7 @@ from apps.exchange.views import (
     usual_day_picture,
 )
 from apps.travel.camera_web import add_confirmed_camera_spend, camera_scan_saved_scenario
+from apps.travel.cover_web import trip_cover, trip_cover_picture
 from apps.travel.device_trip_web import (
     check_device_trip,
     create_device_trip,
@@ -219,6 +220,12 @@ urlpatterns = [
         "saved/scenarios/<int:scenario_id>/edit/",
         edit_saved_scenario,
         name="edit_saved_scenario",
+    ),
+    path("saved/scenarios/<int:scenario_id>/cover/", trip_cover, name="trip_cover"),
+    path(
+        "saved/scenarios/<int:scenario_id>/cover/picture.jpg",
+        trip_cover_picture,
+        name="trip_cover_picture",
     ),
     path(
         "saved/scenarios/<int:scenario_id>/replan/",

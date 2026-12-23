@@ -9,6 +9,7 @@ from django.db import models
 from django.db.models import Q
 
 from apps.countries.models import City, Country, Currency
+from apps.countries.place_photos import chosen_photo
 
 
 class FavouritePair(models.Model):
@@ -526,6 +527,9 @@ class SavedScenario(models.Model):
     )
     duration_days = models.PositiveSmallIntegerField(null=True, blank=True)
     travelers = models.PositiveSmallIntegerField(default=1)
+    # The photograph chosen for the trip's cover; blank means the first one of the place.
+    cover_photo = models.SlugField(max_length=80, blank=True)
+    cover_shows_amount = models.BooleanField(default=False)
     travel_start_date = models.DateField(null=True, blank=True)
     travel_end_date = models.DateField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -633,6 +637,19 @@ class SavedScenario(models.Model):
                 raise ValidationError(
                     {"destination_city": "Destination city must belong to the destination country."}
                 )
+
+    @property
+    def cover_scene(self) -> dict[str, str] | None:
+        """The photograph that stands for this trip everywhere it is shown."""
+
+        if self.destination_country is None:
+            return None
+        photo = chosen_photo(
+            self.destination_country.iso2,
+            self.destination_city.slug if self.destination_city is not None else "",
+            self.cover_photo,
+        )
+        return photo.scene if photo is not None else None
 
     def __str__(self) -> str:
         label = self.title.strip() or self.get_kind_display()

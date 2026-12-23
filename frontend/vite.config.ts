@@ -20,6 +20,9 @@ const moneyFeelStyles = fileURLToPath(
 const timeStoryStyles = fileURLToPath(
   new URL("./src/styles/pages/time-stories.css", import.meta.url),
 );
+const tripCoverStyles = fileURLToPath(
+  new URL("./src/styles/pages/trip-cover.css", import.meta.url),
+);
 const developmentOrigin = "http://127.0.0.1:5173";
 const productionAssetBase = "/static/build/";
 
@@ -47,6 +50,7 @@ export default defineConfig(({ command }) => ({
         "page-time-machine": timeMachineStyles,
         "page-time-stories": timeStoryStyles,
         "page-trip": tripStyles,
+        "page-trip-cover": tripCoverStyles,
         "page-usual-day": usualDayStyles,
       },
     },
