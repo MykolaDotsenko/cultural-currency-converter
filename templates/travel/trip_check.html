@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% load engraving vite %}
+{% block title %}Before you go to {{ check.place_short }} · Cultural Currency{% endblock %}
+{% block head_meta %}
+  <meta name="robots" content="noindex">
+  <meta name="description"
+        content="What changed since you saved this trip, and what is left to do before you go.">
+  {% vite_asset "frontend/src/styles/pages/trip-check.css" %}
+{% endblock %}
+{% block content %}
+  <div class="qa-check" data-country-theme="{{ check.theme }}">
+    <header class="qa-answer-hero">
+      <div class="qa-note-plate qa-answer-hero__plate">
+        {% engraving check.currency "note" %}
+        <p class="qa-foundation-kicker">{{ check.timing }}{% if check.dates %} · {{ check.dates }}{% endif %}</p>
+        <h1>
+          <small>{% if check.ended %}{{ check.place }}{% else %}Before you go to {{ check.place_short }}{% endif %}</small>
+          {{ check.headline }}
+        </h1>
+        <p>
+          {% if check.ended %}
+            There is nothing left to prepare. Your figures stay with the trip.
+          {% else %}
+            You saved this trip on {{ check.saved_on }}.
+          {% endif %}
+        </p>
+      </div>
+      {% if check.scene %}
+        {% include "components/country/landmark_cover.html" with scene=check.scene modifier="hero" sizes="(min-width: 48rem) 34rem, 100vw" %}
+      {% endif %}
+    </header>
+    {% if not check.ended %}
+      <section class="qa-check__news" aria-labelledby="check-news-title">
+        <h2 id="check-news-title"
+            {% if not check.changes %}class="qa-visually-hidden"{% endif %}>Since you saved it</h2>
+        {% if check.changes %}
+          <ul class="qa-check__changes">
+            {% for change in check.changes %}
+              <li data-trip-change="{{ change.kind }}">
+                <h3>{{ change.title }}</h3>
+                <p class="qa-check__figure">{{ change.now }}</p>
+                <p>{{ change.note }}</p>
+                <p class="qa-check__meta">
+                  {{ change.meta }}
+                  {% if change.source_url %}
+                    <a href="{{ change.source_url }}">{{ change.source_name }}</a>
+                  {% endif %}
+                </p>
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+        {% if check.same_text %}
+          <p class="qa-check__same" data-trip-same>
+            <strong>No real change:</strong> {{ check.same_text }}.
+          </p>
+        {% endif %}
+        {% if check.newly_checked %}
+          <p class="qa-check__same" data-trip-newly-checked>
+            <strong>Checked after you saved the trip:</strong> {{ check.newly_checked }}, listed below.
+          </p>
+        {% endif %}
+        {% if check.same_currency %}
+          <p class="qa-check__same">You pay with the same money there, so there is no rate to check.</p>
+        {% endif %}
+        {% if check.missing_text %}
+          <p class="qa-check__same" role="note" data-trip-missing>
+            <strong>Could not be checked just now:</strong> {{ check.missing_text }}. Try again a little later. Your trip is not affected.
+          </p>
+        {% endif %}
+        {% if check.rate_check %}
+          <form class="qa-check__action"
+                method="post"
+                action="{% url 'recheck_saved_scenario' scenario.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="return_to" value="trip_check">
+            <button class="{% if check.rate_check.needed %}qa-primary-button{% else %}qa-secondary-button{% endif %}"
+                    type="submit">Check the rate now</button>
+            <p>The newest rate you keep is of {{ check.rate_check.last }}. The one you saved stays.</p>
+          </form>
+        {% endif %}
+      </section>
+      <div class="qa-check__grid">
+        {% if check.day or check.price_groups or check.needs_dates %}
+          <section aria-labelledby="check-day-title">
+            <h2 id="check-day-title">Your money there</h2>
+            {% if check.day %}
+              <p class="qa-check__figure">About {{ check.day.sum }}</p>
+              <p>
+                a day{% if check.day.for_whom %} {{ check.day.for_whom }}{% endif %}: {{ check.day.from }} {{ check.currency }}{% if check.day.is_budget %} left{% endif %} for {{ check.day.days }} day{{ check.day.days|pluralize }}{% if check.day.travelers > 1 %} and {{ check.day.travelers }} people{% endif %}.
+              </p>
+            {% elif check.needs_dates %}
+              <p>Add your dates to see the money for a day and the holidays during your stay.</p>
+              <a class="qa-check__link"
+                 href="{% url 'edit_saved_scenario' scenario.pk %}">Add dates</a>
+            {% endif %}
+            {% if check.price_groups %}
+              {% include "components/culture/price_list.html" with groups=check.price_groups %}
+            {% endif %}
+          </section>
+        {% endif %}
+        {% if check.holidays or check.payment %}
+          <div class="qa-check__know">
+            {% if check.holidays %}
+              <section aria-labelledby="check-holidays-title" data-trip-holidays>
+                <h2 id="check-holidays-title">Holidays while you are there</h2>
+                {% if check.holidays.items %}
+                  <ul class="qa-check__holidays">
+                    {% for holiday in check.holidays.items %}
+                      <li>
+                        <strong>{{ holiday.date }}</strong>
+                        <span>{{ holiday.name }}</span>
+                        <a class="qa-check__meta"
+                           href="{{ holiday.source_url }}">{{ holiday.source_name }}</a>
+                      </li>
+                    {% endfor %}
+                  </ul>
+                {% endif %}
+                <p>{{ check.holidays.text }}</p>
+                {% if check.holidays.truncated %}<p class="qa-check__meta">{{ check.holidays.truncated }}</p>{% endif %}
+              </section>
+            {% endif %}
+            {% if check.payment %}
+              <section aria-labelledby="check-paying-title">
+                <h2 id="check-paying-title">Paying there</h2>
+                <dl class="qa-check__tips">
+                  {% for tip in check.payment.tips %}
+                    <div>
+                      <dt>{{ tip.label }}</dt>
+                      <dd>
+                        {{ tip.text }}
+                      </dd>
+                    </div>
+                  {% endfor %}
+                </dl>
+                <p class="qa-check__meta">
+                  {{ check.payment.meta }}, <a href="{{ check.payment.source_url }}">{{ check.payment.source_name }}</a>
+                </p>
+                <a class="qa-check__link" href="{{ check.guide_url }}">Read the whole guide</a>
+              </section>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+      {% if check.offline_revision %}
+        <section class="qa-check__offline" id="offline-trip-tools">
+          {% include "travel/offline_trip_control.html" with revision=check.offline_revision destination=check.place %}
+        </section>
+      {% endif %}
+    {% endif %}
+    <p class="qa-check__back">
+      <a class="qa-check__link"
+         href="{% url 'saved_scenario_detail' scenario.pk %}">Open the whole trip</a>
+    </p>
+  </div>
+{% endblock %}

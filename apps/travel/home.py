@@ -12,6 +12,7 @@ from django.db.models import Q, Sum
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.common.number_text import group_thousands
 from apps.countries.theme_profiles import country_theme_key
 from apps.culture.services import DestinationContext, build_destination_context
 from apps.travel.models import (
@@ -111,7 +112,17 @@ class ReturningTripHome:
     def primary_action_label(self) -> str:
         if self.schedule.state in {TripScheduleState.ACTIVE, TripScheduleState.STARTED}:
             return "Check trip budget"
-        return "Open trip"
+        return "Before you go"
+
+    @property
+    def primary_action_url(self) -> str:
+        if self.is_upcoming:
+            return reverse("trip_check", args=(self.scenario.pk,))
+        return self.detail_url
+
+    @property
+    def is_upcoming(self) -> bool:
+        return self.schedule.state is TripScheduleState.UPCOMING
 
     @property
     def budget_day_label(self) -> str:
@@ -137,7 +148,7 @@ class ReturningTripHome:
         if comparison is None:
             return ""
         currency = self.scenario.destination_currency.code
-        difference = _decimal_text(abs(comparison.output_amount_difference))
+        difference = group_thousands(_decimal_text(abs(comparison.output_amount_difference)))
         if comparison.direction is ScenarioRateDirection.HIGHER:
             return f"{difference} {currency} more"
         if comparison.direction is ScenarioRateDirection.LOWER:

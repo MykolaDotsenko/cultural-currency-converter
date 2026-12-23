@@ -228,6 +228,8 @@ Important meaning includes:
 - duplicate identity scoped by canonical destination, category, unit, normalized label and observation date;
 - confidence/trust class.
 
+When the same item was observed twice, the newer observation is the current one and the older one stays only as history, for example for the check before a trip.
+
 A typical price is an example, not a universal price for a country. Published city observations must satisfy the reusable city-price quality contract; stale or otherwise invalid records are not promoted into current destination context.
 
 City coverage health is a derived maintenance view, not a persisted domain entity. For each active canonical city it reports the current primary currency, currently usable fresh city categories, stale city categories, fresh national fallback categories and provenance gaps. `total_supported_categories` means categories currently usable by runtime city context (fresh city evidence plus fresh national fallback). The diagnostic `coverage_score` uses only the four core maintenance categories and must never be exposed as affordability, value, cost-of-living or destination quality.
@@ -394,6 +396,10 @@ It stores the scenario amount, output amount, rate, effective date, provider att
 Observations are append-only, and an explicit re-check does not add a duplicate row when the latest stored observation already represents the same effective date, rate, output, provider attribution and stale state. A bounded per-scenario observation history prevents accidental/unbounded growth while preserving the original baseline.
 
 The account scenario detail can compare the immutable initial observation with the latest distinct re-check using deterministic Decimal arithmetic. The comparison reports the rate/output difference neutrally and does not attach investment or exchange-timing meaning.
+
+## TripCheck
+
+`apps/travel/trip_check.py` compares what was known when a trip was saved with what is known now. Nothing is stored and nothing is fetched. The rate is compared from the first and the newest kept observation; a move of less than 1% is not a change, and a newest rate older than three days asks for a check instead. A price counts as changed only against the newest earlier observation of the same item that was already verified when the trip was saved. A budget keeps the rate it was saved with, so its money for a day does not move with the market.
 
 ## Camera amount extraction
 

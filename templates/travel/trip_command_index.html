@@ -1,6 +1,10 @@
 <nav class="qa-trip-jump"
      data-trip-command-index
      aria-label="Saved trip actions">
+  {% if scenario.destination_country and trip_schedule.state != "ended" %}
+    <a data-trip-command-action="check"
+       href="{% url 'trip_check' scenario.pk %}">Before you go</a>
+  {% endif %}
   {% if trip_budget %}
     <a data-trip-command-action="spend" href="#scenario-trip-budget-title">Spending</a>
   {% endif %}

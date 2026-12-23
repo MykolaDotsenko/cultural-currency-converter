@@ -362,7 +362,7 @@ def select_typical_prices(
     as_of: date,
     limit: int,
 ) -> tuple[TypicalPriceContext, ...]:
-    """The current reviewed price of each kind for one place, a city's own before the national."""
+    """The newest reviewed price of each kind for one place, a city's own before the national."""
 
     price_candidate_limit = min(limit * 4, 24)
     base_prices = current_reviewed_prices(as_of=as_of).filter(
@@ -373,19 +373,19 @@ def select_typical_prices(
 
     if city is None:
         candidate_rows = tuple(
-            base_prices.order_by("display_order", "city", "label", "pk")[:price_candidate_limit]
-        )
-    else:
-        city_rows = tuple(
-            base_prices.filter(city_ref=city).order_by("display_order", "label", "pk")[
+            base_prices.order_by("display_order", "city", "label", "-observed_at", "pk")[
                 :price_candidate_limit
             ]
         )
+    else:
+        city_rows = tuple(
+            base_prices.filter(city_ref=city).order_by(
+                "display_order", "label", "-observed_at", "pk"
+            )[:price_candidate_limit]
+        )
         national_rows = tuple(
             base_prices.filter(city_ref__isnull=True, city="").order_by(
-                "display_order",
-                "label",
-                "pk",
+                "display_order", "label", "-observed_at", "pk"
             )[:price_candidate_limit]
         )
         candidate_rows = (*city_rows, *national_rows)

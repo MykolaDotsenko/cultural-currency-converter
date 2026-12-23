@@ -3,24 +3,21 @@
 {% block head_meta %}
   <meta name="robots" content="noindex">
   <meta name="description"
-        content="Your explicit saved-scenario notifications.">
+        content="Reminders you turned on for your saved trips.">
 {% endblock %}
 {% block content %}
   <section class="qa-foundation-intro qa-saved-intro"
            aria-labelledby="notification-inbox-title">
-    <p class="qa-foundation-kicker">Saved-scenario continuity</p>
     <h1 id="notification-inbox-title">Notifications</h1>
     <p class="qa-foundation-lede">
-      These messages exist only because you explicitly enabled a notification on a saved scenario.
-      Rate alerts are informational and never recommend exchange timing.
+      Only from reminders you turned on for a saved trip. We never say when to exchange money.
     </p>
   </section>
   <div class="qa-saved-state">
     <section class="qa-saved-section" aria-labelledby="notification-list-title">
       <div class="qa-saved-section__heading">
         <div>
-          <p class="qa-foundation-kicker">In-app</p>
-          <h2 id="notification-list-title">Recent notifications</h2>
+          <h2 id="notification-list-title">Your reminders</h2>
           <p>{{ unread_count }} unread.</p>
         </div>
         {% if unread_count %}
@@ -35,7 +32,6 @@
           {% for delivery in deliveries %}
             <article class="qa-saved-row{% if not delivery.read_at %} qa-saved-row--active{% endif %}">
               <div class="qa-saved-row__copy">
-                <p class="qa-foundation-kicker">{{ delivery.preference.get_notification_type_display }}</p>
                 <h3>{{ delivery.title }}</h3>
                 <p>{{ delivery.body }}</p>
                 <p class="qa-saved-row__meta">
@@ -44,10 +40,13 @@
                 </p>
               </div>
               <div class="qa-saved-row__actions">
-                <a class="qa-secondary-button"
-                   href="{% url 'saved_scenario_detail' delivery.preference.scenario_id %}">
-                  Open scenario
-                </a>
+                {% if delivery.preference.scenario.destination_country_id and delivery.preference.scenario.kind != "shopping" %}
+                  <a class="qa-secondary-button"
+                     href="{% url 'trip_check' delivery.preference.scenario_id %}">See what changed</a>
+                {% else %}
+                  <a class="qa-secondary-button"
+                     href="{% url 'saved_scenario_detail' delivery.preference.scenario_id %}">Open it</a>
+                {% endif %}
                 {% if not delivery.read_at %}
                   <form method="post" action="{% url 'mark_notification_read' delivery.pk %}">
                     {% csrf_token %}

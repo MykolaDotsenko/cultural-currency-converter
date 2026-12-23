@@ -169,8 +169,8 @@ def _pre_trip_candidate(
         dedupe_key=f"pre-trip:{start.isoformat()}:{_period_token(preference, local_today=local_today)}",
         title=f"{scenario.title or 'Saved trip'} starts {timing}",
         body=(
-            "Reopen the saved scenario when useful, re-check the reference rate explicitly, "
-            "and review current destination money context before departure."
+            "See on one page what changed since you saved it, which holidays fall into your "
+            "stay and how people pay there."
         ),
         due_at=now,
     )
@@ -199,18 +199,17 @@ def _freshness_candidate(
     if not observation.stale and age_days < 7:
         return None
 
-    freshness = "marked stale" if observation.stale else f"{age_days} days old"
+    freshness = "not the newest one" if observation.stale else f"{age_days} days old"
     return NotificationCandidate(
         preference_id=preference.pk,
         dedupe_key=(
             f"context-freshness:{observation.pk}:"
             f"{_period_token(preference, local_today=local_today)}"
         ),
-        title=f"Refresh {scenario.title or 'saved trip'} before travel",
+        title=f"Check the rate for {scenario.title or 'your saved trip'}",
         body=(
-            f"The newest stored FX reference is {freshness}. Re-check it explicitly, refresh the "
-            "local money guide, and replace any offline pack you plan to rely on. Stored values "
-            "remain references, not live rates."
+            f"The newest rate you keep is {freshness}. Check it before you go, and save the "
+            "offline copy again if you use one."
         ),
         due_at=now,
     )
@@ -263,10 +262,12 @@ def _rate_alert_candidate(
     )
     if difference == 0:
         comparison_text = (
-            f"the same rounded {scenario.destination_currency.code} amount as the saved baseline"
+            f"the same rounded {scenario.destination_currency.code} amount as when you saved it"
         )
     else:
-        comparison_text = f"{amount_text} {scenario.destination_currency.code} {direction} than the saved baseline"
+        comparison_text = (
+            f"{amount_text} {scenario.destination_currency.code} {direction} than when you saved it"
+        )
 
     return NotificationCandidate(
         preference_id=preference.pk,
@@ -274,12 +275,12 @@ def _rate_alert_candidate(
             f"rate-alert:{probe.effective_date.isoformat()}:{probe.rate}:"
             f"{_period_token(preference, local_today=local_today)}"
         ),
-        title=f"Saved trip reference rate moved {abs(percent)}%",
+        title=f"The rate for {scenario.title or 'your saved trip'} moved {abs(percent)}%",
         body=(
-            f"At the latest reference rate, the saved source amount would convert to "
+            f"The sum you saved is now worth "
             f"{_format_amount(probe.output_amount, scenario.destination_currency.minor_units)} "
             f"{scenario.destination_currency.code}, {comparison_text}. "
-            "This is informational, not a recommendation to exchange money."
+            "This is information, not advice to exchange money."
         ),
         due_at=now,
     )

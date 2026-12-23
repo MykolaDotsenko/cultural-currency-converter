@@ -113,7 +113,7 @@ def prices_by_city(
     wanted = {city.city.pk: city for city in cities}
     found: dict[str, dict[str, TypicalPriceContext]] = {city.token: {} for city in wanted.values()}
     rows = current_reviewed_prices(as_of=as_of).filter(city_ref__in=wanted)
-    for row in rows.order_by("display_order", "label", "pk"):
+    for row in rows.order_by("display_order", "label", "-observed_at", "pk"):
         city = wanted[row.city_ref_id]
         prices = found[city.token]
         if (

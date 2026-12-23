@@ -418,6 +418,10 @@ The Camera flow for saved budget scenarios is explicit end to end:
 
 **Cover** on a saved trip opens a page with the finished cover first and the choices beside it: which photograph, and whether the amount is shown. The amount starts hidden, because a cover is made to be shown to others. Each choice saves at once; without JavaScript the same form has a button. The chosen photograph also stands on the trip and in the saved list. The picture is private to the account and is never cached; the person decides whether to save, print or send it.
 
+### Before a saved trip
+
+**Before you go** leads from the trip, from the home card of an upcoming trip and from the reminders. The heading is the answer: "Two things changed", "Nothing has changed" or "One thing to check: the rate" when the newest kept rate is more than three days old. Each change shows its new figure large and the old one beside it; things without a change share one line. Below are the money for a day, the holidays of the stay, two payment tips and the offline copy. **Check the rate now** is the only way to a newer rate and returns here; the first saved rate stays. A part that cannot be read is named in one sentence and the rest stands. A finished trip says so and offers nothing to do.
+
 ### Shareable conversion snapshot
 
 A successful canonical conversion exposes **Share conversion** as an explicit downstream action. The generated link is public-by-link but contains no account identity: it carries a signed immutable conversion snapshot with input/output, rate, requested/effective date, fetched-at time, provider attribution, historical granularity and stale state. Opening the link or its picture does not call an FX provider and does not silently refresh the number. Current, cached, historical and exact-identity states remain visibly distinct. Native Web Share is enhancement-only; a visible copyable URL and a picture to save remain the durable fallback. The page speaks to the person who received it: what the sum is, which day's rate it uses, and a way to convert their own.

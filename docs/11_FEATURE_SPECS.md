@@ -34,14 +34,13 @@ Scores (0–100) are the review's judgement of how much a feature adds to distin
 | T-11 | Ukrainian and other languages | 84 | keeps up | Cyrillic typeface |
 | T-12 | Ask your own question | 82 | keeps up | ADR-030 |
 | T-13 | Ukraine and the hryvnia | 81 | raises slightly | five photographs, sources |
-| T-14 | Before-you-go check | 80 | raises | T-16 for holidays |
 | T-16 | Holidays and official figures in use | 76 | supports | T-01, scheduler |
 | T-17 | Privacy-conscious measurement | 75 | none | T-01 |
 | T-18 | Sign in with Google or Apple | 70 | none | T-01, provider accounts |
 | T-19 | Travel Pro | 68 | none | T-17, T-18 |
 | T-23 | Partner links | 45 | none | T-19 |
 
-Suggested order: T-01 → T-02 with T-05 → T-04 → T-09, T-17 → T-16, T-14, T-07 → T-06, T-13 → T-11, T-12 → the rest.
+Suggested order: T-01 → T-02 with T-05 → T-04 → T-09, T-17 → T-16, T-07 → T-06, T-13 → T-11, T-12 → the rest.
 
 ---
 
@@ -170,18 +169,6 @@ Suggested order: T-01 → T-02 with T-05 → T-04 → T-09, T-17 → T-16, T-14,
 **Check first:** that the rate provider serves UAH (`report_fx_reference_coverage`), how old a rate can be, and the price index for recent years. The guide links dated official travel advice and does not present the country as an ordinary holiday destination during the war.
 
 **Done when:** `check_reference_catalog` covers it; every page that lists countries includes it; a missing rate is stated plainly.
-
-## T-14 — Before-you-go check
-
-**Outcome:** one screen before the trip: what changed and what to do.
-
-**Today:** the parts exist apart: rate since saving, local prices and holidays during the trip after an explicit refresh, payment advice, the offline copy.
-
-**Build:** one page from the saved trip and the reminder: the rate then and now, what the budget covers now (T-02), prices checked since saving, holidays during the stay, two payment tips, "save the offline copy". Changes come first; unchanged parts fold into one line.
-
-**Boundaries:** opening the page writes nothing. The rate check stays an explicit action and never replaces the first saved rate.
-
-**Done when:** each part degrades alone; "nothing changed" is a complete and calm answer.
 
 ## T-16 — Holidays and official figures in use
 

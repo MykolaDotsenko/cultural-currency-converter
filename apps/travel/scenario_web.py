@@ -1345,6 +1345,9 @@ def recheck_saved_scenario(request: HttpRequest, scenario_id: int) -> HttpRespon
         pk=scenario_id,
         user=request.user,
     )
+    back = (
+        "trip_check" if request.POST.get("return_to") == "trip_check" else "saved_scenario_detail"
+    )
     latest_before = scenario.observations.order_by("-recorded_at", "-id").first()
 
     try:
@@ -1365,7 +1368,7 @@ def recheck_saved_scenario(request: HttpRequest, scenario_id: int) -> HttpRespon
             request,
             "The latest rate is temporarily unavailable. The rate you saved was not changed.",
         )
-        return redirect("saved_scenario_detail", scenario_id=scenario.pk)
+        return redirect(back, scenario_id=scenario.pk)
     except (FxProviderError, FxDomainError) as exc:
         logger.warning(
             "saved_scenario_recheck_fx_unavailable",
@@ -1378,13 +1381,13 @@ def recheck_saved_scenario(request: HttpRequest, scenario_id: int) -> HttpRespon
             request,
             "The latest rate is temporarily unavailable. The rate you saved was not changed.",
         )
-        return redirect("saved_scenario_detail", scenario_id=scenario.pk)
+        return redirect(back, scenario_id=scenario.pk)
 
     try:
         observation = record_scenario_recheck(scenario, conversion=conversion)
     except SavedScenarioError as exc:
         messages.error(request, f"Could not check the rate: {exc}")
-        return redirect("saved_scenario_detail", scenario_id=scenario.pk)
+        return redirect(back, scenario_id=scenario.pk)
     except DatabaseError:
         logger.exception(
             "saved_scenario_recheck_persistence_unavailable",
@@ -1394,7 +1397,7 @@ def recheck_saved_scenario(request: HttpRequest, scenario_id: int) -> HttpRespon
             request,
             "We got the latest rate but could not save it. The rates you kept were not changed.",
         )
-        return redirect("saved_scenario_detail", scenario_id=scenario.pk)
+        return redirect(back, scenario_id=scenario.pk)
 
     if latest_before is not None and observation.pk == latest_before.pk:
         messages.info(
@@ -1406,7 +1409,7 @@ def recheck_saved_scenario(request: HttpRequest, scenario_id: int) -> HttpRespon
             request,
             "New rate added. The one you saved stays to compare with.",
         )
-    return redirect("saved_scenario_detail", scenario_id=scenario.pk)
+    return redirect(back, scenario_id=scenario.pk)
 
 
 @login_required

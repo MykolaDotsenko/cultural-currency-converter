@@ -2333,6 +2333,7 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
 
   const savedScenarioPath = new URL(page.url()).pathname;
   await assertTripCoverFlow(page, savedScenarioPath);
+  await assertTripCheckFlow(page, savedScenarioPath);
   await assertTripShareFlow(page, savedScenarioPath);
   if (BROWSER_ENGINE === "chromium") {
     await page.evaluate(async () => {
@@ -2626,7 +2627,7 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
       return response ? await response.text() : "";
     });
     assert(
-      cachedSnapshotText.includes("confirmed spend") && cachedSnapshotText.includes("4800"),
+      cachedSnapshotText.includes("spent") && cachedSnapshotText.includes("4800"),
       "offline-trip/e2e: refreshed private snapshot did not capture confirmed spend",
     );
   }
@@ -2658,7 +2659,7 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
     "offline-pack/e2e: stored-not-live freshness semantics are missing",
   );
   assert(
-    /confirmed spend\s+4800 JPY/i.test(offlineHtml),
+    /spent\s+4800 JPY/i.test(offlineHtml),
     "offline-pack/e2e: Camera-confirmed spend is missing from the downloaded pack",
   );
   assert(
@@ -3892,6 +3893,23 @@ async function assertTripCoverFlow(page, tripPath) {
   );
   await assertAxe(page, "trip-cover");
   await assertNoHorizontalOverflow(page, "trip-cover");
+  await page.goto(new URL(tripPath, BASE_URL).toString(), { waitUntil: "networkidle" });
+}
+
+async function assertTripCheckFlow(page, tripPath) {
+  await page.getByRole("link", { name: "Before you go", exact: true }).click();
+  await page.waitForURL(/\/saved\/scenarios\/\d+\/check\/$/);
+  await page.getByRole("heading", { name: /^Before you go to /, level: 1 }).waitFor();
+  await page.getByRole("heading", { name: "Your money there", exact: true }).waitFor();
+  // Which device holds a copy is known only here, so the shared control has to wake up.
+  await page.getByText("Not saved on this device yet.", { exact: true }).waitFor();
+  await waitForStableLayout(page);
+  await assertAxe(page, "trip-check");
+  await assertNoHorizontalOverflow(page, "trip-check");
+
+  await page.getByRole("button", { name: "Check the rate now", exact: true }).click();
+  await page.waitForURL(/\/check\/$/);
+  await page.locator(".qa-flash-message").waitFor();
   await page.goto(new URL(tripPath, BASE_URL).toString(), { waitUntil: "networkidle" });
 }
 

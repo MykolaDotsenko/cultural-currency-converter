@@ -115,8 +115,8 @@ def test_context_freshness_reminder_requires_old_or_stale_saved_reference(
     )
 
     assert len(deliveries) == 1
-    assert deliveries[0].title == "Refresh Tokyo trip before travel"
-    assert "Stored values remain references, not live rates." in deliveries[0].body
+    assert deliveries[0].title == "Check the rate for Tokyo trip"
+    assert "Check it before you go" in deliveries[0].body
 
 
 @pytest.mark.django_db
@@ -146,7 +146,7 @@ def test_rate_alert_uses_explicit_threshold_and_never_persists_probe_as_observat
 
     assert len(deliveries) == 1
     assert "3.2%" in deliveries[0].title
-    assert "informational, not a recommendation" in deliveries[0].body
+    assert "not advice to exchange money" in deliveries[0].body
     assert scenario.observations.count() == 1
 
 
