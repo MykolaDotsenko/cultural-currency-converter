@@ -340,6 +340,221 @@ _COUNTRIES = (
             "official prices say less about what people could really buy."
         ),
     ),
+    MoneyCountry(
+        "IT",
+        "Italy",
+        (
+            CurrencyEra(
+                "ITL",
+                "lira",
+                "lire",
+                "{} lire",
+                1960,
+                2001,
+                units_per_current=Decimal("1936.27"),
+                minor_units=0,
+                sample_amount=10000,
+                note="Euro cash replaced the lira in 2002 at a fixed 1936.27 lire per euro.",
+                source_label=_EURO_RATES_LABEL,
+                source_url=_EURO_RATES_SOURCE,
+            ),
+            _euro(),
+        ),
+    ),
+    MoneyCountry(
+        "ES",
+        "Spain",
+        (
+            CurrencyEra(
+                "ESP",
+                "peseta",
+                "pesetas",
+                "{} pesetas",
+                1960,
+                2001,
+                units_per_current=Decimal("166.386"),
+                minor_units=0,
+                sample_amount=1000,
+                note="Euro cash replaced the peseta in 2002 at a fixed 166.386 pesetas per euro.",
+                source_label=_EURO_RATES_LABEL,
+                source_url=_EURO_RATES_SOURCE,
+            ),
+            _euro(),
+        ),
+    ),
+    MoneyCountry(
+        "PT",
+        "Portugal",
+        (
+            CurrencyEra(
+                "PTE",
+                "escudo",
+                "escudos",
+                "{} escudos",
+                1960,
+                2001,
+                units_per_current=Decimal("200.482"),
+                minor_units=0,
+                sample_amount=1000,
+                note="Euro cash replaced the escudo in 2002 at a fixed 200.482 escudos per euro.",
+                source_label=_EURO_RATES_LABEL,
+                source_url=_EURO_RATES_SOURCE,
+            ),
+            _euro(),
+        ),
+    ),
+    MoneyCountry(
+        "NL",
+        "Netherlands",
+        (
+            CurrencyEra(
+                "NLG",
+                "guilder",
+                "guilders",
+                "{} guilders",
+                1960,
+                2001,
+                units_per_current=Decimal("2.20371"),
+                sample_amount=10,
+                note="Euro cash replaced the guilder in 2002 at a fixed 2.20371 guilders per euro.",
+                source_label=_EURO_RATES_LABEL,
+                source_url=_EURO_RATES_SOURCE,
+            ),
+            _euro(),
+        ),
+    ),
+    MoneyCountry(
+        "CZ",
+        "Czechia",
+        (
+            CurrencyEra(
+                "CZK",
+                "Czech koruna",
+                "Czech korunas",
+                "{} Kč",
+                1993,
+                None,
+                sample_amount=100,
+                note="Czechia has had its own koruna since 8 February 1993.",
+                source_label="Czech National Bank",
+                source_url="https://www.cnb.cz/en/about_cnb/100-years-of-the-koruna/",
+            ),
+        ),
+    ),
+    MoneyCountry(
+        "TR",
+        "Türkiye",
+        (
+            CurrencyEra(
+                "TRL",
+                "old lira",
+                "old lira",
+                "{} old lira",
+                1960,
+                2004,
+                units_per_current=Decimal(1000000),
+                minor_units=0,
+                sample_amount=10000000,
+                note=(
+                    "On 1 January 2005 Türkiye took six zeros off its money: 1 000 000 old lira "
+                    "became 1 new lira."
+                ),
+                source_label="Central Bank of the Republic of Türkiye",
+                source_url="https://www3.tcmb.gov.tr/ytlkampanya/ytlsitedokuman/tcmb/5228ING.htm",
+            ),
+            CurrencyEra(
+                "TRY", "Turkish lira", "Turkish lira", "₺{}", 2005, None, sample_amount=100
+            ),
+        ),
+    ),
+    MoneyCountry(
+        "KR",
+        "South Korea",
+        (
+            CurrencyEra(
+                "KRH",
+                "hwan",
+                "hwan",
+                "{} hwan",
+                1960,
+                1961,
+                units_per_current=Decimal(10),
+                minor_units=0,
+                sample_amount=1000,
+                note="On 10 June 1962 the won replaced the hwan: 10 hwan became 1 won.",
+                source_label="Bank of Korea",
+                source_url="https://www.bok.or.kr/eng/main/contents.do?menuNo=400118",
+            ),
+            CurrencyEra("KRW", "won", "won", "₩{}", 1962, None, minor_units=0, sample_amount=10000),
+        ),
+    ),
+    MoneyCountry(
+        "TH",
+        "Thailand",
+        (CurrencyEra("THB", "baht", "baht", "฿{}", 1960, None, sample_amount=100),),
+    ),
+    MoneyCountry(
+        "CN",
+        "China",
+        (CurrencyEra("CNY", "yuan", "yuan", "CN¥{}", 1986, None, sample_amount=100),),
+    ),
+    MoneyCountry(
+        "IN",
+        "India",
+        (CurrencyEra("INR", "rupee", "rupees", "₹{}", 1960, None, sample_amount=100),),
+    ),
+    MoneyCountry(
+        "MX",
+        "Mexico",
+        (
+            CurrencyEra(
+                "MXP",
+                "old peso",
+                "old pesos",
+                "{} old pesos",
+                1960,
+                1992,
+                units_per_current=Decimal(1000),
+                minor_units=0,
+                sample_amount=100000,
+                note=(
+                    "On 1 January 1993 Mexico took three zeros off its money: 1000 old pesos "
+                    "became 1 new peso."
+                ),
+                source_label="Banco de México",
+                source_url=(
+                    "https://www.banxico.org.mx/banknotes-and-coins/d/"
+                    "%7BB8C0D87B-F55F-792A-A6C6-FC0F58CF2EA3%7D.pdf"
+                ),
+            ),
+            CurrencyEra(
+                "MXN", "Mexican peso", "Mexican pesos", "MX${}", 1993, None, sample_amount=100
+            ),
+        ),
+    ),
+    MoneyCountry(
+        "ZA",
+        "South Africa",
+        (
+            CurrencyEra(
+                "ZAP",
+                "South African pound",
+                "South African pounds",
+                "SA£{}",
+                1960,
+                1960,
+                units_per_current=Decimal("0.5"),
+                note="On 14 February 1961 the rand replaced the pound: 1 pound became 2 rand.",
+                source_label="South African Reserve Bank",
+                source_url=(
+                    "https://www.resbank.co.za/en/home/what-we-do/banknotes-and-coin/"
+                    "history-of-banknotes-and-coin"
+                ),
+                shillings=True,
+            ),
+            CurrencyEra("ZAR", "rand", "rand", "R {}", 1961, None, sample_amount=100),
+        ),
+    ),
 )
 
 MONEY_COUNTRIES: dict[str, MoneyCountry] = {country.iso2: country for country in _COUNTRIES}

@@ -621,6 +621,315 @@ _WAVE_FIVE_CITIES: tuple[_CitySpec, ...] = (
 )
 
 
+_WAVE_SIX_OBSERVED_AT = date(2026, 12, 23)
+_WAVE_SIX_VERIFIED_AT = datetime(2026, 12, 23, 9, 45, tzinfo=UTC)
+
+# The first city of each country that joined with the thirty-country release, read and scaled the
+# same way as wave five.
+_WAVE_SIX_CITIES: tuple[_CitySpec, ...] = (
+    _CitySpec(
+        country_code="IT",
+        currency_code="EUR",
+        slug="rome",
+        name="Rome",
+        prices=_city_prices(
+            city_name="Rome",
+            source_url="https://www.numbeo.com/cost-of-living/in/Rome",
+            coffee=("1.20", "2.50"),
+            meal=("12.00", "25.00"),
+            groceries=("7.04", "14.50"),
+            reviewed_on="2026-12-23",
+            transit=_context_transit(
+                city_name="Rome",
+                source_url="https://www.numbeo.com/cost-of-living/in/Rome",
+                low="1.50",
+                high="2.00",
+            ),
+        ),
+    ),
+    _CitySpec(
+        country_code="ES",
+        currency_code="EUR",
+        slug="madrid",
+        name="Madrid",
+        prices=_city_prices(
+            city_name="Madrid",
+            source_url="https://www.numbeo.com/cost-of-living/in/Madrid",
+            coffee=("1.80", "4.00"),
+            meal=("12.00", "25.00"),
+            groceries=("5.64", "11.60"),
+            reviewed_on="2026-12-23",
+            transit=_context_transit(
+                city_name="Madrid",
+                source_url="https://www.numbeo.com/cost-of-living/in/Madrid",
+                low="1.10",
+                high="2.50",
+            ),
+        ),
+    ),
+    _CitySpec(
+        country_code="PT",
+        currency_code="EUR",
+        slug="lisbon",
+        name="Lisbon",
+        prices=_city_prices(
+            city_name="Lisbon",
+            source_url="https://www.numbeo.com/cost-of-living/in/Lisbon",
+            coffee=("1.20", "4.00"),
+            meal=("12.00", "20.00"),
+            groceries=("5.50", "9.31"),
+            reviewed_on="2026-12-23",
+            transit=_context_transit(
+                city_name="Lisbon",
+                source_url="https://www.numbeo.com/cost-of-living/in/Lisbon",
+                low="1.80",
+                high="3.00",
+            ),
+        ),
+    ),
+    _CitySpec(
+        country_code="NL",
+        currency_code="EUR",
+        slug="amsterdam",
+        name="Amsterdam",
+        prices=_city_prices(
+            city_name="Amsterdam",
+            source_url="https://www.numbeo.com/cost-of-living/in/Amsterdam",
+            coffee=("3.00", "6.00"),
+            meal=("15.00", "30.00"),
+            groceries=("6.48", "14.46"),
+            reviewed_on="2026-12-23",
+            transit=_context_transit(
+                city_name="Amsterdam",
+                source_url="https://www.numbeo.com/cost-of-living/in/Amsterdam",
+                low="3.00",
+                high="3.90",
+            ),
+        ),
+    ),
+    _CitySpec(
+        country_code="CZ",
+        currency_code="CZK",
+        slug="prague",
+        name="Prague",
+        prices=_city_prices(
+            city_name="Prague",
+            source_url="https://www.numbeo.com/cost-of-living/in/Prague",
+            coffee=("50.00", "91.40"),
+            meal=("170.00", "398.13"),
+            groceries=("119.07", "298.80"),
+            reviewed_on="2026-12-23",
+            transit=_context_transit(
+                city_name="Prague",
+                source_url="https://www.numbeo.com/cost-of-living/in/Prague",
+                low="36.00",
+                high="46.00",
+            ),
+        ),
+    ),
+    _CitySpec(
+        country_code="TR",
+        currency_code="TRY",
+        slug="istanbul",
+        name="Istanbul",
+        prices=_city_prices(
+            city_name="Istanbul",
+            source_url="https://www.numbeo.com/cost-of-living/in/Istanbul",
+            coffee=("140.00", "350.00"),
+            meal=("400.00", "1000.00"),
+            groceries=("202.73", "532.14"),
+            reviewed_on="2026-12-23",
+            transit=_context_transit(
+                city_name="Istanbul",
+                source_url="https://www.numbeo.com/cost-of-living/in/Istanbul",
+                low="42.00",
+                high="54.00",
+            ),
+        ),
+    ),
+    _CitySpec(
+        country_code="KR",
+        currency_code="KRW",
+        slug="seoul",
+        name="Seoul",
+        prices=_city_prices(
+            city_name="Seoul",
+            source_url="https://www.numbeo.com/cost-of-living/in/Seoul",
+            coffee=("3000", "7000"),
+            meal=("9000", "15000"),
+            groceries=("11360", "25690"),
+            reviewed_on="2026-12-23",
+            transit=_context_transit(
+                city_name="Seoul",
+                source_url="https://www.numbeo.com/cost-of-living/in/Seoul",
+                low="1550",
+                high="1600",
+            ),
+        ),
+    ),
+    _CitySpec(
+        country_code="TH",
+        currency_code="THB",
+        slug="bangkok",
+        name="Bangkok",
+        prices=_city_prices(
+            city_name="Bangkok",
+            source_url="https://www.numbeo.com/cost-of-living/in/Bangkok",
+            coffee=("50.00", "150.00"),
+            meal=("60.00", "250.00"),
+            groceries=("157.21", "336.01"),
+            reviewed_on="2026-12-23",
+            transit=_context_transit(
+                city_name="Bangkok",
+                source_url="https://www.numbeo.com/cost-of-living/in/Bangkok",
+                low="25.00",
+                high="61.00",
+            ),
+        ),
+    ),
+    _CitySpec(
+        country_code="AE",
+        currency_code="AED",
+        slug="dubai",
+        name="Dubai",
+        prices=_city_prices(
+            city_name="Dubai",
+            source_url="https://www.numbeo.com/cost-of-living/in/Dubai",
+            coffee=("12.00", "40.00"),
+            meal=("25.00", "100.00"),
+            groceries=("20.58", "55.80"),
+            reviewed_on="2026-12-23",
+            transit=_context_transit(
+                city_name="Dubai",
+                source_url="https://www.numbeo.com/cost-of-living/in/Dubai",
+                low="3.00",
+                high="10.00",
+            ),
+        ),
+    ),
+    _CitySpec(
+        country_code="CN",
+        currency_code="CNY",
+        slug="shanghai",
+        name="Shanghai",
+        prices=_city_prices(
+            city_name="Shanghai",
+            source_url="https://www.numbeo.com/cost-of-living/in/Shanghai",
+            coffee=("10.00", "39.00"),
+            meal=("25.00", "50.00"),
+            groceries=("28.70", "84.79"),
+            reviewed_on="2026-12-23",
+            transit=_context_transit(
+                city_name="Shanghai",
+                source_url="https://www.numbeo.com/cost-of-living/in/Shanghai",
+                low="2.00",
+                high="5.00",
+            ),
+        ),
+    ),
+    _CitySpec(
+        country_code="IN",
+        currency_code="INR",
+        slug="delhi",
+        name="Delhi",
+        prices=_city_prices(
+            city_name="Delhi",
+            source_url="https://www.numbeo.com/cost-of-living/in/Delhi",
+            coffee=("98.00", "400.00"),
+            meal=("200.00", "800.00"),
+            groceries=("231.50", "449.90"),
+            reviewed_on="2026-12-23",
+            transit=_context_transit(
+                city_name="Delhi",
+                source_url="https://www.numbeo.com/cost-of-living/in/Delhi",
+                low="20.00",
+                high="70.00",
+            ),
+        ),
+    ),
+    _CitySpec(
+        country_code="ID",
+        currency_code="IDR",
+        slug="jakarta",
+        name="Jakarta",
+        prices=_city_prices(
+            city_name="Jakarta",
+            source_url="https://www.numbeo.com/cost-of-living/in/Jakarta",
+            coffee=("16000", "54000"),
+            meal=("30000", "75000"),
+            groceries=("66980", "120920"),
+            reviewed_on="2026-12-23",
+            transit=_context_transit(
+                city_name="Jakarta",
+                source_url="https://www.numbeo.com/cost-of-living/in/Jakarta",
+                low="3500",
+                high="7070",
+            ),
+        ),
+    ),
+    _CitySpec(
+        country_code="MX",
+        currency_code="MXN",
+        slug="mexico-city",
+        name="Mexico City",
+        prices=_city_prices(
+            city_name="Mexico City",
+            source_url="https://www.numbeo.com/cost-of-living/in/Mexico-City",
+            coffee=("35.00", "90.00"),
+            meal=("100.00", "365.00"),
+            groceries=("106.19", "227.99"),
+            reviewed_on="2026-12-23",
+            transit=_context_transit(
+                city_name="Mexico City",
+                source_url="https://www.numbeo.com/cost-of-living/in/Mexico-City",
+                low="5.00",
+                high="10.00",
+            ),
+        ),
+    ),
+    _CitySpec(
+        country_code="BR",
+        currency_code="BRL",
+        slug="sao-paulo",
+        name="São Paulo",
+        prices=_city_prices(
+            city_name="São Paulo",
+            source_url="https://www.numbeo.com/cost-of-living/in/Sao-Paulo",
+            coffee=("8.00", "20.00"),
+            meal=("30.00", "70.00"),
+            groceries=("22.09", "54.78"),
+            reviewed_on="2026-12-23",
+            transit=_context_transit(
+                city_name="São Paulo",
+                source_url="https://www.numbeo.com/cost-of-living/in/Sao-Paulo",
+                low="5.00",
+                high="5.60",
+            ),
+        ),
+    ),
+    _CitySpec(
+        country_code="ZA",
+        currency_code="ZAR",
+        slug="cape-town",
+        name="Cape Town",
+        prices=_city_prices(
+            city_name="Cape Town",
+            source_url="https://www.numbeo.com/cost-of-living/in/Cape-Town",
+            coffee=("29.90", "50.00"),
+            meal=("120.00", "400.00"),
+            groceries=("74.49", "186.99"),
+            reviewed_on="2026-12-23",
+            transit=_context_transit(
+                city_name="Cape Town",
+                source_url="https://www.numbeo.com/cost-of-living/in/Cape-Town",
+                low="11.50",
+                high="40.00",
+            ),
+        ),
+    ),
+)
+
+
 def _seed_curated_city_prices(
     *,
     cities: tuple[_CitySpec, ...],
@@ -727,4 +1036,14 @@ def seed_curated_city_prices_wave5() -> tuple[int, int]:
         cities=_WAVE_FIVE_CITIES,
         observed_at=_WAVE_FIVE_OBSERVED_AT,
         verified_at=_WAVE_FIVE_VERIFIED_AT,
+    )
+
+
+def seed_curated_city_prices_wave6() -> tuple[int, int]:
+    """Seed everyday anchors for the fifteen countries added in the thirty-country release."""
+
+    return _seed_curated_city_prices(
+        cities=_WAVE_SIX_CITIES,
+        observed_at=_WAVE_SIX_OBSERVED_AT,
+        verified_at=_WAVE_SIX_VERIFIED_AT,
     )

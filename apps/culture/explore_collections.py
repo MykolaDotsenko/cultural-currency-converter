@@ -85,6 +85,18 @@ def _dedupe_evidence(
     return tuple(result)
 
 
+def _daily_share(
+    items: list[ExploreCollectionItem], *, limit: int, day: date
+) -> tuple[ExploreCollectionItem, ...]:
+    """Give every place its turn: an A to Z list cut short would always show the same few."""
+
+    if len(items) <= limit:
+        return tuple(items)
+    start = day.toordinal() * limit % len(items)
+    chosen = {(start + offset) % len(items) for offset in range(limit)}
+    return tuple(items[index] for index in sorted(chosen))
+
+
 def _city_profile_items(
     *,
     destinations: tuple[ExploreDestination, ...],
@@ -123,9 +135,9 @@ def _city_profile_items(
                 key=f"city:{profile.country_code}:{profile.city_slug}",
                 title=profile.scope_label,
                 summary=(
-                    f"{profile.direct_price_count} direct reviewed city money "
-                    f"anchor{'s' if profile.direct_price_count != 1 else ''}; "
-                    f"current currency {profile.currency_code}."
+                    f"{profile.direct_price_count} everyday "
+                    f"price{'s' if profile.direct_price_count != 1 else ''} checked in this "
+                    f"city, in {profile.currency_code}."
                 ),
                 country_codes=(profile.country_code,),
                 currency_codes=(profile.currency_code,),
@@ -135,7 +147,7 @@ def _city_profile_items(
             )
         )
     items.sort(key=lambda item: (item.title.casefold(), item.key))
-    return tuple(items[:limit])
+    return _daily_share(items, limit=limit, day=as_of)
 
 
 def _story_items(*, limit: int) -> tuple[ExploreCollectionItem, ...]:
@@ -229,9 +241,7 @@ def _payment_items(*, as_of: date, limit: int) -> tuple[ExploreCollectionItem, .
                 ),
             )
         )
-        if len(items) >= limit:
-            break
-    return tuple(items)
+    return _daily_share(items, limit=limit, day=as_of)
 
 
 def _shared_currency_items(*, as_of: date, limit: int) -> tuple[ExploreCollectionItem, ...]:

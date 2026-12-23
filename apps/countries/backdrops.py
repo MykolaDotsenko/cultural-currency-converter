@@ -8,7 +8,8 @@ country without an entry keeps the plain country-atmosphere treatment. The files
 from __future__ import annotations
 
 from dataclasses import dataclass
-from urllib.parse import quote
+
+from apps.countries.photo_credits import commons_file_url as _commons
 
 BACKDROP_WIDTHS = (640, 1200)
 
@@ -35,10 +36,6 @@ class CountryBackdrop:
     @property
     def credit(self) -> str:
         return f"{self.landmark}: {self.author_line}"
-
-
-def _commons(file_name: str) -> str:
-    return "https://commons.wikimedia.org/wiki/File:" + quote(file_name.replace(" ", "_"))
 
 
 _BACKDROPS: tuple[CountryBackdrop, ...] = (
@@ -177,6 +174,140 @@ _BACKDROPS: tuple[CountryBackdrop, ...] = (
         creator="Jakub Hałun",
         licence="CC BY-SA 4.0",
         source_url=_commons("20200826 Wawel i Wisła w Krakowie 1752 1334.jpg"),
+    ),
+    # Added with the thirty-country release.
+    CountryBackdrop(
+        country_code="IT",
+        landmark="Colosseum, Rome",
+        slug="colosseum",
+        city_slug="rome",
+        creator="Diliff",
+        licence="CC BY-SA 2.5",
+        source_url=_commons("Colosseum in Rome, Italy - April 2007.jpg"),
+    ),
+    CountryBackdrop(
+        country_code="ES",
+        landmark="Alhambra, Granada",
+        slug="alhambra",
+        creator="Jebulon",
+        licence="Public domain",
+        source_url=_commons("Alhambra in the evening.jpg"),
+    ),
+    CountryBackdrop(
+        country_code="PT",
+        landmark="Pena Palace, Sintra",
+        slug="pena-palace",
+        creator="CEphoto, Uwe Aranas",
+        licence="CC BY-SA 3.0",
+        source_url=_commons("Sintra Portugal Palácio da Pena-01.jpg"),
+    ),
+    CountryBackdrop(
+        country_code="NL",
+        landmark="Keizersgracht, Amsterdam",
+        slug="amsterdam-canals",
+        city_slug="amsterdam",
+        creator="Massimo Catarinella",
+        licence="CC BY-SA 3.0",
+        source_url=_commons("KeizersgrachtReguliersgrachtAmsterdam.jpg"),
+    ),
+    CountryBackdrop(
+        country_code="CZ",
+        landmark="Charles Bridge, Prague",
+        slug="charles-bridge",
+        city_slug="prague",
+        creator="DXR",
+        licence="CC BY-SA 4.0",
+        source_url=_commons(
+            "North view of Charles Bridge from Mánesův most, Prague 20160808 1.jpg"
+        ),
+    ),
+    CountryBackdrop(
+        country_code="TR",
+        landmark="Sultan Ahmed Mosque, Istanbul",
+        slug="sultan-ahmed-mosque",
+        city_slug="istanbul",
+        creator="Moonik",
+        licence="CC BY-SA 3.0",
+        source_url=_commons("Exterior of Sultan Ahmed I Mosque in Istanbul, Turkey 002.jpg"),
+    ),
+    CountryBackdrop(
+        country_code="KR",
+        landmark="Bulguksa temple, Gyeongju",
+        slug="bulguksa",
+        creator="Basile Morin",
+        licence="CC BY-SA 4.0",
+        source_url=_commons(
+            "Bulguksa temple entrance gate stairs flower bed and blue sky in Gyeongju South Korea.jpg"
+        ),
+    ),
+    CountryBackdrop(
+        country_code="TH",
+        landmark="Wat Arun, Bangkok",
+        slug="wat-arun",
+        city_slug="bangkok",
+        creator="Diego Delso",
+        licence="CC BY-SA 3.0",
+        source_url=_commons("Templo Wat Arun, Bangkok, Tailandia, 2013-08-22, DD 37.jpg"),
+    ),
+    CountryBackdrop(
+        country_code="AE",
+        landmark="Burj Al Arab, Dubai",
+        slug="burj-al-arab",
+        city_slug="dubai",
+        creator="Diego Delso",
+        licence="CC BY-SA 3.0",
+        source_url=_commons("Madinat Jumeirah-Dubai3303.JPG"),
+    ),
+    CountryBackdrop(
+        country_code="CN",
+        landmark="Great Wall at Badaling",
+        slug="great-wall",
+        creator="CEphoto, Uwe Aranas",
+        licence="CC BY-SA 3.0",
+        source_url=_commons("Badaling China Great-Wall-of-China-01.jpg"),
+    ),
+    CountryBackdrop(
+        country_code="IN",
+        landmark="Taj Mahal, Agra",
+        slug="taj-mahal",
+        creator="Yann; edited by King of Hearts",
+        licence="CC BY-SA 4.0",
+        source_url=_commons("Taj Mahal, Agra, India edit2.jpg"),
+    ),
+    CountryBackdrop(
+        country_code="ID",
+        landmark="Prambanan temple, Java",
+        slug="prambanan",
+        creator="Crisco 1492",
+        licence="CC BY-SA 3.0",
+        source_url=_commons("Entrance to Prambanan, 23 November 2013.jpg"),
+    ),
+    CountryBackdrop(
+        country_code="MX",
+        landmark="El Castillo, Chichén Itzá",
+        slug="chichen-itza",
+        creator="Daniel Schwen",
+        licence="CC BY-SA 4.0",
+        source_url=_commons("Chichen Itza 3.jpg"),
+    ),
+    CountryBackdrop(
+        country_code="BR",
+        landmark="Corcovado and Rio de Janeiro",
+        slug="corcovado",
+        creator="Wilfredo Rodríguez (Wilfredor)",
+        licence="CC0",
+        source_url=_commons(
+            "Rio de Janeiro skyline and Sugarloaf Mountain at sunset, Brazil 3.jpg"
+        ),
+    ),
+    CountryBackdrop(
+        country_code="ZA",
+        landmark="Table Mountain, Cape Town",
+        slug="table-mountain",
+        city_slug="cape-town",
+        creator="Ad Meskens",
+        licence="CC BY-SA 4.0",
+        source_url=_commons("Cape Town Table Mountain 10.jpg"),
     ),
 )
 

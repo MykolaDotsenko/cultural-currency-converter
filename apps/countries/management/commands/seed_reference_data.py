@@ -31,6 +31,25 @@ _UK_POUND_SOURCE = "https://www.bankofengland.co.uk/banknotes/current-banknotes"
 _SWISS_FRANC_SOURCE = "https://www.snb.ch/en/the-snb/mandates-goals/cash"
 _AUSTRALIAN_DOLLAR_SOURCE = "https://banknotes.rba.gov.au/"
 _POLISH_ZLOTY_SOURCE = "https://nbp.pl/statystyka-i-sprawozdawczosc/kursy/tabela-c/"
+_EURO_AREA_SOURCE = "https://economy-finance.ec.europa.eu/euro/eu-countries-and-euro_en"
+_CZECH_KORUNA_SOURCE = "https://www.cnb.cz/en/banknotes-and-coins/coins/index.html"
+_TURKISH_LIRA_SOURCE = (
+    "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Banknotes/"
+    "Banknotes+in+Circulation+and+Their+Security+Features"
+)
+_KOREAN_WON_SOURCE = "https://www.bok.or.kr/eng/main/contents.do?menuNo=400179"
+_THAI_BAHT_SOURCE = "https://www.bot.or.th/en/our-roles/banknotes.html"
+_UAE_DIRHAM_SOURCE = "https://rulebook.centralbank.ae/en/rulebook/article-56-currency-legal-tender"
+_CHINESE_YUAN_SOURCE = "https://www.pbc.gov.cn/english/130721/2025080815065452537/index.html"
+_INDIAN_RUPEE_SOURCE = "https://www.rbi.org.in/scripts/BS_CurrencyFAQView.aspx?Id=136"
+_INDONESIAN_RUPIAH_SOURCE = (
+    "https://www.bi.go.id/en/fungsi-utama/sistem-pembayaran/pengelolaan-rupiah/default.aspx"
+)
+_MEXICAN_PESO_SOURCE = (
+    "https://www.banxico.org.mx/banknotes-and-coins/currently-banknotes-and-coins.html"
+)
+_BRAZILIAN_REAL_SOURCE = "https://www.bcb.gov.br/dinheirobrasileiro/en/segunda-familia-moedas.html"
+_SOUTH_AFRICAN_RAND_SOURCE = "https://www.resbank.co.za/en/home/what-we-do/banknotes-and-coin"
 
 
 class Command(BaseCommand):
@@ -54,6 +73,21 @@ class Command(BaseCommand):
             "CH": ("CHE", "Switzerland", "Europe", "Western Europe"),
             "AU": ("AUS", "Australia", "Oceania", "Australia and New Zealand"),
             "PL": ("POL", "Poland", "Europe", "Eastern Europe"),
+            "IT": ("ITA", "Italy", "Europe", "Southern Europe"),
+            "ES": ("ESP", "Spain", "Europe", "Southern Europe"),
+            "PT": ("PRT", "Portugal", "Europe", "Southern Europe"),
+            "NL": ("NLD", "Netherlands", "Europe", "Western Europe"),
+            "CZ": ("CZE", "Czechia", "Europe", "Central Europe"),
+            "TR": ("TUR", "Türkiye", "Asia", "Western Asia"),
+            "KR": ("KOR", "South Korea", "Asia", "Eastern Asia"),
+            "TH": ("THA", "Thailand", "Asia", "South-Eastern Asia"),
+            "AE": ("ARE", "United Arab Emirates", "Asia", "Western Asia"),
+            "CN": ("CHN", "China", "Asia", "Eastern Asia"),
+            "IN": ("IND", "India", "Asia", "Southern Asia"),
+            "ID": ("IDN", "Indonesia", "Asia", "South-Eastern Asia"),
+            "MX": ("MEX", "Mexico", "Americas", "North America"),
+            "BR": ("BRA", "Brazil", "Americas", "South America"),
+            "ZA": ("ZAF", "South Africa", "Africa", "Southern Africa"),
         }
         currencies = {
             "EUR": ("Euro", "€", 2, True, None, None),
@@ -69,6 +103,17 @@ class Command(BaseCommand):
             "CHF": ("Swiss franc", "CHF", 2, True, None, None),
             "AUD": ("Australian dollar", "A$", 2, True, None, None),
             "PLN": ("Polish złoty", "zł", 2, True, None, None),
+            "CZK": ("Czech koruna", "Kč", 2, True, None, None),
+            "TRY": ("Turkish lira", "₺", 2, True, None, None),
+            "KRW": ("South Korean won", "₩", 0, True, None, None),
+            "THB": ("Thai baht", "฿", 2, True, None, None),
+            "AED": ("UAE dirham", "AED", 2, True, None, None),
+            "CNY": ("Chinese yuan", "CN¥", 2, True, None, None),
+            "INR": ("Indian rupee", "₹", 2, True, None, None),
+            "IDR": ("Indonesian rupiah", "Rp", 2, True, None, None),
+            "MXN": ("Mexican peso", "MX$", 2, True, None, None),
+            "BRL": ("Brazilian real", "R$", 2, True, None, None),
+            "ZAR": ("South African rand", "R", 2, True, None, None),
             "FIM": ("Finnish markka", "mk", 2, False, None, date(2001, 12, 31)),
             "FRF": ("French franc", "F", 2, False, None, date(2001, 12, 31)),
         }
@@ -159,6 +204,21 @@ class Command(BaseCommand):
             ("CH", "CHF", True, None, None, "current_primary", _SWISS_FRANC_SOURCE),
             ("AU", "AUD", True, None, None, "current_primary", _AUSTRALIAN_DOLLAR_SOURCE),
             ("PL", "PLN", True, None, None, "current_primary", _POLISH_ZLOTY_SOURCE),
+            ("IT", "EUR", True, None, None, "current_primary", _EURO_AREA_SOURCE),
+            ("ES", "EUR", True, None, None, "current_primary", _EURO_AREA_SOURCE),
+            ("PT", "EUR", True, None, None, "current_primary", _EURO_AREA_SOURCE),
+            ("NL", "EUR", True, None, None, "current_primary", _EURO_AREA_SOURCE),
+            ("CZ", "CZK", True, None, None, "current_primary", _CZECH_KORUNA_SOURCE),
+            ("TR", "TRY", True, None, None, "current_primary", _TURKISH_LIRA_SOURCE),
+            ("KR", "KRW", True, None, None, "current_primary", _KOREAN_WON_SOURCE),
+            ("TH", "THB", True, None, None, "current_primary", _THAI_BAHT_SOURCE),
+            ("AE", "AED", True, None, None, "current_primary", _UAE_DIRHAM_SOURCE),
+            ("CN", "CNY", True, None, None, "current_primary", _CHINESE_YUAN_SOURCE),
+            ("IN", "INR", True, None, None, "current_primary", _INDIAN_RUPEE_SOURCE),
+            ("ID", "IDR", True, None, None, "current_primary", _INDONESIAN_RUPIAH_SOURCE),
+            ("MX", "MXN", True, None, None, "current_primary", _MEXICAN_PESO_SOURCE),
+            ("BR", "BRL", True, None, None, "current_primary", _BRAZILIAN_REAL_SOURCE),
+            ("ZA", "ZAR", True, None, None, "current_primary", _SOUTH_AFRICAN_RAND_SOURCE),
         ]
         for iso2, code, primary, valid_from, valid_to, role, source in relationships:
             CountryCurrency.objects.update_or_create(

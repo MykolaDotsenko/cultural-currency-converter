@@ -432,7 +432,7 @@ def conversion_time_link(
     if country is None or amount <= 0:
         return None
     first, last = year_range(country.iso2)
-    then = _LOOK_BACK_YEAR if year is None else year
+    then = _look_back_year(country) if year is None else year
     if not first <= then <= last:
         return None
     if year is None:
@@ -446,8 +446,14 @@ def conversion_time_link(
     return {"label": label, "href": trip_url(country.iso2, then, amount, direction=direction)}
 
 
-def country_time_link(country_code: str) -> str:
+def _look_back_year(country: MoneyCountry) -> int:
+    """A familiar distance back, or the first year we hold where the record starts later."""
+    return max(_LOOK_BACK_YEAR, year_range(country.iso2)[0])
+
+
+def country_time_link(country_code: str) -> dict[str, str | int] | None:
     country = MONEY_COUNTRIES.get(country_code)
     if country is None:
-        return ""
-    return trip_url(country.iso2, _LOOK_BACK_YEAR, sample_amount(country, _LOOK_BACK_YEAR))
+        return None
+    year = _look_back_year(country)
+    return {"href": trip_url(country.iso2, year, sample_amount(country, year)), "year": year}

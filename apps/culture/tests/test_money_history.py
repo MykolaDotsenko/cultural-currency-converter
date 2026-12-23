@@ -72,6 +72,11 @@ def test_going_back_and_forth_returns_the_same_money(iso2):
         ("AU", 1965, "0.5"),
         ("NZ", 1966, "0.5"),
         ("SG", 1966, 1),
+        ("IT", 2001, "1936.27"),
+        ("KR", 1961, 10),
+        ("MX", 1992, 1000),
+        ("TR", 2004, 1000000),
+        ("ZA", 1960, "0.5"),
     ],
 )
 def test_a_new_currency_changes_the_unit_and_not_the_value(iso2, last_old_year, ratio):
@@ -120,6 +125,17 @@ def test_a_journey_between_two_old_euro_currencies_matches_the_fixed_rates():
 
     assert journey is not None
     assert abs(journey.exchanged_then - Decimal("655.957")) < Decimal("1.5")
+
+
+def test_records_that_would_mislead_are_left_out():
+    history = load_money_history()
+
+    # Until 1994 China ran an official and a market rate side by side.
+    assert min(history.exchange_rates["CN"]) == 1994
+    # The Indian price in the source is a chicken burger, not a Big Mac.
+    assert "IN" not in history.burger_prices
+    # An index year from before the koruna existed describes Czechoslovak money.
+    assert min(history.price_index["CZ"]) == 1993
 
 
 def test_a_journey_is_absent_without_reviewed_rates():

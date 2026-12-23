@@ -460,6 +460,16 @@ automatically; replace them with the operator tariff after a manual check. The
 United States payment guidance was read through indexed search excerpts, like the
 other profiles.
 
+City price wave 6 and the seeds for Italy, Spain, Portugal, the Netherlands, Czechia,
+Türkiye, South Korea, Thailand, the United Arab Emirates, China, India, Indonesia,
+Mexico, Brazil and South Africa complete the 30 countries of the curated index. Each
+gets its currency, one city with four everyday prices and payment guidance. The
+Numbeo pages were read **directly** on 2026-12-23, and their transit prices are
+crowdsourced, not official tariffs. The payment guidance was read through indexed
+excerpts of official pages, so open each stored source link once before importing
+these rows into a persistent database. Tipping stays empty where no official page
+supported it.
+
 ## Guarded economic-context scheduled ingestion (PR-07)
 
 The existing World Bank, Eurostat and OECD ingestion command already validates

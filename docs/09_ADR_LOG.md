@@ -270,13 +270,13 @@ Choosing a country or currency turns that half of the converter into the country
 
 **Status:** active
 
-`/time-machine/` answers "what was this money worth?" for 15 countries from 1960 on. It replaces the earlier position that purchasing power over time stays research until a defensible method exists: this is that method, with its limits on the page.
+`/time-machine/` answers "what was this money worth?" for 27 countries, from 1960 where the record allows. It replaces the earlier position that purchasing power over time stays research until a defensible method exists: this is that method, with its limits on the page.
 
 **Method:** an amount is converted to the current currency at the fixed official changeover ratio, then multiplied by the ratio of two yearly national consumer price indexes. Estimates are rounded to three significant digits and always called "about". A trip across a border uses the average market exchange rate of the year and then the destination's own index; both sides are compared in the last year both records cover.
 
 **Data:** World Bank consumer price index (CC BY 4.0), Federal Reserve H.10 yearly average rates through the `datasets/exchange-rates` package (PDDL) and The Economist's Big Mac prices (CC BY 4.0). `scripts/build_money_history.py` turns reviewed local copies into `apps/culture/data/money_history.json`, which records retrieval date and file checksums. The page never calls a provider and never reads the database for these figures.
 
-**What it does not claim:** wages, rent, living standards, what one person could afford, or which country was cheaper. An index follows a changing national basket, so distant years are rougher. Missing evidence is stated and never filled in: Poland has no exchange-rate row, and Big Mac prices start in different years. Poland before 1990 carries an extra note, because official prices hid shortages.
+**What it does not claim:** wages, rent, living standards, what one person could afford, or which country was cheaper. An index follows a changing national basket, so distant years are rougher. Missing evidence is stated and never filled in: Poland, Czechia and Türkiye have no exchange-rate row, and Big Mac prices start in different years. The record starts later for China (1986) and Czechia (1993, the first year of its own koruna). Chinese rates before 1994 are left out, because an official and a market rate ran side by side, and so are Indian burger prices, because that burger is not a Big Mac. Brazil, Indonesia and the United Arab Emirates are not offered: their currency changes or index years are not confirmed well enough. Poland before 1990 carries an extra note, because official prices hid shortages.
 
 **Relation to historical FX:** they stay separate. A historical exchange rate alone still says nothing about purchasing power, and Historical Series, saved results and budgets do not use this index.
 
@@ -296,7 +296,7 @@ Prices alone understate how heavy a sum was: people also earned less. Next to to
 
 **Why not wages:** no open wage series of equal quality covers these countries and years. GDP per person is not a wage. It includes profits and public spending and counts children, so the page never says "earned", names it "income per person" and explains it next to the number.
 
-**Limits:** the card is absent where a yearly rate is missing: before 1971 for most countries, before 1981 for Singapore and always for Poland. Countries are never compared or ranked by it.
+**Limits:** the card is absent where a yearly rate is missing: before 1971 for most countries, later where a currency joined the rate source later, before 1994 for China and Mexico, and always for Poland, Czechia and Türkiye. Countries are never compared or ranked by it.
 
 **Sharing:** a trip can be sent as its question (`ask=1`), with three possible answers and no answer in the page, title or link preview. Links hold only the country, year and sum.
 
@@ -353,6 +353,24 @@ Rendered next to each other, every screen used the system font and the same ligh
 **Rejected:** Bodoni, whose hairlines vanish at text sizes; Playfair Display, whose default figures are old-style and uneven in sums; Source Serif, which looked ordinary at display size; photographs of banknotes, because of reproduction rules and clutter.
 
 **Revisit when:** the interface gets a language whose letters the face does not cover, or measurements show the font delaying the first paint for real users.
+
+## ADR-029 — Every country ships at least five real photographs
+
+**Status:** active
+
+A country guide showed one landmark and then only text and prices, and a city guide without its own landmark had no picture at all. Fifteen countries from the curated index were missing from the product.
+
+**Decision:** the product owner set a minimum of five photographs for every supported country: the landmark (ADR-023) and at least four more from `apps/countries/gallery.py`. Together they cover at least three sides of the place: city life, food and markets, getting around, nature. The supported set grew to the 30 countries of the curated index, and a new country joins only with its five photographs.
+
+**Relation to P01–P06:** the prompt pack in `docs/media` stays the plan for managed editorial media. Its interface concepts are design references and never count towards the five. Generated images do not count either.
+
+**Same rules as the landmark:** free licence, creator and source on the picture and in `static/images/country-gallery/README.md`, WebP crops with a size limit, requested when on screen. A picture taken in a guide city also opens that city's page; a city never shows another place.
+
+**What it does not claim:** the photographs show places, not prices, habits or a typical day.
+
+**Cost:** the repository carries a few megabytes of reviewed images. That is accepted, because it keeps a fresh deployment complete without an import (#302).
+
+**Revisit when:** the image files pass about 40 MB, or editors need to change them without a release.
 
 ## Adding/changing a decision
 

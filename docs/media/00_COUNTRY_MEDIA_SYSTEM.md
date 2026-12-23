@@ -20,6 +20,12 @@ Generated visual work should make the product feel:
 - `countries/<iso2>-<country>.md` — canonical prompts and generation log for one country.
 - [Country visual folder guide](../../static/images/country-media/README.md) — repository-tracked visual outputs; filesystem presence is not runtime publication.
 
+## Minimum five photographs per country
+
+Every supported country ships **at least five real photographs**: one landmark (`apps/countries/backdrops.py`) and four or more pictures from `apps/countries/gallery.py`, covering at least three of these topics: city life, food and markets, getting around, nature. This is a product-owner rule (ADR-029), and tests fail when a country has fewer.
+
+The five are licensed photographs that ship with the code. Generated images and the P05/P06 interface concepts below never count towards them. The P01–P06 set is a separate, managed editorial plan.
+
 ## Canonical asset set per country
 
 Each curated country has six prompt IDs.

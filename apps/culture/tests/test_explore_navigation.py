@@ -35,6 +35,7 @@ def test_regional_explore_groups_only_reviewed_destination_scopes(seeded_explore
     regions = build_explore_regions(destinations)
 
     assert [region.name for region in regions] == [
+        "Africa",
         "Americas",
         "Asia",
         "Europe",
@@ -43,12 +44,21 @@ def test_regional_explore_groups_only_reviewed_destination_scopes(seeded_explore
 
     by_name = {region.name: region for region in regions}
     assert [country.country_name for country in by_name["Americas"].countries] == [
+        "Brazil",
         "Canada",
+        "Mexico",
         "United States",
     ]
     assert [country.country_name for country in by_name["Asia"].countries] == [
+        "China",
+        "India",
+        "Indonesia",
         "Japan",
         "Singapore",
+        "South Korea",
+        "Thailand",
+        "Türkiye",
+        "United Arab Emirates",
     ]
     assert [country.country_name for country in by_name["Oceania"].countries] == [
         "Australia",
@@ -57,12 +67,17 @@ def test_regional_explore_groups_only_reviewed_destination_scopes(seeded_explore
 
     europe = by_name["Europe"]
     assert {country.country_name for country in europe.countries} == {
+        "Czechia",
         "Denmark",
         "Finland",
         "France",
         "Germany",
+        "Italy",
+        "Netherlands",
         "Norway",
         "Poland",
+        "Portugal",
+        "Spain",
         "Sweden",
         "Switzerland",
         "United Kingdom",
@@ -194,7 +209,7 @@ def test_collection_presentation_exposes_evidence_and_useful_actions(seeded_expl
     city_profiles = next(
         component for component in components if component["kind"] == "city_money_profiles"
     )
-    assert city_profiles["items"][0]["action_label"] == "View city profile"
+    assert city_profiles["items"][0]["action_label"] == "Open city guide"
     assert str(city_profiles["items"][0]["action_url"]).startswith("/city/")
     city_compare_url = urlparse(str(city_profiles["items"][0]["comparison_url"]))
     assert city_compare_url.path == reverse("destination_comparison")

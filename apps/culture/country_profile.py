@@ -12,7 +12,7 @@ from django.utils import timezone
 from django.utils.formats import date_format
 
 from apps.countries.models import City, CountryCurrency
-from apps.countries.scene_presentation import country_scene_component
+from apps.countries.scene_presentation import country_gallery_components, country_scene_component
 from apps.countries.theme_profiles import country_theme_key
 from apps.culture.calendar import CalendarContext
 from apps.culture.economic import EconomicContext
@@ -196,9 +196,10 @@ def build_country_money_profile_component(profile: CountryMoneyProfile) -> dict[
         "country_name": profile.country_name,
         "currency_code": profile.currency_code,
         "currency_name": profile.currency_name,
-        "time_machine_url": country_time_link(destination),
+        "time_machine": country_time_link(destination),
         "theme": country_theme_key(destination),
         "scene": country_scene_component(destination),
+        "photos": country_gallery_components(destination),
         "as_of": date_format(profile.as_of, "j M Y"),
         "prices": tuple(prices),
         "national_price_count": sum(int(row["is_national"]) for row in prices),

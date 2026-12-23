@@ -2,6 +2,8 @@
 
 The first premium country-media release covers **30 countries**.
 
+All 30 are supported in the product, each with at least five licensed photographs (ADR-029). The status below tracks only the separate P01–P06 editorial prompt pack.
+
 Read [Country Media Production System](00_COUNTRY_MEDIA_SYSTEM.md) before generating anything.
 
 | # | Country | ISO2 | Currency | Prompt pack | Status |

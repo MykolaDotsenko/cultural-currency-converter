@@ -286,26 +286,10 @@
   padding-block-end: var(--qa-space-3);
 }
 
-/* A region with two places shows them larger; a single place shares its row with the next region. */
+/* A region with two places shows them larger; a single place puts its photograph beside the text. */
 @media (min-width: 64rem) {
-  .qa-explore-directory > .qa-saved-state {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .qa-explore-directory .qa-explore-region {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
-    align-content: start;
-  }
-
-  .qa-explore-directory .qa-explore-region > * {
-    grid-column: 1 / -1;
-  }
-
   .qa-explore-directory .qa-explore-region > .qa-saved-list {
-    grid-template-columns: subgrid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .qa-explore-directory .qa-explore-region > .qa-saved-list:has(> :nth-child(2):last-child) {
@@ -317,13 +301,17 @@
     aspect-ratio: 2 / 1;
   }
 
-  .qa-explore-directory .qa-explore-region:not(:has(.qa-explore-country:nth-child(2))) {
-    grid-column: span 1;
+  .qa-explore-directory .qa-explore-region > .qa-saved-list > :only-child {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: 1fr auto;
+    column-gap: var(--qa-space-6);
   }
-}
 
-.qa-explore-directory .qa-explore-region-nav {
-  justify-content: flex-start;
+  .qa-explore-region > .qa-saved-list > :only-child .qa-landmark-cover {
+    grid-row: 1 / span 2;
+    aspect-ratio: 2 / 1;
+  }
 }
 
 .qa-explore-collections > .qa-saved-state {
@@ -533,15 +521,6 @@
 
   .qa-landmark-cover--card {
     aspect-ratio: 2 / 1;
-  }
-
-  .qa-explore-directory .qa-explore-region-nav {
-    display: flex;
-    flex-flow: row wrap;
-  }
-
-  .qa-explore-directory .qa-explore-region-nav > * {
-    inline-size: auto;
   }
 }
 

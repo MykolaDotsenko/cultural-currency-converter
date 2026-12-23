@@ -307,3 +307,18 @@ def test_country_guide_works_without_a_landmark(client, reviewed_country_data, m
     assert response.status_code == 200
     assert b"data-landmark-cover" not in response.content
     assert b"Money in Japan" in response.content
+
+
+@pytest.mark.django_db
+def test_every_country_and_city_guide_opens(client, reviewed_country_data):
+    guides = [
+        reverse("country_money_profile", args=(iso2,))
+        for iso2 in Country.objects.values_list("iso2", flat=True)
+    ] + [
+        reverse("city_money_profile", args=pair)
+        for pair in City.objects.values_list("country__iso2", "slug")
+    ]
+    assert len(guides) >= 60
+    for url in guides:
+        response = client.get(url)
+        assert response.status_code == 200, url

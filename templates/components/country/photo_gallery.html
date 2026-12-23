@@ -1,0 +1,38 @@
+{% load country_names %}
+<section class="qa-country-gallery"
+         data-country-gallery
+         aria-labelledby="country-gallery-title">
+  <div class="qa-country-gallery__heading">
+    <p class="qa-foundation-kicker">In pictures</p>
+    <h2 id="country-gallery-title">{{ country_name|in_sentence|capfirst }}, beyond the postcard</h2>
+  </div>
+  <ul class="qa-country-gallery__grid">
+    {% for photo in photos %}
+      <li>
+        <figure class="qa-country-photo" data-landmark-deferred>
+          {# Requested once it is on screen; without scripts it is a plain lazy image. #}
+          <div class="qa-country-photo__frame">
+            <noscript>
+              <img class="qa-country-photo__image"
+                   src="{{ photo.src }}"
+                   srcset="{{ photo.srcset }}"
+                   sizes="(min-width: 64rem) 36rem, (min-width: 40rem) 48vw,
+                          100vw"
+                   width="960"
+                   height="720"
+                   alt="{{ photo.alt }}"
+                   loading="lazy"
+                   decoding="async">
+            </noscript>
+          </div>
+          <figcaption class="qa-country-photo__caption">
+            <span class="qa-country-photo__topic">{{ photo.topic }}</span>
+            <span class="qa-country-photo__title">{{ photo.landmark }}</span>
+            <a class="qa-country-photo__credit"
+               href="{{ photo.source_url }}">Photo: {{ photo.author_line }}</a>
+          </figcaption>
+        </figure>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
