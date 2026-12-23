@@ -4346,6 +4346,7 @@ try {
         if (message.type() === "error") consoleErrors.push(message.text());
       });
 
+      console.log(`${surface.name}/${viewport.name}`);
       await openSurface(page, surface);
       const initialPerformanceEvidence = await collectPerformance(page);
       assert(

@@ -54,7 +54,7 @@ jobs:
         browser: [firefox, webkit]
         scope: [smoke]
         preload: ["", "1"]
-        round: [1, 2, 3, 4]
+        round: [1, 2, 3]
     timeout-minutes: 30
     env:
       APP_ENV: test
@@ -155,6 +155,9 @@ jobs:
       - name: Traced run
         working-directory: frontend
         run: |
-          DEBUG=pw:api timeout 260 npm run browser:quality > /tmp/qa.log 2>&1; code=$?
-          echo "TRACE preload_off=[$NO_FONT_PRELOAD] exit=$code"
-          if [ $code != 0 ]; then tail -60 /tmp/qa.log | cut -c1-400 | sed 's/^/TRACE /'; tail -12 /tmp/browser-quality-server.log | cut -c1-420 | sed 's/^/SERVER /'; fi
+          for n in 1 2 3; do
+            code=0; : > /tmp/browser-quality-server.log
+            timeout 200 npm run browser:quality > /tmp/qa.log 2>&1 || code=$?
+            echo "TRACE preload_off=[$NO_FONT_PRELOAD] n=$n exit=$code"
+            if [ $code != 0 ]; then tail -14 /tmp/qa.log | cut -c1-900 | sed 's/^/TRACE /'; grep -oE '"timestamp":"[^"]*"|"path":"[^"]*"|"status_code":[0-9]*' /tmp/browser-quality-server.log | paste - - - | tail -14 | sed 's/^/SERVER /'; fi
+          done
