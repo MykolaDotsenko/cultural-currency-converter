@@ -90,13 +90,13 @@ The owner's four concept documents were compared with the code and the running a
 | Wave | Tasks | Why now |
 | --- | --- | --- |
 | 0 | T-01 launch on a persistent database | nothing reaches users without it |
-| 1 | T-02 "Is it enough?", T-05 more price kinds, T-04 camera price check, T-03 currency stories | the strongest gain in uniqueness |
-| 2 | T-08 public pages, T-10 share a comparison, T-09 collections, T-15 what next, T-17 measurement | people find the product, share it, and we learn |
-| 3 | T-16 holidays and figures, T-14 before-you-go check, T-07 push and email | reasons to return before a trip |
-| 4 | T-06 more cities, T-13 Ukraine, T-11 languages, T-12 own question | wider reach |
+| 1 | T-02 "Is it enough?", T-05 more price kinds, T-04 camera price check, T-03 currency stories, P-04 my usual day, P-05 a feel for the money | the strongest gain in uniqueness |
+| 2 | T-08 public pages, T-10 share a comparison, T-09 collections, T-15 what next, T-17 measurement, P-02 your trip in another year, P-06 a family sum | people find the product, share it, and we learn |
+| 3 | T-16 holidays and figures, T-14 before-you-go check, T-07 push and email, P-01 traveller price notes | reasons to return, and data of our own |
+| 4 | T-06 more cities, T-13 Ukraine, T-11 languages, T-12 own question, P-03 price in working time | wider reach |
 | 5 | T-18 Google/Apple sign-in, T-20 trip cover, T-21 dark theme, T-22 presentation page, T-19 Pro, T-23 partner links | after evidence of return |
 
-T-02, T-04, T-09 and T-12 depend on [ADR-030](09_ADR_LOG.md#adr-030--a-bounded-answer-about-enough-usual-and-further), which is proposed and not yet accepted.
+The P items are new ideas that set the product apart; the T items are what the concept documents ask for and the product lacks. T-02, T-04, T-09 and T-12 depend on [ADR-030](09_ADR_LOG.md#adr-030--a-bounded-answer-about-enough-usual-and-further), which is proposed and not yet accepted.
 
 ## Next: high-value product expansion
 

@@ -8,6 +8,8 @@ How this file relates to the others:
 - [Product](01_PRODUCT_SPEC.md) owns what the product promises. Nothing here is a current capability until it ships.
 - When a task ships, move its lasting facts to the canonical document and delete the task here.
 
+IDs starting with T are features the concept documents ask for. IDs starting with P are new ideas from the review.
+
 Scores (0–100) are the review's judgement of how much a feature adds to distinctiveness, appeal and perceived value. They are not measurements.
 
 ## Rules for every task
@@ -304,13 +306,108 @@ Suggested order: T-01 → T-02 with T-05 → T-04 → T-03 → T-08, T-10, T-09,
 
 ---
 
-## Proposals that would raise uniqueness further
+## Ideas that set the product apart
 
-Not approved. The review found that most tasks above bring the product up to the market, while these are hard to find elsewhere and hard to copy.
+Most tasks above bring the product up to the market. These six are hard to find elsewhere, and the first is hard to copy. The owner asked for them to join the plan on 23 December 2026. Like every task here, each waits for a separate go-ahead before work starts.
 
-- **P-01 — Traveller price notes (94).** With consent, a price confirmed by camera becomes an anonymous dated note for that city. After review and enough independent notes it forms its own range, shown apart from published sources. This builds data nobody else has. Needs moderation, abuse limits, a privacy review and T-04.
-- **P-02 — Your trip in another year (91).** A saved trip opens in the time machine: "Your 600 € Tokyo trip in 1985". Uses existing data, with the limits of ADR-024 and ADR-025.
-- **P-03 — Price in working time (86).** How many minutes of local work a coffee takes, at home and there. Needs a wage source and method; income per person (ADR-025) must not be passed off as a wage.
+| ID | Idea | Score | Closest found elsewhere | Needs first |
+| --- | --- | --- | --- | --- |
+| P-01 | Traveller price notes | 94 | Fair Price uses traveller reports with an AI estimate | T-01, T-04 |
+| P-04 | My usual day, there | 93 | city cost indexes; none found that price a person's own day | — (better after T-05) |
+| P-05 | A feel for the money in one minute | 92 | rule generators and cheat sheets; no practice with real local prices found | — |
+| P-02 | Your trip in another year | 91 | nothing found | — |
+| P-06 | A family sum | 89 | inflation calculators; no keepsake with a photograph of the time found | — |
+| P-03 | Price in working time | 86 | published studies, mostly from 2015–2018 | wage source |
+
+"Found" means the search results of 23 December 2026, not a full market study. Figures in the example sentences are illustrative unless a task says otherwise.
+
+Suggested order: P-04 and P-05 with wave 1, because they need no new data; P-02 and P-06 with wave 2, because people share them; P-01 after T-04; P-03 when a wage source is approved.
+
+### P-01 — Traveller price notes
+
+**Outcome:** "Lunch in Kyoto: 1100–1600 yen in 14 notes from travellers this autumn", data that exists only here.
+
+**Build:**
+
+- After a camera or manual price check (T-04), one optional question: "Add this price for other travellers?" Off by default, asked each time.
+- A note keeps the city, the category, the amount and the month. No photo, shop name, exact time, account or device is shown or exported.
+- Notes appear only as a range, after at least ten notes from different people within twelve months, with the count and the period.
+- The range is a separate row under the published price. It never overwrites `TypicalPrice` and never enters a verdict until its own quality rule is approved.
+
+**Boundaries:** outliers wait for review; limits per person and address; a person can withdraw a note while it can still be linked to them, and the page says when it no longer can. A business cannot be named or rated. Needs a privacy review and a retention rule before the first note.
+
+**Done when:** a test shows that nine notes display nothing; repeated notes from one person count once; deleting an account handles its notes as promised.
+
+### P-02 — Your trip in another year
+
+**Outcome:** a saved trip gets a second life: "In 1985 your 600 € would have been about 1500 Finnish markka, and 57 700 yen in Tokyo: as much as 77 000 yen buys there now." These figures come from the shipped time machine.
+
+**Today:** the time machine already carries a sum across a border in a chosen year, for the pairs and years its data covers. It is not connected to a saved trip.
+
+**Build:** an entry from the result, the saved trip and the trip's share card that opens the time machine with the home country, destination and amount filled in, a year suggested from the photographs on file, and arrows to other years. The home country comes from the trip; if only the euro is known, the page asks.
+
+**Boundaries:** ADR-024 as it stands: always "about", no claim about living standards. If the pair has no exchange rate that year, show the nearest year that has one and say so. Nothing is written to the trip.
+
+**Done when:** every supported pair gives an answer or a clear reason; the amount is the trip's own and the original saved rate stays untouched.
+
+### P-03 — Price in working time
+
+**Outcome:** "A coffee takes 9 minutes of work in Helsinki and 21 in Lisbon."
+
+**Build:** reviewed price ÷ hourly pay, for home and destination side by side, and a line for past years once wages of equal quality exist.
+
+**Check first:** one source with the same definition for enough countries, such as the ILO or the OECD, its licence, and whether pay is before or after tax. Income per person (ADR-025) must not be used as pay. This needs its own ADR.
+
+**Boundaries:** the page names the kind of pay (median or average, before or after tax) and its year. Countries without comparable pay are left out. It describes local pay, not the visitor's.
+
+**Done when:** at least 20 countries share one definition; price and pay dates are at most two years apart.
+
+### P-04 — My usual day, there
+
+**Outcome:** "Your ordinary day costs about 24 € in Helsinki. The same day costs about 11 € in Bangkok." A person measures a country by their own life, not by an average tourist.
+
+**Today:** a daily basket exists inside the budget tool and named presets exist for accounts, but a person must first convert, then open a form. The result does not price the same day at home.
+
+**Build:**
+
+- A short question on the result and in the guides: how many coffees, lunches out, rides, and whether you buy groceries. Four counters, a starting day already filled in, no account needed; it stays in the browser like other local items and can move to a `BudgetPreset`.
+- The same day priced at home and there from reviewed rows, as low–high, with each line open to its source.
+- Reused by "Is it enough?" (T-02) as the person's own reference day, by comparisons and by Same Amount: "your day in four cities".
+- A share picture following T-10.
+
+**Boundaries:** only what the person counted is included, and the page says what is not (home, hotel, tax). A missing price removes that line on both sides, so the two days stay comparable. No "cheaper country" claim beyond this day.
+
+**Done when:** the first answer needs no typing; both sides always hold the same lines; it works without JavaScript through an ordinary form.
+
+### P-05 — A feel for the money in one minute
+
+**Outcome:** the traveller stops reaching for the phone. "Yen to euro: drop two zeros, then take away 40%."
+
+**Build:**
+
+- A rule worked out by code from the dated rate, chosen from a small set of steps people can do in the head (move the point, halve, double, a third, a tenth more or less). The simplest rule within 5% wins, and the page shows how far off it is.
+- Five quick guesses with reviewed local prices: "This lunch is 1200 yen. About how many euros?" Then one line: how close you were and what to remember.
+- The rule and three anchor prices ("a coffee is about 500, a lunch about 1200, a ride about 200") go into the offline copy, the before-you-go check (T-14) and a small card to save as a picture.
+
+**Boundaries:** the rule carries the date of its rate and is recalculated when the rate moves more than 3%. If no easy rule is close enough, the page says so and gives anchors only. Practice results stay on the device; no streaks or pressure to return.
+
+**Done when:** tests over all supported pairs prove that the stated error is true; the exercise works with a keyboard and a screen reader; nothing here can be mistaken for an exact conversion.
+
+### P-06 — A family sum
+
+**Outcome:** "Grandmother's first pay in Turin, 1965: 80 000 lire." The page answers that it buys what about 1030 € buys now (a figure from the shipped time machine), shows a street of that time and becomes a keepsake for the family.
+
+**Today:** the time machine answers the sum. There is no place for the story behind it, and nothing to keep or print.
+
+**Build:**
+
+- A gentle entry in the time machine: "Is there a sum your family remembers?" Whose it was, what it was for, the country, year and amount. All words are optional.
+- A keepsake in the engraved style (ADR-028): the sum then and now, the money people used, the period photograph when one is on file, sources in small print. A picture to send and a page made for printing.
+- The person's words stay in the browser until they choose to share. A shared link shows a preview of exactly what others will see.
+
+**Boundaries:** ADR-024: the page says what the sum buys at today's prices, never how rich the family was or how the pay compares with today's pay. The photograph is captioned as the place and year it shows, not as the family's street. Shared text is escaped, length-limited, kept out of search and can be reported. No AI writes the memory.
+
+**Done when:** all 27 countries work, including those with a changed currency; the print fits one A4 page; a shared link holds no more than its preview showed.
 
 ## Not planned
 

@@ -414,17 +414,19 @@ Reviewed on 23 December 2026 from search results only. Competitor pages could no
 | How to pay and tip | [Cash by Country](https://cashbycountry.com/), [Convertz](https://convertz.app/countries) for 49 countries | the advice sits beside the person's own sum and trip |
 | Is this price fair | [Fair Price](https://fairprice.tech/), from an AI estimate and traveller reports | planned (T-04): a dated published range, no AI estimate |
 | Money in the past | [navid.me](https://navid.me/free-tools/inflation-calculator) for 187 countries, [RealWorth](https://www.realworth.io/) with salaries | 27 countries, but across a border, with period photographs and a game |
+| Rules for converting in the head | [calcurate](https://calcurate.app/blog/mental-math-currency-conversion/), [worldmentalcalculation.com](https://worldmentalcalculation.com/fast-currency-conversion-in-your-head-without-a-calculator/) with a rule generator | planned (P-05): practice with real local prices |
+| An everyday habit in other cities | [RoutineSum](https://routinesum.com/) for coffee in nine cities, [Numbeo](https://www.numbeo.com/cost-of-living/comparison.jsp) for averages | planned (P-04): the person's own day, home and there |
 | Daily trip cost | [TravelBudget](https://travelbudget.co/) for 68 cities | planned (T-02): an answer for the person's own sum |
 
 **Reading:** no single idea is unique. We found nobody joining present value, value at home, value in the past, payment advice and a saved trip around one sum. That join is the position.
 
-| Judgement, 0–100 | Now | After T-01–T-23 | With P-01–P-03 as well |
+| Judgement, 0–100 | Now | After T-01–T-23 | With P-01–P-06 as well |
 | --- | --- | --- | --- |
-| Uniqueness of the whole | 72 | 82 | 90 |
-| Appeal and usefulness | 75 | 90 | 93 |
-| Hard to copy | 45 | 60 | 78 |
+| Uniqueness of the whole | 72 | 82 | 93 |
+| Appeal and usefulness | 75 | 90 | 96 |
+| Hard to copy | 45 | 60 | 80 |
 
-These are judgements, not measurements. The gain in uniqueness is smaller than the gain in appeal, because most planned tasks (search pages, languages, sign-in, reminders) are normal elsewhere. Competitors cover more countries. The lasting advantage would be our own dated price data (P-01), the care in presentation and the trust in sources.
+These are judgements, not measurements, and they assume good content, not only finished code. The gain from the T tasks in uniqueness is smaller than in appeal, because most planned tasks (search pages, languages, sign-in, reminders) are normal elsewhere. Competitors cover more countries. The lasting advantage would be our own dated price data (P-01), the care in presentation and the trust in sources.
 
 ## Non-goals
 
