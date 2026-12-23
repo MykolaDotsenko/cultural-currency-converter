@@ -1,0 +1,123 @@
+<details class="qa-shopping-product"
+         {% if product_context or product_lookup_message or public_prices_checked %}open{% endif %}>
+  <summary class="qa-tool-panel__toggle">Food product? Add its name by barcode</summary>
+  <p>
+    Open Food Facts can add the name, brand and pack size. The price always stays the one you
+    type.
+  </p>
+  <form method="get"
+        action="{% url 'shopping_calculation' %}"
+        class="qa-inline-form"
+        data-shopping-barcode-scanner>
+    <label class="qa-field__label" for="shopping-barcode">Barcode</label>
+    <input class="qa-text-input"
+           id="shopping-barcode"
+           name="barcode"
+           inputmode="numeric"
+           autocomplete="off"
+           maxlength="20"
+           value="{% if product_context %}{{ product_context.barcode }}{% endif %}"
+           placeholder="EAN / UPC / GTIN">
+    <button class="qa-secondary-button" type="submit">Look up product</button>
+    <button class="qa-secondary-button"
+            type="button"
+            data-shopping-scan-start
+            aria-controls="shopping-barcode-scanner-panel"
+            aria-describedby="shopping-barcode-scan-help"
+            hidden>Scan with camera</button>
+    <p class="qa-field__message" id="shopping-barcode-scan-help">
+      Camera pictures stay on your device. Check the code before you look it up.
+    </p>
+    <div class="qa-barcode-scanner"
+         id="shopping-barcode-scanner-panel"
+         data-shopping-scan-panel
+         hidden>
+      <video class="qa-barcode-scanner__preview"
+             data-shopping-scan-video
+             autoplay
+             muted
+             playsinline
+             aria-label="Live barcode camera preview">
+      </video>
+      <button class="qa-secondary-button" type="button" data-shopping-scan-stop>Stop camera</button>
+    </div>
+    <p class="qa-field__message"
+       role="status"
+       aria-live="polite"
+       data-shopping-scan-status></p>
+  </form>
+  {% if product_lookup_message %}
+    <div class="qa-inline-alert{% if product_lookup_message.tone == 'error' %} qa-inline-alert--error{% endif %}"
+         role="status">
+      <h4>{{ product_lookup_message.title }}</h4>
+      <p>{{ product_lookup_message.detail }}</p>
+    </div>
+  {% endif %}
+  {% if product_context %}
+    <div class="qa-price-list" data-product-match>
+      <h4 class="qa-price-list__place">{{ product_context.name }}</h4>
+      <ul class="qa-price-list__sources" aria-label="Product details">
+        {% if product_context.brands or product_context.quantity %}
+          <li>
+            {% if product_context.brands %}{{ product_context.brands }}{% endif %}
+            {% if product_context.brands and product_context.quantity %}·{% endif %}
+            {% if product_context.quantity %}{{ product_context.quantity }}{% endif %}
+          </li>
+        {% endif %}
+        {% if product_context.categories %}<li>{{ product_context.categories|join:", " }}</li>{% endif %}
+        <li>
+          Barcode {{ product_context.barcode }},
+          <a href="{{ product_context.source_url }}">{{ product_context.source_name }}</a>,
+          checked {{ product_context.retrieved_at }}
+        </li>
+      </ul>
+      <p class="qa-context-disclaimer">
+        Volunteers fill in Open Food Facts, so details can be missing. The product name
+        never changes your price or the rate.
+      </p>
+      {% if not public_prices_checked %}
+        <a class="qa-secondary-button"
+           href="{% url 'shopping_calculation' %}?barcode={{ product_context.barcode }}&amp;show_prices=1">See prices other people noted</a>
+      {% endif %}
+    </div>
+  {% endif %}
+  {% if public_prices_checked %}
+    <section class="qa-price-list" aria-labelledby="public-prices-title">
+      <h4 class="qa-price-list__place" id="public-prices-title">Prices other people noted</h4>
+      {% if public_prices_message %}
+        <p class="qa-field__message" role="status">{{ public_prices_message }}</p>
+      {% elif public_prices %}
+        <dl class="qa-price-list__rows">
+          {% for item in public_prices %}
+            <div class="qa-price-list__row">
+              <dt>
+                {{ item.location }}, {{ item.country_code }}
+                <small>
+                  {{ item.observed_at }}{% if item.discounted %}, on sale{% endif %} ·
+                  <a href="{{ item.source_url }}">price record #{{ item.proof_id }}</a>
+                </small>
+              </dt>
+              <dd>
+                {{ item.amount }} <abbr>{{ item.currency }}</abbr>
+              </dd>
+            </div>
+          {% endfor %}
+        </dl>
+        <div class="qa-context-disclaimer" role="note" data-public-price-sample>
+          <p>
+            {{ public_price_sample.count }} dated price{{ public_price_sample.count|pluralize }}
+            from {{ public_price_sample.place_count }} place{{ public_price_sample.place_count|pluralize }},
+            each for one unit and with proof on record. This is not a market average and not
+            today's price in your shop.
+            {% if public_price_sample.mixed_currencies %}The currencies differ, so do not compare the numbers directly.{% endif %}
+          </p>
+          <p>From Open Prices (ODbL). Your estimate always uses the price you type.</p>
+        </div>
+      {% else %}
+        <p class="qa-field__message" role="status">
+          Nobody has noted a price with proof for this product in the past year.
+        </p>
+      {% endif %}
+    </section>
+  {% endif %}
+</details>

@@ -1,0 +1,197 @@
+/* The words, the form and the place share one card. Used by Plan and Shopping. */
+@import "./place-preview.css";
+
+.qa-plan__card {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--color-ink) 9%, transparent);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--qa-shadow-premium);
+}
+
+.qa-plan__instrument {
+  min-inline-size: 0;
+  align-self: center;
+  padding: clamp(1.25rem, 4vw, 3rem);
+}
+
+.qa-shell .qa-plan__instrument h2 {
+  margin: 0 0 var(--qa-space-6);
+  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+}
+
+.qa-plan__form,
+.qa-plan__money {
+  display: grid;
+  gap: var(--qa-space-6) var(--qa-space-5);
+}
+
+.qa-plan__money {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+}
+
+/* A list beside a taller answer keeps its own height. */
+.qa-plan__money > .qa-field {
+  align-content: start;
+}
+
+.qa-shell .qa-plan__money .qa-text-input {
+  font-family: var(--font-display);
+  font-optical-sizing: none;
+  font-size: 1.9rem;
+}
+
+.qa-plan__form .qa-primary-button {
+  justify-self: start;
+}
+
+.qa-plan__place {
+  min-inline-size: 0;
+  background: var(--color-surface-soft);
+}
+
+.qa-plan__place > .qa-place-preview:has(> .qa-place-preview__picks) {
+  grid-template-rows: auto 1fr auto;
+  gap: var(--qa-space-3);
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+
+.qa-place-preview__lead,
+.qa-place-preview__credits {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-body-sm);
+}
+
+.qa-place-preview__credits {
+  font-size: 0.72rem;
+}
+
+.qa-place-preview__credits a {
+  color: inherit;
+}
+
+.qa-place-preview__picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(min(100%, 8rem), 34%), 1fr));
+  gap: var(--qa-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qa-place-preview__picks li {
+  position: relative;
+  display: grid;
+  min-inline-size: 0;
+  align-content: start;
+}
+
+.qa-place-preview__picks a {
+  margin-block-start: var(--qa-space-2);
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-optical-sizing: none;
+  font-size: 1.3rem;
+  text-decoration: none;
+}
+
+/* The whole tile is the target; its link stays one short name. */
+.qa-place-preview__picks a::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+  content: "";
+}
+
+.qa-place-preview__picks a:focus-visible {
+  outline: none;
+}
+
+.qa-place-preview__picks a:focus-visible::after {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.qa-place-preview__picks li > span:last-child {
+  color: var(--color-muted);
+  font-size: var(--text-body-sm);
+}
+
+/* One picture holds all four photographs; each tile shows its own quarter. */
+.qa-place-preview__tile {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-md);
+}
+
+.qa-place-preview__tile img {
+  position: absolute;
+  inset: 0;
+  inline-size: 200%;
+  block-size: 200%;
+  max-inline-size: none;
+}
+
+.qa-place-preview__tile:is(.qa-place-preview__tile--2, .qa-place-preview__tile--4) img {
+  inset-inline-start: -100%;
+}
+
+.qa-place-preview__tile:is(.qa-place-preview__tile--3, .qa-place-preview__tile--4) img {
+  inset-block-start: -100%;
+}
+
+.qa-plan__next {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--qa-space-5) var(--qa-space-8);
+  margin: clamp(2rem, 4vw, 3rem) 0 0;
+}
+
+.qa-plan__next > div {
+  padding-block-start: var(--qa-space-4);
+  border-block-start: 1px solid var(--qa-hairline);
+}
+
+.qa-plan__next dt {
+  font-family: var(--font-display);
+  font-optical-sizing: none;
+  font-size: 1.2rem;
+}
+
+.qa-plan__next dd {
+  margin: var(--qa-space-1) 0 0;
+  color: var(--color-muted);
+}
+
+@media (min-width: 60rem) {
+  .qa-plan__card {
+    min-block-size: 36rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .qa-place-preview__tile {
+    transition: translate 240ms var(--qa-ease-enter);
+  }
+
+  .qa-place-preview__picks li:hover .qa-place-preview__tile {
+    translate: 0 -3px;
+  }
+}
+
+@media (max-width: 30rem) {
+  .qa-plan__form .qa-primary-button {
+    inline-size: 100%;
+  }
+}
+
+@media (forced-colors: active) {
+  .qa-plan__card,
+  .qa-plan__next > div {
+    border-color: CanvasText;
+  }
+}

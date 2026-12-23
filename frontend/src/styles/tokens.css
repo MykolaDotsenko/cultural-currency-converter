@@ -8,30 +8,30 @@
   /* Headlines, places and sums of money. Everything a person operates stays in the system sans. */
   --font-display: "Atlas Display", "Atlas Display Fallback", ui-serif, Georgia, serif;
 
-  --color-canvas: #f5f2eb;
-  --color-surface: #fffdf9;
-  --color-surface-soft: #eeebe4;
+  --color-canvas: light-dark(#f5f2eb, #111513);
+  --color-surface: light-dark(#fffdf9, #1a1f1c);
+  --color-surface-soft: light-dark(#eeebe4, #232a26);
 
-  --color-ink: #171b19;
-  --color-muted: #666861;
-  --color-tertiary: #666961;
-  --color-inverse: #ffffff;
+  --color-ink: light-dark(#171b19, #f2ede1);
+  --color-muted: light-dark(#666861, #b6b3a8);
+  --color-tertiary: light-dark(#666961, #a9a79c);
+  --color-inverse: light-dark(#ffffff, #0f1a16);
 
-  --color-border-subtle: #dcd6cb;
-  --color-border-control: #aaa399;
+  --color-border-subtle: light-dark(#dcd6cb, #333b36);
+  --color-border-control: light-dark(#aaa399, #737b75);
 
-  --color-brand: #173f36;
-  --color-brand-hover: #0f312a;
-  --color-brand-soft: #e4ebe7;
+  --color-brand: light-dark(#173f36, #93cbb7);
+  --color-brand-hover: light-dark(#0f312a, #b5decf);
+  --color-brand-soft: light-dark(#e4ebe7, #213a32);
 
-  --color-history: #4b5964;
-  --color-history-soft: #e9ecee;
+  --color-history: light-dark(#4b5964, #a9bac6);
+  --color-history-soft: light-dark(#e9ecee, #232c32);
 
-  --color-warning: #9a5a13;
-  --color-warning-soft: #fff2d8;
-  --color-danger: #a93632;
-  --color-danger-soft: #fce8e7;
-  --color-focus: #173f36;
+  --color-warning: light-dark(#9a5a13, #e3b26b);
+  --color-warning-soft: light-dark(#fff2d8, #38290f);
+  --color-danger: light-dark(#a93632, #f2a29c);
+  --color-danger-soft: light-dark(#fce8e7, #43211f);
+  --color-focus: light-dark(#173f36, #a8dccb);
 
   --radius-sm: 0.375rem;
   --radius-md: 0.625rem;
@@ -39,7 +39,7 @@
   --radius-xl: 1.125rem;
   --radius-pill: 999px;
 
-  --shadow-overlay: 0 1.75rem 5rem rgb(23 27 25 / 0.16);
+  --shadow-overlay: 0 1.75rem 5rem light-dark(rgb(23 27 25 / 0.16), rgb(0 0 0 / 0.6));
 
   --text-display-page: clamp(2.75rem, 7vw, 5.75rem);
   --text-heading-2: clamp(1.5rem, 2.4vw, 2rem);
@@ -51,7 +51,8 @@
 }
 
 :root {
-  color-scheme: light;
+  /* Every token holds both themes. The device decides unless a person chose one (data-theme). */
+  color-scheme: light dark;
 
   --qa-space-1: 0.25rem;
   --qa-space-2: 0.5rem;
@@ -82,6 +83,24 @@
   --qa-context-accent: var(--color-brand);
   --qa-context-soft: var(--color-surface-soft);
   --qa-hairline: color-mix(in srgb, var(--color-ink) 14%, transparent);
-  --qa-shadow-premium: 0 1px 0 rgb(23 27 25 / 0.04), 0 2rem 5rem rgb(23 27 25 / 0.07);
-  --qa-accent-metal: #7a623d;
+  --qa-shadow-premium:
+    0 1px 0 rgb(23 27 25 / 0.04), 0 2rem 5rem light-dark(rgb(23 27 25 / 0.07), rgb(0 0 0 / 0.34));
+  --qa-accent-metal: light-dark(#7a623d, #d3b67d);
+  /* A deep field that stays dark in both themes, with light words on it. */
+  --qa-plate: #173f36;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* Paper is always light. */
+@media print {
+  :root:root:root {
+    color-scheme: light;
+  }
 }

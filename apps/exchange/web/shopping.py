@@ -12,10 +12,11 @@ from django.utils.formats import date_format
 from django.views.decorators.http import require_http_methods
 
 from apps.common.number_text import group_thousands
+from apps.countries.scene_presentation import place_scene_component
 from apps.countries.theme_profiles import country_theme_key
 from apps.exchange.cache import LatestQuoteGateway
 from apps.exchange.domain import FxDomainError
-from apps.exchange.forms import ShoppingCalculationForm
+from apps.exchange.forms import ShoppingCalculationForm, destination_reference
 from apps.exchange.open_prices_context import lookup_public_price_observations
 from apps.exchange.product_context import (
     ProductContextTokenError,
@@ -25,8 +26,13 @@ from apps.exchange.product_context import (
 )
 from apps.exchange.providers.base import FxProviderError
 from apps.exchange.services import quote_conversion
-from apps.exchange.shopping import ShoppingCalculationError, calculate_shopping_estimate
+from apps.exchange.shopping import (
+    SHOPPING_UNKNOWN_COSTS,
+    ShoppingCalculationError,
+    calculate_shopping_estimate,
+)
 from apps.exchange.shopping_snapshot import build_shopping_context_snapshot_token
+from apps.exchange.web.place_preview import SHOP_COUNTRIES, describe_place, suggested_places
 from apps.travel.models import SavedScenario, SavedScenarioKind
 from integrations.price_data import (
     OpenPricesRateLimited,
@@ -41,6 +47,19 @@ from integrations.product_data import (
 )
 
 logger = logging.getLogger("cultural_currency.exchange")
+
+# What the calculation names for other programs, said to a person.
+_UNKNOWN_COST_WORDS = dict(
+    zip(
+        SHOPPING_UNKNOWN_COSTS,
+        (
+            "Import duty, if your country charges it",
+            "Sales tax or VAT the shop has not shown",
+            "Card, bank or shop fees you did not enter",
+        ),
+        strict=True,
+    )
+)
 
 
 def _money_text(value, *, minor_units: int) -> str:
@@ -89,6 +108,15 @@ def _public_price_component(item: PublicPriceObservation) -> dict[str, object]:
     }
 
 
+def _extra_costs_open(form: ShoppingCalculationForm) -> bool:
+    """Keep the optional costs in sight once somebody has used them or must correct them."""
+
+    names = ("known_fees", "fx_markup_percent")
+    if any(form[name].errors for name in names):
+        return True
+    return any(str(form[name].value() or "0").strip("0.,") for name in names)
+
+
 @require_http_methods(["GET", "POST"])
 def shopping_calculation_view(
     request: HttpRequest,
@@ -97,6 +125,7 @@ def shopping_calculation_view(
 ) -> HttpResponse:
     """Calculate one explicit foreign-purchase estimate through canonical FX."""
 
+    places = destination_reference()
     initial = None
     if request.method == "GET":
         initial = {
@@ -112,6 +141,10 @@ def shopping_calculation_view(
             )
             if request.GET.get(key) is not None
         }
+        country = initial.get("purchase_country", "")
+        place = describe_place(country, places) if country else None
+        if place is not None:
+            initial.setdefault("purchase_currency", place["currency_code"])
     form = ShoppingCalculationForm(
         request.POST if request.method == "POST" else None,
         initial=initial,
@@ -254,6 +287,10 @@ def shopping_calculation_view(
                 "purchase_country_code": purchase_country.iso2 if purchase_country else "",
                 "purchase_country_name": purchase_country.name if purchase_country else "",
                 "theme": country_theme_key(purchase_country.iso2) if purchase_country else "",
+                "scene": place_scene_component(purchase_country.iso2, "")
+                if purchase_country
+                else None,
+                "has_markup": assumptions.fx_markup_percent > 0,
                 "purchase_currency": purchase_currency.code,
                 "home_currency": home_currency.code,
                 "item_price": _money_text(
@@ -291,7 +328,9 @@ def shopping_calculation_view(
                     or "Provider attribution unavailable"
                 ),
                 "stale": conversion.stale,
-                "unknown_costs": estimate.unknown_costs,
+                "unknown_costs": tuple(
+                    _UNKNOWN_COST_WORDS[cost] for cost in estimate.unknown_costs
+                ),
                 "product": (
                     _product_component(product_identity) if product_identity is not None else None
                 ),
@@ -327,6 +366,10 @@ def shopping_calculation_view(
         request,
         "pages/shopping.html",
         {
+            "place": describe_place(str(form["purchase_country"].value() or ""), places),
+            "suggested_places": suggested_places(places, SHOP_COUNTRIES),
+            "shopping_picks": True,
+            "extra_costs_open": _extra_costs_open(form),
             "form": form,
             "shopping": component,
             "matching_saved_trips": matching_saved_trips,

@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 import pytest
 from django.core.management import call_command
+from django.test import override_settings
 from django.urls import reverse
 
 from apps.exchange.forms import destination_reference
@@ -54,6 +55,7 @@ def test_preview_accepts_only_reading(client, places):
     assert client.post(reverse("place_preview")).status_code == 405
 
 
+@override_settings(VITE_DEV_SERVER_ENABLED=True)
 def test_a_link_with_a_place_shows_it_without_scripts(client, places):
     plan = client.get(reverse("destination_mode"), {"destination": "FR:paris"}).content.decode()
     compare = client.get(

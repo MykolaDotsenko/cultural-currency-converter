@@ -227,7 +227,9 @@ Shopping is an explicit foreign-purchase planning surface, not a second converte
 **Item price + shipping + known fees → purchase-currency total → current reference FX → home-currency reference cost → optional markup assumption**
 
 - the entry GET performs no FX request;
-- purchase country is optional, but when supplied its current currency relationship is validated before provider access;
+- purchase country is optional; choosing one shows the place and sets the purchase currency, and the pair is still validated before provider access;
+- fees and card markup are folded until somebody uses them or must correct them;
+- the answer is one engraved plate beside a photograph of the country, then a receipt that adds up line by line, then what is not included in plain words;
 - purchase currency and home currency must differ;
 - item price, shipping and known fees are all purchase-currency inputs;
 - only the explicit total is sent through the canonical current FX path;

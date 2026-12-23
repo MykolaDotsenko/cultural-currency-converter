@@ -1,0 +1,160 @@
+{% load engraving %}
+<section class="qa-shop-result"
+         {% if shopping.theme %}data-country-theme="{{ shopping.theme }}"{% endif %}
+         aria-labelledby="shopping-result-title">
+  <div class="qa-shop-result__card{% if not shopping.scene %} qa-shop-result__card--plain{% endif %}">
+    <div class="qa-note-plate qa-shop-result__plate">
+      {% engraving shopping.purchase_currency "note" %}
+      <h2 id="shopping-result-title">
+        {% if shopping.product %}{{ shopping.product.name }}{% elif shopping.purchase_country_name %}Bought in {{ shopping.purchase_country_name }}{% else %}Bought in {{ shopping.purchase_currency }}{% endif %}
+      </h2>
+      <p class="qa-shop-result__amount">
+        {{ shopping.estimated_home_cost }} <span>{{ shopping.home_currency }}</span>
+      </p>
+      <p>
+        {{ shopping.purchase_total }} {{ shopping.purchase_currency }} in total, at the rate of {{ shopping.effective_date }}{% if shopping.has_markup %} with your card markup{% endif %}.
+      </p>
+      {% if shopping.stale %}<p>This is an older rate: today's was not available.</p>{% endif %}
+    </div>
+    {% if shopping.scene %}
+      {% include "components/country/landmark_cover.html" with scene=shopping.scene modifier="preview" sizes="(min-width: 60rem) 36rem, 100vw" %}
+    {% endif %}
+  </div>
+  <div class="qa-shop-result__below">
+    <div class="qa-shop-receipt">
+      <h3>How it adds up</h3>
+      <dl>
+        {% if shopping.product.brands or shopping.product.quantity %}
+          <div>
+            <dt>Product</dt>
+            <dd>
+              {{ shopping.product.brands }}
+              {% if shopping.product.brands and shopping.product.quantity %}·{% endif %}
+              {{ shopping.product.quantity }}
+            </dd>
+          </div>
+        {% endif %}
+        <div>
+          <dt>Price</dt>
+          <dd>
+            {{ shopping.item_price }} {{ shopping.purchase_currency }}
+          </dd>
+        </div>
+        <div>
+          <dt>Shipping</dt>
+          <dd>
+            {{ shopping.shipping }} {{ shopping.purchase_currency }}
+          </dd>
+        </div>
+        <div>
+          <dt>Fees you know about</dt>
+          <dd>
+            {{ shopping.known_fees }} {{ shopping.purchase_currency }}
+          </dd>
+        </div>
+        <div>
+          <dt>At the reference rate</dt>
+          <dd>
+            {{ shopping.reference_home_cost }} {{ shopping.home_currency }}
+          </dd>
+        </div>
+        <div>
+          <dt>Card markup, {{ shopping.fx_markup_percent }}%</dt>
+          <dd>
+            {{ shopping.fx_markup_cost }} {{ shopping.home_currency }}
+          </dd>
+        </div>
+        <div class="qa-shop-receipt__total">
+          <dt>Cost at home</dt>
+          <dd>
+            {{ shopping.estimated_home_cost }} {{ shopping.home_currency }}
+          </dd>
+        </div>
+      </dl>
+      <p class="qa-context-disclaimer">Rate: {{ shopping.providers }}, {{ shopping.effective_date }}</p>
+    </div>
+    <div class="qa-shop-result__side">
+      <div role="note">
+        <h3>Not included</h3>
+        <ul>
+          {% for item in shopping.unknown_costs %}<li>{{ item }}</li>{% endfor %}
+        </ul>
+        <p class="qa-context-disclaimer">
+          An estimate for orientation, not a quote from a card, bank, shop or customs office.
+        </p>
+      </div>
+      <div class="qa-payment-estimate__actions">
+        {% if user.is_authenticated %}
+          <form method="post" action="{% url 'save_shopping_scenario' %}">
+            {% csrf_token %}
+            <input type="hidden"
+                   name="shopping_context_token"
+                   value="{{ shopping.save_token }}">
+            <div class="qa-field">
+              <label class="qa-field__label" for="shopping-save-title">Save as</label>
+              <input class="qa-text-input"
+                     id="shopping-save-title"
+                     name="title"
+                     maxlength="120"
+                     autocomplete="off"
+                     placeholder="Optional purchase name">
+              <p class="qa-field__message">We keep these numbers and the rate, not shop or card details.</p>
+            </div>
+            <button class="qa-primary-button" type="submit">Save Shopping estimate</button>
+          </form>
+        {% else %}
+          <p class="qa-context-disclaimer">Sign in to keep this estimate with its rate and date.</p>
+          <a class="qa-secondary-button qa-payment-estimate__sign-in"
+             href="{% url 'login' %}?next={% url 'shopping_calculation' %}">Sign in to save</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% if user.is_authenticated %}
+  <section class="qa-shopping-trip-handoff"
+           data-shopping-trip-handoff
+           aria-labelledby="shopping-trip-handoff-title">
+    <div class="qa-shopping-trip-handoff__intro">
+      <p class="qa-foundation-kicker">Your saved trip</p>
+      <h3 id="shopping-trip-handoff-title">Make this estimate useful on your journey.</h3>
+      <p>
+        {% if matching_saved_trips %}
+          This purchase is in {{ shopping.purchase_currency }}. You can review
+          its explicit item, shipping and known-fee total against a matching
+          saved trip. It will <strong>not</strong> count as spend until you confirm it.
+        {% else %}
+          No saved country-and-currency-matched budget is available for this purchase.
+          Create a trip budget for this destination to review spending there.
+        {% endif %}
+      </p>
+    </div>
+    {% if matching_saved_trips %}
+      <div class="qa-shopping-trip-handoff__destinations">
+        {% for trip in matching_saved_trips %}
+          <form method="post" action="{{ trip.review_url }}" data-shopping-trip-form>
+            {% csrf_token %}
+            <input type="hidden"
+                   name="shopping_context_token"
+                   value="{{ shopping.save_token }}">
+            <div class="qa-shopping-trip-handoff__trip">
+              <span class="qa-foundation-kicker">Saved budget</span>
+              <strong>{{ trip.title }}</strong>
+              <span class="qa-shopping-trip-handoff__amount">
+                {{ shopping.purchase_total }} {{ shopping.purchase_currency }} · candidate, not confirmed
+              </span>
+              <button class="qa-secondary-button"
+                      type="submit">Review in this trip <span aria-hidden="true">↗</span></button>
+            </div>
+          </form>
+        {% endfor %}
+      </div>
+    {% else %}
+      <a class="qa-secondary-button" href="{% url 'saved_state' %}">Explore saved trips</a>
+    {% endif %}
+    <p class="qa-shopping-trip-handoff__disclaimer">
+      Only amounts actually paid should be added to confirmed spend.
+      Unpaid shipping, fees or estimated costs should not be recorded automatically.
+    </p>
+  </section>
+{% endif %}

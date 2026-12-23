@@ -617,16 +617,16 @@ class PaymentEstimateForm(forms.Form):
 class ShoppingCalculationForm(forms.Form):
     """Explicit foreign-purchase inputs for the canonical shopping calculation."""
 
-    purchase_country = forms.ChoiceField(required=False, label="Purchase country")
-    purchase_currency = forms.ChoiceField(label="Purchase currency")
-    home_currency = forms.ChoiceField(label="Your home currency")
-    item_price = forms.CharField(max_length=64, label="Item price")
+    purchase_country = forms.ChoiceField(required=False, label="Where is the shop?")
+    purchase_currency = forms.ChoiceField(label="Price is in")
+    home_currency = forms.ChoiceField(label="Your currency")
+    item_price = forms.CharField(max_length=64, label="Price")
     shipping = forms.CharField(required=False, max_length=64, initial="0", label="Shipping")
     known_fees = forms.CharField(
         required=False,
         max_length=64,
         initial="0",
-        label="Known fees",
+        label="Fees you know about",
     )
     fx_markup_percent = forms.DecimalField(
         required=False,
@@ -635,7 +635,7 @@ class ShoppingCalculationForm(forms.Form):
         max_digits=5,
         decimal_places=2,
         initial=Decimal("0"),
-        label="FX markup assumption",
+        label="Card or bank markup",
         widget=forms.NumberInput(
             attrs={
                 "class": "qa-text-input",
@@ -655,16 +655,19 @@ class ShoppingCalculationForm(forms.Form):
         self._country_by_code = {country.iso2: country for country in countries}
 
         currency_choices = [
-            (currency.code, f"{currency.name} · {currency.code}") for currency in currencies
+            (currency.code, f"{currency.code} · {currency.name}") for currency in currencies
         ]
         self.fields["purchase_currency"].choices = currency_choices
         self.fields["home_currency"].choices = currency_choices
-        self.fields["purchase_country"].choices = [("", "No country context")] + [
-            (country.iso2, f"{country.name} · {country.iso2}") for country in countries
+        self.fields["purchase_country"].choices = [("", "Choose a country")] + [
+            (country.iso2, country.name) for country in countries
         ]
 
         for field_name in ("purchase_country", "purchase_currency", "home_currency"):
             self.fields[field_name].widget.attrs["class"] = "qa-native-select"
+        self.fields["purchase_country"].widget.attrs.update(
+            _place_preview_attrs("destination-preview")
+        )
         for field_name in ("item_price", "shipping", "known_fees"):
             self.fields[field_name].widget.attrs.update(
                 {
@@ -728,8 +731,8 @@ class ShoppingCalculationForm(forms.Form):
             if not current_pair:
                 self.add_error(
                     "purchase_currency",
-                    "Choose a currency currently associated with this purchase country, "
-                    "or remove the country context.",
+                    "This country uses another currency. Choose its currency, "
+                    "or leave the country out.",
                 )
 
         if purchase_currency is not None:

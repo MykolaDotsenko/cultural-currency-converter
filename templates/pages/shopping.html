@@ -1,13 +1,15 @@
 {% extends "base.html" %}
+{% load vite %}
 {% block title %}Shopping estimate · Cultural Currency Converter{% endblock %}
 {% block head_meta %}
   <meta name="description"
-        content="Estimate a foreign-currency purchase from explicit item, shipping, known-fee and FX-markup assumptions using a sourced reference rate.">
+        content="See what a purchase in another currency costs in your own money, with shipping, fees and card markup.">
+  {% vite_asset "frontend/src/styles/pages/shopping.css" %}
 {% endblock %}
 {% block content %}
   <section class="qa-foundation-intro qa-shopping-intro"
            aria-labelledby="shopping-title">
-    <p class="qa-foundation-kicker">Shopping mode</p>
+    <p class="qa-foundation-kicker">Shopping</p>
     <h1 id="shopping-title">Price abroad, cost at home.</h1>
     {% if not shopping %}
       <p class="qa-foundation-lede">
@@ -15,444 +17,39 @@
       </p>
     {% endif %}
   </section>
-  <section class="qa-destination-mode{% if shopping %} qa-destination-mode--folded{% endif %}"
-           aria-labelledby="shopping-form-title">
-    <details class="qa-tool-panel qa-destination-mode__instrument"
-             {% if not shopping %}open{% endif %}>
-      <summary class="qa-tool-panel__toggle"
-               {% if not shopping %}hidden{% endif %}>Change the price or costs</summary>
-      <div class="qa-destination-mode__heading">
-        <h2 id="shopping-form-title">What does it cost?</h2>
-      </div>
-      {% if form.errors %}
-        <div class="qa-inline-alert qa-inline-alert--error"
-             id="shopping-errors"
-             role="alert"
-             tabindex="-1">
-          <h3>Check these details</h3>
-          <ul class="qa-error-summary">
-            {% for field in form %}
-              {% for error in field.errors %}
-                <li><a href="#{{ field.id_for_label }}">{{ field.label }}: {{ error }}</a></li>
-              {% endfor %}
-            {% endfor %}
-            {% for error in form.non_field_errors %}
-              <li>{{ error }}</li>
-            {% endfor %}
-          </ul>
-        </div>
-      {% endif %}
-      {% if shopping_error %}
-        <div class="qa-inline-alert qa-inline-alert--error" role="alert">
-          <h3>{{ shopping_error.title }}</h3>
-          <p>{{ shopping_error.detail }}</p>
-        </div>
-      {% endif %}
-      {% if reference_data_ready %}
-        <form method="post"
-              action="{% url 'shopping_calculation' %}"
-              class="qa-destination-mode__form">
-          {% csrf_token %}
-          {% if product_context_token %}
-            <input type="hidden"
-                   name="product_context_token"
-                   value="{{ product_context_token }}">
-          {% endif %}
-          <div class="qa-field{% if form.purchase_country.errors %} qa-field--error{% endif %}">
-            <label class="qa-field__label"
-                   for="{{ form.purchase_country.id_for_label }}">Purchase country</label>
-            {{ form.purchase_country }}
-            {% if form.purchase_country.errors %}
-              <p class="qa-field__message qa-field__message--error"
-                 id="purchase_country-error">{{ form.purchase_country.errors.0 }}</p>
-            {% else %}
-              <p class="qa-field__message">Optional. Used to check that the currency fits.</p>
-            {% endif %}
-          </div>
-          <div class="qa-destination-mode__money">
-            <div class="qa-field{% if form.purchase_currency.errors %} qa-field--error{% endif %}">
-              <label class="qa-field__label"
-                     for="{{ form.purchase_currency.id_for_label }}">Purchase currency</label>
-              {{ form.purchase_currency }}
-              {% if form.purchase_currency.errors %}
-                <p class="qa-field__message qa-field__message--error"
-                   id="purchase_currency-error">{{ form.purchase_currency.errors.0 }}</p>
-              {% endif %}
-            </div>
-            <div class="qa-field{% if form.home_currency.errors %} qa-field--error{% endif %}">
-              <label class="qa-field__label"
-                     for="{{ form.home_currency.id_for_label }}">Your home currency</label>
-              {{ form.home_currency }}
-              {% if form.home_currency.errors %}
-                <p class="qa-field__message qa-field__message--error"
-                   id="home_currency-error">{{ form.home_currency.errors.0 }}</p>
-              {% endif %}
-            </div>
-          </div>
-          <div class="qa-destination-mode__money">
-            <div class="qa-field{% if form.item_price.errors %} qa-field--error{% endif %}">
-              <label class="qa-field__label"
-                     for="{{ form.item_price.id_for_label }}">Item price</label>
-              {{ form.item_price }}
-              {% if form.item_price.errors %}
-                <p class="qa-field__message qa-field__message--error"
-                   id="item_price-error">{{ form.item_price.errors.0 }}</p>
-              {% endif %}
-            </div>
-            <div class="qa-field{% if form.shipping.errors %} qa-field--error{% endif %}">
-              <label class="qa-field__label" for="{{ form.shipping.id_for_label }}">Shipping</label>
-              {{ form.shipping }}
-              {% if form.shipping.errors %}
-                <p class="qa-field__message qa-field__message--error"
-                   id="shipping-error">{{ form.shipping.errors.0 }}</p>
-              {% endif %}
-            </div>
-          </div>
-          <div class="qa-destination-mode__money">
-            <div class="qa-field{% if form.known_fees.errors %} qa-field--error{% endif %}">
-              <label class="qa-field__label"
-                     for="{{ form.known_fees.id_for_label }}">Known fees</label>
-              {{ form.known_fees }}
-              {% if form.known_fees.errors %}
-                <p class="qa-field__message qa-field__message--error"
-                   id="known_fees-error">{{ form.known_fees.errors.0 }}</p>
-              {% else %}
-                <p class="qa-field__message">Optional, in the purchase currency.</p>
-              {% endif %}
-            </div>
-            <div class="qa-field{% if form.fx_markup_percent.errors %} qa-field--error{% endif %}">
-              <label class="qa-field__label"
-                     for="{{ form.fx_markup_percent.id_for_label }}">Card or bank markup, %</label>
-              {{ form.fx_markup_percent }}
-              {% if form.fx_markup_percent.errors %}
-                <p class="qa-field__message qa-field__message--error"
-                   id="fx_markup_percent-error">{{ form.fx_markup_percent.errors.0 }}</p>
-              {% else %}
-                <p class="qa-field__message">Optional. Use the figure from your own card terms.</p>
-              {% endif %}
-            </div>
-          </div>
-          <div class="qa-destination-mode__action">
-            <button class="qa-primary-button" type="submit">Estimate purchase cost</button>
-            <p>The rate is requested only after you submit.</p>
-          </div>
-        </form>
-      {% else %}
-        <div class="qa-inline-alert" role="status">
-          <h3>Current currency reference data is unavailable.</h3>
-          <p>Shopping mode needs at least two active currencies. The main converter remains available.</p>
-          <a class="qa-secondary-button" href="{% url 'converter' %}">Open converter</a>
-        </div>
-      {% endif %}
-      <details class="qa-shopping-product"
-               {% if product_context or product_lookup_message or public_prices_checked %}open{% endif %}>
-        <summary class="qa-tool-panel__toggle">Food product? Add its name by barcode</summary>
-        <p>
-          Open Food Facts can add the name, brand and pack size. The price always stays the one you
-          type.
-        </p>
-        <form method="get"
-              action="{% url 'shopping_calculation' %}"
-              class="qa-inline-form"
-              data-shopping-barcode-scanner>
-          <label class="qa-field__label" for="shopping-barcode">Barcode</label>
-          <input class="qa-text-input"
-                 id="shopping-barcode"
-                 name="barcode"
-                 inputmode="numeric"
-                 autocomplete="off"
-                 maxlength="20"
-                 value="{% if product_context %}{{ product_context.barcode }}{% endif %}"
-                 placeholder="EAN / UPC / GTIN">
-          <button class="qa-secondary-button" type="submit">Look up product</button>
-          <button class="qa-secondary-button"
-                  type="button"
-                  data-shopping-scan-start
-                  aria-controls="shopping-barcode-scanner-panel"
-                  aria-describedby="shopping-barcode-scan-help"
-                  hidden>Scan with camera</button>
-          <p class="qa-field__message" id="shopping-barcode-scan-help">
-            Camera pictures stay on your device. Check the code before you look it up.
-          </p>
-          <div class="qa-barcode-scanner"
-               id="shopping-barcode-scanner-panel"
-               data-shopping-scan-panel
-               hidden>
-            <video class="qa-barcode-scanner__preview"
-                   data-shopping-scan-video
-                   autoplay
-                   muted
-                   playsinline
-                   aria-label="Live barcode camera preview">
-            </video>
-            <button class="qa-secondary-button"
-                    type="button"
-                    data-shopping-scan-stop>Stop camera</button>
-          </div>
-          <p class="qa-field__message"
-             role="status"
-             aria-live="polite"
-             data-shopping-scan-status></p>
-        </form>
-        {% if product_lookup_message %}
-          <div class="qa-inline-alert{% if product_lookup_message.tone == 'error' %} qa-inline-alert--error{% endif %}"
-               role="status">
-            <h4>{{ product_lookup_message.title }}</h4>
-            <p>{{ product_lookup_message.detail }}</p>
-          </div>
-        {% endif %}
-        {% if product_context %}
-          <div class="qa-price-list" data-product-match>
-            <h4 class="qa-price-list__place">{{ product_context.name }}</h4>
-            <ul class="qa-price-list__sources" aria-label="Product details">
-              {% if product_context.brands or product_context.quantity %}
-                <li>
-                  {% if product_context.brands %}{{ product_context.brands }}{% endif %}
-                  {% if product_context.brands and product_context.quantity %}·{% endif %}
-                  {% if product_context.quantity %}{{ product_context.quantity }}{% endif %}
-                </li>
-              {% endif %}
-              {% if product_context.categories %}<li>{{ product_context.categories|join:", " }}</li>{% endif %}
-              <li>
-                Barcode {{ product_context.barcode }},
-                <a href="{{ product_context.source_url }}">{{ product_context.source_name }}</a>,
-                checked {{ product_context.retrieved_at }}
-              </li>
-            </ul>
-            <p class="qa-context-disclaimer">
-              Volunteers fill in Open Food Facts, so details can be missing. The product name
-              never changes your price or the rate.
-            </p>
-            {% if not public_prices_checked %}
-              <a class="qa-secondary-button"
-                 href="{% url 'shopping_calculation' %}?barcode={{ product_context.barcode }}&amp;show_prices=1">See prices other people noted</a>
-            {% endif %}
-          </div>
-        {% endif %}
-        {% if public_prices_checked %}
-          <section class="qa-price-list" aria-labelledby="public-prices-title">
-            <h4 class="qa-price-list__place" id="public-prices-title">Prices other people noted</h4>
-            {% if public_prices_message %}
-              <p class="qa-field__message" role="status">{{ public_prices_message }}</p>
-            {% elif public_prices %}
-              <dl class="qa-price-list__rows">
-                {% for item in public_prices %}
-                  <div class="qa-price-list__row">
-                    <dt>
-                      {{ item.location }}, {{ item.country_code }}
-                      <small>
-                        {{ item.observed_at }}{% if item.discounted %}, on sale{% endif %} ·
-                        <a href="{{ item.source_url }}">price record #{{ item.proof_id }}</a>
-                      </small>
-                    </dt>
-                    <dd>
-                      {{ item.amount }} <abbr>{{ item.currency }}</abbr>
-                    </dd>
-                  </div>
-                {% endfor %}
-              </dl>
-              <div class="qa-context-disclaimer" role="note" data-public-price-sample>
-                <p>
-                  {{ public_price_sample.count }} dated price{{ public_price_sample.count|pluralize }}
-                  from {{ public_price_sample.place_count }} place{{ public_price_sample.place_count|pluralize }},
-                  each for one unit and with proof on record. This is not a market average and not
-                  today's price in your shop.
-                  {% if public_price_sample.mixed_currencies %}The currencies differ, so do not compare the numbers directly.{% endif %}
-                </p>
-                <p>From Open Prices (ODbL). Your estimate always uses the price you type.</p>
-              </div>
-            {% else %}
-              <p class="qa-field__message" role="status">
-                Nobody has noted a price with proof for this product in the past year.
-              </p>
-            {% endif %}
-          </section>
-        {% endif %}
-      </details>
-    </details>
-    {% if not shopping %}
-      <aside class="qa-destination-mode__principles"
-             aria-label="What this estimate means">
-        <p class="qa-foundation-kicker">What this estimate means</p>
-        <dl>
-          <div>
-            <dt>Known total</dt>
-            <dd>
-              The item, shipping and any fees you enter.
-            </dd>
-          </div>
-          <div>
-            <dt>Exchange rate</dt>
-            <dd>
-              A reference rate, shown with its date and source.
-            </dd>
-          </div>
-          <div>
-            <dt>Unknown costs</dt>
-            <dd>
-              Duties, taxes and card fees you did not enter are listed, never guessed.
-            </dd>
-          </div>
-        </dl>
-      </aside>
-    {% endif %}
-  </section>
   {% if shopping %}
-    <section class="qa-payment-estimate qa-country-atmosphere"
-             {% if shopping.theme %}data-country-theme="{{ shopping.theme }}"{% endif %}
-             aria-labelledby="shopping-result-title">
-      <div class="qa-payment-estimate__heading">
+    {% include "components/shopping/result.html" %}
+    <details class="qa-tool-panel qa-shop-again">
+      <summary class="qa-tool-panel__toggle">Change the price or costs</summary>
+      <div class="qa-shop-again__form">
+        {% include "components/shopping/form.html" %}
+        {% include "components/shopping/product.html" %}
+      </div>
+    </details>
+  {% else %}
+    <section class="qa-plan" aria-labelledby="shopping-form-title">
+      {% include "components/shopping/form.html" %}
+      {% include "components/shopping/product.html" %}
+      <dl class="qa-plan__next" aria-label="What the answer includes">
         <div>
-          <p class="qa-foundation-kicker">Shopping estimate</p>
-          <h2 id="shopping-result-title">
-            {% if shopping.purchase_country_name %}
-              {{ shopping.purchase_country_name }}
-            {% else %}
-              {{ shopping.purchase_currency }}
-            {% endif %}
-            purchase
-          </h2>
-          <p>The cost at the reference rate, plus the markup you entered.</p>
+          <dt>Everything you enter</dt>
+          <dd>
+            The price, shipping and any fees, added up in the shop's currency.
+          </dd>
         </div>
-        <p class="qa-payment-estimate__reference">
-          {{ shopping.purchase_total }} {{ shopping.purchase_currency }} in total
-        </p>
-      </div>
-      <div class="qa-payment-estimate__result">
-        <p class="qa-payment-estimate__amount">
-          {{ shopping.estimated_home_cost }} <span>{{ shopping.home_currency }}</span>
-        </p>
-        <dl class="qa-payment-estimate__facts">
-          {% if shopping.product %}
-            <div>
-              <dt>Product</dt>
-              <dd>
-                {{ shopping.product.name }}
-                {% if shopping.product.brands %}· {{ shopping.product.brands }}{% endif %}
-                {% if shopping.product.quantity %}· {{ shopping.product.quantity }}{% endif %}
-              </dd>
-            </div>
-          {% endif %}
-          <div>
-            <dt>Item</dt>
-            <dd>
-              {{ shopping.item_price }} {{ shopping.purchase_currency }}
-            </dd>
-          </div>
-          <div>
-            <dt>Shipping</dt>
-            <dd>
-              {{ shopping.shipping }} {{ shopping.purchase_currency }}
-            </dd>
-          </div>
-          <div>
-            <dt>Known fees</dt>
-            <dd>
-              {{ shopping.known_fees }} {{ shopping.purchase_currency }}
-            </dd>
-          </div>
-          <div>
-            <dt>At the reference rate</dt>
-            <dd>
-              {{ shopping.reference_home_cost }} {{ shopping.home_currency }}
-            </dd>
-          </div>
-          <div>
-            <dt>Your markup</dt>
-            <dd>
-              {{ shopping.fx_markup_percent }}% · {{ shopping.fx_markup_cost }} {{ shopping.home_currency }}
-            </dd>
-          </div>
-          <div>
-            <dt>Rate date and source</dt>
-            <dd>
-              {{ shopping.effective_date }} · {{ shopping.providers }}
-              {% if shopping.stale %}· stale fallback{% endif %}
-            </dd>
-          </div>
-        </dl>
-      </div>
-      <div class="qa-context-freshness-note" role="note">
-        <strong>Not included:</strong>
-        <ul>
-          {% for item in shopping.unknown_costs %}<li>{{ item }}</li>{% endfor %}
-        </ul>
-      </div>
-      <p class="qa-context-disclaimer">
-        An estimate for orientation, not a quote from a card, bank, shop or customs office.
-      </p>
-      <div class="qa-payment-estimate__actions">
-        {% if user.is_authenticated %}
-          <form method="post" action="{% url 'save_shopping_scenario' %}">
-            {% csrf_token %}
-            <input type="hidden"
-                   name="shopping_context_token"
-                   value="{{ shopping.save_token }}">
-            <div class="qa-field">
-              <label class="qa-field__label" for="shopping-save-title">Save as</label>
-              <input class="qa-text-input"
-                     id="shopping-save-title"
-                     name="title"
-                     maxlength="120"
-                     autocomplete="off"
-                     placeholder="Optional purchase name">
-              <p class="qa-field__message">We keep these numbers and the rate, not shop or card details.</p>
-            </div>
-            <button class="qa-primary-button" type="submit">Save Shopping estimate</button>
-          </form>
-        {% else %}
-          <p class="qa-context-disclaimer">Sign in to keep this estimate with its rate and date.</p>
-          <a class="qa-secondary-button qa-payment-estimate__sign-in"
-             href="{% url 'login' %}?next={% url 'shopping_calculation' %}">Sign in to save</a>
-        {% endif %}
-      </div>
+        <div>
+          <dt>A dated exchange rate</dt>
+          <dd>
+            A reference rate, shown with its date and source.
+          </dd>
+        </div>
+        <div>
+          <dt>Unknown costs</dt>
+          <dd>
+            Duties, taxes and card fees you did not enter are listed, never guessed.
+          </dd>
+        </div>
+      </dl>
     </section>
-    {% if user.is_authenticated %}
-      <section class="qa-shopping-trip-handoff"
-               data-shopping-trip-handoff
-               aria-labelledby="shopping-trip-handoff-title">
-        <div class="qa-shopping-trip-handoff__intro">
-          <p class="qa-foundation-kicker">Your saved trip</p>
-          <h3 id="shopping-trip-handoff-title">Make this estimate useful on your journey.</h3>
-          <p>
-            {% if matching_saved_trips %}
-              This purchase is in {{ shopping.purchase_currency }}. You can review
-              its explicit item, shipping and known-fee total against a matching
-              saved trip. It will <strong>not</strong> count as spend until you confirm it.
-            {% else %}
-              No saved country-and-currency-matched budget is available for this purchase.
-              Create a trip budget for this destination to review spending there.
-            {% endif %}
-          </p>
-        </div>
-        {% if matching_saved_trips %}
-          <div class="qa-shopping-trip-handoff__destinations">
-            {% for trip in matching_saved_trips %}
-              <form method="post" action="{{ trip.review_url }}" data-shopping-trip-form>
-                {% csrf_token %}
-                <input type="hidden"
-                       name="shopping_context_token"
-                       value="{{ shopping.save_token }}">
-                <div class="qa-shopping-trip-handoff__trip">
-                  <span class="qa-foundation-kicker">Saved budget</span>
-                  <strong>{{ trip.title }}</strong>
-                  <span class="qa-shopping-trip-handoff__amount">
-                    {{ shopping.purchase_total }} {{ shopping.purchase_currency }} · candidate, not confirmed
-                  </span>
-                  <button class="qa-secondary-button"
-                          type="submit">Review in this trip <span aria-hidden="true">↗</span></button>
-                </div>
-              </form>
-            {% endfor %}
-          </div>
-        {% else %}
-          <a class="qa-secondary-button" href="{% url 'saved_state' %}">Explore saved trips</a>
-        {% endif %}
-        <p class="qa-shopping-trip-handoff__disclaimer">
-          Only amounts actually paid should be added to confirmed spend.
-          Unpaid shipping, fees or estimated costs should not be recorded automatically.
-        </p>
-      </section>
-    {% endif %}
   {% endif %}
 {% endblock %}

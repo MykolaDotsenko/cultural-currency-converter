@@ -77,7 +77,7 @@ On a phone the index keeps only the region names, because the cards follow right
 
 ### Place beside a form
 
-Plan and Compare show the chosen place while the form is still being filled in: a photograph with its landmark name and credit, and on Plan the engraved plate with the currency. In Compare each half waits as an engraved plate until its place is chosen. The preview reads names and photographs only, never a rate. The four suggestions on Plan share one picture file (`scripts/build_suggested_places.py`), so they cost one request.
+Plan, Compare and Shopping show the chosen place while the form is still being filled in: a photograph with its landmark name and credit, and on Plan and Shopping the engraved plate with the currency. In Compare each half waits as an engraved plate until its place is chosen. The preview reads names and photographs only, never a rate. The four suggestions on Plan and Shopping share one picture file (`scripts/build_suggested_places.py`), so they cost one request.
 
 ### Price list
 
@@ -249,6 +249,15 @@ Prefer:
 Two faces share the work (ADR-028). An editorial serif, `--font-display`, sets page and section titles, place names and large sums. The platform-native sans stack sets navigation, labels, controls, evidence, small currency codes and body text. Do not set the serif below about 20px or use it for form controls other than the large amount.
 
 The serif is self-hosted and preloaded. Its fallback has matching metrics, so the page does not jump when the face arrives.
+
+### Two themes
+
+- Every colour token holds both themes in one place: `light-dark(day, night)` in `frontend/src/styles/tokens.css`. A component uses tokens and needs no rule of its own for the dark theme.
+- The device decides. A person can choose Light or Dark in the footer; the choice is one word in a `theme` cookie, so the server sends the right page at once and nothing flashes. The switch also works without JavaScript.
+- A country keeps its tone: on paper it is a tint, at night the same tone is lightened for lines and words and deepened for fields (`[data-country-theme]` in `shell.css`).
+- Photographs, the engraved plate and words on them do not change. Something that must stay dark in both themes uses `--qa-plate`.
+- Paper is always light, forced colours still win, and offline pages follow the device.
+- A new colour written directly in a component is a mistake unless it lies on a photograph or a plate. Contrast is tested for both themes and for all 30 countries in `apps/common/tests/test_appearance.py`; the browser check repeats its contrast test in the dark theme on every page.
 
 ### Engraved marks
 

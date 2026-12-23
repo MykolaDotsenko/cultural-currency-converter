@@ -1,0 +1,313 @@
+/* Loaded only by /shopping/. */
+@import "../plan-card.css";
+
+/* Explicit, ephemeral Shopping barcode scanner: the manual input remains primary. */
+.qa-barcode-scanner {
+  display: grid;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  justify-items: start;
+  gap: var(--qa-space-3);
+}
+
+.qa-barcode-scanner[hidden] {
+  display: none;
+}
+
+.qa-barcode-scanner__preview {
+  display: block;
+  inline-size: min(100%, 24rem);
+  max-inline-size: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-soft);
+}
+
+@media (forced-colors: active) {
+  .qa-barcode-scanner__preview {
+    border-color: CanvasText;
+  }
+}
+
+/* Opt-in shopping-to-trip continuity, no automatic writes or hidden prices. */
+.qa-shopping-trip-handoff {
+  margin-block: var(--qa-space-8);
+  padding-block: var(--qa-space-7);
+  border-block: 1px solid var(--qa-hairline);
+}
+
+.qa-shopping-trip-handoff__intro {
+  max-width: 48rem;
+  margin-block-end: var(--qa-space-5);
+}
+
+.qa-shopping-trip-handoff__intro h3 {
+  margin-block: var(--qa-space-3);
+  font-size: clamp(1.5rem, 3.6vw, 2.4rem);
+  line-height: 1.15;
+  letter-spacing: var(--qa-track-display);
+  font-weight: 520;
+}
+
+.qa-shopping-trip-handoff__intro p:last-child {
+  max-width: 69ch;
+  margin: 0;
+  color: var(--color-muted);
+  line-height: 1.65;
+}
+
+.qa-shopping-trip-handoff__destinations {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--qa-space-3);
+}
+
+.qa-shopping-trip-handoff__destinations form {
+  min-width: 0;
+  display: flex;
+}
+
+.qa-shopping-trip-handoff__trip {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: var(--qa-space-3);
+  padding: var(--qa-space-5);
+  border: 1px solid var(--qa-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  overflow-wrap: anywhere;
+}
+
+.qa-shopping-trip-handoff__trip > strong {
+  font-size: var(--text-heading-3);
+  line-height: 1.25;
+}
+
+.qa-shopping-trip-handoff__amount {
+  color: var(--color-muted);
+  font-size: var(--text-body-sm);
+  line-height: 1.55;
+}
+
+.qa-shopping-trip-handoff__trip button {
+  margin-block-start: auto;
+  min-height: 44px;
+}
+
+.qa-shopping-trip-handoff__disclaimer {
+  max-width: 74ch;
+  margin-block: var(--qa-space-5) 0;
+  color: var(--color-muted);
+  font-size: var(--text-meta);
+  line-height: 1.6;
+}
+
+@media (max-width: 55rem) {
+  .qa-shopping-trip-handoff__destinations {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (forced-colors: active) {
+  .qa-shopping-trip-handoff,
+  .qa-shopping-trip-handoff__trip {
+    border-color: CanvasText;
+    color: CanvasText;
+    background: Canvas;
+  }
+}
+
+.qa-shopping-product {
+  margin-block-start: var(--qa-space-6);
+  padding-block-start: var(--qa-space-4);
+  border-block-start: 1px solid var(--qa-hairline);
+}
+
+.qa-shopping-product > .qa-inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--qa-space-3);
+}
+
+.qa-shopping-product .qa-field__label,
+.qa-shopping-product .qa-field__message {
+  flex: 1 0 100%;
+  margin: 0;
+}
+
+.qa-shopping-product .qa-text-input {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  flex: 1 1 12rem;
+  inline-size: auto;
+}
+
+.qa-shell .qa-shopping-intro {
+  margin-block-end: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.qa-shell .qa-shopping-intro h1 {
+  max-inline-size: 24ch;
+  font-size: clamp(2.1rem, 4.4vw, 3.6rem);
+}
+
+/* The price is the big number; what is added to it stays quiet. */
+.qa-shell .qa-shop-form__second .qa-text-input {
+  font-family: inherit;
+  font-size: 1.1rem;
+}
+
+/* Two short answers fit side by side even on a phone; the currency code comes first. */
+.qa-shell .qa-shop-form .qa-plan__money {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+}
+
+.qa-shop-form__extra {
+  border-block: 1px solid var(--qa-hairline);
+}
+
+.qa-shop-form__extra > summary {
+  display: flex;
+  min-block-size: 3rem;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.qa-shop-form__extra > summary::after {
+  color: var(--color-brand);
+  content: "+";
+  font-size: 1.4rem;
+}
+
+.qa-shop-form__extra[open] > summary::after {
+  content: "\2212";
+}
+
+.qa-shop-form__extra > .qa-plan__money {
+  padding-block: var(--qa-space-3) var(--qa-space-5);
+}
+
+.qa-shop-result__card {
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--qa-shadow-premium);
+}
+
+.qa-shell .qa-shop-result__plate {
+  display: grid;
+  align-content: center;
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+  border-radius: 0;
+}
+
+.qa-shell .qa-shop-result__plate h2 {
+  margin: 0;
+  font-size: clamp(1.3rem, 2.4vw, 1.8rem);
+}
+
+.qa-shop-result__plate p {
+  margin: var(--qa-space-1) 0 0;
+}
+
+.qa-shop-result__plate .qa-shop-result__amount {
+  margin-block: var(--qa-space-4);
+  font-family: var(--font-display);
+  font-optical-sizing: none;
+  font-size: clamp(3rem, 8vw, 5.5rem);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: var(--qa-track-display);
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.qa-shop-result__amount span {
+  font-size: 0.4em;
+}
+
+.qa-shop-result__below {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: clamp(2rem, 5vw, 4rem);
+  margin-block: clamp(2rem, 4vw, 3rem);
+}
+
+.qa-shell .qa-shop-result__below h3 {
+  margin: 0 0 var(--qa-space-4);
+  font-family: var(--font-display);
+  font-optical-sizing: none;
+  font-weight: 460;
+  font-size: 1.5rem;
+}
+
+.qa-shop-result__side {
+  display: grid;
+  align-content: start;
+  gap: var(--qa-space-6);
+}
+
+.qa-shop-result__side ul {
+  margin: 0 0 var(--qa-space-3);
+  padding-inline-start: 1.2rem;
+}
+
+.qa-shop-receipt dl {
+  margin: 0;
+}
+
+.qa-shop-receipt dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--qa-space-4);
+  padding-block: var(--qa-space-2);
+  border-block-end: 1px dashed var(--qa-hairline);
+}
+
+.qa-shop-receipt dt {
+  color: var(--color-muted);
+}
+
+.qa-shop-receipt dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.qa-shop-receipt dl > .qa-shop-receipt__total {
+  border-block: 2px solid var(--color-ink);
+  font-size: 1.2rem;
+  font-weight: 650;
+}
+
+.qa-shop-receipt > p {
+  margin-block-start: var(--qa-space-3);
+}
+
+.qa-shop-receipt__total dt {
+  color: inherit;
+}
+
+@media (min-width: 60rem) {
+  .qa-shop-result__card:not(.qa-shop-result__card--plain) {
+    grid-template-columns: 1.15fr 1fr;
+  }
+}
+
+@media (forced-colors: active) {
+  .qa-shop-result__card {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* The folded form holds a plate of its own. Motion there would wait, unfinished, until it opens. */
+.qa-shell .qa-shop-again:not([open]) .qa-engraving {
+  animation: none;
+}

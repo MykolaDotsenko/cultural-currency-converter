@@ -43,7 +43,6 @@ Scores (0–100) are the review's judgement of how much a feature adds to distin
 | T-17 | Privacy-conscious measurement | 75 | none | T-01 |
 | T-18 | Sign in with Google or Apple | 70 | none | T-01, provider accounts |
 | T-19 | Travel Pro | 68 | none | T-17, T-18 |
-| T-21 | Dark theme | 60 | none | — |
 | T-23 | Partner links | 45 | none | T-19 |
 
 Suggested order: T-01 → T-02 with T-05 → T-04 → T-03 → T-08, T-10, T-09, T-15, T-17 → T-16, T-14, T-07 → T-06, T-13 → T-11, T-12 → the rest.
@@ -271,12 +270,6 @@ Suggested order: T-01 → T-02 with T-05 → T-04 → T-03 → T-08, T-10, T-09,
 **Boundaries:** conversion, sources, dates and warnings stay free. Cancelling keeps the person's data readable.
 
 **Start only when:** T-17 shows people return. Legal texts, tax and the price are the owner's decisions.
-
-## T-21 — Dark theme
-
-**Build:** a second set of colour tokens, following the device with a manual switch, no flash on load. Photographs, the engraved plate, charts and the 30 country tones are all checked for contrast.
-
-**Done when:** contrast tests run in both themes and forced colours still win.
 
 ## T-23 — Partner links
 

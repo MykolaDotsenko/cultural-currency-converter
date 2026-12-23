@@ -1,3 +1,4 @@
+import { enhanceAppearance } from "./behaviors/appearance";
 import { enhanceDeferredLandmarks } from "./behaviors/deferred-landmarks";
 import { fillDeviceTimeZone } from "./behaviors/device-time-zone";
 import { enhancePlacePicks } from "./behaviors/place-picks";
@@ -103,6 +104,7 @@ export function loadEnhancements(root: EnhancementRoot = document): void {
   // Small and needed on many pages: a separate request each would cost more than their bytes.
   enhanceShareCards();
   enhanceUsualDay();
+  enhanceAppearance();
   enhancePlacePicks();
   loadCurrentConverter(root);
   loadLocalSavedState(root);

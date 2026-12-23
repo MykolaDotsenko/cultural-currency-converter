@@ -14,6 +14,7 @@ const tripStyles = fileURLToPath(new URL("./src/styles/pages/trip.css", import.m
 const guideStyles = fileURLToPath(new URL("./src/styles/pages/guide.css", import.meta.url));
 const compareStyles = fileURLToPath(new URL("./src/styles/pages/compare.css", import.meta.url));
 const planStyles = fileURLToPath(new URL("./src/styles/pages/plan.css", import.meta.url));
+const shoppingStyles = fileURLToPath(new URL("./src/styles/pages/shopping.css", import.meta.url));
 const usualDayStyles = fileURLToPath(new URL("./src/styles/pages/usual-day.css", import.meta.url));
 const moneyFeelStyles = fileURLToPath(
   new URL("./src/styles/pages/money-feel.css", import.meta.url),
@@ -53,6 +54,7 @@ export default defineConfig(({ command }) => ({
         "page-how-it-works": howItWorksStyles,
         "page-money-feel": moneyFeelStyles,
         "page-plan": planStyles,
+        "page-shopping": shoppingStyles,
         "page-time-machine": timeMachineStyles,
         "page-time-stories": timeStoryStyles,
         "page-trip": tripStyles,

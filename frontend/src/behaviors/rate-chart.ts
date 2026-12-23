@@ -68,9 +68,15 @@ function parsePayload(canvas: HTMLCanvasElement): RateChartPayload {
   };
 }
 
-function cssColor(element: Element, property: string, fallback: string): string {
-  const value = getComputedStyle(element).getPropertyValue(property).trim();
-  return value || fallback;
+/** A canvas needs a finished colour, and a token may still hold one for each theme. */
+function cssColor(element: Element, property: string): string {
+  const probe = document.createElement("span");
+  probe.hidden = true;
+  probe.style.color = `var(${property})`;
+  element.append(probe);
+  const { color } = getComputedStyle(probe);
+  probe.remove();
+  return color;
 }
 
 function renderRateChart(canvas: HTMLCanvasElement): void {
@@ -81,11 +87,11 @@ function renderRateChart(canvas: HTMLCanvasElement): void {
 
   try {
     const payload = parsePayload(canvas);
-    const root = canvas.closest(".qa-rate-series") ?? document.documentElement;
-    const brand = cssColor(root, "--color-brand", "#2458a6");
-    const muted = cssColor(root, "--color-muted", "#667085");
-    const border = cssColor(root, "--color-border-subtle", "#d0d5dd");
-    const ink = cssColor(root, "--color-ink", "#101828");
+    const root = canvas.closest(".qa-rate-series") ?? document.body;
+    const brand = cssColor(root, "--color-brand");
+    const muted = cssColor(root, "--color-muted");
+    const border = cssColor(root, "--color-border-subtle");
+    const ink = cssColor(root, "--color-ink");
     const rates = payload.rates.map(Number);
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -197,3 +203,9 @@ export function destroyRateCharts(root: ParentNode): void {
     delete canvas.dataset.rateChartEnhanced;
   }
 }
+
+// The canvas keeps the colours it was painted with, so a new theme needs a new drawing.
+document.addEventListener("qa:themechange", () => {
+  destroyRateCharts(document);
+  enhanceRateCharts(document);
+});

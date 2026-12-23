@@ -1,6 +1,6 @@
 {% load engraving static %}
 <div class="qa-place-preview{% if order %} qa-place-preview--half{% endif %}"
-     {% if place %}data-country-theme="{{ place.theme }}"{% endif %}>
+     {% if place %}data-country-theme="{{ place.theme }}" data-place-currency="{{ place.currency_code }}"{% endif %}>
   {% if place %}
     {% if place.scene %}
       {% include "components/country/landmark_cover.html" with scene=place.scene modifier="preview" lazy=comparison sizes="(min-width: 60rem) 36rem, 100vw" %}
@@ -23,7 +23,7 @@
       <p class="qa-place-preview__name">Your {{ order }} place</p>
     </div>
   {% elif suggested_places %}
-    <p class="qa-place-preview__lead">Or start with one of these</p>
+    <p class="qa-place-preview__lead">{% if shopping_picks %}Or pick a country{% else %}Or start with one of these{% endif %}</p>
     <ul class="qa-place-preview__picks">
       {% for pick in suggested_places %}
         <li>
@@ -34,7 +34,7 @@
                  alt=""
                  decoding="async">
           </span>
-          <a href="{% url 'destination_mode' %}?destination={{ pick.token|urlencode }}"
+          <a href="{% if shopping_picks %}{% url 'shopping_calculation' %}?purchase_country={% else %}{% url 'destination_mode' %}?destination={% endif %}{{ pick.token|urlencode }}"
              data-pick-place="{{ pick.token }}">{{ pick.name }}</a>
           <span>{{ pick.currency_name }}</span>
         </li>

@@ -130,7 +130,7 @@ def test_optional_price_source_failure_does_not_break_calculator(client, identit
         )
     assert response.status_code == 200
     assert b"Community price observations are unavailable" in response.content
-    assert b"Item price" in response.content
+    assert b'name="item_price"' in response.content
     assert b"private upstream error" not in response.content
 
 

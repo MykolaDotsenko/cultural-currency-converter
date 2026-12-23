@@ -1,4 +1,5 @@
 /* Loaded only by a saved trip, budget or purchase, so no other page pays for it. */
+@import "../spend-review.css";
 
 /* The card: the place, the one number that matters, the next action. */
 .qa-shell .qa-trip-money-pass {
