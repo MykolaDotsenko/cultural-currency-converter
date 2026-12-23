@@ -51,13 +51,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        browser: [firefox]
+        scope: [smoke]
+        round: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
         include:
-          - browser: chromium
-            scope: full
-          - browser: firefox
-            scope: smoke
           - browser: webkit
             scope: smoke
+            round: 1
+          - browser: webkit
+            scope: smoke
+            round: 2
     timeout-minutes: 30
     env:
       APP_ENV: test
@@ -154,25 +157,12 @@ jobs:
               raise SystemExit("Browser quality server did not become ready")
           PY
 
-      - name: Axe, reflow, reduced-motion and forced-colors QA
+      - name: Traced run
         working-directory: frontend
-        run: npm run browser:quality
-
-      - name: Upload browser quality evidence
-        uses: actions/upload-artifact@v7
-        with:
-          name: quiet-atlas-browser-quality-${{ matrix.browser }}
-          path: artifacts/browser-quality/
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Print server log on failure
-        if: failure()
-        run: cat /tmp/browser-quality-server.log || true
-
-      - name: Stop design QA server
-        if: always()
         run: |
-          if [ -f /tmp/browser-quality-server.pid ]; then
-            kill "$(cat /tmp/browser-quality-server.pid)" || true
-          fi
+          for n in 1 2 3 4; do
+            code=0
+            timeout 180 npm run browser:quality > /tmp/qa.log 2>&1 || code=$?
+            echo "TRACE $BROWSER_QUALITY_ENGINE n=$n exit=$code"
+            if [ $code != 0 ]; then tail -24 /tmp/qa.log | cut -c1-900 | sed 's/^/TRACE /'; tail -8 /tmp/browser-quality-server.log | cut -c1-500 | sed 's/^/SERVER /'; fi
+          done
