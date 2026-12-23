@@ -85,18 +85,18 @@ Do not add images simply to increase visual density, and do not duplicate backen
 
 The owner's four concept documents were compared with the code and the running application. The list below replaces guesswork about what is missing. Each task has a specification in [Feature specifications](11_FEATURE_SPECS.md); this section owns order and status. Nothing in it is approved for work until the owner says so.
 
-**Shipped, with the review's score for distinctiveness and appeal:** what a sum buys at home and there (97), time machine with period photographs and a daily guess (96), trip with budget and spending (92), how to pay (91), two countries on screen with at least five photographs each (90), comparing two places and one amount in several (88), camera reading a price (87), payment estimate after fees (85), guides and Explore (84), offline copy (82), prepared questions with grounded answers (80), rate history (78), online purchase (76), typed or spoken phrase (74), share cards (72), saved items and history (70).
+**Shipped, with the review's score for distinctiveness and appeal:** what a sum buys at home and there (97), time machine with period photographs and a daily guess (96), trip with budget and spending (92), how to pay (91), two countries on screen with at least five photographs each (90), comparing two places and one amount in several (88), camera reading a price (87), payment estimate after fees (85), guides and Explore (84), offline copy (82), prepared questions with grounded answers (80), rate history (78), online purchase (76), typed or spoken phrase (74), share cards (72), saved items and history (70). Added since: my usual day (93), a feel for the money (92), a trip in another year (91), a family sum (89), and the motion and brand mark the concept documents ask for.
 
 | Wave | Tasks | Why now |
 | --- | --- | --- |
 | 0 | T-01 launch on a persistent database | nothing reaches users without it |
-| 1 | T-02 "Is it enough?", T-05 more price kinds, T-04 camera price check, T-03 currency stories, P-04 my usual day, P-05 a feel for the money | the strongest gain in uniqueness |
-| 2 | T-08 public pages, T-10 share a comparison, T-09 collections, T-15 what next, T-17 measurement, P-02 your trip in another year, P-06 a family sum | people find the product, share it, and we learn |
+| 1 | T-02 "Is it enough?", T-05 more price kinds, T-04 camera price check, T-03 currency stories | the strongest gain in uniqueness |
+| 2 | T-08 public pages, T-10 share a comparison, T-09 collections, T-15 what next, T-17 measurement | people find the product, share it, and we learn |
 | 3 | T-16 holidays and figures, T-14 before-you-go check, T-07 push and email, P-01 traveller price notes | reasons to return, and data of our own |
 | 4 | T-06 more cities, T-13 Ukraine, T-11 languages, T-12 own question, P-03 price in working time | wider reach |
 | 5 | T-18 Google/Apple sign-in, T-20 trip cover, T-21 dark theme, T-22 presentation page, T-19 Pro, T-23 partner links | after evidence of return |
 
-The P items are new ideas that set the product apart; the T items are what the concept documents ask for and the product lacks. T-02, T-04, T-09 and T-12 depend on [ADR-030](09_ADR_LOG.md#adr-030--a-bounded-answer-about-enough-usual-and-further), which is proposed and not yet accepted.
+The two remaining P items are new ideas that set the product apart; the T items are what the concept documents ask for and the product lacks. T-02, T-04, T-09 and T-12 depend on [ADR-030](09_ADR_LOG.md#adr-030--a-bounded-answer-about-enough-usual-and-further), which is proposed and not yet accepted.
 
 ## Next: high-value product expansion
 

@@ -92,6 +92,14 @@ Historical charts and Then & Now are explanatory features, not trading/investmen
 
 The time machine starts with a question, not a form: today’s trip names a country, a year and a sum, and offers three guesses. The answer leads with one number in today’s money; prices, the border crossing, the currency and the price line follow. Every step onward is one tap: the next year, another decade, another country, a surprise. A trip can also be sent to a friend as a question, with the answer hidden until they choose. All trips are plain links, so they work without JavaScript and can be shared. There are no streaks, scores or reminders; the reason to return is a new trip each day.
 
+### From a person's own life
+
+Four pages measure a place by the visitor instead of an average tourist: my usual day, a feel for the money, a trip in another year and a family sum. They share one shape. The page opens with an answer, already filled in, and the form comes after it, so the first visit needs no typing. Every step is a link or an ordinary form and works without JavaScript; the address holds the state, so a page can be sent or reopened. The exception is a family's words, which never enter an address until the person asks for a link.
+
+They are reached where the question comes up: under a conversion result, in the country and city guides, on a saved trip ("Before you go"), in the time machine and in Explore. They stay optional and never delay the conversion.
+
+A practice question never repeats a price that is printed above it, and a wrong guess is answered with the right figure and the way to reach it, not with a mark.
+
 ## Current Real Payment Estimate
 
 The shipped current-conversion flow includes a progressive Real Payment Estimate for non-identity currency pairs.

@@ -13,6 +13,13 @@ const timeMachineStyles = fileURLToPath(
 const tripStyles = fileURLToPath(new URL("./src/styles/pages/trip.css", import.meta.url));
 const guideStyles = fileURLToPath(new URL("./src/styles/pages/guide.css", import.meta.url));
 const compareStyles = fileURLToPath(new URL("./src/styles/pages/compare.css", import.meta.url));
+const usualDayStyles = fileURLToPath(new URL("./src/styles/pages/usual-day.css", import.meta.url));
+const moneyFeelStyles = fileURLToPath(
+  new URL("./src/styles/pages/money-feel.css", import.meta.url),
+);
+const timeStoryStyles = fileURLToPath(
+  new URL("./src/styles/pages/time-stories.css", import.meta.url),
+);
 const developmentOrigin = "http://127.0.0.1:5173";
 const productionAssetBase = "/static/build/";
 
@@ -36,8 +43,19 @@ export default defineConfig(({ command }) => ({
         app: applicationEntry,
         "page-compare": compareStyles,
         "page-guide": guideStyles,
+        "page-money-feel": moneyFeelStyles,
         "page-time-machine": timeMachineStyles,
+        "page-time-stories": timeStoryStyles,
         "page-trip": tripStyles,
+        "page-usual-day": usualDayStyles,
+      },
+      output: {
+        codeSplitting: {
+          // Small helpers that meet on the same pages travel in one request.
+          groups: [
+            { name: "own-life", test: /behaviors\/(?:share-card|usual-day|family-sum)\.ts$/ },
+          ],
+        },
       },
     },
   },

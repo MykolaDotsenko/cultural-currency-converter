@@ -2,7 +2,8 @@ from __future__ import annotations
 
 from django.contrib import admin, messages
 
-from apps.culture.models import CulturalProfile, StoryMoment, TypicalPrice
+from apps.culture.family_sum import FamilySumTokenError, load_family_token
+from apps.culture.models import CulturalProfile, FamilySumReport, StoryMoment, TypicalPrice
 from apps.culture.services import (
     StoryPublicationError,
     approve_story_moment,
@@ -151,3 +152,22 @@ class TypicalPriceAdmin(admin.ModelAdmin):
     )
     list_select_related = ("country", "currency", "city_ref")
     ordering = ("display_order", "country__name", "city", "label")
+
+
+@admin.register(FamilySumReport)
+class FamilySumReportAdmin(admin.ModelAdmin):
+    list_display = ("token_digest", "reports", "words_hidden", "last_reported_at")
+    list_filter = ("words_hidden",)
+    fields = ("page", "words_hidden", "reports", "first_reported_at", "last_reported_at")
+    readonly_fields = ("page", "reports", "first_reported_at", "last_reported_at")
+
+    @admin.display(description="Reported words")
+    def page(self, report: FamilySumReport) -> str:
+        try:
+            words = load_family_token(report.token).words
+        except FamilySumTokenError:
+            return "This link can no longer be read."
+        return f"{words.whose} | {words.story}"
+
+    def has_add_permission(self, request) -> bool:
+        return False

@@ -393,6 +393,24 @@ People come with "Is this enough?", "Is this price normal?" and "Where does it g
 
 **On acceptance:** update the affected sentences in the product specification, `INTEGRATIONS_AI_MEDIA.md` and the AI instructions in `apps/exchange/ai/contextual.py` in the same change as the first feature. Until then the current rules apply.
 
+## ADR-031 — A family's words travel in the link, not in the database
+
+**Status:** active
+
+A family sum is worth sending only with the words that belong to it: whose money it was and what it was for. That is the first free text from visitors that other people can read.
+
+**Decision:** nothing is published or stored when someone shares. The server checks the words, signs them together with the country, year and sum, and returns them inside the link. Whoever has the link can read them; without the link they are nowhere. The person first sees the exact page others will see. No account is needed.
+
+**Limits:** 60 characters for whose it was and 160 for the story, one line each, no markup, no control or direction characters. Pages are kept out of search and shared caches. No AI reads or writes the words.
+
+**Reports:** anyone with the link can report it. The words disappear at once for every copy of that link, the sum stays, and a moderator restores or keeps them hidden in the admin. Restored words are not hidden again by a second report.
+
+**What this costs:** a link cannot be edited, and the sender cannot withdraw it except by reporting it. It is long. A changed signing key ends all old links. The page tells people that anyone with the link can read the words.
+
+**Rejected:** a table of shared stories, which would need retention, deletion and ownership rules for people without accounts; words in a plain query string, which anyone could alter on our domain.
+
+**Revisit when:** people ask to edit or withdraw a shared page, or reports show abuse.
+
 ## Adding/changing a decision
 
 Create or update an ADR when a change affects a durable project-wide choice.

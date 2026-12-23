@@ -138,6 +138,16 @@
         </div>
         {% if country_profile.prices %}
           {% include "components/culture/price_list.html" with groups=country_profile.price_groups %}
+          {% if country_profile.city_example_count %}
+            <nav class="qa-city-profile__next-actions"
+                 aria-label="Try these prices on your own life">
+              <a class="qa-secondary-button"
+                 data-usual-day-link
+                 href="{% url 'usual_day' %}?there={{ country_profile.country_code }}">Your usual day in {{ country_profile.country_name|in_sentence }}</a>
+              <a class="qa-secondary-button"
+                 href="{% url 'money_feel' %}?there={{ country_profile.country_code }}">Read these prices in your head</a>
+            </nav>
+          {% endif %}
         {% else %}
           <p class="qa-saved-empty">We have no checked everyday prices here yet.</p>
         {% endif %}

@@ -1,0 +1,36 @@
+{% load engraving %}
+{# The keepsake itself. The live page, the preview, the shared page and the print all use this one. #}
+<article class="qa-keepsake"
+         data-country-theme="{{ family.theme }}"
+         aria-labelledby="keepsake-title">
+  {% if family.scene %}
+    {% include "components/country/landmark_cover.html" with scene=family.scene modern_photo=family.modern_photo modifier="keepsake" sizes="(min-width: 60rem) 30rem, 100vw" %}
+  {% endif %}
+  <div class="qa-note-plate qa-keepsake__plate">
+    {% engraving family.currency_code "note" %}
+    <p class="qa-keepsake__place">{{ family.country }}, {{ family.year }}</p>
+    <h2 id="keepsake-title">
+      <span data-family-target="whose"
+            data-family-default="A sum a family remembers">{{ family.whose|default:"A sum a family remembers" }}</span>
+      <span class="qa-keepsake__then">{{ family.then }}</span>
+    </h2>
+    <p class="qa-keepsake__story"
+       data-family-target="story"
+       {% if not family.story %}hidden{% endif %}>{{ family.story }}</p>
+    <p class="qa-keepsake__now">
+      <span>In today’s shops that buys what costs about</span>
+      <strong>{{ family.now }}</strong>
+    </p>
+    <p class="qa-keepsake__fact">
+      {{ family.factor }}
+      {% if family.money_changed %}People paid in {{ family.money }}. {{ family.money_note }}{% endif %}
+      {% if family.spelled %}Out loud, that was {{ family.spelled }}.{% endif %}
+      {{ family.caution }}
+    </p>
+    <p class="qa-keepsake__source">
+      An estimate of ordinary shop prices up to {{ family.today_year }}, not of wages or wealth.
+      Prices: World Bank, CC BY 4.0.
+      {% if family.photo_caption %}Photograph: {{ family.photo_caption }}. It is a street of those years, not the family’s own.{% endif %}
+    </p>
+  </div>
+</article>

@@ -9,9 +9,12 @@ from typing import Protocol
 
 from django.db import DatabaseError
 from django.utils import timezone
+from django.utils.formats import date_format
 
 from apps.culture.services import DestinationContext
 from apps.culture.services import build_destination_context as build_destination_context_default
+from apps.exchange.money_feel import build_money_feel
+from apps.exchange.money_feel_presentation import build_head_rule_component
 from apps.travel.models import (
     SavedScenario,
     SavedScenarioKind,
@@ -90,6 +93,8 @@ class OfflineDestinationPack:
     trip_budget: TripBudgetSummary
     destination_context: DestinationContext | None
     destination_context_state: OfflineDestinationContextState
+    # One rule for the head and three prices to remember, from the same stored rate.
+    head_rule: dict[str, object] | None = None
 
     @property
     def destination_label(self) -> str:
@@ -200,7 +205,36 @@ def build_offline_destination_pack(
         trip_budget=trip_budget,
         destination_context=destination_context,
         destination_context_state=destination_state,
+        head_rule=_head_rule(scenario, latest, destination_context),
     )
+
+
+def _head_rule(
+    scenario: SavedScenario,
+    observation: SavedScenarioObservation,
+    context: DestinationContext | None,
+) -> dict[str, object] | None:
+    if context is None or not context.prices or observation.rate <= 0:
+        return None
+    home, local = scenario.source_currency, scenario.destination_currency
+    prices = {}
+    for price in context.prices:
+        if price.currency_code == local.code:
+            prices.setdefault(price.category, price)
+    feel = build_money_feel(
+        prices,
+        units_per_home=observation.rate,
+        home_minor_units=home.minor_units,
+        local_minor_units=local.minor_units,
+        pair_key=str(scenario.pk),
+    )
+    component = build_head_rule_component(
+        feel,
+        home_code=home.code,
+        local_code=local.code,
+        rate_date=date_format(observation.effective_date, "j M Y"),
+    )
+    return component if component["anchors"] else None
 
 
 def _fx_reference(

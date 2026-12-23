@@ -166,7 +166,7 @@ def build_trip_component(trip: TimeTrip, *, to: str, guess: int | None) -> dict[
         "result": then_text if from_now else now_text,
         "then": then_text,
         "now": now_text,
-        "factor": _factor_text(trip.price_factor),
+        "factor": factor_text(trip.price_factor),
         "that_year": _that_year(country, trip.year),
         "guess": _guess(trip, guess),
         "previous": {"year": trip.year - 1, "url": link(trip.year - 1)}
@@ -207,7 +207,7 @@ def build_trip_component(trip: TimeTrip, *, to: str, guess: int | None) -> dict[
     }
 
 
-def _factor_text(factor: Decimal) -> str:
+def factor_text(factor: Decimal) -> str:
     if factor < Decimal("1.05"):
         return "Prices are about the same as they were then."
     if factor < 2:
@@ -361,6 +361,18 @@ def _burger(trip: TimeTrip) -> dict[str, object]:
     }
 
 
+def reach_text(reach: Decimal) -> str:
+    """How far the same money went across the border then, compared with today."""
+
+    if reach >= 2:
+        return f"It went about {ratio_text(reach)} times as far there as it would today."
+    if reach > Decimal("1.05"):
+        return f"It bought about {(reach - 1) * 100:.0f}% more there than it would today."
+    if reach < Decimal("0.95"):
+        return f"It bought about {(1 - reach) * 100:.0f}% less there than it would today."
+    return "It went about as far there as it would today."
+
+
 def _journey(trip: TimeTrip, there: MoneyCountry, *, chosen: bool) -> dict[str, object] | None:
     if there.iso2 == trip.country.iso2:
         there = MONEY_COUNTRIES[default_destination(trip.country.iso2)]
@@ -378,15 +390,6 @@ def _journey(trip: TimeTrip, there: MoneyCountry, *, chosen: bool) -> dict[str, 
             "url": trip_url(trip.country.iso2, years[0], amount, to=there.iso2),
         }
     today_era = there.current_era
-    reach = view.reach
-    if reach > Decimal("1.05"):
-        insight = f"It went about {ratio_text(reach)} times as far there as it would today."
-        if reach < 2:
-            insight = f"It bought about {(reach - 1) * 100:.0f}% more there than it would today."
-    elif reach < Decimal("0.95"):
-        insight = f"It bought about {(1 - reach) * 100:.0f}% less there than it would today."
-    else:
-        insight = "It went about as far there as it would today."
     return {
         "available": True,
         "country_name": there.name,
@@ -396,7 +399,7 @@ def _journey(trip: TimeTrip, there: MoneyCountry, *, chosen: bool) -> dict[str, 
         "today_year": view.today_year,
         "home_today": estimate_text(view.home_today, trip.country.current_era),
         "exchanged_today": estimate_text(view.exchanged_today, today_era),
-        "insight": insight,
+        "insight": reach_text(view.reach),
     }
 
 

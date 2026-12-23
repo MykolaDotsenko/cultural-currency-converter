@@ -123,6 +123,26 @@
       </div>
     </section>
     {% include "travel/trip_command_index.html" %}
+    {% if before_you_go %}
+      <nav class="qa-before-you-go" aria-labelledby="before-you-go-title">
+        <h2 id="before-you-go-title">Get a feel for {{ before_you_go.place|in_sentence }} before you go</h2>
+        <p class="qa-saved-row__actions">
+          {% if before_you_go.feel_url %}
+            <a class="qa-secondary-button"
+               href="{{ before_you_go.feel_url }}">Read prices in your head</a>
+          {% endif %}
+          {% if before_you_go.usual_day_url %}
+            <a class="qa-secondary-button"
+               data-usual-day-link
+               href="{{ before_you_go.usual_day_url }}">Price your usual day</a>
+          {% endif %}
+          {% if before_you_go.year_trip %}
+            <a class="qa-secondary-button"
+               href="{{ before_you_go.year_trip.href }}">Take this trip in {{ before_you_go.year_trip.year }}</a>
+          {% endif %}
+        </p>
+      </nav>
+    {% endif %}
   {% endif %}
   {% if shopping %}
     <section class="qa-trip-money-pass" aria-labelledby="scenario-shopping-title">

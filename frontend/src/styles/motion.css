@@ -1,0 +1,52 @@
+/*
+ * Motion explains a change of state and then stops. Everything here is decoration on content that is
+ * already complete, and none of it runs when the system asks for less motion.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  /* A new answer settles into place; what explains it follows, a beat apart. */
+  .qa-result__output,
+  .qa-place-value__day,
+  .qa-place-value__rows > li,
+  .qa-story-surface,
+  .qa-feel__feedback,
+  .qa-share-line__status:not(:empty) {
+    animation: qa-settle 380ms var(--qa-ease-enter) both;
+  }
+
+  .qa-place-value__rows > li:nth-child(1) {
+    animation-delay: 60ms;
+  }
+
+  .qa-place-value__rows > li:nth-child(2) {
+    animation-delay: 120ms;
+  }
+
+  .qa-place-value__rows > li:nth-child(n + 3) {
+    animation-delay: 180ms;
+  }
+
+  .qa-place-value__day {
+    animation-delay: 240ms;
+  }
+
+  .qa-picker-dialog[open] {
+    animation: qa-settle 260ms var(--qa-ease-enter);
+  }
+
+  .qa-picker-dialog[open]::backdrop {
+    animation: qa-fade 260ms linear;
+  }
+
+  @keyframes qa-settle {
+    from {
+      opacity: 0;
+      translate: 0 0.6rem;
+    }
+  }
+
+  @keyframes qa-fade {
+    from {
+      opacity: 0;
+    }
+  }
+}

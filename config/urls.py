@@ -10,6 +10,15 @@ from apps.common.pwa import favicon, offline_shell, service_worker, web_app_mani
 from apps.common.security import csp_report
 from apps.common.views import converter_preview, rate_series_preview, shell_preview
 from apps.culture.time_machine_views import time_machine
+from apps.culture.time_story_views import (
+    family_sum,
+    family_sum_picture,
+    report_family_sum,
+    share_family_sum,
+    shared_family_sum,
+    trip_in_year,
+    trip_in_year_picture,
+)
 from apps.culture.views import (
     city_money_profile,
     country_money_profile,
@@ -35,13 +44,18 @@ from apps.exchange.views import (
     destination_comparison,
     destination_mode,
     historical_series,
+    money_feel,
+    money_feel_picture,
     payment_estimate,
     picker_options,
     quick_phrase,
     same_amount_destinations,
+    save_usual_day,
     share_conversion_card,
     share_conversion_card_svg,
     shopping_calculation,
+    usual_day,
+    usual_day_picture,
 )
 from apps.travel.camera_web import add_confirmed_camera_spend, camera_scan_saved_scenario
 from apps.travel.device_trip_web import (
@@ -119,6 +133,11 @@ urlpatterns = [
         same_amount_destinations,
         name="same_amount_destinations",
     ),
+    path("money-feel/", money_feel, name="money_feel"),
+    path("money-feel/picture.jpg", money_feel_picture, name="money_feel_picture"),
+    path("my-day/", usual_day, name="usual_day"),
+    path("my-day/picture.jpg", usual_day_picture, name="usual_day_picture"),
+    path("my-day/save/", save_usual_day, name="save_usual_day"),
     path("explore/", explore, name="explore"),
     path("explore/explain/", explore_explanation, name="explore_explanation"),
     path(
@@ -146,6 +165,13 @@ urlpatterns = [
     path("budget/interpret/", budget_interpretation, name="budget_interpretation"),
     path("budget/explain/", budget_explanation, name="budget_explanation"),
     path("time-machine/", time_machine, name="time_machine"),
+    path("time-machine/trip/", trip_in_year, name="trip_in_year"),
+    path("time-machine/trip/picture.jpg", trip_in_year_picture, name="trip_in_year_picture"),
+    path("time-machine/family/", family_sum, name="family_sum"),
+    path("time-machine/family/share/", share_family_sum, name="share_family_sum"),
+    path("time-machine/family/kept/", shared_family_sum, name="shared_family_sum"),
+    path("time-machine/family/picture.jpg", family_sum_picture, name="family_sum_picture"),
+    path("time-machine/family/report/", report_family_sum, name="report_family_sum"),
     path("story/", money_culture_story, name="money_culture_story"),
     path(
         "destination/current-context/",

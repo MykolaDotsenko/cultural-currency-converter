@@ -296,6 +296,93 @@ def calculate_purchase_equivalent(
     )
 
 
+def select_typical_prices(
+    *,
+    country: Country,
+    city: City | None,
+    currency_code: str,
+    converted_amount: Decimal,
+    as_of: date,
+    limit: int,
+) -> tuple[TypicalPriceContext, ...]:
+    """The current reviewed price of each kind for one place, a city's own before the national."""
+
+    cutoff = as_of - PRICE_CONTEXT_MAX_AGE
+    price_candidate_limit = min(limit * 4, 24)
+    base_prices = (
+        TypicalPrice.objects.filter(
+            country=country,
+            currency__code=currency_code.upper(),
+            is_published=True,
+            verified_at__isnull=False,
+            observed_at__gte=cutoff,
+            observed_at__lte=as_of,
+        )
+        .filter(Q(city_ref__country=country) | Q(city_ref__isnull=True, city=""))
+        .exclude(source_name="")
+        .exclude(source_url="")
+        .select_related("country", "currency", "city_ref")
+    )
+
+    if city is None:
+        candidate_rows = tuple(
+            base_prices.order_by("display_order", "city", "label", "pk")[:price_candidate_limit]
+        )
+    else:
+        city_rows = tuple(
+            base_prices.filter(city_ref=city).order_by("display_order", "label", "pk")[
+                :price_candidate_limit
+            ]
+        )
+        national_rows = tuple(
+            base_prices.filter(city_ref__isnull=True, city="").order_by(
+                "display_order",
+                "label",
+                "pk",
+            )[:price_candidate_limit]
+        )
+        candidate_rows = (*city_rows, *national_rows)
+
+    selected_rows = []
+    selected_categories: set[str] = set()
+    for row in candidate_rows:
+        if row.category in selected_categories:
+            continue
+        if not row.source_name.strip() or not is_valid_provenance_url(row.source_url):
+            continue
+        selected_rows.append(row)
+        selected_categories.add(row.category)
+        if len(selected_rows) >= limit:
+            break
+    price_rows = tuple(selected_rows)
+
+    return tuple(
+        TypicalPriceContext(
+            label=row.label,
+            category=row.category,
+            city=row.city_ref.name if row.city_ref_id is not None else row.city,
+            country_name=row.country.name,
+            currency_code=row.currency.code,
+            currency_minor_units=row.currency.minor_units,
+            amount_low=row.amount_low,
+            amount_high=row.amount_high,
+            observed_at=row.observed_at,
+            source_class=row.source_class,
+            confidence=row.confidence,
+            source_name=row.source_name,
+            source_url=row.source_url,
+            equivalent=calculate_purchase_equivalent(
+                converted_amount,
+                row.amount_low,
+                row.amount_high,
+            ),
+            city_slug=row.city_ref.slug if row.city_ref_id is not None else "",
+        )
+        for row in price_rows
+        if row.source_name.strip() and is_valid_provenance_url(row.source_url)
+    )[:limit]
+
+
 def build_destination_context(
     *,
     country_code: str,
@@ -354,80 +441,14 @@ def build_destination_context(
             verified_at=profile.verified_at,
         )
 
-    cutoff = selected_date - PRICE_CONTEXT_MAX_AGE
-    price_candidate_limit = min(price_limit * 4, 24)
-    base_prices = (
-        TypicalPrice.objects.filter(
-            country=country,
-            currency__code=quote_currency.upper(),
-            is_published=True,
-            verified_at__isnull=False,
-            observed_at__gte=cutoff,
-            observed_at__lte=selected_date,
-        )
-        .filter(Q(city_ref__country=country) | Q(city_ref__isnull=True, city=""))
-        .exclude(source_name="")
-        .exclude(source_url="")
-        .select_related("country", "currency", "city_ref")
+    prices = select_typical_prices(
+        country=country,
+        city=city,
+        currency_code=quote_currency,
+        converted_amount=converted_amount,
+        as_of=selected_date,
+        limit=price_limit,
     )
-
-    if city is None:
-        candidate_rows = tuple(
-            base_prices.order_by("display_order", "city", "label", "pk")[:price_candidate_limit]
-        )
-    else:
-        city_rows = tuple(
-            base_prices.filter(city_ref=city).order_by("display_order", "label", "pk")[
-                :price_candidate_limit
-            ]
-        )
-        national_rows = tuple(
-            base_prices.filter(city_ref__isnull=True, city="").order_by(
-                "display_order",
-                "label",
-                "pk",
-            )[:price_candidate_limit]
-        )
-        candidate_rows = (*city_rows, *national_rows)
-
-    selected_rows = []
-    selected_categories: set[str] = set()
-    for row in candidate_rows:
-        if row.category in selected_categories:
-            continue
-        if not row.source_name.strip() or not is_valid_provenance_url(row.source_url):
-            continue
-        selected_rows.append(row)
-        selected_categories.add(row.category)
-        if len(selected_rows) >= price_limit:
-            break
-    price_rows = tuple(selected_rows)
-
-    prices = tuple(
-        TypicalPriceContext(
-            label=row.label,
-            category=row.category,
-            city=row.city_ref.name if row.city_ref_id is not None else row.city,
-            country_name=row.country.name,
-            currency_code=row.currency.code,
-            currency_minor_units=row.currency.minor_units,
-            amount_low=row.amount_low,
-            amount_high=row.amount_high,
-            observed_at=row.observed_at,
-            source_class=row.source_class,
-            confidence=row.confidence,
-            source_name=row.source_name,
-            source_url=row.source_url,
-            equivalent=calculate_purchase_equivalent(
-                converted_amount,
-                row.amount_low,
-                row.amount_high,
-            ),
-            city_slug=row.city_ref.slug if row.city_ref_id is not None else "",
-        )
-        for row in price_rows
-        if row.source_name.strip() and is_valid_provenance_url(row.source_url)
-    )[:price_limit]
 
     return DestinationContext(
         country_code=country.iso2,

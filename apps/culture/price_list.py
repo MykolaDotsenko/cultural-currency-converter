@@ -19,7 +19,7 @@ _SOURCE_CLASS_TEXT = {
 }
 
 
-def _amounts_text(price: TypicalPriceContext) -> str:
+def price_amounts_text(price: TypicalPriceContext) -> str:
     """Write "140–350", not "140.00–350.00", unless one end really has a fraction."""
 
     amounts = [price.amount_low]
@@ -71,7 +71,7 @@ def build_price_groups(
                 "prices": tuple(
                     {
                         "label": price.label,
-                        "amounts": _amounts_text(price),
+                        "amounts": price_amounts_text(price),
                         "currency_code": price.currency_code,
                         "equivalent": equivalent_text(price.equivalent) if equivalent_text else "",
                     }

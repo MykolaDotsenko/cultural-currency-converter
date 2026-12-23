@@ -126,6 +126,35 @@
           {% endif %}
         </section>
       </div>
+      {% if pack.head_rule %}
+        {% with rule=pack.head_rule %}
+          <section aria-labelledby="head-rule-title">
+            <p class="eyebrow">Without the phone</p>
+            <h2 id="head-rule-title">{{ rule.local_code }} to {{ rule.home_code }} in your head</h2>
+            {% if rule.sentence %}
+              <p class="metric">{{ rule.sentence }}.</p>
+              {% if rule.example %}
+                <p>{{ rule.example.walk }}, so {{ rule.example.local }} is about {{ rule.example.home }}.</p>
+              {% endif %}
+              <p class="muted">
+                {{ rule.error }} Worked out from the rate of {{ rule.rate_date }}. If the rate has moved by more than
+                {{ rule.drift }} since then, get a new copy.
+              </p>
+            {% elif rule.same_money %}
+              <p>You pay in the same money as at home.</p>
+            {% else %}
+              <p>No easy rule comes close enough, so hold on to these prices.</p>
+            {% endif %}
+            <ul>
+              {% for anchor in rule.anchors %}
+                <li>
+                  {{ anchor.name|capfirst }} is about <strong>{{ anchor.local }}</strong>{% if anchor.home %}, or {{ anchor.home }}{% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          </section>
+        {% endwith %}
+      {% endif %}
       <section aria-labelledby="scope-title">
         <p class="eyebrow">Scope & freshness</p>
         <h2 id="scope-title">{{ pack.destination_label }}</h2>

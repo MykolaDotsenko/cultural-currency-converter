@@ -137,6 +137,11 @@ def offline_pack_scenario(db):
     return owner, scenario
 
 
+def _pack_text(client, scenario) -> str:
+    response = client.get(reverse("download_offline_destination_pack", args=(scenario.pk,)))
+    return " ".join(response.content.decode().split())
+
+
 @pytest.mark.django_db
 def test_owner_downloads_self_contained_offline_pack_with_saved_freshness_semantics(
     client,
@@ -180,6 +185,49 @@ def test_owner_downloads_self_contained_offline_pack_with_saved_freshness_semant
     assert "<script" not in html
     assert 'rel="stylesheet"' not in html
     assert 'data-offline-pack-version="1"' in html
+
+
+@pytest.mark.django_db
+def test_the_pack_teaches_a_rule_for_reading_prices_without_the_phone(
+    client,
+    offline_pack_scenario,
+):
+    owner, scenario = offline_pack_scenario
+    client.force_login(owner)
+
+    text = _pack_text(client, scenario)
+
+    # The last saved rate is 200 yen to the euro.
+    assert "Without the phone" in text
+    assert "Drop two zeros, then halve it" in text
+
+
+@pytest.mark.django_db
+def test_the_pack_leaves_the_rule_out_when_there_are_no_reviewed_prices(
+    client,
+    offline_pack_scenario,
+):
+    owner, scenario = offline_pack_scenario
+    TypicalPrice.objects.all().delete()
+    client.force_login(owner)
+
+    assert "Without the phone" not in _pack_text(client, scenario)
+
+
+@pytest.mark.django_db
+def test_a_saved_trip_offers_ways_to_get_a_feel_for_the_place(client, offline_pack_scenario):
+    owner, scenario = offline_pack_scenario
+    client.force_login(owner)
+
+    response = client.get(reverse("saved_scenario_detail", args=(scenario.pk,)))
+    links = response.context["before_you_go"]
+
+    assert links["place"] == "Tokyo"
+    for name in ("usual_day_url", "feel_url"):
+        assert "home=FI" in links[name]
+        assert "there=JP%3Atokyo" in links[name]
+    # The trip in another year starts from the amount that was saved, not from the last recheck.
+    assert "amount=600&" in links["year_trip"]["href"]
 
 
 @pytest.mark.django_db

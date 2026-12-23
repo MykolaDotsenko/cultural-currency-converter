@@ -3,6 +3,7 @@ import { syncCountryScene } from "./country-scene";
 let restoreFocusId: string | null = null;
 let focusValidationSummaryAfterSwap = false;
 let revealResultAfterSwap = false;
+let tradePlacesAfterSwap = false;
 
 export function requestFocusRestore(id: string): void {
   restoreFocusId = id;
@@ -28,6 +29,7 @@ function enhanceAutoRefresh(form: HTMLFormElement): void {
     focusValidationSummaryAfterSwap = submitter !== null;
     // Swap keeps the person at the controls; Convert is a request to see the answer.
     revealResultAfterSwap = submitter !== null && submitter.id !== "swap-contexts";
+    tradePlacesAfterSwap = submitter?.id === "swap-contexts";
   });
 
   let amountTimer: number | undefined;
@@ -132,6 +134,28 @@ function revealConversionOutcome(succeeded: boolean): void {
   });
 }
 
+/** After a swap each country arrives from the side it has just left. */
+function tradePlaces(): void {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const sides = ["source", "destination"].map((side) =>
+    document.querySelector<HTMLElement>(`.qa-workspace__context--${side}`),
+  );
+  const [source, destination] = sides;
+  if (!source || !destination) return;
+
+  const from = source.getBoundingClientRect();
+  const to = destination.getBoundingClientRect();
+  // A short way reads as an exchange without two photographs crossing the whole screen.
+  const x = (to.left - from.left) * 0.08;
+  const y = (to.top - from.top) * 0.08;
+  const timing = { duration: 420, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" };
+  source.animate([{ opacity: 0.35, translate: `${x}px ${y}px` }, {}], timing);
+  destination.animate([{ opacity: 0.35, translate: `${-x}px ${-y}px` }, {}], timing);
+  document
+    .querySelector("#swap-contexts svg")
+    ?.animate([{ rotate: "-180deg" }, { rotate: "0deg" }], timing);
+}
+
 export function enhanceCurrentConverterBehavior(): void {
   const form = document.querySelector<HTMLFormElement>("[data-current-conversion-form]");
   if (form) enhanceAutoRefresh(form);
@@ -199,6 +223,8 @@ document.addEventListener("htmx:afterSwap", (event) => {
   const convertedPanel = target instanceof Element && target.id === "converter-panel";
   if (convertedPanel && revealResultAfterSwap) revealConversionOutcome(status === 200);
   if (convertedPanel) revealResultAfterSwap = false;
+  if (convertedPanel && tradePlacesAfterSwap) tradePlaces();
+  if (convertedPanel) tradePlacesAfterSwap = false;
 
   // One mistake has no summary, so the person is taken straight to the field that needs fixing.
   const problem = convertedPanel
@@ -219,12 +245,14 @@ document.addEventListener("htmx:afterSwap", (event) => {
 
 document.addEventListener("htmx:responseError", () => {
   revealResultAfterSwap = false;
+  tradePlacesAfterSwap = false;
   focusValidationSummaryAfterSwap = false;
   restoreFocusId = null;
 });
 
 document.addEventListener("htmx:sendError", () => {
   revealResultAfterSwap = false;
+  tradePlacesAfterSwap = false;
   focusValidationSummaryAfterSwap = false;
   restoreFocusId = null;
 });

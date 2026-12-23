@@ -174,6 +174,19 @@ Signature motion may include:
 
 Motion should explain a state change, not decorate a static screen.
 
+Shipped motion lives in `frontend/src/styles/motion.css` and `tradePlaces()` in `current-converter.ts`, all of it inside `prefers-reduced-motion: no-preference`:
+
+- after a swap each country slides in a short way from the side it has just left, and the arrows turn once (420 ms);
+- a new result settles into place, and the rows that explain it follow 60 ms apart (380 ms each);
+- the country picker, the culture story and the answer to a guess arrive with the same settle;
+- "copied" and "saved" messages use it too.
+
+One gesture, a fade with a rise of about 10 px, serves all of them. Content is complete and focusable before it starts, and nothing moves on scroll.
+
+## Brand mark
+
+Three linked Cs stand on a shallow bridge: currency, culture, connection. The letters use the brand green, the bridge the metal accent. In the header the mark stands before the wordmark and is decorative; the link is named by the words. The installed app uses one C on the bridge, because three are unreadable at icon size. The mark is drawn in code (`templates/components/icons/brand_mark.html`), so it stays sharp and follows forced colours. Do not stretch it, recolour it per country or use it as a pattern.
+
 ## Responsive design
 
 Prefer flexible layout rules over fixed replicas.
@@ -253,7 +266,7 @@ Every state must be named in text, not colour alone. The state panel must explai
 ## Global navigation contract
 
 Every full-page Quiet Atlas surface uses the same server-rendered primary navigation:
-**Convert, Plan, Compare, Explore, Saved**. The Cultural Currency wordmark links to
+**Convert, Plan, Compare, Explore, Saved**. The brand mark and wordmark link to
 the canonical converter. Account sign-in/profile/sign-out actions remain independent
 of the primary navigation. A page may add a genuinely contextual action (for example,
 **Back to trip** from Camera), but it must not reproduce primary navigation links.

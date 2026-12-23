@@ -14,6 +14,8 @@ let rateChartModule: Promise<typeof import("./behaviors/rate-chart")> | null = n
 let barcodeScannerModule: Promise<typeof import("./behaviors/shopping-barcode-scanner")> | null =
   null;
 let shareCardModule: Promise<typeof import("./behaviors/share-card")> | null = null;
+let familySumModule: Promise<typeof import("./behaviors/family-sum")> | null = null;
+let usualDayModule: Promise<typeof import("./behaviors/usual-day")> | null = null;
 
 function contains(root: EnhancementRoot, selector: string): boolean {
   if (root instanceof Element && root.matches(selector)) return true;
@@ -84,6 +86,24 @@ function loadShareCards(root: EnhancementRoot): void {
     .catch((error: unknown) => reportEnhancementFailure("Share card", error));
 }
 
+function loadFamilySum(root: EnhancementRoot): void {
+  if (!contains(root, "[data-family-words], [data-print-page]")) return;
+
+  familySumModule ??= import("./behaviors/family-sum");
+  void familySumModule
+    .then((module) => module.enhanceFamilySum())
+    .catch((error: unknown) => reportEnhancementFailure("Family sum", error));
+}
+
+function loadUsualDay(root: EnhancementRoot): void {
+  if (!contains(root, "[data-usual-day], [data-usual-day-link]")) return;
+
+  usualDayModule ??= import("./behaviors/usual-day");
+  void usualDayModule
+    .then((module) => module.enhanceUsualDay())
+    .catch((error: unknown) => reportEnhancementFailure("Usual day", error));
+}
+
 function loadRateCharts(root: EnhancementRoot): void {
   if (!contains(root, "[data-rate-chart]")) return;
 
@@ -102,6 +122,8 @@ export function loadEnhancements(root: EnhancementRoot = document): void {
   loadDeviceTrips(root);
   loadOfflineTrip(root);
   loadShareCards(root);
+  loadUsualDay(root);
+  loadFamilySum(root);
   loadRateCharts(root);
   loadShoppingBarcodeScanner(root);
 }

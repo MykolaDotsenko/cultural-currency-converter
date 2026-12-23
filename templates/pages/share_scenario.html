@@ -97,6 +97,12 @@
         {% endif %}
       </dl>
       <p class="qa-context-freshness-note">{{ share_card.trust_note }}</p>
+      {% if year_trip %}
+        <p>
+          <a class="qa-secondary-button"
+             href="{{ year_trip.href }}">Take this trip in {{ year_trip.year }}</a>
+        </p>
+      {% endif %}
     </section>
   </div>
 {% endblock %}

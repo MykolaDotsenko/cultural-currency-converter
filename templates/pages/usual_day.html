@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% load country_names vite %}
+{% block title %}
+  {% if usual_day %}Your usual day in {{ usual_day.home.name }} and {{ usual_day.there.name }} · Cultural Currency{% else %}Your usual day, there · Cultural Currency{% endif %}
+{% endblock %}
+{% block head_meta %}
+  <meta name="description"
+        content="Count your coffees, meals out and rides, and see what the same ordinary day costs in another city.">
+  {% if usual_day %}
+    <meta property="og:title"
+          content="The same ordinary day: {{ usual_day.home.total }} in {{ usual_day.home.name }}, {{ usual_day.there.total }} in {{ usual_day.there.name }}">
+    <meta property="og:description" content="{{ usual_day.day|capfirst }}.">
+  {% endif %}
+  <meta property="og:type" content="website">
+  {% include "components/media/social_preview_meta.html" %}
+  {% vite_asset "frontend/src/styles/pages/usual-day.css" %}
+{% endblock %}
+{% block content %}
+  <p id="usual-day-status" class="qa-visually-hidden" role="status">
+    {% if usual_day %}
+      {{ usual_day.day|capfirst }}: {{ usual_day.home.total }} in {{ usual_day.home.name }}, {{ usual_day.there.total }} in {{ usual_day.there.name }}.
+    {% endif %}
+  </p>
+  <div id="usual-day-view" class="qa-day">
+    <header class="qa-day__intro">
+      <h1 id="usual-day-title">Your usual day, there</h1>
+      <p class="qa-foundation-lede">Count what you really buy on an ordinary day. We price the same day in both cities.</p>
+    </header>
+    {% if not ready %}
+      {% url 'explore' as explore_url %}
+      {% include "components/product_state.html" with state="unavailable" label="Prices unavailable" title="City prices are not available right now." detail="This page needs reviewed prices for at least two cities." action_href=explore_url action_label="Go to Explore" %}
+    {% else %}
+      {% if usual_day %}
+        <section class="qa-day__result" aria-labelledby="usual-day-sum-title">
+          <h2 id="usual-day-sum-title" class="qa-day__heading">{{ usual_day.day|capfirst }}</h2>
+          <div class="qa-day__pair">
+            {% include "components/exchange/usual_day_place.html" with place=usual_day.home heading="At home in" %}
+            {% include "components/exchange/usual_day_place.html" with place=usual_day.there heading="The same day in" %}
+          </div>
+          <p class="qa-day__difference">{{ usual_day.there.difference }}</p>
+        </section>
+      {% endif %}
+      <form method="get"
+            id="usual-day-form"
+            action="{% url 'usual_day' %}"
+            class="qa-day__form"
+            data-usual-day
+            data-usual-day-untouched="{{ untouched|yesno:'true,false' }}"
+            hx-get="{% url 'usual_day' %}"
+            hx-trigger="submit, change"
+            hx-target="#usual-day-view"
+            hx-select="#usual-day-view"
+            hx-select-oob="#usual-day-status:innerHTML"
+            hx-swap="outerHTML show:none"
+            hx-sync="this:replace">
+        {% if form.errors %}
+          <div class="qa-inline-alert qa-inline-alert--error"
+               id="usual-day-errors"
+               role="alert">
+            <h2>Check your day</h2>
+            <ul>
+              {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+              {% for field in form %}
+                {% for error in field.errors %}
+                  <li>
+                    <a href="#{{ field.id_for_label }}">{{ field.label }}: {{ error }}</a>
+                  </li>
+                {% endfor %}
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+        {# Enter in a field presses the first button of a form, so the first one must not count. #}
+        <button class="qa-visually-hidden"
+                type="submit"
+                tabindex="-1"
+                aria-hidden="true"></button>
+        <h2 class="qa-day__heading">Make it your day</h2>
+        <div class="qa-day__counters">
+          {% for counter in form.counters %}
+            <div class="qa-counter{% if counter.errors %} qa-field--error{% endif %}">
+              <label for="{{ counter.id_for_label }}">{{ counter.label }}</label>
+              <div class="qa-counter__controls">
+                <button id="less-{{ counter.name }}"
+                        type="submit"
+                        name="step"
+                        value="{{ counter.name }}:less"
+                        aria-label="One less: {{ counter.label }}">−</button>
+                {{ counter }}
+                <button id="more-{{ counter.name }}"
+                        type="submit"
+                        name="step"
+                        value="{{ counter.name }}:more"
+                        aria-label="One more: {{ counter.label }}">+</button>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+        <div class="qa-day__places">
+          <label class="qa-field{% if form.home.errors %} qa-field--error{% endif %}">
+            <span class="qa-field__label">{{ form.home.label }}</span>
+            {{ form.home }}
+          </label>
+          <label class="qa-field{% if form.there.errors %} qa-field--error{% endif %}">
+            <span class="qa-field__label">{{ form.there.label }}</span>
+            {{ form.there }}
+          </label>
+          <button class="qa-primary-button" type="submit">Price my day</button>
+        </div>
+        <details class="qa-day__more" {% if usual_day.also %}open{% endif %}>
+          <summary>Add more cities, up to {{ form.MAX_ALSO }}</summary>
+          <fieldset>
+            <legend class="qa-visually-hidden">{{ form.also.label }}</legend>
+            {{ form.also }}
+          </fieldset>
+        </details>
+      </form>
+      {% if usual_day %}
+        <section class="qa-day__result" aria-label="Your day line by line">
+          <div class="qa-day__table"
+               tabindex="0"
+               role="region"
+               aria-label="Your day, line by line">
+            <table class="qa-day__lines">
+              <caption class="qa-visually-hidden">What the day is made of</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Your day</th>
+                  <th scope="col">{{ usual_day.home.name }}</th>
+                  <th scope="col">{{ usual_day.there.name }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for line in usual_day.lines %}
+                  <tr>
+                    <th scope="row">{{ line.label|capfirst }}</th>
+                    <td>{{ line.home.sum }}</td>
+                    <td>
+                      {{ line.there.sum }}
+                      {% if line.there.local %}<small>{{ line.there.local }}</small>{% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% if usual_day.left_out %}
+            <p class="qa-day__note">
+              We left out {{ usual_day.left_out }} everywhere, because one of these cities has no reviewed price for it yet.
+            </p>
+          {% endif %}
+          {% if usual_day.also %}
+            <h2 class="qa-day__heading">The same day in your other cities</h2>
+            <ul class="qa-day__also">
+              {% for place in usual_day.also %}
+                <li data-country-theme="{{ place.theme }}">
+                  <h3>{{ place.name }}</h3>
+                  <p class="qa-day__also-total">{{ place.total }}</p>
+                  {% if place.local_total %}<p>{{ place.local_total }} there</p>{% endif %}
+                  <p>{{ place.difference }}</p>
+                  <a href="{{ place.beside_url }}">See it line by line</a>
+                </li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+          <div class="qa-day__actions">
+            {% with day=usual_day %}
+              {% include "components/share_actions.html" with share_title="My usual day, there" share_text=day.day|capfirst picture_url=day.picture_url picture_name="my-usual-day.jpg" %}
+            {% endwith %}
+            {% if user.is_authenticated %}
+              <form method="post" action="{% url 'save_usual_day' %}">
+                {% csrf_token %}
+                <input type="hidden" name="home" value="{{ usual_day.home.token }}">
+                <input type="hidden" name="there" value="{{ usual_day.there.token }}">
+                {% for key, count in usual_day.counts.items %}
+                  <input type="hidden" name="{{ key }}" value="{{ count }}">
+                {% endfor %}
+                <button class="qa-secondary-button" type="submit">Save my day to my account</button>
+              </form>
+            {% endif %}
+          </div>
+          <p class="qa-day__note" data-usual-day-memory hidden>
+            This browser remembers your day.
+            <button type="button" class="qa-text-button" data-usual-day-forget>Forget it</button>
+          </p>
+          <details class="qa-tool-panel">
+            <summary class="qa-tool-panel__toggle">Where these prices come from</summary>
+            <p>
+              Each sum runs from the lowest to the highest reviewed price. It covers only what you counted:
+              no hotel, rent, sights or shopping. A bag of basic groceries is a litre of milk, a loaf of bread,
+              a kilo of rice and 12 eggs.
+            </p>
+            {% for rate in usual_day.rates %}
+              <p>{{ rate.pair }}: reference rate of {{ rate.date }}, {{ rate.source }}. Your bank may use another.</p>
+            {% endfor %}
+            <div class="qa-day__sources">
+              {% include "components/culture/price_list.html" with groups=usual_day.price_groups %}
+            </div>
+          </details>
+        </section>
+      {% elif not form.errors %}
+        <p class="qa-day__note">These cities share no reviewed price for what you counted. Add something else or choose another city.</p>
+      {% endif %}
+    {% endif %}
+  </div>
+{% endblock %}

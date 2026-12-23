@@ -14,6 +14,7 @@ from apps.exchange.budget import (
     BudgetCategoryAssumption,
     BudgetInterpretationError,
 )
+from apps.exchange.city_prices import PricedCity
 from apps.exchange.domain import RateSeriesRangeError, normalize_currency_code
 from apps.exchange.payment_estimate import MAX_FX_MARKUP_PERCENT
 from apps.exchange.quick_phrase import PhraseCurrency, PhrasePlace
@@ -22,6 +23,7 @@ from apps.exchange.shopping import (
     ShoppingAssumptions,
     ShoppingCalculationError,
 )
+from apps.exchange.usual_day import DAY_ITEMS, MAX_COUNT, MAX_PLACES, UsualDay
 
 MAX_CONVERSION_AMOUNT = Decimal("1000000000")
 RATE_MODE_LATEST = "latest"
@@ -1252,4 +1254,79 @@ class HistoricalSeriesForm(forms.Form):
                 str(RateSeriesRangeError("Historical trend range cannot exceed 10 years."))
             )
 
+        return cleaned
+
+
+class CityPairForm(forms.Form):
+    """Where a person lives and which city's prices they want to read."""
+
+    home = forms.ChoiceField(label="You think in the money of")
+    there = forms.ChoiceField(label="You read prices in")
+
+    def __init__(self, *args, cities: dict[str, PricedCity], **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.choices = [(token, city.label) for token, city in cities.items()]
+            field.widget.attrs["class"] = "qa-native-select"
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("home") and cleaned.get("home") == cleaned.get("there"):
+            self.add_error("there", "Choose two different cities.")
+        return cleaned
+
+
+class UsualDayForm(forms.Form):
+    """One ordinary day and the cities it is priced in. Every field has a starting answer."""
+
+    MAX_ALSO = MAX_PLACES - 2
+
+    home = forms.ChoiceField(label="You live in")
+    there = forms.ChoiceField(label="Price it in")
+    also = forms.MultipleChoiceField(
+        label="And in", required=False, widget=forms.CheckboxSelectMultiple
+    )
+
+    def __init__(self, *args, cities: dict[str, PricedCity], **kwargs):
+        super().__init__(*args, **kwargs)
+        choices = [(token, city.label) for token, city in cities.items()]
+        for name in ("home", "there", "also"):
+            self.fields[name].choices = choices
+        for name in ("home", "there"):
+            self.fields[name].widget.attrs["class"] = "qa-native-select"
+        for item in DAY_ITEMS:
+            self.fields[item.key] = forms.IntegerField(
+                label=item.question,
+                required=False,
+                min_value=0,
+                max_value=MAX_COUNT,
+                error_messages={
+                    "min_value": "Use 0 or more.",
+                    "max_value": f"Use {MAX_COUNT} or fewer.",
+                    "invalid": "Use a whole number.",
+                },
+            )
+            self.fields[item.key].widget.attrs.update(
+                {"class": "qa-counter__value", "inputmode": "numeric"}
+            )
+
+    @property
+    def counters(self) -> list[forms.BoundField]:
+        return [self[item.key] for item in DAY_ITEMS]
+
+    def clean(self):
+        cleaned = super().clean()
+        places = [cleaned.get("home"), cleaned.get("there"), *cleaned.get("also", ())]
+        if len(cleaned.get("also", ())) > self.MAX_ALSO:
+            self.add_error("also", f"Choose up to {self.MAX_ALSO} more cities.")
+        if cleaned.get("home") and cleaned.get("home") == cleaned.get("there"):
+            self.add_error("there", "Choose a different city from the one you live in.")
+        # A city already in the pair is simply not repeated.
+        cleaned["places"] = tuple(dict.fromkeys(place for place in places if place))
+        counts = {item.key: cleaned.get(item.key) or 0 for item in DAY_ITEMS}
+        if not any(name in self.errors for name in counts):
+            if any(counts.values()):
+                cleaned["day"] = UsualDay(**counts)
+            else:
+                self.add_error(None, "Count at least one thing in your day.")
         return cleaned

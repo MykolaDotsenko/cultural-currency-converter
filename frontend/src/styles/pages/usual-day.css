@@ -1,0 +1,311 @@
+/* Loaded only by /my-day/, so no other page pays for it. */
+
+.qa-day {
+  display: grid;
+  max-inline-size: 72rem;
+  gap: clamp(1.5rem, 3.5vw, 2.5rem);
+  margin-inline: auto;
+}
+
+.qa-shell__main:has(> .qa-day) {
+  padding-block-start: clamp(1.25rem, 3vw, 2.5rem);
+}
+
+.qa-day > *,
+.qa-day__result > * {
+  min-inline-size: 0;
+}
+
+.qa-shell .qa-day__intro > * {
+  max-inline-size: 46rem;
+  margin: 0;
+}
+
+.qa-shell .qa-day__intro > h1 {
+  font-size: clamp(2.4rem, 6vw, 4rem);
+}
+
+.qa-shell .qa-day__intro > p {
+  margin-block-start: var(--qa-space-4);
+}
+
+.qa-day__form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--qa-space-6);
+  padding: clamp(1.1rem, 3vw, 2rem);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow:
+    0 0 0 1px var(--qa-hairline),
+    var(--qa-shadow-premium);
+}
+
+.qa-day__form fieldset {
+  min-inline-size: 0;
+}
+
+.qa-day__counters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+  gap: var(--qa-space-3) clamp(1.5rem, 4vw, 3rem);
+}
+
+/* Label and stepper share a line on a phone and stack on wide screens. */
+.qa-counter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qa-space-2) var(--qa-space-4);
+  align-items: center;
+  justify-content: space-between;
+  padding-block-end: var(--qa-space-3);
+  border-block-end: 1px solid var(--qa-hairline);
+}
+
+.qa-counter > label {
+  flex: 1 1 8rem;
+  font-weight: 600;
+}
+
+.qa-counter__controls {
+  display: flex;
+  align-items: center;
+}
+
+.qa-counter__controls button {
+  /* The viewport share keeps the stepper on one line when text is doubled. */
+  inline-size: min(2.75rem, 18vw);
+  block-size: min(2.75rem, 18vw);
+  border: 1px solid var(--color-border-control);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-brand);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.qa-counter__controls button:hover {
+  background: var(--color-brand-soft);
+}
+
+.qa-counter__value {
+  inline-size: min(3.25rem, 20vw);
+  min-block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-variant-numeric: lining-nums tabular-nums;
+  text-align: center;
+  appearance: textfield;
+}
+
+.qa-counter__value::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+.qa-day__places {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--qa-space-4);
+  align-items: end;
+}
+
+.qa-day__more > summary {
+  min-block-size: 2.75rem;
+  align-content: center;
+  color: var(--color-brand);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.qa-day__more fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.qa-day__more fieldset > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+}
+
+.qa-day__more label {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  min-block-size: 2.75rem;
+}
+
+.qa-day__more input {
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
+  accent-color: var(--color-brand);
+}
+
+.qa-day__result {
+  display: grid;
+  gap: clamp(1.25rem, 3vw, 2rem);
+}
+
+.qa-day__pair {
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  gap: 3px;
+  box-shadow: var(--qa-shadow-premium);
+}
+
+.qa-day-place {
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.qa-landmark-cover--day {
+  block-size: clamp(9rem, 38vw, 17rem);
+}
+
+.qa-shell .qa-day-place__plate {
+  border-radius: 0;
+}
+
+.qa-shell .qa-day-place__plate h2 {
+  margin: 0;
+  font-size: clamp(1.15rem, 2.2vw, 1.4rem);
+}
+
+.qa-shell .qa-day-place__plate p {
+  margin: 0;
+}
+
+.qa-shell .qa-day-place__plate .qa-day-place__total {
+  margin-block: var(--qa-space-3) var(--qa-space-2);
+  font-family: var(--font-display);
+  font-size: clamp(2.3rem, 5.6vw, 3.9rem);
+  font-weight: 460;
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+
+.qa-shell .qa-day-place__local {
+  color: var(--color-muted);
+}
+
+.qa-day-place__week {
+  white-space: nowrap;
+}
+
+.qa-shell .qa-day__difference {
+  max-inline-size: 46rem;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+  line-height: 1.3;
+}
+
+.qa-day__table {
+  overflow-x: auto;
+}
+
+.qa-day__lines {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+
+.qa-day__lines :is(th, td) {
+  padding: 0.85rem 0.5rem 0.85rem 0;
+  border-block-end: 1px solid var(--qa-hairline);
+  text-align: start;
+  vertical-align: baseline;
+}
+
+.qa-day__lines thead th {
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.qa-day__lines tbody th {
+  font-weight: 600;
+}
+
+.qa-day__lines td {
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.qa-day__lines small {
+  display: block;
+  color: var(--color-muted);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+}
+
+.qa-shell .qa-day__heading {
+  margin: 0;
+  font-size: var(--text-heading-2);
+}
+
+.qa-day__also {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--qa-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qa-day__also > li {
+  padding: var(--qa-space-5);
+  border-radius: var(--radius-lg);
+  border-block-start: 3px solid var(--qa-context-accent);
+  background: var(--color-surface);
+}
+
+.qa-shell .qa-day__also > li > :is(h3, p) {
+  margin: 0 0 var(--qa-space-2);
+}
+
+.qa-shell .qa-day__also-total {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+}
+
+.qa-day__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qa-space-3);
+}
+
+.qa-day__note {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.qa-day__sources {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--qa-space-8);
+}
+
+.qa-shell .qa-day__sources > .qa-price-list {
+  margin: 0;
+}
+
+@media (min-width: 48rem) {
+  .qa-day__pair {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (forced-colors: active) {
+  .qa-day__form,
+  .qa-day__pair,
+  .qa-day__also > li {
+    border: 1px solid CanvasText;
+  }
+}

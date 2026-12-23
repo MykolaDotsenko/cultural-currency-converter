@@ -22,12 +22,14 @@ from apps.countries.models import City, Country, Currency
 from apps.countries.scene_presentation import country_scene_component
 from apps.culture.presentation import build_destination_context_component
 from apps.culture.services import DestinationContext, build_destination_context
+from apps.culture.trip_in_year_presentation import trip_in_year_link
 from apps.exchange.budget import BudgetAssumptions
 from apps.exchange.budget_snapshot import (
     BudgetContextTokenError,
     TrustedBudgetContextSnapshot,
     load_budget_context_snapshot_token,
 )
+from apps.exchange.city_prices import priced_cities, resolve_city_token
 from apps.exchange.config import FxConfigurationError
 from apps.exchange.domain import FxDomainError
 from apps.exchange.forms import BudgetInterpretationForm, parse_amount_text
@@ -49,6 +51,7 @@ from apps.travel.models import (
     SavedScenario,
     SavedScenarioBudgetBasis,
     SavedScenarioKind,
+    SavedScenarioObservation,
     SavedScenarioObservationKind,
     SavedScenarioSpendEntry,
     ScenarioNotificationCadence,
@@ -474,6 +477,35 @@ def _scenario_local_context(
     }
 
 
+def _before_you_go(
+    scenario: SavedScenario, observation: SavedScenarioObservation | None, *, as_of: date
+) -> dict[str, object] | None:
+    """Ways to get a feel for the place. They read the trip and never write to it."""
+
+    destination = scenario.destination_country
+    if scenario.kind != SavedScenarioKind.BUDGET or destination is None or observation is None:
+        return None
+    home = scenario.source_country.iso2 if scenario.source_country is not None else ""
+    slug = scenario.destination_city.slug if scenario.destination_city is not None else ""
+    cities = priced_cities(as_of=as_of)
+    token = resolve_city_token(cities, f"{destination.iso2}:{slug}")
+    query = urlencode({**({"home": home} if home else {}), "there": token})
+    links = {
+        "place": cities[token].city.name if token else destination.name,
+        "usual_day_url": f"{reverse('usual_day')}?{query}" if token else "",
+        "feel_url": f"{reverse('money_feel')}?{query}"
+        if token and scenario.source_currency_id != scenario.destination_currency_id
+        else "",
+        "year_trip": trip_in_year_link(
+            home=home,
+            there=destination.iso2,
+            currency_code=scenario.source_currency.code,
+            amount=observation.input_amount,
+        ),
+    }
+    return links if token or links["year_trip"] else None
+
+
 def _scenario_detail_context(
     scenario: SavedScenario,
     *,
@@ -619,6 +651,7 @@ def _scenario_detail_context(
             if scenario.destination_country is not None
             else None
         ),
+        "before_you_go": _before_you_go(scenario, initial_observation, as_of=timezone.localdate()),
         "shopping": shopping,
         "local_context_requested": local_context_requested,
         "local_context": local_context,
