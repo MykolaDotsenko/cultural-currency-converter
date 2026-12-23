@@ -110,20 +110,6 @@ a.qa-check__meta {
   gap: clamp(2.25rem, 5vw, 3.5rem);
 }
 
-.qa-check__holidays {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.qa-check__holidays > li {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--qa-space-1) var(--qa-space-3);
-  padding-block: var(--qa-space-3);
-  border-block-start: 1px solid var(--qa-hairline);
-}
-
 .qa-check__tips {
   display: grid;
   gap: var(--qa-space-3);

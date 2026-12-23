@@ -33,28 +33,29 @@ Normalize country/currency data locally so the product can preserve stable ident
 
 ## Authoritative economic context
 
-World Bank, Eurostat and OECD are **ingestion sources**, not normal conversion-request dependencies.
+The World Bank and Eurostat are **ingestion sources**, not normal conversion-request dependencies. A checked-in snapshot (`apps/culture/data/official_figures.json`, written by `scripts/build_official_figures.py`) fills a new installation, and never overwrites a figure that was imported later. Both sources allow reuse with attribution: CC BY 4.0 and the reuse policy of the European Commission.
 
 The normalized `EconomicObservation` contract stores country scope, indicator/category, value/unit, benchmark meaning, period/frequency, observation status, dataset identity, source URL and retrieval time. `sync_economic_context` completes external fetch/validation before opening the database transaction; a requested multi-source sync fails before writes if any source fails.
 
 Current selection rules are deliberately semantic rather than “newest number wins”:
 
 - Eurostat HICP is preferred for recent year-over-year inflation where available; World Bank CPI inflation is the global fallback.
-- OECD comparative price-level index is preferred for price-level context where available; World Bank price-level ratio is the global fallback.
-- provider-specific benchmark meaning is retained (for example OECD = 100 versus United States = 1) and never normalized into an invented universal score.
-- bounded freshness windows suppress old macro rows instead of presenting them as current context.
+- the price level is the World Bank index of what households buy, with the United States as 100. It covers all 30 countries on one basis and is shown as "31% lower, compared with the United States". The United States itself has no such line.
+- bounded freshness windows suppress old macro rows instead of presenting them as current context. A yearly figure ages from the end of its year. In December 2026 the United States has no inflation figure that is recent enough.
 
 These indicators are broad statistical context only. They must not replace reviewed merchant-price observations, executable payment quotes, FX truth, cost-of-living rankings or historical purchasing-power evidence.
 
 ## Public holiday context
 
-Nager.Date Community v4 is an **ingestion source**, not a request-path dependency.
+The holidays of all 30 countries come with the release as `apps/culture/data/public_holidays.json`, at present for 2026 and 2027. `scripts/build_public_holidays.py` writes the file from the open `holidays` package (MIT licence), which is needed only for that step. No page and no scheduled task asks an outside service ([ADR-032](09_ADR_LOG.md#adr-032--public-holidays-come-with-the-release)).
 
-`sync_public_holidays` fetches the requested country/year scopes before opening the database transaction, validates country/date/scope/type fields, then reconciles cached `PublicHolidayObservation` rows atomically. Reconciliation republishes returned rows and unpublishes Nager.Date rows that disappeared from a re-fetched year.
+`sync_public_holidays` checks the whole file before it writes, makes the stored rows match it and leaves rows that an editor added from another source. It then fails with the names of countries that have no list for this year or, from October, for the next one.
 
-The generic destination UI intentionally shows only `nationalHoliday=true` records. Community v4 can describe first-level subdivision scope, but the current canonical City model does not carry a verified ISO 3166-2 subdivision identity, so subdivision-only holidays are stored for future use and excluded from country/city presentation.
+- **Regions:** `apps/culture/holiday_regions.py` names the region of a city. Easter Monday is therefore listed for London and not for the United Kingdom as a whole.
+- **Periods:** the days of one holiday are shown together, such as 6–12 Feb, also when a weekend lies between them.
+- **Marks:** a date that depends on the moon "may move by a day or two"; a day off in place of a weekend says so; days such as Carnival or Midsummer Eve are "not a public holiday, but many places close".
 
-Holiday evidence may support wording such as “public holiday today/upcoming; opening hours may differ”. It must not claim that a particular bank, shop, ATM, transport service or venue is closed/open because the holiday API does not provide entity-specific opening hours.
+A holiday supports wording such as "may be closed or keep shorter hours". It never says that a particular bank, shop, cash machine or service is closed or open.
 
 ## Open Food Facts product identity
 
@@ -363,9 +364,8 @@ for the current public schema.
 ### Outbound public-provider host allow-list
 
 The origin-pinned opener is also applied to Eurostat (ec.europa.eu),
-World Bank (api.worldbank.org), OECD SDMX (sdmx.oecd.org),
-Nager.Date (nagerholidays.com), and Wikidata (www.wikidata.org).
-All seven public-data HTTP integrations now reject unsafe initial URLs and
+World Bank (api.worldbank.org), and Wikidata (www.wikidata.org).
+All five public-data HTTP integrations now reject unsafe initial URLs and
 redirect destinations before any follow-up network request. Same-host HTTPS
 redirects continue working; source failure is handled by each existing optional
 provider error boundary. An integration test asserts actual opener wiring for
@@ -400,8 +400,8 @@ Use the canonical application services and existing view models instead.
 | REST Countries reference metadata | Country/currency picker, Destination Mode, Explore | More useful country money profiles; imported metadata cannot independently prove current payment/cultural behaviour |
 | Reviewed CountryCurrency / City identity | Destination Mode, City Profile, Country Money Guide, Explore, My Places, Destination Comparison | Reuse canonical country/city identity and current currency when constructing a new trip; offer city-profile links only from directly reviewed city price evidence in the current Money Context; never infer city prices from national prices |
 | Reviewed TypicalPrice + Money Context | Convert, Budget, City Profile, Compare, Saved Trip refresh | Make useful local-value facts more accessible at the decision point without new conversion arithmetic or false affordability claims |
-| World Bank / Eurostat / OECD ingested observations | Current destination context, Country Money Guide, City Profile, public conversion API v1 | Better profile/saved-trip exposure of country-scoped macro evidence, including dataset/benchmark/period; not a merchant price or a city inflation estimate |
-| Nager.Date ingested public holidays | Current Money Context Lens, Country Money Guide, City Profile, conversion API v1 | Reuse national-only dates for trip readiness; never imply an individual business is open or closed |
+| World Bank / Eurostat ingested observations | Current destination context, Country Money Guide, City Profile, public conversion API v1 | Better profile/saved-trip exposure of country-scoped macro evidence, including dataset/benchmark/period; not a merchant price or a city inflation estimate |
+| Public holidays that come with the release | Money Context Lens, country and city guides, saved trips, Before you go, the offline copy, conversion API v1 | Rebuild the file every autumn; never imply an individual business is open or closed |
 | Reviewed card/cash/ATM/tipping/DCC guidance | Convert context, City Profile, saved-scenario explicit context refresh | Put the relevant *reviewed* tip next to a payment decision; dates and country scope must remain visible |
 | Open Food Facts | Shopping optional barcode lookup and product identity; read-only API v1 | Optional scanner and clearer identity-first UI; not a source of shelf prices |
 | Open Prices | Explicit opt-in Shopping historical evidence and read-only API v1 | Make proof/location/date/discount evidence easier to interpret; never auto-fill Shopping's current item price |

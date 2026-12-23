@@ -7,6 +7,7 @@ from decimal import Decimal
 
 from django.utils.formats import date_format
 
+from apps.common.date_text import date_range_text
 from apps.common.number_text import group_thousands
 from apps.countries.place_photos import PlacePhoto
 from apps.countries.share_picture import DEFAULT_INK, CoverPoster, can_draw
@@ -15,18 +16,7 @@ from apps.travel.models import SavedScenario, SavedScenarioObservationKind
 
 
 def travel_dates_text(start: date | None, end: date | None) -> str:
-    """Dates the way a person writes them: 12–18 March 2027."""
-
-    if start is None:
-        return ""
-    if end is None or end == start:
-        return date_format(start, "j F Y")
-    if (start.year, start.month) == (end.year, end.month):
-        first = date_format(start, "j")
-    else:
-        first = date_format(start, "j F" if start.year == end.year else "j F Y")
-    dash = "\u2013" if first.isdigit() else " \u2013 "
-    return f"{first}{dash}{date_format(end, 'j F Y')}"
+    return "" if start is None else date_range_text(start, end)
 
 
 def _amount_text(amount: Decimal, code: str, minor_units: int) -> str:

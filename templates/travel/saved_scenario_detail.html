@@ -458,34 +458,13 @@
                 affected.
               </p>
             {% endif %}
-            {% if local_context.trip_readiness %}
-              {% with readiness=local_context.trip_readiness %}
-                <section class="qa-trip-holidays"
-                         aria-labelledby="saved-trip-readiness-evidence-title"
-                         data-trip-readiness-evidence>
-                  <h3 id="saved-trip-readiness-evidence-title">Holidays during your trip</h3>
-                  {% if readiness.holidays %}
-                    <ul>
-                      {% for holiday in readiness.holidays %}
-                        <li>
-                          <strong>{{ holiday.date }}</strong> {{ holiday.name }}
-                          <a href="{{ holiday.source_url }}">Source: {{ holiday.source_name }}</a>
-                        </li>
-                      {% endfor %}
-                    </ul>
-                  {% endif %}
-                  <p class="qa-saved-row__meta">
-                    {% if readiness.trip_calendar_checked and readiness.has_calendar_evidence %}
-                      We looked for national holidays from {{ readiness.trip_calendar_window_start }}
-                      to {{ readiness.trip_calendar_window_end }}.
-                      {% if readiness.trip_calendar_truncated %}Only the first 90 days were checked.{% endif %}
-                    {% elif not readiness.holidays %}
-                      We have no national holiday list for these dates.
-                    {% endif %}
-                    A day we do not list can still be a holiday, so check opening hours before you go.
-                  </p>
-                </section>
-              {% endwith %}
+            {% if local_context.trip_holidays %}
+              <section class="qa-trip-holidays"
+                       aria-labelledby="saved-trip-holidays-title"
+                       data-trip-holidays>
+                <h3 id="saved-trip-holidays-title">Holidays during your trip</h3>
+                {% include "components/travel/trip_holidays.html" with holidays=local_context.trip_holidays %}
+              </section>
             {% endif %}
             {% if local_context.component %}
               {% include "components/culture/destination_context.html" with component=local_context.component hide_heading=True %}

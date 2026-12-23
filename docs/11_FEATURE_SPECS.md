@@ -34,13 +34,12 @@ Scores (0–100) are the review's judgement of how much a feature adds to distin
 | T-11 | Ukrainian and other languages | 84 | keeps up | Cyrillic typeface |
 | T-12 | Ask your own question | 82 | keeps up | ADR-030 |
 | T-13 | Ukraine and the hryvnia | 81 | raises slightly | five photographs, sources |
-| T-16 | Holidays and official figures in use | 76 | supports | T-01, scheduler |
 | T-17 | Privacy-conscious measurement | 75 | none | T-01 |
 | T-18 | Sign in with Google or Apple | 70 | none | T-01, provider accounts |
 | T-19 | Travel Pro | 68 | none | T-17, T-18 |
 | T-23 | Partner links | 45 | none | T-19 |
 
-Suggested order: T-01 → T-02 with T-05 → T-04 → T-09, T-17 → T-16, T-07 → T-06, T-13 → T-11, T-12 → the rest.
+Suggested order: T-01 → T-02 with T-05 → T-04 → T-09, T-17 → T-07 → T-06, T-13 → T-11, T-12 → the rest.
 
 ---
 
@@ -169,18 +168,6 @@ Suggested order: T-01 → T-02 with T-05 → T-04 → T-09, T-17 → T-16, T-07 
 **Check first:** that the rate provider serves UAH (`report_fx_reference_coverage`), how old a rate can be, and the price index for recent years. The guide links dated official travel advice and does not present the country as an ordinary holiday destination during the war.
 
 **Done when:** `check_reference_catalog` covers it; every page that lists countries includes it; a missing rate is stated plainly.
-
-## T-16 — Holidays and official figures in use
-
-**Outcome:** "The shops may be closed on Monday: national holiday" where a visitor needs it.
-
-**Today:** import commands, checks, pages and the short fact list exist. A freshly seeded deployment holds no rows.
-
-**Build:** run `sync_public_holidays` and `sync_economic_context` on a schedule for the 30 countries, following the runbook; add the coming holidays to the offline copy.
-
-**Boundaries:** a holiday does not prove a shop is closed; wording stays "may".
-
-**Done when:** each country has next year's holidays or a named gap; a failed import keeps the earlier rows and raises an alert.
 
 ## T-17 — Privacy-conscious measurement
 

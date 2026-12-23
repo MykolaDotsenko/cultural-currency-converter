@@ -135,7 +135,7 @@ def _holiday_calendar() -> CalendarContext:
                 date=date(2026, 10, 3),
                 name="Reviewed national holiday",
                 holiday_types=("Public",),
-                source_name="Nager.Date",
+                source_name="Holiday source",
                 source_url="https://example.org/holiday",
             ),
         ),
@@ -159,8 +159,8 @@ def test_paying_tips_carry_reviewed_payment_terminal_and_holiday_facts():
     assert tips[0].text == "Reviewed payment context."
     assert tips[0].evidence_label == "Reviewed 20 Sep 2026 · Official payment source"
     assert "Prefer the local currency" in tips[1].text
-    assert "Reviewed national holiday on 3 Oct 2026" in tips[2].text
-    assert "Confirm hours" in tips[2].text
+    assert "Reviewed national holiday, 3 Oct 2026" in tips[2].text
+    assert "check before you go" in tips[2].text
     assert tips[2].evidence_url == "https://example.org/holiday"
 
 

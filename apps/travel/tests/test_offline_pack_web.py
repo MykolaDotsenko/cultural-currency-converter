@@ -13,6 +13,7 @@ from django.utils import timezone
 from apps.countries.models import City, Country, CountryCurrency, Currency
 from apps.culture.models import (
     CulturalProfile,
+    PublicHolidayObservation,
     TypicalPrice,
     TypicalPriceCategory,
     TypicalPriceConfidence,
@@ -389,3 +390,31 @@ def test_every_saved_trip_gets_its_ways_in_and_a_purchase_does_not(
     links = _before_you_go(scenario, scenario.observations.first(), as_of=timezone.localdate())
 
     assert (links is not None) is offered
+
+
+@pytest.mark.django_db
+def test_offline_copy_names_the_holidays_of_the_stay(client, offline_pack_scenario):
+    owner, scenario = offline_pack_scenario
+    scenario.travel_start_date = date(2027, 1, 9)
+    scenario.travel_end_date = date(2027, 1, 13)
+    scenario.save()
+    PublicHolidayObservation.objects.create(
+        country=scenario.destination_country,
+        date=date(2027, 1, 11),
+        name="Coming of Age Day",
+        source_name="Holiday source",
+        source_url="https://example.test/holidays",
+        source_retrieved_at=datetime(2026, 12, 23, tzinfo=UTC),
+    )
+    client.force_login(owner)
+
+    with patch("apps.travel.offline_pack.timezone.localdate", return_value=date(2026, 12, 23)):
+        page = client.get(reverse("download_offline_destination_pack", args=(scenario.pk,)))
+    with patch("apps.travel.offline_pack.build_trip_holidays", side_effect=DatabaseError):
+        without = client.get(reverse("download_offline_destination_pack", args=(scenario.pk,)))
+
+    assert page.status_code == without.status_code == 200
+    assert b"Coming of Age Day" in page.content
+    assert b"Monday, 11 Jan 2027" in page.content
+    assert b"may be closed or keep shorter hours" in page.content
+    assert b"Holidays while you are there" not in without.content

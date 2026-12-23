@@ -8,7 +8,7 @@ fi
 
 # Require explicit provider selection to avoid accidental all-provider sweeps.
 case "${ECONOMIC_SYNC_SOURCE:-}" in
-  world_bank|eurostat|oecd|all) ;;
+  world_bank|eurostat|all) ;;
   *)
     echo "An explicit approved ECONOMIC_SYNC_SOURCE is required." >&2
     exit 64

@@ -3,7 +3,13 @@ from __future__ import annotations
 from django.contrib import admin, messages
 
 from apps.culture.family_sum import FamilySumTokenError, load_family_token
-from apps.culture.models import CulturalProfile, FamilySumReport, StoryMoment, TypicalPrice
+from apps.culture.models import (
+    CulturalProfile,
+    FamilySumReport,
+    PublicHolidayObservation,
+    StoryMoment,
+    TypicalPrice,
+)
 from apps.culture.services import (
     StoryPublicationError,
     approve_story_moment,
@@ -154,6 +160,17 @@ class TypicalPriceAdmin(admin.ModelAdmin):
     )
     list_select_related = ("country", "currency", "city_ref")
     ordering = ("display_order", "country__name", "city", "label")
+
+
+@admin.register(PublicHolidayObservation)
+class PublicHolidayObservationAdmin(admin.ModelAdmin):
+    """For a holiday announced between releases. A row with its own source survives the next one."""
+
+    list_display = ("date", "name", "country", "national_holiday", "source_name", "is_published")
+    list_filter = ("is_published", "country")
+    search_fields = ("name", "country__name", "country__iso2")
+    date_hierarchy = "date"
+    list_select_related = ("country",)
 
 
 @admin.register(FamilySumReport)

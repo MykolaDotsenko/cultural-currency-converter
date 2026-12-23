@@ -13,6 +13,7 @@ from django.test import SimpleTestCase
 
 from apps.common.job_observability import ObservableJobCommand
 from apps.common.observability import JsonFormatter
+from apps.culture.public_holidays import HolidayDataError
 
 
 class JobObservabilityTests(SimpleTestCase):
@@ -61,12 +62,16 @@ class JobObservabilityTests(SimpleTestCase):
         self.assertNotIn("1234", serialized)
         self.assertNotIn("traceback", serialized.lower())
 
-    def test_invalid_command_arguments_are_reported_without_values(self) -> None:
+    def test_a_failed_job_is_reported(self) -> None:
         with (
             self.assertLogs("cultural_currency.jobs", level="WARNING") as logs,
+            patch(
+                "apps.culture.management.commands.sync_public_holidays.read_holiday_calendar",
+                side_effect=HolidayDataError("The holiday calendar cannot be read."),
+            ),
             self.assertRaises(CommandError),
         ):
-            call_command("sync_public_holidays", years_ahead=8, stdout=StringIO())
+            call_command("sync_public_holidays", stdout=StringIO())
         record = logs.records[0]
         self.assertEqual(record.job, "public_holidays")
         self.assertEqual(record.outcome, "failure")

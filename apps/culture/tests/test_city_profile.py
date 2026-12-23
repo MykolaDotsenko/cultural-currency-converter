@@ -247,6 +247,9 @@ def test_city_profile_budget_and_compare_handoffs_prefill_city(client, seeded_ci
 def test_city_profile_exposes_reviewed_national_economy_and_holidays_without_fx(
     client, seeded_city_context
 ):
+    # The seed brings real figures and holidays; this test needs its own.
+    EconomicObservation.objects.all().delete()
+    PublicHolidayObservation.objects.all().delete()
     japan = Country.objects.get(iso2="JP")
     EconomicObservation.objects.create(
         country=japan,
@@ -271,7 +274,7 @@ def test_city_profile_exposes_reviewed_national_economy_and_holidays_without_fx(
         national_holiday=True,
         subdivision_codes=[],
         holiday_types=["Public"],
-        source_name="Nager.Date",
+        source_name="Holiday source",
         source_url="https://example.org/japan-calendar",
         source_retrieved_at=datetime(2026, 10, 8, tzinfo=UTC),
         is_published=True,
@@ -284,7 +287,7 @@ def test_city_profile_exposes_reviewed_national_economy_and_holidays_without_fx(
     assert profile.economic is not None
     assert profile.calendar is not None
     component = build_city_money_profile_component(profile)
-    assert component["economic"]["inflation"]["value_text"] == "2.5%"
+    assert component["economic"]["inflation"]["value_text"] == "+2.5%"
     assert component["calendar"]["upcoming"][0]["name"] == "Reviewed national holiday"
 
     with (
@@ -298,15 +301,17 @@ def test_city_profile_exposes_reviewed_national_economy_and_holidays_without_fx(
     assert b"Change in prices over a year" in response.content
     assert b"2.5%" in response.content
     assert b"Reviewed national holiday" in response.content
-    assert b"regional holidays are not included" in response.content
+    assert b"The next public holidays in Tokyo" in response.content
     assert b">World Bank</a>" in response.content
     assert response.content.count(b"data-fact-list") == 2
-    assert b">Nager.Date</a>" in response.content
+    assert b">Holiday source</a>" in response.content
     fx_provider.assert_not_called()
 
 
 @pytest.mark.django_db
 def test_city_profile_does_not_show_stale_macro_or_regional_holidays(client, seeded_city_context):
+    EconomicObservation.objects.all().delete()
+    PublicHolidayObservation.objects.all().delete()
     japan = Country.objects.get(iso2="JP")
     EconomicObservation.objects.create(
         country=japan,
@@ -331,7 +336,7 @@ def test_city_profile_does_not_show_stale_macro_or_regional_holidays(client, see
         national_holiday=False,
         subdivision_codes=["JP-01"],
         holiday_types=["Public"],
-        source_name="Nager.Date",
+        source_name="Holiday source",
         source_url="https://example.org/regional",
         source_retrieved_at=datetime(2026, 10, 8, tzinfo=UTC),
         is_published=True,

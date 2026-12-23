@@ -20,7 +20,7 @@ from django.views.decorators.http import require_GET, require_POST
 from apps.common.number_text import group_thousands
 from apps.countries.models import City, Country, Currency
 from apps.culture.presentation import build_destination_context_component
-from apps.culture.services import DestinationContext, build_destination_context
+from apps.culture.services import build_destination_context
 from apps.culture.trip_in_year_presentation import trip_in_year_link
 from apps.exchange.budget import BudgetAssumptions
 from apps.exchange.budget_snapshot import (
@@ -76,7 +76,7 @@ from apps.travel.trip_budget import (
     calculate_trip_budget_summary,
     resolve_trip_budget_reference,
 )
-from apps.travel.trip_readiness import build_trip_calendar_review, build_trip_readiness
+from apps.travel.trip_holidays import build_trip_holidays
 
 logger = logging.getLogger("cultural_currency.travel")
 
@@ -411,14 +411,9 @@ def _scenario_local_context(
             "message": ("Try again a little later. Your trip and its saved rate were not changed."),
         }
 
-    calendar_review = None
+    trip_holidays = None
     try:
-        calendar_review = build_trip_calendar_review(
-            country=scenario.destination_country,
-            as_of=as_of,
-            travel_start_date=scenario.travel_start_date,
-            travel_end_date=scenario.travel_end_date,
-        )
+        trip_holidays = build_trip_holidays(scenario, as_of=as_of)
     except (DatabaseError, ValueError) as exc:
         # Calendar is optional; a failed look-up must not invalidate the
         # previously reviewed context or mutate the stored FX observation.
@@ -431,7 +426,7 @@ def _scenario_local_context(
     # destination evidence. Never discard it merely because today's Money
     # Context has no price, payment or near-term calendar coverage.
     has_current_context = context is not None and context.has_content
-    if not has_current_context and calendar_review is None:
+    if not has_current_context and trip_holidays is None:
         return {
             "state": "empty",
             "component": None,
@@ -440,13 +435,6 @@ def _scenario_local_context(
             ),
         }
 
-    readiness_context = context or DestinationContext(
-        country_code=scenario.destination_country.iso2,
-        country_name=scenario.destination_country.name,
-        as_of=as_of,
-        payment=None,
-        prices=(),
-    )
     return {
         "state": "available",
         "component": (
@@ -459,13 +447,7 @@ def _scenario_local_context(
             else None
         ),
         "message": "",
-        "trip_readiness": build_trip_readiness(
-            readiness_context,
-            as_of=as_of,
-            travel_start_date=scenario.travel_start_date,
-            travel_end_date=scenario.travel_end_date,
-            calendar_review=calendar_review,
-        ),
+        "trip_holidays": trip_holidays,
         "amount": _format_currency_amount(
             observation.output_amount,
             minor_units=scenario.destination_currency.minor_units,
