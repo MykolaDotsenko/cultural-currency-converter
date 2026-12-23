@@ -358,7 +358,7 @@ After the scoped budget interpretation and saved-scenario work above has real us
 
 ## Research: historical purchasing power
 
-Historical FX and historical purchasing power are different questions. The first defensible slice is shipped: the **Time machine** (`/time-machine/`, ADR-024) estimates past sums from yearly consumer price indexes for 27 countries, with a daily guess, a price line, neighbouring years and period street photographs. It also weighs a sum against income per person (ADR-025) and turns any trip into a question for a friend.
+Historical FX and historical purchasing power are different questions. The first defensible slice is shipped: the **Time machine** (`/time-machine/`, ADR-024) estimates past sums from yearly consumer price indexes for 27 countries, with a daily guess, a price line, neighbouring years and period street photographs for 15 countries. It also weighs a sum against income per person (ADR-025) and turns any trip into a question for a friend.
 
 Still open: wage-based comparisons, official prices of everyday goods across countries, more period photographs, exchange rates for Poland, Czechia and Türkiye, and the countries the time machine leaves out (Brazil, Indonesia and the United Arab Emirates). Each needs its own source, licence and method review first.
 

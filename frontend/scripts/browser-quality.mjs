@@ -3594,21 +3594,7 @@ async function assertCountryMoneyGuideQuality(page) {
     "country-guide: must clearly disclose its provider-free scope",
   );
 
-  const priceCards = page
-    .locator('[aria-labelledby="country-profile-prices-title"]')
-    .locator(".qa-price-card");
-  assert((await priceCards.count()) > 0, "country-guide: missing reviewed evidence cards");
-  for (const card of await priceCards.all()) {
-    const scope = await card.locator(".qa-price-card__equivalent").innerText();
-    assert(
-      scope.includes("National estimate") || scope.includes("City price"),
-      "country-guide: every price example must show its national-or-city scope",
-    );
-    assert(
-      (await card.locator('a[href^="https://"]').count()) === 1,
-      "country-guide: price card lost its verified provenance link",
-    );
-  }
+  await assertPriceLists(page, "country-guide");
 
   // A labelled div does not imply a group role: inspect via its owned DOM anchor instead.
   const actions = page.locator('[aria-label="Country money next steps"]');
@@ -3732,8 +3718,7 @@ async function assertTimeMachineFlow(page, consoleErrors) {
 async function assertCityProfileQuality(page) {
   await page.getByRole("heading", { level: 1 }).waitFor();
 
-  const priceCards = page.locator(".qa-city-profile__price-card");
-  assert((await priceCards.count()) > 0, "city-profile: expected at least one reviewed price card");
+  await assertPriceLists(page, "city-profile");
   assert(
     (await page
       .getByText("Every fact below shows its own date and source", { exact: false })
@@ -3773,25 +3758,10 @@ async function assertCityProfileQuality(page) {
     `city-profile: Compare handoff lost canonical Tokyo scope: ${compareHref}`,
   );
 
-  const evidence = priceCards.first().locator(".qa-city-profile__evidence");
-  assert(
-    !(await evidence.evaluate((element) => element.hasAttribute("open"))),
-    "city-profile: provenance disclosure should be collapsed by default",
-  );
-  await evidence.locator("summary").click();
-  assert(
-    await evidence.evaluate((element) => element.hasAttribute("open")),
-    "city-profile: provenance disclosure did not open",
-  );
-  assert(
-    (await evidence.locator("a[href^='https://']").count()) === 1,
-    "city-profile: provenance disclosure lost its canonical source link",
-  );
-
   await assertPremiumResponsiveTargets(
     page,
     "city-profile/responsive",
-    ".qa-city-profile__hero-actions a, .qa-city-profile__next-actions a, .qa-city-profile__evidence summary",
+    ".qa-city-profile__hero-actions a, .qa-city-profile__next-actions a",
   );
   await assertAxe(page, "city-profile/interactive");
 }
@@ -3952,7 +3922,7 @@ async function assertExploreFlow(page) {
     );
   }
 
-  const aiDestination = page.getByLabel("Reviewed destination", { exact: true });
+  const aiDestination = page.getByLabel("Place", { exact: true });
   if ((await aiDestination.count()) === 1) {
     await aiDestination.selectOption("JP:tokyo");
     const overviewPrompt = page.getByRole("button", {
@@ -4002,6 +3972,24 @@ async function assertExploreFlow(page) {
     ".qa-explore-jump-link, .qa-explore-region-nav a, .qa-explore-city-row .qa-saved-row__actions a, .qa-explore-city-row .qa-saved-row__actions button, .qa-explore-country > .qa-saved-row__actions a, .qa-explore-country > .qa-saved-row__actions button, .qa-explore-prompt",
   );
   await assertAxe(page, "explore/interactive");
+}
+
+async function assertPriceLists(page, label) {
+  const lists = page.locator("[data-price-list]");
+  assert((await lists.count()) > 0, `${label}: missing everyday price list`);
+  for (const list of await lists.all()) {
+    assert(
+      /^(In |Across .*estimate)/.test(await list.getByRole("heading").innerText()),
+      `${label}: every price list must say which place it describes`,
+    );
+    assert((await list.locator("dt").count()) > 0, `${label}: an empty price list was shown`);
+    const sources = list.getByRole("list", { name: "Sources" });
+    assert(
+      (await sources.locator('a[href^="https://"]').count()) > 0 &&
+        /seen .*confidence/.test(await sources.innerText()),
+      `${label}: a price list lost its source, date or confidence`,
+    );
+  }
 }
 
 async function assertCountryGallery(page, label) {

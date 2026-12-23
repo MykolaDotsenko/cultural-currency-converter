@@ -73,6 +73,10 @@ The same photographs identify a place elsewhere: country cards in Explore, the c
 
 With 30 countries the Explore directory is long, so it opens with a plain index: one row per region, every country a direct link to its guide. The region name jumps to its photo cards further down. It is ordinary HTML, works without JavaScript and names no country as better or cheaper. A card offers Convert and Compare next to the city whose prices were checked; the country itself keeps only its guide and Save.
 
+### Price list
+
+Country and city guides show everyday prices as one list, like a menu: the item on the left, the amount in the display face on the right. The place is the heading ("In Istanbul", "Across Türkiye, an estimate"), so a city price and a national estimate never share a list. Source, date, quality and confidence stand once below the list; when a list has several sources, each names the prices it covers. Empty decimals are dropped, real ones stay.
+
 ### Country gallery
 
 A country guide continues below its map with four more photographs (ADR-029): one large, one wide and two small on a desktop, two columns on a tablet or phone, and one column on a phone with enlarged text. Each carries its topic, place name and linked credit as text below the picture, never on it. The frames keep their shape before a photograph arrives, and a photograph is requested only when its frame is on screen.

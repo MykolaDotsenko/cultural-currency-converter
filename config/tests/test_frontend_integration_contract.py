@@ -74,7 +74,7 @@ from django.urls import resolve, reverse
             "pages/country_money_profile.html",
             (
                 "country_profile.payment",
-                "country_profile.prices",
+                "country_profile.price_groups",
                 "country_profile.economic.inflation",
                 "country_profile.calendar.upcoming",
                 "country_profile.converter_url",
@@ -85,7 +85,7 @@ from django.urls import resolve, reverse
             "city_money_profile",
             {"country_code": "JP", "city_slug": "tokyo"},
             "pages/city_money_profile.html",
-            ("city_profile.prices", "city_profile.payment", "city_profile.converter_url"),
+            ("city_profile.price_groups", "city_profile.payment", "city_profile.converter_url"),
         ),
         (
             "saved_scenario_detail",

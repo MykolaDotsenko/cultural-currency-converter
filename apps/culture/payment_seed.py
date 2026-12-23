@@ -255,6 +255,21 @@ _PAYMENT_PROFILES: tuple[_PaymentSpec, ...] = (
         ),
     ),
     _PaymentSpec(
+        country_code="NZ",
+        summary="Many New Zealanders hardly carry cash and pay for everything with a bank card.",
+        payment_customs="You will hear bank card payments called EFTPOS.",
+        tipping=(
+            "Tipping is not part of the culture and is not expected in cafés, restaurants, bars, "
+            "hairdressers or taxis. A tip for great service is welcome."
+        ),
+        source_name="Study with New Zealand",
+        source_url=(
+            "https://www.naumainz.studywithnewzealand.govt.nz/discover-new-zealand/"
+            "living-in-nz/money-and-banking/money-in-nz"
+        ),
+        verified_at=_VERIFIED_DEC_23,
+    ),
+    _PaymentSpec(
         country_code="PL",
         summary="Most shops in Poland take cards, but smaller towns may be cash only.",
         cash_usage="Take some cash when you leave the larger cities.",
@@ -360,9 +375,17 @@ _PAYMENT_PROFILES: tuple[_PaymentSpec, ...] = (
             "take only cash."
         ),
         cash_usage="Bring some lira when you travel to remote or rural places.",
+        tipping=(
+            "A tip is voluntary. Restaurants and cafés may not add a service, table or cover charge "
+            "to the bill."
+        ),
         atm_notes="Banks and cash machines are plentiful, even in many small villages.",
         source_name="GoTürkiye",
         source_url="https://camping.goturkiye.com/planning-your-trip",
+        supporting_sources=(
+            "Tipping and service charges: https://ticaret.gov.tr/haberler/"
+            "ticaret-bakanligi-tarafindan-fiyat-etiketi-yonetmeliginde-degisiklik-yapildi",
+        ),
         verified_at=_VERIFIED_DEC_23,
     ),
     _PaymentSpec(
@@ -425,6 +448,7 @@ _PAYMENT_PROFILES: tuple[_PaymentSpec, ...] = (
             "so look for the logo at the till."
         ),
         cash_usage="Merchants must accept cash in yuan.",
+        tipping="Tipping is not practised in mainland China, and almost no one asks for a tip.",
         atm_notes="Use a cash machine that shows the logo of your card network.",
         source_name="The State Council of China",
         source_url=(
@@ -433,6 +457,8 @@ _PAYMENT_PROFILES: tuple[_PaymentSpec, ...] = (
         supporting_sources=(
             "Beijing guide: https://english.beijing.gov.cn/latest/specials/"
             "essentialtipsfornewarrivals/paymentservices/202408/t20240830_3785647.html",
+            "Tipping: https://www.gz.gov.cn/guangzhouinternational/visitors/traveltips/content/"
+            "post_3012676.html",
         ),
         verified_at=_VERIFIED_DEC_23,
     ),
@@ -450,11 +476,16 @@ _PAYMENT_PROFILES: tuple[_PaymentSpec, ...] = (
             "Change money at airports, hotels, selected banks or changers approved by the "
             "Reserve Bank of India."
         ),
+        tipping=(
+            "A restaurant service charge is optional. If one is on your bill, you can ask to have "
+            "it removed."
+        ),
         source_name="Incredible India",
         source_url="https://www.incredibleindia.gov.in/en/faqs",
         supporting_sources=(
             "UPI One World: https://www.npci.org.in/blog/"
             "upi-one-world-your-digital-passport-to-seamless-payments-in-india",
+            "Service charge: https://www.pib.gov.in/PressReleasePage.aspx?PRID=1827608",
         ),
         verified_at=_VERIFIED_DEC_23,
     ),

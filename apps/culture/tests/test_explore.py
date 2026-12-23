@@ -356,7 +356,7 @@ def test_explore_navigation_failure_degrades_to_reviewed_flat_destination_list(
     assert response.status_code == 200
     assert b"Regional navigation is temporarily unavailable." in response.content
     assert b"Tokyo, Japan" in response.content
-    assert b"View city money profile" in response.content
+    assert b"Open city guide" in response.content
 
 
 @pytest.mark.django_db

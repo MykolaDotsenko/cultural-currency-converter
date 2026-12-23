@@ -15,6 +15,7 @@ from apps.countries.theme_profiles import country_theme_key
 from apps.culture.calendar import CalendarContext
 from apps.culture.economic import EconomicContext
 from apps.culture.presentation import economic_metric_component, holiday_item_component
+from apps.culture.price_list import build_price_groups
 from apps.culture.services import (
     PaymentContext,
     TypicalPriceContext,
@@ -220,6 +221,7 @@ def build_city_money_profile_component(profile: CityMoneyProfile) -> dict[str, o
         "currency_code": profile.currency_code,
         "currency_name": profile.currency_name,
         "currency_symbol": profile.currency_symbol,
+        "price_groups": build_price_groups(profile.prices),
         "prices": tuple(_profile_price_component(price) for price in profile.prices),
         "payment": payment,
         "economic": economic,

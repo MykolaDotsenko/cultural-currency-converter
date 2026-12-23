@@ -121,8 +121,7 @@ def test_every_reviewed_country_gets_its_turn_in_a_short_collection(seeded_colle
 
     reviewed = CulturalProfile.objects.filter(is_published=True, verified_at__isnull=False)
     with_guidance = {f"payment:{code}" for code in reviewed.values_list("country__iso2", flat=True)}
-    # New Zealand has no reviewed payment profile: its absence stays visible.
-    assert "payment:NZ" not in shown
+    assert "payment:NZ" in with_guidance
     assert set(shown) <= with_guidance
     assert len(shown) >= 25
 

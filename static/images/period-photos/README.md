@@ -2,7 +2,7 @@
 
 Street photographs that show a country in the years a time-machine trip visits. Registry: `apps/culture/period_photos.py`. Decision: ADR-024.
 
-Every file here is a derivative of a Wikimedia Commons photograph: cropped, resized to 1200 and 640 pixels wide and re-encoded as WebP. Share-alike photographs and these crops stay under the licence listed below; the repository licence does not replace it. Authors, dates and licences were read from the Commons API on 2026-12-22.
+Every file here is a derivative of a Wikimedia Commons photograph: cropped, resized to 1200 and 640 pixels wide and re-encoded as WebP. Share-alike photographs and these crops stay under the licence listed below; the repository licence does not replace it. Authors, dates and licences were read from the Commons API on 2026-12-22 and 2026-12-23. The Oslo and Toronto pictures are enlarged slightly, because their originals are small.
 
 | Country | Place | Taken | Creator | Licence | Source |
 |---|---|---|---|---|---|
@@ -16,5 +16,10 @@ Every file here is a derivative of a Wikimedia Commons photograph: cropped, resi
 | DK | Strøget, Copenhagen | 1970 | Fortepan / Pál Schiffer | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Klosterstraede_%C3%A9s_a_Stroget_keresztez%C5%91d%C3%A9se._Fortepan_30504.jpg) |
 | SE | Sergelgatan, Stockholm | 1966 | Fortepan / Gyöngyi | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Sergelgatan_a_Sergels_torg_fel%C5%91l._Fortepan_23499.jpg) |
 | PL | PKO savings bank, Warsaw | 1981 | Fortepan / Attila Jankó | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Vars%C3%B3._A_PKO_Bank_Rotunda_nevezet%C5%B1_%C3%A9p%C3%BClete_az_ulica_Marszalkowska_%C3%A9s_az_Aleje_Jerozolimskie_keresztez%C5%91d%C3%A9s%C3%A9n%C3%A9l._Fortepan_20798.jpg) |
+| NO | Tomtegata, Oslo | early 1960s | Frank Thomassen, Oslo Museum | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Tomtegata.jpg) |
+| CA | Oakwood and St. Clair, Toronto | July 1968 | davidwilson1949 | CC BY 2.0 | [original](https://commons.wikimedia.org/wiki/File:19680707_30_TTC_9142_4442_Oakwood_%26_St._Clair.jpg) |
+| DE | Tauentzienstraße, West Berlin | April 1978 | Lothar Weber | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:1978-04-XX_Berlin-Sch%C3%B6neberg_Tauentzienstra%C3%9Fe.jpg) |
+| NZ | Queen Street, Auckland | 1960s | Gary Robert Wright, Auckland Libraries | CC BY 4.0 | [original](https://commons.wikimedia.org/wiki/File:Neon_lights_in_Queen_Street%2C_Auckland.jpg) |
+| AU | Flinders Street Station, Melbourne | 1968 | Phillip Capper | CC BY 2.0 | [original](https://commons.wikimedia.org/wiki/File:Melbourne%2C_1968_-_Flickr_-_PhillipC.jpg) |
 
 To add a photograph: check the date and licence on the source page, choose an ordinary street rather than an event, add both sizes, a registry entry with the trip years it may stand for, and a row here. Tests check that all of them agree.

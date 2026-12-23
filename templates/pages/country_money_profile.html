@@ -5,9 +5,9 @@
 {% endblock %}
 {% block head_meta %}
   <meta name="description"
-        content="Reviewed country payment customs, scoped everyday-price examples, official economic indicators and national holiday evidence, without a live FX lookup.">
+        content="How to pay, what everyday things cost, official figures and public holidays, each with its source.">
   {% include "components/media/social_preview_meta.html" %}
-  {% if country_profile.photos %}
+  {% if country_profile %}
     {% vite_asset "frontend/src/styles/pages/guide.css" %}
   {% endif %}
 {% endblock %}
@@ -137,21 +137,7 @@
           </div>
         </div>
         {% if country_profile.prices %}
-          <div class="qa-price-grid">
-            {% for price in country_profile.prices %}
-              <article class="qa-price-card qa-price-card--fact">
-                <p class="qa-price-card__label">{{ price.label }}</p>
-                <p class="qa-price-card__price">{{ price.price_text }} <small>typical</small></p>
-                <p class="qa-price-card__equivalent">
-                  {% if price.is_national %}National estimate{% else %}City price · {{ price.scope }}{% endif %}
-                </p>
-                <p class="qa-price-card__meta">
-                  Observed {{ price.observed }} · {{ price.source_class }} · {{ price.confidence }} confidence
-                </p>
-                <a href="{{ price.source_url }}">Source: {{ price.source_name }}</a>
-              </article>
-            {% endfor %}
-          </div>
+          {% include "components/culture/price_list.html" with groups=country_profile.price_groups %}
         {% else %}
           <p class="qa-saved-empty">We have no checked everyday prices here yet.</p>
         {% endif %}
