@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./fonts.css";
 @import "./tokens.css";
 @import "./base.css";
 @import "./shell.css";
@@ -19,6 +20,7 @@
 @import "./country-scene.css";
 @import "./landmark-cover.css";
 @import "./quick-phrase.css";
+@import "./engraved.css";
 
 @source "../../../templates";
 

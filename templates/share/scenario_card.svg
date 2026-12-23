@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg"
+{% load engraving %}<svg xmlns="http://www.w3.org/2000/svg"
      width="1200"
      height="630"
      viewBox="0 0 1200 630"
@@ -6,51 +6,18 @@
      aria-labelledby="title desc">
   <title id="title">{{ share_card.title }}</title>
   <desc id="desc">{{ share_card.description }} {{ share_card.trust_note }}</desc>
-  <rect width="1200" height="630" fill="#f5f2eb"/>
-  <rect x="60"
-        y="60"
-        width="1080"
-        height="510"
-        rx="34"
-        fill="#fffdf9"
-        stroke="#dcd6cb"
-        stroke-width="2"/>
-  <text x="110"
-        y="130"
-        font-family="system-ui, sans-serif"
-        font-size="26"
-        font-weight="700"
-        fill="#675f53">{{ share_card.kind_label }}</text>
-  <text x="110"
-        y="185"
-        font-family="system-ui, sans-serif"
-        font-size="42"
-        font-weight="700"
-        fill="#25221f">{{ share_card.scope_label }}</text>
-  <text x="110"
-        y="270"
-        font-family="system-ui, sans-serif"
-        font-size="34"
-        fill="#5e574e">{{ share_card.input_text }} {{ share_card.relation_symbol }}</text>
-  <text x="110"
-        y="365"
-        font-family="system-ui, sans-serif"
-        font-size="{{ share_card.output_font_size }}"
-        font-weight="750"
-        fill="#171513">{{ share_card.output_text }}</text>
-  <text x="110"
-        y="430"
-        font-family="system-ui, sans-serif"
-        font-size="24"
-        fill="#5e574e">{{ share_card.rate_line }}</text>
-  <text x="110"
-        y="485"
-        font-family="system-ui, sans-serif"
-        font-size="22"
-        fill="#675f53">{{ share_card.status_label }} · effective {{ share_card.effective_date_label }} · {{ share_card.provider_label }}</text>
-  <text x="110"
-        y="535"
-        font-family="system-ui, sans-serif"
-        font-size="20"
-        fill="#7b7368">Stored snapshot · not a live quote · Cultural Currency</text>
+  <rect width="1200" height="630" fill="#143028"/>
+  <g transform="translate(985 315) scale(0.43)" fill="none" stroke="#e9d6a8" stroke-width="2.4" opacity="0.42">
+    {% engraving_lines share_card.output_currency "share" %}
+  </g>
+  <g font-family="ui-sans-serif, system-ui, sans-serif" fill="#dcd5c5">
+    <text x="80" y="104" fill="#e2c88f" font-size="22" font-weight="700" letter-spacing="2">{{ share_card.kind_label }}</text>
+    <text x="80" y="178" fill="#f7f1e3" font-family="ui-serif, Georgia, serif" font-size="46">{{ share_card.scope_label }}</text>
+    <text x="80" y="242" font-size="30" font-weight="600">{{ share_card.input_text }}</text>
+    <text x="80" y="346" fill="#f7f1e3" font-family="ui-serif, Georgia, serif" font-size="{{ share_card.output_font_size }}" letter-spacing="-1.5">{{ share_card.relation_symbol }} {{ share_card.output_text }}</text>
+    <line x1="80" y1="412" x2="700" y2="412" stroke="#f7f1e3" stroke-opacity="0.24" stroke-width="2"/>
+    <text x="80" y="462" fill="#f7f1e3" font-size="26" font-weight="600">{{ share_card.rate_line }}</text>
+    <text x="80" y="502" font-size="21">{{ share_card.status_label }} · Effective {{ share_card.effective_date_label }} · Source {{ share_card.provider_label }}</text>
+    <text x="80" y="566" font-size="18">Stored snapshot · not a live quote · Cultural Currency</text>
+  </g>
 </svg>

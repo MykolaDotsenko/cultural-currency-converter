@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load country_names %}
+{% load country_names engraving %}
 {% block title %}
   {% if country_profile %}{{ country_profile.country_name }} money guide · Cultural Currency Converter{% else %}Country money guide · Cultural Currency Converter{% endif %}
 {% endblock %}
@@ -21,6 +21,7 @@
     <section class="qa-foundation-intro qa-country-atmosphere{% if country_profile.scene %} qa-place-hero{% endif %}"
              data-country-theme="{{ country_profile.theme }}"
              aria-labelledby="country-profile-title">
+      {% engraving country_profile.currency_code "guide" %}
       {% if country_profile.scene %}
         {% include "components/country/landmark_cover.html" with scene=country_profile.scene modifier="hero" sizes="(min-width: 64rem) 34rem, 100vw" %}
       {% endif %}

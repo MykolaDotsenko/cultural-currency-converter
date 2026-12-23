@@ -16,13 +16,13 @@ h1 {
   max-width: 12ch;
   font-size: var(--text-display-page);
   font-weight: 460;
-  letter-spacing: -0.055em;
+  letter-spacing: var(--qa-track-display);
   line-height: 0.96;
 }
 
 h2,
 h3 {
-  letter-spacing: -0.035em;
+  letter-spacing: var(--qa-track-display);
 }
 
 .qa-shell__header {
@@ -39,7 +39,7 @@ h3 {
   gap: 0;
   font-size: 1rem;
   font-weight: 650;
-  letter-spacing: -0.035em;
+  letter-spacing: var(--qa-track-display);
 }
 
 .qa-brand__wordmark {
@@ -187,7 +187,7 @@ h3 {
 .qa-amount-control__input {
   font-size: clamp(2rem, 6vw, 3.5rem);
   font-weight: 440;
-  letter-spacing: -0.045em;
+  letter-spacing: var(--qa-track-display);
 }
 
 .qa-amount-control__currency {
@@ -394,7 +394,7 @@ h3 {
   max-width: 100%;
   font-size: clamp(3.4rem, 11vw, 7.25rem);
   font-weight: 430;
-  letter-spacing: -0.065em;
+  letter-spacing: var(--qa-track-display);
   line-height: 0.88;
 }
 
@@ -470,18 +470,8 @@ h3 {
   max-width: 18ch;
   font-size: clamp(1.8rem, 4vw, 3rem);
   font-weight: 480;
-  letter-spacing: -0.045em;
+  letter-spacing: var(--qa-track-display);
   line-height: 1.02;
-}
-
-.qa-destination-context--empty {
-  max-width: 48rem;
-}
-
-.qa-destination-context--empty .qa-context-empty {
-  max-width: 62ch;
-  margin-block-start: var(--qa-space-4);
-  font-size: 0.84rem;
 }
 
 .qa-explore-nav {
@@ -544,7 +534,7 @@ h3 {
 .qa-context-section h4 {
   font-size: clamp(1.25rem, 2.4vw, 1.65rem);
   font-weight: 520;
-  letter-spacing: -0.035em;
+  letter-spacing: var(--qa-track-display);
 }
 
 .qa-price-grid {
@@ -588,7 +578,7 @@ h3 {
   color: var(--color-ink);
   font-size: clamp(1.75rem, 3.6vw, 2.65rem);
   font-weight: 470;
-  letter-spacing: -0.055em;
+  letter-spacing: var(--qa-track-display);
   line-height: 0.98;
 }
 
@@ -656,7 +646,6 @@ h3 {
 /* Secondary feature entries become editorial rows. */
 .qa-ai-explanation-entry,
 .qa-ai-explanation,
-.qa-story-entry,
 .qa-story-surface,
 .qa-historical-trend-entry,
 .qa-current-context-entry {
@@ -670,14 +659,12 @@ h3 {
 }
 
 .qa-ai-explanation-entry,
-.qa-story-entry,
 .qa-historical-trend-entry,
 .qa-current-context-entry {
   align-items: end;
 }
 
 .qa-ai-explanation-entry > div,
-.qa-story-entry > div,
 .qa-historical-trend-entry > div,
 .qa-current-context-entry > div {
   max-width: 45rem;
@@ -685,19 +672,17 @@ h3 {
 
 .qa-ai-explanation-entry h3,
 .qa-ai-explanation h3,
-.qa-story-entry h3,
 .qa-story-surface h2,
 .qa-historical-trend-entry h3,
 .qa-current-context-entry h3 {
   font-size: clamp(1.3rem, 2.6vw, 1.75rem);
   font-weight: 500;
-  letter-spacing: -0.035em;
+  letter-spacing: var(--qa-track-display);
   line-height: 1.12;
 }
 
 .qa-ai-explanation-entry p:not(.qa-foundation-kicker),
 .qa-ai-explanation p,
-.qa-story-entry p:not(.qa-foundation-kicker),
 .qa-historical-trend-entry p:not(.qa-foundation-kicker),
 .qa-current-context-entry p:not(.qa-foundation-kicker) {
   max-width: 60ch;
@@ -742,7 +727,7 @@ h3 {
   max-width: 20ch;
   font-size: clamp(1.55rem, 3vw, 2.25rem);
   font-weight: 500;
-  letter-spacing: -0.04em;
+  letter-spacing: var(--qa-track-display);
   line-height: 1.05;
 }
 
@@ -774,7 +759,7 @@ h3 {
   margin: 0;
   font-size: clamp(2.6rem, 7vw, 5rem);
   font-weight: 440;
-  letter-spacing: -0.06em;
+  letter-spacing: var(--qa-track-display);
   line-height: 0.92;
 }
 
@@ -881,7 +866,7 @@ h3 {
 .qa-saved-section__heading h2 {
   font-size: clamp(1.45rem, 2.5vw, 1.9rem);
   font-weight: 520;
-  letter-spacing: -0.035em;
+  letter-spacing: var(--qa-track-display);
 }
 
 .qa-saved-row__copy h3,
@@ -984,7 +969,7 @@ h3 {
 .qa-rate-series__header h2 {
   font-size: clamp(2rem, 4.5vw, 3.5rem);
   font-weight: 470;
-  letter-spacing: -0.045em;
+  letter-spacing: var(--qa-track-display);
   line-height: 0.98;
 }
 
@@ -1011,7 +996,7 @@ h3 {
 .qa-then-now__heading h3 {
   font-size: clamp(1.35rem, 2.5vw, 1.85rem);
   font-weight: 520;
-  letter-spacing: -0.035em;
+  letter-spacing: var(--qa-track-display);
 }
 
 .qa-rate-series__facts {
@@ -1307,7 +1292,6 @@ h3 {
   .qa-saved-empty,
   .qa-ai-explanation-entry,
   .qa-ai-explanation,
-  .qa-story-entry,
   .qa-story-surface,
   .qa-historical-trend-entry,
   .qa-current-context-entry,
@@ -1401,7 +1385,7 @@ h3 {
   color: var(--color-ink);
   font-size: clamp(1.2rem, 2.5vw, 1.65rem);
   font-weight: 650;
-  letter-spacing: -0.035em;
+  letter-spacing: var(--qa-track-display);
 }
 
 .qa-budget-interpretation__daily span {
@@ -1424,7 +1408,7 @@ h3 {
   color: var(--color-ink);
   font-size: clamp(1.35rem, 3vw, 2rem);
   font-weight: 600;
-  letter-spacing: -0.04em;
+  letter-spacing: var(--qa-track-display);
 }
 
 .qa-budget-interpretation__facts {
@@ -1585,7 +1569,7 @@ h3 {
   color: var(--color-ink);
   font-size: clamp(1.2rem, 2.4vw, 1.55rem);
   font-weight: 600;
-  letter-spacing: -0.035em;
+  letter-spacing: var(--qa-track-display);
 }
 
 .qa-budget-interpretation__save > div > .qa-field__message {
@@ -1954,7 +1938,7 @@ details.qa-tool-panel:not([open]) {
   margin: 0;
   font-size: clamp(1.5rem, 3vw, 2.25rem);
   font-weight: 470;
-  letter-spacing: -0.04em;
+  letter-spacing: var(--qa-track-display);
   line-height: 1.02;
 }
 
@@ -2072,7 +2056,7 @@ details.qa-tool-panel:not([open]) {
   margin: 0;
   font-size: clamp(1.55rem, 3vw, 2.4rem);
   font-weight: 500;
-  letter-spacing: -0.04em;
+  letter-spacing: var(--qa-track-display);
 }
 
 .qa-destination-comparison-side__amount,
@@ -3033,15 +3017,6 @@ details.qa-tool-panel:not([open]) {
 
 /* Product-canon alignment: utility-first core with cultural soul. */
 
-.qa-product-intro__signature {
-  grid-column: 1 / -1;
-  margin: var(--qa-space-3) 0 0;
-  color: var(--color-ink);
-  font-size: 0.82rem;
-  font-weight: 650;
-  letter-spacing: 0.035em;
-}
-
 .qa-workspace__context[data-country-theme] {
   position: relative;
   background:
@@ -3227,7 +3202,6 @@ details.qa-tool-panel:not([open]) {
 
   .qa-product-intro h1,
   .qa-product-intro .qa-foundation-lede,
-  .qa-product-intro__signature,
   .qa-cultural-portal {
     grid-template-columns: minmax(0, 1fr);
   }

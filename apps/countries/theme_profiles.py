@@ -17,6 +17,7 @@ class CountryThemeProfile:
     atmosphere: str
     accent_hex: str
     soft_hex: str
+    note_hex: str
     motion_tone: str
     editorial_cues: tuple[str, ...]
     prohibited_cliches: tuple[str, ...] = (
@@ -25,6 +26,41 @@ class CountryThemeProfile:
         "tourism-poster landmark collage",
         "decorative stereotype",
     )
+
+
+# The deep ink of a country's result plate, taken from its material palette in docs/media.
+_NOTE_HEX = {
+    "FI": "#16333F",
+    "JP": "#3E1C1A",
+    "FR": "#262C40",
+    "US": "#182C46",
+    "GB": "#12352B",
+    "DE": "#272C2B",
+    "IT": "#3C2619",
+    "ES": "#482616",
+    "PT": "#143746",
+    "NL": "#1D3247",
+    "CH": "#2B2C32",
+    "SE": "#19334D",
+    "NO": "#102F3A",
+    "DK": "#3C2220",
+    "PL": "#3B1F26",
+    "CZ": "#36281E",
+    "TR": "#133A3C",
+    "CA": "#1F352D",
+    "AU": "#3E2918",
+    "NZ": "#103530",
+    "SG": "#103B31",
+    "KR": "#272840",
+    "TH": "#3B2C15",
+    "AE": "#372B1C",
+    "CN": "#371D23",
+    "IN": "#452411",
+    "ID": "#143A2D",
+    "MX": "#42201B",
+    "BR": "#143926",
+    "ZA": "#3A2D17",
+}
 
 
 def _profile(
@@ -42,6 +78,7 @@ def _profile(
         atmosphere=atmosphere,
         accent_hex=accent_hex,
         soft_hex=soft_hex,
+        note_hex=_NOTE_HEX[code],
         motion_tone=motion_tone,
         editorial_cues=tuple(editorial_cues),
     )

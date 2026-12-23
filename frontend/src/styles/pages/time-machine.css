@@ -50,9 +50,9 @@
 .qa-tm-hero .qa-tm-year {
   display: block;
   color: var(--qa-context-accent);
-  font-size: clamp(4.25rem, 15vw, 8.5rem);
-  font-weight: 640;
-  letter-spacing: -0.055em;
+  font-size: clamp(4.25rem, 15vw, 9rem);
+  font-weight: 420;
+  letter-spacing: var(--qa-track-display);
   line-height: 0.95;
   white-space: nowrap;
 }
@@ -69,8 +69,9 @@
 }
 
 .qa-tm-sum__to {
-  font-size: clamp(2.25rem, 7vw, 3.6rem);
-  font-weight: 620;
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 7vw, 3.8rem);
+  font-weight: 460;
   letter-spacing: -0.03em;
   line-height: 1.1;
 }
@@ -242,9 +243,10 @@
 }
 
 .qa-tm-card .qa-tm-year {
+  font-family: var(--font-display);
   font-size: 2.6rem;
-  font-weight: 620;
-  letter-spacing: -0.04em;
+  font-weight: 460;
+  letter-spacing: var(--qa-track-display);
   line-height: 1;
 }
 

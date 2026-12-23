@@ -1,4 +1,4 @@
-{% load country_names partials %}
+{% load country_names engraving partials %}
 <section id="converter-panel"
          class="qa-workspace qa-current-converter"
          aria-labelledby="current-converter-title">
@@ -338,31 +338,35 @@
         <p class="qa-result-update-note"
            data-previous-result-note
            hidden>Previous result — waiting for a successful update.</p>
-        <div class="qa-bilateral-result"
-             data-bilateral-route
-             role="group"
-             aria-label="Conversion context">
-          <div class="qa-bilateral-result__side qa-bilateral-result__side--source"
-               {% if source.theme %}data-country-theme="{{ source.theme }}"{% endif %}>
-            <span class="qa-bilateral-result__role">Source</span>
-            <strong class="qa-bilateral-result__place">
-              {% if source.country_code %}{{ source.country_name }}{% else %}Source currency{% endif %}
-            </strong>
-            <span class="qa-bilateral-result__currency">{{ source.currency_code }}</span>
+        <div class="qa-note-plate"
+             {% if destination.theme %}data-country-theme="{{ destination.theme }}"{% endif %}>
+          {% engraving destination.currency_code "note" %}
+          <div class="qa-bilateral-result"
+               data-bilateral-route
+               role="group"
+               aria-label="Conversion context">
+            <div class="qa-bilateral-result__side qa-bilateral-result__side--source"
+                 {% if source.theme %}data-country-theme="{{ source.theme }}"{% endif %}>
+              <span class="qa-bilateral-result__role">Source</span>
+              <strong class="qa-bilateral-result__place">
+                {% if source.country_code %}{{ source.country_name }}{% else %}Source currency{% endif %}
+              </strong>
+              <span class="qa-bilateral-result__currency">{{ source.currency_code }}</span>
+            </div>
+            <span class="qa-bilateral-result__connector" aria-hidden="true"></span>
+            <div class="qa-bilateral-result__side qa-bilateral-result__side--destination"
+                 {% if destination.theme %}data-country-theme="{{ destination.theme }}"{% endif %}>
+              <span class="qa-bilateral-result__role">Destination</span>
+              <strong class="qa-bilateral-result__place">
+                {% if destination.country_code %}{{ destination.country_name }}{% else %}Destination currency{% endif %}
+              </strong>
+              <span class="qa-bilateral-result__currency">{{ destination.currency_code }}</span>
+            </div>
           </div>
-          <span class="qa-bilateral-result__connector" aria-hidden="true"></span>
-          <div class="qa-bilateral-result__side qa-bilateral-result__side--destination"
-               {% if destination.theme %}data-country-theme="{{ destination.theme }}"{% endif %}>
-            <span class="qa-bilateral-result__role">Destination</span>
-            <strong class="qa-bilateral-result__place">
-              {% if destination.country_code %}{{ destination.country_name }}{% else %}Destination currency{% endif %}
-            </strong>
-            <span class="qa-bilateral-result__currency">{{ destination.currency_code }}</span>
-          </div>
+          {% with component=result_component %}
+            {% include "components/converter/primitives.html#conversion-result" %}
+          {% endwith %}
         </div>
-        {% with component=result_component %}
-          {% include "components/converter/primitives.html#conversion-result" %}
-        {% endwith %}
         {% if everyday_rows or result_component.paying_tips %}
           {% include "components/converter/place_value.html" %}
         {% endif %}
@@ -602,7 +606,7 @@
       {% else %}
         <div class="qa-result qa-result--empty">
           <h2 class="qa-result__title">Ready when you are.</h2>
-          <p>Pick two places and press Convert to see what your money buys there.</p>
+          <p>Two countries. Two worlds. One conversion experience.</p>
         </div>
       {% endif %}
     </div>

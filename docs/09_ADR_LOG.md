@@ -336,6 +336,22 @@ The result had grown to about thirteen phone screens. The same coffee price appe
 
 **Revisit when:** reviewed evidence covers enough categories that three rows hide something people need.
 
+## ADR-028 — An editorial serif and an engraved plate carry the brand
+
+**Status:** active
+
+Rendered next to each other, every screen used the system font and the same light cards. The converted sum, which the design system calls the main visual moment, looked like any other block, and nothing on the page belonged only to this product.
+
+**Decision:** titles, places and large sums use Newsreader (SIL Open Font License), self-hosted. The result sits on a dark plate in the ink of the destination, with a rosette drawn from the letters of the currency code. This replaces the earlier rule of no web font.
+
+**Why the earlier reasoning no longer wins:** that rule protected the first paint. One preloaded 36 kB file with a metric-matched fallback keeps the layout still, and the layout-shift gate stays at 0.15. Letters outside Latin-1 come from a second file that loads only when needed.
+
+**Why drawn from the code:** a mark that depends only on three letters covers every currency, past ones included, needs no licence and cannot be taken for a real note.
+
+**Rejected:** Bodoni, whose hairlines vanish at text sizes; Playfair Display, whose default figures are old-style and uneven in sums; Source Serif, which looked ordinary at display size; photographs of banknotes, because of reproduction rules and clutter.
+
+**Revisit when:** the interface gets a language whose letters the face does not cover, or measurements show the font delaying the first paint for real users.
+
 ## Adding/changing a decision
 
 Create or update an ADR when a change affects a durable project-wide choice.

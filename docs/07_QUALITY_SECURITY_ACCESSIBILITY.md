@@ -275,6 +275,9 @@ The 2026-10-02 green production build after the demand-loading and Saved-continu
 - all JavaScript across core and lazy chunks: about 83.24 kB gzip;
 - application stylesheet: about 20.66 kB gzip.
 
+The preloaded display font adds one request of about 36 kB to every page. A second file of about 21 kB
+loads only when a page shows letters outside Latin-1. Both are served from our own origin.
+
 A page may load one extra stylesheet of its own, named `page-*` and limited to 3 KiB gzip. It keeps a
 distinctive page such as the time machine from adding weight to every other page.
 

@@ -301,7 +301,7 @@
   margin-block-start: var(--qa-space-1);
   font-size: clamp(1.8rem, 5vw, 3.4rem);
   font-weight: 500;
-  letter-spacing: -0.05em;
+  letter-spacing: var(--qa-track-display);
 }
 
 .qa-trip-money-pass__money {
@@ -678,7 +678,7 @@
 .qa-saved-trip-focus__heading h2 {
   font-size: clamp(1.5rem, 4vw, 2.25rem);
   font-weight: 520;
-  letter-spacing: -0.035em;
+  letter-spacing: var(--qa-track-display);
 }
 
 .qa-saved-trip-focus__heading > p:last-child {

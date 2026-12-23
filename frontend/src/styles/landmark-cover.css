@@ -314,7 +314,7 @@
   padding-block-end: var(--qa-space-3);
 }
 
-/* A region with one or two places shares its row with the next one instead of leaving a gap. */
+/* A region with two places shows them larger; a single place shares its row with the next region. */
 @media (min-width: 64rem) {
   .qa-explore-directory > .qa-saved-state {
     display: grid;
@@ -336,8 +336,13 @@
     grid-template-columns: subgrid;
   }
 
-  .qa-explore-directory .qa-explore-region:not(:has(.qa-explore-country:nth-child(3))) {
-    grid-column: span 2;
+  .qa-explore-directory .qa-explore-region > .qa-saved-list:has(> :nth-child(2):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .qa-explore-region > .qa-saved-list > :nth-child(2):last-child .qa-landmark-cover,
+  .qa-explore-region > .qa-saved-list > :first-child:nth-last-child(2) .qa-landmark-cover {
+    aspect-ratio: 2 / 1;
   }
 
   .qa-explore-directory .qa-explore-region:not(:has(.qa-explore-country:nth-child(2))) {
