@@ -303,7 +303,7 @@ Current frontend guardrail budgets intentionally leave generous capacity for con
 - initial converter render: <= 6 SQL queries;
 - story composition with a reviewed fact remains <= 4 SQL queries.
 
-The hard initial-request budget measures application page resources and excludes browser-initiated `/favicon.ico` discovery, which differs across browser engines. PWA registration is intentionally delayed until after load so service-worker bootstrap does not compete with the critical render path; the manifest/service-worker/cache contract is tested separately in full Chromium. Browser QA still records the raw browser request count separately for diagnosis.
+The hard initial-request budget measures application page resources and excludes browser-initiated `/favicon.ico` discovery, which differs across browser engines, and `/service-worker.js`, which may or may not have started by the time of the measurement. PWA registration is intentionally delayed until after load so service-worker bootstrap does not compete with the critical render path; the manifest/service-worker/cache contract is tested separately in full Chromium. Browser QA still records the raw browser request count separately for diagnosis.
 
 `npm run quality` enforces production-build asset budgets without starting a browser. Full browser QA reuses the same budget definitions, verifies lazy-route loading and records per-surface request/body/navigation evidence.
 

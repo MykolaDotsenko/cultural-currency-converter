@@ -181,7 +181,16 @@ function consumeExpectedConsoleErrors(
 
 async function waitForStableLayout(page) {
   await page.evaluate(async () => {
-    await document.fonts.ready;
+    // Without a limit a font that never settles would hold the whole run until the job times out.
+    await Promise.race([
+      document.fonts.ready,
+      new Promise((_, reject) => {
+        setTimeout(() => {
+          const faces = [...document.fonts].map((face) => `${face.family} ${face.status}`);
+          reject(new Error(`fonts did not settle on ${location.pathname}: ${faces.join(", ")}`));
+        }, 15000);
+      }),
+    ]);
     await new Promise((resolve) => {
       requestAnimationFrame(() => requestAnimationFrame(resolve));
     });
@@ -260,7 +269,13 @@ async function assertNoHorizontalOverflow(page, label) {
 }
 
 async function assertAxe(page, label) {
-  const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+  // axe normally merges results of several frames in a spare blank page. In Firefox that page
+  // sometimes never answers and holds the run. No page here has frames, so the same rules can run
+  // in the page itself.
+  const results = await new AxeBuilder({ page })
+    .withTags(WCAG_TAGS)
+    .setLegacyMode(BROWSER_ENGINE === "firefox")
+    .analyze();
   if (results.violations.length > 0) {
     const details = results.violations
       .map((violation) => {
@@ -2879,8 +2894,11 @@ async function installLayoutShiftObserver(page) {
 async function collectPerformance(page) {
   return page.evaluate(() => {
     const resources = performance.getEntriesByType("resource");
+    // The service worker registers after load on purpose, so whether it is already listed here
+    // depends on timing. assertPwaFoundation checks it on its own.
+    const notInitial = ["/favicon.ico", "/service-worker.js"];
     const applicationResources = resources.filter(
-      (entry) => new URL(entry.name).pathname !== "/favicon.ico",
+      (entry) => !notInitial.includes(new URL(entry.name).pathname),
     );
     const sum = (entries, key) => entries.reduce((total, entry) => total + (entry[key] || 0), 0);
     const byExtension = (extension) =>
@@ -4008,6 +4026,9 @@ async function assertDestinationComparisonQuality(page) {
     comparisonResponse.status() === 200,
     `destination-comparison: comparison returned ${comparisonResponse.status()}`,
   );
+  // The result is a new page. A click before its scripts run opens the explanation as a page of
+  // its own, which is the fallback without JavaScript and not what is checked here.
+  await waitForSettledPage(page);
 
   const results = page.locator(".qa-destination-comparison__results");
   await results.waitFor();
@@ -4284,7 +4305,20 @@ async function assertHeadingIsNotCovered(page, label) {
 }
 
 async function openSurface(page, surface) {
-  const response = await page.goto(`${BASE_URL}${surface.path}`, { waitUntil: "networkidle" });
+  const pending = new Set();
+  const start = (request) => pending.add(request.url());
+  const finish = (request) => pending.delete(request.url());
+  page.on("request", start);
+  page.on("requestfinished", finish);
+  page.on("requestfailed", finish);
+  const response = await page
+    .goto(`${BASE_URL}${surface.path}`, { waitUntil: "networkidle" })
+    .catch((error) => {
+      throw new Error(`${surface.name}: ${error.message} Still open: ${[...pending].join(", ")}`);
+    });
+  page.off("request", start);
+  page.off("requestfinished", finish);
+  page.off("requestfailed", finish);
   await waitForStableLayout(page);
   assert(
     response?.ok(),
@@ -4346,6 +4380,7 @@ try {
         if (message.type() === "error") consoleErrors.push(message.text());
       });
 
+      console.log(`${surface.name}/${viewport.name}`);
       await openSurface(page, surface);
       const initialPerformanceEvidence = await collectPerformance(page);
       assert(
