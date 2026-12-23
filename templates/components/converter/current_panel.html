@@ -532,6 +532,9 @@
             <div id="current-destination-context-slot"></div>
           {% endwith %}
         {% endif %}
+        {% if look_next %}
+          {% include "components/converter/look_next.html" %}
+        {% endif %}
         {% with local=result_component.local_state %}
           <div class="qa-local-save-control"
                data-local-conversion-snapshot

@@ -6,7 +6,7 @@ from datetime import date, datetime
 from decimal import Decimal
 
 from django.core.exceptions import ValidationError
-from django.db.models import Q
+from django.db.models import Q, QuerySet
 from django.utils import timezone
 
 from apps.countries.models import City, Country, CountryCurrency
@@ -309,6 +309,50 @@ def calculate_purchase_equivalent(
     )
 
 
+def current_reviewed_prices(*, as_of: date) -> QuerySet[TypicalPrice]:
+    """Published, checked, sourced prices that are still recent enough to show."""
+
+    return (
+        TypicalPrice.objects.filter(
+            is_published=True,
+            verified_at__isnull=False,
+            observed_at__gte=as_of - PRICE_CONTEXT_MAX_AGE,
+            observed_at__lte=as_of,
+        )
+        .exclude(source_name="")
+        .exclude(source_url="")
+        .select_related("country", "currency", "city_ref")
+    )
+
+
+def has_usable_source(row: TypicalPrice) -> bool:
+    return bool(row.source_name.strip()) and is_valid_provenance_url(row.source_url)
+
+
+def typical_price_context(row: TypicalPrice, *, converted_amount: Decimal) -> TypicalPriceContext:
+    return TypicalPriceContext(
+        label=row.label,
+        category=row.category,
+        city=row.city_ref.name if row.city_ref_id is not None else row.city,
+        country_name=row.country.name,
+        currency_code=row.currency.code,
+        currency_minor_units=row.currency.minor_units,
+        amount_low=row.amount_low,
+        amount_high=row.amount_high,
+        observed_at=row.observed_at,
+        source_class=row.source_class,
+        confidence=row.confidence,
+        source_name=row.source_name,
+        source_url=row.source_url,
+        equivalent=calculate_purchase_equivalent(
+            converted_amount,
+            row.amount_low,
+            row.amount_high,
+        ),
+        city_slug=row.city_ref.slug if row.city_ref_id is not None else "",
+    )
+
+
 def select_typical_prices(
     *,
     country: Country,
@@ -320,21 +364,11 @@ def select_typical_prices(
 ) -> tuple[TypicalPriceContext, ...]:
     """The current reviewed price of each kind for one place, a city's own before the national."""
 
-    cutoff = as_of - PRICE_CONTEXT_MAX_AGE
     price_candidate_limit = min(limit * 4, 24)
-    base_prices = (
-        TypicalPrice.objects.filter(
-            country=country,
-            currency__code=currency_code.upper(),
-            is_published=True,
-            verified_at__isnull=False,
-            observed_at__gte=cutoff,
-            observed_at__lte=as_of,
-        )
-        .filter(Q(city_ref__country=country) | Q(city_ref__isnull=True, city=""))
-        .exclude(source_name="")
-        .exclude(source_url="")
-        .select_related("country", "currency", "city_ref")
+    base_prices = current_reviewed_prices(as_of=as_of).filter(
+        Q(city_ref__country=country) | Q(city_ref__isnull=True, city=""),
+        country=country,
+        currency__code=currency_code.upper(),
     )
 
     if city is None:
@@ -361,39 +395,16 @@ def select_typical_prices(
     for row in candidate_rows:
         if row.category in selected_categories:
             continue
-        if not row.source_name.strip() or not is_valid_provenance_url(row.source_url):
+        if not has_usable_source(row):
             continue
         selected_rows.append(row)
         selected_categories.add(row.category)
         if len(selected_rows) >= limit:
             break
-    price_rows = tuple(selected_rows)
 
     return tuple(
-        TypicalPriceContext(
-            label=row.label,
-            category=row.category,
-            city=row.city_ref.name if row.city_ref_id is not None else row.city,
-            country_name=row.country.name,
-            currency_code=row.currency.code,
-            currency_minor_units=row.currency.minor_units,
-            amount_low=row.amount_low,
-            amount_high=row.amount_high,
-            observed_at=row.observed_at,
-            source_class=row.source_class,
-            confidence=row.confidence,
-            source_name=row.source_name,
-            source_url=row.source_url,
-            equivalent=calculate_purchase_equivalent(
-                converted_amount,
-                row.amount_low,
-                row.amount_high,
-            ),
-            city_slug=row.city_ref.slug if row.city_ref_id is not None else "",
-        )
-        for row in price_rows
-        if row.source_name.strip() and is_valid_provenance_url(row.source_url)
-    )[:limit]
+        typical_price_context(row, converted_amount=converted_amount) for row in selected_rows
+    )
 
 
 def build_destination_context(

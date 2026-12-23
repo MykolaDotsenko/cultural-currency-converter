@@ -180,3 +180,86 @@
   font-weight: 500;
   white-space: nowrap;
 }
+
+/* Up to two places worth a look, each with its photograph and one stated reason. */
+.qa-look-next {
+  margin-block: var(--qa-space-6);
+}
+
+.qa-look-next__places {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--qa-space-5);
+  margin: var(--qa-space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qa-look-next__place {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--qa-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.qa-look-next__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--qa-space-3);
+  min-inline-size: 0;
+  padding: min(var(--qa-space-5), 6vw);
+  overflow-wrap: anywhere;
+}
+
+.qa-shell .qa-look-next__text > * {
+  max-inline-size: 100%;
+  margin: 0;
+}
+
+/* Tall enough for the names on the photograph when the text is doubled. */
+.qa-look-next__place > .qa-landmark-cover--card {
+  min-block-size: 12rem;
+}
+
+.qa-shell .qa-look-next :is(h3, h4) {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  font-weight: 460;
+}
+
+.qa-shell .qa-look-next h4 {
+  font-size: 1.45rem;
+}
+
+.qa-look-next__text h4 span {
+  color: var(--color-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-body-sm);
+}
+
+.qa-look-next__text > :last-child {
+  margin-block-start: auto;
+}
+
+/* A single place turns sideways instead of growing into a poster. */
+@media (min-width: 48rem) {
+  .qa-look-next__place:only-child {
+    flex-direction: row;
+  }
+
+  .qa-look-next__place:only-child > figure {
+    flex: 0 0 45%;
+  }
+
+  .qa-look-next__place:only-child > .qa-look-next__text {
+    justify-content: center;
+    padding: var(--qa-space-6);
+  }
+
+  .qa-look-next__place:only-child .qa-look-next__text > :last-child {
+    margin-block-start: 0;
+  }
+}

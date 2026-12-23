@@ -796,6 +796,11 @@
   gap: var(--qa-space-3);
 }
 
+.qa-trip-save-form__dates > .qa-field,
+.qa-trip-save-form__dates .qa-text-input {
+  min-inline-size: 0;
+}
+
 .qa-trip-save-form .qa-primary-button {
   width: fit-content;
   justify-self: start;

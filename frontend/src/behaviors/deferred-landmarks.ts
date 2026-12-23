@@ -11,9 +11,10 @@ let observer: IntersectionObserver | null = null;
 function reveal(cover: Element): void {
   const fallback = cover.querySelector("noscript");
   if (!fallback) return;
-  const image = new DOMParser()
-    .parseFromString(fallback.textContent ?? "", "text/html")
-    .querySelector("img");
+  // The browser keeps the content of `<noscript>` as text; HTMX parses it into real elements.
+  const image =
+    fallback.querySelector("img") ??
+    new DOMParser().parseFromString(fallback.textContent ?? "", "text/html").querySelector("img");
   if (image) fallback.replaceWith(document.adoptNode(image));
 }
 

@@ -38,6 +38,7 @@ from apps.exchange.providers.base import (
     FxProviderUnsupportedPair,
 )
 from apps.exchange.web.common import is_history_restore, is_htmx
+from apps.exchange.web.look_next import result_look_next
 from apps.exchange.web.usual_day import result_day
 from apps.travel.home import build_returning_trip_home
 
@@ -304,6 +305,7 @@ def converter_view(
     destination_context_component = None
     source_prices = []
     usual_day = None
+    look_next: list[dict[str, object]] = []
     year_trip = None
     money_context = None
     response_status = 200
@@ -417,6 +419,21 @@ def converter_view(
                         extra={"error_code": exc.__class__.__name__},
                     )
 
+            if money_context is not None:
+                try:
+                    look_next = result_look_next(
+                        result,
+                        source_country=source_country,
+                        destination_country=destination_country,
+                        destination_city_slug=command.destination_city_slug,
+                        as_of=money_context.as_of,
+                    )
+                except (DatabaseError, DecimalException, ValueError) as exc:
+                    logger.warning(
+                        "converter_look_next_unavailable",
+                        extra={"error_code": exc.__class__.__name__},
+                    )
+
     if convert_requested and not form_valid and request.method == "POST":
         response_status = 422
 
@@ -488,6 +505,7 @@ def converter_view(
     context["everyday_has_source"] = any(row.source for row in context["everyday_rows"])
     context["usual_day"] = usual_day
     context["year_trip"] = year_trip
+    context["look_next"] = look_next
     context["account_favourite_saved"] = account_favourite_saved
     context["account_recent_history_recorded"] = account_recent_history_recorded
 

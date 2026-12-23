@@ -868,6 +868,7 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
       (await everydayRows.first().locator("[data-value-side='destination']").count()) === 1,
     "current-converter: everyday value does not pair the two places",
   );
+  await assertLookNext(page);
   await openPlanningTool(page, "payment");
 
   const paymentEstimateForm = page.locator(".qa-payment-estimate__form");
@@ -3465,6 +3466,38 @@ async function assertHistoricalSeriesQuality(page) {
   await assertAxe(page, "rate-series/interactive");
 }
 /** A comparison opens as a picture page of its own and starts again from there in one tap. */
+// The places suggested under a result: the photograph arrives after the swap, and the link opens a
+// comparison that already holds the sum and both places.
+async function assertLookNext(page) {
+  const places = page.locator("[data-look-next] [data-look-next-reason]");
+  const count = await places.count();
+  assert(count === 1 || count === 2, `look-next: ${count} suggestions instead of one or two`);
+  await places.first().scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => {
+    const image = document.querySelector("[data-look-next] img");
+    return image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0;
+  });
+  const compare = places.first().getByRole("link", { name: /^Compare / });
+  const names = (await compare.innerText()).replace(/^Compare /, "").split(" and ");
+  const next = await page.context().newPage();
+  try {
+    await next.goto(new URL(await compare.getAttribute("href"), page.url()).href);
+    const chosen = await next
+      .locator(".qa-destination-comparison__form select[name$='_destination'] option:checked")
+      .allInnerTexts();
+    assert(
+      chosen.length === 2 && names.every((name, index) => chosen[index].startsWith(name)),
+      `look-next: the comparison opened with ${chosen.join(" and ")}`,
+    );
+    assert(
+      Number(await next.locator('input[name="amount"]').inputValue()) > 0,
+      "look-next: the comparison opened without the sum",
+    );
+  } finally {
+    await next.close();
+  }
+}
+
 async function assertSharedPlaces(page, question) {
   const label = `places-share (${question})`;
   const href = await page
@@ -4329,10 +4362,11 @@ async function assertAppearance(browser) {
   const still = await plain.newPage();
   await still.goto(`${BASE_URL}/explore/`);
   await still.locator("[data-appearance] button[value='dark']").click();
+  // The form returns to the same address, so only the new page itself shows that it has arrived.
+  await still.locator("html[data-theme='dark']").waitFor({ state: "attached" });
   assert(
-    new URL(still.url()).pathname === "/explore/" &&
-      (await still.locator("html").getAttribute("data-theme")) === "dark",
-    "appearance: the switch does not work without JavaScript",
+    new URL(still.url()).pathname === "/explore/",
+    "appearance: the switch left the page without JavaScript",
   );
   await plain.close();
 }

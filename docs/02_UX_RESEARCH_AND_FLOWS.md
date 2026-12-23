@@ -167,6 +167,10 @@ Budget Interpretation and Destination Comparison now follow a stricter post-resu
 
 AI answers must remain downstream of trusted structured data. The interface should make it easy to dismiss or ignore AI without weakening the core conversion experience.
 
+### Where to look next
+
+The suggestions close the result, after the practical steps and the story of the money, so they never compete with the answer. A reason must make sense to somebody already going somewhere: a cheaper coffee counts only within 2500 km, because Rome is no advice on the way to Sydney. Both prices, their dates and their sources stand in the card. Home, the chosen country and a second city of the same country are never suggested.
+
 ## The story of the money
 
 Every currency has a page, `/currency/<code>/`, with up to three short stories: something worth retelling, where the name comes from, and how the currency began. Each takes 20–30 seconds to read, fits one phone screen and names its source. A part we could not confirm is left out, and nothing on the page pretends otherwise.
