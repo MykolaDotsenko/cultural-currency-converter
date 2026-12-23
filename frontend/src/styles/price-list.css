@@ -1,0 +1,76 @@
+/* A price list reads like a menu: the item, a quiet line, the price. */
+.qa-price-list {
+  display: grid;
+  gap: var(--qa-space-3);
+  max-inline-size: 46rem;
+}
+
+.qa-price-list + .qa-price-list {
+  margin-block-start: var(--qa-space-6);
+}
+
+.qa-shell .qa-price-list__place {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.qa-price-list__rows {
+  margin: 0;
+  border-block-start: 1px solid var(--qa-hairline);
+}
+
+.qa-price-list__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.1rem var(--qa-space-4);
+  padding-block: 0.8rem;
+  border-block-end: 1px solid var(--qa-hairline);
+}
+
+.qa-price-list__row dt {
+  flex: 1 1 9rem;
+}
+
+.qa-price-list__row dd {
+  margin: 0 0 0 auto;
+  font-family: var(--font-display);
+  font-optical-sizing: none;
+  font-size: 1.3rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.qa-price-list__row abbr {
+  color: var(--color-muted);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+
+.qa-price-list__sources {
+  display: grid;
+  gap: var(--qa-space-1, 0.25rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.qa-price-list__row dt small {
+  display: block;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.qa-price-list > .qa-context-disclaimer p {
+  margin: 0;
+}
+
+.qa-price-list > .qa-secondary-button {
+  justify-self: start;
+}

@@ -6,6 +6,8 @@ from django.utils.formats import date_format
 
 from apps.common.number_text import group_thousands
 from apps.common.presentation.media_view_models import ImageViewModel
+from apps.culture.fact_list import build_economic_facts, build_holiday_facts
+from apps.culture.price_list import build_price_groups
 from apps.culture.services import DestinationContext, PurchaseEquivalent
 
 
@@ -43,15 +45,15 @@ def _equivalent_text(value: PurchaseEquivalent) -> str:
 def economic_metric_component(metric) -> dict[str, object]:
     if metric.indicator == "inflation_yoy":
         value_text = f"{metric.value.quantize(Decimal('0.1'))}%"
-        label = "Consumer-price inflation"
-        interpretation = "Year-over-year consumer-price change"
+        label = "Change in prices over a year"
+        interpretation = "Consumer prices"
     elif metric.indicator == "price_level_index":
         value_text = f"{metric.value.quantize(Decimal('0.1'))}"
-        label = "Comparative price level"
+        label = "Price level"
         interpretation = metric.benchmark_label or "Published benchmark = 100"
     elif metric.indicator == "price_level_ratio":
-        value_text = f"{metric.value.quantize(Decimal('0.01'))}x"
-        label = "General price-level ratio"
+        value_text = f"{metric.value.quantize(Decimal('0.01'))}"
+        label = "Price level"
         interpretation = metric.benchmark_label or "Published benchmark ratio"
     else:
         value_text = str(metric.value)
@@ -78,7 +80,8 @@ def holiday_item_component(item, *, as_of) -> dict[str, object]:
         "name": item.name,
         "date": date_format(item.date, "j M Y"),
         "is_today": item.date == as_of,
-        "types": ", ".join(item.holiday_types),
+        # Every date here is a public holiday already; name only the unusual kinds.
+        "types": ", ".join(kind for kind in item.holiday_types if kind != "Public"),
         "source_name": item.source_name,
         "source_url": item.source_url,
     }
@@ -179,13 +182,14 @@ def build_destination_context_component(
         "payment_culture_image": payment_culture_image if payment is not None else None,
         "local_detail_image": local_detail_image if prices or payment is not None else None,
         "prices": prices,
+        "price_groups": build_price_groups(context.prices, equivalent_text=_equivalent_text),
         "payment": payment,
         "economic": economic,
+        "economic_facts": build_economic_facts(economic),
+        "holiday_facts": build_holiday_facts(calendar),
         "calendar": calendar,
         "historical_notice": (
-            "Current destination context — not historical purchasing power. "
-            "These local-price and payment notes use current reviewed data and are not "
-            "backdated to the historical exchange-rate date."
+            "These are today's prices and payment habits, not those of the date you picked."
             if historical
             else None
         ),

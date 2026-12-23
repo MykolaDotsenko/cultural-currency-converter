@@ -295,12 +295,13 @@ def test_city_profile_exposes_reviewed_national_economy_and_holidays_without_fx(
 
     assert response.status_code == 200
     assert b"Figures for the whole country, not prices in this city" in response.content
-    assert b"Consumer-price inflation" in response.content
+    assert b"Change in prices over a year" in response.content
     assert b"2.5%" in response.content
     assert b"Reviewed national holiday" in response.content
     assert b"regional holidays are not included" in response.content
-    assert b"Source: World Bank" in response.content
-    assert b"Source: Nager.Date" in response.content
+    assert b">World Bank</a>" in response.content
+    assert response.content.count(b"data-fact-list") == 2
+    assert b">Nager.Date</a>" in response.content
     fx_provider.assert_not_called()
 
 

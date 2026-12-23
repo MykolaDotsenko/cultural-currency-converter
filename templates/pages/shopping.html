@@ -202,90 +202,68 @@
           </div>
         {% endif %}
         {% if product_context %}
-          <article class="qa-price-card">
-            <div>
-              <p class="qa-price-card__label">Product identity</p>
-              <p class="qa-price-card__price">{{ product_context.name }}</p>
+          <div class="qa-price-list" data-product-match>
+            <h4 class="qa-price-list__place">{{ product_context.name }}</h4>
+            <ul class="qa-price-list__sources" aria-label="Product details">
               {% if product_context.brands or product_context.quantity %}
-                <p class="qa-price-card__equivalent">
+                <li>
                   {% if product_context.brands %}{{ product_context.brands }}{% endif %}
                   {% if product_context.brands and product_context.quantity %}·{% endif %}
                   {% if product_context.quantity %}{{ product_context.quantity }}{% endif %}
-                </p>
+                </li>
               {% endif %}
-            </div>
-            {% if product_context.categories %}
-              <p class="qa-price-card__meta">{{ product_context.categories|join:", " }}</p>
-            {% endif %}
-            <p class="qa-context-source">
-              Barcode {{ product_context.barcode }} ·
-              <a href="{{ product_context.source_url }}">Source: {{ product_context.source_name }}</a>
-              · retrieved {{ product_context.retrieved_at }}
+              {% if product_context.categories %}<li>{{ product_context.categories|join:", " }}</li>{% endif %}
+              <li>
+                Barcode {{ product_context.barcode }},
+                <a href="{{ product_context.source_url }}">{{ product_context.source_name }}</a>,
+                checked {{ product_context.retrieved_at }}
+              </li>
+            </ul>
+            <p class="qa-context-disclaimer">
+              Volunteers fill in Open Food Facts, so details can be missing. The product name
+              never changes your price or the rate.
             </p>
-          </article>
-          <p class="qa-context-disclaimer">
-            Open Food Facts is community-contributed open data and can be incomplete. Product
-            identity is context only; it never changes the price or FX calculation below.
-          </p>
-        {% endif %}
-        {% if product_context %}
-          <p class="qa-context-disclaimer">
-            <a href="{% url 'shopping_calculation' %}?barcode={{ product_context.barcode }}&amp;show_prices=1">
-              View optional community-observed prices
-            </a>
-            · No item price will be filled in automatically.
-          </p>
+            {% if not public_prices_checked %}
+              <a class="qa-secondary-button"
+                 href="{% url 'shopping_calculation' %}?barcode={{ product_context.barcode }}&amp;show_prices=1">See prices other people noted</a>
+            {% endif %}
+          </div>
         {% endif %}
         {% if public_prices_checked %}
-          <section class="qa-context-section"
-                   aria-label="Independent community price observations">
-            <h4>Community price observations · Open Prices</h4>
-            <p class="qa-context-disclaimer">
-              Historical observations from named places within the past year, not live
-              merchant offers or prices at your store. Only unit prices with independent
-              proof references are shown. The Shopping estimate below always uses your
-              manually entered shelf price.
-            </p>
+          <section class="qa-price-list" aria-labelledby="public-prices-title">
+            <h4 class="qa-price-list__place" id="public-prices-title">Prices other people noted</h4>
             {% if public_prices_message %}
               <p class="qa-field__message" role="status">{{ public_prices_message }}</p>
             {% elif public_prices %}
-              {% if public_price_sample %}
-                <div class="qa-context-freshness-note"
-                     role="note"
-                     data-public-price-sample>
-                  <p>
-                    Bounded evidence sample: {{ public_price_sample.count }} dated observation{{ public_price_sample.count|pluralize }},
-                    {{ public_price_sample.place_count }} reported place{{ public_price_sample.place_count|pluralize }}
-                    in {{ public_price_sample.countries }}.
-                    Observed {{ public_price_sample.first_observed }}–{{ public_price_sample.last_observed }}.
-                  </p>
-                  <p>
-                    This is not a market average or a complete price survey.
-                    {% if public_price_sample.mixed_currencies %}
-                      Observations use different currencies and must not be compared numerically.
-                    {% endif %}
-                    Place labels come from community records; check each source and its date.
-                  </p>
-                </div>
-              {% endif %}
-              {% for item in public_prices %}
-                <article class="qa-price-card">
-                  <p class="qa-price-card__label">Observed {{ item.observed_at }}</p>
-                  <p class="qa-price-card__price">{{ item.amount }} {{ item.currency }} per unit</p>
-                  <p class="qa-price-card__meta">
-                    {{ item.location }} · {{ item.country_code }}
-                    {% if item.discounted %}· discounted observation{% endif %}
-                  </p>
-                  <p class="qa-context-source">
-                    <a href="{{ item.source_url }}">Open Prices record and proof #{{ item.proof_id }}</a>
-                    · retrieved {{ item.retrieved_at }} · ODbL
-                  </p>
-                </article>
-              {% endfor %}
+              <dl class="qa-price-list__rows">
+                {% for item in public_prices %}
+                  <div class="qa-price-list__row">
+                    <dt>
+                      {{ item.location }}, {{ item.country_code }}
+                      <small>
+                        {{ item.observed_at }}{% if item.discounted %}, on sale{% endif %} ·
+                        <a href="{{ item.source_url }}">price record #{{ item.proof_id }}</a>
+                      </small>
+                    </dt>
+                    <dd>
+                      {{ item.amount }} <abbr>{{ item.currency }}</abbr>
+                    </dd>
+                  </div>
+                {% endfor %}
+              </dl>
+              <div class="qa-context-disclaimer" role="note" data-public-price-sample>
+                <p>
+                  {{ public_price_sample.count }} dated price{{ public_price_sample.count|pluralize }}
+                  from {{ public_price_sample.place_count }} place{{ public_price_sample.place_count|pluralize }},
+                  each for one unit and with proof on record. This is not a market average and not
+                  today's price in your shop.
+                  {% if public_price_sample.mixed_currencies %}The currencies differ, so do not compare the numbers directly.{% endif %}
+                </p>
+                <p>From Open Prices (ODbL). Your estimate always uses the price you type.</p>
+              </div>
             {% else %}
               <p class="qa-field__message" role="status">
-                No qualifying, dated, proof-linked unit-price observations were found
-                for this product in the bounded public sample.
+                Nobody has noted a price with proof for this product in the past year.
               </p>
             {% endif %}
           </section>

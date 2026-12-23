@@ -16,6 +16,7 @@ from apps.countries.scene_presentation import country_gallery_components, countr
 from apps.countries.theme_profiles import country_theme_key
 from apps.culture.calendar import CalendarContext
 from apps.culture.economic import EconomicContext
+from apps.culture.fact_list import build_economic_facts, build_holiday_facts
 from apps.culture.presentation import economic_metric_component, holiday_item_component
 from apps.culture.price_list import build_price_groups
 from apps.culture.services import PaymentContext, TypicalPriceContext, build_destination_context
@@ -209,7 +210,9 @@ def build_country_money_profile_component(profile: CountryMoneyProfile) -> dict[
         "reviewed_cities": tuple(city_examples.values()),
         "payment": payment,
         "economic": economic,
+        "economic_facts": build_economic_facts(economic),
         "calendar": calendar,
+        "holiday_facts": build_holiday_facts(calendar),
         "converter_url": f"{reverse('converter')}?{urlencode(converter_params)}",
         "budget_url": f"{reverse('destination_mode')}?{urlencode({'destination': destination})}",
         "compare_url": (

@@ -381,32 +381,6 @@
             {% endfor %}
           </nav>
         {% endif %}
-        {% if result_component.supporting_insights %}
-          <details class="qa-progressive-disclosure">
-            <summary>More reviewed context</summary>
-            <section class="qa-context-section"
-                     aria-labelledby="conversion-supporting-insights-title">
-              <div>
-                <p class="qa-foundation-kicker">More than a rate</p>
-                <h3 id="conversion-supporting-insights-title">Useful right now</h3>
-                <p>Extra reviewed context, not a live price, guaranteed bank quote or recommendation.</p>
-              </div>
-              <div class="qa-price-grid">
-                {% for insight in result_component.supporting_insights %}
-                  <article class="qa-price-card" data-insight-kind="{{ insight.kind }}">
-                    <p class="qa-price-card__label">{{ insight.title }}</p>
-                    <p>{{ insight.text }}</p>
-                    <p class="qa-price-card__meta">{{ insight.evidence_label }}</p>
-                    <p class="qa-context-source">
-                      <a href="{{ insight.detail_href }}">{{ insight.detail_label }}</a>
-                      · <a href="{{ insight.evidence_url }}">Evidence source</a>
-                    </p>
-                  </article>
-                {% endfor %}
-              </div>
-            </section>
-          </details>
-        {% endif %}
         {% if not result_component.historical %}
           {% if destination_context_component %}
             {% if not everyday_rows and not result_component.paying_tips %}

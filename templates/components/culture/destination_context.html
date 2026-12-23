@@ -50,21 +50,7 @@
               </div>
             {% endif %}
             <div class="qa-context-section__body">
-              <div class="qa-price-grid">
-                {% for price in destination_context.prices %}
-                  <article class="qa-price-card">
-                    <div>
-                      <p class="qa-price-card__label">{{ price.label }}</p>
-                      <p class="qa-price-card__price">{{ price.price_text }} typical</p>
-                      <p class="qa-price-card__equivalent">{{ price.equivalent_text }}</p>
-                    </div>
-                    <p class="qa-price-card__meta">
-                      {{ price.scope }} · {{ price.observed }} · {{ price.confidence|lower }} confidence
-                    </p>
-                    <a href="{{ price.source_url }}">Source: {{ price.source_name }}</a>
-                  </article>
-                {% endfor %}
-              </div>
+              {% include "components/culture/price_list.html" with groups=destination_context.price_groups heading_level=5 %}
               <p class="qa-context-disclaimer">Prices differ from place to place, so read these as a guide.</p>
             </div>
           </div>
@@ -81,38 +67,7 @@
             <h4 id="economic-context-title">How prices are moving</h4>
           </div>
           <div class="qa-context-section__body">
-            <div class="qa-price-grid">
-              {% if destination_context.economic.inflation %}
-                {% with metric=destination_context.economic.inflation %}
-                  <article class="qa-price-card">
-                    <div>
-                      <p class="qa-price-card__label">{{ metric.label }}</p>
-                      <p class="qa-price-card__price">{{ metric.value_text }}</p>
-                      <p class="qa-price-card__equivalent">{{ metric.interpretation }}</p>
-                    </div>
-                    <p class="qa-price-card__meta">
-                      {{ metric.period }} · {{ metric.status }} · {{ metric.source_dataset }}
-                    </p>
-                    <a href="{{ metric.source_url }}">Source: {{ metric.source_name }}</a>
-                  </article>
-                {% endwith %}
-              {% endif %}
-              {% if destination_context.economic.price_level %}
-                {% with metric=destination_context.economic.price_level %}
-                  <article class="qa-price-card">
-                    <div>
-                      <p class="qa-price-card__label">{{ metric.label }}</p>
-                      <p class="qa-price-card__price">{{ metric.value_text }}</p>
-                      <p class="qa-price-card__equivalent">{{ metric.interpretation }}</p>
-                    </div>
-                    <p class="qa-price-card__meta">
-                      {{ metric.period }} · {{ metric.status }} · {{ metric.source_dataset }}
-                    </p>
-                    <a href="{{ metric.source_url }}">Source: {{ metric.source_name }}</a>
-                  </article>
-                {% endwith %}
-              {% endif %}
-            </div>
+            {% include "components/culture/fact_list.html" with facts=destination_context.economic_facts %}
             <p class="qa-context-disclaimer">
               Official figures for the whole country. They do not say what this amount buys today.
             </p>
@@ -128,40 +83,7 @@
             <h4 id="calendar-context-title">Public holidays that may affect your plans</h4>
           </div>
           <div class="qa-context-section__body">
-            {% if destination_context.calendar.today %}
-              <div class="qa-price-grid">
-                {% for holiday in destination_context.calendar.today %}
-                  <article class="qa-price-card">
-                    <div>
-                      <p class="qa-price-card__label">Public holiday today</p>
-                      <p class="qa-price-card__price">{{ holiday.name }}</p>
-                      <p class="qa-price-card__equivalent">{{ holiday.date }}</p>
-                    </div>
-                    {% if holiday.types %}
-                      <p class="qa-price-card__meta">{{ holiday.types }}</p>
-                    {% endif %}
-                    <a href="{{ holiday.source_url }}">Source: {{ holiday.source_name }}</a>
-                  </article>
-                {% endfor %}
-              </div>
-            {% endif %}
-            {% if destination_context.calendar.upcoming %}
-              <div class="qa-price-grid">
-                {% for holiday in destination_context.calendar.upcoming %}
-                  <article class="qa-price-card">
-                    <div>
-                      <p class="qa-price-card__label">Upcoming public holiday</p>
-                      <p class="qa-price-card__price">{{ holiday.name }}</p>
-                      <p class="qa-price-card__equivalent">{{ holiday.date }}</p>
-                    </div>
-                    {% if holiday.types %}
-                      <p class="qa-price-card__meta">{{ holiday.types }}</p>
-                    {% endif %}
-                    <a href="{{ holiday.source_url }}">Source: {{ holiday.source_name }}</a>
-                  </article>
-                {% endfor %}
-              </div>
-            {% endif %}
+            {% include "components/culture/fact_list.html" with facts=destination_context.holiday_facts %}
             <p class="qa-context-disclaimer">
               Banks, shops and transport can keep other hours on these days. Check the place before
               you go.
