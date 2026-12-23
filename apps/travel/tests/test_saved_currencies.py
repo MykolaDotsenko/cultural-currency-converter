@@ -106,18 +106,11 @@ class SavedCurrencyTests(TestCase):
         self.assertIn("destination_currency=EUR", content)
         self.assertIn("Move currencies to my account", content)
 
-    def test_currency_options_are_loaded_explicitly(self):
-        response = self.client.get(reverse("saved_currency_options"))
+    def test_currency_choices_come_with_the_page_in_one_request(self):
+        content = self.client.get(reverse("saved_state")).content.decode()
 
-        self.assertEqual(response.status_code, 200)
-        payload = response.json()
-        self.assertEqual(
-            payload["currencies"],
-            [
-                {"code": "EUR", "name": "Euro"},
-                {"code": "JPY", "name": "Japanese yen"},
-            ],
-        )
+        self.assertIn('data-currency-name="Euro">EUR · Euro</option>', content)
+        self.assertIn(">JPY · Japanese yen</option>", content)
 
     def test_status_returns_only_owner_active_currency_codes(self):
         SavedCurrency.objects.create(user=self.user, currency=self.eur)

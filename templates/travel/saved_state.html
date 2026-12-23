@@ -671,25 +671,23 @@
           </div>
         </div>
       {% else %}
-        <form class="qa-inline-form"
-              data-local-currency-form
-              data-currency-options-url="{% url 'saved_currency_options' %}">
+        <form class="qa-inline-form" data-local-currency-form>
           <label class="qa-field__label" for="local-saved-currency-code">Add currency</label>
           <select id="local-saved-currency-code"
                   class="qa-native-select"
                   name="currency_code"
                   required
                   disabled>
-            <option value="">Loading currencies…</option>
+            <option value="">Choose currency</option>
+            {% for currency in currency_choices %}
+              <option value="{{ currency.code }}"
+                      data-currency-name="{{ currency.name }}">{{ currency.code }} · {{ currency.name }}</option>
+            {% endfor %}
           </select>
           <button class="qa-secondary-button"
                   type="submit"
                   data-local-currency-submit
                   disabled>Save in this browser</button>
-          <span class="qa-visually-hidden"
-                role="status"
-                aria-live="polite"
-                data-local-currency-options-status></span>
         </form>
       {% endif %}
       <p class="qa-saved-empty"
