@@ -19,6 +19,7 @@ from apps.exchange.web.converter import converter_view
 from apps.exchange.web.destination import destination_mode_view
 from apps.exchange.web.enough import enough_picture_view, enough_view
 from apps.exchange.web.explanation import conversion_explanation_view
+from apps.exchange.web.further import cash_view, further_view
 from apps.exchange.web.gateways import (
     build_historical_quote_gateway,
     build_historical_series_gateway,
@@ -96,6 +97,18 @@ def is_it_enough(request: HttpRequest) -> HttpResponse:
 
 def is_it_enough_picture(request: HttpRequest) -> HttpResponse:
     return enough_picture_view(request, latest_gateway_factory=build_latest_quote_gateway)
+
+
+def where_further(request: HttpRequest) -> HttpResponse:
+    return further_view(request, latest_gateway_factory=build_latest_quote_gateway)
+
+
+def where_dearer(request: HttpRequest) -> HttpResponse:
+    return further_view(request, latest_gateway_factory=build_latest_quote_gateway, dearer=True)
+
+
+def where_cash(request: HttpRequest) -> HttpResponse:
+    return cash_view(request)
 
 
 def price_check(request: HttpRequest) -> HttpResponse:

@@ -391,7 +391,7 @@ People come with "Is this enough?", "Is this price normal?" and "Where does it g
 
 **Risk:** 1.5 is a judgement, not a measured limit. Examples are few, and many come from crowdsourced sources. Test the wording with real people before wide release.
 
-**In force:** the answer about enough shipped first, in `apps/exchange/enough.py`, together with the matching changes in the product documents and the AI instructions. The answer about a usual price followed in `apps/exchange/price_check.py`. A range too wide to say anything about a price inside it still answers for a price outside it, and a place with only one checked price compares with that price instead of calling it a range. The other two answers are allowed but not built; until each ships, its pages keep the earlier rules.
+**In force:** the answer about enough shipped first, in `apps/exchange/enough.py`, together with the matching changes in the product documents and the AI instructions. The answer about a usual price followed in `apps/exchange/price_check.py`. A range too wide to say anything about a price inside it still answers for a price outside it, and a place with only one checked price compares with that price instead of calling it a range. The answer about where a sum goes further followed in `apps/exchange/further.py`: one thing at a time, the same kind of source, prices within twelve months, and every city left out named with its reason. The own question (T-12) is allowed but not built; until it ships, AI pages keep the earlier rules.
 
 ## ADR-031 — A family's words travel in the link, not in the database
 

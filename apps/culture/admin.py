@@ -119,7 +119,14 @@ class StoryMomentAdmin(admin.ModelAdmin):
 
 @admin.register(CulturalProfile)
 class CulturalProfileAdmin(admin.ModelAdmin):
-    list_display = ("country", "is_published", "source_name", "verified_at", "updated_at")
+    list_display = (
+        "country",
+        "cash_level",
+        "is_published",
+        "source_name",
+        "verified_at",
+        "updated_at",
+    )
     list_filter = ("is_published",)
     search_fields = ("country__name", "country__iso2", "source_name")
     list_select_related = ("country",)

@@ -19,6 +19,8 @@ Do not spread provider-specific payload shapes through views, templates or domai
 
 Frankfurter is the current runtime FX provider.
 
+A page that needs rates for many cities asks once, with a list of currencies (`latest_quotes`), and only for the rates that are not fresh in the cache. A currency missing from the answer is left out and named on the page; one malformed row refuses the whole answer.
+
 The exchange layer owns bounded timeout/retry behaviour, normalization, attribution, requested/effective-date semantics, historical coverage and cache/stale behaviour.
 
 A successful HTTP response is not sufficient; validate semantic payloads before use or caching.

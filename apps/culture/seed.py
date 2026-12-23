@@ -187,6 +187,7 @@ def seed_demo_destination_context() -> tuple[int, int]:
                 "Cashless payments are widespread in Japan, while cash remains useful in places "
                 "that do not accept cards or electronic payments."
             ),
+            "cash_level": "some",
             "payment_customs": (
                 "Cards are commonly accepted at major hotels, department stores, large shopping "
                 "centres and many urban restaurants. Check the merchant when acceptance matters."

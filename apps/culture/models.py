@@ -212,6 +212,14 @@ class StoryMoment(models.Model):
         return f"{self.title} [{self.category}]"
 
 
+class CashLevel(models.TextChoices):
+    """How much a visitor needs cash, in the words of the reviewed source."""
+
+    OFTEN = "often", "Cash is often needed"
+    SOME = "some", "Carry a little cash"
+    RARE = "rare", "Cash is rarely needed"
+
+
 class CulturalProfile(models.Model):
     country = models.OneToOneField(
         "countries.Country",
@@ -219,6 +227,12 @@ class CulturalProfile(models.Model):
         related_name="cultural_profile",
     )
     summary = models.TextField(blank=True, validators=[MaxLengthValidator(1200)])
+    cash_level = models.CharField(
+        max_length=8,
+        blank=True,
+        choices=CashLevel.choices,
+        help_text="Only what the source says. Leave it empty when the source gives no clear advice.",
+    )
     payment_customs = models.TextField(blank=True, validators=[MaxLengthValidator(1200)])
     cash_usage = models.TextField(blank=True, validators=[MaxLengthValidator(1200)])
     tipping = models.TextField(blank=True, validators=[MaxLengthValidator(1200)])

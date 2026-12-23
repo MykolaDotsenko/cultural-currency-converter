@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import logging
 import time
+from collections.abc import Sequence
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from http.client import HTTPException
@@ -263,6 +264,52 @@ class FrankfurterProvider:
 
     def latest_quote(self, base: str, quote: str, policy: FxSourcePolicy) -> RateQuote:
         return self._fetch_quote(base, quote, requested_date=None, policy=policy)
+
+    def latest_quotes(
+        self, base: str, quotes: Sequence[str], policy: FxSourcePolicy
+    ) -> dict[str, RateQuote]:
+        """The newest rate of many currencies in one request. One not returned is left out."""
+
+        try:
+            base_code = normalize_currency_code(base)
+            quote_codes = sorted({normalize_currency_code(quote) for quote in quotes})
+        except FxDomainError as exc:
+            raise FxProviderUnsupportedPair("Invalid currency code for Frankfurter query.") from exc
+        params = {"base": base_code, "quotes": ",".join(quote_codes)}
+        if policy.mode is ProviderPolicyMode.PINNED:
+            params["providers"] = policy.provider_key or ""
+        if policy.include_attribution:
+            params["expand"] = "providers"
+        request = Request(
+            f"{self.base_url}/rates?{urlencode(params)}",
+            headers={"Accept": "application/json", "User-Agent": "cultural-currency-converter/0.1"},
+        )
+        payload = self._request_json(
+            request, max_response_bytes=MAX_SERIES_RESPONSE_BYTES, operation="latest_quotes"
+        )
+        fetched_at = datetime.now(UTC)
+        found: dict[str, RateQuote] = {}
+        try:
+            if not isinstance(payload, list):
+                raise FxProviderInvalidPayload("Frankfurter rates response must be an array.")
+            for row in payload:
+                code = _currency_code(row.get("quote") if isinstance(row, dict) else None)
+                if code not in quote_codes or code in found:
+                    raise FxProviderInvalidPayload(
+                        "Frankfurter returned a currency that was not asked for once."
+                    )
+                found[code] = parse_rate_payload(
+                    row,
+                    expected_base=base_code,
+                    expected_quote=code,
+                    requested_date=None,
+                    policy=policy,
+                    fetched_at=fetched_at,
+                )
+        except FxProviderInvalidPayload as exc:
+            _log_invalid_payload(operation="latest_quotes", exc=exc)
+            raise
+        return found
 
     def historical_quote(
         self,

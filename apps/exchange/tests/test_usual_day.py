@@ -46,6 +46,13 @@ class Gateway:
     def __init__(self, failing: str = "") -> None:
         self.failing = failing
 
+    def get_many(self, base, quotes, policy, *, now):
+        return {
+            quote: self.get(base, quote, policy, now=now)
+            for quote in quotes
+            if quote != self.failing
+        }
+
     def get(self, base, quote, policy, *, now):
         if quote == self.failing:
             raise FxProviderUnavailable("test")

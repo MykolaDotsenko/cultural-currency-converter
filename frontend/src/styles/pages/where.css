@@ -1,0 +1,268 @@
+/* Loaded only by the /where/ pages, on top of the form styles they share with the usual day. */
+@import "../answer-hero.css";
+
+.qa-where__tabs,
+.qa-where__items > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qa-space-2) var(--qa-space-6);
+}
+
+.qa-where__tabs a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  border-block-end: 2px solid transparent;
+  color: var(--color-muted);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.qa-where__tabs a:hover {
+  color: var(--color-ink);
+}
+
+.qa-where__tabs [aria-current] {
+  border-color: var(--qa-accent-metal);
+  color: var(--color-ink);
+}
+
+.qa-shell .qa-where__note {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2.6vw, 1.6rem);
+  line-height: 1.3;
+}
+
+.qa-where__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--qa-space-4) var(--qa-space-5);
+  align-items: end;
+}
+
+.qa-where__fields .qa-text-input {
+  block-size: auto;
+  padding-block: 0.1em;
+  border-block-end-color: var(--color-border-control);
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 4vw, 2.3rem);
+  font-variant-numeric: lining-nums;
+}
+
+.qa-where__items {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.qa-where__items > div {
+  gap: var(--qa-space-3);
+}
+
+.qa-where__items button {
+  min-block-size: 2.75rem;
+  padding: 0.6rem min(1.1rem, 5vw);
+  border: 1px solid var(--color-border-control);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.qa-where__items button:hover {
+  border-color: var(--color-brand);
+  color: var(--color-brand);
+}
+
+.qa-where__items [aria-pressed="true"] {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-canvas);
+}
+
+.qa-where__key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qa-space-1) var(--qa-space-6);
+  margin: var(--qa-space-3) 0 var(--qa-space-4);
+  color: var(--color-muted);
+}
+
+.qa-where__key > span {
+  display: inline-flex;
+  gap: var(--qa-space-2);
+  align-items: center;
+}
+
+.qa-where__key > span::before {
+  inline-size: 1.4rem;
+  block-size: 0.5rem;
+  border-radius: 3px;
+  background: var(--qa-accent-metal);
+  content: "";
+}
+
+.qa-where__key > .qa-where__key-home::before {
+  block-size: 0.85rem;
+  background: var(--color-border-control);
+}
+
+.qa-where__rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qa-where__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--qa-space-2) var(--qa-space-5);
+  align-items: baseline;
+  padding-block: var(--qa-space-4);
+  border-block-start: 1px solid var(--qa-hairline);
+}
+
+.qa-shell .qa-where__row > * {
+  margin: 0;
+}
+
+.qa-where__row h3 {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.qa-where__row h3 small {
+  display: block;
+  color: var(--color-muted);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.qa-where__answer {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 4vw, 1.9rem);
+  font-variant-numeric: lining-nums;
+  text-align: end;
+}
+
+.qa-where__bar {
+  grid-column: 1 / -1;
+  inline-size: 100%;
+  block-size: 0.75rem;
+}
+
+.qa-where__line {
+  fill: var(--qa-hairline);
+}
+
+.qa-where__at-home {
+  fill: var(--color-border-control);
+}
+
+.qa-where__here {
+  fill: var(--qa-accent-metal);
+}
+
+.qa-where__why {
+  grid-column: 1 / -1;
+  color: var(--color-muted);
+}
+
+.qa-where__why strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.qa-where__row--home {
+  padding-inline: var(--qa-space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-soft);
+}
+
+@media (min-width: 60rem) {
+  .qa-where__row {
+    grid-template-columns: minmax(0, 13rem) minmax(0, 1fr) 7.5rem minmax(0, 19rem);
+    align-items: center;
+  }
+
+  .qa-where__bar {
+    grid-area: 1 / 2;
+  }
+
+  .qa-where__why {
+    grid-column: 4;
+  }
+}
+
+.qa-where__about {
+  display: grid;
+  gap: var(--qa-space-3);
+  max-inline-size: 46rem;
+}
+
+.qa-shell .qa-where__about > * {
+  margin: 0;
+}
+
+.qa-where__about ul {
+  padding-inline-start: 1.2rem;
+}
+
+.qa-where__about h3 {
+  font-size: 1rem;
+}
+
+.qa-cash > h2 {
+  margin: 0;
+}
+
+.qa-cash__note {
+  margin: var(--qa-space-2) 0 var(--qa-space-5);
+  color: var(--color-muted);
+}
+
+.qa-cash__rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: var(--qa-space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qa-cash__rows > li {
+  padding-block-start: var(--qa-space-4);
+  border-block-start: 1px solid var(--qa-hairline);
+}
+
+.qa-shell .qa-cash__rows :is(h3, p) {
+  margin: 0 0 var(--qa-space-2);
+}
+
+.qa-cash__rows h3 {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 500;
+}
+
+@media (forced-colors: active) {
+  .qa-where__items [aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
+
+  .qa-where__bar,
+  .qa-where__key > span::before {
+    forced-color-adjust: none;
+  }
+}
+
+/* A city name never breaks inside a word, even with the text doubled on a small phone. */
+.qa-shell .qa-where .qa-answer-hero__plate > h1 {
+  font-size: min(clamp(2.4rem, 7.4vw, 5rem), 15vw);
+}

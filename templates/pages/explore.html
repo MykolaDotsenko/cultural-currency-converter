@@ -341,13 +341,25 @@
           <div>
             <p class="qa-foundation-kicker">Same amount</p>
             <h2 id="explore-same-amount-title">One amount, several places.</h2>
-            <p>
-              See what one sum becomes in several places, each with its own rate and local prices. Nothing here is ranked as cheapest.
-            </p>
+            <p>See what one sum becomes in several places, each with its own rate and local prices.</p>
           </div>
           <a class="qa-primary-button"
              href="{% url 'same_amount_destinations' %}">Compare one amount</a>
         </div>
+        <ul class="qa-own-life">
+          <li>
+            <h3><a href="{% url 'where_further' %}">Where money goes further</a></h3>
+            <p>One sum in every city we checked, counted in meals, coffees or taxi rides.</p>
+          </li>
+          <li>
+            <h3><a href="{% url 'where_dearer' %}">What costs more than at home</a></h3>
+            <p>A cheap city can still have a dear coffee. See where.</p>
+          </li>
+          <li>
+            <h3><a href="{% url 'where_cash' %}">Where to bring cash</a></h3>
+            <p>And where a card is all you need, with a source for each country.</p>
+          </li>
+        </ul>
       </section>
       <section class="qa-saved-section qa-explore-collections"
                id="explore-collections"

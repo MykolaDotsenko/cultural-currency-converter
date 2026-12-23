@@ -420,6 +420,12 @@ The account scenario detail can compare the immutable initial observation with t
 
 `apps/exchange/price_check.py` puts one price beside the newest reviewed `TypicalPrice` of the same category in the same place: the city's own row, else the national one with its label. A price at either end of a range is inside it. A range whose high end is at least `WIDE_RANGE_RATIO` (3) times its low end answers only for prices outside it. A row with one price, and any museum, is one checked price: the answer is less, the same within a tenth (`CLEAR_GAP`), or more. Nothing is stored.
 
+## Comparable cities
+
+`apps/exchange/further.py` orders cities by one thing. `comparable_prices` keeps the source class that covers the most cities and the rows seen within `COMPARABLE_WITHIN` (365 days) of its newest one; the rest is returned by reason (`no_price`, `other_source`, `older`, `no_rate`). `goes_furthest` orders by the high end of the price. `dearer_than_home` needs both ends at least `CLEAR_GAP` (a tenth) above home. Nothing is stored.
+
+`CulturalProfile.cash_level` (`often`, `some`, `rare` or empty) records only what the reviewed source says about cash. It is empty when the source gives no clear advice, and it is never filled by comparison with a neighbour.
+
 ## Camera amount extraction
 
 Camera input has no durable database model in the first slice.

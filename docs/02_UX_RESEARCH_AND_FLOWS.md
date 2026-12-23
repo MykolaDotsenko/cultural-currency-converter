@@ -420,6 +420,10 @@ The Camera flow for saved budget scenarios is explicit end to end:
 
 **Check** in the menu opens one screen: a frame that takes a photo, a price field and seven things a price can be for. The thing is the button: naming it gives the answer, so there is no separate step to confirm. After a photo the form comes first and asks "Is this the price?"; other amounts in the photo are one tap each. The answer opens at the top with the range drawn on one line under it, and another thing, city or number needs no new photo. Choosing a photo sends it by itself; it is made smaller on the device first, because people use this on a connection abroad. Without scripts the same photo form has a button. When photos cannot be read, the page says so and the typed price gives the same answer.
 
+### Where money goes further
+
+**Explore** leads to three lists under one row of tabs, and a city guide leads to the first. The answer is already on the page: the first visit shows about four meals' worth of the home currency in every city, and only the home city is worth changing. A tap on a thing or another home answers in place and keeps the scroll position. Another currency starts from its own round sum, because 100 euros is not 100 yen. Each row holds the count, a bar over the same bar for home, and the price in both currencies. Ten cities are shown, the rest open in place. An empty list is an answer too: "Nowhere we checked."
+
 ### A cover for a saved trip
 
 **Cover** on a saved trip opens a page with the finished cover first and the choices beside it: which photograph, and whether the amount is shown. The amount starts hidden, because a cover is made to be shown to others. Each choice saves at once; without JavaScript the same form has a button. The chosen photograph also stands on the trip and in the saved list. The picture is private to the account and is never cached; the person decides whether to save, print or send it.

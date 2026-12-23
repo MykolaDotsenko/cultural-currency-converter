@@ -27,7 +27,6 @@ Scores (0–100) are the review's judgement of how much a feature adds to distin
 | T-01 | Launch on a persistent database | 100 | none, but nothing counts without it | owner access to Render |
 | T-06 | More cities | 90 | supports | sources, photographs |
 | T-07 | Push and email reminders | 89 | keeps up | T-01, scheduler |
-| T-09 | "Where 100 goes further" collections | 87 | raises | nothing |
 | T-11 | Ukrainian and other languages | 84 | keeps up | Cyrillic typeface |
 | T-12 | Ask your own question | 82 | keeps up | nothing |
 | T-13 | Ukraine and the hryvnia | 81 | raises slightly | five photographs, sources |
@@ -36,7 +35,7 @@ Scores (0–100) are the review's judgement of how much a feature adds to distin
 | T-19 | Travel Pro | 68 | none | T-17, T-18 |
 | T-23 | Partner links | 45 | none | T-19 |
 
-Suggested order: T-01 → T-09, T-17 → T-07 → T-06, T-13 → T-11, T-12 → the rest.
+Suggested order: T-01 → T-17 → T-07 → T-06, T-13 → T-11, T-12 → the rest.
 
 ---
 
@@ -71,18 +70,6 @@ Suggested order: T-01 → T-09, T-17 → T-07 → T-06, T-13 → T-11, T-12 → 
 **Needs:** T-01; a scheduled job that runs `scripts/render-notification-job.sh`, a paid Render resource the owner must approve; an email provider and push keys as secrets.
 
 **Done when:** a real scheduled run delivered one message; retries do not duplicate; a lock-screen text shows no amounts unless the person allowed it.
-
-## T-09 — "Where 100 goes further" collections
-
-**Outcome:** a reason to open the application without a trip.
-
-**Today:** Explore has neutral collections: city guides, currency stories, card and cash, shared currencies, latest checks.
-
-**Build:** "Where 100 buys the most lunches", "Costs more than you may expect", "Bring cash". The first two order places by one named item at a time, for one amount, with dates. The third needs a reviewed cash/card level on `CulturalProfile`, because today it is only prose.
-
-**Boundaries:** ADR-030. Never one overall "cheapest country" list. Compare only rows of the same category, unit and source class observed within twelve months of each other.
-
-**Done when:** each row shows why it is there; a place without a comparable price is left out and counted.
 
 ## T-11 — Ukrainian and other languages
 

@@ -146,6 +146,10 @@ On submit, the endpoint reconstructs the trusted conversion, rebuilds current so
 
 The token does not serialize price rows as truth. Price anchors are reloaded from the project-owned reviewed data layer so retired/unpublished or invalid context is not kept alive merely because an old browser form still exists.
 
+### Rates for many cities
+
+`LatestQuoteGateway.get_many` reads every rate of a page with one provider request (`/rates` with a list of currencies) and keeps each under the same cache entry as a single pair, so a list of cities and the converter show one rate. Only rates that are not fresh are asked for. When the request fails, older kept rates stand in and are marked; a currency without any rate is left out and named.
+
 ### Camera extraction trust boundary
 
 Camera extraction is a separate sensitive-input boundary and does not bypass Money Context or Trip Budget rules.

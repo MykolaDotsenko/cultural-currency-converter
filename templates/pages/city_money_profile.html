@@ -129,6 +129,8 @@
                href="{% url 'usual_day' %}?there={{ city_profile.country_code }}:{{ city_profile.city_slug }}">Your usual day in {{ city_profile.city_name }}</a>
             <a class="qa-secondary-button"
                href="{% url 'money_feel' %}?there={{ city_profile.country_code }}:{{ city_profile.city_slug }}">Read these prices in your head</a>
+            <a class="qa-secondary-button"
+               href="{% url 'where_further' %}?home={{ city_profile.country_code }}:{{ city_profile.city_slug }}">Where this money goes further</a>
           </nav>
         {% endif %}
         {% if city_profile.has_national_fallback %}

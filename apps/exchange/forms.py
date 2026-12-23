@@ -18,6 +18,7 @@ from apps.exchange.budget import (
 from apps.exchange.city_prices import PricedCity
 from apps.exchange.domain import RateSeriesRangeError, normalize_currency_code
 from apps.exchange.enough import MAX_DAYS, MAX_PEOPLE
+from apps.exchange.further import ORDERED_ITEMS
 from apps.exchange.payment_estimate import MAX_FX_MARKUP_PERCENT
 from apps.exchange.price_check import CHECK_ITEMS, MAX_COVERED
 from apps.exchange.quick_phrase import PhraseCurrency, PhrasePlace
@@ -1453,6 +1454,41 @@ class EnoughForm(forms.Form):
                 cleaned["day"] = UsualDay(**counts)
             else:
                 self.add_error(None, "Count at least one thing in the day.")
+        return cleaned
+
+
+class FurtherForm(forms.Form):
+    """A home, one named thing and, for the first list, a sum. Everything has a starting answer."""
+
+    amount = forms.CharField(
+        max_length=64, label="Your money", error_messages={"required": "Enter a sum."}
+    )
+    home = forms.ChoiceField(label="You live in")
+    item = forms.ChoiceField(
+        choices=[(item.key, item.name) for item in ORDERED_ITEMS], widget=forms.HiddenInput()
+    )
+
+    def __init__(self, *args, cities: dict[str, PricedCity], **kwargs):
+        super().__init__(*args, **kwargs)
+        self._cities = cities
+        self.fields["home"].choices = [(token, city.label) for token, city in cities.items()]
+        self.fields["home"].widget.attrs["class"] = "qa-native-select"
+        self.fields["amount"].widget.attrs.update(
+            {"class": "qa-text-input", "inputmode": "decimal", "autocomplete": "off"}
+        )
+
+    def clean(self):
+        cleaned = super().clean()
+        city = self._cities.get(str(cleaned.get("home") or ""))
+        if city is not None and "amount" in cleaned:
+            try:
+                amount = parse_amount_text(cleaned["amount"], minor_units=city.currency.minor_units)
+            except forms.ValidationError as exc:
+                self.add_error("amount", exc)
+            else:
+                cleaned["sum"] = amount
+                if not amount:
+                    self.add_error("amount", "Enter more than zero.")
         return cleaned
 
 

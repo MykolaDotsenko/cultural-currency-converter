@@ -77,6 +77,9 @@ from apps.exchange.views import (
     shopping_calculation,
     usual_day,
     usual_day_picture,
+    where_cash,
+    where_dearer,
+    where_further,
 )
 from apps.travel.camera_web import add_confirmed_camera_spend, camera_scan_saved_scenario
 from apps.travel.cover_web import trip_cover, trip_cover_picture
@@ -171,6 +174,9 @@ urlpatterns = [
     path("money-feel/picture.jpg", money_feel_picture, name="money_feel_picture"),
     path("enough/", is_it_enough, name="is_it_enough"),
     path("enough/picture.jpg", is_it_enough_picture, name="is_it_enough_picture"),
+    path("where/further/", where_further, name="where_further"),
+    path("where/more/", where_dearer, name="where_dearer"),
+    path("where/cash/", where_cash, name="where_cash"),
     path("price-check/", price_check, name="price_check"),
     path("price-check/photo/", price_check_photo, name="price_check_photo"),
     path("my-day/", usual_day, name="usual_day"),

@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% load engraving vite %}
+{% block title %}
+  {% if where %}{{ where.title }} · Cultural Currency{% elif dearer %}What costs more than at home · Cultural Currency{% else %}Where money goes further · Cultural Currency{% endif %}
+{% endblock %}
+{% block head_meta %}
+  <meta name="description"
+        content="{% if dearer %}Cities where one thing costs clearly more than in yours, from prices with a source and a date.{% else %}One sum in every city we checked, counted in meals, coffees, groceries or taxi rides.{% endif %}">
+  {% if where %}
+    <meta property="og:title" content="{{ where.title }}">
+    {% if where.note %}
+      <meta property="og:description"
+            content="{{ where.place }}. {{ where.note }}">
+    {% endif %}
+  {% endif %}
+  <meta property="og:type" content="website">
+  {% vite_asset "frontend/src/styles/pages/usual-day.css" %}
+  {% vite_asset "frontend/src/styles/pages/where.css" %}
+{% endblock %}
+{% block content %}
+  <p id="where-status" class="qa-visually-hidden" role="status">
+    {% if where.place %}{{ where.title }}: {{ where.place }}. {{ where.note }}{% endif %}
+  </p>
+  <div id="where-view" class="qa-day qa-where">
+    {% if tabs %}
+      {% include "components/exchange/where_tabs.html" %}
+    {% endif %}
+    {% if where.place %}
+      <header class="qa-answer-hero" data-country-theme="{{ where.theme }}">
+        <div class="qa-note-plate qa-answer-hero__plate">
+          {% engraving where.currency_code "note" %}
+          <h1>
+            <small>{{ where.title }}</small>
+            {{ where.place }}
+          </h1>
+          <p class="qa-where__note">{{ where.note }}</p>
+        </div>
+        {% if where.scene %}
+          {% include "components/country/landmark_cover.html" with scene=where.scene modifier="hero" sizes="(min-width: 48rem) 34rem, 100vw" %}
+        {% endif %}
+      </header>
+    {% else %}
+      <header class="qa-day__intro">
+        <h1>
+          {% if where %}
+            {{ where.title }}
+          {% elif dearer %}
+            What costs more than at home
+          {% else %}
+            Where money goes further
+          {% endif %}
+        </h1>
+        {% if where and where.has_home %}
+          <p class="qa-foundation-lede">
+            Nowhere we checked. {{ where.one|capfirst }} in {{ where.home_name }} costs {{ where.at_home }}, and no other city is clearly above that.
+          </p>
+        {% elif where %}
+          <p class="qa-foundation-lede">
+            We have no price for {{ where.one }} in {{ where.home_name }} that can stand beside the others. Choose another thing or another city.
+          </p>
+        {% elif ready and not form.errors %}
+          <p class="qa-foundation-lede">We cannot compare cities right now, because the exchange rates cannot be read.</p>
+        {% endif %}
+      </header>
+    {% endif %}
+    {% if not ready %}
+      {% url 'explore' as explore_url %}
+      {% include "components/product_state.html" with state="unavailable" label="Prices unavailable" title="City prices are not available right now." detail="This page needs checked prices for at least two cities." action_href=explore_url action_label="Go to Explore" %}
+    {% else %}
+      <form method="get"
+            id="where-form"
+            class="qa-day__form qa-where__form"
+            novalidate
+            hx-get="{{ request.path }}"
+            hx-trigger="submit, change from:find select"
+            hx-target="#where-view"
+            hx-select="#where-view"
+            hx-select-oob="#where-status:innerHTML"
+            hx-swap="outerHTML show:none"
+            hx-sync="this:replace">
+        {% if form.errors %}
+          <div class="qa-inline-alert qa-inline-alert--error"
+               id="where-errors"
+               role="alert">
+            <h2>Check your numbers</h2>
+            <ul>
+              {% for field in form %}
+                {% for error in field.errors %}
+                  <li>
+                    <a href="#{{ field.id_for_label }}">{{ field.label }}: {{ error }}</a>
+                  </li>
+                {% endfor %}
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+        {{ form.item }}
+        <input type="hidden" name="was" value="{{ home_token|default:'' }}">
+        <button class="qa-visually-hidden"
+                type="submit"
+                tabindex="-1"
+                aria-hidden="true"></button>
+        <div class="qa-where__fields">
+          {% if not dearer %}
+            <label class="qa-field{% if form.amount.errors %} qa-field--error{% endif %}">
+              <span class="qa-field__label">{{ form.amount.label }}{% if currency_code %}, {{ currency_code }}{% endif %}</span>
+              {{ form.amount }}
+            </label>
+          {% endif %}
+          <label class="qa-field{% if form.home.errors %} qa-field--error{% endif %}">
+            <span class="qa-field__label">{{ form.home.label }}</span>
+            {{ form.home }}
+          </label>
+        </div>
+        <fieldset class="qa-where__items">
+          <legend class="qa-visually-hidden">What to count</legend>
+          <div>
+            {% for item in items %}
+              <button id="where-item-{{ item.key }}"
+                      type="submit"
+                      name="item"
+                      value="{{ item.key }}"
+                      aria-pressed="{{ item.is_chosen|yesno:'true,false' }}">{{ item.name }}</button>
+            {% endfor %}
+          </div>
+        </fieldset>
+        <noscript>
+          <button class="qa-secondary-button" type="submit">Show the cities</button>
+        </noscript>
+      </form>
+      {% if where.rows %}
+        <section class="qa-where__list" aria-labelledby="where-list-title">
+          <h2 id="where-list-title" class="qa-day__heading">
+            {% if dearer %}
+              {{ where.one|capfirst }}, beside {{ where.home_name }}
+            {% else %}
+              {{ where.answer_label|capfirst }} in every city
+            {% endif %}
+          </h2>
+          <p class="qa-where__key">
+            <span class="qa-where__key-here">{% if dearer %}The price there{% else %}In that city{% endif %}</span>
+            {% if where.has_home %}
+              <span class="qa-where__key-home">At home{% if where.at_home %}, {{ where.at_home }}{% endif %}</span>
+            {% endif %}
+          </p>
+          <ol class="qa-where__rows">
+            {% for row in where.rows %}
+              {% include "components/exchange/where_row.html" with answer_label=where.answer_label %}
+            {% endfor %}
+          </ol>
+          {% if where.more %}
+            <details class="qa-where__more">
+              <summary class="qa-tool-panel__toggle">{{ where.more|length }} more cities</summary>
+              <ol class="qa-where__rows" start="{{ where.rows|length|add:1 }}">
+                {% for row in where.more %}
+                  {% include "components/exchange/where_row.html" with answer_label=where.answer_label %}
+                {% endfor %}
+              </ol>
+            </details>
+          {% endif %}
+        </section>
+      {% endif %}
+      {% if where.about %}
+        <section class="qa-where__about" aria-labelledby="where-about-title">
+          <h2 id="where-about-title" class="qa-day__heading">How this list is made</h2>
+          <p>{{ where.about.hint }}</p>
+          <p>
+            {% if dearer %}
+              A city is here when both its lowest and its highest price are at least a tenth above those in {{ where.home_name }}. The widest gap comes first.
+            {% else %}
+              Cities stand in the order of their highest price, so the smaller number is the one to count on.
+            {% endif %}
+            This is about one thing only. It does not say that a city is {% if dearer %}expensive{% else %}cheap{% endif %}.
+          </p>
+          <p>
+            {{ where.about.compared }} of {{ where.about.total }} cities compared, with prices seen
+            {% if where.about.oldest == where.about.newest %}
+              on {{ where.about.newest }}.
+            {% else %}
+              from {{ where.about.oldest }} to {{ where.about.newest }}.
+            {% endif %}
+            {% if where.about.rate_date %}Reference rates of {{ where.about.rate_date }}.{% endif %}
+            {% if where.about.stale %}Some rates are older saved ones, because newer ones could not be read.{% endif %}
+          </p>
+          {% if where.about.left_out %}
+            <h3>Left out</h3>
+            <ul>
+              {% for reason in where.about.left_out %}<li>{{ reason.text }}: {{ reason.names }}.</li>{% endfor %}
+            </ul>
+          {% endif %}
+          {% if where.about.sources %}
+            <details>
+              <summary>
+                {{ where.about.sources|length }} source{{ where.about.sources|length|pluralize }}
+              </summary>
+              <ul>
+                {% for source in where.about.sources %}
+                  <li>
+                    <a href="{{ source.url }}">{{ source.name }}</a>
+                  </li>
+                {% endfor %}
+              </ul>
+            </details>
+          {% endif %}
+        </section>
+      {% endif %}
+      {% if share_url %}
+        <div class="qa-day__actions">
+          {% include "components/share_actions.html" with share_title=where.title share_text=where.note %}
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+{% endblock %}

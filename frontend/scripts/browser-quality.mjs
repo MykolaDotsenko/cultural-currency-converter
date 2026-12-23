@@ -44,6 +44,9 @@ const SURFACES = [
     path: "/enough/?amount=600&currency=EUR&there=JP:tokyo&days=4&people=2",
   },
   { name: "price-check", path: "/price-check/?there=JP:tokyo&home=EUR" },
+  { name: "where-further", path: "/where/further/?home=FI:helsinki&amount=100&item=meal" },
+  { name: "where-dearer", path: "/where/more/?home=IT:rome&item=coffee" },
+  { name: "where-cash", path: "/where/cash/" },
   { name: "money-feel", path: "/money-feel/?home=FI:helsinki&there=JP:tokyo" },
   { name: "trip-in-year", path: "/time-machine/trip/?from=FI&to=JP&amount=600&year=1971" },
   { name: "family-sum", path: "/time-machine/family/?country=IT&year=1965&amount=80000" },
@@ -4045,6 +4048,41 @@ async function assertPriceCheckFlow(page, consoleErrors) {
   await waitForSettledPage(page);
 }
 
+async function assertWhereFlow(page, consoleErrors) {
+  const title = page.locator("#where-view h1");
+  const rows = page.locator("[data-where-row]");
+  await title.getByText("Where 100 EUR buys the most meals").waitFor();
+  const cities = await rows.count();
+  assert(cities > 20, `where-further: only ${cities} cities are compared`);
+
+  // The rest opens in place, and the person's own city is marked once.
+  await page.locator(".qa-where__more > summary").click();
+  await page.locator(".qa-where__row--home").waitFor();
+  assert((await page.locator(".qa-where__row--home").count()) === 1, "where-further: no home row");
+  await assertAxe(page, "where-further/all");
+
+  // Another thing answers in place, and another money starts from its own round sum.
+  await page.locator("#where-item-coffee").click();
+  await title.getByText("the most coffees").waitFor();
+  assert(page.url().includes("item=coffee"), "where-further: the address does not hold the list");
+  await page.locator("[name=home]").selectOption("JP:tokyo");
+  await title.getByText("10\u00a0000 JPY").waitFor();
+  await waitForSettledPage(page);
+
+  // The browser reports the 422 of a mistake as an error.
+  await page.locator("[name=amount]").fill("a lot");
+  await page.locator("[name=amount]").press("Enter");
+  await page.locator("#where-errors").waitFor();
+  assert((await rows.count()) === 0, "where-further: an old list stayed beside a mistake");
+  await assertAxe(page, "where-further/error");
+  const unexpected = consoleErrors.filter((text) => !text.includes("422"));
+  consoleErrors.splice(0, consoleErrors.length, ...unexpected);
+  await page.locator("[name=amount]").fill("20000");
+  await page.locator("[name=amount]").press("Enter");
+  await title.getByText("20\u00a0000 JPY").waitFor();
+  await waitForSettledPage(page);
+}
+
 async function assertUsualDayFlow(page, consoleErrors) {
   await page.locator("#more-coffee").click();
   const title = page.locator("#usual-day-sum-title");
@@ -4883,6 +4921,7 @@ const activeSurfaces =
           "usual-day",
           "enough",
           "price-check",
+          "where-further",
           "money-feel",
           "trip-in-year",
           "family-sum",
@@ -5005,6 +5044,7 @@ try {
         if (surface.name === "usual-day") await assertUsualDayFlow(page, consoleErrors);
         if (surface.name === "enough") await assertEnoughFlow(page, consoleErrors);
         if (surface.name === "price-check") await assertPriceCheckFlow(page, consoleErrors);
+        if (surface.name === "where-further") await assertWhereFlow(page, consoleErrors);
         if (surface.name === "money-feel") await assertMoneyFeelFlow(page);
         if (surface.name === "trip-in-year") await assertTripInYearFlow(page);
         if (surface.name === "family-sum") await assertFamilySumFlow(page);

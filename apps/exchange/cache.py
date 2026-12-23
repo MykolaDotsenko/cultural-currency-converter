@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Sequence
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from enum import StrEnum
@@ -19,7 +20,12 @@ from apps.exchange.domain import (
     RateSeriesPoint,
     normalize_currency_code,
 )
-from apps.exchange.providers.base import FxProvider, FxProviderInvalidPayload, FxProviderUnavailable
+from apps.exchange.providers.base import (
+    FxProvider,
+    FxProviderError,
+    FxProviderInvalidPayload,
+    FxProviderUnavailable,
+)
 
 logger = logging.getLogger("cultural_currency.exchange")
 CACHE_VERSION = "v1"
@@ -312,6 +318,61 @@ class LatestQuoteGateway:
 
         self._cache_set(key, fresh)
         return fresh, False
+
+    def get_many(
+        self, base: str, quotes: Sequence[str], policy: FxSourcePolicy, *, now: datetime
+    ) -> dict[str, tuple[RateQuote, bool]]:
+        """The newest rates of many currencies with one request for all that are not fresh here.
+
+        A currency without a usable rate is missing from the answer. The same cache entries serve
+        a single pair, so a page of many cities and the converter show the same rate.
+        """
+
+        found: dict[str, tuple[RateQuote, bool]] = {}
+        stale: dict[str, RateQuote] = {}
+        for code in dict.fromkeys(quotes):
+            cached = self._valid_cached(base, code, policy, now=now)
+            if cached is None:
+                continue
+            match classify_quote_freshness(
+                cached, now=now, fresh_for=self.fresh_for, stale_for=self.stale_for
+            ):
+                case QuoteFreshness.FRESH:
+                    found[code] = (cached, False)
+                case QuoteFreshness.STALE:
+                    stale[code] = cached
+
+        missing = [code for code in dict.fromkeys(quotes) if code not in found]
+        if not missing:
+            return found
+        try:
+            fresh = self.provider.latest_quotes(base, missing, policy)
+        except FxProviderError as exc:
+            logger.warning(
+                "fx_many_unavailable",
+                extra={
+                    "dependency": "fx",
+                    "operation": "latest_quotes",
+                    "outcome": "degraded",
+                    "error_code": exc.__class__.__name__,
+                },
+            )
+            fresh = {}
+        for code in missing:
+            quote = fresh.get(code)
+            if quote is not None:
+                try:
+                    self._assert_quote_identity(
+                        quote, base=base, quote=code, policy=policy, now=now
+                    )
+                except FxProviderInvalidPayload:
+                    quote = None
+            if quote is not None:
+                self._cache_set(latest_cache_key(base, code, policy), quote)
+                found[code] = (quote, False)
+            elif code in stale:
+                found[code] = (stale[code], True)
+        return found
 
     def stored(
         self, base: str, quote: str, policy: FxSourcePolicy, *, now: datetime
