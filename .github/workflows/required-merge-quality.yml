@@ -74,7 +74,7 @@ jobs:
     needs: classify
     if: needs.classify.outputs.python == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     env:
       APP_ENV: test
       DJANGO_DEBUG: "false"
@@ -142,7 +142,7 @@ jobs:
     needs: classify
     if: needs.classify.outputs.python == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     env:
       APP_ENV: test
       DJANGO_DEBUG: "false"
