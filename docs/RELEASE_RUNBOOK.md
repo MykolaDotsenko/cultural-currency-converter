@@ -470,6 +470,22 @@ excerpts of official pages, so open each stored source link once before importin
 these rows into a persistent database. Tipping stays empty where no official page
 supported it.
 
+## Museum, taxi and hotel prices once a year
+
+A new installation gets them from `seed_destination_context`. An installation that already
+runs needs one command after a release that changes the file:
+
+```bash
+python manage.py sync_visitor_prices
+python manage.py report_city_coverage
+```
+
+The second command also lists every missing price with its reason. Prices age like all
+others and disappear from the pages when they are too old, so read the source pages again
+every autumn. Known changes: Denmark's taxi maximum and Madrid's tariff in 2027, the
+Sydney museum in February 2027, Singapore taxis in March 2027 and the London museum in
+April 2027.
+
 ## Guarded economic-context scheduled ingestion (PR-07)
 
 The World Bank and Eurostat ingestion command already validates

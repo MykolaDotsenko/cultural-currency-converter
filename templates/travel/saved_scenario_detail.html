@@ -86,14 +86,14 @@
           </div>
         {% else %}
           <h2 id="trip-money-pass-title">
-            {{ scenario.source_amount|floatformat:"-12"|grouped }} {{ scenario.source_currency.code }}
+            {{ scenario.source_amount|amount }} {{ scenario.source_currency.code }}
             {% if initial_observation and not same_currency %}is{% endif %}
           </h2>
           {% if same_currency %}
             <p class="qa-trip-money-pass__note">Same currency at home and there, so there is nothing to exchange.</p>
           {% elif initial_observation %}
             <p class="qa-trip-money-pass__sum">
-              {{ initial_observation.output_amount|floatformat:"-12"|grouped }}
+              {{ initial_observation.output_amount|amount }}
               {{ scenario.destination_currency.code }}
             </p>
             <p class="qa-trip-money-pass__note">
@@ -210,10 +210,10 @@
             <h2 id="scenario-trip-budget-title">Spending</h2>
             <p>
               {% if scenario.budget_basis == "payment_estimate" %}
-                Your budget is what is left of {{ scenario.source_amount|floatformat:"-12"|grouped }}
+                Your budget is what is left of {{ scenario.source_amount|amount }}
                 {{ scenario.source_currency.code }} after the fees you entered.
               {% else %}
-                Your budget is {{ scenario.source_amount|floatformat:"-12"|grouped }}
+                Your budget is {{ scenario.source_amount|amount }}
                 {{ scenario.source_currency.code }} at the rate you saved.
               {% endif %}
               A new rate does not change it.
@@ -297,14 +297,14 @@
           <ul class="qa-trip-entries" aria-label="Your spending">
             {% for entry in spend_entries %}
               <li>
-                <strong>{{ entry.amount|floatformat:"-12"|grouped }} {{ scenario.destination_currency.code }}</strong>
+                <strong>{{ entry.amount|amount }} {{ scenario.destination_currency.code }}</strong>
                 <span class="qa-saved-row__meta">{% if entry.source == "camera" %}From a photo{% else %}Added by hand{% endif %} · {{ entry.recorded_at|date:"j M Y, H:i" }}</span>
                 <form method="post"
                       action="{% url 'delete_saved_scenario_spend' scenario.pk entry.pk %}">
                   {% csrf_token %}
                   <button class="qa-saved-row__text-action"
                           type="submit"
-                          aria-label="Remove entry: {{ entry.amount|floatformat:"-12"|grouped }} {{ scenario.destination_currency.code }}">
+                          aria-label="Remove entry: {{ entry.amount|amount }} {{ scenario.destination_currency.code }}">
                     Remove
                   </button>
                 </form>
@@ -327,20 +327,20 @@
               <div>
                 <dt>Fixed fee at home</dt>
                 <dd>
-                  {{ scenario.source_fixed_fee|floatformat:"-12" }} {{ scenario.source_currency.code }}
+                  {{ scenario.source_fixed_fee|amount }} {{ scenario.source_currency.code }}
                 </dd>
               </div>
               <div>
                 <dt>Fixed fee there</dt>
                 <dd>
-                  {{ scenario.destination_fixed_fee|floatformat:"-12" }}
+                  {{ scenario.destination_fixed_fee|amount }}
                   {{ scenario.destination_currency.code }}
                 </dd>
               </div>
               <div>
                 <dt>Before fees</dt>
                 <dd>
-                  {{ initial_observation.output_amount|floatformat:"-12"|grouped }}
+                  {{ initial_observation.output_amount|amount }}
                   {{ scenario.destination_currency.code }}
                 </dd>
               </div>
@@ -381,9 +381,7 @@
                 </dd>
               </div>
               <div>
-                <dt>
-                  For the same {{ scenario.source_amount|floatformat:"-12"|grouped }} {{ scenario.source_currency.code }}
-                </dt>
+                <dt>For the same {{ scenario.source_amount|amount }} {{ scenario.source_currency.code }}</dt>
                 <dd>
                   <strong>{{ rate_comparison.difference_phrase|capfirst }}</strong>
                   <span class="qa-saved-row__meta">
@@ -507,7 +505,7 @@
         <div>
           <dt>Amount</dt>
           <dd>
-            {{ scenario.source_amount|floatformat:"-12"|grouped }} {{ scenario.source_currency.code }}
+            {{ scenario.source_amount|amount }} {{ scenario.source_currency.code }}
           </dd>
         </div>
         <div>

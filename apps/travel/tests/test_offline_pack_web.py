@@ -177,9 +177,9 @@ def test_owner_downloads_self_contained_offline_pack_with_saved_freshness_semant
     assert "Budget 104 700 JPY" in text
     assert "spent 4700 JPY" in text
     assert "Coffee" in text
-    assert "450 –650 JPY" in text or "450–650 JPY" in text
+    assert "450–650 JPY" in text
     assert "Tokyo price source" in text
-    assert "Payment context" in text
+    assert "How to pay" in text
     assert "Japan travel payment source" in text
     assert "No receipt image, merchant identity, account/card data or purchase description" in text
 

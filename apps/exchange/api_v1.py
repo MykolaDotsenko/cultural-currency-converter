@@ -280,6 +280,7 @@ def _money_context_payload(context: MoneyContext) -> dict[str, object]:
             "prices": [
                 {
                     "label": item.label,
+                    "detail": item.detail,
                     "category": item.category,
                     "scopeLabel": item.scope_label,
                     "city": item.city,

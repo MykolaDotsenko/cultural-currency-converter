@@ -4,10 +4,15 @@ import { test } from "node:test";
 const { linkWithDay, parseStoredDay } = await import("../src/behaviors/usual-day.ts");
 
 globalThis.window = { location: { origin: "https://example.test" } };
-const day = { home: "FI:helsinki", coffee: 3, lunch: 1, rides: 0, groceries: 0 };
+const older = { home: "FI:helsinki", coffee: 3, lunch: 1, rides: 0, groceries: 0 };
+const day = { ...older, taxi: 0, museum: 1 };
 
 test("a remembered day survives a round trip", () => {
   assert.deepEqual(parseStoredDay(JSON.stringify({ ...day, price: 4 })), day);
+});
+
+test("a day kept before taxis and museums existed has none of them", () => {
+  assert.deepEqual(parseStoredDay(JSON.stringify(older)), { ...older, taxi: 0, museum: 0 });
 });
 
 test("anything that is not a day is ignored", () => {
@@ -22,7 +27,7 @@ test("anything that is not a day is ignored", () => {
     JSON.stringify({ ...day, coffee: 10 }),
     JSON.stringify({ ...day, coffee: 1.5 }),
     JSON.stringify({ ...day, coffee: "3" }),
-    JSON.stringify({ ...day, coffee: 0, lunch: 0 }),
+    JSON.stringify({ ...day, coffee: 0, lunch: 0, museum: 0 }),
   ]) {
     assert.equal(parseStoredDay(raw), null, String(raw).slice(0, 60));
   }

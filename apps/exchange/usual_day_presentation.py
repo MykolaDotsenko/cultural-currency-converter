@@ -134,7 +134,19 @@ def build_usual_day_component(
             for index, item in enumerate(priced.items)
         ],
         "price_groups": [group for item in (home, *others) for group in item["price_groups"]],
-        "left_out": join_words([item.many for item in priced.left_out]),
+        "left_out": [
+            {
+                "item": item.many,
+                "cities": join_words(
+                    [
+                        place.place.name
+                        for place in (priced.home, *priced.others)
+                        if item.category not in place.place.prices
+                    ]
+                ),
+            }
+            for item in priced.left_out
+        ],
         "rates": [
             {
                 "pair": f"{quote.base_currency} to {quote.quote_currency}",

@@ -270,6 +270,9 @@ class TypicalPriceCategory(models.TextChoices):
     CASUAL_MEAL = "casual_meal", "Casual meal"
     TRANSIT = "transit", "Transit"
     GROCERIES = "groceries", "Groceries"
+    MUSEUM = "museum", "Museum"
+    TAXI = "taxi", "Taxi"
+    LODGING = "lodging", "Hotel night"
     OTHER = "other", "Other"
 
 
@@ -323,6 +326,11 @@ class TypicalPrice(models.Model):
         choices=TypicalPriceConfidence.choices,
         default=TypicalPriceConfidence.MEDIUM,
     )
+    detail = models.CharField(
+        max_length=160,
+        blank=True,
+        help_text="Shown under the name: what exactly is priced, such as the season or the distance.",
+    )
     notes = models.TextField(blank=True, validators=[MaxLengthValidator(1200)])
     display_order = models.PositiveSmallIntegerField(default=100)
     is_published = models.BooleanField(default=False, db_index=True)
@@ -349,6 +357,9 @@ class TypicalPrice(models.Model):
                     | Q(category=TypicalPriceCategory.CASUAL_MEAL, unit=TypicalPriceUnit.MEAL)
                     | Q(category=TypicalPriceCategory.TRANSIT, unit=TypicalPriceUnit.RIDE)
                     | Q(category=TypicalPriceCategory.GROCERIES, unit=TypicalPriceUnit.BASKET)
+                    | Q(category=TypicalPriceCategory.MUSEUM, unit=TypicalPriceUnit.TICKET)
+                    | Q(category=TypicalPriceCategory.TAXI, unit=TypicalPriceUnit.TRIP)
+                    | Q(category=TypicalPriceCategory.LODGING, unit=TypicalPriceUnit.NIGHT)
                     | Q(category=TypicalPriceCategory.OTHER, unit=TypicalPriceUnit.ITEM)
                 ),
                 name="typical_price_category_unit",
@@ -413,6 +424,7 @@ class TypicalPrice(models.Model):
                 observed_at=self.observed_at,
                 verified_at=self.verified_at,
                 is_published=self.is_published,
+                detail=self.detail,
             ),
             today=timezone.localdate(),
         )
@@ -478,6 +490,7 @@ class TypicalPrice(models.Model):
     def save(self, *args: Any, **kwargs: Any) -> None:
         self.label = normalize_price_label(self.label)
         self.source_name = normalize_price_label(self.source_name)
+        self.detail = normalize_price_label(self.detail)
         canonical_unit = canonical_unit_for_category(self.category)
         if canonical_unit is not None and not self.unit:
             self.unit = canonical_unit

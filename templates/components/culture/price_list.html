@@ -14,12 +14,16 @@
             <dt>
               <span>{{ price.label }}</span>
               <small>{{ price.amounts }} {{ price.currency_code }}</small>
+              {% if price.detail %}<small>{{ price.detail }}</small>{% endif %}
             </dt>
             <dd>
               {{ price.equivalent }}
             </dd>
           {% else %}
-            <dt>{{ price.label }}</dt>
+            <dt>
+              <span>{{ price.label }}</span>
+              {% if price.detail %}<small>{{ price.detail }}</small>{% endif %}
+            </dt>
             <dd>
               {{ price.amounts }} <abbr>{{ price.currency_code }}</abbr>
             </dd>

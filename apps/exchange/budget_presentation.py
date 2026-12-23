@@ -6,6 +6,8 @@ from django.conf import settings
 from django.utils.formats import date_format
 
 from apps.common.number_text import group_thousands
+from apps.culture.models import TypicalPriceCategory
+from apps.culture.price_list import price_amounts_text, source_quality_text
 from apps.exchange.ai.contextual import (
     BUDGET_AI_CAPABILITY,
     BudgetExplanationIntent,
@@ -28,6 +30,15 @@ from apps.exchange.money_context import MoneyContext
 
 def _money_text(value: Decimal, *, minor_units: int) -> str:
     return group_thousands(f"{value:.{minor_units}f}")
+
+
+def _range_text(low: Decimal, high: Decimal | None, *, minor_units: int) -> str:
+    """One number when both ends are the same, so an exact price reads as exact."""
+
+    text = _money_text(low, minor_units=minor_units)
+    if high is None or high == low:
+        return text
+    return f"{text}\u2013{_money_text(high, minor_units=minor_units)}"
 
 
 def _decimal_text(value: Decimal) -> str:
@@ -88,7 +99,11 @@ def build_budget_component(
                 "category": anchor.category,
                 "field": budget_form[field_name],
                 "label": anchor.label,
+                "detail": anchor.detail,
+                "shares_room": anchor.category == TypicalPriceCategory.LODGING,
                 "scope_label": anchor.scope_label,
+                "quality": source_quality_text(anchor.source_class),
+                "price_text": price_amounts_text(anchor),
                 "is_city_scope": bool(anchor.city_slug),
                 "scope_badge": ("City price" if anchor.city_slug else "National estimate"),
                 "scope_is_fallback": bool(context.destination_city_slug and not anchor.city_slug),
@@ -164,6 +179,11 @@ def build_budget_component(
                 interpretation.known_reference_total_high,
                 minor_units=destination_minor_units,
             ),
+            "reference_text": _range_text(
+                interpretation.known_reference_total_low,
+                interpretation.known_reference_total_high,
+                minor_units=destination_minor_units,
+            ),
             "duration_days": interpretation.duration_days,
             "travelers": interpretation.travelers,
             "missing_categories": tuple(
@@ -182,6 +202,17 @@ def build_budget_component(
                         interpretation.destination_city_slug and line.scope.value == "national"
                     ),
                     "units": _decimal_text(line.units_per_person_per_day),
+                    "quality": source_quality_text(line.source_class),
+                    "daily_text": _range_text(
+                        line.per_person_daily_low,
+                        line.per_person_daily_high,
+                        minor_units=destination_minor_units,
+                    ),
+                    "total_text": _range_text(
+                        line.total_low,
+                        line.total_high,
+                        minor_units=destination_minor_units,
+                    ),
                     "daily_low": _money_text(
                         line.per_person_daily_low,
                         minor_units=destination_minor_units,

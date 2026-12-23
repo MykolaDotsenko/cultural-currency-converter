@@ -127,7 +127,7 @@ def budget_interpretation_view(request: HttpRequest) -> HttpResponse:
             destination_country_code=snapshot.destination_country_code,
             destination_city_slug=snapshot.destination_city_slug,
             as_of=snapshot.as_of,
-            price_limit=6,
+            price_limit=8,
         )
 
         if money_context.destination_state is MoneyContextState.DEGRADED:
@@ -236,6 +236,9 @@ def budget_interpretation_view(request: HttpRequest) -> HttpResponse:
                             "units_casual_meal",
                             "units_transit",
                             "units_groceries",
+                            "units_museum",
+                            "units_taxi",
+                            "units_lodging",
                             "units_other",
                             "budget_preset_id",
                         )

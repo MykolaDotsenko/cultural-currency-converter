@@ -9,6 +9,7 @@ from apps.culture.city_health import (
     CITY_COVERAGE_CORE_CATEGORIES,
     build_city_coverage_health,
 )
+from apps.culture.visitor_prices import visitor_price_gaps
 
 
 class Command(BaseCommand):
@@ -82,6 +83,7 @@ class Command(BaseCommand):
                 )
             return
 
+        gaps = visitor_price_gaps()
         for report in reports:
             self.stdout.write(
                 f"{report.country_code}/{report.city_slug} · {report.city_name} · "
@@ -94,6 +96,9 @@ class Command(BaseCommand):
                 f"score={report.coverage_score}/100"
             )
             self.stdout.write(f"  {report.summary}")
+            for gap in gaps:
+                if (gap.country_code, gap.city_slug) == (report.country_code, report.city_slug):
+                    self.stdout.write(f"  no {gap.category} price: {gap.reason}")
 
         if invalid:
             raise CommandError(

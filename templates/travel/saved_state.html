@@ -94,7 +94,7 @@
                        data-scenario-lifecycle="{{ row.lifecycle_state }}">{{ row.lifecycle_label }}</p>
                     <h3>{{ scenario.title|default:scenario.get_kind_display }}</h3>
                     <p>
-                      {{ scenario.source_amount|floatformat:"-12" }} {{ scenario.source_currency.code }}
+                      {{ scenario.source_amount|amount }} {{ scenario.source_currency.code }}
                       →
                       {{ scenario.destination_currency.code }}
                       ·
@@ -191,7 +191,7 @@
                   <div class="qa-saved-row__copy">
                     <h3>{{ row.left_label }} ↔ {{ row.right_label }}</h3>
                     <p>
-                      {{ saved.source_amount|floatformat:"-12" }} {{ saved.source_currency.code }}
+                      {{ saved.source_amount|amount }} {{ saved.source_currency.code }}
                       · {{ saved.duration_days }} day{{ saved.duration_days|pluralize }}
                       · {{ saved.travelers }} traveler{{ saved.travelers|pluralize }}
                     </p>

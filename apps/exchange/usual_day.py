@@ -48,6 +48,15 @@ DAY_ITEMS = (
         "bags of groceries",
         0,
     ),
+    DayItem("taxi", TypicalPriceCategory.TAXI, "Short taxi rides", "a taxi ride", "taxi rides", 0),
+    DayItem(
+        "museum",
+        TypicalPriceCategory.MUSEUM,
+        "Museum tickets",
+        "a museum ticket",
+        "museum tickets",
+        0,
+    ),
 )
 
 
@@ -61,6 +70,8 @@ class UsualDay:
     lunch: int = 0
     rides: int = 0
     groceries: int = 0
+    taxi: int = 0
+    museum: int = 0
 
     def __post_init__(self) -> None:
         counts = [self.count(item) for item in DAY_ITEMS]

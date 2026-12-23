@@ -119,7 +119,9 @@ def test_curated_city_wave_one_has_deep_canonical_core_coverage():
         assert city.name == city_name
         assert city.is_active is True
 
-        prices = TypicalPrice.objects.filter(city_ref=city, is_published=True)
+        prices = TypicalPrice.objects.filter(
+            city_ref=city, is_published=True, category__in=CITY_COVERAGE_CORE_CATEGORIES
+        )
         assert prices.count() == 4
         assert set(prices.values_list("category", flat=True)) == set(CITY_COVERAGE_CORE_CATEGORIES)
         assert set(prices.values_list("currency__code", flat=True)) == {currency_code}
@@ -148,6 +150,7 @@ def test_curated_city_wave_one_preserves_source_trust_classes():
     call_command("seed_destination_context", stdout=StringIO())
 
     wave_prices = TypicalPrice.objects.filter(
+        category__in=CITY_COVERAGE_CORE_CATEGORIES,
         city_ref__country__iso2__in={"FI", "SE", "DK", "NO", "DE"},
         city_ref__slug__in={"helsinki", "turku", "stockholm", "copenhagen", "oslo", "berlin"},
         is_published=True,
@@ -203,6 +206,7 @@ def test_curated_city_wave_one_keeps_reviewed_price_ranges_stable():
 
     actual = {}
     for price in TypicalPrice.objects.filter(
+        category__in=CITY_COVERAGE_CORE_CATEGORIES,
         city_ref__isnull=False,
         city_ref__country__iso2__in={"FI", "SE", "DK", "NO", "DE"},
     ).select_related("country", "city_ref"):
@@ -265,7 +269,9 @@ def test_curated_city_wave_two_has_deep_canonical_core_coverage():
         assert city.name == city_name
         assert city.is_active is True
 
-        prices = TypicalPrice.objects.filter(city_ref=city, is_published=True)
+        prices = TypicalPrice.objects.filter(
+            city_ref=city, is_published=True, category__in=CITY_COVERAGE_CORE_CATEGORIES
+        )
         assert prices.count() == 4
         assert set(prices.values_list("category", flat=True)) == set(CITY_COVERAGE_CORE_CATEGORIES)
         assert set(prices.values_list("currency__code", flat=True)) == {currency_code}
@@ -301,6 +307,7 @@ def test_curated_city_wave_two_preserves_source_trust_classes():
     call_command("seed_destination_context", stdout=StringIO())
 
     wave_prices = TypicalPrice.objects.filter(
+        category__in=CITY_COVERAGE_CORE_CATEGORIES,
         city_ref__country__iso2__in={"JP", "SG", "CA", "NZ"},
         city_ref__slug__in={"tokyo", "singapore", "toronto", "auckland"},
         is_published=True,
@@ -348,6 +355,7 @@ def test_curated_city_wave_two_keeps_reviewed_price_ranges_stable():
 
     actual = {}
     for price in TypicalPrice.objects.filter(
+        category__in=CITY_COVERAGE_CORE_CATEGORIES,
         city_ref__isnull=False,
         city_ref__country__iso2__in={"JP", "SG", "CA", "NZ"},
         city_ref__slug__in={"tokyo", "singapore", "toronto", "auckland"},
@@ -478,7 +486,9 @@ def test_paris_wave_adds_direct_core_coverage_with_its_own_review_date():
     prices = {
         price.category: price
         for price in TypicalPrice.objects.filter(
-            city_ref__country__iso2="FR", city_ref__slug="paris"
+            city_ref__country__iso2="FR",
+            city_ref__slug="paris",
+            category__in=CITY_COVERAGE_CORE_CATEGORIES,
         )
     }
     assert set(prices) == set(CITY_COVERAGE_CORE_CATEGORIES)
@@ -508,7 +518,10 @@ def test_wave_five_gives_every_seeded_country_everyday_prices():
         ("PL", "warsaw", "PLN"),
     ):
         prices = TypicalPrice.objects.filter(
-            city_ref__country__iso2=country_code, city_ref__slug=slug, is_published=True
+            city_ref__country__iso2=country_code,
+            city_ref__slug=slug,
+            is_published=True,
+            category__in=CITY_COVERAGE_CORE_CATEGORIES,
         ).select_related("currency")
         assert {price.category for price in prices} == set(CITY_COVERAGE_CORE_CATEGORIES)
         assert {price.currency.code for price in prices} == {currency_code}

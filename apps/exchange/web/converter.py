@@ -152,6 +152,7 @@ def _converter_submission_command(form: CurrentConversionForm) -> ConverterSubmi
         destination_city_slug=str(cleaned.get("destination_city_slug") or ""),
         historical=cleaned.get("rate_mode") == RATE_MODE_HISTORICAL,
         requested_date=cleaned.get("requested_date"),
+        for_planning=True,
     )
 
 
@@ -308,6 +309,7 @@ def converter_view(
     look_next: list[dict[str, object]] = []
     year_trip = None
     money_context = None
+    planning_context = None
     response_status = 200
     form_valid = form.is_valid() if convert_requested else False
     if form_valid:
@@ -350,6 +352,7 @@ def converter_view(
             if result is None:
                 raise RuntimeError("Successful converter submission returned no conversion.")
             money_context = submission.money_context
+            planning_context = submission.planning_context
             destination_context = (
                 money_context.destination_context if money_context is not None else None
             )
@@ -381,7 +384,7 @@ def converter_view(
                         converted_amount=result.input_amount,
                         quote_currency=result.quote.base_currency,
                         as_of=money_context.as_of,
-                        price_limit=6,
+                        price_limit=8,
                     )
                     if source_context is not None and source_context.prices:
                         source_prices = build_destination_context_component(
@@ -496,6 +499,7 @@ def converter_view(
         historical_currency_suggestions=historical_suggestions,
         destination_context_component=destination_context_component,
         money_context=money_context,
+        planning_context=planning_context,
     )
     context["everyday_rows"] = (
         build_everyday_rows(source_prices, destination_context_component["prices"])

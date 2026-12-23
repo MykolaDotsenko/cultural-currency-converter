@@ -546,13 +546,15 @@ The progressive surface should:
 
 The current slice uses the reference conversion basis in the UI. The domain already supports an attached explicit Real Payment Estimate basis, but that should only become a user-facing option once the payment-assumption handoff is designed so the exact assumptions remain visible and trustworthy.
 
-Budget interpretation is not a full trip-cost forecast. Accommodation, flights and unselected categories must never be silently added.
+Budget interpretation is not a full trip-cost forecast. Flights, shopping and anything left empty must never be silently added.
+
+Museum tickets, taxi rides and hotel nights appear as **empty** fields when the city has a reviewed price: the person decides that they belong to the day. The hotel field explains "1 for a room of your own, 0.5 when two people share". Beside each price stand what exactly it is and when it was true, because a room in January is not a room in June. The page speaks plainly ("One day for one person", "This basket costs"); words such as anchor, coverage and confidence stay in the code.
 
 ### Reusable budget presets
 
 After a successful interpretation, a signed-in user may save the current **assumption bundle** as a named budget preset. A preset contains only duration, traveler count and selected daily category units. It deliberately omits destination, currency, FX, current price anchors, payment-estimate basis and result labels.
 
-Applying a preset is an explicit submit action. It replaces the current assumption fields and immediately reruns the deterministic interpretation against the current signed planning context. Categories saved in the preset remain explicit even when the current destination lacks a sourced anchor; the result then shows **Insufficient current data** rather than silently dropping that category.
+Applying a preset is an explicit submit action. It replaces the current assumption fields and immediately reruns the deterministic interpretation against the current signed planning context. Categories saved in the preset remain explicit even when the current destination lacks a sourced anchor; the result then shows **A price is missing** rather than silently dropping that category.
 
 Presets are owner-scoped, capped, listed in Account and deletable there. Saving the same name updates that user's existing preset instead of multiplying duplicates.
 

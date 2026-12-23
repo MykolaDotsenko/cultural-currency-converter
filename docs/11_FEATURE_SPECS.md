@@ -27,7 +27,6 @@ Scores (0–100) are the review's judgement of how much a feature adds to distin
 | T-01 | Launch on a persistent database | 100 | none, but nothing counts without it | owner access to Render |
 | T-02 | "Is it enough?" answer | 96 | raises | ADR-030 |
 | T-04 | Camera: is this price usual here? | 93 | raises | ADR-030 |
-| T-05 | Lodging, taxi and museum prices | 92 | supports T-02 and T-04 | sources |
 | T-06 | More cities | 90 | supports | sources, photographs |
 | T-07 | Push and email reminders | 89 | keeps up | T-01, scheduler |
 | T-09 | "Where 100 goes further" collections | 87 | raises | ADR-030 |
@@ -39,7 +38,7 @@ Scores (0–100) are the review's judgement of how much a feature adds to distin
 | T-19 | Travel Pro | 68 | none | T-17, T-18 |
 | T-23 | Partner links | 45 | none | T-19 |
 
-Suggested order: T-01 → T-02 with T-05 → T-04 → T-09, T-17 → T-07 → T-06, T-13 → T-11, T-12 → the rest.
+Suggested order: T-01 → T-02 → T-04 → T-09, T-17 → T-07 → T-06, T-13 → T-11, T-12 → the rest.
 
 ---
 
@@ -57,7 +56,7 @@ Suggested order: T-01 → T-02 with T-05 → T-04 → T-09, T-17 → T-07 → T-
 
 **Outcome:** a traveller enters an amount, days and people and reads one plain answer, such as "Comfortable for 4 days in Tokyo, without your hotel".
 
-**Today:** Budget Interpretation compares the amount with a daily basket the person sets, and says "Less than", "About what" or "More than this basket costs". It gives no level for the trip and no number of days, and it sits behind a form.
+**Today:** The daily budget compares the amount with a daily basket the person sets, and says "Less than", "About what" or "More than this basket costs". It gives no level for the trip and no number of days, and it sits behind a form.
 
 **Build:**
 
@@ -67,7 +66,7 @@ Suggested order: T-01 → T-02 with T-05 → T-04 → T-09, T-17 → T-07 → T-
 - A default reference day visible under the answer, editable in one step.
 - The same answer on the result, the saved trip and both sides of a comparison.
 
-**Boundaries:** the answer always names what it covers. Until T-05 ships it says that lodging is not included. If any part of the reference day has no reviewed price, there is no level, and the page names the gap. It is not financial advice.
+**Boundaries:** the answer always names what it covers. A hotel is counted only when the person adds one and the city has a reviewed price; 9 of 30 cities do. Otherwise the answer says that lodging is not included. If any part of the reference day has no reviewed price, there is no level, and the page names the gap. It is not financial advice.
 
 **Done when:** limits have boundary tests including rounding and currencies without minor units; a missing price gives no level; stale rates keep their label; five people unfamiliar with the product can say what the answer covers.
 
@@ -79,25 +78,13 @@ Suggested order: T-01 → T-02 with T-05 → T-04 → T-09, T-17 → T-07 → T-
 
 **Build:**
 
-- After the amount is confirmed, the person picks what it is: coffee, meal, ride, groceries and, after T-05, museum, taxi or a night's stay. A suggestion may be preselected, never applied silently.
+- After the amount is confirmed, the person picks what it is: coffee, meal, ride, groceries, museum, taxi or a night's stay. A suggestion may be preselected, never applied silently.
 - Compare with the published row for the city, or the country with that label. Answer: below, within or above the usual range, with the range, its place, source and date.
 - An entry from the city guide and the main menu, not only from a saved trip.
 
 **Boundaries:** no "overpriced", "scam" or "tourist price". No comparison when the range is too wide to help (the rule behind "At least" today) or the row is out of date. The image stays temporary (ADR-020) and the AI limit applies.
 
 **Done when:** a wrong category can be changed without a new photo; every branch, including "we have no price for this", has a test; the AI provider being down still leaves manual entry with the same comparison.
-
-## T-05 — Lodging, taxi and museum prices
-
-**Outcome:** the reference day covers what a real trip costs.
-
-**Today:** 126 examples in four categories: coffee, casual meal, transit, groceries.
-
-**Build:** three categories with their own units: a night in a mid-range double room, a short taxi ride of a stated distance, one adult ticket to a named major museum. The category/unit constraint, `price_quality`, seeds, API and basket limits change together in one migration.
-
-**Sources:** official tariffs for taxis and museums; for lodging a statistics office or tourist board, with season stated. No scraped booking prices.
-
-**Done when:** each category covers at least 20 countries or its gap report says why not; one lodging price is never shown as the price for all seasons.
 
 ## T-06 — More cities
 

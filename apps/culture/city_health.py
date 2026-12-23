@@ -19,7 +19,13 @@ CITY_COVERAGE_CORE_CATEGORIES: tuple[str, ...] = (
     "transit",
     "groceries",
 )
-_CATEGORY_ORDER: tuple[str, ...] = (*CITY_COVERAGE_CORE_CATEGORIES, "other")
+# Reported beside the core, without points: official sources do not exist for every city.
+CITY_COVERAGE_VISITOR_CATEGORIES: tuple[str, ...] = ("museum", "taxi", "lodging")
+_CATEGORY_ORDER: tuple[str, ...] = (
+    *CITY_COVERAGE_CORE_CATEGORIES,
+    *CITY_COVERAGE_VISITOR_CATEGORIES,
+    "other",
+)
 _FRESH_CITY_POINTS = 25
 _NATIONAL_FALLBACK_POINTS = 15
 _PROVENANCE_CODES = frozenset(
@@ -27,6 +33,7 @@ _PROVENANCE_CODES = frozenset(
         TypicalPriceQualityCode.SOURCE_NAME_MISSING,
         TypicalPriceQualityCode.PROVENANCE_INVALID,
         TypicalPriceQualityCode.VERIFICATION_MISSING,
+        TypicalPriceQualityCode.DETAIL_MISSING,
     }
 )
 
@@ -188,6 +195,7 @@ def _classify_price(
             observed_at=row.observed_at,
             verified_at=row.verified_at,
             is_published=row.is_published,
+            detail=row.detail,
         ),
         today=as_of,
     )

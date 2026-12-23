@@ -10,6 +10,7 @@ from typing import Protocol
 from django.db import DatabaseError
 from django.utils import timezone
 
+from apps.culture.price_quality import MAX_PRICE_KINDS
 from apps.culture.services import DestinationContext, PaymentContext, TypicalPriceContext
 from apps.culture.services import build_destination_context as build_destination_context_default
 from apps.exchange.domain import ConversionResult
@@ -20,6 +21,9 @@ from apps.exchange.payment_estimate import (
 )
 
 logger = logging.getLogger("cultural_currency.exchange")
+
+# A result names a few familiar prices. Guides and budgets show every kind there is.
+HEADLINE_PRICES = 3
 
 
 def _normalize_country_code(value: str) -> str:
@@ -114,6 +118,17 @@ class MoneyContext:
     def quote_currency(self) -> str:
         return self.conversion.quote.quote_currency
 
+    def with_headline_prices(self) -> MoneyContext:
+        """The same facts with only the few prices that a short result shows."""
+
+        context = self.destination_context
+        if context is None or len(context.prices) <= HEADLINE_PRICES:
+            return self
+        return replace(
+            self,
+            destination_context=replace(context, prices=context.prices[:HEADLINE_PRICES]),
+        )
+
     @property
     def local_value(self) -> tuple[TypicalPriceContext, ...]:
         if self.destination_context is None:
@@ -161,7 +176,7 @@ def build_money_context(
     destination_country_code: str,
     destination_city_slug: str = "",
     as_of: date | None = None,
-    price_limit: int = 3,
+    price_limit: int = HEADLINE_PRICES,
     destination_context_builder: DestinationContextBuilder | None = None,
 ) -> MoneyContext:
     """Compose optional destination context around a trusted conversion.
@@ -170,8 +185,8 @@ def build_money_context(
     conversion result itself is never replaced or reinterpreted.
     """
 
-    if not 1 <= price_limit <= 6:
-        raise ValueError("Money context price limit must be between 1 and 6.")
+    if not 1 <= price_limit <= MAX_PRICE_KINDS:
+        raise ValueError("Money context price limit must be between 1 and 8.")
 
     selected_date = as_of or timezone.localdate()
     country_code = _normalize_country_code(destination_country_code)

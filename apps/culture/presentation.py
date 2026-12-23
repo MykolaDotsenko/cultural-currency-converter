@@ -112,6 +112,7 @@ def build_destination_context_component(
     prices = [
         {
             "label": price.label,
+            "detail": price.detail,
             "category": price.category,
             "price_text": (
                 f"{_money_text(price.amount_low, minor_units=price.currency_minor_units)}"

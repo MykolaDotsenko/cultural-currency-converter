@@ -50,12 +50,12 @@
           </h3>
           {% if returning_trip_home.trip_budget.is_over_reference %}
             <p>
-              {{ returning_trip_home.trip_budget.over_reference|floatformat:"-12"|grouped }}
+              {{ returning_trip_home.trip_budget.over_reference|amount }}
               {{ returning_trip_home.scenario.destination_currency.code }} over budget
             </p>
           {% else %}
             <p>
-              {{ returning_trip_home.trip_budget.remaining|floatformat:"-12"|grouped }}
+              {{ returning_trip_home.trip_budget.remaining|amount }}
               {{ returning_trip_home.scenario.destination_currency.code }} left
             </p>
           {% endif %}
@@ -84,7 +84,7 @@
         <div class="qa-saved-row__copy">
           <h3>At the rate you saved</h3>
           <p>
-            {{ returning_trip_home.initial_observation.output_amount|floatformat:"-12"|grouped }}
+            {{ returning_trip_home.initial_observation.output_amount|amount }}
             {{ returning_trip_home.scenario.destination_currency.code }}
           </p>
           <p class="qa-saved-row__meta">

@@ -1451,6 +1451,11 @@ h3 {
   text-decoration-color: color-mix(in srgb, var(--color-ink) 45%, transparent);
 }
 
+.qa-budget-interpretation__category small {
+  display: block;
+  font-size: inherit;
+}
+
 .qa-budget-interpretation__category .qa-context-source {
   margin-block-start: var(--qa-space-2);
 }

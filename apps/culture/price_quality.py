@@ -10,6 +10,8 @@ from django.db import models
 from apps.culture.provenance import is_valid_provenance_url
 
 PRICE_CONTEXT_MAX_AGE = timedelta(days=730)
+# As many kinds of purchase as a place can show, one price each.
+MAX_PRICE_KINDS = 8
 
 
 class TypicalPriceUnit(models.TextChoices):
@@ -17,6 +19,9 @@ class TypicalPriceUnit(models.TextChoices):
     MEAL = "meal", "Meal"
     RIDE = "ride", "Ride"
     BASKET = "basket", "Basket"
+    TICKET = "ticket", "Ticket"
+    TRIP = "trip", "Trip"
+    NIGHT = "night", "Night"
     ITEM = "item", "Item"
 
 
@@ -25,8 +30,14 @@ _CANONICAL_UNIT_BY_CATEGORY: dict[str, str] = {
     "casual_meal": "meal",
     "transit": "ride",
     "groceries": "basket",
+    "museum": "ticket",
+    "taxi": "trip",
+    "lodging": "night",
     "other": "item",
 }
+
+# A room, a ride and a ticket mean little without the season, the distance or the kind of ticket.
+CATEGORIES_NEEDING_DETAIL = frozenset({"museum", "taxi", "lodging"})
 
 
 class TypicalPriceQualityCode(StrEnum):
@@ -42,6 +53,7 @@ class TypicalPriceQualityCode(StrEnum):
     OBSERVATION_FUTURE = "observation_future"
     OBSERVATION_STALE = "observation_stale"
     VERIFICATION_MISSING = "verification_missing"
+    DETAIL_MISSING = "detail_missing"
 
 
 @dataclass(frozen=True, slots=True)
@@ -69,6 +81,7 @@ class TypicalPriceQualityInput:
     observed_at: date | None
     verified_at: datetime | None
     is_published: bool
+    detail: str = ""
 
 
 def canonical_unit_for_category(category: str) -> str | None:
@@ -203,6 +216,15 @@ def evaluate_typical_price_quality(
                 code=TypicalPriceQualityCode.VERIFICATION_MISSING,
                 field="verified_at",
                 message="Published typical prices require explicit verification.",
+            )
+        )
+
+    if value.category in CATEGORIES_NEEDING_DETAIL and not value.detail.strip():
+        issues.append(
+            TypicalPriceQualityIssue(
+                code=TypicalPriceQualityCode.DETAIL_MISSING,
+                field="detail",
+                message="Say what is priced: the season, the distance or the kind of ticket.",
             )
         )
 

@@ -159,7 +159,7 @@ def build_offline_destination_pack(
             converted_amount=latest.output_amount,
             quote_currency=scenario.destination_currency.code,
             as_of=selected_date,
-            price_limit=6,
+            price_limit=8,
             city_slug=scenario.destination_city.slug
             if scenario.destination_city is not None
             else "",

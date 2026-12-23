@@ -93,7 +93,7 @@ def build_city_money_profile(
         converted_amount=Decimal("1"),
         quote_currency=link.currency.code,
         as_of=selected_date,
-        price_limit=6,
+        price_limit=8,
         holiday_days=90,
     )
     if context is None:

@@ -1028,13 +1028,13 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
     `current-converter: budget form is blocked by native validation before submit: ${JSON.stringify(budgetFormValidity.invalidControls)}`,
   );
   const budgetResponsePromise = waitForBudgetInterpretation();
-  await budgetForm.getByRole("button", { name: "Interpret budget" }).click();
+  await budgetForm.getByRole("button", { name: "Add up my day" }).click();
   const budgetResponse = await budgetResponsePromise;
   assert(
     budgetResponse.status() === 200,
     `current-converter: budget interpretation returned ${budgetResponse.status()} instead of 200`,
   );
-  await page.getByText("reference-basket comparison", { exact: false }).waitFor();
+  await page.getByText("your basket", { exact: false }).waitFor();
   await page.getByText("not a full trip-cost forecast", { exact: false }).waitFor();
   await page.getByRole("link", { name: "Sign in to save", exact: true }).waitFor();
   assert(
@@ -2233,7 +2233,7 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
       response.request().method() === "POST" &&
       new URL(response.url()).pathname === "/budget/interpret/",
   );
-  await budgetForm.getByRole("button", { name: "Interpret budget" }).click();
+  await budgetForm.getByRole("button", { name: "Add up my day" }).click();
   const budgetResponse = await budgetResponsePromise;
   assert(
     budgetResponse.status() === 200,

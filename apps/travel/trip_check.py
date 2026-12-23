@@ -101,7 +101,7 @@ def review_prices(
         currency_code=currency_code,
         converted_amount=Decimal(0),
         as_of=as_of,
-        limit=6,
+        limit=8,
     )
     # The newest row wins, because later ones overwrite earlier ones here.
     known: dict[tuple[str, str, str], TypicalPrice] = {

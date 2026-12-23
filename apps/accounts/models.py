@@ -228,7 +228,16 @@ class BudgetPresetItem(models.Model):
             ),
             models.CheckConstraint(
                 condition=models.Q(
-                    category__in=("coffee", "casual_meal", "transit", "groceries", "other"),
+                    category__in=(
+                        "coffee",
+                        "casual_meal",
+                        "transit",
+                        "groceries",
+                        "museum",
+                        "taxi",
+                        "lodging",
+                        "other",
+                    ),
                 ),
                 name="budget_preset_category_valid",
             ),

@@ -100,7 +100,7 @@ def current_city_prices(
         currency_code=city.currency.code,
         converted_amount=converted_amount,
         as_of=as_of,
-        limit=6,
+        limit=8,
     )
     return {price.category: price for price in prices if price.city_slug == city.city.slug}
 

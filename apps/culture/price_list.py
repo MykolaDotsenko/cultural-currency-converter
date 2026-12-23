@@ -19,6 +19,12 @@ _SOURCE_CLASS_TEXT = {
 }
 
 
+def source_quality_text(source_class: str) -> str:
+    """How far to trust a price, in two words a reader already knows."""
+
+    return _SOURCE_CLASS_TEXT.get(source_class, "approximate")
+
+
 def price_amounts_text(price: TypicalPriceContext) -> str:
     """Write "140–350", not "140.00–350.00", unless one end really has a fraction."""
 
@@ -71,6 +77,7 @@ def build_price_groups(
                 "prices": tuple(
                     {
                         "label": price.label,
+                        "detail": price.detail,
                         "amounts": price_amounts_text(price),
                         "currency_code": price.currency_code,
                         "equivalent": equivalent_text(price.equivalent) if equivalent_text else "",
@@ -85,8 +92,7 @@ def build_price_groups(
                         "url": url,
                         "observed": date_format(observed_at, "j M Y"),
                         "quality": (
-                            f"{_SOURCE_CLASS_TEXT.get(source_class, 'approximate')}, "
-                            f"{confidence} confidence"
+                            f"{source_quality_text(source_class)}, {confidence} confidence"
                         ),
                     }
                     for (

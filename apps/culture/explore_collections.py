@@ -323,7 +323,7 @@ def _destination_evidence(
         converted_amount=Decimal("1"),
         quote_currency=destination.currency_code,
         as_of=as_of,
-        price_limit=6,
+        price_limit=8,
     )
     if context is None:
         return ()

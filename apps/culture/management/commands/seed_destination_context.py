@@ -14,6 +14,7 @@ from apps.culture.economic_seed import seed_official_figures
 from apps.culture.payment_seed import PAYMENT_PROFILE_COUNTRIES, seed_reviewed_payment_profiles
 from apps.culture.public_holidays import load_public_holidays
 from apps.culture.seed import seed_demo_destination_context
+from apps.culture.visitor_prices import load_visitor_prices
 
 _REQUIRED_COUNTRIES = PAYMENT_PROFILE_COUNTRIES | {"JP", "NZ"}
 _REQUIRED_CURRENCIES = frozenset(
@@ -46,6 +47,7 @@ class Command(BaseCommand):
         wave_four_created, wave_four_existing = seed_curated_city_prices_wave4()
         wave_five_created, wave_five_existing = seed_curated_city_prices_wave5()
         wave_six_created, wave_six_existing = seed_curated_city_prices_wave6()
+        visitor_created, visitor_existing = load_visitor_prices()
         payment_created, payment_existing = seed_reviewed_payment_profiles()
         holidays = load_public_holidays()
         figures_created, figures_existing = seed_official_figures()
@@ -53,6 +55,12 @@ class Command(BaseCommand):
             self.style.SUCCESS(
                 "Public holidays are ready: "
                 f"created={holidays.created}, existing={holidays.updated}."
+            )
+        )
+        self.stdout.write(
+            self.style.SUCCESS(
+                "Museum, taxi and hotel prices are ready: "
+                f"created={visitor_created}, existing={visitor_existing}."
             )
         )
         self.stdout.write(

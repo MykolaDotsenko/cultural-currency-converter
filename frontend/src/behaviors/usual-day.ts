@@ -1,6 +1,6 @@
-/** Remembers one ordinary day in this browser: four counts and the home city, never a price. */
+/** Remembers one ordinary day in this browser: a few counts and the home city, never a price. */
 export const USUAL_DAY_KEY = "cultural-currency:usual-day:v1";
-const COUNTS = ["coffee", "lunch", "rides", "groceries"] as const;
+const COUNTS = ["coffee", "lunch", "rides", "groceries", "taxi", "museum"] as const;
 const CITY = /^[A-Z]{2}:[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export type StoredDay = { home: string } & Record<(typeof COUNTS)[number], number>;
@@ -13,7 +13,8 @@ export function parseStoredDay(raw: string | null): StoredDay | null {
     if (typeof value?.home !== "string" || !CITY.test(value.home)) return null;
     const day = { home: value.home } as StoredDay;
     for (const key of COUNTS) {
-      const count = value[key];
+      // A day kept before a new kind of purchase existed has none of it.
+      const count = value[key] ?? 0;
       if (!Number.isInteger(count) || (count as number) < 0 || (count as number) > 9) return null;
       day[key] = count as number;
     }

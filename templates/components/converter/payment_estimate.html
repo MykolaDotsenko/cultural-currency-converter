@@ -42,7 +42,7 @@
           <div>
             <dt>Difference from reference</dt>
             <dd>
-              −{{ payment_estimate.difference_amount }} {{ payment_estimate.destination_currency }}
+              {% if payment_estimate.has_difference %}−{% endif %}{{ payment_estimate.difference_amount }} {{ payment_estimate.destination_currency }}
             </dd>
           </div>
           <div>

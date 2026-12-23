@@ -112,7 +112,7 @@ def test_stale_only_city_price_context_fails_closed(seeded_context):
     singapore = City.objects.get(country__iso2="SG", slug="singapore")
     stale_date = AS_OF - PRICE_CONTEXT_MAX_AGE - timedelta(days=1)
     updated = TypicalPrice.objects.filter(city_ref=singapore).update(observed_at=stale_date)
-    assert updated == 4
+    assert updated == 6
 
     context = build_destination_context(
         country_code="SG",
@@ -141,7 +141,7 @@ def test_stale_only_city_price_context_fails_closed(seeded_context):
     )
     assert len(report) == 1
     assert report[0].fresh_categories == ()
-    assert report[0].stale_categories == CITY_COVERAGE_CORE_CATEGORIES
+    assert report[0].stale_categories == (*CITY_COVERAGE_CORE_CATEGORIES, "taxi", "lodging")
     assert report[0].national_fallback_categories == ()
     assert report[0].coverage_score == 0
 
