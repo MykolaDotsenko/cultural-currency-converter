@@ -174,7 +174,7 @@ def _collection_action(
     if item.city_slug and country_code:
         return (
             _city_profile_url(country_code=country_code, city_slug=item.city_slug),
-            "View city profile",
+            "Open city guide",
         )
 
     if kind is ExploreCollectionKind.CURRENCY_STORIES and (country_code or currency_code):
@@ -189,7 +189,7 @@ def _collection_action(
     if kind is ExploreCollectionKind.CASH_CARD_BEHAVIOUR and country_code and currency_code:
         return (
             _converter_url(country_code=country_code, currency_code=currency_code),
-            "Open payment context",
+            "Convert with this in mind",
         )
 
     if kind is ExploreCollectionKind.SHARED_CURRENCY_COUNTRIES:

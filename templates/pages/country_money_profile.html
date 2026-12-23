@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load country_names engraving %}
+{% load country_names engraving vite %}
 {% block title %}
   {% if country_profile %}{{ country_profile.country_name }} money guide · Cultural Currency Converter{% else %}Country money guide · Cultural Currency Converter{% endif %}
 {% endblock %}
@@ -7,6 +7,9 @@
   <meta name="description"
         content="Reviewed country payment customs, scoped everyday-price examples, official economic indicators and national holiday evidence, without a live FX lookup.">
   {% include "components/media/social_preview_meta.html" %}
+  {% if country_profile.photos %}
+    {% vite_asset "frontend/src/styles/pages/guide.css" %}
+  {% endif %}
 {% endblock %}
 {% block content %}
   {% if country_profile_error %}
@@ -74,11 +77,11 @@
             <span class="qa-guide-map__arrow" aria-hidden="true">↘</span>
           </a>
         {% endif %}
-        {% if country_profile.time_machine_url %}
+        {% if country_profile.time_machine %}
           <a class="qa-guide-map__link"
-             href="{{ country_profile.time_machine_url }}">
+             href="{{ country_profile.time_machine.href }}">
             <span class="qa-guide-map__link-title">Back in time</span>
-            <span class="qa-guide-map__status">What money meant here in 1980</span>
+            <span class="qa-guide-map__status">What money meant here in {{ country_profile.time_machine.year }}</span>
             <span class="qa-guide-map__arrow" aria-hidden="true">→</span>
           </a>
         {% endif %}
@@ -89,6 +92,9 @@
         </a>
       </div>
     </nav>
+    {% if country_profile.photos %}
+      {% include "components/country/photo_gallery.html" with photos=country_profile.photos country_name=country_profile.country_name %}
+    {% endif %}
     <div class="qa-saved-state qa-place-guide">
       <section class="qa-saved-section"
                aria-labelledby="country-profile-payment-title">

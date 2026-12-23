@@ -21,5 +21,20 @@ Every file here is a derivative of a Wikimedia Commons photograph: cropped to 4:
 | CH | The Matterhorn | Dirk Beyer | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Matterhorn_Riffelsee_2005-06-11.jpg) |
 | AU | Sydney Opera House and Harbour Bridge | DXR | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_and_Harbour_Bridge%2C_southeast_view_20230224_1.jpg) |
 | PL | Wawel Castle, Kraków | Jakub Hałun | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:20200826_Wawel_i_Wis%C5%82a_w_Krakowie_1752_1334.jpg) |
+| IT | Colosseum, Rome | Diliff | CC BY-SA 2.5 | [original](https://commons.wikimedia.org/wiki/File:Colosseum_in_Rome%2C_Italy_-_April_2007.jpg) |
+| ES | Alhambra, Granada | Jebulon | Public domain | [original](https://commons.wikimedia.org/wiki/File:Alhambra_in_the_evening.jpg) |
+| PT | Pena Palace, Sintra | CEphoto, Uwe Aranas | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Sintra_Portugal_Pal%C3%A1cio_da_Pena-01.jpg) |
+| NL | Keizersgracht, Amsterdam | Massimo Catarinella | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:KeizersgrachtReguliersgrachtAmsterdam.jpg) |
+| CZ | Charles Bridge, Prague | DXR | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:North_view_of_Charles_Bridge_from_M%C3%A1nes%C5%AFv_most%2C_Prague_20160808_1.jpg) |
+| TR | Sultan Ahmed Mosque, Istanbul | Moonik | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Exterior_of_Sultan_Ahmed_I_Mosque_in_Istanbul%2C_Turkey_002.jpg) |
+| KR | Bulguksa temple, Gyeongju | Basile Morin | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Bulguksa_temple_entrance_gate_stairs_flower_bed_and_blue_sky_in_Gyeongju_South_Korea.jpg) |
+| TH | Wat Arun, Bangkok | Diego Delso | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Templo_Wat_Arun%2C_Bangkok%2C_Tailandia%2C_2013-08-22%2C_DD_37.jpg) |
+| AE | Burj Al Arab, Dubai | Diego Delso | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Madinat_Jumeirah-Dubai3303.JPG) |
+| CN | Great Wall at Badaling | CEphoto, Uwe Aranas | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Badaling_China_Great-Wall-of-China-01.jpg) |
+| IN | Taj Mahal, Agra | Yann; edited by King of Hearts | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Taj_Mahal%2C_Agra%2C_India_edit2.jpg) |
+| ID | Prambanan temple, Java | Crisco 1492 | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Entrance_to_Prambanan%2C_23_November_2013.jpg) |
+| MX | El Castillo, Chichén Itzá | Daniel Schwen | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Chichen_Itza_3.jpg) |
+| BR | Corcovado and Rio de Janeiro | Wilfredo Rodríguez (Wilfredor) | CC0 | [original](https://commons.wikimedia.org/wiki/File:Rio_de_Janeiro_skyline_and_Sugarloaf_Mountain_at_sunset%2C_Brazil_3.jpg) |
+| ZA | Table Mountain, Cape Town | Ad Meskens | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Cape_Town_Table_Mountain_10.jpg) |
 
 To add a country: check the licence on the source page, prefer daylight and a landmark in the upper half (the country plate covers the lower part), add both sizes, a registry entry and a row here. Tests check that all of them agree.

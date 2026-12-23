@@ -59,27 +59,47 @@
   font-size: 0.73rem;
 }
 
+/* Every guide is one tap away: the region jumps down the page, a country opens its guide. */
 .qa-explore-region-nav {
-  position: sticky;
-  z-index: 4;
-  top: 4.5rem;
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 0;
-  overflow-x: auto;
-  padding-block: var(--qa-space-3);
-  border-block: 1px solid var(--qa-hairline);
-  background: color-mix(in srgb, var(--color-canvas) 94%, transparent);
-  scrollbar-width: thin;
-  backdrop-filter: blur(14px);
+  border-block-end: 1px solid var(--qa-hairline);
 }
 
-.qa-explore-region-nav .qa-secondary-button {
-  min-width: max-content;
-  min-height: 2.75rem;
-  border: 0;
-  border-radius: 999px;
-  color: var(--color-muted);
+.qa-explore-index {
+  /* The countries drop below the region name once enlarged text needs the full width. */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--qa-space-4);
+  border-block-start: 1px solid var(--qa-hairline);
+}
+
+.qa-explore-index__countries {
+  display: flex;
+  flex: 1 1 10rem;
+  flex-wrap: wrap;
+  gap: 0 clamp(var(--qa-space-4), 2.4vw, var(--qa-space-6));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qa-explore-index a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.qa-explore-index .qa-explore-index__region {
+  flex: 0 0 9rem;
+  align-self: start;
+  color: var(--color-tertiary);
+  font-size: 0.86rem;
+}
+
+.qa-explore-index a:hover {
+  color: var(--color-brand);
+  text-decoration: underline;
 }
 
 .qa-explore-directory > .qa-saved-state {
@@ -88,7 +108,7 @@
 }
 
 .qa-explore-region {
-  scroll-margin-top: 9rem;
+  scroll-margin-top: 5.5rem;
   border-block-start: 0;
 }
 
@@ -226,12 +246,6 @@
     grid-template-columns: 1fr;
   }
 
-  .qa-explore-region-nav {
-    position: static;
-    background: transparent;
-    backdrop-filter: none;
-  }
-
   .qa-explore-region {
     scroll-margin-top: 1rem;
   }
@@ -240,15 +254,12 @@
 @media (forced-colors: active) {
   .qa-explore-evidence ul,
   .qa-explore-region-nav,
+  .qa-explore-index,
   .qa-explore-region > .qa-saved-section__heading,
   .qa-explore-city-list,
   .qa-explore-city-row,
   .qa-explore-directory > .qa-saved-state__privacy {
     border-color: CanvasText;
-  }
-
-  .qa-explore-region-nav {
-    background: Canvas;
   }
 
   .qa-explore-directory [data-save-place][data-saved="true"] {
@@ -1042,15 +1053,12 @@
 }
 
 @media (max-width: 30rem) {
-  .qa-explore-region-nav {
-    flex-wrap: wrap;
-    overflow-x: visible;
+  .qa-explore-index {
+    column-gap: var(--qa-space-3);
   }
 
-  .qa-explore-region-nav .qa-secondary-button {
-    min-width: 0;
-    max-width: 100%;
-    white-space: normal;
+  .qa-explore-index .qa-explore-index__region {
+    flex-basis: 5rem;
   }
 
   .qa-explore-city-row .qa-saved-row__actions > *,

@@ -26,20 +26,39 @@ COUNTRIES = {
     "AU": ("AUS", "Australia"),
     "CA": ("CAN", "Canada"),
     "CH": ("CHE", "Switzerland"),
+    "CN": ("CHN", "China"),
+    "CZ": ("CZE", None),
     "DE": ("DEU", "Germany"),
     "DK": ("DNK", "Denmark"),
+    "ES": ("ESP", "Spain"),
     "FI": ("FIN", "Finland"),
     "FR": ("FRA", "France"),
     "GB": ("GBR", "United Kingdom"),
+    "IN": ("IND", "India"),
+    "IT": ("ITA", "Italy"),
     "JP": ("JPN", "Japan"),
+    "KR": ("KOR", "South Korea"),
+    "MX": ("MEX", "Mexico"),
+    "NL": ("NLD", "Netherlands"),
     "NO": ("NOR", "Norway"),
     "NZ": ("NZL", "New Zealand"),
     "PL": ("POL", "Poland"),
+    "PT": ("PRT", "Portugal"),
     "SE": ("SWE", "Sweden"),
     "SG": ("SGP", "Singapore"),
+    "TH": ("THA", "Thailand"),
+    "TR": ("TUR", None),
     "US": ("USA", None),
+    "ZA": ("ZAF", "South Africa"),
 }
-EURO_COUNTRIES = ("DE", "FI", "FR")
+EURO_COUNTRIES = ("DE", "ES", "FI", "FR", "IT", "NL", "PT")
+# The Czech koruna began in February 1993; the index before it describes Czechoslovak money.
+FIRST_YEAR = {"CZ": 1993}
+# China ran an official and a market rate side by side until 1 January 1994, so the official one
+# would misstate both exchanged sums and income in yuan before that year.
+FIRST_RATE_YEAR = {"CN": 1994}
+# The Economist's Indian price is a chicken burger, not a Big Mac.
+NO_BURGER = frozenset({"IN"})
 EURO_FIRST_CASH_YEAR = 2002
 
 SOURCES = {
@@ -75,7 +94,7 @@ def build_price_index(path: Path) -> dict[str, dict[str, float]]:
     result = {}
     for iso2, (iso3, _name) in COUNTRIES.items():
         series = values[iso3]
-        years = sorted(series)
+        years = sorted(year for year in series if year >= FIRST_YEAR.get(iso2, 0))
         if not years or years != list(range(years[0], years[-1] + 1)):
             raise SystemExit(f"{iso3}: the price index has gaps")
         if any(value <= 0 for value in series.values()):
@@ -103,7 +122,8 @@ def build_exchange_rates(path: Path) -> dict[str, dict[str, float]]:
     for iso2, (_iso3, label) in COUNTRIES.items():
         if label is None:
             continue
-        series = averages(label)
+        first = FIRST_RATE_YEAR.get(iso2, 0)
+        series = {year: rate for year, rate in averages(label).items() if year >= first}
         if iso2 in EURO_COUNTRIES:
             series = {year: rate for year, rate in series.items() if year < EURO_FIRST_CASH_YEAR}
             series |= {
@@ -152,6 +172,8 @@ def build_burger_prices(old: Path, new: Path) -> dict[str, dict[str, list[object
 
     result: dict[str, dict[str, list[object]]] = {}
     for iso2, (iso3, _name) in COUNTRIES.items():
+        if iso2 in NO_BURGER:
+            continue
         series = {}
         for year, (day, price, code) in sorted(prices[iso3].items()):
             if iso2 in EURO_COUNTRIES and (code == "EUR") != (year >= EURO_FIRST_CASH_YEAR):

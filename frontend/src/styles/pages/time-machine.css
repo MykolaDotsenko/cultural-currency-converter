@@ -49,6 +49,8 @@
 
 .qa-tm-hero .qa-tm-year {
   display: block;
+  /* Old-style figures rise to the line above; leave room for its descenders. */
+  margin-block-start: var(--qa-space-3);
   color: var(--qa-context-accent);
   font-size: clamp(4.25rem, 15vw, 9rem);
   font-weight: 420;

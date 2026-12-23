@@ -3838,6 +3838,12 @@ async function assertExploreFlow(page) {
       `explore: missing regional navigation link for ${region}`,
     );
   }
+  for (const country of ["Japan", "South Africa", "Finland"]) {
+    assert(
+      (await regionNav.getByRole("link", { name: country, exact: true }).count()) === 1,
+      `explore: missing direct link to the ${country} guide`,
+    );
+  }
   await regionNav.getByRole("link", { name: "Asia", exact: true }).click();
   assert(
     new URL(page.url()).hash === "#region-asia",
@@ -3996,6 +4002,31 @@ async function assertExploreFlow(page) {
     ".qa-explore-jump-link, .qa-explore-region-nav a, .qa-explore-city-row .qa-saved-row__actions a, .qa-explore-city-row .qa-saved-row__actions button, .qa-explore-country > .qa-saved-row__actions a, .qa-explore-country > .qa-saved-row__actions button, .qa-explore-prompt",
   );
   await assertAxe(page, "explore/interactive");
+}
+
+async function assertCountryGallery(page, label) {
+  const photos = page.locator("[data-country-gallery] .qa-country-photo");
+  const count = await photos.count();
+  assert(count >= 4, `${label}: expected at least four gallery photographs, found ${count}`);
+  for (let index = 0; index < count; index += 1) {
+    const photo = photos.nth(index);
+    await photo.scrollIntoViewIfNeeded();
+    const image = photo.locator("img");
+    await image.waitFor();
+    await page.waitForFunction(
+      (element) => element.complete && element.naturalWidth > 0,
+      await image.elementHandle(),
+    );
+    assert(
+      (await image.getAttribute("alt"))?.trim(),
+      `${label}: gallery photograph ${index + 1} has no text alternative`,
+    );
+    assert(
+      (await photo.locator("a[href^='https://commons.wikimedia.org/']").count()) === 1,
+      `${label}: gallery photograph ${index + 1} has no credited source`,
+    );
+  }
+  await page.evaluate(() => scrollTo(0, 0));
 }
 
 async function assertDestinationComparisonQuality(page) {
@@ -4431,6 +4462,9 @@ try {
         await assertCityProfileQuality(page);
       }
 
+      if (surface.name === "country-money-guide") {
+        await assertCountryGallery(page, `${surface.name}/${viewport.name}`);
+      }
       if (surface.name === "country-money-guide" && viewport.name === "wide-1440") {
         await assertCountryMoneyGuideQuality(page);
       }

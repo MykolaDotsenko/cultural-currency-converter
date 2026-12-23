@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from unittest.mock import patch
+
 import pytest
 from django.conf import settings
 from django.core.management import call_command
@@ -54,14 +56,16 @@ def test_every_photograph_is_credited_in_the_interface_and_in_the_credits_file()
         assert backdrop.licence in scene["credit"]
         assert scene["source_url"].startswith("https://commons.wikimedia.org/wiki/File:")
         assert backdrop.source_url in credits
-        assert backdrop.licence.startswith(("CC BY", "CC0"))
+        assert backdrop.licence.startswith(("CC BY", "CC0", "Public domain"))
 
 
 def test_country_without_a_photograph_keeps_the_plain_atmosphere():
-    assert country_backdrop("it") is None
-    assert country_scene_component("IT") is None
+    assert country_backdrop("zz") is None
+    assert country_scene_component("ZZ") is None
 
-    italy = build_country_scene_map()["IT"]
+    with patch.dict(COUNTRY_BACKDROPS):
+        del COUNTRY_BACKDROPS["IT"]
+        italy = build_country_scene_map()["IT"]
     assert italy["scene"] is None
     assert italy["atmosphere"]
 
@@ -85,7 +89,15 @@ def test_city_landmarks_name_a_real_city_of_that_country():
 
 
 @pytest.mark.parametrize(
-    ("country", "city"), [("JP", "tokyo"), ("CH", "zurich"), ("PL", "warsaw"), ("FR", "")]
+    ("country", "city"), [("JP", "osaka"), ("CH", "geneva"), ("PL", "lodz"), ("FR", "")]
 )
-def test_a_city_never_borrows_a_landmark_from_elsewhere(country, city):
+def test_a_city_never_borrows_a_photograph_from_elsewhere(country, city):
     assert city_scene_component(country, city) is None
+
+
+def test_a_city_away_from_the_landmark_shows_its_own_photograph():
+    tokyo = city_scene_component("JP", "tokyo")
+
+    assert tokyo is not None
+    assert "Tokyo" in tokyo["landmark"]
+    assert tokyo != country_scene_component("JP")

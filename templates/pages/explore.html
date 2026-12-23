@@ -56,10 +56,19 @@
           </div>
         {% endif %}
         {% if explore_regions %}
-          <nav class="qa-saved-row__actions qa-explore-region-nav"
-               aria-label="Explore regions">
+          <nav class="qa-explore-region-nav" aria-label="Explore regions">
             {% for region in explore_regions %}
-              <a class="qa-secondary-button" href="#region-{{ region.slug }}">{{ region.name }}</a>
+              <div class="qa-explore-index">
+                <a class="qa-explore-index__region"
+                   href="#region-{{ region.slug }}">{{ region.name }}</a>
+                <ul class="qa-explore-index__countries">
+                  {% for country in region.countries %}
+                    <li>
+                      <a href="{{ country.profile_url }}">{{ country.country_name }}</a>
+                    </li>
+                  {% endfor %}
+                </ul>
+              </div>
             {% endfor %}
           </nav>
           <div class="qa-saved-state">
@@ -154,9 +163,9 @@
                              data-place-currency-code="{{ country.currency_code }}">
                           <a class="qa-explore-action qa-explore-action--primary"
                              href="{{ country.profile_url }}">Country guide</a>
-                          <a class="qa-explore-action"
-                             href="{{ country.converter_url }}">Convert</a>
                           {% if not country.cities %}
+                            <a class="qa-explore-action"
+                               href="{{ country.converter_url }}">Convert</a>
                             <a class="qa-explore-action"
                                href="{{ country.comparison_url }}">Compare</a>
                           {% endif %}

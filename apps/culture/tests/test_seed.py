@@ -561,7 +561,7 @@ def test_payment_seed_never_overwrites_a_newer_editorial_review():
     france = CulturalProfile.objects.get(country__iso2="FR")
     assert france.summary == "Edited by a reviewer."
     assert france.verified_at == newer
-    assert "Reviewed payment guidance is ready: created=0, existing=13." in output.getvalue()
+    assert "Reviewed payment guidance is ready: created=0, existing=28." in output.getvalue()
 
 
 @pytest.mark.django_db

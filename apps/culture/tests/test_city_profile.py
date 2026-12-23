@@ -167,8 +167,9 @@ def test_city_money_profile_view_renders_reviewed_scope_without_fx(client, seede
     assert b"No live rate" in response.content
     assert b"no ranking" in response.content
     assert b"Convert for Tokyo" in response.content
-    # The country landmark was not photographed in Tokyo, so the city page shows no photo.
-    assert b"data-landmark-cover" not in response.content
+    # The country landmark was not photographed in Tokyo; the page shows the city itself.
+    assert b"Shibuya Crossing, Tokyo" in response.content
+    assert b"Mount Fuji" not in response.content
 
 
 @pytest.mark.django_db

@@ -9,7 +9,7 @@
        sizes="{{ sizes }}"
        width="1200"
        height="{{ scene.height|default:900 }}"
-       alt=""
+       alt="{{ scene.alt }}"
        {% if lazy %}loading="lazy"{% endif %}
        decoding="async">
   {% if lazy %}</noscript>{% endif %}

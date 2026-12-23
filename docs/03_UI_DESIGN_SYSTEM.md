@@ -67,7 +67,15 @@ The two halves of the converter input are the one place where a landmark is the 
 - a country without a photograph keeps the plain atmosphere treatment, never a placeholder;
 - the scene is server-rendered, so it works without JavaScript, and it never supports a factual or financial claim.
 
-The same photographs identify a place elsewhere: country cards in Explore, the country money guide, a saved trip and the returning-trip card. There the photo sits beside or above the facts, never behind them, and carries the landmark name and credit on itself. A city page shows the photograph only when the landmark stands in that very city; Tokyo, for example, never borrows Mount Fuji. For all other imagery the editorial photography rules below still apply.
+The same photographs identify a place elsewhere: country cards in Explore, the country money guide, a saved trip and the returning-trip card. There the photo sits beside or above the facts, never behind them, and carries the landmark name and credit on itself. A city page shows only a photograph taken in that very city: the landmark, or a picture from the country gallery. Tokyo, for example, shows Shibuya and never borrows Mount Fuji. For all other imagery the editorial photography rules below still apply.
+
+### Country index
+
+With 30 countries the Explore directory is long, so it opens with a plain index: one row per region, every country a direct link to its guide. The region name jumps to its photo cards further down. It is ordinary HTML, works without JavaScript and names no country as better or cheaper. A card offers Convert and Compare next to the city whose prices were checked; the country itself keeps only its guide and Save.
+
+### Country gallery
+
+A country guide continues below its map with four more photographs (ADR-029): one large, one wide and two small on a desktop, two columns on a tablet or phone, and one column on a phone with enlarged text. Each carries its topic, place name and linked credit as text below the picture, never on it. The frames keep their shape before a photograph arrives, and a photograph is requested only when its frame is on screen.
 
 The bilateral workspace may show two different country atmospheres at once, but both sides must still feel like one **Quiet Atlas Premium** product.
 

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 from io import StringIO
 from unittest.mock import patch
 
@@ -83,6 +83,19 @@ def test_currency_story_collection_is_published_provenance_aware_and_alphabetic(
     assert all(item.evidence[0].source_url.startswith("https://") for item in collection.items)
 
 
+def _payment_items_over_time(*, item_limit: int = 12):
+    """Collect what a short, daily changing collection shows over one month."""
+
+    shown = {}
+    for offset in range(30):
+        for collection in build_explore_collections(
+            as_of=AS_OF + timedelta(days=offset), item_limit=item_limit, destinations=()
+        ):
+            if collection.kind == ExploreCollectionKind.CASH_CARD_BEHAVIOUR:
+                shown |= {item.key: item for item in collection.items}
+    return shown
+
+
 @pytest.mark.django_db
 def test_cash_card_collection_uses_reviewed_current_country_context(seeded_collections):
     collection = next(
@@ -92,16 +105,26 @@ def test_cash_card_collection_uses_reviewed_current_country_context(seeded_colle
     )
 
     titles = [item.title for item in collection.items]
+    assert len(titles) == 12
     assert titles == sorted(titles)
-    assert {"Finland", "France", "Germany", "Japan"} <= set(titles)
-    # New Zealand and the United States have no reviewed payment profile: absence stays visible.
-    assert not {"New Zealand", "United States"} & set(titles)
-    japan = next(item for item in collection.items if item.key == "payment:JP")
+    japan = _payment_items_over_time()["payment:JP"]
     assert japan.key == "payment:JP"
     assert japan.title == "Japan"
     assert japan.country_codes == ("JP",)
     assert japan.currency_codes == ("JPY",)
     assert japan.evidence[0].source_url.startswith("https://")
+
+
+@pytest.mark.django_db
+def test_every_reviewed_country_gets_its_turn_in_a_short_collection(seeded_collections):
+    shown = _payment_items_over_time(item_limit=3)
+
+    reviewed = CulturalProfile.objects.filter(is_published=True, verified_at__isnull=False)
+    with_guidance = {f"payment:{code}" for code in reviewed.values_list("country__iso2", flat=True)}
+    # New Zealand has no reviewed payment profile: its absence stays visible.
+    assert "payment:NZ" not in shown
+    assert set(shown) <= with_guidance
+    assert len(shown) >= 25
 
 
 @pytest.mark.django_db
@@ -118,7 +141,7 @@ def test_shared_currency_collection_requires_multiple_current_primary_countries(
     euro = collection.items[0]
     assert euro.key == "shared-currency:EUR"
     assert euro.title == "Euro · EUR"
-    assert euro.country_codes == ("FI", "FR", "DE")
+    assert euro.country_codes == ("FI", "FR", "DE", "IT", "NL", "PT", "ES")
     assert euro.currency_codes == ("EUR",)
     assert "Finland, France, Germany" in euro.summary
     assert euro.reviewed_on is None
@@ -180,7 +203,9 @@ def test_shared_currency_collection_fails_closed_when_one_relationship_loses_pro
     seeded_collections,
 ):
     # Leave only two euro countries so one lost relationship drops below the shared threshold.
-    CountryCurrency.objects.filter(country__iso2="FR", currency__code="EUR").delete()
+    CountryCurrency.objects.filter(currency__code="EUR").exclude(
+        country__iso2__in=("FI", "DE")
+    ).delete()
     germany_euro = CountryCurrency.objects.get(country__iso2="DE", currency__code="EUR")
     CountryCurrency.objects.filter(pk=germany_euro.pk).update(source="not-a-url")
 

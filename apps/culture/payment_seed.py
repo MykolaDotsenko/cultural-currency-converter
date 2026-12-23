@@ -13,6 +13,7 @@ from apps.countries.models import Country
 from apps.culture.models import CulturalProfile
 
 _VERIFIED_AT = datetime(2026, 12, 22, 12, 0, tzinfo=UTC)
+_VERIFIED_DEC_23 = datetime(2026, 12, 23, 9, 30, tzinfo=UTC)
 
 
 @dataclass(frozen=True, slots=True)
@@ -26,6 +27,7 @@ class _PaymentSpec:
     tipping: str = ""
     atm_notes: str = ""
     supporting_sources: tuple[str, ...] = ()
+    verified_at: datetime = _VERIFIED_AT
 
 
 _PAYMENT_PROFILES: tuple[_PaymentSpec, ...] = (
@@ -260,6 +262,274 @@ _PAYMENT_PROFILES: tuple[_PaymentSpec, ...] = (
         source_name="Polish Tourism Organisation",
         source_url="https://www.poland.travel/en/money-in-poland-notes-and-coins/",
     ),
+    _PaymentSpec(
+        country_code="IT",
+        summary="Cash and credit cards both work throughout Italy, and some places take phones.",
+        payment_customs=(
+            "Visa, Mastercard and American Express are among the main networks. Keep the receipt: "
+            "you may be asked to show it."
+        ),
+        tipping="Tipping is not compulsory. Around 10% is customary when you are happy.",
+        source_name="Italia.it",
+        source_url=(
+            "https://www.italia.it/en/italy/practical-information/"
+            "money-payments-and-tipping-in-italy"
+        ),
+        verified_at=_VERIFIED_DEC_23,
+    ),
+    _PaymentSpec(
+        country_code="ES",
+        summary=(
+            "Most shops, restaurants, hotels and museums in Spain take cards and phones, "
+            "especially Visa and Mastercard."
+        ),
+        payment_customs="A card payment may need a minimum spend of about 10 euros.",
+        tipping="Service is included. A tip is optional and usually 5\u201310% of the bill.",
+        atm_notes=(
+            "Cash machines are easy to find in cities, airports and stations. "
+            "Withdrawals often carry a fee."
+        ),
+        source_name="Spain.info",
+        source_url="https://www.spain.info/en/travel-tips/coins-banknotes/",
+        verified_at=_VERIFIED_DEC_23,
+    ),
+    _PaymentSpec(
+        country_code="PT",
+        summary=(
+            "Restaurant bills in Portugal include service, though a small extra tip is customary."
+        ),
+        payment_customs="Visa, Mastercard and American Express are among the usual cards.",
+        tipping=(
+            "About 5\u201310% on top in restaurants. In taxis, 5\u201310% or round up to the "
+            "nearest euro."
+        ),
+        atm_notes=(
+            "Look for the signs MB (Multibanco) or ATM. Both let you withdraw cash day and night."
+        ),
+        source_name="Visit Portugal",
+        source_url="https://www.visitportugal.com/en/node/195717",
+        verified_at=_VERIFIED_DEC_23,
+    ),
+    _PaymentSpec(
+        country_code="NL",
+        summary=(
+            "Nearly every store in the Netherlands takes debit cards. "
+            "Credit cards are less widely accepted."
+        ),
+        payment_customs=(
+            "Terminals take contactless cards and phones. Bring a debit card if you can."
+        ),
+        cash_usage=(
+            "Carry some cash for markets and small shops. Large notes may be refused, and cash "
+            "totals are rounded to 5 cents."
+        ),
+        tipping="Tipping is optional. About 10% is common for good service.",
+        source_name="Holland.com",
+        source_url=(
+            "https://www.holland.com/global/tourism/getting-around/information/tipping-and-cash"
+        ),
+        verified_at=_VERIFIED_DEC_23,
+    ),
+    _PaymentSpec(
+        country_code="CZ",
+        summary=(
+            "Czechia uses the koruna, not the euro. Cards are widely accepted in Prague, while "
+            "some smaller places want cash."
+        ),
+        cash_usage=(
+            "Cash totals are rounded to whole korunas. Never change money with people on the "
+            "street, and keep the exchange receipt."
+        ),
+        tipping="Tipping is customary in restaurants, bars and cafés.",
+        atm_notes=(
+            "A cash machine inside a bank is the safer choice. Some private ones give poor rates."
+        ),
+        source_name="Visit Czechia",
+        source_url=(
+            "https://www.visitczechia.com/en-us/travel-info/currency-payments-prices-and-tips"
+        ),
+        supporting_sources=(
+            "Exchange and ATMs: https://www.visitczechia.com/en-us/news/2019/04/n-money-exchange",
+        ),
+        verified_at=_VERIFIED_DEC_23,
+    ),
+    _PaymentSpec(
+        country_code="TR",
+        summary=(
+            "Visa and Mastercard are widely accepted in Türkiye, but shops in small villages may "
+            "take only cash."
+        ),
+        cash_usage="Bring some lira when you travel to remote or rural places.",
+        atm_notes="Banks and cash machines are plentiful, even in many small villages.",
+        source_name="GoTürkiye",
+        source_url="https://camping.goturkiye.com/planning-your-trip",
+        verified_at=_VERIFIED_DEC_23,
+    ),
+    _PaymentSpec(
+        country_code="KR",
+        summary=(
+            "Larger shops, hotels and department stores in Korea take international cards. "
+            "Traditional markets and street sellers often want cash."
+        ),
+        cash_usage="Keep some won for small shops, markets and street food.",
+        tipping=(
+            "Tipping is not expected. Major hotels and upscale restaurants may add a 10% service "
+            "charge."
+        ),
+        atm_notes=(
+            "Look for the “Global” sign to use a foreign card. Machines in convenience stores "
+            "often charge more."
+        ),
+        source_name="Visit Seoul",
+        source_url="https://english.visitseoul.net/money",
+        verified_at=_VERIFIED_DEC_23,
+    ),
+    _PaymentSpec(
+        country_code="TH",
+        summary="Cash still matters in Thailand, and almost all shops accept only baht.",
+        payment_customs="Tourists most often report that a card was not accepted.",
+        atm_notes=(
+            "Visa, Mastercard, UnionPay and JCB cards work in cash machines. "
+            "The charge depends on the bank."
+        ),
+        source_name="Thailand.go.th",
+        source_url="https://thailand.go.th/issue-focus-detail/009_024",
+        supporting_sources=(
+            "Cash and card use: https://www.bot.or.th/content/dam/bot/documents/en/"
+            "research-and-publications/research/payment-research/"
+            "whitepaper_tourist_payment_behaviours.pdf",
+        ),
+        verified_at=_VERIFIED_DEC_23,
+    ),
+    _PaymentSpec(
+        country_code="AE",
+        summary="Most businesses in Dubai take cards and phones. A little cash is still useful.",
+        payment_customs="Taxis take cards or dirhams, not US dollars.",
+        tipping=(
+            "Tips are appreciated but not always expected. Check first whether the bill already "
+            "has a service charge."
+        ),
+        source_name="Visit Dubai",
+        source_url="https://www.visitdubai.com/plan-your-trip/currency",
+        supporting_sources=("Tipping: https://www.visitdubai.com/en/articles/tipping-in-dubai",),
+        verified_at=_VERIFIED_DEC_23,
+    ),
+    _PaymentSpec(
+        country_code="CN",
+        summary=(
+            "Phone payment leads in China. You can link a foreign Visa or Mastercard to Alipay or "
+            "WeChat Pay."
+        ),
+        payment_customs=(
+            "Set up the app before you travel. Some hotels and shops do not take foreign cards, "
+            "so look for the logo at the till."
+        ),
+        cash_usage="Merchants must accept cash in yuan.",
+        atm_notes="Use a cash machine that shows the logo of your card network.",
+        source_name="The State Council of China",
+        source_url=(
+            "https://english.www.gov.cn/news/202404/11/content_WS6617c858c6d0868f4e8e5f4d.html"
+        ),
+        supporting_sources=(
+            "Beijing guide: https://english.beijing.gov.cn/latest/specials/"
+            "essentialtipsfornewarrivals/paymentservices/202408/t20240830_3785647.html",
+        ),
+        verified_at=_VERIFIED_DEC_23,
+    ),
+    _PaymentSpec(
+        country_code="IN",
+        summary=(
+            "Foreign cards are widely accepted in India, and paying by phone through UPI is very "
+            "popular."
+        ),
+        payment_customs=(
+            "UPI One World is a wallet for foreign visitors. You load it with a card and scan a "
+            "QR code to pay in shops."
+        ),
+        cash_usage=(
+            "Change money at airports, hotels, selected banks or changers approved by the "
+            "Reserve Bank of India."
+        ),
+        source_name="Incredible India",
+        source_url="https://www.incredibleindia.gov.in/en/faqs",
+        supporting_sources=(
+            "UPI One World: https://www.npci.org.in/blog/"
+            "upi-one-world-your-digital-passport-to-seamless-payments-in-india",
+        ),
+        verified_at=_VERIFIED_DEC_23,
+    ),
+    _PaymentSpec(
+        country_code="ID",
+        summary=(
+            "Hotels, large restaurants and large stores in Indonesia take cards. Elsewhere, "
+            "plan to pay cash."
+        ),
+        payment_customs="Visa and Mastercard are the most widely accepted cards.",
+        cash_usage="Local stores in small towns and remote areas may take only cash.",
+        atm_notes=(
+            "Cash machines are common in cities and tourist places. Withdraw before you head "
+            "somewhere remote."
+        ),
+        source_name="Indonesia.travel",
+        source_url="https://www.indonesia.travel/gb/en/general-information/payment-system",
+        verified_at=_VERIFIED_DEC_23,
+    ),
+    _PaymentSpec(
+        country_code="MX",
+        summary=("In Mexico City, carry a card and only the cash you need for the day."),
+        cash_usage="Cash is preferred for small purchases, especially outside the big cities.",
+        tipping=(
+            "About 10%, or 15% for exceptional service. Some restaurants add it to the bill, so "
+            "check first."
+        ),
+        atm_notes="You can take out pesos at cash machines at any time.",
+        source_name="Mexico City Government",
+        source_url="https://mexicocity.cdmx.gob.mx/e/basics-for-mexico-city-travel/?lang=en",
+        supporting_sources=(
+            "Small purchases: https://embamex.sre.gob.mx/australia/images/pdf/2023/"
+            "Handbook_interactive.pdf",
+        ),
+        verified_at=_VERIFIED_DEC_23,
+    ),
+    _PaymentSpec(
+        country_code="BR",
+        summary="Most tourist services in Brazil take international credit cards.",
+        cash_usage="Change money at banks, exchange offices, travel agencies or authorised hotels.",
+        tipping=(
+            "A tip is welcome but not mandatory. In restaurants about 10% is usual, unless the "
+            "bill already includes it."
+        ),
+        atm_notes=(
+            "Use machines inside banks or shops during the day, and do not accept help from "
+            "strangers."
+        ),
+        source_name="Visit Brasil",
+        source_url="https://visitbrasil.com/en-gb/2027/travel-info/",
+        supporting_sources=(
+            "ATM safety: https://www.procon.sp.gov.br/wp-content/uploads/2022/07/"
+            "consumidorturistainglesjulho-brasao-2022.pdf",
+        ),
+        verified_at=_VERIFIED_DEC_23,
+    ),
+    _PaymentSpec(
+        country_code="ZA",
+        summary=(
+            "Major credit cards are accepted across South Africa. Carry some cash for roadside "
+            "stalls and villages."
+        ),
+        cash_usage="Small notes and coins help with tips, and some fuel stations take only cash.",
+        tipping="In restaurants, 10\u201315% of the bill is customary.",
+        atm_notes=(
+            "Some small towns have no cash machine. Cover your PIN and do not accept help from "
+            "strangers."
+        ),
+        source_name="South African Tourism",
+        source_url="https://www.southafrica.net/gl/en/trade/welcome/tip/money-matters",
+        supporting_sources=(
+            "ATM safety: https://www.capetown.travel/travelwise/safety-in-cape-town/",
+        ),
+        verified_at=_VERIFIED_DEC_23,
+    ),
 )
 
 PAYMENT_PROFILE_COUNTRIES = frozenset(spec.country_code for spec in _PAYMENT_PROFILES)
@@ -272,7 +542,7 @@ def seed_reviewed_payment_profiles() -> tuple[int, int]:
     for spec in _PAYMENT_PROFILES:
         country = Country.objects.get(iso2=spec.country_code)
         profile = CulturalProfile.objects.filter(country=country).first()
-        if profile is not None and profile.verified_at and profile.verified_at > _VERIFIED_AT:
+        if profile is not None and profile.verified_at and profile.verified_at > spec.verified_at:
             existing += 1
             continue
 
@@ -294,10 +564,10 @@ def seed_reviewed_payment_profiles() -> tuple[int, int]:
             (
                 f"Primary: {spec.source_url}",
                 *spec.supporting_sources,
-                "Reviewed 2026-12-22 from indexed excerpts of these pages.",
+                f"Reviewed {spec.verified_at:%Y-%m-%d} from indexed excerpts of these pages.",
             )
         )
-        profile.verified_at = _VERIFIED_AT
+        profile.verified_at = spec.verified_at
         profile.is_published = True
         profile.full_clean()
         profile.save()
