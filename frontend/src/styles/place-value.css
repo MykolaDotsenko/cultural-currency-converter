@@ -263,3 +263,54 @@
     margin-block-start: 0;
   }
 }
+
+/* "Is it enough?" answers first, before the single prices. */
+.qa-enough-short {
+  display: grid;
+  gap: var(--qa-space-3);
+  justify-items: start;
+  margin-block: var(--qa-space-4) var(--qa-space-8);
+}
+
+.qa-shell .qa-enough-short > * {
+  margin: 0;
+}
+
+.qa-shell .qa-enough-short__answer {
+  font-size: 1.1rem;
+}
+
+.qa-enough-short__answer > strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5cqi, 3rem);
+  font-weight: 480;
+  line-height: 1.1;
+}
+
+.qa-enough-short__basis {
+  color: var(--color-muted);
+}
+
+.qa-enough-short__stays {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qa-space-2);
+}
+
+.qa-enough-short__stays > a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding-inline: var(--qa-space-3);
+  border: 1px solid var(--color-border-control);
+  border-radius: 999px;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.qa-enough-short__stays > [aria-current] {
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-canvas);
+}

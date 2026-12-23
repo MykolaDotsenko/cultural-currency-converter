@@ -5,7 +5,9 @@
   <section class="qa-destination-comparison-side__budget"
            aria-label="Daily basket in {{ side.destination_name }}">
     {% if side.budget.complete %}
-      <p class="qa-destination-comparison-side__band">{{ side.budget.band_label }}</p>
+      <p class="qa-destination-comparison-side__band"
+         data-enough-level="{{ side.budget.level }}">{{ side.budget.level_word }}</p>
+      <p>{{ side.budget.band_label }}. Your hotel and flights are not counted.</p>
     {% elif not side.budget.lines %}
       <p class="qa-destination-comparison-side__band">No country-wide prices for this basket yet</p>
     {% else %}

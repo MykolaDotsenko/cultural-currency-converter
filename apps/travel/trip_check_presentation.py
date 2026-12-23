@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from datetime import date
-from decimal import Decimal
+from decimal import ROUND_DOWN, Decimal
 
 from django.db import DatabaseError
 from django.urls import reverse
@@ -16,12 +16,21 @@ from apps.countries.theme_profiles import country_theme_key
 from apps.culture.models import CulturalProfile
 from apps.culture.price_list import build_price_groups
 from apps.culture.provenance import is_valid_provenance_url
+from apps.exchange.city_prices import city_for_country, current_city_prices, priced_cities
+from apps.exchange.enough import VISITOR_DAY, is_it_enough
+from apps.exchange.enough_presentation import (
+    LEVEL_NOTES,
+    day_items_text,
+    enough_url,
+    level_text,
+)
 from apps.exchange.usual_day import MoneyRange, join_words
 from apps.exchange.usual_day_presentation import range_text
 from apps.travel.models import SavedScenario, SavedScenarioKind
 from apps.travel.offline_snapshot import build_offline_snapshot_revision
 from apps.travel.scenario_schedule import TripSchedule, TripScheduleState, evaluate_trip_schedule
 from apps.travel.trip_check import (
+    DayMoney,
     PriceReview,
     RateReview,
     day_money,
@@ -51,6 +60,46 @@ def _span(low: Decimal, high: Decimal | None, code: str, minor_units: int) -> st
     places = 0 if low % 1 == 0 and high % 1 == 0 else minor_units
     first, last = (group_thousands(f"{value:.{places}f}") for value in (low, high))
     return f"{first} {code}" if first == last else f"{first}\u2013{last} {code}"
+
+
+def _enough(scenario: SavedScenario, day: DayMoney | None, *, as_of: date) -> Component | None:
+    """Whether the money left covers a visitor's day in the city of the trip."""
+
+    country, there = scenario.destination_country, scenario.destination_currency
+    if day is None or country is None:
+        return None
+    cities = priced_cities(as_of=as_of)
+    city = cities.get(
+        f"{country.iso2}:{scenario.destination_city.slug}"
+        if scenario.destination_city is not None
+        else city_for_country(cities, country.iso2)
+    )
+    if city is None or city.currency.code != there.code:
+        return None
+    answer = is_it_enough(
+        day.total,
+        days=day.days,
+        people=day.travelers,
+        day=VISITOR_DAY,
+        prices=current_city_prices(city, as_of=as_of),
+    )
+    if answer.level is None:
+        return None
+    return {
+        "level": answer.level.value,
+        "word": level_text(answer.level),
+        "note": LEVEL_NOTES[answer.level],
+        "city": city.city.name,
+        "day": day_items_text(VISITOR_DAY),
+        "cost": range_text(answer.cost.total, there.code, minor_units=there.minor_units),
+        "url": enough_url(
+            amount=day.total.quantize(Decimal(1).scaleb(-there.minor_units), ROUND_DOWN),
+            currency_code=there.code,
+            there=city.token,
+            days=day.days,
+            people=day.travelers,
+        ),
+    }
 
 
 def _rate_change(scenario: SavedScenario, rate: RateReview) -> Component:
@@ -236,6 +285,8 @@ def build_trip_check(
         ),
     )
 
+    enough = part("whether the money is enough", lambda: _enough(scenario, day, as_of=as_of))
+
     exchanged_rate = None if same_currency else rate
     changes: list[Component] = []
     same: list[str] = []
@@ -307,6 +358,7 @@ def build_trip_check(
             if day is not None
             else None
         ),
+        "enough": enough,
         "price_groups": build_price_groups(prices.current) if prices is not None else (),
         "newly_checked": (
             f"{len(prices.added)} local price{'s' if len(prices.added) > 1 else ''}"

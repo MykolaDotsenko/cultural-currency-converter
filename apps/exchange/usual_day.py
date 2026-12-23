@@ -12,7 +12,6 @@ from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
 
-from apps.culture.models import TypicalPriceCategory
 from apps.culture.services import TypicalPriceContext
 
 MAX_COUNT = 9
@@ -36,22 +35,23 @@ class DayItem:
         return self.one if count == 1 else f"{count} {self.many}"
 
 
+# The second word is a value of `TypicalPriceCategory`; a test keeps the two in step.
 DAY_ITEMS = (
-    DayItem("coffee", TypicalPriceCategory.COFFEE, "Coffees", "a coffee", "coffees", 2),
-    DayItem("lunch", TypicalPriceCategory.CASUAL_MEAL, "Meals out", "a meal out", "meals out", 1),
-    DayItem("rides", TypicalPriceCategory.TRANSIT, "Bus or metro rides", "a ride", "rides", 2),
+    DayItem("coffee", "coffee", "Coffees", "a coffee", "coffees", 2),
+    DayItem("lunch", "casual_meal", "Meals out", "a meal out", "meals out", 1),
+    DayItem("rides", "transit", "Bus or metro rides", "a ride", "rides", 2),
     DayItem(
         "groceries",
-        TypicalPriceCategory.GROCERIES,
+        "groceries",
         "Bags of basic groceries",
         "a bag of groceries",
         "bags of groceries",
         0,
     ),
-    DayItem("taxi", TypicalPriceCategory.TAXI, "Short taxi rides", "a taxi ride", "taxi rides", 0),
+    DayItem("taxi", "taxi", "Short taxi rides", "a taxi ride", "taxi rides", 0),
     DayItem(
         "museum",
-        TypicalPriceCategory.MUSEUM,
+        "museum",
         "Museum tickets",
         "a museum ticket",
         "museum tickets",

@@ -79,22 +79,7 @@
         <h2 class="qa-day__heading">Make it your day</h2>
         <div class="qa-day__counters">
           {% for counter in form.counters %}
-            <div class="qa-counter{% if counter.errors %} qa-field--error{% endif %}">
-              <label for="{{ counter.id_for_label }}">{{ counter.label }}</label>
-              <div class="qa-counter__controls">
-                <button id="less-{{ counter.name }}"
-                        type="submit"
-                        name="step"
-                        value="{{ counter.name }}:less"
-                        aria-label="One less: {{ counter.label }}">−</button>
-                {{ counter }}
-                <button id="more-{{ counter.name }}"
-                        type="submit"
-                        name="step"
-                        value="{{ counter.name }}:more"
-                        aria-label="One more: {{ counter.label }}">+</button>
-              </div>
-            </div>
+            {% include "components/exchange/stepper.html" %}
           {% endfor %}
         </div>
         <div class="qa-day__places">

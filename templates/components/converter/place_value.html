@@ -3,12 +3,15 @@
          data-conversion-place-value
          aria-labelledby="place-value-title">
   <h3 id="place-value-title">
-    {% if everyday_rows or usual_day or result_component.paying_tips %}
+    {% if everyday_rows or enough or usual_day or result_component.paying_tips %}
       What does this money mean there?
     {% else %}
       The same trip in another time
     {% endif %}
   </h3>
+  {% if enough %}
+    {% include "components/exchange/enough_short.html" %}
+  {% endif %}
   {% if everyday_rows %}
     <div class="qa-place-value__table{% if not everyday_has_source %} qa-place-value__table--single{% endif %}"
          {% if everyday_has_source %}data-bilateral-value-lens{% endif %}>

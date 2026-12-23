@@ -26,8 +26,8 @@ BUDGET_AI_CAPABILITY = "budget_explanation"
 COMPARISON_AI_CAPABILITY = "comparison_explanation"
 BUDGET_PACKET_VERSION = "exchange.budget_explanation:v1"
 COMPARISON_PACKET_VERSION = "exchange.comparison_explanation:v1"
-BUDGET_PROMPT_VERSION = "exchange.budget_explanation:v1"
-COMPARISON_PROMPT_VERSION = "exchange.comparison_explanation:v1"
+BUDGET_PROMPT_VERSION = "exchange.budget_explanation:v2"
+COMPARISON_PROMPT_VERSION = "exchange.comparison_explanation:v2"
 
 CONTEXTUAL_SYSTEM_INSTRUCTION = """You write one short plain-language explanation of a trusted travel-money budget or destination comparison.
 
@@ -39,7 +39,7 @@ Truth rules:
 - Do not create, recalculate or alter exchange rates, converted amounts, reference-basket totals, price anchors, payment guidance, dates, scopes or coverage.
 - Do not rank destinations or call a place cheap, expensive, affordable, unaffordable, better value, best value, a winner or a loser.
 - Do not make purchasing-power, PPP, cost-of-living or exchange-timing claims.
-- A budget band is only a deterministic comparison with the visible sourced basket; it is not an affordability verdict.
+- The application may supply one level for the visible basket: not enough, tight, moderate or comfortable. Repeat it only as supplied and together with what the basket covers. Never assign, change or strengthen a level, and never apply it to the whole trip or to a place.
 - Keep city evidence distinct from explicitly labelled national evidence.
 - Missing categories remain missing. Never fill them from model knowledge.
 - Do not infer causality or give financial, transfer, timing or travel-spending advice.
@@ -87,7 +87,7 @@ _BUDGET_SPECS = {
         question="How should I read this budget interpretation?",
         focus_instruction=(
             "Explain the available converted amount, explicit trip assumptions and deterministic "
-            "reference-basket comparison. Do not turn the basket band into an affordability claim."
+            "reference-basket comparison. State the supplied level only for this basket."
         ),
         required_fact_ids=("available_budget", "trip_assumptions"),
     ),
@@ -245,7 +245,7 @@ def build_budget_explanation_packet(
             id="trust_boundary",
             statement=(
                 "This deterministic budget view is a comparison with a small sourced reference "
-                "basket, not a full trip-cost forecast, affordability verdict, purchasing-power "
+                "basket, not a full trip-cost forecast, purchasing-power "
                 "measure or financial recommendation."
             ),
         ),
@@ -528,7 +528,11 @@ def _budget_band_statement(interpretation: BudgetInterpretation) -> str:
         return (
             "No deterministic budget band is produced while selected basket evidence is incomplete."
         )
-    return f"The deterministic available-amount comparison is {label}."
+    statement = f"The deterministic available-amount comparison is {label}."
+    if interpretation.level is None:
+        return statement
+    level = interpretation.level.value.replace("_", " ")
+    return f"{statement} The application's level for this basket alone is: {level}."
 
 
 def _comparison_conversion_fact(

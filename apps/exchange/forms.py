@@ -17,6 +17,7 @@ from apps.exchange.budget import (
 )
 from apps.exchange.city_prices import PricedCity
 from apps.exchange.domain import RateSeriesRangeError, normalize_currency_code
+from apps.exchange.enough import MAX_DAYS, MAX_PEOPLE
 from apps.exchange.payment_estimate import MAX_FX_MARKUP_PERCENT
 from apps.exchange.quick_phrase import PhraseCurrency, PhrasePlace
 from apps.exchange.shopping import (
@@ -24,7 +25,7 @@ from apps.exchange.shopping import (
     ShoppingAssumptions,
     ShoppingCalculationError,
 )
-from apps.exchange.usual_day import DAY_ITEMS, MAX_COUNT, MAX_PLACES, UsualDay
+from apps.exchange.usual_day import DAY_ITEMS, MAX_COUNT, MAX_PLACES, DayItem, UsualDay
 
 MAX_CONVERSION_AMOUNT = Decimal("1000000000")
 RATE_MODE_LATEST = "latest"
@@ -1316,6 +1317,26 @@ class CityPairForm(forms.Form):
         return cleaned
 
 
+def _count_field(item: DayItem) -> forms.IntegerField:
+    return _stepper_field(item.question, low=0, high=MAX_COUNT, required=False)
+
+
+def _stepper_field(label: str, *, low: int, high: int, required: bool) -> forms.IntegerField:
+    return forms.IntegerField(
+        label=label,
+        required=required,
+        min_value=low,
+        max_value=high,
+        error_messages={
+            "required": "Enter a number.",
+            "min_value": f"Use {low} or more.",
+            "max_value": f"Use {high} or fewer.",
+            "invalid": "Use a whole number.",
+        },
+        widget=forms.NumberInput(attrs={"class": "qa-counter__value", "inputmode": "numeric"}),
+    )
+
+
 class UsualDayForm(forms.Form):
     """One ordinary day and the cities it is priced in. Every field has a starting answer."""
 
@@ -1335,20 +1356,7 @@ class UsualDayForm(forms.Form):
         for name in ("home", "there"):
             self.fields[name].widget.attrs["class"] = "qa-native-select"
         for item in DAY_ITEMS:
-            self.fields[item.key] = forms.IntegerField(
-                label=item.question,
-                required=False,
-                min_value=0,
-                max_value=MAX_COUNT,
-                error_messages={
-                    "min_value": "Use 0 or more.",
-                    "max_value": f"Use {MAX_COUNT} or fewer.",
-                    "invalid": "Use a whole number.",
-                },
-            )
-            self.fields[item.key].widget.attrs.update(
-                {"class": "qa-counter__value", "inputmode": "numeric"}
-            )
+            self.fields[item.key] = _count_field(item)
 
     @property
     def counters(self) -> list[forms.BoundField]:
@@ -1369,4 +1377,79 @@ class UsualDayForm(forms.Form):
                 cleaned["day"] = UsualDay(**counts)
             else:
                 self.add_error(None, "Count at least one thing in your day.")
+        return cleaned
+
+
+class EnoughForm(forms.Form):
+    """A sum, a stay and one visible day. Every field has a starting answer."""
+
+    amount = forms.CharField(max_length=64, label="Your money")
+    currency = forms.ChoiceField(label="Currency")
+    there = forms.ChoiceField(label="You go to")
+    aside = forms.CharField(
+        max_length=64, required=False, label="Set aside for a hotel, flights and shopping"
+    )
+
+    def __init__(self, *args, cities: dict[str, PricedCity], **kwargs):
+        super().__init__(*args, **kwargs)
+        self._currencies = {
+            currency.code: currency
+            for currency in Currency.objects.filter(is_active=True).order_by("code")
+        }
+        self.fields["currency"].choices = [
+            (code, f"{currency.name} \u00b7 {code}") for code, currency in self._currencies.items()
+        ]
+        self.fields["there"].choices = [(token, city.label) for token, city in cities.items()]
+        for name in ("currency", "there"):
+            self.fields[name].widget.attrs["class"] = "qa-native-select"
+        for name in ("amount", "aside"):
+            self.fields[name].widget.attrs.update(
+                {"class": "qa-text-input", "inputmode": "decimal", "autocomplete": "off"}
+            )
+        self.fields["days"] = _stepper_field("Days", low=1, high=MAX_DAYS, required=True)
+        self.fields["people"] = _stepper_field("People", low=1, high=MAX_PEOPLE, required=True)
+        for item in DAY_ITEMS:
+            self.fields[item.key] = _count_field(item)
+
+    @staticmethod
+    def step_limits() -> dict[str, tuple[int, int]]:
+        return {
+            "days": (1, MAX_DAYS),
+            "people": (1, MAX_PEOPLE),
+            **{item.key: (0, MAX_COUNT) for item in DAY_ITEMS},
+        }
+
+    @property
+    def stay(self) -> list[forms.BoundField]:
+        return [self["days"], self["people"]]
+
+    @property
+    def counters(self) -> list[forms.BoundField]:
+        return [self[item.key] for item in DAY_ITEMS]
+
+    def _money(self, name: str, currency: Currency) -> Decimal | None:
+        try:
+            return parse_amount_text(self.cleaned_data[name], minor_units=currency.minor_units)
+        except forms.ValidationError as exc:
+            self.add_error(name, exc)
+            return None
+
+    def clean(self):
+        cleaned = super().clean()
+        currency = self._currencies.get(str(cleaned.get("currency") or ""))
+        if currency is not None and "amount" in cleaned:
+            cleaned["home_currency"] = currency
+            amount = self._money("amount", currency)
+            aside = self._money("aside", currency) if cleaned.get("aside") else Decimal(0)
+            if amount is not None and not amount:
+                self.add_error("amount", "Enter more than zero.")
+            elif amount is not None and aside is not None and aside > amount:
+                self.add_error("aside", "This is more than all your money.")
+            cleaned["amount_decimal"], cleaned["aside_decimal"] = amount, aside
+        counts = {item.key: cleaned.get(item.key) or 0 for item in DAY_ITEMS}
+        if not any(name in self.errors for name in counts):
+            if any(counts.values()):
+                cleaned["day"] = UsualDay(**counts)
+            else:
+                self.add_error(None, "Count at least one thing in the day.")
         return cleaned

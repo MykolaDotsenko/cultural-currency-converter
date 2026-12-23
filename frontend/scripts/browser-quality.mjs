@@ -39,6 +39,10 @@ const SURFACES = [
   { name: "currency-pair", path: "/convert/eur/jpy/" },
   { name: "time-machine", path: "/time-machine/?country=FI&year=1972&amount=100" },
   { name: "usual-day", path: "/my-day/?home=FI:helsinki&there=JP:tokyo&coffee=2&lunch=1&rides=2" },
+  {
+    name: "enough",
+    path: "/enough/?amount=600&currency=EUR&there=JP:tokyo&days=4&people=2",
+  },
   { name: "money-feel", path: "/money-feel/?home=FI:helsinki&there=JP:tokyo" },
   { name: "trip-in-year", path: "/time-machine/trip/?from=FI&to=JP&amount=600&year=1971" },
   { name: "family-sum", path: "/time-machine/family/?country=IT&year=1965&amount=80000" },
@@ -3960,6 +3964,37 @@ async function forgetInterruptedPhotographs(page, consoleErrors, startIndex) {
   consoleErrors.splice(startIndex, consoleErrors.length, ...kept);
 }
 
+async function assertEnoughFlow(page, consoleErrors) {
+  const answer = page.locator("h1[data-enough-level]");
+  await page.locator("#more-days").click();
+  await answer.getByText("5 days").waitFor();
+  await waitForSettledPage(page);
+  assert(
+    (await page.evaluate(() => document.activeElement?.id)) === "more-days",
+    "enough: changing the days lost keyboard focus",
+  );
+  assert(page.url().includes("days=5"), "enough: the address does not hold the new stay");
+
+  // A smaller sum has to give a lower level, and the scale has to mark the same one.
+  await page.locator("[name=amount]").fill("60");
+  await page.locator("[name=amount]").press("Tab");
+  await answer.getByText("Not enough").waitFor();
+  assert(
+    (await page.locator(".qa-enough-scale [aria-current] strong").innerText()) === "Not enough",
+    "enough: the scale marks another level than the answer",
+  );
+  await assertAxe(page, "enough/changed");
+
+  // A mistake is named in place of the old answer. The browser reports the 422 as an error.
+  await page.locator("[name=amount]").fill("a lot");
+  await page.locator("[name=amount]").press("Tab");
+  await page.locator("#enough-errors").waitFor();
+  assert((await answer.count()) === 0, "enough: an old answer stayed beside a mistake");
+  await assertAxe(page, "enough/error");
+  const unexpected = consoleErrors.filter((text) => !text.includes("422"));
+  consoleErrors.splice(0, consoleErrors.length, ...unexpected);
+}
+
 async function assertUsualDayFlow(page, consoleErrors) {
   await page.locator("#more-coffee").click();
   const title = page.locator("#usual-day-sum-title");
@@ -4796,6 +4831,7 @@ const activeSurfaces =
           "city-money-profile",
           "time-machine",
           "usual-day",
+          "enough",
           "money-feel",
           "trip-in-year",
           "family-sum",
@@ -4916,6 +4952,7 @@ try {
         if (surface.name === "destination-mode") await assertPlanFlow(page);
         if (surface.name === "shopping") await assertShoppingFlow(page);
         if (surface.name === "usual-day") await assertUsualDayFlow(page, consoleErrors);
+        if (surface.name === "enough") await assertEnoughFlow(page, consoleErrors);
         if (surface.name === "money-feel") await assertMoneyFeelFlow(page);
         if (surface.name === "trip-in-year") await assertTripInYearFlow(page);
         if (surface.name === "family-sum") await assertFamilySumFlow(page);

@@ -17,6 +17,7 @@ from apps.exchange.web.contextual_explanation import (
 )
 from apps.exchange.web.converter import converter_view
 from apps.exchange.web.destination import destination_mode_view
+from apps.exchange.web.enough import enough_picture_view, enough_view
 from apps.exchange.web.explanation import conversion_explanation_view
 from apps.exchange.web.gateways import (
     build_historical_quote_gateway,
@@ -86,6 +87,14 @@ def same_amount_destinations(request: HttpRequest) -> HttpResponse:
         request,
         latest_gateway_factory=build_latest_quote_gateway,
     )
+
+
+def is_it_enough(request: HttpRequest) -> HttpResponse:
+    return enough_view(request, latest_gateway_factory=build_latest_quote_gateway)
+
+
+def is_it_enough_picture(request: HttpRequest) -> HttpResponse:
+    return enough_picture_view(request, latest_gateway_factory=build_latest_quote_gateway)
 
 
 def usual_day(request: HttpRequest) -> HttpResponse:

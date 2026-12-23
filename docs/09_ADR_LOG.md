@@ -374,11 +374,11 @@ A country guide showed one landmark and then only text and prices, and a city gu
 
 ## ADR-030 — A bounded answer about enough, usual and further
 
-**Status:** proposed, waits for the product owner
+**Status:** accepted by the product owner on 23 December 2026
 
-People come with "Is this enough?", "Is this price normal?" and "Where does it go further?". Current rules forbid an affordability label, a ranking and free text to AI, so the product shows the evidence and leaves the conclusion to the reader. The product review of December 2026 rated these answers among the largest missing features.
+People come with "Is this enough?", "Is this price normal?" and "Where does it go further?". The rules until then forbade an affordability label, a ranking and free text to AI, so the product showed the evidence and left the conclusion to the reader. The product review of December 2026 rated these answers among the largest missing features.
 
-**Proposed decision:** allow four narrow answers and nothing wider.
+**Decision:** allow four narrow answers and nothing wider.
 
 - **Enough (T-02):** four levels computed from the daily amount per person against a visible reference day: not enough below its low end, tight up to its high end, moderate up to 1.5 times the high end, comfortable above. No level when any part has no reviewed price.
 - **Usual (T-04):** below, within or above a published range for one item in one place.
@@ -387,11 +387,11 @@ People come with "Is this enough?", "Is this price normal?" and "Where does it g
 
 **What stays:** rules in code decide, AI only words the result. Source, date and coverage stay beside the answer. No advice on when to exchange, no judgement about sellers.
 
-**Why the earlier reasoning may no longer win:** the ban protected against guessed answers when little was reviewed. All 30 countries now have reviewed price examples, and an answer that names its evidence and its gaps is more honest than a page that leaves people to guess.
+**Why the earlier reasoning no longer wins:** the ban protected against guessed answers when little was reviewed. All 30 countries now have reviewed price examples, and an answer that names its evidence and its gaps is more honest than a page that leaves people to guess.
 
 **Risk:** 1.5 is a judgement, not a measured limit. Examples are few, and many come from crowdsourced sources. Test the wording with real people before wide release.
 
-**On acceptance:** update the affected sentences in the product specification, `INTEGRATIONS_AI_MEDIA.md` and the AI instructions in `apps/exchange/ai/contextual.py` in the same change as the first feature. Until then the current rules apply.
+**In force:** the answer about enough shipped first, in `apps/exchange/enough.py`, together with the matching changes in the product documents and the AI instructions. The other three answers are allowed but not built; until each ships, its pages keep the earlier rules.
 
 ## ADR-031 — A family's words travel in the link, not in the database
 

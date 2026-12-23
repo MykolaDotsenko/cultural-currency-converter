@@ -390,3 +390,12 @@
     border: 1px solid CanvasText;
   }
 }
+
+/* The level is the answer of each side, so it reads as one. */
+.qa-shell .qa-destination-comparison-side__band[data-enough-level] {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  font-weight: 480;
+  line-height: 1.15;
+}

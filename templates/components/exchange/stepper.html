@@ -1,0 +1,17 @@
+{# A whole number with one tap less and one tap more. The buttons submit the form, so it works without scripts. #}
+<div class="qa-counter{% if counter.errors %} qa-field--error{% endif %}">
+  <label for="{{ counter.id_for_label }}">{{ counter.label }}</label>
+  <div class="qa-counter__controls">
+    <button id="less-{{ counter.name }}"
+            type="submit"
+            name="step"
+            value="{{ counter.name }}:less"
+            aria-label="One less: {{ counter.label }}">−</button>
+    {{ counter }}
+    <button id="more-{{ counter.name }}"
+            type="submit"
+            name="step"
+            value="{{ counter.name }}:more"
+            aria-label="One more: {{ counter.label }}">+</button>
+  </div>
+</div>

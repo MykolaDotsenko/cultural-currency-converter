@@ -131,7 +131,8 @@ export function enhanceUsualDay(): void {
   });
 }
 
-// A day with a mistake comes back as the same page with the mistake named, and has to be shown.
+// A form with a mistake comes back as the same page with the mistake named, and has to be shown.
+const FORM_PAGES = new Set(["usual-day-view", "enough-view"]);
 if (typeof document !== "undefined") {
   document.addEventListener("htmx:beforeSwap", (event) => {
     const detail = (
@@ -142,7 +143,7 @@ if (typeof document !== "undefined") {
         target?: Element;
       }>
     ).detail;
-    if (detail.xhr.status !== 422 || detail.target?.id !== "usual-day-view") return;
+    if (detail.xhr.status !== 422 || !FORM_PAGES.has(detail.target?.id ?? "")) return;
     detail.shouldSwap = true;
     detail.isError = false;
   });

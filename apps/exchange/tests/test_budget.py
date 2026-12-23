@@ -193,6 +193,31 @@ def test_budget_band_uses_reference_range_boundaries(available, expected):
     assert result.band is expected
 
 
+@pytest.mark.parametrize(
+    ("available", "expected"),
+    [("999", "not_enough"), ("1500", "tight"), ("2250", "moderate"), ("2251", "comfortable")],
+)
+def test_a_complete_basket_gets_one_of_the_four_levels(available, expected):
+    result = interpret_budget(
+        _context(
+            output_amount=Decimal(available),
+            prices=(
+                _price(
+                    category="casual_meal",
+                    label="Casual meal",
+                    low=Decimal("500"),
+                    high=Decimal("750"),
+                ),
+            ),
+        ),
+        assumptions=_assumptions(BudgetCategoryAssumption("casual_meal", Decimal("1"))),
+        destination_minor_units=0,
+    )
+
+    assert result.level is not None
+    assert result.level.value == expected
+
+
 def test_missing_requested_category_returns_insufficient_data_without_guessing_band():
     context = _context(
         prices=(
@@ -215,6 +240,7 @@ def test_missing_requested_category_returns_insufficient_data_without_guessing_b
     )
 
     assert result.state is BudgetInterpretationState.INSUFFICIENT_DATA
+    assert result.level is None
     assert result.band is None
     assert result.missing_categories == ("transit",)
     assert result.known_reference_total_low == Decimal("200")

@@ -200,6 +200,9 @@ def test_budget_packet_contains_only_deterministic_result_facts():
     assert "3000 JPY" in facts["available_budget"]
     assert "2 days" in facts["trip_assumptions"]
     assert "not a full trip-cost forecast" in facts["trust_boundary"]
+    assert interpretation.level is not None
+    level = interpretation.level.value.replace("_", " ")
+    assert f"level for this basket alone is: {level}." in facts["band"]
     assert "cheapest" not in packet.canonical_json().casefold()
 
 

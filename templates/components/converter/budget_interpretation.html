@@ -50,7 +50,9 @@
             <div>
               <p class="qa-foundation-kicker">{{ budget_interpretation.basis_label }} · Your basket</p>
               {% if result.complete %}
-                <p class="qa-budget-interpretation__band">{{ result.band_label }}</p>
+                <p class="qa-budget-interpretation__band"
+                   data-enough-level="{{ result.level }}">{{ result.level_word }}</p>
+                <p>{{ result.band_label }}. Anything outside it, such as flights, is not counted.</p>
               {% else %}
                 <p class="qa-budget-interpretation__band">A price is missing</p>
               {% endif %}

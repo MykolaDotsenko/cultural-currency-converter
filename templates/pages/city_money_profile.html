@@ -121,6 +121,8 @@
           <nav class="qa-city-profile__next-actions"
                aria-label="Try these prices on your own life">
             <a class="qa-secondary-button"
+               href="{% url 'is_it_enough' %}?there={{ city_profile.country_code }}:{{ city_profile.city_slug }}">Is my money enough here?</a>
+            <a class="qa-secondary-button"
                data-usual-day-link
                href="{% url 'usual_day' %}?there={{ city_profile.country_code }}:{{ city_profile.city_slug }}">Your usual day in {{ city_profile.city_name }}</a>
             <a class="qa-secondary-button"

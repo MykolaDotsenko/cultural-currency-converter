@@ -6,7 +6,9 @@ from decimal import ROUND_HALF_EVEN, Decimal
 from enum import StrEnum
 
 from apps.culture.services import TypicalPriceContext
+from apps.exchange.enough import EnoughLevel, enough_level
 from apps.exchange.money_context import MoneyContext
+from apps.exchange.usual_day import MoneyRange
 
 
 class BudgetInterpretationError(ValueError):
@@ -135,6 +137,15 @@ class BudgetInterpretation:
     @property
     def coverage_complete(self) -> bool:
         return self.state is BudgetInterpretationState.COMPLETE
+
+    @property
+    def level(self) -> EnoughLevel | None:
+        """The answer of ADR-030 for this basket. A missing price gives no answer."""
+
+        low, high = self.known_reference_total_low, self.known_reference_total_high
+        if not self.coverage_complete or low <= 0:
+            return None
+        return enough_level(self.available_destination_budget, MoneyRange(low, high))
 
 
 def interpret_budget(
