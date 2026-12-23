@@ -3915,6 +3915,33 @@ async function assertTripShareFlow(page, tripPath) {
   await page.goto(new URL(tripPath, BASE_URL).toString(), { waitUntil: "networkidle" });
 }
 
+/** Drop a "truncated" report only for a photograph that this page then loads in full. */
+async function forgetInterruptedPhotographs(page, consoleErrors, startIndex) {
+  const loaded = await page.evaluate(async () => {
+    const images = [...document.images].filter((image) => image.currentSrc);
+    const decoded = await Promise.all(
+      images.map((image) => {
+        image.loading = "eager";
+        return image.decode().then(
+          () => image.currentSrc,
+          () => "",
+        );
+      }),
+    );
+    return decoded.filter(Boolean);
+  });
+  const kept = consoleErrors
+    .slice(startIndex)
+    .filter(
+      (text) =>
+        !(
+          text.includes("Image corrupt or truncated") &&
+          loaded.some((address) => text.includes(`"${address}"`))
+        ),
+    );
+  consoleErrors.splice(startIndex, consoleErrors.length, ...kept);
+}
+
 async function assertUsualDayFlow(page, consoleErrors) {
   await page.locator("#more-coffee").click();
   const title = page.locator("#usual-day-sum-title");
@@ -3946,9 +3973,12 @@ async function assertUsualDayFlow(page, consoleErrors) {
   await waitForSettledPage(page);
 
   // The day belongs to the person, so another city opens with it.
+  // That second opening cuts off the photograph of the first one, which Firefox may report.
+  const reopened = consoleErrors.length;
   await page.goto(`${BASE_URL}/my-day/?there=GB`, { waitUntil: "load" });
   await page.waitForURL(/coffee=3/);
   await title.getByText("3 coffees").waitFor();
+  await forgetInterruptedPhotographs(page, consoleErrors, reopened);
   await page.locator("[data-usual-day-forget]").click();
   await page.getByText("Forgotten.", { exact: false }).waitFor();
   await waitForSettledPage(page);
