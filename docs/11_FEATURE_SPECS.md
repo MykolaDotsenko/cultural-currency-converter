@@ -26,7 +26,6 @@ Scores (0–100) are the review's judgement of how much a feature adds to distin
 | --- | --- | --- | --- | --- |
 | T-01 | Launch on a persistent database | 100 | none, but nothing counts without it | owner access to Render |
 | T-02 | "Is it enough?" answer | 96 | raises | ADR-030 |
-| T-03 | Currency stories for every country | 94 | raises | sources |
 | T-04 | Camera: is this price usual here? | 93 | raises | ADR-030 |
 | T-05 | Lodging, taxi and museum prices | 92 | supports T-02 and T-04 | sources |
 | T-06 | More cities | 90 | supports | sources, photographs |
@@ -45,7 +44,7 @@ Scores (0–100) are the review's judgement of how much a feature adds to distin
 | T-19 | Travel Pro | 68 | none | T-17, T-18 |
 | T-23 | Partner links | 45 | none | T-19 |
 
-Suggested order: T-01 → T-02 with T-05 → T-04 → T-03 → T-08, T-10, T-09, T-15, T-17 → T-16, T-14, T-07 → T-06, T-13 → T-11, T-12 → the rest.
+Suggested order: T-01 → T-02 with T-05 → T-04 → T-08, T-10, T-09, T-15, T-17 → T-16, T-14, T-07 → T-06, T-13 → T-11, T-12 → the rest.
 
 ---
 
@@ -76,18 +75,6 @@ Suggested order: T-01 → T-02 with T-05 → T-04 → T-03 → T-08, T-10, T-09,
 **Boundaries:** the answer always names what it covers. Until T-05 ships it says that lodging is not included. If any part of the reference day has no reviewed price, there is no level, and the page names the gap. It is not financial advice.
 
 **Done when:** limits have boundary tests including rounding and currencies without minor units; a missing price gives no level; stale rates keep their label; five people unfamiliar with the product can say what the answer covers.
-
-## T-03 — Currency stories for every country
-
-**Outcome:** "I did not know that" for every supported country, in 20–30 seconds of reading.
-
-**Today:** five published moments for Finland, France and Japan. The time machine already knows which money people used each year in 27 countries. There is no origin of a currency's name anywhere.
-
-**Build:** for each of the 26 currencies: where the name comes from; when the currency began and what it replaced; one surprising fact. Reuse `StoryMoment` with a new category for name origin, its review states and `seed_story_data`. Show one story on the country guide and beside the result's culture link, the rest on the story page.
-
-**Sources:** central banks and national mints first, then museums and academic works. Two independent sources for a surprising claim. No causal claim without `supports_causality`.
-
-**Done when:** all 26 currencies have all three parts, or the page honestly omits a part; every claim opens its source; a check command reports gaps; nobody needs to scroll on a phone to read one story.
 
 ## T-04 — Camera: is this price usual here?
 

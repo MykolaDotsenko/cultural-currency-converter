@@ -465,9 +465,15 @@
           <section class="qa-cultural-portal"
                    aria-labelledby="money-culture-entry-title">
             <div class="qa-cultural-portal__copy">
-              <p class="qa-foundation-kicker">Culture &amp; currency portal</p>
-              <h3 id="money-culture-entry-title">Discover the place behind the money.</h3>
-              <p>A short, sourced look at the money people use there now and used before.</p>
+              {% if result_component.currency_story %}
+                <p class="qa-foundation-kicker">The {{ result_component.currency_story.name }}</p>
+                <h3 id="money-culture-entry-title">{{ result_component.currency_story.lead.title }}</h3>
+                <p>{{ result_component.currency_story.lead.text }}</p>
+                {% include "components/culture/story_sources.html" with sources=result_component.currency_story.lead.sources checked="" %}
+              {% else %}
+                <h3 id="money-culture-entry-title">The money behind the number</h3>
+                <p>What people there pay with now, and what they used before.</p>
+              {% endif %}
               {% if result_component.time_machine %}
                 <p>
                   <a href="{{ result_component.time_machine.href }}">{{ result_component.time_machine.label }}</a>
@@ -479,7 +485,7 @@
                hx-get="{{ result_component.money_culture_story.href }}"
                hx-target="#money-culture-story-slot"
                hx-swap="innerHTML"
-               hx-sync="#money-culture-story-slot:replace">Open culture &amp; currency</a>
+               hx-sync="#money-culture-story-slot:replace">More about this money</a>
           </section>
           <div id="money-culture-story-slot"></div>
         {% endif %}

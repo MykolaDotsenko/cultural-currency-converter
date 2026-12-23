@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import logging
-from decimal import Decimal, DecimalException
+from decimal import DecimalException
 
 from django.conf import settings
 from django.db import DatabaseError
@@ -14,7 +14,8 @@ from django.views.decorators.http import require_GET, require_POST
 from apps.accounts.ai_preferences import explanation_preferences
 from apps.common.presentation.media_view_models import ImageViewModel
 from apps.countries.models import Country, Currency
-from apps.countries.theme_profiles import country_theme_profile
+from apps.countries.scene_presentation import country_scene_component
+from apps.countries.theme_profiles import country_theme_key
 from apps.culture.city_profile import build_city_money_profile, build_city_money_profile_component
 from apps.culture.country_profile import (
     build_country_money_profile,
@@ -221,7 +222,6 @@ def explore(request: HttpRequest) -> HttpResponse:
                 )
             collection_components = build_explore_collection_components(
                 collections,
-                selected_date=selected_date,
                 teaser_media_by_country=teaser_media,
             )
         except DatabaseError as exc:
@@ -422,9 +422,7 @@ def money_culture_story(request: HttpRequest) -> HttpResponse:
     story_error = None
     story_media = None
     story_social_preview = None
-    story_chapter_items = ()
-    story_destination_snapshot = None
-    story_money_context = None
+    story_timeline = ()
     response_status = 200
 
     if not form.is_valid():
@@ -451,61 +449,9 @@ def money_culture_story(request: HttpRequest) -> HttpResponse:
                 "detail": "The conversion remains valid. Try the story again later.",
             }
         else:
-            story_chapter_items = tuple(
-                {"chapter": chapter, "media": None} for chapter in story.historical_moment_chapters
+            story_timeline = tuple(
+                {"chapter": chapter, "media": None} for chapter in story.timeline
             )
-            if not story_request.historical and story_request.destination_country:
-                theme_profile = country_theme_profile(story_request.destination_country)
-                if theme_profile is not None:
-                    story_destination_snapshot = {
-                        "atmosphere": theme_profile.atmosphere,
-                        "editorial_cue": (
-                            theme_profile.editorial_cues[0] if theme_profile.editorial_cues else ""
-                        ),
-                    }
-
-                if story_request.destination_currency:
-                    try:
-                        destination_context = build_destination_context(
-                            country_code=story_request.destination_country,
-                            converted_amount=Decimal("0"),
-                            quote_currency=story_request.destination_currency,
-                            price_limit=1,
-                        )
-                    except (DatabaseError, ValueError) as exc:
-                        logger.warning(
-                            "Money and culture current payment context unavailable",
-                            extra={
-                                "error_code": exc.__class__.__name__,
-                                "culture.status": "payment_context_unavailable",
-                                "culture.destination_country": story_request.destination_country,
-                            },
-                        )
-                    else:
-                        payment = destination_context.payment if destination_context else None
-                        if payment is not None:
-                            etiquette = tuple(
-                                item.strip()
-                                for item in (
-                                    payment.payment_customs,
-                                    payment.cash_usage,
-                                    payment.tipping,
-                                )
-                                if item.strip()
-                            )
-                            travel_tip = (
-                                payment.dcc_warning.strip()
-                                or payment.atm_notes.strip()
-                                or payment.cash_usage.strip()
-                            )
-                            story_money_context = {
-                                "etiquette": etiquette[:3],
-                                "travel_tip": travel_tip,
-                                "source_name": payment.source_name,
-                                "source_url": payment.source_url,
-                                "verified_at": payment.verified_at,
-                            }
-
             try:
                 country = _country_for_story(story_request.destination_country)
                 currency = _currency_for_story(story_request.destination_currency)
@@ -559,7 +505,7 @@ def money_culture_story(request: HttpRequest) -> HttpResponse:
                         selection.image.src for selection in (story_media,) if selection is not None
                     }
                     chapter_items = []
-                    for chapter in story.historical_moment_chapters:
+                    for chapter in story.timeline:
                         chapter_media = select_media_for_display(
                             role=MediaRole.STORY_CHAPTER,
                             country=country,
@@ -571,7 +517,7 @@ def money_culture_story(request: HttpRequest) -> HttpResponse:
                         if chapter_media is not None:
                             used_sources.add(chapter_media.image.src)
                         chapter_items.append({"chapter": chapter, "media": chapter_media})
-                    story_chapter_items = tuple(chapter_items)
+                    story_timeline = tuple(chapter_items)
                 except (DatabaseError, ValueError) as exc:
                     logger.warning(
                         "Money and culture story chapter media unavailable",
@@ -586,9 +532,7 @@ def money_culture_story(request: HttpRequest) -> HttpResponse:
         "story": story,
         "story_error": story_error,
         "story_media": story_media,
-        "story_chapter_items": story_chapter_items,
-        "story_destination_snapshot": story_destination_snapshot,
-        "story_money_context": story_money_context,
+        "story_timeline": story_timeline,
         "social_preview": (
             {
                 "url": request.build_absolute_uri(story_social_preview.image.src),
@@ -599,6 +543,17 @@ def money_culture_story(request: HttpRequest) -> HttpResponse:
         ),
     }
     fragment = bool(request.htmx)
+    if story is not None and fragment:
+        # Below a result, the card that asked for this has just told the destination's first story.
+        context["told_above"] = story_request.destination_currency
+    elif story is not None:
+        scene = country_scene_component(story_request.destination_country)
+        context |= {"scene": scene, "theme": country_theme_key(story_request.destination_country)}
+        if scene is not None and context["social_preview"] is None:
+            context["social_preview"] = {
+                "url": request.build_absolute_uri(scene["src"]),
+                "alt": scene["landmark"],
+            }
     template = "components/culture/story.html" if fragment else "pages/money_culture_story.html"
     response = render(request, template, context, status=response_status)
     patch_vary_headers(response, ["HX-Request"])

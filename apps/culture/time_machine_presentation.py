@@ -460,3 +460,26 @@ def country_time_link(country_code: str) -> dict[str, str | int] | None:
         return None
     year = _look_back_year(country)
     return {"href": trip_url(country.iso2, year, sample_amount(country, year)), "year": year}
+
+
+def currency_time_link(country_code: str, currency_code: str) -> dict[str, str | int] | None:
+    """A round sum of this money in a year when people of this country really carried it."""
+
+    country = MONEY_COUNTRIES.get(country_code)
+    if country is None:
+        return None
+    era = next((era for era in reversed(country.eras) if era.code == currency_code), None)
+    if era is None:
+        return None
+    first, last = year_range(country.iso2)
+    first = max(first, era.first_year)
+    last = last if era.last_year is None else min(last, era.last_year)
+    if first > last:
+        return None
+    year = min(max(_LOOK_BACK_YEAR, first), last)
+    return {
+        "href": trip_url(country.iso2, year, era.sample_amount),
+        "year": year,
+        "amount": exact_text(Decimal(era.sample_amount), era),
+        "place": country.place,
+    }

@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from datetime import date
 from urllib.parse import urlencode
 
 from django.urls import reverse
@@ -8,6 +7,7 @@ from django.urls import reverse
 from apps.common.presentation.media_view_models import ImageViewModel
 from apps.countries.scene_presentation import country_scene_component
 from apps.countries.theme_profiles import country_theme_key
+from apps.culture.currency_stories import spoken_name, story_url
 from apps.culture.explore import ExploreDestination
 from apps.culture.explore_collections import (
     ExploreCollection,
@@ -166,7 +166,6 @@ def _collection_action(
     *,
     kind: ExploreCollectionKind,
     item: ExploreCollectionItem,
-    selected_date: date,
 ) -> tuple[str, str]:
     country_code = item.country_codes[0] if item.country_codes else ""
     currency_code = item.currency_codes[0] if item.currency_codes else ""
@@ -177,14 +176,8 @@ def _collection_action(
             "Open city guide",
         )
 
-    if kind is ExploreCollectionKind.CURRENCY_STORIES and (country_code or currency_code):
-        params = {
-            "destination_country": country_code,
-            "destination_currency": currency_code,
-            "selected_date": selected_date.isoformat(),
-            "historical": "0",
-        }
-        return f"{reverse('money_culture_story')}?{urlencode(params)}", "Read money story"
+    if kind is ExploreCollectionKind.CURRENCY_STORIES and currency_code:
+        return story_url(currency_code), f"The story of the {spoken_name(currency_code)}"
 
     if kind is ExploreCollectionKind.CASH_CARD_BEHAVIOUR and country_code and currency_code:
         return (
@@ -207,7 +200,6 @@ def _collection_action(
 def build_explore_collection_components(
     collections: tuple[ExploreCollection, ...],
     *,
-    selected_date: date,
     teaser_media_by_country: dict[str, ImageViewModel] | None = None,
 ) -> tuple[dict[str, object], ...]:
     components: list[dict[str, object]] = []
@@ -218,7 +210,6 @@ def build_explore_collection_components(
             action_url, action_label = _collection_action(
                 kind=collection.kind,
                 item=item,
-                selected_date=selected_date,
             )
             comparison_url = ""
             if (

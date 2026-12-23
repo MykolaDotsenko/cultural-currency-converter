@@ -10,6 +10,7 @@ from apps.common.health import health_live, health_ready, health_revision
 from apps.common.pwa import favicon, offline_shell, service_worker, web_app_manifest
 from apps.common.security import csp_report
 from apps.common.views import converter_preview, rate_series_preview, shell_preview
+from apps.culture.currency_story_views import currency_story
 from apps.culture.time_machine_views import time_machine
 from apps.culture.time_story_views import (
     family_sum,
@@ -185,6 +186,7 @@ urlpatterns = [
     path("time-machine/family/picture.jpg", family_sum_picture, name="family_sum_picture"),
     path("time-machine/family/report/", report_family_sum, name="report_family_sum"),
     path("story/", money_culture_story, name="money_culture_story"),
+    path("currency/<str:currency_code>/", currency_story, name="currency_story"),
     path(
         "destination/current-context/",
         current_destination_context,

@@ -141,7 +141,7 @@ The compact first-level exploration is:
 
 - **Everyday value** — sourced examples that help interpret an amount;
 - **Payment context** — cash/card/ATM/tipping guidance;
-- **Money & culture** — deterministic factual stories.
+- **Currency stories** — reviewed facts about the money itself.
 
 These paths can evolve. Their purpose is more important than a fixed card layout.
 
@@ -167,20 +167,18 @@ Budget Interpretation and Destination Comparison now follow a stricter post-resu
 
 AI answers must remain downstream of trusted structured data. The interface should make it easy to dismiss or ignore AI without weakening the core conversion experience.
 
-## Cultural-history portal
+## The story of the money
 
-A compact progressive-disclosure surface may combine the deeper **Money & culture** experience into one coherent portal. The entry point can be a labelled button or icon, but it must not rely on an unexplained “?” glyph for meaning.
+Every currency has a page, `/currency/<code>/`, with up to three short stories: something worth retelling, where the name comes from, and how the currency began. Each takes 20–30 seconds to read, fits one phone screen and names its source. A part we could not confirm is left out, and nothing on the page pretends otherwise.
 
-A useful structure is:
+People meet the stories where they already are:
 
-- quick cultural snapshot;
-- currency fact;
-- previous-currency context where historically relevant;
-- local money etiquette;
-- one concise travel-money tip;
-- one memorable sourced fact.
+- under a conversion result, one story of the destination's currency. **More about this money** opens the rest below it without repeating that story, together with the dates on which either country changed its money;
+- in the country guide, one story and a link to the currency page;
+- in Explore, a few surprising facts that change every day;
+- from any currency page, through the list of all the others.
 
-The portal should normally be readable in well under a minute. It is not a general help dialog and should not become an encyclopedia.
+`/story/` keeps the page of a pair of currencies for links and for people without JavaScript. The conversion never waits for a story and works without one.
 
 ## Historical quick exploration
 

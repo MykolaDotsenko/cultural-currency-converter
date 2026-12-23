@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from decimal import Decimal
 from urllib.parse import urlencode
 
@@ -12,6 +13,7 @@ from django.utils.formats import date_format
 from apps.common.number_text import group_thousands, shorten_rate
 from apps.countries.scene_presentation import build_country_scene_map, country_scene_component
 from apps.countries.theme_profiles import country_theme_key, country_theme_profile
+from apps.culture.currency_stories import CurrencyStories, currency_stories
 from apps.culture.time_machine_presentation import conversion_time_link, daily_trip_component
 from apps.exchange.ai.intents import available_explanation_intents
 from apps.exchange.budget_presentation import build_budget_component
@@ -26,6 +28,8 @@ from apps.exchange.money_context import MoneyContext
 from apps.exchange.result_summary import build_paying_tips, build_smart_result_summary
 from apps.exchange.share_snapshot import build_conversion_share_token
 from apps.exchange.trusted_snapshot import build_trusted_conversion_snapshot_token
+
+logger = logging.getLogger("cultural_currency.culture")
 
 
 def _decimal_text(value: Decimal) -> str:
@@ -324,6 +328,7 @@ def build_result_component(
             amount=result.input_amount,
             year=story_date.year if historical else None,
         ),
+        "currency_story": _currency_story(result.quote.quote_currency),
         "money_culture_story": {
             "href": f"{reverse('money_culture_story')}?{urlencode(story_params)}",
             "historical": historical,
@@ -512,6 +517,17 @@ def _build_error_summary(form: CurrentConversionForm) -> list[dict[str, str]]:
             }
         )
     return summary
+
+
+def _currency_story(code: str) -> CurrencyStories | None:
+    """One story for the money received. It is optional, so its failure never costs the result."""
+
+    try:
+        stories = currency_stories((code,))[code]
+    except DatabaseError:
+        logger.warning("currency_story_unavailable", exc_info=True)
+        return None
+    return stories if stories.lead else None
 
 
 def build_converter_context(

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load country_names engraving vite %}
+{% block title %}
+  {% if unavailable %}Currency stories{% else %}The story of the {{ stories.name }}{% endif %} · Cultural Currency
+{% endblock %}
+{% block head_meta %}
+  {% if not unavailable %}
+    <meta name="description"
+          content="{% if stories.lead %}{{ stories.lead.title }}. Where the name comes from, how it began and a fact worth retelling, each with its source.{% else %}The {{ stories.name }} and the places that use it.{% endif %}">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="The story of the {{ stories.name }}">
+    {% if stories.lead %}
+      <meta property="og:description" content="{{ stories.lead.title }}">
+    {% endif %}
+    {% include "components/media/social_preview_meta.html" %}
+  {% endif %}
+  {% vite_asset "frontend/src/styles/pages/currency-story.css" %}
+{% endblock %}
+{% block content %}
+  {% if unavailable %}
+    <section class="qa-foundation-intro">
+      <h1>This story will not open right now.</h1>
+      <p class="qa-foundation-lede">Please try again in a moment. Converting money still works.</p>
+      <a class="qa-primary-button" href="{% url 'converter' %}">Convert money</a>
+    </section>
+  {% else %}
+    <div class="qa-money-tale"
+         {% if theme %} data-country-theme="{{ theme }}"{% endif %}>
+      <header class="qa-money-tale__hero">
+        <div class="qa-note-plate qa-money-tale__plate">
+          {% engraving currency.code "note" %}
+          <p class="qa-foundation-kicker">{{ currency.code }}</p>
+          <h1>The story of the {{ stories.name }}</h1>
+          {% if places %}
+            <p>
+              {% if in_use %}Used in{% else %}Once used in{% endif %}
+              {% for item in places %}{{ item.name|in_sentence }}{% if not forloop.last %}{% if forloop.revcounter == 2 %} and {% else %}, {% endif %}{% endif %}{% endfor %}
+            </p>
+          {% endif %}
+        </div>
+        {% if scene %}
+          {% include "components/country/landmark_cover.html" with scene=scene modifier="tale" sizes="(min-width: 48rem) 34rem, 100vw" %}
+        {% endif %}
+      </header>
+      {% if stories.stories %}
+        {% include "components/culture/currency_story_parts.html" %}
+      {% else %}
+        <p class="qa-money-tale__empty">We have not checked a story about this money yet, so there is none here.</p>
+      {% endif %}
+      {% if place %}
+        <nav class="qa-money-tale__next" aria-label="Use this money">
+          {% if time_link %}
+            <a class="qa-primary-button"
+               href="{{ time_link.href }}">What {{ time_link.amount }} meant in {{ time_link.year }}</a>
+          {% endif %}
+          {% if in_use %}
+            <a class="qa-secondary-button"
+               href="{{ converter_url }}">Convert to {{ currency.code }}</a>
+            <a class="qa-secondary-button"
+               href="{% url 'country_money_profile' place.iso2 %}">Money in {{ place.name|in_sentence }}</a>
+          {% endif %}
+        </nav>
+      {% endif %}
+      <nav class="qa-money-tale__others" aria-labelledby="other-stories-title">
+        <h2 id="other-stories-title">Every currency has a story</h2>
+        <ul>
+          {% for other in others %}
+            <li>
+              <a href="{{ other.url }}"
+                 {% if other.current %} aria-current="page"{% endif %}>{{ other.name|capfirst }}</a>
+            </li>
+          {% endfor %}
+        </ul>
+      </nav>
+    </div>
+  {% endif %}
+{% endblock %}

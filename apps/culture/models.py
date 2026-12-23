@@ -27,6 +27,7 @@ class StoryMomentCategory(models.TextChoices):
     MONETARY_UNION = "monetary_union", "Monetary union"
     CASH_CHANGEOVER = "cash_changeover", "Cash changeover"
     CENTRAL_BANK = "central_bank", "Central bank"
+    NAME_ORIGIN = "name_origin", "Origin of the name"
     CULTURAL_MONEY_FACT = "cultural_money_fact", "Cultural money fact"
     SOURCED_ECONOMIC_CONTEXT = "sourced_economic_context", "Sourced economic context"
 
@@ -94,6 +95,9 @@ class StoryMoment(models.Model):
     source_kind = models.CharField(max_length=24, choices=StorySourceKind.choices)
     source_name = models.CharField(max_length=200)
     source_url = models.URLField(max_length=700)
+    # A surprising claim needs a second source that does not repeat the first.
+    second_source_name = models.CharField(max_length=200, blank=True)
+    second_source_url = models.URLField(max_length=700, blank=True)
     external_id = models.CharField(max_length=120, blank=True)
     source_published_at = models.DateField(null=True, blank=True)
     source_retrieved_at = models.DateTimeField(null=True, blank=True)
@@ -145,6 +149,8 @@ class StoryMoment(models.Model):
         "source_kind",
         "source_name",
         "source_url",
+        "second_source_name",
+        "second_source_url",
         "external_id",
         "source_published_at",
         "source_retrieved_at",

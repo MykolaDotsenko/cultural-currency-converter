@@ -35,6 +35,7 @@ const SURFACES = [
     name: "money-culture-story",
     path: "/story/?source_country=FI&source_currency=EUR&destination_country=JP&destination_currency=JPY&selected_date=2026-09-21&historical=0",
   },
+  { name: "currency-story", path: "/currency/CAD/" },
   { name: "time-machine", path: "/time-machine/?country=FI&year=1972&amount=100" },
   { name: "usual-day", path: "/my-day/?home=FI:helsinki&there=JP:tokyo&coffee=2&lunch=1&rides=2" },
   { name: "money-feel", path: "/money-feel/?home=FI:helsinki&there=JP:tokyo" },
@@ -1295,24 +1296,16 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
     (response) =>
       response.request().method() === "GET" && new URL(response.url()).pathname === "/story/",
   );
-  await page.getByRole("link", { name: "Open culture & currency" }).click();
+  const told = await page.locator("#money-culture-entry-title").innerText();
+  await page.getByRole("link", { name: "More about this money" }).click();
   await waitForStory;
   await page.locator(".qa-story-surface").waitFor();
   const storyText = await page.locator(".qa-story-surface").innerText();
-  const normalizedStoryText = storyText.toLowerCase();
   assert(
-    storyText.includes("The sourced story behind this currency context") &&
-      storyText.includes("Culture & currency, without the encyclopedia.") &&
-      normalizedStoryText.includes("currency fact") &&
-      normalizedStoryText.includes("previous currency") &&
-      normalizedStoryText.includes("local money etiquette") &&
-      normalizedStoryText.includes("mini travel-money tip"),
-    "current-converter: compact culture-and-currency portal did not render its required snapshot",
+    storyText.includes("The yen") && storyText.includes("The beginning"),
+    `current-converter: the story of the money did not open under the result: ${storyText.slice(0, 400)}`,
   );
-  assert(
-    storyText.includes("Temporal scope:"),
-    "current-converter: story temporal provenance is missing",
-  );
+  assert(!storyText.includes(told), "current-converter: the same story is told twice");
   assert(
     (await page.locator(".qa-story-surface a[href^='https://']").count()) > 0,
     "current-converter: story source links are missing",
@@ -3322,84 +3315,46 @@ async function assertPremiumResponsiveTargets(page, label, selector) {
   }
 }
 
-async function assertMoneyCultureStoryQuality(page) {
-  await page
-    .getByRole("heading", { name: "Currency history, without invented meaning.", exact: true })
-    .waitFor();
-  const story = page.locator(".qa-story-surface");
-  await story
-    .getByRole("heading", { name: "Which currency relationship applies here", exact: true })
-    .waitFor();
-
-  const eraCards = story.locator(".qa-story-era-card");
+/** Every story names an open source, and none is longer than one phone screen. */
+async function assertCurrencyStories(page, label, expected) {
+  const stories = page.locator(".qa-money-story");
   assert(
-    (await eraCards.count()) === 2,
-    `money-culture-story: expected two canonical currency-era cards, found ${await eraCards.count()}`,
+    (await stories.count()) === expected,
+    `${label}: expected ${expected} stories, found ${await stories.count()}`,
   );
-  assert(
-    (await story.getByText("Source currency era", { exact: true }).count()) === 1 &&
-      (await story.getByText("Destination currency era", { exact: true }).count()) === 1,
-    "money-culture-story: source/destination era identity is incomplete",
-  );
-  assert(
-    (await story.locator(".qa-story-surface__scope").innerText()).includes(
-      "Current reviewed context",
-    ),
-    "money-culture-story: current temporal scope is not explicit",
-  );
-  const storyText = await story.innerText();
-  assert(
-    /historical purchasing power/i.test(storyText),
-    "money-culture-story: historical purchasing-power boundary is missing",
-  );
-
-  const chapterMedia = story.locator(".qa-story-chapter__media .qa-media");
-  for (const media of await chapterMedia.all()) {
+  for (const story of await stories.all()) {
+    const part = await story.getAttribute("data-story-part");
     assert(
-      Number(await media.locator("img").getAttribute("width")) > 0 &&
-        Number(await media.locator("img").getAttribute("height")) > 0,
-      "money-culture-story: chapter media lost intrinsic dimensions",
+      (await story.locator(".qa-money-story__source a[href^='https://']").count()) > 0,
+      `${label}: the ${part} story lost its source`,
     );
-    const provenance = media.locator(".qa-media__provenance");
-    if ((await provenance.count()) === 1) {
-      assert(
-        !(await provenance.evaluate((element) => element.hasAttribute("open"))),
-        "money-culture-story: image provenance should be collapsed by default",
-      );
-    }
+    const height = (await story.boundingBox())?.height ?? 0;
+    assert(height > 0 && height <= 640, `${label}: the ${part} story takes ${height}px`);
   }
-
-  const sourceDetails = story.locator(".qa-story-source-details");
-  for (const details of await sourceDetails.all()) {
-    assert(
-      !(await details.evaluate((element) => element.hasAttribute("open"))),
-      "money-culture-story: provenance should be collapsed by default",
-    );
-    await details.locator("summary").click();
-    assert(
-      await details.evaluate((element) => element.hasAttribute("open")),
-      "money-culture-story: provenance disclosure did not open",
-    );
-    assert(
-      (await details.locator("a[href^='https://']").count()) > 0,
-      "money-culture-story: provenance disclosure lost its HTTPS source",
-    );
-  }
-  assert(
-    (await story.getByText("Source type", { exact: true }).count()) > 0 &&
-      (await story.getByText("Reviewed", { exact: true }).count()) > 0 &&
-      (await story.getByText("Source ID", { exact: true }).count()) > 0 &&
-      (await story.getByText("Causal wording", { exact: true }).count()) > 0,
-    "money-culture-story: deep reviewed source provenance is incomplete",
-  );
-
-  await assertPremiumResponsiveTargets(
-    page,
-    "money-culture-story/responsive",
-    ".qa-story-page__actions a, .qa-story-source-details > summary",
-  );
-  await assertAxe(page, "money-culture-story/interactive");
 }
+
+async function assertMoneyCultureStoryQuality(page) {
+  await page.getByRole("heading", { name: "The yen and the euro", exact: true }).waitFor();
+  await assertCurrencyStories(page, "money-culture-story", 6);
+  const timeline = page.locator(".qa-story-timeline__item");
+  assert((await timeline.count()) > 0, "money-culture-story: the dates are missing");
+  assert(
+    !/france/i.test((await timeline.allInnerTexts()).join(" ")),
+    "money-culture-story: dates of a country outside the pair are shown",
+  );
+}
+
+async function assertCurrencyStoryPage(page) {
+  await page
+    .getByRole("heading", { name: "The story of the Canadian dollar", exact: true })
+    .waitFor();
+  await assertCurrencyStories(page, "currency-story", 3);
+  await page.getByRole("link", { name: "Yen", exact: true }).click();
+  await page.getByRole("heading", { name: "The story of the yen", exact: true }).waitFor();
+  await assertCurrencyStories(page, "currency-story/yen", 3);
+  await assertAxe(page, "currency-story/yen");
+}
+
 async function assertHistoricalSeriesQuality(page) {
   await page.getByRole("heading", { name: "Historical trend surface", exact: true }).waitFor();
 
@@ -4711,6 +4666,7 @@ const activeSurfaces =
           "family-sum",
           "how-it-works",
           "money-culture-story",
+          "currency-story",
           "saved-state",
           "rate-series",
         ].includes(surface.name),
@@ -4830,8 +4786,9 @@ try {
         if (surface.name === "how-it-works") await assertHowItWorksScroll(page);
       }
 
-      if (surface.name === "money-culture-story" && viewport.name === "wide-1440") {
-        await assertMoneyCultureStoryQuality(page);
+      if (["wide-1440", "mobile-390"].includes(viewport.name)) {
+        if (surface.name === "money-culture-story") await assertMoneyCultureStoryQuality(page);
+        if (surface.name === "currency-story") await assertCurrencyStoryPage(page);
       }
 
       if (surface.name === "rate-series" && viewport.name === "wide-1440") {

@@ -61,7 +61,7 @@ def test_composer_builds_currency_eras_without_inventing_filler(context_data):
         "source_currency_era",
         "destination_currency_era",
     ]
-    assert "Finland records Euro" in story.chapters[0].body
+    assert story.chapters[0].body.startswith("The euro has been the money of Finland since")
     assert story.chapters[0].source_refs[0].url == "https://example.org/finland-euro"
     assert story.currency_era_chapters == story.chapters
     assert story.historical_moment_chapters == ()
@@ -224,8 +224,8 @@ def test_current_story_exposes_previous_primary_currency_without_extra_history_q
     previous = story.previous_currency_chapters
     assert len(previous) == 1
     assert previous[0].kind == "source_previous_currency"
-    assert previous[0].title == "Before EUR: Finnish markka (FIM)"
-    assert "previous primary currency" in previous[0].body
+    assert previous[0].title == "Before the euro: Finnish markka"
+    assert previous[0].body.startswith("People in Finland paid with it")
     assert previous[0].source_refs[0].url == "https://example.org/finland-markka"
 
 
@@ -254,4 +254,5 @@ def test_story_composer_has_bounded_query_count_with_reviewed_fact(context_data)
         story = compose_story(_request())
 
     assert story.status == "full"
-    assert len(captured) <= 4
+    # Two of them read the stories of both currencies.
+    assert len(captured) <= 6
