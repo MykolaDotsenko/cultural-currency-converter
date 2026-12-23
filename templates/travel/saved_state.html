@@ -250,7 +250,9 @@
       </section>
     {% endif %}
     {% if user.is_authenticated %}
-      <section class="qa-saved-section" aria-labelledby="account-history-title">
+      <section class="qa-saved-section"
+               aria-labelledby="account-history-title"
+               {% if not account_recent_history_enabled %}data-saved-notice{% endif %}>
         <div class="qa-saved-section__heading">
           <div>
             <h2 id="account-history-title">Recent conversions</h2>

@@ -1809,11 +1809,8 @@ async function assertSavedStateFlow(page) {
     .getByRole("button", { name: "Remove saved place: Tokyo, Japan", exact: true })
     .click();
   await page.getByText("Place removed from this browser.", { exact: true }).waitFor();
-  await page
-    .getByText("No saved places yet. Save a country or city from Explore.", {
-      exact: true,
-    })
-    .waitFor();
+  // An emptied shelf leaves the page; the message above it stays.
+  await page.getByRole("heading", { name: "My places", exact: true }).waitFor({ state: "hidden" });
   assert(
     await page.getByRole("button", { name: "Clear saved places" }).isHidden(),
     "saved-state: clear-places action remained visible after the list became empty",
@@ -1830,7 +1827,7 @@ async function assertSavedStateFlow(page) {
 
   await page.getByRole("button", { name: "Clear recent history" }).click();
   await page.getByText("Recent history cleared from this browser.", { exact: true }).waitFor();
-  await page.getByText("No recent conversions yet.", { exact: true }).waitFor();
+  await page.getByText("No recent conversions yet.", { exact: true }).waitFor({ state: "hidden" });
   assert(
     await page.getByRole("button", { name: "Clear recent history" }).isHidden(),
     "saved-state: clear-recents action remained visible after the list became empty",
@@ -1838,7 +1835,8 @@ async function assertSavedStateFlow(page) {
 
   await page.getByRole("button", { name: "Clear saved pairs" }).click();
   await page.getByText("Saved pairs cleared from this browser.", { exact: true }).waitFor();
-  await page.getByText("No saved pairs yet.", { exact: false }).waitFor();
+  await page.getByText("No saved pairs yet.", { exact: false }).waitFor({ state: "hidden" });
+  await page.getByRole("heading", { name: "Nothing saved yet", exact: true }).waitFor();
   assert(
     await page.getByRole("button", { name: "Clear saved pairs" }).isHidden(),
     "saved-state: clear-saved action remained visible after the list became empty",
@@ -1917,12 +1915,8 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
     page.getByRole("button", { name: "Create account" }).click(),
   ]);
 
+  // History starts switched off, and the page says so even though nothing is in it.
   await page.getByRole("heading", { name: "Recent conversions" }).waitFor();
-  await page
-    .getByText("Nothing here yet.", {
-      exact: true,
-    })
-    .waitFor();
   await page.getByText("100 EUR → 17\u00a0450 JPY", { exact: true }).waitFor();
   assert(
     (await page.locator("[data-account-recent-id]").count()) === 0,
@@ -2168,7 +2162,7 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
     .getByText("Nothing here yet.", {
       exact: true,
     })
-    .waitFor();
+    .waitFor({ state: "hidden" });
 
   // Exercise the account-owned trip-continuity loop end to end. The saved
   // scenario must use the same converter/budget contracts and confirmed spend
@@ -3945,7 +3939,8 @@ async function assertCityProfileQuality(page) {
   );
 
   const compareHref = await page
-    .locator(".qa-city-profile__hero-actions .qa-city-profile__text-action")
+    .locator(".qa-city-profile__hero-actions")
+    .getByRole("link", { name: "Compare this city", exact: true })
     .getAttribute("href");
   assert(compareHref, "city-profile: contextual Compare handoff is missing");
   const compareUrl = new URL(compareHref, BASE_URL);

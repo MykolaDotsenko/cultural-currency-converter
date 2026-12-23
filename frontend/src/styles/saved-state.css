@@ -584,9 +584,13 @@ button.qa-saved-row__text-action {
   }
 }
 
-/* A shelf appears once it holds something. Before that one welcome speaks for all of them. */
-.qa-saved-section:has(> .qa-saved-empty:not([hidden])):not(
-  :has(.qa-saved-row, .qa-device-trip, .qa-inline-form, [role="status"]:not(:empty, [hidden]))
+/*
+ * A shelf appears once it holds something. Before that one welcome speaks for all of them. A shelf
+ * with news of its own, such as history being switched off, always stays.
+ */
+[data-local-saved-state-page]
+.qa-saved-section:not([data-saved-notice]):has(> .qa-saved-empty:not([hidden])):not(
+  :has(.qa-saved-row, .qa-device-trip, form:not([hidden]), [role="status"]:not(:empty, [hidden]))
 ) {
   display: none;
 }
@@ -599,8 +603,14 @@ button.qa-saved-row__text-action {
   background: var(--color-surface);
 }
 
-.qa-saved-state:not(
-    :has(.qa-saved-row, .qa-device-trip, .qa-saved-trip-focus, .qa-saved-empty[data-local-pending])
+[data-local-saved-state-page]:not(
+    :has(
+      .qa-saved-row,
+      .qa-device-trip,
+      .qa-saved-trip-focus,
+      .qa-saved-empty[data-local-pending],
+      [data-device-trips-status]:not(:empty, [hidden])
+    )
   )
   > .qa-saved-welcome {
   display: grid;
@@ -646,5 +656,28 @@ button.qa-saved-row__text-action {
 
   .qa-saved-welcome > .qa-landmark-cover {
     order: 1;
+  }
+}
+
+/*
+ * Until this browser's own records are read, nobody knows whether the page is empty. The space is
+ * kept and the lists stay unseen for that moment, so nothing jumps. If the script never comes, they
+ * show anyway.
+ */
+@media (scripting: enabled) {
+  [data-local-saved-state-page]:has(.qa-saved-empty[data-local-pending]) {
+    min-block-size: 100vh;
+  }
+
+  [data-local-saved-state-page]:has(.qa-saved-empty[data-local-pending])
+    > :is(.qa-saved-section:not(:has(.qa-saved-row)), .qa-saved-state__storage-note) {
+    visibility: hidden;
+    animation: qa-saved-late 1ms linear 1500ms forwards;
+  }
+}
+
+@keyframes qa-saved-late {
+  to {
+    visibility: visible;
   }
 }
