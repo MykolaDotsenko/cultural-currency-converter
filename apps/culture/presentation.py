@@ -27,7 +27,7 @@ def _count_text(value: Decimal) -> str:
     return group_thousands(str(_whole_count(value)))
 
 
-def _equivalent_text(value: PurchaseEquivalent) -> str:
+def purchase_count_text(value: PurchaseEquivalent) -> str:
     if value.status == "zero":
         return "0 for this converted amount"
     if value.status == "below_one":
@@ -110,7 +110,7 @@ def build_destination_context_component(
                 )
                 + f" {price.currency_code}"
             ),
-            "equivalent_text": _equivalent_text(price.equivalent),
+            "equivalent_text": purchase_count_text(price.equivalent),
             "scope": price.scope_label,
             "observed": date_format(price.observed_at, "M Y"),
             "source_class": price.source_class.replace("_", " ").capitalize(),
@@ -182,7 +182,7 @@ def build_destination_context_component(
         "payment_culture_image": payment_culture_image if payment is not None else None,
         "local_detail_image": local_detail_image if prices or payment is not None else None,
         "prices": prices,
-        "price_groups": build_price_groups(context.prices, equivalent_text=_equivalent_text),
+        "price_groups": build_price_groups(context.prices, equivalent_text=purchase_count_text),
         "payment": payment,
         "economic": economic,
         "economic_facts": build_economic_facts(economic),

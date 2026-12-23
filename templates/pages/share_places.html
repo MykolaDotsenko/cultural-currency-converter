@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% load vite engraving %}
+{% block title %}{{ card.title }}{% endblock %}
+{% block head_meta %}
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="{{ card.description }}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ card.title }}">
+  <meta property="og:description" content="{{ card.description }}">
+  {% include "components/media/social_preview_meta.html" %}
+  {% vite_asset "frontend/src/styles/pages/share-places.css" %}
+{% endblock %}
+{% block content %}
+  <section class="qa-foundation-intro qa-share-intro"
+           aria-labelledby="share-places-title">
+    <p class="qa-foundation-kicker">One sum, several places</p>
+    <h1 id="share-places-title">{{ card.question }}</h1>
+    <p class="qa-foundation-lede">
+      The answer from the day someone asked. Its rates and prices do not change.
+    </p>
+  </section>
+  <section class="qa-shared-places"
+           aria-label="The comparison as a picture"
+           data-share-card
+           data-share-url="{{ share_url }}"
+           data-share-title="{{ card.title }}"
+           data-share-text="{{ card.question }}">
+    <img class="qa-share-preview__image"
+         src="{{ picture_url }}"
+         width="1200"
+         height="630"
+         alt="{{ card.question }} {{ card.description }}">
+    <div class="qa-share-actions">
+      <form method="post" action="{{ fresh.action }}" data-fresh-comparison>
+        {% csrf_token %}
+        {% for field in fresh.fields %}{{ field }}{% endfor %}
+        <button class="qa-primary-button" type="submit">Compare with today’s rates</button>
+      </form>
+      <button class="qa-secondary-button" type="button" data-native-share hidden>Share</button>
+      <button class="qa-secondary-button"
+              type="button"
+              data-copy-share-link
+              hidden>Copy the link</button>
+      <a class="qa-secondary-button"
+         href="{{ picture_url }}"
+         download="{{ picture_name }}">Save as a picture</a>
+    </div>
+    <p class="qa-share-line__status" data-share-status aria-live="polite"></p>
+    <p class="qa-share-privacy">
+      The link holds the sum, the places, the rates and a few prices. It says nothing about who sent it.
+    </p>
+  </section>
+  <section class="qa-shared-places__details"
+           aria-labelledby="share-places-details-title">
+    <h2 id="share-places-details-title">What {{ card.amount }} becomes</h2>
+    <div class="qa-shared-places__grid">
+      {% for place in card.places %}
+        <article class="qa-place-card" data-country-theme="{{ place.theme }}">
+          <div class="qa-note-plate">
+            {% engraving place.currency "note" %}
+            <h3>{{ place.name }}</h3>
+            <p class="qa-place-card__amount">
+              {{ place.amount }} <span>{{ place.currency }}</span>
+            </p>
+          </div>
+          <div class="qa-place-card__body">
+            {% if place.prices %}
+              {% include "components/comparison/place_prices.html" with lines=place.prices %}
+            {% else %}
+              <p>There was no checked price to compare here.</p>
+            {% endif %}
+            <p class="qa-place-card__rate">
+              <strong>{{ place.rate_line }}</strong>
+              {% if place.rate_date %}
+                <span>{{ place.rate_date }}{% if place.stale %}, the last rate we had{% endif %} · {{ place.providers }}</span>
+              {% endif %}
+            </p>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+    <p class="qa-share-privacy">
+      The counts use the whole sum and each place’s own typical prices, so they are a rough picture,
+      not a ranking. Banks and cards use their own rates and may add fees.
+    </p>
+  </section>
+{% endblock %}

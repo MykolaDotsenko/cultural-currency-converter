@@ -225,6 +225,11 @@
           Each count uses the whole sum and that place’s own prices, so it is a rough picture. It is
           not a cost-of-living index, a purchasing-power-parity measure or financial advice.
         </p>
+        {% if places_share_url %}
+          <p class="qa-places-share-entry">
+            <a class="qa-secondary-button" href="{{ places_share_url }}">Share as a picture</a>
+          </p>
+        {% endif %}
       </section>
       <div class="qa-destination-comparison__day">
         <h3>Your day in each place</h3>

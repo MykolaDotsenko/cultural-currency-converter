@@ -3464,10 +3464,41 @@ async function assertHistoricalSeriesQuality(page) {
   );
   await assertAxe(page, "rate-series/interactive");
 }
+/** A comparison opens as a picture page of its own and starts again from there in one tap. */
+async function assertSharedPlaces(page, question) {
+  const label = `places-share (${question})`;
+  const href = await page
+    .getByRole("link", { name: "Share as a picture", exact: true })
+    .getAttribute("href");
+  assert(href?.startsWith("/share/places/?snapshot="), `${label}: malformed share URL ${href}`);
+  const shared = await page.context().newPage();
+  const problems = [];
+  shared.on("console", (message) => {
+    if (message.type() === "error") problems.push(message.text());
+  });
+  try {
+    const response = await shared.goto(new URL(href, BASE_URL).toString(), {
+      waitUntil: "networkidle",
+    });
+    assert(response?.ok(), `${label}: page failed with ${response?.status() ?? "no response"}`);
+    await shared.getByRole("heading", { name: question, level: 1 }).waitFor();
+    await shared.waitForFunction(() => {
+      const image = document.querySelector(".qa-share-preview__image");
+      return image instanceof HTMLImageElement && image.complete && image.naturalWidth === 1200;
+    });
+    await shared.getByRole("button", { name: "Copy the link", exact: true }).waitFor();
+    await assertNoHorizontalOverflow(shared, label);
+    await assertAxe(shared, label);
+    await shared.getByRole("button", { name: "Compare with today’s rates", exact: true }).click();
+    await shared.locator(".qa-destination-comparison__results, .qa-same-amount__results").waitFor();
+    assert(problems.length === 0, `${label}: console errors: ${problems.join(" | ")}`);
+  } finally {
+    await shared.close();
+  }
+}
+
 async function assertSameAmountQuality(page) {
-  await page
-    .getByRole("heading", { name: "One amount. Several places. No artificial winner." })
-    .waitFor();
+  await page.getByRole("heading", { name: "One amount. Several places." }).waitFor();
 
   const form = page.locator(".qa-same-amount__form");
   await form.locator('input[name="amount"]').fill("100");
@@ -3490,7 +3521,7 @@ async function assertSameAmountQuality(page) {
     (response) =>
       response.url().endsWith("/explore/same-amount/") && response.request().method() === "POST",
   );
-  await form.getByRole("button", { name: "View across destinations", exact: true }).click();
+  await form.getByRole("button", { name: "See it in each place", exact: true }).click();
   const [request, response] = await Promise.all([requestPromise, responsePromise]);
   assert(response.ok(), `same-amount: form submission returned ${response.status()}`);
   const submittedOrder = new URLSearchParams(request.postData() ?? "").getAll("destinations");
@@ -3499,7 +3530,7 @@ async function assertSameAmountQuality(page) {
     `same-amount: expected two submitted destinations, got ${JSON.stringify(submittedOrder)}`,
   );
 
-  await page.getByRole("heading", { name: /across your selected destinations/ }).waitFor();
+  await page.getByRole("heading", { name: "What 100 EUR becomes" }).waitFor();
   const cards = page.locator(".qa-same-amount-card");
   assert(
     (await cards.count()) === 2,
@@ -3567,35 +3598,28 @@ async function assertSameAmountQuality(page) {
     }
   }
 
-  const context = availableCards.first().locator(".qa-same-amount-card__context");
-  if ((await context.count()) === 1) {
-    assert(
-      !(await context.evaluate((element) => element.hasAttribute("open"))),
-      "same-amount: reviewed local context should be collapsed by default",
-    );
-    await context.locator("summary").click();
-    assert(
-      await context.evaluate((element) => element.hasAttribute("open")),
-      "same-amount: reviewed local context did not open",
-    );
-    assert(
-      (await context.locator("a[href^='https://']").count()) > 0,
-      "same-amount: opened local context lost provenance links",
-    );
-    assert(
-      (await context.locator(".qa-city-profile__scope-badge").count()) > 0,
-      "same-amount: city-versus-national evidence scope is not explicitly labelled",
-    );
-    assert(
-      /confidence/i.test(await context.innerText()),
-      "same-amount: reviewed price confidence is not visible in provenance detail",
-    );
-  }
+  const body = availableCards.first().locator(".qa-place-card__body");
+  assert(
+    /(About|At least|Up to|Less than) [\d]/.test(await body.innerText()),
+    "same-amount: a place does not say what the sum buys there",
+  );
+  assert(
+    (await body.locator("dd a[href^='https://']").count()) > 0 &&
+      /confidence/i.test(await body.innerText()),
+    "same-amount: a price lost its source or confidence",
+  );
+  const paying = availableCards.first().locator(".qa-same-amount-card__payment");
+  await paying.locator("summary").click();
+  assert(
+    await paying.evaluate((element) => element.hasAttribute("open")),
+    "same-amount: the payment advice did not open",
+  );
+  await assertSharedPlaces(page, "100 EUR in Helsinki or Tokyo?");
 
   await assertPremiumResponsiveTargets(
     page,
     "same-amount/responsive",
-    ".qa-same-amount-card__actions a, .qa-same-amount-card__context summary",
+    ".qa-same-amount-card__actions a, .qa-same-amount-card__payment summary",
   );
   await assertAxe(page, "same-amount/interactive");
 }
@@ -4397,6 +4421,7 @@ async function assertDestinationComparisonQuality(page) {
       1,
     "destination-comparison: city-scoped side lost its City Money Profile handoff",
   );
+  await assertSharedPlaces(page, "500 EUR in Tokyo or Norway?");
   const deterministicBeforeAi = await results
     .locator(".qa-destination-comparison__grid")
     .innerText();

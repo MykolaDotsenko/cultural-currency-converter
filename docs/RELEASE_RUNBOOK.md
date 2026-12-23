@@ -616,7 +616,8 @@ abusive mail requests. Cache outages fail closed.
 
 Both the confirmation path and signed verification path are redacted in
 application access logs. Recovery pages use `Cache-Control: no-store` and
-`Referrer-Policy: no-referrer`. This does **not** certify reverse proxy/CDN
+`Referrer-Policy: same-origin`: other sites never see the address, and the
+forms still pass the CSRF check, which `no-referrer` breaks in real browsers. This does **not** certify reverse proxy/CDN
 logs; configure their access path redaction independently before enabling
 outbound mail. Confirm a disposable verified email end-to-end with real SMTP
 and delivery logs without publishing full reset links.

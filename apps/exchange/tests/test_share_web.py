@@ -74,7 +74,7 @@ def test_share_page_is_read_only_provider_free_snapshot(client, monkeypatch) -> 
     assert "private" in cache_control
     assert "no-store" in cache_control
     assert response["X-Robots-Tag"] == "noindex, nofollow"
-    assert response["Referrer-Policy"] == "no-referrer"
+    assert response["Referrer-Policy"] == "same-origin"
     text = " ".join(response.content.decode("utf-8").split())
     assert "100 EUR → 17 450 JPY" in text
     assert "1 EUR = 174.5 JPY" in text

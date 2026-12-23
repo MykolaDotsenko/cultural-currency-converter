@@ -1,0 +1,215 @@
+/* Loaded only by /explore/same-amount/, so no other page pays for it. */
+@import "../place-card.css";
+
+.qa-same-amount {
+  min-inline-size: 0;
+  max-width: 72rem;
+}
+
+.qa-same-amount__instrument {
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 3.75rem);
+  padding-block: clamp(2rem, 5vw, 3.5rem);
+  border-block: 1px solid var(--qa-hairline);
+}
+
+.qa-same-amount__instrument:not([open]) {
+  display: block;
+  padding-block: var(--qa-space-2);
+}
+
+.qa-same-amount__heading {
+  max-width: 48rem;
+  margin-block-end: var(--qa-space-7);
+}
+
+.qa-shell .qa-same-amount__heading h2 {
+  margin: 0;
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  line-height: 1.05;
+}
+
+.qa-same-amount__heading p {
+  margin: var(--qa-space-2) 0 0;
+  color: var(--color-muted);
+}
+
+.qa-same-amount__form {
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.75rem, 4vw, 3rem);
+}
+
+.qa-same-amount__money {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(14rem, 0.75fr);
+  gap: clamp(1.5rem, 4vw, 3rem);
+}
+
+.qa-same-amount__money .qa-text-input {
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-weight: 450;
+  letter-spacing: var(--qa-track-display);
+}
+
+.qa-same-amount__destination-fieldset {
+  min-width: 0;
+  display: grid;
+  gap: var(--qa-space-4);
+  padding: 0;
+  border: 0;
+}
+
+.qa-same-amount__choice-panel {
+  padding-block: var(--qa-space-4);
+  border-block: 1px solid var(--qa-hairline);
+}
+
+.qa-same-amount__choice-panel > div,
+.qa-same-amount__choice-panel .qa-same-amount__choices {
+  display: grid;
+  gap: var(--qa-space-5);
+}
+
+.qa-same-amount__choice-panel fieldset,
+.qa-same-amount__choice-panel > div > div {
+  min-width: 0;
+  display: grid;
+  /* Sixty places: as many columns as the text allows, two of them on a phone. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+  gap: 0 clamp(1rem, 3vw, 2rem);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.qa-same-amount__choice-panel legend,
+.qa-same-amount__choice-panel > div > div > label:first-child:not(:has(input)) {
+  grid-column: 1 / -1;
+  color: var(--color-tertiary);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.qa-same-amount__choice-panel label {
+  min-height: 3rem;
+  display: flex;
+  align-items: center;
+  gap: var(--qa-space-3);
+  padding-block: var(--qa-space-3);
+  border-block-start: 1px solid var(--qa-hairline);
+  color: var(--color-ink);
+  cursor: pointer;
+  font-size: 0.88rem;
+}
+
+.qa-same-amount__choice-panel input[type="checkbox"] {
+  inline-size: 1.05rem;
+  block-size: 1.05rem;
+  flex: 0 0 auto;
+  accent-color: var(--color-brand);
+}
+
+.qa-same-amount__action {
+  display: flex;
+  align-items: center;
+  gap: var(--qa-space-6);
+}
+
+.qa-same-amount__action > p {
+  max-width: 46rem;
+  margin: 0;
+  color: var(--color-tertiary);
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+
+.qa-same-amount__money .qa-field {
+  align-content: start;
+}
+
+.qa-same-amount__results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 72rem;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  margin-block-start: clamp(1.75rem, 4vw, 3rem);
+}
+
+.qa-same-amount__results > * {
+  margin-block: 0;
+}
+
+.qa-shell .qa-same-amount__results > h2 {
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+}
+
+.qa-same-amount__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: clamp(1rem, 2.5vw, 2rem);
+}
+
+/* Four places make two even rows, never three and a lonely one. */
+@media (min-width: 60rem) {
+  .qa-same-amount__grid:has(> :nth-child(4)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.qa-same-amount-card > .qa-landmark-cover {
+  margin: 0;
+  border-radius: 0;
+}
+
+.qa-same-amount-card__payment {
+  color: var(--color-muted);
+}
+
+.qa-same-amount-card__payment summary {
+  display: flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  color: var(--color-ink);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.qa-same-amount-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--qa-space-3);
+}
+
+.qa-same-amount-card__actions > .qa-saved-row__text-action {
+  margin-inline: var(--qa-space-2);
+}
+
+.qa-same-amount__caveat {
+  max-width: 48rem;
+  color: var(--color-muted);
+}
+
+@media (max-width: 52rem) {
+  .qa-same-amount__money {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 36rem) {
+  .qa-same-amount__action {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .qa-same-amount-card__actions > a {
+    inline-size: 100%;
+    margin-inline: 0;
+  }
+}

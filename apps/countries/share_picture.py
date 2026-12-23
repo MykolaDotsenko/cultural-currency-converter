@@ -42,6 +42,7 @@ _FACES = {
         "inter-latin-ext-wght-normal",
         "inter-cyrillic-wght-normal",
         "inter-greek-wght-normal",
+        "noto-sans-tc-credits",
     ),
 }
 # A currency sign missing from the serif may still come from the sans.
@@ -449,6 +450,173 @@ def draw_cover_poster(cover: CoverPoster) -> bytes:
         )
     output = BytesIO()
     canvas.save(output, format="JPEG", quality=90, subsampling=0, optimize=True)
+    return output.getvalue()
+
+
+@dataclass(frozen=True, slots=True)
+class PlateLine:
+    """What the sum buys there: the purchase and how many of it."""
+
+    label: str
+    count: str
+
+
+@dataclass(frozen=True, slots=True)
+class PlacePlate:
+    """One place on a comparison: its photograph above a plate in its own ink."""
+
+    name: str
+    figure: str
+    lines: tuple[PlateLine, ...]
+    ink: str
+    currency_code: str
+    photo: Path | None = None
+    photo_caption: str = ""
+
+
+@dataclass(frozen=True, slots=True)
+class PlacesPicture:
+    title: str
+    places: tuple[PlacePlate, ...]
+    footnote: str
+
+
+_PLACES_PHOTO_HEIGHT = 240
+_PLACES_TITLE_HEIGHT = 98
+_PLACES_FOOT_HEIGHT = 50
+
+
+def _fitted_plates(
+    texts: list[str], role: str, weight: int, width: float, sizes: tuple[int, ...], limit: int
+) -> tuple[int, list[list[str]]]:
+    """One size for the same line of every plate, so no place looks more important."""
+
+    size = min(_fitted(text, role, weight, width, sizes, limit)[0] for text in texts)
+    return size, [_wrap(text, role, size, weight, width, limit) for text in texts]
+
+
+def draw_places_picture(card: PlacesPicture) -> bytes:
+    """The same sum in two to four places, side by side and of equal size."""
+
+    canvas = Image.new("RGB", (WIDTH, HEIGHT), DEFAULT_INK)
+    count = len(card.places)
+    column = WIDTH // count
+    pad = 40 if count == 2 else 26
+    width = column - 2 * pad
+    plate_top = _PLACES_PHOTO_HEIGHT + _PLACES_TITLE_HEIGHT
+    plate_height = HEIGHT - plate_top - _PLACES_FOOT_HEIGHT
+    for index, place in enumerate(card.places):
+        left = index * column
+        plate = Image.new("RGB", (column, plate_height), place.ink)
+        radius = 190
+        plate.paste(
+            _GOLD,
+            (column - radius - 20, plate_height // 2 - radius),
+            _rosette(place.currency_code, radius).point(
+                [round(value * 0.22) for value in range(256)]
+            ),
+        )
+        canvas.paste(plate, (left, plate_top))
+        if place.photo is not None:
+            with Image.open(place.photo) as source:
+                photo = ImageOps.fit(
+                    source.convert("RGB"),
+                    (column, _PLACES_PHOTO_HEIGHT),
+                    Image.Resampling.LANCZOS,
+                    # A wide strip keeps the top of a tower and drops the ground.
+                    centering=(0.5, 0.3),
+                )
+            canvas.paste(photo, (left, 0))
+
+    draw = ImageDraw.Draw(canvas)
+    if captions := [place.photo_caption for place in card.places if place.photo_caption]:
+        size, rows = _fitted_plates(captions, "text", 500, width, (17, 16, 15, 14), 2)
+        band = 21 * max(len(lines) for lines in rows) + 16
+        shade = Image.new("L", (WIDTH, band), 205)
+        canvas.paste(DEFAULT_INK, (0, _PLACES_PHOTO_HEIGHT - band), shade)
+        for index, place in enumerate(card.places):
+            if not place.photo_caption:
+                continue
+            for step, row in enumerate(_wrap(place.photo_caption, "text", size, 500, width, 2)):
+                spot = (index * column + pad, _PLACES_PHOTO_HEIGHT - band + 23 + 21 * step)
+                _write(draw, spot, row, role="text", size=size, weight=500, fill=_PAPER)
+
+    title = _spelled(card.title)
+    role = _title_role(title)
+    title_size, title_rows = _fitted(title, role, 450, WIDTH - 80, (62, 56, 50, 45, 40), 1)
+    if title_rows[0].endswith("\u2026"):
+        title_size, title_rows = _fitted(title, role, 450, WIDTH - 80, (40, 36, 32), 2)
+    y = _PLACES_PHOTO_HEIGHT + (_PLACES_TITLE_HEIGHT - title_size * 1.1 * len(title_rows)) / 2
+    for text in title_rows:
+        y += title_size * 1.1
+        at = (40, y - title_size * 0.24)
+        _write(draw, at, text, role=role, size=title_size, weight=450, fill=_PAPER)
+
+    name_size, names = _fitted_plates(
+        [place.name for place in card.places], "text", 650, width, (28, 26, 24, 22, 20), 1
+    )
+    figure_size, figures = _fitted_plates(
+        [_spelled(place.figure) for place in card.places],
+        "display",
+        460,
+        width,
+        (72, 66, 60, 52, 46, 40, 34, 28),
+        1,
+    )
+    # A narrow plate stacks the purchase over its count instead of making both too small to read.
+    stacked = count > 2
+    shown = [
+        [
+            (line.label, line.count) if stacked else (f"{line.label}: {line.count}",)
+            for line in place.lines
+        ]
+        for place in card.places
+    ]
+    last = [_spelled(rows[-1]) for lines in shown for rows in lines]
+    line_size = (
+        _fitted_plates(last, "text", 500, width, (30, 28, 26, 24, 22, 20), 1)[0] if last else 0
+    )
+    for index in range(count):
+        left = index * column + pad
+        y = plate_top + 44.0
+        _write(
+            draw, (left, y), names[index][0], role="text", size=name_size, weight=650, fill=_GOLD
+        )
+        y += 16 + figure_size * 0.86
+        _write(
+            draw,
+            (left, y),
+            figures[index][0],
+            role="display",
+            size=figure_size,
+            weight=460,
+            fill=_PAPER,
+        )
+        y += 14
+        for words in shown[index]:
+            if stacked:
+                y += 27
+                _write(draw, (left, y), words[0], role="text", size=20, weight=500, fill=_SOFT)
+            y += line_size * (1.1 if stacked else 1.3)
+            row = _wrap(_spelled(words[-1]), "text", line_size, 500, width, 1)[0]
+            _write(draw, (left, y), row, role="text", size=line_size, weight=500, fill=_PAPER)
+    for index in range(1, count):
+        draw.line((index * column, 0, index * column, _PLACES_PHOTO_HEIGHT), fill=_GOLD, width=2)
+        draw.line(
+            (index * column, plate_top, index * column, HEIGHT - _PLACES_FOOT_HEIGHT), _GOLD, 2
+        )
+    for edge in (_PLACES_PHOTO_HEIGHT, HEIGHT - _PLACES_FOOT_HEIGHT):
+        draw.line((0, edge, WIDTH, edge), fill=_GOLD, width=2)
+
+    brand = "Cultural Currency"
+    room = WIDTH - 80 - _length(brand, "text", 20, 650) - 40
+    foot_size, foot = _fitted(_spelled(card.footnote), "text", 450, room, (20, 19, 18, 17), 1)
+    base = HEIGHT - 19
+    _write(draw, (40, base), foot[0], role="text", size=foot_size, weight=450, fill=_SOFT)
+    end = WIDTH - 40 - _length(brand, "text", 20, 650)
+    _write(draw, (end, base), brand, role="text", size=20, weight=650, fill=_GOLD)
+    output = BytesIO()
+    canvas.save(output, format="JPEG", quality=88, subsampling=0, optimize=True)
     return output.getvalue()
 
 

@@ -7,6 +7,7 @@ from django.shortcuts import render
 from django.urls import reverse
 from django.views.decorators.http import require_GET
 
+from apps.common.security import PRIVATE_ADDRESS_POLICY
 from apps.countries.share_picture import draw_share_picture, picture_response
 from apps.culture.trip_in_year_presentation import country_using, trip_in_year_link
 from apps.travel.models import SavedScenarioKind
@@ -27,7 +28,7 @@ def _private_share_headers(response: HttpResponse) -> HttpResponse:
     response["Cache-Control"] = "private, no-store"
     response["Pragma"] = "no-cache"
     response["X-Robots-Tag"] = "noindex, nofollow"
-    response["Referrer-Policy"] = "no-referrer"
+    response["Referrer-Policy"] = PRIVATE_ADDRESS_POLICY
     return response
 
 

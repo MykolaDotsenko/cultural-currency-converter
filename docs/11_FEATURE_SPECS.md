@@ -32,7 +32,6 @@ Scores (0–100) are the review's judgement of how much a feature adds to distin
 | T-07 | Push and email reminders | 89 | keeps up | T-01, scheduler |
 | T-08 | Public pages for search and links | 88 | keeps up | T-01 |
 | T-09 | "Where 100 goes further" collections | 87 | raises | ADR-030 |
-| T-10 | Share a comparison | 85 | raises | — |
 | T-11 | Ukrainian and other languages | 84 | keeps up | Cyrillic typeface |
 | T-12 | Ask your own question | 82 | keeps up | ADR-030 |
 | T-13 | Ukraine and the hryvnia | 81 | raises slightly | five photographs, sources |
@@ -44,7 +43,7 @@ Scores (0–100) are the review's judgement of how much a feature adds to distin
 | T-19 | Travel Pro | 68 | none | T-17, T-18 |
 | T-23 | Partner links | 45 | none | T-19 |
 
-Suggested order: T-01 → T-02 with T-05 → T-04 → T-08, T-10, T-09, T-15, T-17 → T-16, T-14, T-07 → T-06, T-13 → T-11, T-12 → the rest.
+Suggested order: T-01 → T-02 with T-05 → T-04 → T-08, T-09, T-15, T-17 → T-16, T-14, T-07 → T-06, T-13 → T-11, T-12 → the rest.
 
 ---
 
@@ -149,18 +148,6 @@ Suggested order: T-01 → T-02 with T-05 → T-04 → T-08, T-10, T-09, T-15, T-
 **Boundaries:** ADR-030. Never one overall "cheapest country" list. Compare only rows of the same category, unit and source class observed within twelve months of each other.
 
 **Done when:** each row shows why it is there; a place without a comparable price is left out and counted.
-
-## T-10 — Share a comparison
-
-**Outcome:** "600 € in Warsaw or Copenhagen?" as a picture for a friend.
-
-**Today:** cards exist for a conversion, a saved trip and the time machine.
-
-**Build:** a signed snapshot of a two-place comparison and of Same Amount, in the pattern of `share_snapshot`: amount, places, two or three price pairs, dates and sources. Opening it makes no provider call and starts a fresh comparison in one tap.
-
-**Boundaries:** no account, trip dates, notes or spending. No winner in the headline.
-
-**Done when:** a changed token fails; the card reads at phone size; the preview follows T-08.
 
 ## T-11 — Ukrainian and other languages
 

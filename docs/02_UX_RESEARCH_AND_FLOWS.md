@@ -271,7 +271,7 @@ Current Explore actions can:
 - open the canonical Converter or City Money Profile with exact country/city scope;
 - seed exactly one side of Destination Comparison without choosing a peer;
 - save/remove reviewed country/city identity in browser-local My Places;
-- open Same Amount Across Destinations, where one source amount is viewed across two to four explicit destinations without ranking;
+- open Same Amount Across Destinations, where one source amount is viewed across two to four explicit destinations without ranking, and share the result as a picture whose page starts a fresh comparison in one tap;
 - request a bounded contextual AI explanation only after the user explicitly chooses a reviewed destination and server-approved intent.
 
 Explore GET itself performs no live FX or AI call. The AI POST rebuilds trusted current context server-side and sends only a bounded structured fact packet; it cannot manufacture discovery cards, FX, prices, payment guidance, affordability, PPP or rankings.

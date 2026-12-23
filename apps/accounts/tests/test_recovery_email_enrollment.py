@@ -63,7 +63,7 @@ class RecoveryEmailWebTests(TestCase):
         link = self._link()
         page = self.client.get(link)
         self.assertEqual(page.status_code, 200)
-        self.assertEqual(page["Referrer-Policy"], "no-referrer")
+        self.assertEqual(page["Referrer-Policy"], "same-origin")
         self.assertEqual(page["Cache-Control"], "no-store")
         pending.refresh_from_db()
         self.assertIsNone(pending.verified_at)

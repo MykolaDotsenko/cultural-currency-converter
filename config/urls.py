@@ -57,6 +57,8 @@ from apps.exchange.views import (
     save_usual_day,
     share_conversion_card,
     share_conversion_card_picture,
+    share_places_card,
+    share_places_card_picture,
     shopping_calculation,
     usual_day,
     usual_day_picture,
@@ -162,6 +164,8 @@ urlpatterns = [
     path("picker/options/", picker_options, name="picker_options"),
     path("conversion/explain/", conversion_explanation, name="conversion_explanation"),
     path("share/conversion/", share_conversion_card, name="share_conversion_card"),
+    path("share/places/", share_places_card, name="share_places_card"),
+    path("share/places/card.jpg", share_places_card_picture, name="share_places_card_picture"),
     path("share/travel/", scenario_share_card, name="share_scenario_card"),
     path(
         "share/travel/card.jpg",
