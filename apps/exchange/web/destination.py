@@ -12,6 +12,7 @@ from django.views.decorators.http import require_http_methods
 
 from apps.accounts.preferences import home_currency_code
 from apps.exchange.forms import DestinationModeForm, parse_amount_text
+from apps.exchange.web.place_preview import describe_place, suggested_places
 
 logger = logging.getLogger("cultural_currency.exchange")
 
@@ -87,6 +88,8 @@ def destination_mode_view(request: HttpRequest) -> HttpResponse:
         {
             "form": form,
             "reference_data_ready": form.reference_data_ready,
+            "place": describe_place(str(form["destination"].value() or ""), form.places),
+            "suggested_places": suggested_places(form.places),
             "replanned_from_history": (
                 request.method == "GET" and request.GET.get("from_history") == "1"
             ),

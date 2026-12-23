@@ -105,7 +105,7 @@
         <div class="qa-tour__stage">
           <div class="qa-tour__years">
             {% include "components/country/landmark_cover.html" with scene=there_scene modern_photo=True modifier="tour-year" sizes="(min-width: 60rem) 44rem, 100vw" %}
-            {% include "components/country/landmark_cover.html" with scene=trip.scene modern_photo=trip.modern_photo modifier="tour-year" sizes="(min-width: 60rem) 44rem, 100vw" %}
+            {% include "components/country/landmark_cover.html" with scene=trip.scene modern_photo=trip.modern_photo lazy=True modifier="tour-year" sizes="(min-width: 60rem) 44rem, 100vw" %}
             <p class="qa-tour__counter" aria-hidden="true"></p>
           </div>
           <div class="qa-tour__words">

@@ -45,10 +45,12 @@
         <a class="qa-primary-button"
            href="{{ city_profile.converter_url }}">Convert for {{ city_profile.city_name }}</a>
         <a class="qa-secondary-button" href="{{ city_profile.budget_url }}">Build a budget</a>
-        <a class="qa-city-profile__text-action"
-           href="{{ city_profile.compare_url }}">Compare this city</a>
-        <a class="qa-saved-row__text-action"
-           href="{% url 'country_money_profile' city_profile.country_code %}">Country money guide</a>
+        <div class="qa-city-profile__hero-links">
+          <a class="qa-city-profile__text-action"
+             href="{{ city_profile.compare_url }}">Compare this city</a>
+          <a class="qa-city-profile__text-action"
+             href="{% url 'country_money_profile' city_profile.country_code %}">Country money guide</a>
+        </div>
       </div>
     </section>
     <nav class="qa-guide-map"

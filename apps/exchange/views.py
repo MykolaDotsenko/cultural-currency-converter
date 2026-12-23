@@ -28,6 +28,7 @@ from apps.exchange.web.how_it_works import how_it_works_view
 from apps.exchange.web.money_feel import money_feel_picture_view, money_feel_view
 from apps.exchange.web.payment_estimate import payment_estimate_view
 from apps.exchange.web.picker import picker_options_view
+from apps.exchange.web.place_preview import place_preview_view
 from apps.exchange.web.quick_phrase import quick_phrase_view
 from apps.exchange.web.same_amount import same_amount_destinations_view
 from apps.exchange.web.share import (
@@ -58,6 +59,10 @@ def converter(request: HttpRequest) -> HttpResponse:
 
 def quick_phrase(request: HttpRequest) -> HttpResponse:
     return quick_phrase_view(request)
+
+
+def place_preview(request: HttpRequest) -> HttpResponse:
+    return place_preview_view(request)
 
 
 def destination_mode(request: HttpRequest) -> HttpResponse:

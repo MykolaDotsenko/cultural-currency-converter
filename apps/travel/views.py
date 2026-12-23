@@ -16,6 +16,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from apps.accounts.preferences import recent_history_enabled
 from apps.countries.models import CountryCurrency, Currency
+from apps.countries.scene_presentation import landmark_of_the_day
 from apps.culture.models import TypicalPrice, TypicalPriceCategory
 from apps.culture.price_quality import PRICE_CONTEXT_MAX_AGE
 from apps.culture.provenance import is_valid_provenance_url
@@ -467,6 +468,7 @@ def saved_state(request: HttpRequest) -> HttpResponse:
         "travel/saved_state.html",
         {
             "saved_trip_focus": saved_trip_focus,
+            "welcome_scene": landmark_of_the_day(timezone.localdate()),
             "account_scenario_rows": scenario_rows,
             "account_saved_currency_rows": _saved_currency_rows(request.user)
             if authenticated

@@ -77,7 +77,7 @@ def test_destination_mode_get_is_destination_first_and_provider_free(
     assert b"Start with the place." in response.content
     assert b"Tokyo, Japan" in response.content
     assert b"JPY" in response.content
-    assert b"No rate is requested on this page." in response.content
+    assert b'id="destination-preview"' in response.content
     provider_factory.assert_not_called()
 
 

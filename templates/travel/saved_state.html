@@ -56,6 +56,23 @@
         {% include "travel/returning_trip_home.html" with returning_trip_home=saved_trip_focus %}
       </section>
     {% endif %}
+    <section class="qa-saved-welcome" aria-labelledby="saved-welcome-title">
+      {% if welcome_scene %}
+        {% include "components/country/landmark_cover.html" with scene=welcome_scene modifier="welcome" lazy=True sizes="(min-width: 60rem) 36rem, 100vw" %}
+      {% endif %}
+      <div class="qa-saved-welcome__copy">
+        <h2 id="saved-welcome-title">Nothing saved yet</h2>
+        <p>
+          Keep a trip and see what has changed when you come back: the rate, the days left, the money
+          left. Places, pairs and conversions you want again will wait here too.
+        </p>
+        <div class="qa-saved-row__actions">
+          <a class="qa-primary-button" href="{% url 'destination_mode' %}">Plan a trip</a>
+          <a class="qa-secondary-button" href="{% url 'converter' %}">Convert money</a>
+          <a class="qa-secondary-button" href="{% url 'explore' %}">Look at places</a>
+        </div>
+      </div>
+    </section>
     {% include "travel/device_trips.html" %}
     {% if user.is_authenticated %}
       <section class="qa-saved-section" aria-labelledby="saved-scenarios-title">

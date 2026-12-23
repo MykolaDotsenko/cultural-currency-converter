@@ -66,6 +66,34 @@
               action="{% url 'destination_comparison' %}"
               class="qa-destination-comparison__form">
           {% csrf_token %}
+          <div class="qa-destination-comparison__destinations">
+            <div class="qa-destination-comparison__half">
+              <div id="left-preview">
+                {% include "components/country/place_preview.html" with place=left_place order="first" %}
+              </div>
+              <label class="qa-field{% if form.left_destination.errors %} qa-field--error{% endif %}">
+                <span class="qa-field__label">{{ form.left_destination.label }}</span>
+                {{ form.left_destination }}
+                {% if form.left_destination.errors %}
+                  <span class="qa-field__message qa-field__message--error"
+                        id="left_destination-error">{{ form.left_destination.errors.0 }}</span>
+                {% endif %}
+              </label>
+            </div>
+            <div class="qa-destination-comparison__half">
+              <div id="right-preview">
+                {% include "components/country/place_preview.html" with place=right_place order="second" %}
+              </div>
+              <label class="qa-field{% if form.right_destination.errors %} qa-field--error{% endif %}">
+                <span class="qa-field__label">{{ form.right_destination.label }}</span>
+                {{ form.right_destination }}
+                {% if form.right_destination.errors %}
+                  <span class="qa-field__message qa-field__message--error"
+                        id="right_destination-error">{{ form.right_destination.errors.0 }}</span>
+                {% endif %}
+              </label>
+            </div>
+          </div>
           <div class="qa-destination-comparison__money">
             <label class="qa-field{% if form.amount.errors %} qa-field--error{% endif %}">
               <span class="qa-field__label">{{ form.amount.label }}</span>
@@ -74,7 +102,7 @@
                 <span class="qa-field__message qa-field__message--error"
                       id="amount-error">{{ form.amount.errors.0 }}</span>
               {% else %}
-                <span class="qa-field__message">The same amount goes to both places.</span>
+                <span class="qa-field__message">The same sum goes to both places.</span>
               {% endif %}
             </label>
             <label class="qa-field{% if form.source_currency.errors %} qa-field--error{% endif %}">
@@ -86,26 +114,6 @@
               {% endif %}
             </label>
           </div>
-          <div class="qa-destination-comparison__destinations">
-            <label class="qa-field{% if form.left_destination.errors %} qa-field--error{% endif %}">
-              <span class="qa-field__label">{{ form.left_destination.label }}</span>
-              {{ form.left_destination }}
-              {% if form.left_destination.errors %}
-                <span class="qa-field__message qa-field__message--error"
-                      id="left_destination-error">{{ form.left_destination.errors.0 }}</span>
-              {% else %}
-                <span class="qa-field__message">A city has its own prices; a country uses national ones.</span>
-              {% endif %}
-            </label>
-            <label class="qa-field{% if form.right_destination.errors %} qa-field--error{% endif %}">
-              <span class="qa-field__label">{{ form.right_destination.label }}</span>
-              {{ form.right_destination }}
-              {% if form.right_destination.errors %}
-                <span class="qa-field__message qa-field__message--error"
-                      id="right_destination-error">{{ form.right_destination.errors.0 }}</span>
-              {% endif %}
-            </label>
-          </div>
           <div class="qa-destination-comparison__trip">
             <label class="qa-field{% if form.duration_days.errors %} qa-field--error{% endif %}">
               <span class="qa-field__label">{{ form.duration_days.label }}</span>
@@ -114,8 +122,7 @@
                 <span class="qa-field__message qa-field__message--error"
                       id="duration_days-error">{{ form.duration_days.errors.0 }}</span>
               {% endif %}
-              <span class="qa-field__message"
-                    id="duration_days-hint">Days, the same in both places.</span>
+              <span class="qa-field__message" id="duration_days-hint">Days</span>
             </label>
             <label class="qa-field{% if form.travelers.errors %} qa-field--error{% endif %}">
               <span class="qa-field__label">{{ form.travelers.label }}</span>
@@ -124,13 +131,13 @@
                 <span class="qa-field__message qa-field__message--error"
                       id="travelers-error">{{ form.travelers.errors.0 }}</span>
               {% endif %}
-              <span class="qa-field__message" id="travelers-hint">The same in both places.</span>
+              <span class="qa-field__message" id="travelers-hint">People</span>
             </label>
           </div>
           <fieldset class="qa-destination-comparison__basket">
             <legend class="qa-field__label">A normal day</legend>
-            <p class="qa-field__message">
-              How much of each one person has in a day. Change it to match your own habits.
+            <p class="qa-field__message" id="comparison-day-hint">
+              How many of each one person has in a day. Change them to match your habits.
             </p>
             <div class="qa-destination-comparison__basket-grid">
               {% for field in comparison_category_fields %}
@@ -141,14 +148,13 @@
                     <span class="qa-field__message qa-field__message--error"
                           id="{{ field.html_name }}-error">{{ field.errors.0 }}</span>
                   {% endif %}
-                  <span class="qa-field__message" id="{{ field.html_name }}-hint">Times a day</span>
                 </label>
               {% endfor %}
             </div>
           </fieldset>
           <div class="qa-destination-comparison__action">
             <button class="qa-primary-button" type="submit">Compare destinations</button>
-            <p>Rates are requested only after you submit. Each side shows its own rate, date and source.</p>
+            <p>Each side shows its own rate, date and source.</p>
           </div>
         </form>
       {% else %}

@@ -24,6 +24,7 @@ from apps.exchange.comparison import (
 from apps.exchange.comparison_presentation import build_destination_comparison_component
 from apps.exchange.comparison_snapshot import build_saved_comparison_token
 from apps.exchange.forms import DestinationComparisonForm
+from apps.exchange.web.place_preview import describe_place
 
 LatestGatewayFactory = Callable[[], LatestQuoteGateway]
 
@@ -251,6 +252,10 @@ def destination_comparison_view(
         {
             "form": form,
             "comparison_category_fields": _comparison_category_fields(form),
+            "left_place": describe_place(str(form["left_destination"].value() or ""), form.places),
+            "right_place": describe_place(
+                str(form["right_destination"].value() or ""), form.places
+            ),
             "comparison": comparison_component,
             "comparison_error": comparison_error,
             "comparison_save_token": comparison_save_token,

@@ -1,0 +1,50 @@
+{% load engraving static %}
+<div class="qa-place-preview{% if order %} qa-place-preview--half{% endif %}"
+     {% if place %}data-country-theme="{{ place.theme }}"{% endif %}>
+  {% if place %}
+    {% if place.scene %}
+      {% include "components/country/landmark_cover.html" with scene=place.scene modifier="preview" lazy=comparison sizes="(min-width: 60rem) 36rem, 100vw" %}
+    {% endif %}
+    {% if not order or not place.scene %}
+      <div class="qa-note-plate qa-place-preview__plate">
+        {% engraving place.currency_code "note" %}
+        <p class="qa-place-preview__name">
+          {{ place.name }}{% if place.country_name %}, {{ place.country_name }}{% endif %}
+        </p>
+        <p>You will pay in {{ place.currency_name }} · {{ place.currency_code }}</p>
+        <p>
+          <a href="{{ place.guide_url }}">Prices and paying there</a>
+        </p>
+      </div>
+    {% endif %}
+  {% elif order %}
+    <div class="qa-note-plate qa-place-preview__plate qa-place-preview__plate--waiting">
+      {% engraving "CCC" "note" %}
+      <p class="qa-place-preview__name">Your {{ order }} place</p>
+    </div>
+  {% elif suggested_places %}
+    <p class="qa-place-preview__lead">Or start with one of these</p>
+    <ul class="qa-place-preview__picks">
+      {% for pick in suggested_places %}
+        <li>
+          <span class="qa-place-preview__tile qa-place-preview__tile--{{ pick.tile }}">
+            <img src="{% static 'images/suggested-places.webp' %}"
+                 width="1120"
+                 height="840"
+                 alt=""
+                 decoding="async">
+          </span>
+          <a href="{% url 'destination_mode' %}?destination={{ pick.token|urlencode }}"
+             data-pick-place="{{ pick.token }}">{{ pick.name }}</a>
+          <span>{{ pick.currency_name }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+    <p class="qa-place-preview__credits">
+      Photos:
+      {% for pick in suggested_places %}
+        <a href="{{ pick.scene.source_url }}">{{ pick.scene.author_line }}</a>{% if not forloop.last %};{% endif %}
+      {% endfor %}
+    </p>
+  {% endif %}
+</div>

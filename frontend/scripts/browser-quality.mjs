@@ -279,6 +279,8 @@ async function waitForFinishedMotion(page) {
     Promise.allSettled(
       document
         .getAnimations()
+        // Motion that follows the scroll never finishes by itself.
+        .filter((motion) => motion.timeline === document.timeline)
         .filter((motion) => motion.effect?.getComputedTiming().endTime !== Infinity)
         .map((motion) => motion.finished),
     ),
@@ -1544,12 +1546,18 @@ async function assertSavedStateFlow(page) {
     (await neutralStatus.getAttribute("data-storage-tone")) === "neutral",
     "saved-state/empty: ordinary local-storage metadata should remain visually neutral",
   );
-  for (const label of ["Explore destinations", "Convert a pair", "Start a conversion"]) {
+  const welcome = page.locator(".qa-saved-welcome");
+  await welcome.waitFor();
+  for (const label of ["Plan a trip", "Convert money", "Look at places"]) {
     assert(
-      (await page.getByRole("link", { name: label, exact: true }).count()) === 1,
-      `saved-state/empty: missing bounded next action ${label}`,
+      (await welcome.getByRole("link", { name: label, exact: true }).count()) === 1,
+      `saved-state/empty: missing next action ${label}`,
     );
   }
+  assert(
+    (await page.locator(".qa-saved-empty:visible").count()) <= 1,
+    "saved-state/empty: empty shelves should stay hidden behind one welcome",
+  );
 
   const sampleState = {
     version: 1,
@@ -4207,13 +4215,41 @@ async function assertCountryGallery(page, label) {
   await page.evaluate(() => scrollTo(0, 0));
 }
 
+async function assertPlanFlow(page) {
+  const form = page.locator(".qa-plan__form");
+  const preview = page.locator("#destination-preview");
+  await form.locator('input[name="amount"]').fill("260");
+  await preview.getByRole("link", { name: "Paris", exact: true }).click();
+  await preview.getByText("Paris, France", { exact: true }).waitFor();
+  assert(
+    (await form.locator('select[name="destination"]').inputValue()) === "FR:paris" &&
+      (await form.locator('input[name="amount"]').inputValue()) === "260",
+    "destination-mode: a suggested place lost the amount already typed",
+  );
+  assert(
+    await form.locator('select[name="destination"]').evaluate((e) => e === document.activeElement),
+    "destination-mode: focus was lost after a suggested place was chosen",
+  );
+  await form.locator('select[name="destination"]').selectOption("NO");
+  await preview.getByText("Norway", { exact: true }).waitFor();
+  await waitForFinishedMotion(page);
+  await assertAxe(page, "destination-mode/chosen");
+}
+
 async function assertDestinationComparisonQuality(page) {
   const form = page.locator(".qa-destination-comparison__form");
   await form.waitFor();
 
+  const before = await page.locator("#left-preview").innerHTML();
+
   await form.locator('input[name="amount"]').fill("500");
   await form.locator('select[name="source_currency"]').selectOption("EUR");
   await form.locator('select[name="left_destination"]').selectOption("JP:tokyo");
+  await page.locator("#left-preview [data-landmark-cover]").waitFor();
+  assert(
+    (await page.locator("#left-preview").innerHTML()) !== before,
+    "destination-comparison: the first photograph did not follow the choice",
+  );
   await form.locator('select[name="right_destination"]').selectOption("NO");
   await form.locator("#id_duration_days").fill("3");
   await form.locator("#id_travelers").fill("1");
@@ -4657,6 +4693,7 @@ try {
       }
 
       if (["wide-1440", "mobile-390"].includes(viewport.name)) {
+        if (surface.name === "destination-mode") await assertPlanFlow(page);
         if (surface.name === "usual-day") await assertUsualDayFlow(page, consoleErrors);
         if (surface.name === "money-feel") await assertMoneyFeelFlow(page);
         if (surface.name === "trip-in-year") await assertTripInYearFlow(page);

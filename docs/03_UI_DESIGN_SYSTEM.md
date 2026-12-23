@@ -73,6 +73,12 @@ The same photographs identify a place elsewhere: country cards in Explore, the c
 
 With 30 countries the Explore directory is long, so it opens with a plain index: one row per region, every country a direct link to its guide. The region name jumps to its photo cards further down. It is ordinary HTML, works without JavaScript and names no country as better or cheaper. A card offers Convert and Compare next to the city whose prices were checked; the country itself keeps only its guide and Save.
 
+On a phone the index keeps only the region names, because the cards follow right below. The cards stand two in a row there and three or four on a wide screen; when a region would end in a gap, its first country takes the free space. A card is a photograph, a name and one row per city. The whole photograph opens the guide, saving is one round mark with its full name for screen readers, and photo credits are listed once under the directory.
+
+### Place beside a form
+
+Plan and Compare show the chosen place while the form is still being filled in: a photograph with its landmark name and credit, and on Plan the engraved plate with the currency. In Compare each half waits as an engraved plate until its place is chosen. The preview reads names and photographs only, never a rate. The four suggestions on Plan share one picture file (`scripts/build_suggested_places.py`), so they cost one request.
+
 ### Price list
 
 Country and city guides show everyday prices as one list, like a menu: the item on the left, the amount in the display face on the right. The place is the heading ("In Istanbul", "Across Türkiye, an estimate"), so a city price and a national estimate never share a list. Source, date, quality and confidence stand once below the list; when a list has several sources, each names the prices it covers. Empty decimals are dropped, real ones stay.

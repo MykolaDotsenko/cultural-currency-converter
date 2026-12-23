@@ -49,6 +49,7 @@ from apps.exchange.views import (
     money_feel_picture,
     payment_estimate,
     picker_options,
+    place_preview,
     quick_phrase,
     same_amount_destinations,
     save_usual_day,
@@ -131,6 +132,7 @@ urlpatterns = [
     path("", converter, name="converter"),
     path("say/", quick_phrase, name="quick_phrase"),
     path("destination/", destination_mode, name="destination_mode"),
+    path("destination/place/", place_preview, name="place_preview"),
     path("compare/", destination_comparison, name="destination_comparison"),
     path("compare/explain/", comparison_explanation, name="comparison_explanation"),
     path(

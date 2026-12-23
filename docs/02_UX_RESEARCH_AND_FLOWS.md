@@ -210,6 +210,8 @@ Current UX rules:
 - manual destination selection is the baseline and requires no device location;
 - country choices resolve through current primary CountryCurrency relationships;
 - city choices use canonical active City records and preserve city scope into the converter;
+- choosing a place shows its photograph, its currency and a link to its guide beside the form at once; without scripts a link that already names a place shows the same;
+- while nothing is chosen, four well-known places can be picked with one tap, and an amount already typed stays;
 - the destination page itself does not request an FX rate;
 - the trusted conversion, provider attribution, effective date, stale state and downstream payment/budget semantics remain owned by the canonical converter/Money Context path;
 - changing the destination country or swapping sides clears stale city scope rather than applying a city to the wrong country;
@@ -290,7 +292,7 @@ Signed-in data should respect ownership. Cross-device recent history is separate
 
 **Current continuity slice:** Saved & recent now gives account-owned scenarios, SavedComparison, My Places, favourites and opt-in recent history a restrained hierarchy beside remaining browser-local places/favourites/recent conversions. For an authenticated user with an active/started/upcoming dated trip, the same provider-free continuity ranking used by converter home is promoted above the catalogue as **Continue your trip**. The focused scenario is not duplicated below it; opening and viewing the page never refreshes FX, while **Re-check reference rate** is a separate explicit CSRF-protected POST and later observations remain informational against the immutable original baseline. Remaining scenario rows are lifecycle-aware rather than dashboard-like: one concise active/upcoming/unscheduled/ended/shopping state, the date the newest observation was stored plus its effective reference date, and an explicit **Re-check rate** action only when the saved currency pair is currently re-checkable. Rows are stably grouped by travel relevance without changing persistence. Primary actions reopen canonical flows, destructive actions remain explicit, and browser-local place migration is opt-in. SavedComparison keeps the same trust distinction: **Reopen inputs** is provider-free and restores the form only; **Re-check now** explicitly submits the saved inputs through canonical Compare and requests current reference values.
 
-**Saved page order:** trips and plans come first, then comparisons, recent conversions, places, pairs and currencies. An empty list is one line with its next step. With an account, items kept only in this browser appear only when there are any, with one button that moves them; nothing is moved without it. Removing an item is always the quietest action in its row.
+**Saved page order:** trips and plans come first, then comparisons, recent conversions, places, pairs and currencies. A list appears once it holds something. While nothing is saved, one welcome with the landmark of the day and three next steps stands in for all of them; the form that adds a currency stays. With an account, items kept only in this browser appear only when there are any, with one button that moves them; nothing is moved without it. Removing an item is always the quietest action in its row.
 
 ### Actionable history
 

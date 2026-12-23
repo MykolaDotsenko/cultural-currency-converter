@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import date
+
 from django.templatetags.static import static
 
 from apps.countries.backdrops import BACKDROP_WIDTHS, COUNTRY_BACKDROPS, country_backdrop
@@ -22,6 +24,13 @@ def country_scene_component(country_code: str) -> dict[str, str] | None:
         "author_line": backdrop.author_line,
         "source_url": backdrop.source_url,
     }
+
+
+def landmark_of_the_day(day: date) -> dict[str, str] | None:
+    """Return a different landmark each day, the same one for everybody."""
+
+    codes = sorted(COUNTRY_BACKDROPS)
+    return country_scene_component(codes[day.toordinal() % len(codes)]) if codes else None
 
 
 def city_scene_component(country_code: str, city_slug: str) -> dict[str, str] | None:

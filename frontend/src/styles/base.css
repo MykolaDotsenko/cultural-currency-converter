@@ -1,4 +1,5 @@
 html {
+  accent-color: var(--color-brand);
   min-width: 320px;
   background: var(--color-canvas);
   color: var(--color-ink);

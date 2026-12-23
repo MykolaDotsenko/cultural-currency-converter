@@ -81,10 +81,12 @@ def test_unavailable_cache_never_leaves_the_provider_unmetered():
 
 
 def test_cache_key_contains_no_account_or_address():
+    # Longer than the hour number in the key, so the two can never match by chance.
+    account = 987654321012
     with patch("apps.exchange.ai_quota.cache.add", return_value=True) as add:
         consume_ai_quota(_request(), AIQuotaSurface.EXPLANATION)
-        consume_ai_quota(_request(user=User(pk=731)), AIQuotaSurface.EXPLANATION)
+        consume_ai_quota(_request(user=User(pk=account)), AIQuotaSurface.EXPLANATION)
 
     keys = [call.args[0] for call in add.call_args_list]
     assert "203.0.113.8" not in keys[0]
-    assert "731" not in keys[1].rsplit(":", 1)[0]
+    assert str(account) not in keys[1]

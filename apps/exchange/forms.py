@@ -4,6 +4,7 @@ import re
 from decimal import Decimal, InvalidOperation
 
 from django import forms
+from django.urls import reverse_lazy
 from django.utils import timezone
 
 from apps.countries.models import City, Country, CountryCurrency, Currency
@@ -150,6 +151,23 @@ def _destination_reference_choices() -> tuple[
     return currency_by_code, destination_by_token, currency_choices, destination_choices
 
 
+def _place_preview_attrs(target: str) -> dict[str, str]:
+    """Show the photograph of a place as soon as it is chosen."""
+
+    return {
+        "hx-get": reverse_lazy("place_preview"),
+        "hx-target": f"#{target}",
+        "hx-trigger": "change",
+        "hx-sync": "this:replace",
+    }
+
+
+def destination_reference() -> dict[str, DestinationResolution]:
+    """Every place a person may choose, by the value its option carries."""
+
+    return _destination_reference_choices()[1]
+
+
 def phrase_reference_data() -> tuple[
     tuple[PhraseCurrency, ...], tuple[PhrasePlace, ...], dict[str, int]
 ]:
@@ -214,7 +232,9 @@ class DestinationModeForm(forms.Form):
             }
         )
         self.fields["source_currency"].widget.attrs["class"] = "qa-native-select"
-        self.fields["destination"].widget.attrs["class"] = "qa-native-select"
+        self.fields["destination"].widget.attrs.update(
+            {"class": "qa-native-select", **_place_preview_attrs("destination-preview")}
+        )
 
         if not self.is_bound:
             self.initial.setdefault("amount", "100")
@@ -227,6 +247,10 @@ class DestinationModeForm(forms.Form):
     @property
     def reference_data_ready(self) -> bool:
         return bool(self._currency_by_code and self._destination_by_token)
+
+    @property
+    def places(self) -> dict[str, DestinationResolution]:
+        return self._destination_by_token
 
     def active_source_currency(self, code: str) -> Currency | None:
         """Resolve only currencies currently accepted by Destination Mode."""
@@ -1051,13 +1075,14 @@ class DestinationComparisonForm(BudgetInterpretationForm):
         self.fields["left_destination"].choices = destination_choices
         self.fields["right_destination"].choices = destination_choices
 
-        visible_categories = {category for category, _label in _COMPARISON_CATEGORY_OPTIONS}
+        labels = dict(_COMPARISON_CATEGORY_OPTIONS)
         for category, _label in TypicalPriceCategory.choices:
             field_name = self.units_field_name(category)
-            if category not in visible_categories:
+            if category not in labels:
                 self.fields.pop(field_name, None)
                 continue
-            self.fields[field_name].widget.attrs["aria-describedby"] = f"{field_name}-hint"
+            self.fields[field_name].label = labels[category]
+            self.fields[field_name].widget.attrs["aria-describedby"] = "comparison-day-hint"
 
         self.fields["amount"].widget.attrs.update(
             {
@@ -1068,8 +1093,10 @@ class DestinationComparisonForm(BudgetInterpretationForm):
             }
         )
         self.fields["source_currency"].widget.attrs["class"] = "qa-native-select"
-        self.fields["left_destination"].widget.attrs["class"] = "qa-native-select"
-        self.fields["right_destination"].widget.attrs["class"] = "qa-native-select"
+        for side in ("left", "right"):
+            self.fields[f"{side}_destination"].widget.attrs.update(
+                {"class": "qa-native-select", **_place_preview_attrs(f"{side}-preview")}
+            )
 
         self.order_fields(
             [
@@ -1097,6 +1124,10 @@ class DestinationComparisonForm(BudgetInterpretationForm):
     @property
     def reference_data_ready(self) -> bool:
         return bool(self._currency_by_code and len(self._destination_by_token) >= 2)
+
+    @property
+    def places(self) -> dict[str, DestinationResolution]:
+        return self._destination_by_token
 
     @property
     def comparison_categories(self) -> tuple[str, ...]:

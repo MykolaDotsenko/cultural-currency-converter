@@ -387,3 +387,22 @@ h2,
     gap: 0.15em;
   }
 }
+
+/* The two invitations under a result speak in the same voice as the rest of the page. */
+.qa-shell :is(.qa-ai-explanation-entry h3, #money-culture-entry-title) {
+  font-family: var(--font-display);
+  font-optical-sizing: none;
+  font-weight: 480;
+}
+
+.qa-shell .qa-result--empty {
+  padding-block-end: 0;
+}
+
+.qa-shell .qa-result--empty p {
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-optical-sizing: none;
+  font-size: 1.35rem;
+  margin-block-start: var(--qa-space-3);
+}
