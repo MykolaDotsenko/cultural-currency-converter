@@ -88,9 +88,7 @@ def upsert_scenario_notification_preference(
             and notification_type_value == ScenarioNotificationType.PRE_TRIP
             and scenario.travel_start_date is None
         ):
-            raise ScenarioNotificationPreferenceError(
-                "A pre-trip reminder requires a saved travel start date."
-            )
+            raise ScenarioNotificationPreferenceError("Add a start date to the trip first.")
 
         threshold_value: Decimal | None = None
         if notification_type_value == ScenarioNotificationType.RATE_ALERT:
@@ -108,7 +106,7 @@ def upsert_scenario_notification_preference(
                 )
                 if enabled and threshold_value is None:
                     raise ScenarioNotificationPreferenceError(
-                        "Choose a rate-change threshold before enabling this alert."
+                        "Choose how much the rate has to move first."
                     )
             else:
                 threshold_value = _normalize_rate_threshold(rate_change_threshold_percent)
@@ -167,11 +165,13 @@ def _choice_value(choice_type, raw_value: str, *, label: str) -> str:
 def _normalize_timezone(raw_value: str) -> str:
     value = str(raw_value or "").strip()
     if not value or len(value) > 64:
-        raise ScenarioNotificationPreferenceError("Choose a valid IANA timezone.")
+        raise ScenarioNotificationPreferenceError("Enter a time zone like Europe/Helsinki.")
     try:
         return ZoneInfo(value).key
     except (ZoneInfoNotFoundError, ValueError) as exc:
-        raise ScenarioNotificationPreferenceError("Choose a valid IANA timezone.") from exc
+        raise ScenarioNotificationPreferenceError(
+            "Enter a time zone like Europe/Helsinki."
+        ) from exc
 
 
 def _validation_message(exc: ValidationError) -> str:
@@ -188,12 +188,8 @@ def _normalize_rate_threshold(raw_value: Decimal | str) -> Decimal:
     try:
         value = Decimal(str(raw_value))
     except (InvalidOperation, ValueError) as exc:
-        raise ScenarioNotificationPreferenceError(
-            "Rate-change threshold must be a valid percentage."
-        ) from exc
+        raise ScenarioNotificationPreferenceError("Enter the change as a percentage.") from exc
 
     if not value.is_finite() or value < Decimal("0.1") or value > Decimal("25"):
-        raise ScenarioNotificationPreferenceError(
-            "Rate-change threshold must be between 0.1% and 25%."
-        )
+        raise ScenarioNotificationPreferenceError("The change must be between 0.1% and 25%.")
     return value.quantize(Decimal("0.1"))

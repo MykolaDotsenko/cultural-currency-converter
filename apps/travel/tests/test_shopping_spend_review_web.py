@@ -111,8 +111,8 @@ def test_shopping_review_needs_separate_spend_confirmation(client, matching_shop
     assert b"10 USD" in review.content
     assert b"Proposed purchase total" in review.content
     assert b"130 USD" in review.content
-    assert b"2.5% home-currency FX markup" in review.content
-    assert b"not part of this purchase-currency trip spend" in review.content
+    assert b"The 2.5% card markup you entered" in review.content
+    assert b"so it is not part of this amount" in review.content
     assert b'value="130"' in review.content
     assert gateway.calls == [("USD", "EUR")]
     assert scenario.spend_entries.count() == 0

@@ -19,17 +19,17 @@
       <form method="post"
             action="{% url 'recheck_saved_scenario' returning_trip_home.scenario.pk %}">
         {% csrf_token %}
-        <button class="qa-secondary-button" type="submit">Re-check reference rate</button>
+        <button class="qa-secondary-button" type="submit">Check the rate now</button>
       </form>
       <a class="qa-secondary-button"
-         href="{{ returning_trip_home.converter_url }}">Open money context</a>
+         href="{{ returning_trip_home.converter_url }}">Convert</a>
       {% if returning_trip_home.camera_url %}
         <a class="qa-secondary-button"
            href="{{ returning_trip_home.camera_url }}">Scan a price</a>
       {% endif %}
       {% if returning_trip_home.offline_pack_url %}
         <a class="qa-secondary-button"
-           href="{{ returning_trip_home.offline_pack_url }}">Offline pack</a>
+           href="{{ returning_trip_home.offline_pack_url }}">Offline file</a>
       {% endif %}
     </div>
   </div>
@@ -39,20 +39,20 @@
         <div class="qa-saved-row__copy">
           <h3>
             {% if returning_trip_home.scenario.budget_basis == "payment_estimate" %}
-              Payment-adjusted trip budget
+              Budget after fees
             {% else %}
-              Saved trip budget
+              Trip budget
             {% endif %}
           </h3>
           {% if returning_trip_home.trip_budget.is_over_reference %}
             <p>
               {{ returning_trip_home.trip_budget.over_reference|floatformat:"-12"|grouped }}
-              {{ returning_trip_home.scenario.destination_currency.code }} over the saved reference
+              {{ returning_trip_home.scenario.destination_currency.code }} over budget
             </p>
           {% else %}
             <p>
               {{ returning_trip_home.trip_budget.remaining|floatformat:"-12"|grouped }}
-              {{ returning_trip_home.scenario.destination_currency.code }} remaining
+              {{ returning_trip_home.scenario.destination_currency.code }} left
             </p>
           {% endif %}
           {% if returning_trip_home.trip_budget.remaining_per_day is not None %}
@@ -67,26 +67,24 @@
     {% if returning_trip_home.rate_comparison %}
       <article class="qa-saved-row">
         <div class="qa-saved-row__copy">
-          <h3>Since saved</h3>
+          <h3>Since you saved it</h3>
           <p>{{ returning_trip_home.rate_change_phrase }}</p>
           <p class="qa-saved-row__meta">
             {{ returning_trip_home.rate_comparison.rate_difference_percent|floatformat:"-1" }}%
-            reference-rate change · latest stored observation
-            {{ returning_trip_home.latest_observation.effective_date|date:"j M Y" }}
+            · rate of {{ returning_trip_home.latest_observation.effective_date|date:"j M Y" }}
           </p>
         </div>
       </article>
     {% elif returning_trip_home.initial_observation %}
       <article class="qa-saved-row">
         <div class="qa-saved-row__copy">
-          <h3>Saved FX baseline</h3>
+          <h3>At the rate you saved</h3>
           <p>
             {{ returning_trip_home.initial_observation.output_amount|floatformat:"-12"|grouped }}
             {{ returning_trip_home.scenario.destination_currency.code }}
           </p>
           <p class="qa-saved-row__meta">
-            Effective {{ returning_trip_home.initial_observation.effective_date|date:"j M Y" }}
-            · no later re-check stored
+            Rate of {{ returning_trip_home.initial_observation.effective_date|date:"j M Y" }}, not checked since
           </p>
         </div>
       </article>
@@ -94,21 +92,21 @@
     {% if returning_trip_home.latest_price_observed_at or returning_trip_home.payment_verified_at %}
       <article class="qa-saved-row">
         <div class="qa-saved-row__copy">
-          <h3>Local context</h3>
+          <h3>Local prices</h3>
           <p>
             {% if returning_trip_home.destination_context.city_name %}
-              {{ returning_trip_home.destination_context.city_name }} scope
+              {{ returning_trip_home.destination_context.city_name }}
             {% else %}
               {{ returning_trip_home.destination_label }}
             {% endif %}
           </p>
           <p class="qa-saved-row__meta">
             {% if returning_trip_home.latest_price_observed_at %}
-              Price evidence observed through {{ returning_trip_home.latest_price_observed_at|date:"j M Y" }}
+              Prices as of {{ returning_trip_home.latest_price_observed_at|date:"j M Y" }}
             {% endif %}
             {% if returning_trip_home.latest_price_observed_at and returning_trip_home.payment_verified_at %}·{% endif %}
             {% if returning_trip_home.payment_verified_at %}
-              payment guidance reviewed {{ returning_trip_home.payment_verified_at|date:"j M Y" }}
+              payment advice checked {{ returning_trip_home.payment_verified_at|date:"j M Y" }}
             {% endif %}
           </p>
         </div>
@@ -116,7 +114,6 @@
     {% endif %}
   </div>
   <p class="qa-saved-state__privacy">
-    This continuity view uses saved observations and reviewed local context only.
-    It does not refresh the FX rate automatically.
+    These are your saved figures. The rate changes only when you check it.
   </p>
 </section>

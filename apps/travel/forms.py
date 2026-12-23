@@ -70,7 +70,7 @@ class SavedScenarioSpendForm(forms.Form):
     ) -> None:
         super().__init__(*args, **kwargs)
         self.destination_minor_units = destination_minor_units
-        self.fields["amount"].label = f"Confirmed spend in {destination_currency_code}"
+        self.fields["amount"].label = f"What you spent, in {destination_currency_code}"
         if not self.is_bound:
             self.fields["submission_key"].initial = uuid4()
 

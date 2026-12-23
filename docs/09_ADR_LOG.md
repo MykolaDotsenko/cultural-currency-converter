@@ -334,6 +334,8 @@ The result had grown to about thirteen phone screens. The same coffee price appe
 
 **Without JavaScript:** the collapsed tools are native `<details>`, so they still open by hand.
 
+**A saved trip follows the same order.** Its page had grown to about eleven phone screens, with the remaining budget near the bottom and the dates repeated three times. It now opens with one card: the landmark, the sum left to spend (or the converted sum, or the cost of a saved purchase) and the next action. Spending, the rate, local prices, the plan, reminders and the offline copy follow, each once. Reminders are collapsed rows with their On or Off state, and local payment advice is not repeated beside the holiday check.
+
 **Revisit when:** reviewed evidence covers enough categories that three rows hide something people need.
 
 ## ADR-028 — An editorial serif and an engraved plate carry the brand

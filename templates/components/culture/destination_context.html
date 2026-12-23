@@ -1,26 +1,27 @@
 {% load country_names %}
 {% with destination_context=component %}
   <section class="qa-destination-context{% if destination_context.hero_image %} qa-destination-context--with-hero{% endif %}"
-           aria-labelledby="destination-context-title">
-    <div class="qa-destination-context__heading">
-      <div>
-        <p class="qa-foundation-kicker">Money Context Lens</p>
-        <h3 id="destination-context-title">What does this amount mean in {{ destination_context.country_name|in_sentence }}?</h3>
+           aria-labelledby="{% if hide_heading %}everyday-value-title{% else %}destination-context-title{% endif %}">
+    {% if not hide_heading %}
+      <div class="qa-destination-context__heading">
+        <div>
+          <h3 id="destination-context-title">What does this amount mean in {{ destination_context.country_name|in_sentence }}?</h3>
+        </div>
+        {% if destination_context.show_explore_nav %}
+          <nav class="qa-explore-nav" aria-label="Explore conversion context">
+            <a href="#everyday-value">Everyday value</a>
+            {% if destination_context.economic %}
+              <a href="#economic-context">Economic context</a>
+            {% endif %}
+            {% if destination_context.calendar %}
+              <a href="#calendar-context">Calendar</a>
+            {% endif %}
+            <a href="#payment-context">Payment context</a>
+            <a href="#money-culture-entry-title">Money &amp; culture</a>
+          </nav>
+        {% endif %}
       </div>
-      {% if destination_context.show_explore_nav %}
-        <nav class="qa-explore-nav" aria-label="Explore conversion context">
-          <a href="#everyday-value">Everyday value</a>
-          {% if destination_context.economic %}
-            <a href="#economic-context">Economic context</a>
-          {% endif %}
-          {% if destination_context.calendar %}
-            <a href="#calendar-context">Calendar</a>
-          {% endif %}
-          <a href="#payment-context">Payment context</a>
-          <a href="#money-culture-entry-title">Money &amp; culture</a>
-        </nav>
-      {% endif %}
-    </div>
+    {% endif %}
     {% if destination_context.hero_image %}
       <div class="qa-destination-context__hero" data-media-role="country-hero">
         <p class="qa-media-role-label">Reviewed destination photography</p>
@@ -58,23 +59,17 @@
                       <p class="qa-price-card__equivalent">{{ price.equivalent_text }}</p>
                     </div>
                     <p class="qa-price-card__meta">
-                      {{ price.scope }} · {{ price.observed }} · {{ price.source_class }} ·
-                      {{ price.confidence }} confidence
+                      {{ price.scope }} · {{ price.observed }} · {{ price.confidence|lower }} confidence
                     </p>
                     <a href="{{ price.source_url }}">Source: {{ price.source_name }}</a>
                   </article>
                 {% endfor %}
               </div>
-              <p class="qa-context-disclaimer">
-                Approximate observed prices vary by location and merchant. They are context, not a
-                guaranteed price.
-              </p>
+              <p class="qa-context-disclaimer">Prices differ from place to place, so read these as a guide.</p>
             </div>
           </div>
         {% else %}
-          <p class="qa-context-empty">
-            Recent sourced everyday-price observations are not available for this destination yet.
-          </p>
+          <p class="qa-context-empty">We have no checked prices for this place yet.</p>
         {% endif %}
       </section>
       {% if destination_context.economic %}
@@ -83,7 +78,7 @@
                  aria-labelledby="economic-context-title">
           <div>
             <p class="qa-foundation-kicker">Economic context</p>
-            <h4 id="economic-context-title">How the broader price environment is moving</h4>
+            <h4 id="economic-context-title">How prices are moving</h4>
           </div>
           <div class="qa-context-section__body">
             <div class="qa-price-grid">
@@ -119,9 +114,7 @@
               {% endif %}
             </div>
             <p class="qa-context-disclaimer">
-              These official macro indicators describe broad consumer-price conditions. They are
-              not a live merchant price, a card/ATM quote, or a claim about what the converted
-              amount can buy today.
+              Official figures for the whole country. They do not say what this amount buys today.
             </p>
           </div>
         </section>
@@ -170,9 +163,8 @@
               </div>
             {% endif %}
             <p class="qa-context-disclaimer">
-              Public holidays can affect bank, shop, transport and service hours, but this calendar
-              does not know whether a specific business is open. Check the place directly before
-              relying on its hours.
+              Banks, shops and transport can keep other hours on these days. Check the place before
+              you go.
             </p>
           </div>
         </section>
@@ -181,7 +173,7 @@
                class="qa-context-section{% if destination_context.payment_culture_image %} qa-context-section--with-media{% endif %}"
                aria-labelledby="payment-context-title">
         <div>
-          <p class="qa-foundation-kicker">Payment context</p>
+          <p class="qa-foundation-kicker">Payment</p>
           <h4 id="payment-context-title">Paying in {{ destination_context.country_name|in_sentence }}</h4>
         </div>
         {% if destination_context.payment %}
@@ -213,56 +205,54 @@
             </div>
           </div>
         {% else %}
-          <p class="qa-context-empty">
-            Reviewed payment guidance is not available for this destination yet.
-          </p>
+          <p class="qa-context-empty">We have no checked payment advice for this place yet.</p>
         {% endif %}
       </section>
     </div>
     <details class="qa-source-details qa-money-context-trust">
-      <summary>Sources &amp; freshness</summary>
+      <summary>How fresh this is</summary>
       <div class="qa-money-context-trust__grid">
         <div>
-          <strong>Context assembled</strong>
+          <strong>Put together</strong>
           <span>{{ destination_context.as_of }}</span>
         </div>
         <div>
-          <strong>Price evidence</strong>
-          <span>{{ destination_context.price_count }} reviewed anchor{{ destination_context.price_count|pluralize }}</span>
+          <strong>Prices</strong>
+          <span>{{ destination_context.price_count }} checked example{{ destination_context.price_count|pluralize }}</span>
         </div>
         <div>
-          <strong>Economic evidence</strong>
+          <strong>Official figures</strong>
           <span>
             {% if destination_context.economic %}
-              {{ destination_context.economic.metric_count }} official indicator{{ destination_context.economic.metric_count|pluralize }}
+              {{ destination_context.economic.metric_count }} figure{{ destination_context.economic.metric_count|pluralize }}
             {% else %}
-              no recent official macro record
+              none recent
             {% endif %}
           </span>
         </div>
         <div>
-          <strong>Calendar evidence</strong>
+          <strong>Holidays</strong>
           <span>
             {% if destination_context.calendar %}
-              national public-holiday data available
+              national holidays listed
             {% else %}
-              no national holiday in the current context window
+              none coming up in our list
             {% endif %}
           </span>
         </div>
         <div>
-          <strong>Payment guidance</strong>
+          <strong>Payment advice</strong>
           <span>
             {% if destination_context.payment_verified %}
-              reviewed {{ destination_context.payment_verified }}
+              checked {{ destination_context.payment_verified }}
             {% else %}
-              no reviewed payment record
+              none checked yet
             {% endif %}
           </span>
         </div>
         <div>
-          <strong>Trust boundary</strong>
-          <span>Context never changes the trusted FX result above.</span>
+          <strong>Your conversion</strong>
+          <span>These examples never change the exchange rate.</span>
         </div>
       </div>
     </details>

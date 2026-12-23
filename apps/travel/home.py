@@ -102,9 +102,9 @@ class ReturningTripHome:
     @property
     def timing_label(self) -> str:
         if self.schedule.state is TripScheduleState.ACTIVE:
-            return "Your saved travel window is active."
+            return "Your trip is on."
         if self.schedule.state is TripScheduleState.STARTED:
-            return "Your saved start date has arrived; no end date is stored."
+            return "Your trip has started."
         days = self.schedule.days_until_start or 0
         if days == 1:
             return "Starts tomorrow."
@@ -119,8 +119,8 @@ class ReturningTripHome:
     @property
     def budget_day_label(self) -> str:
         if self.schedule.state is TripScheduleState.UPCOMING:
-            return "per trip day"
-        return "per remaining trip day"
+            return "per day"
+        return "per day left"
 
     @property
     def latest_price_observed_at(self) -> date | None:
@@ -142,10 +142,10 @@ class ReturningTripHome:
         currency = self.scenario.destination_currency.code
         difference = _decimal_text(abs(comparison.output_amount_difference))
         if comparison.direction is ScenarioRateDirection.HIGHER:
-            return f"{difference} {currency} more than the saved baseline"
+            return f"{difference} {currency} more"
         if comparison.direction is ScenarioRateDirection.LOWER:
-            return f"{difference} {currency} less than the saved baseline"
-        return f"No change in {currency} output from the saved baseline"
+            return f"{difference} {currency} less"
+        return "The same amount"
 
 
 def _decimal_text(value: Decimal) -> str:

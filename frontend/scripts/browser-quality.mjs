@@ -1119,8 +1119,8 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
   await localContextDisclosure.getByText("More about money in Japan", { exact: true }).click();
   await page.getByRole("link", { name: "Everyday value" }).waitFor();
   await page.getByRole("link", { name: "Payment context" }).waitFor();
-  await page.getByText("Money Context Lens", { exact: true }).waitFor();
-  await page.getByText("Sources & freshness", { exact: true }).waitFor();
+  await page.getByRole("heading", { name: /What does this amount mean in/ }).waitFor();
+  await page.getByText("How fresh this is", { exact: true }).waitFor();
 
   const exploreLabels = (await page.locator(".qa-explore-nav a").allTextContents()).map((label) =>
     label.trim(),
@@ -2251,21 +2251,19 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
   await page.waitForURL((url) => /^\/saved\/scenarios\/\d+\/$/.test(url.pathname));
 
   await page.getByRole("heading", { name: "QA Tokyo budget", level: 1 }).waitFor();
-  await page.getByRole("heading", { name: "Trip budget remaining" }).waitFor();
-  await page.getByText("Travel money mode", { exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Left to spend", level: 2 }).waitFor();
   await page.getByRole("link", { name: "Scan amount", exact: true }).waitFor();
-  const offlinePackSummary = page.getByText("What the offline money pack contains", {
+  const offlinePackSummary = page.getByText("Download a file instead", {
     exact: true,
   });
   await offlinePackSummary.waitFor();
   assert(
-    (await page.getByRole("link", { name: "Offline options", exact: true }).count()) === 1,
-    "trip-budget/e2e: premium action hierarchy must expose one Offline options entry",
+    (await page.getByRole("link", { name: "Offline", exact: true }).count()) === 1,
+    "trip-budget/e2e: the page must offer one way to its offline section",
   );
   await offlinePackSummary.click();
   assert(
-    (await page.getByRole("link", { name: "Download portable HTML pack", exact: true }).count()) ===
-      1,
+    (await page.getByRole("link", { name: "Download file", exact: true }).count()) === 1,
     "trip-budget/e2e: portable offline pack download must have one canonical CTA",
   );
 
@@ -2306,7 +2304,7 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
       `offline-trip/e2e: private snapshot lost no-store server semantics: ${snapshotCacheControl}`,
     );
     await offlineControl
-      .getByText("Saved for offline on this device. Stored snapshot, never live.", {
+      .getByText("Saved on this device. It is a copy and does not update itself.", {
         exact: true,
       })
       .waitFor();
@@ -2350,37 +2348,38 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
     });
   }
 
-  await page.getByRole("heading", { name: "Trip notifications", level: 2 }).waitFor();
+  await page.getByRole("heading", { name: "Reminders", level: 2 }).waitFor();
 
   const notificationScenarioUrl = page.url();
-  const rateAlertRow = page
-    .locator(".qa-saved-row")
-    .filter({ hasText: "Scenario rate alert" })
-    .first();
-  await rateAlertRow.getByRole("checkbox", { name: "Enabled", exact: true }).check();
-  await rateAlertRow.getByLabel("Rate-change threshold", { exact: true }).fill("2.5");
+  const rateAlertRow = page.locator('[data-trip-reminder="rate_alert"]');
+  await rateAlertRow.locator("summary").click();
+  assert(
+    (await rateAlertRow.getByLabel("Your time zone", { exact: true }).inputValue()) ===
+      (await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone)),
+    "notifications/e2e: a new reminder did not start in the time zone of the device",
+  );
+  await rateAlertRow.getByRole("checkbox", { name: "Remind me", exact: true }).check();
+  await rateAlertRow.getByLabel("When it moves by, %", { exact: true }).fill("2.5");
   const saveNotificationResponsePromise = page.waitForResponse(
     (response) =>
       response.request().method() === "POST" &&
       /\/saved\/scenarios\/\d+\/notifications\/configure\/$/.test(new URL(response.url()).pathname),
   );
-  await rateAlertRow.getByRole("button", { name: "Save notification", exact: true }).click();
+  await rateAlertRow.getByRole("button", { name: "Save reminder", exact: true }).click();
   const saveNotificationResponse = await saveNotificationResponsePromise;
   assert(
     saveNotificationResponse.status() === 302,
     `notifications/e2e: preference save returned ${saveNotificationResponse.status()}`,
   );
-  await page.getByText("Notification preference saved.", { exact: true }).waitFor();
-  const savedRateAlertRow = page
-    .locator(".qa-saved-row")
-    .filter({ hasText: "Scenario rate alert" })
-    .first();
+  await page.getByText("Reminder saved.", { exact: true }).waitFor();
+  const savedRateAlertRow = page.locator('[data-trip-reminder="rate_alert"]');
+  await savedRateAlertRow.locator("summary").click();
   assert(
-    await savedRateAlertRow.getByRole("checkbox", { name: "Enabled", exact: true }).isChecked(),
+    await savedRateAlertRow.getByRole("checkbox", { name: "Remind me", exact: true }).isChecked(),
     "notifications/e2e: enabled state was not persisted",
   );
   assert(
-    (await savedRateAlertRow.getByLabel("Rate-change threshold", { exact: true }).inputValue()) ===
+    (await savedRateAlertRow.getByLabel("When it moves by, %", { exact: true }).inputValue()) ===
       "2.50",
     "notifications/e2e: explicit rate threshold was not persisted",
   );
@@ -2393,7 +2392,7 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
   await page.goto(notificationScenarioUrl);
   await page.getByRole("heading", { name: "QA Tokyo budget", level: 1 }).waitFor();
 
-  await page.getByText("Reference-rate history", { exact: false }).waitFor();
+  await page.getByText("Every rate we kept", { exact: false }).waitFor();
   const rateHistory = page.locator(".qa-reference-history");
   await rateHistory.locator("summary").click();
   assert(
@@ -2401,10 +2400,10 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
     "trip-budget/e2e: provider fetch timestamp is missing from saved FX history",
   );
   const baselineSummary = await page
-    .locator('[aria-labelledby="scenario-trip-budget-title"]')
+    .locator('[aria-labelledby="trip-money-pass-title"]')
     .innerText();
   assert(
-    baselineSummary.includes("Confirmed spend 0 JPY"),
+    baselineSummary.includes("Spent 0 of"),
     `trip-budget/e2e: new saved budget did not start at zero confirmed spend: ${baselineSummary}`,
   );
   const baselineHistory = await rateHistory.innerText();
@@ -2420,9 +2419,7 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
         /^\/saved\/scenarios\/\d+\/$/.test(url.pathname) &&
         url.searchParams.get("local_context") === "1",
     ),
-    localContextSection
-      .getByRole("link", { name: "Refresh local money guide", exact: true })
-      .click(),
+    localContextSection.getByRole("link", { name: "Show local prices", exact: true }).click(),
   ]);
   const refreshedLocalContext = page.locator('[aria-labelledby="scenario-local-context-title"]');
   assert(
@@ -2430,9 +2427,9 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
     "trip-budget/e2e: explicit local-context refresh did not produce reviewed context",
   );
   await refreshedLocalContext.locator(".qa-destination-context").waitFor();
-  await refreshedLocalContext.getByText("only as an amount anchor", { exact: false }).waitFor();
+  await refreshedLocalContext.getByText("Examples use your", { exact: false }).waitFor();
   const summaryAfterContextRefresh = await page
-    .locator('[aria-labelledby="scenario-trip-budget-title"]')
+    .locator('[aria-labelledby="trip-money-pass-title"]')
     .innerText();
   assert(
     summaryAfterContextRefresh === baselineSummary,
@@ -2506,33 +2503,32 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
     page.waitForURL((url) => /^\/saved\/scenarios\/\d+\/$/.test(url.pathname)),
     page.getByRole("button", { name: "Add to trip budget", exact: true }).click(),
   ]);
-  await page.getByText("4800 JPY added to confirmed spend.", { exact: true }).waitFor();
+  await page.getByText("4800 JPY added to your spending.", { exact: true }).waitFor();
 
   const updatedSummary = await page
-    .locator('[aria-labelledby="scenario-trip-budget-title"]')
+    .locator('[aria-labelledby="trip-money-pass-title"]')
     .innerText();
   assert(
-    updatedSummary.includes("Confirmed spend 4800 JPY"),
+    updatedSummary.includes("Spent 4800 of"),
     `trip-budget/e2e: Camera-confirmed spend did not update the saved budget: ${updatedSummary}`,
   );
   assert(
-    !updatedSummary.includes("Confirmed spend 0 JPY"),
+    !updatedSummary.includes("Spent 0 of"),
     "trip-budget/e2e: stale zero-spend state remained after Camera confirmation",
   );
-  const remainingMatch = updatedSummary.match(/([0-9]+(?:\.[0-9]+)?) JPY remaining/);
+  const remainingMatch = updatedSummary.match(/Left to spend\s+([0-9\s.]+) JPY/);
   assert(
     remainingMatch,
     `trip-budget/e2e: updated saved budget omitted remaining amount: ${updatedSummary}`,
   );
-  const expectedRemainingText = `${remainingMatch[1]} JPY remaining`;
+  const expectedRemainingText = `${remainingMatch[1].trim()} JPY left`;
 
   if (BROWSER_ENGINE === "chromium") {
     const offlineControlAfterSpend = page.locator("[data-offline-trip-control]");
     await offlineControlAfterSpend
-      .getByText(
-        "Offline copy is out of date because this saved trip changed. Refresh it before relying on the snapshot.",
-        { exact: true },
-      )
+      .getByText("Your trip changed after you saved this copy. Refresh it before you go.", {
+        exact: true,
+      })
       .waitFor();
     const refreshOfflineButton = offlineControlAfterSpend.getByRole("button", {
       name: "Refresh offline copy",
@@ -2550,7 +2546,7 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
       `offline-trip/e2e: refresh returned ${refreshedSnapshotResponse.status()}`,
     );
     await offlineControlAfterSpend
-      .getByText("Saved for offline on this device. Stored snapshot, never live.", {
+      .getByText("Saved on this device. It is a copy and does not update itself.", {
         exact: true,
       })
       .waitFor();
@@ -2571,7 +2567,7 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
 
   // Browser-level Offline Pack evidence: the scenario was reloaded during the
   // service-worker lifecycle above, so reopen the disclosure before using its canonical CTA.
-  const offlinePackDetails = page.locator("#offline-trip-tools");
+  const offlinePackDetails = page.locator("#offline-trip-tools details");
   if ((await offlinePackDetails.getAttribute("open")) === null) {
     await offlinePackDetails.locator("summary").click();
   }
@@ -2580,7 +2576,7 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
   // without network.
   const [offlineDownload] = await Promise.all([
     page.waitForEvent("download"),
-    page.getByRole("link", { name: "Download portable HTML pack", exact: true }).click(),
+    page.getByRole("link", { name: "Download file", exact: true }).click(),
   ]);
   assert(
     /^cultural-currency-.*-offline-\d{4}-\d{2}-\d{2}\.html$/.test(
@@ -2618,7 +2614,7 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
       .getByRole("button", { name: "Remove offline copy", exact: true })
       .click();
     await offlineControlForRemoval
-      .getByText("Offline app copy removed from this device.", { exact: true })
+      .getByText("Offline copy removed from this device.", { exact: true })
       .waitFor();
 
     const removedOfflineState = await page.evaluate(async () => {
@@ -2655,12 +2651,11 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
     `returning-trip/e2e: saved confirmed spend was not reflected on home; expected ${expectedRemainingText}: ${returningTripText}`,
   );
   assert(
-    returningTripText.includes("does not refresh the FX rate automatically"),
+    returningTripText.includes("The rate changes only when you check it"),
     "returning-trip/e2e: home continuity omitted the no-auto-refresh trust boundary",
   );
   assert(
-    (await returningTrip.getByRole("link", { name: "Open money context", exact: true }).count()) ===
-      1,
+    (await returningTrip.getByRole("link", { name: "Convert", exact: true }).count()) === 1,
     "returning-trip/e2e: canonical money-context re-entry disappeared when Camera is available",
   );
   assert(

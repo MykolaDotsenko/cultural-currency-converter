@@ -15,10 +15,10 @@
     {% if budget_available %}
       <a class="qa-mobile-trip-actions__link qa-mobile-trip-actions__link--priority"
          data-trip-quick-action="budget"
-         href="{% if on_trip_page %}#trip-money-pass-title{% else %}{% url 'saved_scenario_detail' scenario.pk %}#trip-money-pass-title{% endif %}">Budget</a>
+         href="{% url 'saved_scenario_detail' scenario.pk %}#trip-money-pass-title">Budget</a>
     {% endif %}
     <a class="qa-mobile-trip-actions__link"
        data-trip-quick-action="trip"
-       href="{% if on_trip_page %}#saved-scenario-title{% else %}{% url 'saved_scenario_detail' scenario.pk %}{% endif %}">Trip</a>
+       href="{% url 'saved_scenario_detail' scenario.pk %}">Trip</a>
   </div>
 </nav>

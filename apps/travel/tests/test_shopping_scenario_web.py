@@ -99,7 +99,7 @@ def test_authenticated_user_can_save_and_reopen_exact_shopping_inputs(
 
     detail = client.get(response.url)
     assert detail.status_code == 200
-    assert b"Saved Shopping estimate" in detail.content
+    assert b"Saved purchase" in detail.content
     assert b"100.00 USD" in detail.content
     assert b"20.00 USD" in detail.content
     assert b"10.00 USD" in detail.content

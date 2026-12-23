@@ -165,9 +165,8 @@ def test_owner_detail_exposes_explicit_privacy_safe_share_action(client, private
     body = response.content.decode("utf-8")
 
     assert response.status_code == 200
-    assert "Share safe snapshot" in body
-    assert "excludes your account identity" in body
-    assert "confirmed spend" in body
+    assert ">Share</a>" in body
+    assert "never shows your name, title, dates or" in body
     match = re.search(r'href="([^"]*\/share\/travel\/\?snapshot=[^"]+)"', body)
     assert match is not None
     assert html.unescape(match.group(1)).startswith(reverse("share_scenario_card"))

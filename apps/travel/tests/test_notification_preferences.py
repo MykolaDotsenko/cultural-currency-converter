@@ -120,7 +120,7 @@ def test_pretrip_opt_in_requires_saved_travel_start_date(notification_scenarios)
 
     with pytest.raises(
         ScenarioNotificationPreferenceError,
-        match="requires a saved travel start date",
+        match="Add a start date",
     ):
         upsert_scenario_notification_preference(
             owner,
@@ -150,7 +150,7 @@ def test_notification_preference_rejects_invalid_timezone(
 ):
     owner, _other, scenario, _without_date = notification_scenarios
 
-    with pytest.raises(ScenarioNotificationPreferenceError, match="IANA timezone"):
+    with pytest.raises(ScenarioNotificationPreferenceError, match="time zone"):
         upsert_scenario_notification_preference(
             owner,
             scenario_id=scenario.pk,

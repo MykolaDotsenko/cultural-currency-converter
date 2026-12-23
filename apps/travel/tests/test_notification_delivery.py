@@ -154,7 +154,7 @@ def test_rate_alert_uses_explicit_threshold_and_never_persists_probe_as_observat
 def test_rate_alert_requires_explicit_threshold(notification_delivery_scenario):
     owner, scenario = notification_delivery_scenario
 
-    with pytest.raises(ScenarioNotificationPreferenceError, match="threshold"):
+    with pytest.raises(ScenarioNotificationPreferenceError, match="how much the rate has to move"):
         upsert_scenario_notification_preference(
             owner,
             scenario_id=scenario.pk,
@@ -245,10 +245,10 @@ def test_scenario_detail_exposes_notification_configuration(
     response = client.get(reverse("saved_scenario_detail", args=(scenario.pk,)))
 
     assert response.status_code == 200
-    assert b"Trip notifications" in response.content
-    assert b"Pre-trip reminder" in response.content
-    assert b"Context &amp; offline freshness" in response.content
-    assert b"Scenario rate alert" in response.content
+    assert b"Reminders" in response.content
+    assert b"Before you leave" in response.content
+    assert b"When the saved rate gets old" in response.content
+    assert b"When the rate moves" in response.content
     assert reverse("notification_inbox").encode() in response.content
 
 

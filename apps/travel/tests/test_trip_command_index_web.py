@@ -47,7 +47,7 @@ def test_trip_workspace_index_is_owner_scoped(client, trip_budget_scenario):
 
 
 @pytest.mark.django_db
-def test_active_trip_detail_exposes_owner_scoped_mobile_shortcuts(
+def test_active_trip_detail_offers_its_actions_once(
     client, trip_budget_scenario, settings, monkeypatch
 ):
     from datetime import date
@@ -64,10 +64,8 @@ def test_active_trip_detail_exposes_owner_scoped_mobile_shortcuts(
 
     assert response.status_code == 200
     html = response.content.decode()
-    assert html.count("data-mobile-trip-actions") == 1
-    for action in ("convert", "scan", "budget", "trip"):
-        assert f'data-trip-quick-action="{action}"' in html
-    assert 'href="#trip-money-pass-title"' in html
-    assert 'href="#saved-scenario-title"' in html
+    assert "data-mobile-trip-actions" not in html
+    assert html.count(">Add spending</a>") == 1
+    assert html.count(">Scan amount</a>") == 1
     assert scenario.spend_entries.count() == 0
     assert scenario.observations.count() == 1

@@ -690,7 +690,7 @@ Validate mobile/tablet/desktop crops.
 
 ## PR #234 — UI simplification
 
-**Current production slice:** shipped for the primary conversion/trip flows. Premium composition removes nested-card chrome in favour of typographic hierarchy and hairline structure. Saved-trip offline actions now have one entry point (**Offline options**) and one canonical portable-HTML download CTA instead of repeating the same download across the hero, details and scenario-summary action rows.
+**Current production slice:** shipped for the primary conversion/trip flows. Premium composition removes nested-card chrome in favour of typographic hierarchy and hairline structure. Saved-trip offline actions now have one section (**Take it offline**) and one canonical portable-HTML download CTA instead of repeating the same download across the hero, details and scenario-summary action rows.
 
 ## PR #235 — Empty/degraded state perfection
 
