@@ -3,14 +3,23 @@
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
+from django.contrib.sitemaps.views import sitemap
 from django.urls import include, path
+from django.views.decorators.cache import cache_page
 
 from apps.common.appearance import set_appearance
 from apps.common.health import health_live, health_ready, health_revision
+from apps.common.public_pages import robots_txt
 from apps.common.pwa import favicon, offline_shell, service_worker, web_app_manifest
 from apps.common.security import csp_report
 from apps.common.views import converter_preview, rate_series_preview, shell_preview
 from apps.culture.currency_story_views import currency_story
+from apps.culture.link_pictures import (
+    city_picture,
+    country_picture,
+    currency_picture,
+    landmark_picture,
+)
 from apps.culture.time_machine_views import time_machine
 from apps.culture.time_story_views import (
     family_sum,
@@ -43,6 +52,8 @@ from apps.exchange.views import (
     comparison_explanation,
     conversion_explanation,
     converter,
+    currency_pair,
+    currency_pair_picture,
     destination_comparison,
     destination_mode,
     historical_series,
@@ -116,6 +127,7 @@ from apps.travel.views import (
     sync_saved_currencies,
     sync_saved_places,
 )
+from config.sitemaps import SITEMAPS
 
 urlpatterns = [
     path("api/v1/", api_v1_root, name="api_v1_root"),
@@ -136,6 +148,12 @@ urlpatterns = [
     path("say/", quick_phrase, name="quick_phrase"),
     path("destination/", destination_mode, name="destination_mode"),
     path("destination/place/", place_preview, name="place_preview"),
+    path("convert/<slug:base>/<slug:quote>/", currency_pair, name="currency_pair"),
+    path(
+        "convert/<slug:base>/<slug:quote>/picture.jpg",
+        currency_pair_picture,
+        name="currency_pair_picture",
+    ),
     path("compare/", destination_comparison, name="destination_comparison"),
     path("compare/explain/", comparison_explanation, name="comparison_explanation"),
     path(
@@ -160,6 +178,17 @@ urlpatterns = [
         "city/<str:country_code>/<slug:city_slug>/",
         city_money_profile,
         name="city_money_profile",
+    ),
+    path("country/<str:country_code>/picture.jpg", country_picture, name="country_picture"),
+    path(
+        "country/<str:country_code>/landmark.jpg",
+        landmark_picture,
+        name="landmark_picture",
+    ),
+    path(
+        "city/<str:country_code>/<slug:city_slug>/picture.jpg",
+        city_picture,
+        name="city_picture",
     ),
     path("picker/options/", picker_options, name="picker_options"),
     path("conversion/explain/", conversion_explanation, name="conversion_explanation"),
@@ -191,6 +220,7 @@ urlpatterns = [
     path("time-machine/family/report/", report_family_sum, name="report_family_sum"),
     path("story/", money_culture_story, name="money_culture_story"),
     path("currency/<str:currency_code>/", currency_story, name="currency_story"),
+    path("currency/<str:currency_code>/picture.jpg", currency_picture, name="currency_picture"),
     path(
         "destination/current-context/",
         current_destination_context,
@@ -346,6 +376,9 @@ urlpatterns = [
         name="clear_recent_conversions",
     ),
     path("accounts/", include("apps.accounts.urls")),
+    # An hour old at most: the list is long and changes only when prices are reviewed.
+    path("sitemap.xml", cache_page(3600)(sitemap), {"sitemaps": SITEMAPS}, name="sitemap"),
+    path("robots.txt", robots_txt, name="robots_txt"),
     path("favicon.ico", favicon, name="favicon"),
     path("manifest.webmanifest", web_app_manifest, name="web_app_manifest"),
     path("service-worker.js", service_worker, name="service_worker"),

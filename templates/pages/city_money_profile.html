@@ -5,7 +5,14 @@
 {% endblock %}
 {% block head_meta %}
   <meta name="description"
-        content="What everyday things cost in this city and how to pay, each with its date and source.">
+        content="What everyday things cost in {% if city_profile %}{{ city_profile.scope_label }}{% else %}this city{% endif %} and how to pay, each with its date and source.">
+  {% if city_profile %}
+    <meta property="og:type" content="website">
+    <meta property="og:title"
+          content="How money works in {{ city_profile.scope_label }}">
+    <meta property="og:description"
+          content="What everyday things cost and how to pay, each with its date and source.">
+  {% endif %}
   {% include "components/media/social_preview_meta.html" %}
   {% if city_profile %}
     {% vite_asset "frontend/src/styles/pages/guide.css" %}

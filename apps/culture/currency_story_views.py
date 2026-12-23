@@ -67,6 +67,11 @@ def currency_story(request: HttpRequest, currency_code: str) -> HttpResponse:
             "theme": country_theme_key(place.iso2),
             "scene": scene,
             "time_link": currency_time_link(place.iso2, code),
+            "pair_url": reverse(
+                "currency_pair",
+                kwargs={"base": "usd" if code == "EUR" else "eur", "quote": code.lower()},
+            ),
+            "pair_from": "USD" if code == "EUR" else "EUR",
             "converter_url": (
                 f"{reverse('converter')}?"
                 + urlencode(
@@ -78,9 +83,10 @@ def currency_story(request: HttpRequest, currency_code: str) -> HttpResponse:
                 )
             ),
         }
-        if scene is not None:
-            context["social_preview"] = {
-                "url": request.build_absolute_uri(scene["src"]),
-                "alt": scene["landmark"],
-            }
+        context["social_preview"] = {
+            "url": request.build_absolute_uri(
+                reverse("currency_picture", kwargs={"currency_code": code})
+            ),
+            "alt": f"The story of the {stories.name}",
+        }
     return render(request, "pages/currency_story.html", context)

@@ -10,6 +10,7 @@ from django.utils.cache import add_never_cache_headers
 from django.views.decorators.http import require_GET
 
 from apps.culture.forms import TimeMachineForm
+from apps.culture.link_pictures import landmark_picture_url
 from apps.culture.money_history import MONEY_COUNTRIES
 from apps.culture.time_machine import MAX_GUESS, build_trip, sample_amount, year_range
 from apps.culture.time_machine_presentation import (
@@ -58,7 +59,9 @@ def time_machine(request: HttpRequest) -> HttpResponse:
     context["theme"] = shown.get("theme", "")
     if scene := shown.get("scene"):
         context["social_preview"] = {
-            "url": request.build_absolute_uri(scene["src"]),
+            "url": request.build_absolute_uri(
+                landmark_picture_url(str(shown["country_code"]), int(shown["year"]))
+            ),
             "alt": scene["landmark"],
         }
     status = 400 if form.is_bound and form.errors else 200

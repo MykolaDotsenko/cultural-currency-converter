@@ -35,6 +35,16 @@ Current web ownership:
 
 Avoid turning the web product into a client SPA unless a future requirement demonstrates a clear benefit.
 
+### Pages for search engines and link previews
+
+`apps/common/public_pages.py` names the pages search engines may list and the one spelling of each address; `{% canonical_link %}` in the base template writes it. An open page with a query holds somebody's shared answer, so it gets no canonical link: some messengers would otherwise preview the bare page. `config/sitemaps.py` lists only pages that open and always have a number to show; it is kept for an hour.
+
+`robots.txt` keeps crawlers off every address with a query, because there a visit can ask the rate provider. The programs that draw link previews in messengers may read them. Sign-in, admin and API addresses are closed to both. Saved and shared pages stay `noindex` and are not listed, since a crawler has to open a page to see that.
+
+A page that crawlers may open never calls a provider. `LatestQuoteGateway.stored` reads the shared cache only: a rate at most seven days old, or nothing. `apps/exchange/pair_page.py` then falls back to the average of the latest full year from the time machine's data.
+
+Link pictures are JPEG at 1200 by 630, drawn on request by `apps/countries/share_picture.py` and kept by caches for an hour.
+
 ## Django apps
 
 ### common

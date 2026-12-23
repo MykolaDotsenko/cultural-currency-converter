@@ -57,6 +57,8 @@
             <a class="qa-secondary-button"
                href="{{ converter_url }}">Convert to {{ currency.code }}</a>
             <a class="qa-secondary-button"
+               href="{{ pair_url }}">What 100 {{ pair_from }} buys there</a>
+            <a class="qa-secondary-button"
                href="{% url 'country_money_profile' place.iso2 %}">Money in {{ place.name|in_sentence }}</a>
           {% endif %}
         </nav>

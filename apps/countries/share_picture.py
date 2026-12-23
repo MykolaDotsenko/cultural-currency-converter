@@ -300,6 +300,27 @@ def _column(card: SharePicture, width: float, step: int) -> tuple[list[_Row], fl
     return placed, y, whole
 
 
+def draw_landmark_picture(file: Path, caption: str) -> bytes:
+    """One photograph at the size messengers expect, with its place and author."""
+
+    with Image.open(file) as source:
+        canvas = ImageOps.fit(source.convert("RGB"), (WIDTH, HEIGHT), Image.Resampling.LANCZOS)
+    canvas.paste(DEFAULT_INK, (0, HEIGHT - 52), Image.new("L", (WIDTH, 52), 205))
+    size, rows = _fitted(caption, "text", 500, WIDTH - 80, (22, 19, 17), 1)
+    _write(
+        ImageDraw.Draw(canvas),
+        (40, HEIGHT - 18),
+        rows[0],
+        role="text",
+        size=size,
+        weight=500,
+        fill=_PAPER,
+    )
+    output = BytesIO()
+    canvas.save(output, format="JPEG", quality=84, optimize=True)
+    return output.getvalue()
+
+
 def draw_share_picture(card: SharePicture) -> bytes:
     card = replace(
         card,

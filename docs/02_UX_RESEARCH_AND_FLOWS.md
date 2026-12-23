@@ -171,6 +171,12 @@ AI answers must remain downstream of trusted structured data. The interface shou
 
 The suggestions close the result, after the practical steps and the story of the money, so they never compete with the answer. A reason must make sense to somebody already going somewhere: a cheaper coffee counts only within 2500 km, because Rome is no advice on the way to Sydney. Both prices, their dates and their sources stand in the card. Home, the chosen country and a second city of the same country are never suggested.
 
+### Arriving from a search or a link
+
+Somebody who searches for two currencies lands on `/convert/<from>/<to>/` and sees the number first, then what it buys. The words keep the two kinds of rate apart: "is about" and a day for a kept rate, "was about" and a year for an average. The way to the rate of today is one field and one button below. A pair without any rate shows local prices and says why there is no sum; search engines are asked not to list it.
+
+A link to a guide, a story, a pair or a past year shows a JPEG picture of that very page in a messenger: the place, its own photograph and one or two figures.
+
 ## The story of the money
 
 Every currency has a page, `/currency/<code>/`, with up to three short stories: something worth retelling, where the name comes from, and how the currency began. Each takes 20–30 seconds to read, fits one phone screen and names its source. A part we could not confirm is left out, and nothing on the page pretends otherwise.

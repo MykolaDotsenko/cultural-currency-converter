@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% load country_names engraving vite %}
+{% block title %}{{ pair.amount }} in {{ pair.quote }}: {{ pair.base_name }} to {{ pair.quote_name }} · Cultural Currency{% endblock %}
+{% block head_meta %}
+  <meta name="description" content="{{ pair.description }}">
+  {% if not pair.rate %}<meta name="robots" content="noindex">{% endif %}
+  <meta property="og:type" content="website">
+  <meta property="og:title"
+        content="{{ pair.amount }} in {{ pair.quote }} and what it buys in {{ pair.city }}">
+  <meta property="og:description" content="{{ pair.description }}">
+  {% include "components/media/social_preview_meta.html" %}
+  {% vite_asset "frontend/src/styles/pages/currency-pair.css" %}
+{% endblock %}
+{% block content %}
+  <div class="qa-pair" data-country-theme="{{ pair.theme }}">
+    <header class="qa-pair__hero">
+      <div class="qa-note-plate qa-pair__plate">
+        {% engraving pair.quote "note" %}
+        <p class="qa-foundation-kicker">{{ pair.base_name|capfirst }} to {{ pair.quote_name }}</p>
+        {% if pair.rate %}
+          <h1>
+            <small>{{ pair.amount }} {% if pair.rate.of_the_day %}is{% else %}was{% endif %} about</small>
+            {{ pair.rate.result }}
+          </h1>
+          <p>
+            {{ pair.rate.line }}, {{ pair.rate.when }}.
+            {% if not pair.rate.of_the_day %}Convert below to see the rate of today.{% endif %}
+          </p>
+        {% else %}
+          <h1>{{ pair.amount }} in {{ pair.quote }}</h1>
+          <p>We keep no recent rate for this pair here. Convert below to see the rate of today.</p>
+        {% endif %}
+      </div>
+      {% if pair.scene %}
+        {% include "components/country/landmark_cover.html" with scene=pair.scene modifier="pair" sizes="(min-width: 48rem) 34rem, 100vw" %}
+      {% endif %}
+    </header>
+    <form class="qa-pair__form"
+          method="get"
+          action="{% url 'converter' %}"
+          aria-label="Convert your own sum">
+      <input type="hidden" name="convert" value="1">
+      <input type="hidden"
+             name="source_country"
+             value="{{ pair.home_country_code }}">
+      <input type="hidden" name="source_currency" value="{{ pair.base }}">
+      <input type="hidden"
+             name="destination_country"
+             value="{{ pair.country_code }}">
+      <input type="hidden" name="destination_currency" value="{{ pair.quote }}">
+      <label class="qa-field" for="pair-amount">
+        <span class="qa-field__label">Your sum in {{ pair.base }}</span>
+        <input class="qa-text-input"
+               id="pair-amount"
+               type="text"
+               inputmode="decimal"
+               name="amount"
+               maxlength="64"
+               autocomplete="off"
+               required
+               value="{{ pair.amount_value }}">
+      </label>
+      <button class="qa-primary-button" type="submit">Convert at today’s rate</button>
+      <a class="qa-secondary-button qa-pair__swap"
+         href="{{ pair.swap_url }}">{{ pair.quote }} to {{ pair.base }}</a>
+    </form>
+    {% if pair.price_groups %}
+      <section class="qa-pair__buys" aria-labelledby="pair-buys-title">
+        <div>
+          <h2 id="pair-buys-title">
+            {% if pair.rate %}What {{ pair.amount }} buys in {{ pair.city }}{% else %}What things cost in {{ pair.city }}{% endif %}
+          </h2>
+          <p>
+            {% if pair.rate %}
+              If you spent all of it on one thing. A rough guide from prices we have checked.
+            {% else %}
+              Everyday prices we have checked, each with its source.
+            {% endif %}
+          </p>
+          <a class="qa-pair__link"
+             href="{% url 'country_money_profile' pair.country_code %}">How people pay in {{ pair.country_name|in_sentence }}</a>
+        </div>
+        <div>{% include "components/culture/price_list.html" with groups=pair.price_groups %}</div>
+      </section>
+    {% endif %}
+    {% if pair.rate %}
+      <section class="qa-pair__sums" aria-labelledby="pair-sums-title">
+        <h2 id="pair-sums-title">Common sums</h2>
+        <div>
+          {% for ladder in pair.rate.ladders %}
+            <table>
+              <caption>{{ ladder.from }} to {{ ladder.to }}</caption>
+              <thead class="qa-visually-hidden">
+                <tr>
+                  <th scope="col">{{ ladder.from }}</th>
+                  <th scope="col">{{ ladder.to }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in ladder.rows %}
+                  <tr>
+                    <th scope="row">{{ row.amount }}</th>
+                    <td>{{ row.result }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          {% endfor %}
+        </div>
+        <p>
+          At {{ pair.rate.when }}{% if pair.rate.source %} ({{ pair.rate.source }}){% endif %}. Banks, cards and exchange offices use their own rates and may add fees.
+        </p>
+      </section>
+    {% endif %}
+    {% if pair.rule or pair.stories.lead %}
+      <div class="qa-pair__more">
+        {% if pair.rule %}
+          <section aria-labelledby="pair-rule-title">
+            <h2 id="pair-rule-title">Read {{ pair.quote }} prices in your head</h2>
+            <p class="qa-pair__quote">{{ pair.rule.sentence }}.</p>
+            {% if pair.rule.example %}
+              <p>
+                {{ pair.rule.example.walk }}, so {{ pair.rule.example.local }} is about {{ pair.rule.example.home }}. {{ pair.rule.error }}
+              </p>
+            {% endif %}
+            <a class="qa-pair__link" href="{{ pair.feel_url }}">Practise for a minute</a>
+          </section>
+        {% endif %}
+        {% if pair.stories.lead %}
+          <section aria-labelledby="pair-story-title">
+            <h2 id="pair-story-title">The story of the {{ pair.quote_name }}</h2>
+            <p class="qa-pair__quote">{{ pair.stories.lead.title }}</p>
+            <a class="qa-pair__link" href="{{ pair.stories.url }}">Read the story</a>
+          </section>
+        {% endif %}
+      </div>
+    {% endif %}
+    {% if pair.others %}
+      <nav class="qa-pair__others" aria-labelledby="pair-others-title">
+        <h2 id="pair-others-title">{{ pair.amount }} in other money</h2>
+        <ul>
+          {% for other in pair.others %}
+            <li>
+              <a href="{{ other.url }}">{{ other.name|capfirst }}</a>
+            </li>
+          {% endfor %}
+        </ul>
+      </nav>
+    {% endif %}
+  </div>
+{% endblock %}

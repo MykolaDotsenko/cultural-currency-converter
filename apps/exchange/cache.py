@@ -269,28 +269,7 @@ class LatestQuoteGateway:
         self, base: str, quote: str, policy: FxSourcePolicy, *, now: datetime
     ) -> tuple[RateQuote, bool]:
         key = latest_cache_key(base, quote, policy)
-        cached = self._cache_get(key)
-        if cached is not None:
-            try:
-                self._assert_quote_identity(
-                    cached,
-                    base=base,
-                    quote=quote,
-                    policy=policy,
-                    now=now,
-                )
-            except FxProviderInvalidPayload:
-                logger.warning(
-                    "Ignoring semantically mismatched latest FX cache entry",
-                    extra={
-                        "dependency": "cache",
-                        "operation": "latest_quote",
-                        "cache_operation": "get",
-                        "outcome": "invalid_cache",
-                        "cache_status": "invalid",
-                    },
-                )
-                cached = None
+        cached = self._valid_cached(base, quote, policy, now=now)
 
         if (
             cached
@@ -333,6 +312,41 @@ class LatestQuoteGateway:
 
         self._cache_set(key, fresh)
         return fresh, False
+
+    def stored(
+        self, base: str, quote: str, policy: FxSourcePolicy, *, now: datetime
+    ) -> RateQuote | None:
+        """The last rate already kept here, or None. It never asks the provider."""
+
+        cached = self._valid_cached(base, quote, policy, now=now)
+        if cached is None:
+            return None
+        freshness = classify_quote_freshness(
+            cached, now=now, fresh_for=self.fresh_for, stale_for=self.stale_for
+        )
+        return None if freshness is QuoteFreshness.TOO_OLD else cached
+
+    def _valid_cached(
+        self, base: str, quote: str, policy: FxSourcePolicy, *, now: datetime
+    ) -> RateQuote | None:
+        cached = self._cache_get(latest_cache_key(base, quote, policy))
+        if cached is None:
+            return None
+        try:
+            self._assert_quote_identity(cached, base=base, quote=quote, policy=policy, now=now)
+        except FxProviderInvalidPayload:
+            logger.warning(
+                "Ignoring semantically mismatched latest FX cache entry",
+                extra={
+                    "dependency": "cache",
+                    "operation": "latest_quote",
+                    "cache_operation": "get",
+                    "outcome": "invalid_cache",
+                    "cache_status": "invalid",
+                },
+            )
+            return None
+        return cached
 
     def _assert_quote_identity(
         self,

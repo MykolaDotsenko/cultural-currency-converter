@@ -36,6 +36,7 @@ const SURFACES = [
     path: "/story/?source_country=FI&source_currency=EUR&destination_country=JP&destination_currency=JPY&selected_date=2026-09-21&historical=0",
   },
   { name: "currency-story", path: "/currency/CAD/" },
+  { name: "currency-pair", path: "/convert/eur/jpy/" },
   { name: "time-machine", path: "/time-machine/?country=FI&year=1972&amount=100" },
   { name: "usual-day", path: "/my-day/?home=FI:helsinki&there=JP:tokyo&coffee=2&lunch=1&rides=2" },
   { name: "money-feel", path: "/money-feel/?home=FI:helsinki&there=JP:tokyo" },
@@ -3356,6 +3357,33 @@ async function assertCurrencyStoryPage(page) {
   await assertAxe(page, "currency-story/yen");
 }
 
+async function assertCurrencyPairPage(page) {
+  const address = page.url();
+  const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
+  assert(canonical?.endsWith("/convert/eur/jpy/"), `currency-pair: canonical is ${canonical}`);
+  const picture = await page.locator('meta[property="og:image"]').getAttribute("content");
+  const drawn = await page.request.get(new URL(picture ?? "", address).href);
+  assert(
+    drawn.ok() && drawn.headers()["content-type"] === "image/jpeg",
+    "currency-pair: the link picture is not a JPEG",
+  );
+
+  await page.getByLabel("Your sum in EUR").fill("250");
+  await page.getByRole("button", { name: "Convert at today\u2019s rate" }).click();
+  await page.waitForURL(/convert=1/);
+  await page.locator("[data-conversion-place-value]").first().waitFor();
+
+  // The conversion kept its rate, so the public page now names a day instead of a year.
+  await page.goto(address);
+  await page.getByText("100 EUR is about").waitFor();
+  await page.getByRole("heading", { name: "What 100 EUR buys in Tokyo" }).waitFor();
+  assert((await page.locator(".qa-pair__sums tbody tr").count()) === 16, "currency-pair: sums");
+  await page.getByRole("link", { name: "JPY to EUR", exact: true }).click();
+  await page.waitForURL(/\/convert\/jpy\/eur\/$/);
+  await waitForStableLayout(page);
+  await assertAxe(page, "currency-pair/swapped");
+}
+
 async function assertHistoricalSeriesQuality(page) {
   await page.getByRole("heading", { name: "Historical trend surface", exact: true }).waitFor();
 
@@ -3887,6 +3915,33 @@ async function assertTripShareFlow(page, tripPath) {
   await page.goto(new URL(tripPath, BASE_URL).toString(), { waitUntil: "networkidle" });
 }
 
+/** Drop a "truncated" report only for a photograph that this page then loads in full. */
+async function forgetInterruptedPhotographs(page, consoleErrors, startIndex) {
+  const loaded = await page.evaluate(async () => {
+    const images = [...document.images].filter((image) => image.currentSrc);
+    const decoded = await Promise.all(
+      images.map((image) => {
+        image.loading = "eager";
+        return image.decode().then(
+          () => image.currentSrc,
+          () => "",
+        );
+      }),
+    );
+    return decoded.filter(Boolean);
+  });
+  const kept = consoleErrors
+    .slice(startIndex)
+    .filter(
+      (text) =>
+        !(
+          text.includes("Image corrupt or truncated") &&
+          loaded.some((address) => text.includes(`"${address}"`))
+        ),
+    );
+  consoleErrors.splice(startIndex, consoleErrors.length, ...kept);
+}
+
 async function assertUsualDayFlow(page, consoleErrors) {
   await page.locator("#more-coffee").click();
   const title = page.locator("#usual-day-sum-title");
@@ -3918,9 +3973,12 @@ async function assertUsualDayFlow(page, consoleErrors) {
   await waitForSettledPage(page);
 
   // The day belongs to the person, so another city opens with it.
+  // That second opening cuts off the photograph of the first one, which Firefox may report.
+  const reopened = consoleErrors.length;
   await page.goto(`${BASE_URL}/my-day/?there=GB`, { waitUntil: "load" });
   await page.waitForURL(/coffee=3/);
   await title.getByText("3 coffees").waitFor();
+  await forgetInterruptedPhotographs(page, consoleErrors, reopened);
   await page.locator("[data-usual-day-forget]").click();
   await page.getByText("Forgotten.", { exact: false }).waitFor();
   await waitForSettledPage(page);
@@ -4726,6 +4784,7 @@ const activeSurfaces =
           "how-it-works",
           "money-culture-story",
           "currency-story",
+          "currency-pair",
           "saved-state",
           "rate-series",
         ].includes(surface.name),
@@ -4848,6 +4907,7 @@ try {
       if (["wide-1440", "mobile-390"].includes(viewport.name)) {
         if (surface.name === "money-culture-story") await assertMoneyCultureStoryQuality(page);
         if (surface.name === "currency-story") await assertCurrencyStoryPage(page);
+        if (surface.name === "currency-pair") await assertCurrencyPairPage(page);
       }
 
       if (surface.name === "rate-series" && viewport.name === "wide-1440") {

@@ -203,7 +203,8 @@ def test_a_shared_link_previews_the_street_of_that_year(visit):
 
     assert 'property="og:title" content="100 markkaa in Finland, 1972"' in text
     assert "About €150 today." in text
-    assert 'content="http://testserver/static/images/period-photos/fi-aleksanterinkatu' in text
+    # JPEG, because several messengers skip WebP. The address picks the street of that year.
+    assert 'content="http://testserver/country/FI/landmark.jpg?year=1972"' in text
 
 
 @pytest.mark.django_db
