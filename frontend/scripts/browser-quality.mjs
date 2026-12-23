@@ -408,6 +408,7 @@ async function assertKeyboardFocus(page, surfaceName) {
       "Convert",
       "Plan",
       "Compare",
+      "Check",
       "Explore",
       "Saved",
       "Sign in",
