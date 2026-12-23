@@ -239,7 +239,7 @@ def test_destination_mode_reopens_recorded_inputs_without_old_fx(
     assert response.context["form"].initial["destination"] == "JP:tokyo"
     assert response.context["form"].initial["amount"] == "150.50"
     assert response.context["form"].initial["source_currency"] == "EUR"
-    assert b"No historical output, observed FX rate" in response.content
+    assert b"not the old rate or result" in response.content
     gateway.assert_not_called()
 
 

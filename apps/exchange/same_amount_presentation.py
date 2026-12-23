@@ -64,11 +64,7 @@ def _price_component(
         "currency_code": price.currency_code,
         "scope": price.scope_label,
         "is_city_scope": bool(price.city_slug),
-        "scope_badge": (
-            "City evidence"
-            if price.city_slug
-            else ("National fallback" if destination_city_slug else "National evidence")
-        ),
+        "scope_badge": ("City price" if price.city_slug else "National estimate"),
         "scope_is_fallback": bool(destination_city_slug and not price.city_slug),
         "observed": date_format(price.observed_at, "j M Y"),
         "source_class": price.source_class.replace("_", " ").capitalize(),

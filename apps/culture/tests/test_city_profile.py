@@ -162,10 +162,10 @@ def test_city_money_profile_view_renders_reviewed_scope_without_fx(client, seede
     assert response.status_code == 200
     assert b"Tokyo, Japan" in response.content
     assert b"Japanese yen" in response.content
-    assert b"Context assembled as of" in response.content
+    assert b"As of " in response.content
     assert b"Tokyo Metro regular ticket" in response.content
     assert b"No live rate" in response.content
-    assert b"cost-of-living score" in response.content
+    assert b"no ranking" in response.content
     assert b"Convert for Tokyo" in response.content
     # The country landmark was not photographed in Tokyo, so the city page shows no photo.
     assert b"data-landmark-cover" not in response.content
@@ -293,7 +293,7 @@ def test_city_profile_exposes_reviewed_national_economy_and_holidays_without_fx(
         response = client.get(reverse("city_money_profile", args=("JP", "tokyo")))
 
     assert response.status_code == 200
-    assert b"Country-level indicators, not city prices" in response.content
+    assert b"Figures for the whole country, not prices in this city" in response.content
     assert b"Consumer-price inflation" in response.content
     assert b"2.5%" in response.content
     assert b"Reviewed national holiday" in response.content

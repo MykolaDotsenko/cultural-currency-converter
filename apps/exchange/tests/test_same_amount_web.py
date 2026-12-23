@@ -214,9 +214,9 @@ def test_same_amount_post_preserves_selection_order_and_independent_fx_semantics
     assert b"Use clearly identified ATMs and review disclosed fees." in body
     assert b"Follow reviewed local tipping customs." in body
     assert b"Reviewed local context assembled as of" in body
-    assert b"City evidence" in body
-    assert b"National fallback" in body
-    assert b"National evidence" in body
+    assert b"City price" in body
+    assert b"National estimate" in body
+    assert b"National estimate" in body
     assert b"Curated factual" in body
     assert b"High confidence" in body
     assert b"No winner is calculated." in body

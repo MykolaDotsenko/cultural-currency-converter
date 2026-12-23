@@ -633,13 +633,13 @@ def test_comparison_frontend_exposes_full_backend_context_contract(
     body = response.content
     assert b"Same basket on both sides" in body
     assert body.count(b"Reviewed local context assembled as of") == 2
-    assert b"City evidence" in body
-    assert b"National fallback" in body
+    assert b"City price" in body
+    assert b"National estimate" in body
     assert b"Curated factual" in body
     assert b"High confidence" in body
     assert body.count(b"Open conversion") == 2
     assert body.count(b"Build budget") == 2
-    assert b"City money profile" in body
+    assert b"City money guide" in body
     assert body.count(b"Full payment guide") == 2
     assert b'data-country-theme="jp"' in body
     assert b'data-country-theme="no"' in body

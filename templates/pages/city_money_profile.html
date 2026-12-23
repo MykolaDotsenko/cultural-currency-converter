@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load country_names engraving %}
 {% block title %}
-  {% if city_profile %}{{ city_profile.scope_label }} money profile · Cultural Currency Converter{% else %}City money profile · Cultural Currency Converter{% endif %}
+  {% if city_profile %}{{ city_profile.scope_label }} money profile · Cultural Currency Converter{% else %}City money guide · Cultural Currency Converter{% endif %}
 {% endblock %}
 {% block head_meta %}
   <meta name="description"
@@ -12,7 +12,7 @@
   {% if city_profile_error %}
     <section class="qa-foundation-intro"
              aria-labelledby="city-profile-error-title">
-      <p class="qa-foundation-kicker">City money profile</p>
+      <p class="qa-foundation-kicker">City money guide</p>
       <h1 id="city-profile-error-title">{{ city_profile_error.title }}</h1>
       <p class="qa-foundation-lede">{{ city_profile_error.detail }}</p>
       <div class="qa-saved-row__actions">
@@ -28,17 +28,17 @@
       {% if city_profile.scene %}
         {% include "components/country/landmark_cover.html" with scene=city_profile.scene modifier="hero" sizes="(min-width: 64rem) 34rem, 100vw" %}
       {% endif %}
-      <p class="qa-foundation-kicker">City money profile · reviewed current context</p>
+      <p class="qa-foundation-kicker">City money guide</p>
       <h1 id="city-profile-title">{{ city_profile.scope_label }}</h1>
       <p class="qa-foundation-lede">
-        Current local currency: <strong>{{ city_profile.currency_name }} · {{ city_profile.currency_code }}</strong>.
-        Everyday prices and how to pay, from checked sources. No live rate, cost-of-living score or ranking.
+        Local currency: <strong>{{ city_profile.currency_name }} · {{ city_profile.currency_code }}</strong>.
+        Everyday prices and how to pay, from checked sources. No live rate and no ranking.
       </p>
       <p class="qa-context-freshness-note">
-        Context assembled as of {{ city_profile.as_of }}. Every fact below shows its own date and source.
+        As of {{ city_profile.as_of }}. Every fact below shows its own date and source.
       </p>
       <div class="qa-city-profile__hero-actions"
-           aria-label="City money profile actions">
+           aria-label="City money guide actions">
         <a class="qa-primary-button"
            href="{{ city_profile.converter_url }}">Convert for {{ city_profile.city_name }}</a>
         <a class="qa-secondary-button" href="{{ city_profile.budget_url }}">Build a budget</a>
@@ -58,13 +58,13 @@
       </div>
       <div class="qa-guide-map__links">
         <a class="qa-guide-map__link" href="#city-profile-evidence-title">
-          <span class="qa-guide-map__link-title">Reviewed prices</span>
-          <span class="qa-guide-map__status">{{ city_profile.direct_price_count }} city{% if city_profile.national_fallback_count %} · {{ city_profile.national_fallback_count }} national fallback{% endif %}</span>
+          <span class="qa-guide-map__link-title">Everyday prices</span>
+          <span class="qa-guide-map__status">{{ city_profile.direct_price_count }} from this city{% if city_profile.national_fallback_count %}, {{ city_profile.national_fallback_count }} for the whole country{% endif %}</span>
           <span class="qa-guide-map__arrow" aria-hidden="true">↘</span>
         </a>
         <a class="qa-guide-map__link" href="#city-profile-payment-title">
-          <span class="qa-guide-map__link-title">Payment guidance</span>
-          <span class="qa-guide-map__status">{% if city_profile.payment %}Country-reviewed guidance{% else %}No reviewed guidance{% endif %}</span>
+          <span class="qa-guide-map__link-title">Paying locally</span>
+          <span class="qa-guide-map__status">{% if city_profile.payment %}Cards, cash, ATMs and tips{% else %}Not checked yet{% endif %}</span>
           <span class="qa-guide-map__arrow" aria-hidden="true">↘</span>
         </a>
         {% if city_profile.economic %}
@@ -83,7 +83,7 @@
         {% endif %}
         <a class="qa-guide-map__link" href="#city-profile-next-title">
           <span class="qa-guide-map__link-title">Continue planning</span>
-          <span class="qa-guide-map__status">Use trusted tools</span>
+          <span class="qa-guide-map__status">Budget, compare or save</span>
           <span class="qa-guide-map__arrow" aria-hidden="true">↘</span>
         </a>
       </div>
@@ -93,14 +93,14 @@
       <div class="qa-saved-section">
         <div class="qa-saved-section__heading">
           <div>
-            <p class="qa-foundation-kicker">Everyday money evidence</p>
-            <h2 id="city-profile-evidence-title">Reviewed price anchors</h2>
+            <p class="qa-foundation-kicker">Everyday prices</p>
+            <h2 id="city-profile-evidence-title">What things cost</h2>
             <p>
-              {{ city_profile.direct_price_count }} direct city anchor{{ city_profile.direct_price_count|pluralize }}
+              {{ city_profile.direct_price_count }} price{{ city_profile.direct_price_count|pluralize }} from this city
               {% if city_profile.national_fallback_count %}
-                · {{ city_profile.national_fallback_count }} clearly labelled national fallback{{ city_profile.national_fallback_count|pluralize }}
+                · {{ city_profile.national_fallback_count }} for the whole country
               {% endif %}
-              · evidence observed {{ city_profile.earliest_price_observed }}{% if city_profile.latest_price_observed != city_profile.earliest_price_observed %}–{{ city_profile.latest_price_observed }}{% endif %}.
+              · seen {{ city_profile.earliest_price_observed }}{% if city_profile.latest_price_observed != city_profile.earliest_price_observed %}–{{ city_profile.latest_price_observed }}{% endif %}.
             </p>
           </div>
         </div>
@@ -113,12 +113,12 @@
               </div>
               <div class="qa-city-profile__price-scope">
                 <span class="qa-city-profile__scope-badge{% if not price.is_city_scope %} qa-city-profile__scope-badge--fallback{% endif %}">
-                  {% if price.is_city_scope %}City evidence{% else %}National fallback{% endif %}
+                  {% if price.is_city_scope %}City price{% else %}National estimate{% endif %}
                 </span>
                 <span>Observed {{ price.observed }}</span>
               </div>
               <details class="qa-city-profile__evidence">
-                <summary>Evidence details</summary>
+                <summary>Where this comes from</summary>
                 <div class="qa-city-profile__evidence-body">
                   <p>{{ price.scope }} · {{ price.source_class }} · {{ price.confidence }} confidence</p>
                   <a href="{{ price.source_url }}">Source: {{ price.source_name }}</a>
@@ -129,15 +129,14 @@
         </div>
         {% if city_profile.has_national_fallback %}
           <p class="qa-context-freshness-note">
-            National fallback is shown only where a reviewed city-specific category is unavailable.
-            It remains labelled national evidence and is never presented as a city observation.
+            Where we have no checked price from the city, we show the national estimate and say so.
           </p>
         {% endif %}
       </div>
       <div class="qa-saved-section" aria-labelledby="city-profile-payment-title">
         <div class="qa-saved-section__heading">
           <div>
-            <p class="qa-foundation-kicker">Payment context</p>
+            <p class="qa-foundation-kicker">How to pay</p>
             <h2 id="city-profile-payment-title">Paying in {{ city_profile.country_name|in_sentence }}</h2>
           </div>
         </div>
@@ -154,17 +153,14 @@
             {% endfor %}
           </dl>
           <details class="qa-city-profile__evidence qa-city-profile__payment-evidence">
-            <summary>Review &amp; source details</summary>
+            <summary>Date and source</summary>
             <div class="qa-city-profile__evidence-body">
-              <p>Country-level payment guidance reviewed {{ city_profile.payment.verified }}</p>
+              <p>Advice for the whole country, checked {{ city_profile.payment.verified }}</p>
               <a href="{{ city_profile.payment.source_url }}">Source: {{ city_profile.payment.source_name }}</a>
             </div>
           </details>
         {% else %}
-          <p class="qa-saved-empty">
-            Reviewed payment guidance is not available for this country yet. No payment behaviour
-            has been inferred from the city price data.
-          </p>
+          <p class="qa-saved-empty">We have not checked how people pay in this country yet.</p>
         {% endif %}
       </div>
       {% if city_profile.economic %}
@@ -173,8 +169,8 @@
           <div class="qa-saved-section__heading">
             <div>
               <p class="qa-foundation-kicker">Official country statistics</p>
-              <h2 id="city-profile-economic-title">Economic context for {{ city_profile.country_name|in_sentence }}</h2>
-              <p>Country-level indicators, not city prices or predictions of what your money buys.</p>
+              <h2 id="city-profile-economic-title">The wider economy of {{ city_profile.country_name|in_sentence }}</h2>
+              <p>Figures for the whole country, not prices in this city.</p>
             </div>
           </div>
           <div class="qa-price-grid">
@@ -201,7 +197,7 @@
               {% endwith %}
             {% endif %}
           </div>
-          <p class="qa-context-disclaimer">Published inflation and price-level statistics are broad national context, not a live merchant price, local cost-of-living ranking or card exchange quote.</p>
+          <p class="qa-context-disclaimer">These figures describe the whole country. They are not shop prices or a bank's exchange rate.</p>
         </section>
       {% endif %}
       {% if city_profile.calendar %}
@@ -234,19 +230,15 @@
               </article>
             {% endfor %}
           </div>
-          <p class="qa-context-disclaimer">Holidays may change opening hours, but this calendar does not verify any specific bank, shop, ATM or transport service. Check the place directly.</p>
+          <p class="qa-context-disclaimer">Holidays may change opening hours. We do not know whether a particular place is open, so check with it first.</p>
         </section>
       {% endif %}
       <div class="qa-saved-section" aria-labelledby="city-profile-next-title">
         <div class="qa-saved-section__heading">
           <div>
-            <p class="qa-foundation-kicker">Continue with the canonical tools</p>
-            <h2 id="city-profile-next-title">Turn context into a plan</h2>
-            <p>
-              Conversion, budget interpretation, comparison and account-owned saved scenarios stay
-              in their existing workflows so this profile never becomes a parallel source of
-              financial truth.
-            </p>
+            <p class="qa-foundation-kicker">Continue planning</p>
+            <h2 id="city-profile-next-title">Plan with these prices</h2>
+            <p>Convert an amount, build a trip budget or compare this city with another place.</p>
           </div>
         </div>
         <div class="qa-city-profile__next-actions">
@@ -256,10 +248,7 @@
           <a class="qa-city-profile__text-action"
              href="{{ city_profile.saved_url }}">Saved &amp; recent</a>
         </div>
-        <p class="qa-saved-state__privacy">
-          This profile stays read-only: saving and scenario ownership remain in their canonical
-          Saved &amp; recent and budget workflows.
-        </p>
+        <p class="qa-saved-state__privacy">Trips you save appear in Saved.</p>
       </div>
     </section>
   {% endif %}

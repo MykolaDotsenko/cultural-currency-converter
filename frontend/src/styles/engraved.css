@@ -43,6 +43,14 @@ h2,
   letter-spacing: -0.01em;
 }
 
+.qa-shell .qa-price-card__price small {
+  font-family: var(--font-sans);
+}
+
+.qa-shell .qa-primary-button {
+  white-space: nowrap;
+}
+
 /* Small headings that only name a block of controls stay with the controls. */
 .qa-shell
 :is(.qa-result__title, h2.qa-foundation-kicker, .qa-price-card--fact .qa-price-card__equivalent) {

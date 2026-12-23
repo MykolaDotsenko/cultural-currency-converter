@@ -118,7 +118,7 @@ def test_country_guide_renders_macro_and_holiday_evidence_without_external_fx(
     assert b"Reviewed country holiday" in response.content
     assert b"Source: Nager.Date" in response.content
     assert b"Regional dates are not included" in response.content
-    assert b"without requesting an exchange rate" in response.content
+    assert b"This guide does not show a live rate." in response.content
     gateway_factory.assert_not_called()
 
 
@@ -201,8 +201,8 @@ def test_country_guide_links_only_reviewed_canonical_city_evidence(client, revie
     assert response.status_code == 200
     city_url = reverse("city_money_profile", args=("JP", "tokyo"))
     assert city_url.encode() in response.content
-    assert b"Explore Tokyo city money profile" in response.content
-    assert b"City profiles open the reviewed evidence" in response.content
+    assert b"Money in Tokyo" in response.content
+    assert b"Each city guide shows prices from that city only" in response.content
     assert client.get(city_url).status_code == 200
     fx_gateway.assert_not_called()
 
