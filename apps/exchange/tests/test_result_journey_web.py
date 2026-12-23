@@ -23,7 +23,7 @@ def test_current_conversion_exposes_genuine_next_actions(client, reference_data)
 
     assert response.status_code == 200
     body = response.content.decode()
-    assert "data-conversion-decision-journey" in body
+    assert "data-conversion-next-steps" in body
     assert 'href="#payment-estimate-region"' in body
     assert 'id="payment-estimate-region"' in body
     # Without reviewed prices the budget editor is deliberately absent.
@@ -137,5 +137,5 @@ def test_historical_result_never_offers_current_decision_flow(client, reference_
         )
 
     assert response.status_code == 200
-    assert b"data-conversion-decision-journey" not in response.content
+    assert b"data-conversion-next-steps" not in response.content
     assert len(gateway.calls) == 1

@@ -26,12 +26,10 @@ def test_current_conversion_surfaces_canon_decision_layer_and_cultural_portal(
     body = response.content.decode()
 
     assert "See what your money means there." not in body  # HTMX returns only the converter panel.
-    assert "data-conversion-decision-summary" in body
-    assert 'data-decision-card="local-value"' in body
-    assert 'data-decision-card="payment-reality"' in body
-    assert 'data-decision-card="money-tips"' in body
-    assert 'data-decision-card="budget"' in body
-    assert "What does this money mean there?" in body
+    # Nothing reviewed exists for this destination, so the page does not claim a meaning.
+    assert "What does this money mean there?" not in body
+    assert "We have no reviewed everyday prices or payment advice for Japan yet." in body
+    assert 'data-decision-kind="payment"' in body
     assert "Keep this trip, not just the currency pair." in body
     assert "Save trip on this device" in body
     assert "sign in and save it there" in body
@@ -51,6 +49,7 @@ def test_full_converter_page_uses_market_promise_and_progressive_paths(client, r
     body = response.content.decode()
     assert "See what your money means there." in body
     assert "Two countries. Two worlds. One conversion experience." in body
-    assert "Quick convert" in body
-    assert "Travel &amp; budget" in body
-    assert "Shopping" in body
+    # One set of links to the other tools, not two saying the same thing.
+    assert body.count('data-money-studio-action="destination"') == 1
+    assert body.count('data-money-studio-action="shopping"') == 1
+    assert "More ways to use Cultural Currency" not in body

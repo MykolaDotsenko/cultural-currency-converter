@@ -320,6 +320,22 @@ Saving a trip used to start with a sign-in wall, so most first visits left nothi
 
 **Revisit when:** trips need to reach a second device without an account.
 
+## ADR-027 — The conversion result answers before it offers tools
+
+**Status:** active
+
+The result had grown to about thirteen phone screens. The same coffee price appeared three times, two sections in a row linked to the same tools, and provider metadata stood above what the money buys.
+
+**Decision:** the order is the amount, one line of rate and date, what it buys at home and there, how to pay, one row of next steps, then culture, history and saving. Each fact appears once. Provider, data class and sync time live in "Source details". Fee and budget tools are collapsed and open from their links.
+
+**Pairing prices:** reviewed prices from both places share a row only when they have the same category. "Other" is never paired. Each side keeps its own amount, price range, place, date and source, and a missing side is named. The counts are not a price index or a ranking.
+
+**Trust stays visible:** the rate date and the warning that a bank or card may charge differently are never collapsed. Historical and cached results keep their explicit sentence, and historical results show no current prices.
+
+**Without JavaScript:** the collapsed tools are native `<details>`, so they still open by hand.
+
+**Revisit when:** reviewed evidence covers enough categories that three rows hide something people need.
+
 ## Adding/changing a decision
 
 Create or update an ADR when a change affects a durable project-wide choice.

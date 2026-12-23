@@ -239,8 +239,8 @@ def test_htmx_conversion_returns_fragment_and_pushes_bookmarkable_url(client, re
     assert b"17450" in response.content
     assert b"18 Sep 2026" in response.content
     assert b"Frankfurter" in response.content
-    assert b"At a glance" in response.content
-    assert b"Treat this as a reference conversion" in response.content
+    assert b"At a glance" not in response.content
+    assert b"This is a reference rate." in response.content
     assert response["HX-Push-Url"].startswith("/?convert=1&")
     assert "HX-Request" in response.get("Vary", "")
     assert b"Share conversion" in response.content

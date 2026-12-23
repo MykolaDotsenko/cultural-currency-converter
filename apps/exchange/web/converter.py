@@ -26,6 +26,7 @@ from apps.exchange.domain import (
     HistoricalObservationUnavailable,
     HistoricalOutOfCoverage,
 )
+from apps.exchange.everyday_value import build_everyday_rows
 from apps.exchange.fee_profiles import fee_profiles_for_pair
 from apps.exchange.forms import RATE_MODE_HISTORICAL, CurrentConversionForm
 from apps.exchange.presentation import build_converter_context
@@ -299,7 +300,7 @@ def converter_view(
     error = None
     historical_suggestions = []
     destination_context_component = None
-    source_value_lens = None
+    source_prices = []
     money_context = None
     response_status = 200
     form_valid = form.is_valid() if convert_requested else False
@@ -374,14 +375,14 @@ def converter_view(
                         converted_amount=result.input_amount,
                         quote_currency=result.quote.base_currency,
                         as_of=money_context.as_of,
-                        price_limit=2,
+                        price_limit=6,
                     )
                     if source_context is not None and source_context.prices:
-                        source_value_lens = build_destination_context_component(
+                        source_prices = build_destination_context_component(
                             source_context,
                             historical=False,
                             show_explore_nav=False,
-                        )
+                        )["prices"]
                 except (DatabaseError, DecimalException, ValueError) as exc:
                     logger.warning(
                         "converter_source_value_lens_unavailable",
@@ -454,7 +455,12 @@ def converter_view(
         destination_context_component=destination_context_component,
         money_context=money_context,
     )
-    context["source_value_lens"] = source_value_lens
+    context["everyday_rows"] = (
+        build_everyday_rows(source_prices, destination_context_component["prices"])
+        if destination_context_component is not None
+        else ()
+    )
+    context["everyday_has_source"] = any(row.source for row in context["everyday_rows"])
     context["account_favourite_saved"] = account_favourite_saved
     context["account_recent_history_recorded"] = account_recent_history_recorded
 

@@ -173,3 +173,57 @@ def test_destination_city_scope_remains_explicit_in_bilateral_lens(client, bilat
     assert "data-bilateral-value-lens" in html
     assert "Tokyo coffee" in html
     assert "600 JPY typical · Tokyo" in html
+
+
+@pytest.mark.django_db
+def test_same_kind_of_purchase_shares_a_row_and_each_price_appears_once(client, bilateral_prices):
+    _fi, jp, _eur, jpy = bilateral_prices
+    TypicalPrice.objects.create(
+        country=jp,
+        currency=jpy,
+        category=TypicalPriceCategory.TRANSIT,
+        label="Japan ticket",
+        amount_low=Decimal("200"),
+        source_name="Fare source",
+        source_url="https://example.org/jp-ticket",
+        observed_at=timezone.localdate(),
+        verified_at=timezone.now(),
+        is_published=True,
+    )
+    with patch("apps.exchange.views.build_latest_quote_gateway", return_value=FakeGateway()):
+        response = client.post(reverse("converter"), payload(), HTTP_HX_REQUEST="true")
+
+    html = response.content.decode()
+    section = html.split("data-conversion-place-value")[1].split("</section>")[0]
+    coffee, ticket = section.split("<li>")[1:3]
+    assert "Finland coffee" in coffee and "Japan coffee" in coffee
+    assert "Japan ticket" in ticket
+    assert "No reviewed price for Finland yet." in ticket
+    assert section.count("Japan coffee") == 1
+    assert "At a glance" not in html
+
+
+@pytest.mark.django_db
+def test_destination_prices_stand_alone_without_source_prices(client, bilateral_prices):
+    fi, _jp, _eur, _jpy = bilateral_prices
+    TypicalPrice.objects.filter(country=fi).delete()
+    with patch("apps.exchange.views.build_latest_quote_gateway", return_value=FakeGateway()):
+        response = client.post(reverse("converter"), payload(), HTTP_HX_REQUEST="true")
+
+    html = response.content.decode()
+    assert "What does this money mean there?" in html
+    assert "Japan coffee" in html
+    assert "data-bilateral-value-lens" not in html
+    assert 'data-value-side="source"' not in html
+
+
+@pytest.mark.django_db
+def test_planning_tools_start_collapsed_but_stay_in_the_page(client, bilateral_prices):
+    with patch("apps.exchange.views.build_latest_quote_gateway", return_value=FakeGateway()):
+        response = client.post(reverse("converter"), payload(), HTTP_HX_REQUEST="true")
+
+    html = response.content.decode()
+    assert html.count('<details class="qa-planning-tool">') == 2
+    for region in ("payment-estimate-region", "budget-interpretation-region"):
+        assert f'id="{region}"' in html
+        assert f'href="#{region}"' in html

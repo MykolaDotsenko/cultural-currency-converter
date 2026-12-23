@@ -1,0 +1,56 @@
+<section class="qa-place-value"
+         data-conversion-place-value
+         aria-labelledby="place-value-title">
+  <h3 id="place-value-title">What does this money mean there?</h3>
+  {% if everyday_rows %}
+    <div class="qa-place-value__table{% if not everyday_has_source %} qa-place-value__table--single{% endif %}"
+         {% if everyday_has_source %}data-bilateral-value-lens{% endif %}>
+      <div class="qa-place-value__cells qa-place-value__places">
+        {% if everyday_has_source %}
+          <p>
+            <strong>{{ source.country_name }}</strong>
+            <span>{{ result_component.input_amount }} {{ result_component.input_currency }}</span>
+          </p>
+        {% endif %}
+        <p>
+          <strong>{{ destination.country_name }}</strong>
+          <span>{{ result_component.output_amount }} {{ result_component.output_currency }}</span>
+        </p>
+      </div>
+      <ul class="qa-place-value__rows">
+        {% for row in everyday_rows %}
+          <li>
+            <h4>{{ row.category|default:row.destination.label }}</h4>
+            <div class="qa-place-value__cells">
+              {% if everyday_has_source %}
+                {% if row.source %}
+                  {% include "components/converter/place_value_price.html" with price=row.source side="source" place=source.country_name %}
+                {% else %}
+                  <p class="qa-place-value__empty">No reviewed price for {{ source.country_name }} yet.</p>
+                {% endif %}
+              {% endif %}
+              {% include "components/converter/place_value_price.html" with price=row.destination side="destination" place=destination.country_name %}
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+    <p class="qa-place-value__note">
+      Each count comes from separate observed prices. It is a rough guide, not a price index, a
+      guarantee or a ranking of places.
+    </p>
+  {% endif %}
+  {% if result_component.paying_tips %}
+    <ul class="qa-place-value__tips">
+      {% for tip in result_component.paying_tips %}
+        <li data-paying-tip="{{ tip.kind }}">
+          <h4>{{ tip.title }}</h4>
+          <p>{{ tip.text }}</p>
+          <p class="qa-place-value__evidence">
+            <a href="{{ tip.evidence_url }}">{{ tip.evidence_label }}</a>
+          </p>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</section>

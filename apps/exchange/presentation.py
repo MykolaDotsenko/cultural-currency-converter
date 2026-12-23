@@ -23,10 +23,7 @@ from apps.exchange.forms import (
     comparison_destination_handoff_supported,
 )
 from apps.exchange.money_context import MoneyContext
-from apps.exchange.result_summary import (
-    build_smart_result_summary,
-    build_supporting_money_insights,
-)
+from apps.exchange.result_summary import build_paying_tips, build_smart_result_summary
 from apps.exchange.share_snapshot import build_conversion_share_token
 from apps.exchange.trusted_snapshot import build_trusted_conversion_snapshot_token
 
@@ -74,131 +71,6 @@ def _selection_context(form: CurrentConversionForm, side: str) -> dict[str, str]
     }
 
 
-def _purchase_value_label(equivalent) -> str:
-    if equivalent.status == "zero":
-        return "0"
-    if equivalent.status == "below_one":
-        return "Less than 1"
-    if equivalent.status == "up_to":
-        return f"Up to {int(equivalent.maximum_count)}"
-    if equivalent.status == "single":
-        return f"About {int(equivalent.maximum_count)}"
-    if equivalent.status == "range":
-        return f"About {int(equivalent.minimum_count)}–{int(equivalent.maximum_count)}"
-    return "Approximate"
-
-
-def _build_decision_cards(
-    result: ConversionResult,
-    *,
-    money_context: MoneyContext | None,
-    payment_available: bool,
-    budget_available: bool,
-) -> tuple[dict[str, object], ...]:
-    """Build the four fast decision cards shown immediately after a current conversion.
-
-    The cards summarize already-reviewed or explicitly unknown state. They never
-    create a new rate, price, fee, affordability judgement or recommendation.
-    """
-
-    if result.quote.historical:
-        return ()
-
-    same_currency = result.quote.base_currency == result.quote.quote_currency
-    destination_context = (
-        money_context.destination_context
-        if money_context is not None and money_context.conversion == result
-        else None
-    )
-    prices = money_context.local_value if money_context is not None else ()
-    payment = money_context.payment_guidance if money_context is not None else None
-
-    local_items = tuple(
-        {
-            "label": price.label,
-            "value": _purchase_value_label(price.equivalent),
-        }
-        for price in prices[:2]
-    )
-    local_value_card = {
-        "kind": "local-value",
-        "eyebrow": "Local buying power",
-        "title": "What this buys",
-        "text": (
-            "Reviewed local price anchors turn the converted amount into everyday reference points."
-            if local_items
-            else "Reviewed everyday-price anchors are not available for this destination yet."
-        ),
-        "items": local_items,
-        "available": bool(local_items),
-        "href": "#local-context-details" if local_items else "",
-        "cta": "See price evidence" if local_items else "",
-    }
-
-    payment_card = {
-        "kind": "payment-reality",
-        "eyebrow": "Real-world payment",
-        "title": "Payment reality",
-        "text": (
-            "No FX conversion is needed for this same-currency amount. Card, ATM or merchant fees "
-            "can still exist independently of the 1:1 currency relationship."
-            if same_currency
-            else (
-                "The result above is a reference rate. Your card, ATM or merchant may use a different "
-                "rate or add explicit fees."
-            )
-        ),
-        "items": (),
-        "available": payment_available,
-        "href": "#payment-estimate-region" if payment_available else "",
-        "cta": "Calculate with my fees" if payment_available else "",
-    }
-
-    payment_summary = ""
-    payment_meta = ""
-    if payment is not None:
-        payment_summary = payment.summary.strip() or payment.payment_customs.strip()
-        payment_meta = (
-            f"Reviewed {date_format(payment.verified_at, 'j M Y')} · {payment.source_name}"
-        )
-    money_tips_card = {
-        "kind": "money-tips",
-        "eyebrow": "Local money behaviour",
-        "title": "Money tips",
-        "text": (
-            payment_summary
-            if payment_summary
-            else "Reviewed cash, card, ATM and tipping guidance is not available for this destination yet."
-        ),
-        "items": (),
-        "meta": payment_meta,
-        "available": bool(payment_summary),
-        "href": "#local-context-details" if payment_summary else "",
-        "cta": "See payment guidance" if payment_summary else "",
-    }
-
-    budget_card = {
-        "kind": "budget",
-        "eyebrow": "Trip planning",
-        "title": "Budget meaning",
-        "text": (
-            "Add trip length and travellers to compare this amount with a small, sourced local reference basket."
-            if budget_available
-            else (
-                "Budget interpretation appears when the destination has enough reviewed everyday-price evidence."
-                if destination_context is not None
-                else "Choose a destination with reviewed local context to interpret this amount as a trip budget."
-            )
-        ),
-        "items": (),
-        "available": budget_available,
-        "href": "#budget-interpretation-region" if budget_available else "",
-        "cta": "Interpret this budget" if budget_available else "",
-    }
-
-    return (local_value_card, payment_card, money_tips_card, budget_card)
-
-
 def _current_result_next_steps(
     result: ConversionResult,
     *,
@@ -218,20 +90,16 @@ def _current_result_next_steps(
         steps.append(
             {
                 "kind": "payment",
-                "label": "Estimate a payment",
-                "detail": "Test explicit card or bank fees against this reference rate.",
+                "label": "Add my card or ATM fees",
                 "href": "#payment-estimate-region",
-                "cta": "Adjust fees",
             }
         )
     if budget_available:
         steps.append(
             {
                 "kind": "budget",
-                "label": "Build a trip budget",
-                "detail": "Use reviewed local prices, then save a scenario if you choose.",
+                "label": "Plan a daily budget",
                 "href": "#budget-interpretation-region",
-                "cta": "Plan the budget",
             }
         )
     if comparison_available:
@@ -248,12 +116,17 @@ def _current_result_next_steps(
         steps.append(
             {
                 "kind": "compare",
-                "label": "Compare another place",
-                "detail": "Carry only your starting amount and chosen place into a new comparison.",
+                "label": "Compare with another place",
                 "href": f"{reverse('destination_comparison')}?{urlencode(params)}",
-                "cta": "Choose a second place",
             }
         )
+    steps.append(
+        {
+            "kind": "shopping",
+            "label": "Work out an online purchase",
+            "href": reverse("shopping_calculation"),
+        }
+    )
     return tuple(steps)
 
 
@@ -312,8 +185,8 @@ def build_result_component(
                 "A cached reference quote is being used because a fresh provider response is "
                 "temporarily unavailable."
                 if result.stale
-                else "Reference exchange-rate data is informational; payment providers may use "
-                "different rates or add fees."
+                else "This is a reference rate. Your bank, card or cash machine may use another "
+                "rate or add fees."
             )
 
     requested_date = (
@@ -410,19 +283,6 @@ def build_result_component(
         payment_available=payment_estimate_form is not None,
         budget_available=budget_interpretation is not None,
     )
-    decision_cards = _build_decision_cards(
-        result,
-        money_context=money_context,
-        payment_available=payment_estimate_form is not None,
-        budget_available=budget_interpretation is not None,
-    )
-    smart_summary = build_smart_result_summary(result, money_context=money_context)
-    supporting_insights = build_supporting_money_insights(
-        result,
-        money_context=money_context,
-        primary_kind=smart_summary.kind,
-    )
-
     return {
         "id": "current-conversion-result",
         "input_amount": input_text,
@@ -432,9 +292,8 @@ def build_result_component(
         "exact": same_currency,
         "stale": result.stale,
         "historical": historical,
-        "smart_summary": smart_summary,
-        "supporting_insights": supporting_insights,
-        "decision_cards": decision_cards,
+        "smart_summary": build_smart_result_summary(result),
+        "paying_tips": build_paying_tips(result, money_context=money_context),
         "trip_save": trip_save,
         "next_steps": next_steps,
         "local_state": {
@@ -576,7 +435,7 @@ def build_result_component(
             "data_class": data_class,
             "requested_date": requested_date,
             "effective_date": effective_date,
-            "effective_date_label": "Observation date" if historical else "Effective date",
+            "effective_date_label": "Observation date" if historical else "Rate date",
             "observation_frequency": (
                 result.quote.observation_granularity.value.capitalize()
                 if periodic_historical

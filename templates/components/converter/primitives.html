@@ -72,59 +72,48 @@
 {% endpartialdef status-badge %}
 {% partialdef rate-meta %}
   <div class="qa-rate-meta">
-    <p class="qa-rate-meta__rate">{{ component.rate_line }}</p>
-    <dl class="qa-rate-meta__facts">
-      <div>
-        <dt>Data class</dt>
-        <dd>
-          {{ component.data_class }}
-        </dd>
-      </div>
-      {% if component.requested_date %}
-        <div>
-          <dt>Requested date</dt>
-          <dd>
-            {{ component.requested_date }}
-          </dd>
-        </div>
-      {% endif %}
+    <p class="qa-rate-meta__rate">
+      {{ component.rate_line }}
       {% if component.effective_date %}
-        <div>
-          <dt>{{ component.effective_date_label|default:"Effective date" }}</dt>
-          <dd>
-            {{ component.effective_date }}
-          </dd>
-        </div>
+        <span class="qa-rate-meta__date">{{ component.effective_date_label|default:"Effective date" }} {{ component.effective_date }}</span>
       {% endif %}
-      {% if component.observation_frequency %}
-        <div>
-          <dt>Observation frequency</dt>
-          <dd>
-            {{ component.observation_frequency }}
-          </dd>
-        </div>
+      {% if component.requested_date %}
+        <span class="qa-rate-meta__date">Requested date {{ component.requested_date }}</span>
       {% endif %}
-      <div>
-        <dt>Provider</dt>
-        <dd>
-          {{ component.provider }}
-        </dd>
-      </div>
-      {% if component.fetched_at %}
-        <div>
-          <dt>Last synced</dt>
-          <dd>
-            {{ component.fetched_at }}
-          </dd>
-        </div>
-      {% endif %}
-    </dl>
+    </p>
     <p class="qa-rate-meta__disclaimer">{{ component.explanation }}</p>
     <details class="qa-source-details">
       <summary>Source details</summary>
-      <div class="qa-source-details__body">
-        <p>Provider: {{ component.provider }}</p>
-      </div>
+      <dl class="qa-rate-meta__facts">
+        <div>
+          <dt>Data class</dt>
+          <dd>
+            {{ component.data_class }}
+          </dd>
+        </div>
+        {% if component.observation_frequency %}
+          <div>
+            <dt>Observation frequency</dt>
+            <dd>
+              {{ component.observation_frequency }}
+            </dd>
+          </div>
+        {% endif %}
+        <div>
+          <dt>Provider</dt>
+          <dd>
+            {{ component.provider }}
+          </dd>
+        </div>
+        {% if component.fetched_at %}
+          <div>
+            <dt>Last synced</dt>
+            <dd>
+              {{ component.fetched_at }}
+            </dd>
+          </div>
+        {% endif %}
+      </dl>
     </details>
   </div>
 {% endpartialdef rate-meta %}
