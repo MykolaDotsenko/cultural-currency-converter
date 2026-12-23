@@ -122,3 +122,7 @@
 .qa-shell .qa-country-gallery ~ .qa-saved-section {
   max-inline-size: none;
 }
+
+.qa-guide-map + .qa-quick-phrase {
+  margin-block: var(--qa-space-6) var(--qa-space-7);
+}

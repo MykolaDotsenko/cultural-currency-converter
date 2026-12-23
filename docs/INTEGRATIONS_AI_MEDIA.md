@@ -247,6 +247,8 @@ Explore now adds a second trusted packet shape without weakening that rule. The 
 
 Under ADR-030 the application gives a budget one of four levels (not enough, tight, moderate, comfortable). AI receives that level as a fact and may only repeat it for the same basket.
 
+The question page (`/ask/`) accepts free text under ADR-030. Fixed rules read it first and need no model. Only when they find no topic, and only while runtime AI is on, the text goes to Gemini as data, with a schema of closed lists: one topic, one reviewed place, one thing. An unknown value is dropped, the choice cannot replace what the rules read, and the answer is always built by code from reviewed facts. The call shares the explanation limit per person. When it fails or the limit is reached, the page shows what can be asked. The page says that Google Gemini may read the question. Before a release, run `python manage.py evaluate_ask --live`.
+
 A model failure, timeout or validation failure must leave the deterministic result and sourced context intact.
 
 Runtime interaction reliability is also part of the contract: the browser keeps the trusted conversion visible while an explanation is loading, newer prompt requests replace older in-flight requests, deterministic fallback stays usable after provider timeout, and transport failures are announced without clearing the conversion. Browser/release-quality CI covers this flow with `AI_RUNTIME_TEST_FIXTURE_ENABLED=true` only under `APP_ENV=test`; configuration rejects that fixture in production and no live Gemini request is required for browser CI.

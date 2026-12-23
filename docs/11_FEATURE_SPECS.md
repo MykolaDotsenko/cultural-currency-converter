@@ -28,14 +28,13 @@ Scores (0–100) are the review's judgement of how much a feature adds to distin
 | T-06 | More cities | 90 | supports | sources, photographs |
 | T-07 | Push and email reminders | 89 | keeps up | T-01, scheduler |
 | T-11 | Ukrainian and other languages | 84 | keeps up | Cyrillic typeface |
-| T-12 | Ask your own question | 82 | keeps up | nothing |
 | T-13 | Ukraine and the hryvnia | 81 | raises slightly | five photographs, sources |
 | T-17 | Privacy-conscious measurement | 75 | none | T-01 |
 | T-18 | Sign in with Google or Apple | 70 | none | T-01, provider accounts |
 | T-19 | Travel Pro | 68 | none | T-17, T-18 |
 | T-23 | Partner links | 45 | none | T-19 |
 
-Suggested order: T-01 → T-17 → T-07 → T-06, T-13 → T-11, T-12 → the rest.
+Suggested order: T-01 → T-17 → T-07 → T-06, T-13 → T-11 → the rest.
 
 ---
 
@@ -82,18 +81,6 @@ Suggested order: T-01 → T-17 → T-07 → T-06, T-13 → T-11, T-12 → the re
 **Watch:** ADR-028 asks for a new look at the serif when a language it does not cover arrives; check Newsreader for Cyrillic before starting. Ukrainian text is often longer, so every page needs the 320 px check again.
 
 **Done when:** no mixed-language sentence on main journeys; plural forms are tested; a check fails on missing translations.
-
-## T-12 — Ask your own question
-
-**Outcome:** "Do I need cash in Kyoto?" typed freely, answered from checked facts.
-
-**Today:** the person picks from questions the server defines.
-
-**Build:** a short text field that maps to an existing intent and place. If a match exists, the current grounded answer is shown. If not, the page says what it can answer. The typed text is data for choosing an intent and never becomes an instruction to the model.
-
-**Boundaries:** ADR-030 allows only this much. Same limits per person, same required fact IDs, no conversation history. Questions about safety, law, health or investment get a plain refusal and, where one exists, an official link.
-
-**Done when:** an evaluation set of at least 100 questions, including attempts to misuse the field, passes before release; with AI off, keyword matching still finds the common intents.
 
 ## T-13 — Ukraine and the hryvnia
 

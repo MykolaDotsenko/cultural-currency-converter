@@ -100,6 +100,9 @@
         </a>
       </div>
     </nav>
+    {% with where=city_profile.country_code|add:":"|add:city_profile.city_slug %}
+      {% include "components/exchange/ask_form.html" with label="Ask about "|add:city_profile.city_name placeholder="How much do I tip here?" %}
+    {% endwith %}
     <section class="qa-saved-state qa-city-profile qa-place-guide"
              aria-labelledby="city-profile-evidence-title">
       <div class="qa-saved-section">

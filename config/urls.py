@@ -47,6 +47,7 @@ from apps.exchange.api_v1 import (
 from apps.exchange.api_v1_prices import api_v1_public_price_observations
 from apps.exchange.api_v1_shopping import api_v1_shopping_estimate
 from apps.exchange.views import (
+    ask,
     budget_explanation,
     budget_interpretation,
     comparison_explanation,
@@ -174,6 +175,7 @@ urlpatterns = [
     path("money-feel/picture.jpg", money_feel_picture, name="money_feel_picture"),
     path("enough/", is_it_enough, name="is_it_enough"),
     path("enough/picture.jpg", is_it_enough_picture, name="is_it_enough_picture"),
+    path("ask/", ask, name="ask"),
     path("where/further/", where_further, name="where_further"),
     path("where/more/", where_dearer, name="where_dearer"),
     path("where/cash/", where_cash, name="where_cash"),

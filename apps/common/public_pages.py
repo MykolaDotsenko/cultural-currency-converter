@@ -15,6 +15,7 @@ OPEN_PAGES = (
     "destination_mode",
     "destination_comparison",
     "same_amount_destinations",
+    "ask",
     "is_it_enough",
     "price_check",
     "where_further",

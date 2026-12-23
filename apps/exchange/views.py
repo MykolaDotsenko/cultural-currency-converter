@@ -9,6 +9,7 @@ from apps.exchange.services import (
     get_rate_series,
     quote_conversion,
 )
+from apps.exchange.web.ask import ask_view
 from apps.exchange.web.budget import budget_interpretation_view
 from apps.exchange.web.comparison import destination_comparison_view
 from apps.exchange.web.contextual_explanation import (
@@ -66,7 +67,7 @@ def converter(request: HttpRequest) -> HttpResponse:
 
 
 def quick_phrase(request: HttpRequest) -> HttpResponse:
-    return quick_phrase_view(request)
+    return quick_phrase_view(request, latest_gateway_factory=build_latest_quote_gateway)
 
 
 def place_preview(request: HttpRequest) -> HttpResponse:
@@ -97,6 +98,10 @@ def is_it_enough(request: HttpRequest) -> HttpResponse:
 
 def is_it_enough_picture(request: HttpRequest) -> HttpResponse:
     return enough_picture_view(request, latest_gateway_factory=build_latest_quote_gateway)
+
+
+def ask(request: HttpRequest) -> HttpResponse:
+    return ask_view(request, latest_gateway_factory=build_latest_quote_gateway)
 
 
 def where_further(request: HttpRequest) -> HttpResponse:

@@ -422,6 +422,8 @@ The account scenario detail can compare the immutable initial observation with t
 
 ## Comparable cities
 
+`apps/exchange/ask.py` reads a typed question by fixed rules into `Asked`: a topic from the closed list `About`, a country and city, and where named a thing, sum, currency, days, people and year. `apps/exchange/ask_places.py` holds the names it knows. `with_choice` lets a model fill only what is empty. Nothing about a question is stored. `python manage.py evaluate_ask` checks the versioned set in `apps/exchange/data/ask_questions.json`.
+
 `apps/exchange/further.py` orders cities by one thing. `comparable_prices` keeps the source class that covers the most cities and the rows seen within `COMPARABLE_WITHIN` (365 days) of its newest one; the rest is returned by reason (`no_price`, `other_source`, `older`, `no_rate`). `goes_furthest` orders by the high end of the price. `dearer_than_home` needs both ends at least `CLEAR_GAP` (a tenth) above home. Nothing is stored.
 
 `CulturalProfile.cash_level` (`often`, `some`, `rare` or empty) records only what the reviewed source says about cash. It is empty when the source gives no clear advice, and it is never filled by comparison with a neighbour.

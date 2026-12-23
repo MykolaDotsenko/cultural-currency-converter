@@ -47,6 +47,7 @@ const SURFACES = [
   { name: "where-further", path: "/where/further/?home=FI:helsinki&amount=100&item=meal" },
   { name: "where-dearer", path: "/where/more/?home=IT:rome&item=coffee" },
   { name: "where-cash", path: "/where/cash/" },
+  { name: "ask", path: "/ask/?about=holidays&place=GB:london" },
   { name: "money-feel", path: "/money-feel/?home=FI:helsinki&there=JP:tokyo" },
   { name: "trip-in-year", path: "/time-machine/trip/?from=FI&to=JP&amount=600&year=1971" },
   { name: "family-sum", path: "/time-machine/family/?country=IT&year=1965&amount=80000" },
@@ -4049,6 +4050,40 @@ async function assertPriceCheckFlow(page, consoleErrors) {
   await waitForSettledPage(page);
 }
 
+async function assertAskFlow(page) {
+  const title = page.locator(".qa-ask h1");
+  const field = page.locator("#ask-question");
+  const ask = async (question) => {
+    await field.fill(question);
+    await Promise.all([page.waitForLoadState("load"), field.press("Enter")]);
+  };
+  await title.getByText("When is the next public holiday in London?").waitFor();
+
+  // A question about "here" is about the place on the page, and its words stay out of the address.
+  await ask("my name is Kim, do I need cash here?");
+  await title.getByText("Do I need cash in London?").waitFor();
+  assert(page.url().includes("about=cash&place=GB%3Alondon"), `ask: went to ${page.url()}`);
+  assert(!page.url().includes("Kim"), "ask: the typed words are in the address");
+
+  // A language the rules cannot read goes to the model, which only chooses the topic and place.
+  await ask("Tarvitsenko käteistä Japanissa?");
+  await title.getByText("Do I need cash in Japan?").waitFor();
+  await assertAxe(page, "ask/answer");
+
+  await page.goto(new URL("/ask/", page.url()).href);
+  await ask("Do I need cash?");
+  await title.getByText("Which place do you mean?").waitFor();
+  await assertAxe(page, "ask/place");
+  await page.locator("#ask-place").selectOption("JP:tokyo");
+  await page.getByRole("button", { name: "Show the answer" }).click();
+  await title.getByText("Do I need cash in Tokyo?").waitFor();
+
+  await ask("Will the yen fall next month?");
+  await title.getByText("We do not say where a rate will go").waitFor();
+  await assertAxe(page, "ask/refusal");
+  await waitForSettledPage(page);
+}
+
 async function assertWhereFlow(page, consoleErrors) {
   const title = page.locator("#where-view h1");
   const rows = page.locator("[data-where-row]");
@@ -4923,6 +4958,7 @@ const activeSurfaces =
           "enough",
           "price-check",
           "where-further",
+          "ask",
           "money-feel",
           "trip-in-year",
           "family-sum",
@@ -5046,6 +5082,7 @@ try {
         if (surface.name === "enough") await assertEnoughFlow(page, consoleErrors);
         if (surface.name === "price-check") await assertPriceCheckFlow(page, consoleErrors);
         if (surface.name === "where-further") await assertWhereFlow(page, consoleErrors);
+        if (surface.name === "ask") await assertAskFlow(page);
         if (surface.name === "money-feel") await assertMoneyFeelFlow(page);
         if (surface.name === "trip-in-year") await assertTripInYearFlow(page);
         if (surface.name === "family-sum") await assertFamilySumFlow(page);

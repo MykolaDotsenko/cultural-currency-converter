@@ -9,6 +9,7 @@ from django.utils import timezone
 
 from apps.countries.models import City, Country, CountryCurrency, Currency
 from apps.culture.models import TypicalPriceCategory
+from apps.exchange.ask import MAX_QUESTION_LENGTH
 from apps.exchange.budget import (
     BudgetAssumptions,
     BudgetBasis,
@@ -1455,6 +1456,27 @@ class EnoughForm(forms.Form):
             else:
                 self.add_error(None, "Count at least one thing in the day.")
         return cleaned
+
+
+class AskForm(forms.Form):
+    """One question in the person's own words. Its text is read once and kept nowhere."""
+
+    question = forms.CharField(
+        max_length=MAX_QUESTION_LENGTH,
+        label="Your question",
+        error_messages={
+            "required": "Write a question first.",
+            "max_length": f"Keep it under {MAX_QUESTION_LENGTH} characters.",
+        },
+        widget=forms.TextInput(
+            attrs={
+                "class": "qa-text-input",
+                "autocomplete": "off",
+                "enterkeyhint": "go",
+                "placeholder": "Do I need cash in Kyoto?",
+            }
+        ),
+    )
 
 
 class FurtherForm(forms.Form):

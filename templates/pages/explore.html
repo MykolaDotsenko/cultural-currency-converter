@@ -20,6 +20,7 @@
         fact with its source. No popularity or “cheapest” ranking.
       {% endif %}
     </p>
+    {% include "components/exchange/ask_form.html" with label="Or ask in your own words" %}
   </section>
   {% if explore_error %}
     <section class="qa-saved-section" aria-labelledby="explore-unavailable-title">
@@ -37,7 +38,7 @@
         <a class="qa-explore-jump-link" href="#decision-view">Same amount</a>
         <a class="qa-explore-jump-link" href="#explore-collections">Curated collections</a>
         {% if explore_ai_form %}
-          <a class="qa-explore-jump-link" href="#explore-ai">Ask a question</a>
+          <a class="qa-explore-jump-link" href="#explore-ai">AI summary</a>
         {% endif %}
       </nav>
       <section class="qa-saved-section qa-explore-directory"
@@ -454,7 +455,7 @@
           <div class="qa-saved-section__heading">
             <div>
               <p class="qa-foundation-kicker">Optional AI</p>
-              <h2 id="explore-ai-title">Ask about the facts already here.</h2>
+              <h2 id="explore-ai-title">Let AI sum up one place.</h2>
               <p>
                 Choose a place and a question. The answer uses only the facts we have checked and never sets a rate or a price.
               </p>
