@@ -36,14 +36,13 @@ Scores (0–100) are the review's judgement of how much a feature adds to distin
 | T-12 | Ask your own question | 82 | keeps up | ADR-030 |
 | T-13 | Ukraine and the hryvnia | 81 | raises slightly | five photographs, sources |
 | T-14 | Before-you-go check | 80 | raises | T-16 for holidays |
-| T-15 | What to look at next | 78 | keeps up | — |
 | T-16 | Holidays and official figures in use | 76 | supports | T-01, scheduler |
 | T-17 | Privacy-conscious measurement | 75 | none | T-01 |
 | T-18 | Sign in with Google or Apple | 70 | none | T-01, provider accounts |
 | T-19 | Travel Pro | 68 | none | T-17, T-18 |
 | T-23 | Partner links | 45 | none | T-19 |
 
-Suggested order: T-01 → T-02 with T-05 → T-04 → T-08, T-09, T-15, T-17 → T-16, T-14, T-07 → T-06, T-13 → T-11, T-12 → the rest.
+Suggested order: T-01 → T-02 with T-05 → T-04 → T-08, T-09, T-17 → T-16, T-14, T-07 → T-06, T-13 → T-11, T-12 → the rest.
 
 ---
 
@@ -196,14 +195,6 @@ Suggested order: T-01 → T-02 with T-05 → T-04 → T-08, T-09, T-15, T-17 →
 **Boundaries:** opening the page writes nothing. The rate check stays an explicit action and never replaces the first saved rate.
 
 **Done when:** each part degrades alone; "nothing changed" is a complete and calm answer.
-
-## T-15 — What to look at next
-
-**Outcome:** after Copenhagen the product suggests Stockholm or a place where the same lunch costs less.
-
-**Build:** at most two suggestions by fixed rules: same region, same currency, or a lower reviewed price for the same item. Each says its reason and opens a comparison with the amount filled in. No profile, no tracking, no AI.
-
-**Done when:** the rule is deterministic and tested; there is no block when no honest reason exists.
 
 ## T-16 — Holidays and official figures in use
 

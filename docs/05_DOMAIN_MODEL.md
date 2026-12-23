@@ -126,6 +126,16 @@ The aggregate preserves submitted order and may contain both successful and fail
 
 `apps/exchange/usual_day.py` holds four counts (coffees, meals out, rides, bags of groceries; 0–9 each) and prices them from current `TypicalPrice` rows in two or more cities. A line counts only when every compared city has a reviewed price for it, so totals always cover the same things. Totals stay ranges. Without an exchange rate the local total remains and no comparison is made. One day is called cheaper only when its high end stays at least a tenth below the other's low end, always 'in the prices we have'; anything closer counts as an overlap. The day is input, not a fact: it lives in the address and in the browser, which remembers only a day the person changed there and never one that arrived in a link, and becomes a `BudgetPreset` only when a signed-in person saves it.
 
+## LookNext
+
+`apps/exchange/look_next.py` suggests at most two cities after a current conversion, in this order:
+
+1. **Lower price.** The first of meal out, coffee, ride for which a city within 2500 km has both ends of its reviewed range at least a fifth below the chosen city's. Only the two currencies of the conversion are compared, because their rate is already known. No other rate is requested.
+2. **Near.** The nearest remaining city within 2500 km in a straight line, from the city centres in `apps/countries/city_positions.py`.
+3. **Same money.** The nearest remaining city with the destination's currency, only while a place is free.
+
+The nearest city wins every tie, so the same data always gives the same answer. A city without prices is never offered; one without a position is never called near. A new city with prices needs a line in `city_positions.py`; a test fails without it. When a country was chosen, its first priced city stands in and is named.
+
 ## HeadRule
 
 `apps/exchange/head_rule.py` finds the easiest way to do a conversion in the head: at most three steps from a fixed list (move the point, halve, double, add or take away a simple share). The least effort within 5% of the dated rate wins, and the rule carries its own error, rounded up. If nothing is close enough there is no rule. It is worked out again on every page view; a stored copy says which rate it came from and to check it once the rate has moved more than 3%. A rule is never used for a calculated amount.

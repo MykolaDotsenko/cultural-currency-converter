@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
@@ -11,7 +12,13 @@ from django.db.models import Prefetch
 from apps.countries.models import City, CountryCurrency, Currency
 from apps.culture.models import TypicalPrice
 from apps.culture.price_quality import PRICE_CONTEXT_MAX_AGE
-from apps.culture.services import TypicalPriceContext, select_typical_prices
+from apps.culture.services import (
+    TypicalPriceContext,
+    current_reviewed_prices,
+    has_usable_source,
+    select_typical_prices,
+    typical_price_context,
+)
 
 # Asked for first when nothing is known about a person: one place in the euro, one outside it.
 FAMILIAR_CITIES = ("FI:helsinki", "JP:tokyo")
@@ -94,3 +101,24 @@ def current_city_prices(city: PricedCity, *, as_of: date) -> dict[str, TypicalPr
         limit=6,
     )
     return {price.category: price for price in prices if price.city_slug == city.city.slug}
+
+
+def prices_by_city(
+    cities: Iterable[PricedCity], *, as_of: date
+) -> dict[str, dict[str, TypicalPriceContext]]:
+    """The same prices as `current_city_prices`, for many cities in one read."""
+
+    wanted = {city.city.pk: city for city in cities}
+    found: dict[str, dict[str, TypicalPriceContext]] = {city.token: {} for city in wanted.values()}
+    rows = current_reviewed_prices(as_of=as_of).filter(city_ref__in=wanted)
+    for row in rows.order_by("display_order", "label", "pk"):
+        city = wanted[row.city_ref_id]
+        prices = found[city.token]
+        if (
+            row.country_id == city.city.country_id
+            and row.currency_id == city.currency.pk
+            and row.category not in prices
+            and has_usable_source(row)
+        ):
+            prices[row.category] = typical_price_context(row, converted_amount=Decimal(0))
+    return found
