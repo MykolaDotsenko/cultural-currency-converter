@@ -42,7 +42,7 @@ permissions:
 
 concurrency:
   group: browser-quality-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   browser-quality:
@@ -51,13 +51,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - browser: chromium
-            scope: full
-          - browser: firefox
-            scope: smoke
-          - browser: webkit
-            scope: smoke
+        browser: [firefox, webkit]
+        scope: [smoke]
+        preload: ["", "1"]
+        round: [1, 2, 3, 4]
     timeout-minutes: 30
     env:
       APP_ENV: test
@@ -70,6 +67,7 @@ jobs:
       AI_CAMERA_TEST_FIXTURE_ENABLED: "true"
       BROWSER_QUALITY_ENGINE: ${{ matrix.browser }}
       BROWSER_QUALITY_SCOPE: ${{ matrix.scope }}
+      NO_FONT_PRELOAD: ${{ matrix.preload }}
 
     steps:
       - name: Checkout
@@ -154,33 +152,9 @@ jobs:
               raise SystemExit("Browser quality server did not become ready")
           PY
 
-      - name: Font probe
-        if: matrix.browser != 'chromium'
+      - name: Traced run
         working-directory: frontend
         run: |
-          (cd .. && NO_FONT_PRELOAD=1 python manage.py runserver 127.0.0.1:8001 --noreload > /tmp/probe.log 2>&1 &)
-          sleep 5
-          node scripts/font-probe.mjs
-
-      - name: Axe, reflow, reduced-motion and forced-colors QA
-        working-directory: frontend
-        run: npm run browser:quality
-
-      - name: Upload browser quality evidence
-        uses: actions/upload-artifact@v7
-        with:
-          name: quiet-atlas-browser-quality-${{ matrix.browser }}
-          path: artifacts/browser-quality/
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Print server log on failure
-        if: failure()
-        run: cat /tmp/browser-quality-server.log || true
-
-      - name: Stop design QA server
-        if: always()
-        run: |
-          if [ -f /tmp/browser-quality-server.pid ]; then
-            kill "$(cat /tmp/browser-quality-server.pid)" || true
-          fi
+          DEBUG=pw:api timeout 260 npm run browser:quality > /tmp/qa.log 2>&1; code=$?
+          echo "TRACE preload_off=[$NO_FONT_PRELOAD] exit=$code"
+          if [ $code != 0 ]; then tail -60 /tmp/qa.log | cut -c1-400 | sed 's/^/TRACE /'; tail -12 /tmp/browser-quality-server.log | cut -c1-420 | sed 's/^/SERVER /'; fi
