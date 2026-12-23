@@ -360,7 +360,7 @@ Current local money context is a separate explicit refresh. Opening the saved de
 
 Provider failure must leave the saved scenario and its original observations unchanged. Repeated checks of the same effective provider observation should not create duplicate history rows.
 
-The shipped save flow can optionally store a travel start/end date. Saved scenario detail derives a deterministic **upcoming / active / started-without-end / ended** readiness state from those explicit dates. A saved end date requires a start date at form, domain and database boundaries. Timing metadata must never imply a hidden itinerary, auto-refresh or notification subscription.
+The shipped save flow can optionally store a travel start/end date, and the edit page can add or change it for a trip or a budget. Saved scenario detail derives a deterministic **upcoming / active / started-without-end / ended** readiness state from those explicit dates. A saved end date requires a start date at form, domain and database boundaries. Timing metadata must never imply a hidden itinerary, auto-refresh or notification subscription.
 
 Scenario-based in-app notifications are now explicit end to end. A saved scenario can opt into a pre-trip reminder, context/offline freshness reminder or rate alert; type, enabled state, IANA timezone, cadence and channel are stored independently from financial observations. Pre-trip opt-in still requires an explicit saved travel start date. Rate alerts require an explicit percentage threshold and compare a transient canonical current quote with the immutable initial observation without persisting the probe as scenario history. Due generation is repeat-safe: local calendar cadence plus a database dedupe key prevents duplicate messages when the scheduler retries, and last-delivered time remains visible to the user. Provider/stale failures create no rate alert. Disable/delete and read/unread actions remain owner-scoped, and all wording stays informational rather than encouraging exchange timing.
 
@@ -402,15 +402,19 @@ The Camera flow for saved budget scenarios is explicit end to end:
 - replaying one confirmation cannot double-count spend, while a separately confirmed identical amount remains a separate user action.
 
 
+### A cover for a saved trip
+
+**Cover** on a saved trip opens a page with the finished cover first and the choices beside it: which photograph, and whether the amount is shown. The amount starts hidden, because a cover is made to be shown to others. Each choice saves at once; without JavaScript the same form has a button. The chosen photograph also stands on the trip and in the saved list. The picture is private to the account and is never cached; the person decides whether to save, print or send it.
+
 ### Shareable conversion snapshot
 
-A successful canonical conversion exposes **Share conversion** as an explicit downstream action. The generated link is public-by-link but contains no account identity: it carries a signed immutable conversion snapshot with input/output, rate, requested/effective date, fetched-at time, provider attribution, historical granularity and stale state. Opening the link or exportable SVG does not call an FX provider and does not silently refresh the number. Current, cached, historical and exact-identity states remain visibly distinct. Native Web Share is enhancement-only; a visible copyable URL and SVG download remain the durable fallback.
+A successful canonical conversion exposes **Share conversion** as an explicit downstream action. The generated link is public-by-link but contains no account identity: it carries a signed immutable conversion snapshot with input/output, rate, requested/effective date, fetched-at time, provider attribution, historical granularity and stale state. Opening the link or its picture does not call an FX provider and does not silently refresh the number. Current, cached, historical and exact-identity states remain visibly distinct. Native Web Share is enhancement-only; a visible copyable URL and a picture to save remain the durable fallback. The page speaks to the person who received it: what the sum is, which day's rate it uses, and a way to convert their own.
 
 ### Shareable saved-scenario snapshot
 
-A signed-in user may explicitly choose **Share safe snapshot** from a saved scenario. The private detail page explains the boundary before sharing: the link contains only the newest stored FX observation and a non-sensitive destination/purchase label. It does **not** contain account identity, scenario ID, private title, trip dates, duration/travellers, confirmed spend, Camera data or notification settings.
+A signed-in user may explicitly choose **Share** on a saved scenario. The private detail page explains the boundary before sharing: the link contains only the newest stored FX observation and a non-sensitive destination/purchase label. It does **not** contain account identity, scenario ID, private title, trip dates, duration/travellers, confirmed spend, Camera data or notification settings.
 
-The public page is read-only and public-by-link. Opening it performs no account/database lookup and no FX refresh; it renders only the signed immutable projection plus effective date, fetched time, provider and stale semantics. A later private re-check does not update an already-shared link. The visible URL, copy action and downloadable SVG follow the same progressive-enhancement model as conversion sharing.
+The public page is read-only and public-by-link. Opening it performs no account/database lookup and no FX refresh; it renders only the signed immutable projection plus effective date, fetched time, provider and stale semantics. A later private re-check does not update an already-shared link. The visible URL, copy action and picture follow the same progressive-enhancement model as conversion sharing.
 
 ### Offline destination pack
 

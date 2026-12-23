@@ -3,7 +3,8 @@
 {% block title %}Trip cover · {{ cover_title }}{% endblock %}
 {% block head_meta %}
   <meta name="robots" content="noindex">
-  <meta name="description" content="Choose the photograph and the words on the cover of your trip.">
+  <meta name="description"
+        content="Choose the photograph and the words on the cover of your trip.">
   {% vite_asset "frontend/src/styles/pages/trip-cover.css" %}
 {% endblock %}
 {% block content %}
@@ -18,7 +19,9 @@
        class="qa-cover-page__status"
        role="status"
        data-share-picture-status>{{ status_text }}</p>
-    <div id="trip-cover-view" class="qa-cover-page__view" data-country-theme="{{ theme }}">
+    <div id="trip-cover-view"
+         class="qa-cover-page__view"
+         data-country-theme="{{ theme }}">
       <img id="trip-cover-picture"
            class="qa-cover-page__picture"
            src="{{ picture_url }}"
@@ -60,7 +63,8 @@
             {% endfor %}
           </fieldset>
           <div class="qa-field{% if form.title.errors %} qa-field--error{% endif %}">
-            <label class="qa-field__label" for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
+            <label class="qa-field__label"
+                   for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
             {{ form.title }}
             {% if form.title.errors %}
               <p class="qa-field__message qa-field__message--error">{{ form.title.errors.0 }}</p>

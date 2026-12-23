@@ -1,6 +1,7 @@
 // Each shareable page with the parameter it cannot work without.
 const SHAREABLE_PATHS = new Map([
   ["/share/conversion/", "snapshot"],
+  ["/share/travel/", "snapshot"],
   ["/time-machine/", "ask"],
   ["/time-machine/trip/", "year"],
   ["/time-machine/family/kept/", "t"],
@@ -37,12 +38,12 @@ async function copyShareUrl(root: HTMLElement, url: string): Promise<void> {
       input.select();
       if (!document.execCommand("copy")) throw new Error("copy fallback failed");
     }
-    setStatus(root, "Share link copied.", "feedback");
+    setStatus(root, "Link copied.", "feedback");
   } catch {
     setStatus(
       root,
       root.querySelector("[data-share-url-input]")
-        ? "Copy failed. Select the Share URL field and copy it manually."
+        ? "Copy failed. Select the link below and copy it yourself."
         : "Copy failed. Open the page and copy its address instead.",
       "warning",
     );
@@ -60,7 +61,7 @@ export function enhanceShareCards(): void {
 
     const url = sameOriginShareUrl(root.dataset.shareUrl ?? "");
     if (!url) {
-      setStatus(root, "Share link is unavailable.", "warning");
+      setStatus(root, "This link cannot be copied here.", "warning");
       continue;
     }
 
@@ -83,11 +84,7 @@ export function enhanceShareCards(): void {
           .then(() => setStatus(root, "Shared.", "feedback"))
           .catch((error: unknown) => {
             if (error instanceof DOMException && error.name === "AbortError") return;
-            setStatus(
-              root,
-              "Native sharing was unavailable. Copy the share link instead.",
-              "warning",
-            );
+            setStatus(root, "Sharing did not work here. Copy the link instead.", "warning");
           });
       });
     }

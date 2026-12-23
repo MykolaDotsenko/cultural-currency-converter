@@ -4,13 +4,13 @@ from urllib.parse import urlencode
 
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import render
-from django.template.loader import render_to_string
 from django.urls import reverse
 from django.views.decorators.http import require_GET
 
+from apps.countries.share_picture import draw_share_picture, picture_response
 from apps.culture.trip_in_year_presentation import country_using, trip_in_year_link
 from apps.travel.models import SavedScenarioKind
-from apps.travel.share_presentation import build_scenario_share_card
+from apps.travel.share_presentation import build_scenario_share_card, build_scenario_share_picture
 from apps.travel.share_snapshot import ScenarioShareTokenError, load_scenario_share_token
 
 
@@ -31,21 +31,32 @@ def _private_share_headers(response: HttpResponse) -> HttpResponse:
     return response
 
 
+def _picture_name(snapshot) -> str:
+    pair = f"{snapshot.base_currency}-{snapshot.quote_currency}".lower()
+    return f"cultural-currency-{pair}-trip.jpg"
+
+
 @require_GET
 def scenario_share_card(request: HttpRequest) -> HttpResponse:
     token, snapshot = _share_snapshot(request)
     card = build_scenario_share_card(snapshot)
     query = urlencode({"snapshot": token})
     relative_share_url = f"{reverse('share_scenario_card')}?{query}"
-    card_image_url = f"{reverse('share_scenario_card_svg')}?{query}"
+    picture_url = f"{reverse('share_scenario_card_picture')}?{query}"
 
     response = render(
         request,
-        "pages/share_scenario.html",
+        "pages/share_card.html",
         {
             "share_card": card,
             "share_url": request.build_absolute_uri(relative_share_url),
-            "card_image_url": card_image_url,
+            "picture_url": picture_url,
+            "picture_name": _picture_name(snapshot),
+            "privacy_note": "The link holds only the sum, the rate and the place. Your name, dates and spending stay private.",
+            "social_preview": {
+                "url": request.build_absolute_uri(picture_url),
+                "alt": card.description,
+            },
             # The snapshot holds money only, so a shared currency such as the euro gives no link.
             "year_trip": None
             if snapshot.kind == SavedScenarioKind.SHOPPING
@@ -55,28 +66,15 @@ def scenario_share_card(request: HttpRequest) -> HttpResponse:
                 currency_code=snapshot.base_currency,
                 amount=snapshot.input_amount,
             ),
-            "card_download_name": (
-                f"cultural-currency-{snapshot.base_currency.lower()}-"
-                f"{snapshot.quote_currency.lower()}-travel-share.svg"
-            ),
         },
     )
     return _private_share_headers(response)
 
 
 @require_GET
-def scenario_share_card_svg(request: HttpRequest) -> HttpResponse:
+def scenario_share_card_picture(request: HttpRequest) -> HttpResponse:
     _token, snapshot = _share_snapshot(request)
-    card = build_scenario_share_card(snapshot)
-    body = render_to_string(
-        "share/scenario_card.svg",
-        {"share_card": card},
-        request=request,
+    picture = build_scenario_share_picture(build_scenario_share_card(snapshot))
+    return _private_share_headers(
+        picture_response(draw_share_picture(picture), _picture_name(snapshot), private=True)
     )
-    response = HttpResponse(body, content_type="image/svg+xml; charset=utf-8")
-    response["Content-Disposition"] = (
-        f'inline; filename="cultural-currency-{snapshot.base_currency.lower()}-'
-        f'{snapshot.quote_currency.lower()}-travel-share.svg"'
-    )
-    response["X-Content-Type-Options"] = "nosniff"
-    return _private_share_headers(response)

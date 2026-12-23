@@ -40,6 +40,7 @@ const SURFACES = [
   { name: "money-feel", path: "/money-feel/?home=FI:helsinki&there=JP:tokyo" },
   { name: "trip-in-year", path: "/time-machine/trip/?from=FI&to=JP&amount=600&year=1971" },
   { name: "family-sum", path: "/time-machine/family/?country=IT&year=1965&amount=80000" },
+  { name: "how-it-works", path: "/how-it-works/" },
   { name: "saved-state", path: "/saved/" },
   { name: "account-login", path: "/accounts/login/" },
   { name: "account-signup", path: "/accounts/signup/" },
@@ -768,11 +769,11 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
       shareResponse?.ok(),
       `conversion-share/e2e: share page failed with ${shareResponse?.status() ?? "no response"}`,
     );
-    await sharePage.getByRole("heading", { name: /100 EUR → 17450 JPY/, level: 1 }).waitFor();
+    await sharePage.getByRole("heading", { name: /100 EUR → 17\s450 JPY/, level: 1 }).waitFor();
     await sharePage
-      .getByText("This page is a signed read-only snapshot", { exact: false })
+      .getByText("keeps the rate of that day and does not change", { exact: false })
       .waitFor();
-    await sharePage.getByText("Effective date", { exact: true }).waitFor();
+    await sharePage.getByText("Rate of", { exact: true }).waitFor();
     const shareProvider = (
       await sharePage
         .locator(".qa-context-facts > div")
@@ -780,7 +781,9 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
         .first()
         .locator("dd")
         .innerText()
-    ).trim();
+    )
+      .split(", read ")[0]
+      .trim();
     assert(
       shareProvider && converterProvider.includes(shareProvider),
       `conversion-share/e2e: provider attribution drifted: converter=${converterProvider}, share=${shareProvider}`,
@@ -2286,6 +2289,8 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
   );
 
   const savedScenarioPath = new URL(page.url()).pathname;
+  await assertTripCoverFlow(page, savedScenarioPath);
+  await assertTripShareFlow(page, savedScenarioPath);
   if (BROWSER_ENGINE === "chromium") {
     await page.evaluate(async () => {
       const registration = await navigator.serviceWorker.register("/service-worker.js", {
@@ -3685,7 +3690,7 @@ async function assertTimeMachineFlow(page, consoleErrors) {
     });
   });
   await share.getByRole("button", { name: "Copy the link" }).click();
-  await share.getByText("Share link copied.").waitFor();
+  await share.getByText("Link copied.").waitFor();
   const copied = await page.evaluate(() => window.__copiedQuestion ?? "");
   assert(
     copied.startsWith(BASE_URL) && copied.includes("ask=1") && !copied.includes("guess"),
@@ -3731,6 +3736,90 @@ async function assertTimeMachineFlow(page, consoleErrors) {
   // The browser reports the deliberate 400 response as a console error.
   const unexpected = consoleErrors.filter((text) => !text.includes("400"));
   consoleErrors.splice(0, consoleErrors.length, ...unexpected);
+}
+
+async function assertHowItWorksScroll(page) {
+  await page.getByRole("heading", { name: "So we turn it into lunches." }).waitFor();
+  const counter = page.locator(".qa-tour__counter");
+  const old = page.locator(".qa-landmark-cover--tour-year").last();
+  // Without scroll-driven motion both photographs stand side by side and nothing counts.
+  if (!(await page.evaluate(() => CSS.supports("animation-timeline: view()")))) {
+    assert(await counter.isHidden(), "how-it-works: a still page must not show a counter");
+    await assertAxe(page, "how-it-works/still");
+    return;
+  }
+  const readYear = () =>
+    counter.evaluate((element) =>
+      Number(getComputedStyle(element).getPropertyValue("--qa-tour-year")),
+    );
+  const scrollInto = async (share) => {
+    await page.locator(".qa-tour__past").evaluate((section, part) => {
+      const top = section.getBoundingClientRect().top + window.scrollY;
+      const travel = section.offsetHeight - window.innerHeight;
+      window.scrollTo({ top: top + travel * part, behavior: "instant" });
+    }, share);
+    await page.waitForTimeout(150);
+  };
+  await scrollInto(0.05);
+  assert((await readYear()) === 2020, "how-it-works: the count must start with the scroll");
+  await scrollInto(0.4);
+  const middle = await readYear();
+  assert(middle > 1971 && middle < 2020, `how-it-works: the year did not follow: ${middle}`);
+  await scrollInto(0.9);
+  assert((await readYear()) === 1971, "how-it-works: the count must end in 1971");
+  const clip = await old.evaluate((element) => getComputedStyle(element).clipPath);
+  assert(/^inset\(0(px|%)?( 0(px|%)?)*\)$/.test(clip), `how-it-works: old photo hidden: ${clip}`);
+  await assertAxe(page, "how-it-works/end");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  assert(await counter.isHidden(), "how-it-works: reduced motion must show a still page");
+  await assertNoHorizontalOverflow(page, "how-it-works/still");
+  await page.emulateMedia({ reducedMotion: null });
+}
+
+async function assertTripCoverFlow(page, tripPath) {
+  await page.getByRole("link", { name: "Cover", exact: true }).click();
+  await page.getByRole("heading", { name: "The cover of your trip", level: 1 }).waitFor();
+  const picture = page.locator("#trip-cover-picture");
+  const loaded = () =>
+    page.waitForFunction(() => {
+      const image = document.querySelector("#trip-cover-picture");
+      return image?.complete && image.naturalWidth === 1080;
+    });
+  await loaded();
+  const before = await picture.getAttribute("src");
+  // The keyboard moves between photographs like between any radio buttons.
+  await page.locator("#trip-cover-view input[type=radio]:checked").focus();
+  await page.keyboard.press("ArrowRight");
+  await page.locator("#trip-cover-status").getByText("Saved.", { exact: false }).waitFor();
+  assert((await picture.getAttribute("src")) !== before, "trip-cover: the picture did not change");
+  await loaded();
+  assert(
+    await page.evaluate(() => document.activeElement?.getAttribute("name") === "cover_photo"),
+    "trip-cover: focus was lost after a change",
+  );
+  await assertAxe(page, "trip-cover");
+  await assertNoHorizontalOverflow(page, "trip-cover");
+  await page.goto(new URL(tripPath, BASE_URL).toString(), { waitUntil: "networkidle" });
+}
+
+async function assertTripShareFlow(page, tripPath) {
+  await page.getByRole("link", { name: "Share", exact: true }).click();
+  await page.getByText("Your name, dates and spending stay private.", { exact: false }).waitFor();
+  await page.waitForFunction(() => {
+    const image = document.querySelector(".qa-share-preview__image");
+    return image?.complete && image.naturalWidth === 1200;
+  });
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: async () => {} },
+    }),
+  );
+  await page.getByRole("button", { name: "Copy the link" }).click();
+  await page.locator("[data-share-status]").getByText("Link copied.").waitFor();
+  await assertAxe(page, "trip-share");
+  await assertNoHorizontalOverflow(page, "trip-share");
+  await page.goto(new URL(tripPath, BASE_URL).toString(), { waitUntil: "networkidle" });
 }
 
 async function assertUsualDayFlow(page, consoleErrors) {
@@ -4461,6 +4550,7 @@ const activeSurfaces =
           "money-feel",
           "trip-in-year",
           "family-sum",
+          "how-it-works",
           "money-culture-story",
           "saved-state",
           "rate-series",
@@ -4571,6 +4661,7 @@ try {
         if (surface.name === "money-feel") await assertMoneyFeelFlow(page);
         if (surface.name === "trip-in-year") await assertTripInYearFlow(page);
         if (surface.name === "family-sum") await assertFamilySumFlow(page);
+        if (surface.name === "how-it-works") await assertHowItWorksScroll(page);
       }
 
       if (surface.name === "money-culture-story" && viewport.name === "wide-1440") {

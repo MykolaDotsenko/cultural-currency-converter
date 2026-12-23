@@ -24,12 +24,16 @@ from apps.exchange.web.gateways import (
     build_latest_quote_gateway,
 )
 from apps.exchange.web.history import historical_series_view
+from apps.exchange.web.how_it_works import how_it_works_view
 from apps.exchange.web.money_feel import money_feel_picture_view, money_feel_view
 from apps.exchange.web.payment_estimate import payment_estimate_view
 from apps.exchange.web.picker import picker_options_view
 from apps.exchange.web.quick_phrase import quick_phrase_view
 from apps.exchange.web.same_amount import same_amount_destinations_view
-from apps.exchange.web.share import conversion_share_card_svg_view, conversion_share_card_view
+from apps.exchange.web.share import (
+    conversion_share_card_picture_view,
+    conversion_share_card_view,
+)
 from apps.exchange.web.shopping import shopping_calculation_view
 from apps.exchange.web.usual_day import (
     save_usual_day_view,
@@ -84,6 +88,10 @@ def usual_day_picture(request: HttpRequest) -> HttpResponse:
 
 def save_usual_day(request: HttpRequest) -> HttpResponse:
     return save_usual_day_view(request)
+
+
+def how_it_works(request: HttpRequest) -> HttpResponse:
+    return how_it_works_view(request, latest_gateway_factory=build_latest_quote_gateway)
 
 
 def money_feel(request: HttpRequest) -> HttpResponse:
@@ -151,5 +159,5 @@ def share_conversion_card(request: HttpRequest) -> HttpResponse:
     return conversion_share_card_view(request)
 
 
-def share_conversion_card_svg(request: HttpRequest) -> HttpResponse:
-    return conversion_share_card_svg_view(request)
+def share_conversion_card_picture(request: HttpRequest) -> HttpResponse:
+    return conversion_share_card_picture_view(request)

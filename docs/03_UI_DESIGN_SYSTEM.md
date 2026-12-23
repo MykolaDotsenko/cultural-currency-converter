@@ -181,7 +181,13 @@ Shipped motion lives in `frontend/src/styles/motion.css` and `tradePlaces()` in 
 - the country picker, the culture story and the answer to a guess arrive with the same settle;
 - "copied" and "saved" messages use it too.
 
-One gesture, a fade with a rise of about 10 px, serves all of them. Content is complete and focusable before it starts, and nothing moves on scroll.
+One gesture, a fade with a rise of about 10 px, serves all of them. Content is complete and focusable before it starts, and nothing moves on scroll, with one exception.
+
+**The exception is `/how-it-works/`.** It is a page to watch, not to work on, so there the scroll drives the motion: the line between two photographs, the plates, the count from today to 1971 and the old photograph uncovering. It is CSS alone (`animation-timeline`), it never takes over the scroll, and text is never faded or moved. Browsers without support and people who asked for less motion get a still page with both photographs side by side. No other page may do this.
+
+## Trip cover
+
+The cover is an A4 sheet drawn by the server (`draw_cover_poster` in `apps/countries/share_picture.py`): the photograph above, the engraved plate below with place, title, dates and an optional amount. The photographer's credit is part of the picture. One page prints on one sheet.
 
 ## Brand mark
 

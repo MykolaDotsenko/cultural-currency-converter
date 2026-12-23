@@ -12,7 +12,8 @@
   {% endif %}
   <a data-trip-command-action="plan" href="#scenario-summary-title">Plan</a>
   {% if trip_cover %}
-    <a data-trip-command-action="cover" href="{% url 'trip_cover' scenario.pk %}">Cover</a>
+    <a data-trip-command-action="cover"
+       href="{% url 'trip_cover' scenario.pk %}">Cover</a>
   {% endif %}
   {% if notification_rows %}
     <a data-trip-command-action="notifications"

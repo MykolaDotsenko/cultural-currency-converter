@@ -4,11 +4,14 @@ from urllib.parse import urlencode
 
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import render
-from django.template.loader import render_to_string
 from django.urls import reverse
 from django.views.decorators.http import require_GET
 
-from apps.exchange.share_presentation import build_conversion_share_card
+from apps.countries.share_picture import draw_share_picture, picture_response
+from apps.exchange.share_presentation import (
+    build_conversion_share_card,
+    build_conversion_share_picture,
+)
 from apps.exchange.share_snapshot import ConversionShareTokenError, load_conversion_share_token
 
 
@@ -29,43 +32,41 @@ def _private_share_headers(response: HttpResponse) -> HttpResponse:
     return response
 
 
+def _picture_name(snapshot) -> str:
+    pair = f"{snapshot.base_currency}-{snapshot.quote_currency}".lower()
+    return f"cultural-currency-{pair}.jpg"
+
+
 @require_GET
 def conversion_share_card_view(request: HttpRequest) -> HttpResponse:
     token, snapshot = _share_snapshot(request)
     card = build_conversion_share_card(snapshot)
     query = urlencode({"snapshot": token})
     relative_share_url = f"{reverse('share_conversion_card')}?{query}"
-    card_image_url = f"{reverse('share_conversion_card_svg')}?{query}"
+    picture_url = f"{reverse('share_conversion_card_picture')}?{query}"
 
     response = render(
         request,
-        "pages/share_conversion.html",
+        "pages/share_card.html",
         {
             "share_card": card,
             "share_url": request.build_absolute_uri(relative_share_url),
-            "card_image_url": card_image_url,
-            "card_download_name": (
-                f"cultural-currency-{snapshot.base_currency.lower()}-"
-                f"{snapshot.quote_currency.lower()}-share.svg"
-            ),
+            "picture_url": picture_url,
+            "picture_name": _picture_name(snapshot),
+            "privacy_note": "The link holds only the sum, the rate and its date. It says nothing about you.",
+            "social_preview": {
+                "url": request.build_absolute_uri(picture_url),
+                "alt": card.description,
+            },
         },
     )
     return _private_share_headers(response)
 
 
 @require_GET
-def conversion_share_card_svg_view(request: HttpRequest) -> HttpResponse:
+def conversion_share_card_picture_view(request: HttpRequest) -> HttpResponse:
     _token, snapshot = _share_snapshot(request)
-    card = build_conversion_share_card(snapshot)
-    body = render_to_string(
-        "share/conversion_card.svg",
-        {"share_card": card},
-        request=request,
+    picture = build_conversion_share_picture(build_conversion_share_card(snapshot))
+    return _private_share_headers(
+        picture_response(draw_share_picture(picture), _picture_name(snapshot), private=True)
     )
-    response = HttpResponse(body, content_type="image/svg+xml; charset=utf-8")
-    response["Content-Disposition"] = (
-        f'inline; filename="cultural-currency-{snapshot.base_currency.lower()}-'
-        f'{snapshot.quote_currency.lower()}-share.svg"'
-    )
-    response["X-Content-Type-Options"] = "nosniff"
-    return _private_share_headers(response)

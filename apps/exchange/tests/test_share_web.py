@@ -76,15 +76,15 @@ def test_share_page_is_read_only_provider_free_snapshot(client, monkeypatch) -> 
     assert response["X-Robots-Tag"] == "noindex, nofollow"
     assert response["Referrer-Policy"] == "no-referrer"
     text = " ".join(response.content.decode("utf-8").split())
-    assert "100 EUR → 17450 JPY" in text
+    assert "100 EUR → 17 450 JPY" in text
     assert "1 EUR = 174.5 JPY" in text
     assert "18 Sep 2026" in text
     assert "ECB" in text
-    assert "signed read-only snapshot" in text
-    assert "never refreshes the exchange rate" in text
-    assert "Stored share snapshot" in text
-    assert "Copy share link" in text
-    assert reverse("share_conversion_card_svg") in text
+    assert "keeps the rate of that day and does not change" in text
+    assert "may add fees" in text
+    assert "Copy the link" in text
+    assert reverse("share_conversion_card_picture") in text
+    assert "og:image" in text
 
 
 def test_stale_share_page_keeps_cached_reference_warning(client) -> None:
@@ -92,9 +92,8 @@ def test_stale_share_page_keeps_cached_reference_warning(client) -> None:
 
     assert response.status_code == 200
     text = " ".join(response.content.decode("utf-8").split())
-    assert "Cached reference" in text
-    assert "already marked stale when shared" in text
-    assert "current executable rate" in text
+    assert "Last rate we had" in text
+    assert "A newer rate could not be read when this was shared" in text
 
 
 def test_historical_share_page_preserves_requested_and_effective_date(client) -> None:
@@ -103,14 +102,14 @@ def test_historical_share_page_preserves_requested_and_effective_date(client) ->
     assert response.status_code == 200
     text = " ".join(response.content.decode("utf-8").split())
     assert "100 FIM → 21.35 USD" in text
-    assert "Requested date" in text
+    assert "Day asked for" in text
     assert "15 Jun 1998" in text
     assert "12 Jun 1998" in text
-    assert "Monthly historical" in text
-    assert "not a current rate" in text
+    assert "Monthly rate" in text
+    assert "a rate from the past" in text
 
 
-def test_exact_share_svg_uses_equals_and_no_external_provider(client) -> None:
+def test_same_currency_share_names_no_source(client) -> None:
     quote = same_currency_quote(
         "EUR",
         fetched_at=datetime(2026, 10, 5, 6, tzinfo=UTC),
@@ -123,19 +122,12 @@ def test_exact_share_svg_uses_equals_and_no_external_provider(client) -> None:
     )
     token = build_conversion_share_token(result)
 
-    response = client.get(f"{reverse('share_conversion_card_svg')}?snapshot={token}")
+    response = client.get(f"{reverse('share_conversion_card')}?snapshot={token}")
 
-    assert response.status_code == 200
-    assert response["Content-Type"].startswith("image/svg+xml")
-    assert "private" in response["Cache-Control"]
-    assert "no-store" in response["Cache-Control"]
-    body = response.content.decode("utf-8")
-    assert "<script" not in body.lower()
-    assert "= 12 EUR" in body
-    assert 'id="engraving-share-1"' in body
-    assert "http" not in body.replace("http://www.w3.org/2000/svg", "")
-    assert "≈ 12 EUR" not in body
-    assert "No external rate source" in body
+    text = " ".join(response.content.decode("utf-8").split())
+    assert "12 EUR equals 12 EUR" in text
+    assert "nothing is exchanged" in text
+    assert "<dt>Source</dt>" not in text
 
 
 def test_invalid_share_token_fails_closed(client) -> None:
@@ -144,9 +136,22 @@ def test_invalid_share_token_fails_closed(client) -> None:
         {"snapshot": "not-a-valid-token"},
     )
     svg = client.get(
-        reverse("share_conversion_card_svg"),
+        reverse("share_conversion_card_picture"),
         {"snapshot": "not-a-valid-token"},
     )
 
     assert response.status_code == 404
     assert svg.status_code == 404
+
+
+@pytest.mark.parametrize("stale", [False, True])
+def test_share_picture_is_a_private_jpeg_messengers_can_show(client, stale) -> None:
+    token = build_conversion_share_token(_result(stale=stale))
+
+    response = client.get(f"{reverse('share_conversion_card_picture')}?snapshot={token}")
+
+    assert response.status_code == 200
+    assert response["Content-Type"] == "image/jpeg"
+    assert "no-store" in response["Cache-Control"]
+    assert response.content.startswith(b"\xff\xd8")
+    assert client.get(f"{reverse('share_conversion_card_picture')}?snapshot=bad").status_code == 404

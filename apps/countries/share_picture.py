@@ -12,7 +12,7 @@ import math
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass, replace
-from functools import lru_cache
+from functools import lru_cache, partial
 from io import BytesIO
 from pathlib import Path
 from typing import Any
@@ -141,19 +141,17 @@ def _write(
         x += font.getlength(part)
 
 
+def _start_length(word: str, role: str, size: int, weight: int, end: int) -> float:
+    return _length(word[:end], role, size, weight)
+
+
 def _pieces(text: str, role: str, size: int, weight: int, width: float) -> Iterator[str]:
     """The words of a text, with any word wider than the column cut to fit it."""
 
     for word in text.split(" "):
         while _length(word, role, size, weight) > width:
-            fits = max(
-                1,
-                bisect.bisect_right(
-                    range(1, len(word)),
-                    width,
-                    key=lambda end, word=word: _length(word[:end], role, size, weight),
-                ),
-            )
+            lengths = partial(_start_length, word, role, size, weight)
+            fits = max(1, bisect.bisect_right(range(1, len(word)), width, key=lengths))
             yield word[:fits]
             word = word[fits:]
         yield word
@@ -350,11 +348,11 @@ def draw_share_picture(card: SharePicture) -> bytes:
             weight=row.weight,
             fill=row.fill,
         )
-    for index, row in enumerate(reversed(foot_rows)):
+    for index, words in enumerate(reversed(foot_rows)):
         _write(
             draw,
             (_MARGIN, HEIGHT - 48 - index * 25),
-            row,
+            words,
             role="text",
             size=foot_size,
             weight=450,

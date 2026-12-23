@@ -20,6 +20,9 @@ const moneyFeelStyles = fileURLToPath(
 const timeStoryStyles = fileURLToPath(
   new URL("./src/styles/pages/time-stories.css", import.meta.url),
 );
+const howItWorksStyles = fileURLToPath(
+  new URL("./src/styles/pages/how-it-works.css", import.meta.url),
+);
 const tripCoverStyles = fileURLToPath(
   new URL("./src/styles/pages/trip-cover.css", import.meta.url),
 );
@@ -46,6 +49,7 @@ export default defineConfig(({ command }) => ({
         app: applicationEntry,
         "page-compare": compareStyles,
         "page-guide": guideStyles,
+        "page-how-it-works": howItWorksStyles,
         "page-money-feel": moneyFeelStyles,
         "page-time-machine": timeMachineStyles,
         "page-time-stories": timeStoryStyles,

@@ -44,6 +44,7 @@ from apps.exchange.views import (
     destination_comparison,
     destination_mode,
     historical_series,
+    how_it_works,
     money_feel,
     money_feel_picture,
     payment_estimate,
@@ -52,7 +53,7 @@ from apps.exchange.views import (
     same_amount_destinations,
     save_usual_day,
     share_conversion_card,
-    share_conversion_card_svg,
+    share_conversion_card_picture,
     shopping_calculation,
     usual_day,
     usual_day_picture,
@@ -86,7 +87,10 @@ from apps.travel.scenario_web import (
     save_trip_scenario,
     saved_scenario_detail,
 )
-from apps.travel.share_web import scenario_share_card, scenario_share_card_svg
+from apps.travel.share_web import (
+    scenario_share_card,
+    scenario_share_card_picture,
+)
 from apps.travel.views import (
     clear_favourites,
     clear_recent_conversions,
@@ -134,6 +138,7 @@ urlpatterns = [
         same_amount_destinations,
         name="same_amount_destinations",
     ),
+    path("how-it-works/", how_it_works, name="how_it_works"),
     path("money-feel/", money_feel, name="money_feel"),
     path("money-feel/picture.jpg", money_feel_picture, name="money_feel_picture"),
     path("my-day/", usual_day, name="usual_day"),
@@ -155,11 +160,15 @@ urlpatterns = [
     path("conversion/explain/", conversion_explanation, name="conversion_explanation"),
     path("share/conversion/", share_conversion_card, name="share_conversion_card"),
     path("share/travel/", scenario_share_card, name="share_scenario_card"),
-    path("share/travel/card.svg", scenario_share_card_svg, name="share_scenario_card_svg"),
     path(
-        "share/conversion/card.svg",
-        share_conversion_card_svg,
-        name="share_conversion_card_svg",
+        "share/travel/card.jpg",
+        scenario_share_card_picture,
+        name="share_scenario_card_picture",
+    ),
+    path(
+        "share/conversion/card.jpg",
+        share_conversion_card_picture,
+        name="share_conversion_card_picture",
     ),
     path("shopping/", shopping_calculation, name="shopping_calculation"),
     path("payment/estimate/", payment_estimate, name="payment_estimate"),
