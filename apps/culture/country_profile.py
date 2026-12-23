@@ -17,6 +17,7 @@ from apps.countries.theme_profiles import country_theme_key
 from apps.culture.calendar import CalendarContext
 from apps.culture.economic import EconomicContext
 from apps.culture.presentation import economic_metric_component, holiday_item_component
+from apps.culture.price_list import build_price_groups
 from apps.culture.services import PaymentContext, TypicalPriceContext, build_destination_context
 from apps.culture.time_machine_presentation import country_time_link
 
@@ -201,6 +202,7 @@ def build_country_money_profile_component(profile: CountryMoneyProfile) -> dict[
         "scene": country_scene_component(destination),
         "photos": country_gallery_components(destination),
         "as_of": date_format(profile.as_of, "j M Y"),
+        "price_groups": build_price_groups(profile.prices),
         "prices": tuple(prices),
         "national_price_count": sum(int(row["is_national"]) for row in prices),
         "city_example_count": sum(int(not row["is_national"]) for row in prices),

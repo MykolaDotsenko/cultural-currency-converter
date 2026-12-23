@@ -822,7 +822,6 @@
 }
 
 .qa-explore-ai {
-  max-width: 58rem;
   padding: clamp(1.5rem, 4vw, 2.5rem);
   border: 1px solid var(--qa-hairline);
   border-radius: var(--radius-lg);
@@ -900,26 +899,6 @@
 
 .qa-city-profile .qa-price-grid {
   gap: var(--qa-space-4);
-}
-
-.qa-city-profile__price-card {
-  align-content: start;
-  gap: var(--qa-space-5);
-}
-
-.qa-city-profile__price-card .qa-price-card__price {
-  max-width: 14ch;
-  line-height: 1;
-}
-
-.qa-city-profile__price-scope {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--qa-space-2) var(--qa-space-3);
-  color: var(--color-tertiary);
-  font-size: 0.74rem;
-  line-height: 1.45;
 }
 
 .qa-city-profile__scope-badge {

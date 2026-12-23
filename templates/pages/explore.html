@@ -5,7 +5,7 @@
 {% endblock %}
 {% block head_meta %}
   <meta name="description"
-        content="Explore reviewed city and country money context by region, story, payment behaviour and current currency evidence.">
+        content="Browse countries by region: currency, everyday prices, how to pay and the story of the money, each fact with its source.">
   {% include "components/media/social_preview_meta.html" %}
 {% endblock %}
 {% block content %}
@@ -37,7 +37,7 @@
         <a class="qa-explore-jump-link" href="#decision-view">Same amount</a>
         <a class="qa-explore-jump-link" href="#explore-collections">Curated collections</a>
         {% if explore_ai_form %}
-          <a class="qa-explore-jump-link" href="#explore-ai">Ask about reviewed facts</a>
+          <a class="qa-explore-jump-link" href="#explore-ai">Ask a question</a>
         {% endif %}
       </nav>
       <section class="qa-saved-section qa-explore-directory"
@@ -98,7 +98,7 @@
                         </h4>
                         {% if country.cities %}
                           <div class="qa-saved-list qa-explore-city-list"
-                               aria-label="Reviewed cities in {{ country.country_name|in_sentence }}">
+                               aria-label="Cities in {{ country.country_name|in_sentence }}">
                             {% for city in country.cities %}
                               <div class="qa-saved-row qa-explore-city-row"
                                    data-local-saved-place
@@ -220,9 +220,9 @@
                     </p>
                     <h3>{{ destination.scope_label }}</h3>
                     <p class="qa-saved-row__meta">
-                      Reviewed context available
+                      How to pay and what things cost
                       {% if destination.latest_price_observed_at %}
-                        · evidence through {{ destination.latest_price_observed_at|date:"j M Y" }}
+                        · prices from {{ destination.latest_price_observed_at|date:"j M Y" }}
                       {% endif %}
                     </p>
                   </div>
@@ -230,11 +230,11 @@
                     {% if card.profile_url %}
                       <a class="qa-explore-action qa-explore-action--primary"
                          href="{{ card.profile_url }}">
-                        {% if card.destination.city_slug %}View city money profile{% else %}View country money guide{% endif %}
+                        {% if card.destination.city_slug %}Open city guide{% else %}Open country guide{% endif %}
                       </a>
                     {% else %}
                       <a class="qa-explore-action qa-explore-action--primary"
-                         href="{{ card.converter_url }}">Open destination</a>
+                         href="{{ card.converter_url }}">Convert</a>
                     {% endif %}
                     <a class="qa-explore-action" href="{{ card.comparison_url }}">Compare</a>
                     <button class="qa-explore-save-button" type="button" data-save-place hidden>
@@ -264,11 +264,10 @@
           </div>
         {% else %}
           {% url 'converter' as converter_url %}
-          {% include "components/product_state.html" with state="empty" label="No reviewed destination data" title="No reviewed destination context is published yet." detail="Explore stays empty rather than inventing destination prices, payment behaviour or rankings." action_href=converter_url action_label="Open converter" %}
+          {% include "components/product_state.html" with state="empty" label="Nothing here yet" title="No places have been checked yet." detail="We show a place only once its prices or payment advice have a source." action_href=converter_url action_label="Open converter" %}
         {% endif %}
         <p class="qa-saved-state__privacy">
-          Reviewed as of {{ explore_as_of|date:"j M Y" }}. Explore is descriptive, not a
-          purchasing-power index: city and country evidence keep their original scope, freshness and provenance.
+          As of {{ explore_as_of|date:"j M Y" }}. A city price is an example from that city, not an average for the country.
         </p>
       </section>
       <section class="qa-saved-section qa-explore-decision"
@@ -291,8 +290,8 @@
                aria-labelledby="explore-same-amount-title">
         <div class="qa-saved-section__heading">
           <div>
-            <p class="qa-foundation-kicker">Decision view</p>
-            <h2 id="explore-same-amount-title">One amount · several destinations.</h2>
+            <p class="qa-foundation-kicker">Same amount</p>
+            <h2 id="explore-same-amount-title">One amount, several places.</h2>
             <p>
               See what one sum becomes in several places, each with its own rate and local prices. Nothing here is ranked as cheapest.
             </p>
@@ -306,9 +305,9 @@
                aria-labelledby="explore-collections-title">
         <div class="qa-saved-section__heading">
           <div>
-            <p class="qa-foundation-kicker">Curated ways in</p>
+            <p class="qa-foundation-kicker">Ways in</p>
             <h2 id="explore-collections-title">Start with what matters to you.</h2>
-            <p>Short ways in. Open the evidence under any card to see its sources.</p>
+            <p>Short ways in. Every card lists its sources.</p>
           </div>
         </div>
         {% if explore_collection_error %}
@@ -340,13 +339,13 @@
                           {% if item.currency_codes %}{{ item.currency_codes|join:" · " }}{% endif %}
                           {% if item.reviewed_on %}
                             {% if item.currency_codes %}·{% endif %}
-                            reviewed {{ item.reviewed_on|date:"j M Y" }}
+                            checked {{ item.reviewed_on|date:"j M Y" }}
                           {% endif %}
                         </p>
                         <h4>{{ item.title }}</h4>
                         <p>{{ item.summary }}</p>
                         <details class="qa-saved-state__privacy qa-explore-evidence">
-                          <summary>Evidence · {{ item.evidence|length }} source{{ item.evidence|length|pluralize }}</summary>
+                          <summary>{{ item.evidence|length }} source{{ item.evidence|length|pluralize }}</summary>
                           <ul>
                             {% for source in item.evidence %}
                               <li>
@@ -379,10 +378,10 @@
           <div class="qa-product-state qa-product-state--empty"
                data-product-state="empty"
                role="status">
-            <p class="qa-product-state__label">No curated collections</p>
+            <p class="qa-product-state__label">Nothing here yet</p>
             <div class="qa-product-state__copy">
-              <h3>No curated collections are available yet.</h3>
-              <p>Regional discovery remains available wherever reviewed evidence exists.</p>
+              <h3>No collections yet.</h3>
+              <p>You can still browse by region above.</p>
             </div>
           </div>
         {% endif %}
@@ -393,7 +392,7 @@
                  aria-labelledby="explore-ai-title">
           <div class="qa-saved-section__heading">
             <div>
-              <p class="qa-foundation-kicker">Optional AI · reviewed facts only</p>
+              <p class="qa-foundation-kicker">Optional AI</p>
               <h2 id="explore-ai-title">Ask about the facts already here.</h2>
               <p>
                 Choose a place and a question. The answer uses only the facts we have checked and never sets a rate or a price.
@@ -412,7 +411,7 @@
                 hx-sync="#conversion-explanation-region:replace">
             {% csrf_token %}
             <div class="qa-field">
-              <label for="{{ explore_ai_form.destination_token.id_for_label }}">Reviewed destination</label>
+              <label for="{{ explore_ai_form.destination_token.id_for_label }}">Place</label>
               {{ explore_ai_form.destination_token }}
             </div>
             <div class="qa-explore-ai__prompts"
@@ -428,7 +427,7 @@
             </div>
             <p id="explanation-loading"
                class="htmx-indicator qa-field__message"
-               role="status">Building a grounded explanation from reviewed facts…</p>
+               role="status">Writing an answer from checked facts…</p>
             <p id="explanation-announcer"
                class="qa-visually-hidden"
                aria-live="polite"></p>

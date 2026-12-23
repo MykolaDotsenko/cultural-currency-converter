@@ -1,0 +1,94 @@
+"""Everyday prices as a short list: one line per price, its place above and its sources below."""
+
+from __future__ import annotations
+
+from collections.abc import Iterable
+from decimal import Decimal
+
+from django.utils.formats import date_format
+
+from apps.common.country_text import country_in_sentence
+from apps.common.number_text import group_thousands
+from apps.culture.models import TypicalPriceSourceClass
+from apps.culture.services import TypicalPriceContext
+
+_SOURCE_CLASS_TEXT = {
+    TypicalPriceSourceClass.AUTHORITATIVE: "official figure",
+    TypicalPriceSourceClass.CURATED_FACTUAL: "checked fact",
+    TypicalPriceSourceClass.APPROXIMATE_CONTEXTUAL: "approximate",
+}
+
+
+def _amounts_text(price: TypicalPriceContext) -> str:
+    """Write "140–350", not "140.00–350.00", unless one end really has a fraction."""
+
+    amounts = [price.amount_low]
+    if price.amount_high is not None and price.amount_high != price.amount_low:
+        amounts.append(price.amount_high)
+    whole = all(amount == amount.to_integral_value() for amount in amounts)
+    places = Decimal(1) if whole else Decimal(1).scaleb(-price.currency_minor_units)
+    return "\u2013".join(
+        group_thousands(format(amount.quantize(places), "f")) for amount in amounts
+    )
+
+
+def build_price_groups(prices: Iterable[TypicalPriceContext]) -> tuple[dict[str, object], ...]:
+    """Group prices by the place they describe; never mix a city with its country."""
+
+    by_scope: dict[str, list[TypicalPriceContext]] = {}
+    for price in prices:
+        by_scope.setdefault(price.scope_label, []).append(price)
+
+    groups = []
+    for group in by_scope.values():
+        first = group[0]
+        is_national = not (first.city or first.city_slug)
+        by_source: dict[tuple[object, ...], list[str]] = {}
+        for price in group:
+            key = (
+                price.source_name,
+                price.source_url,
+                price.observed_at,
+                price.source_class,
+                price.confidence,
+            )
+            by_source.setdefault(key, []).append(price.label)
+        groups.append(
+            {
+                "is_national": is_national,
+                "title": (
+                    f"Across {country_in_sentence(first.country_name)}, an estimate"
+                    if is_national
+                    else f"In {first.city}"
+                ),
+                "prices": tuple(
+                    {
+                        "label": price.label,
+                        "amounts": _amounts_text(price),
+                        "currency_code": price.currency_code,
+                    }
+                    for price in group
+                ),
+                "sources": tuple(
+                    {
+                        # With a single source there is nothing to tell apart.
+                        "covers": ", ".join(labels) if len(by_source) > 1 else "",
+                        "name": name,
+                        "url": url,
+                        "observed": date_format(observed_at, "j M Y"),
+                        "quality": (
+                            f"{_SOURCE_CLASS_TEXT.get(source_class, 'approximate')}, "
+                            f"{confidence} confidence"
+                        ),
+                    }
+                    for (
+                        name,
+                        url,
+                        observed_at,
+                        source_class,
+                        confidence,
+                    ), labels in by_source.items()
+                ),
+            }
+        )
+    return tuple(groups)

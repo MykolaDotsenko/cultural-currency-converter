@@ -198,7 +198,7 @@ def _collection_action(
     if country_code and currency_code:
         return (
             _converter_url(country_code=country_code, currency_code=currency_code),
-            "Open destination",
+            "Convert",
         )
 
     return "", ""

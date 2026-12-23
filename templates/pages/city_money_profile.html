@@ -1,12 +1,15 @@
 {% extends "base.html" %}
-{% load country_names engraving %}
+{% load country_names engraving vite %}
 {% block title %}
   {% if city_profile %}{{ city_profile.scope_label }} money profile · Cultural Currency Converter{% else %}City money guide · Cultural Currency Converter{% endif %}
 {% endblock %}
 {% block head_meta %}
   <meta name="description"
-        content="Reviewed city money context with current local currency, sourced everyday-price anchors, payment guidance, freshness and canonical planning handoffs.">
+        content="What everyday things cost in this city and how to pay, each with its date and source.">
   {% include "components/media/social_preview_meta.html" %}
+  {% if city_profile %}
+    {% vite_asset "frontend/src/styles/pages/guide.css" %}
+  {% endif %}
 {% endblock %}
 {% block content %}
   {% if city_profile_error %}
@@ -104,29 +107,7 @@
             </p>
           </div>
         </div>
-        <div class="qa-price-grid">
-          {% for price in city_profile.prices %}
-            <article class="qa-price-card qa-price-card--fact qa-city-profile__price-card">
-              <div>
-                <p class="qa-price-card__label">{{ price.label }}</p>
-                <p class="qa-price-card__price">{{ price.price_text }} <small>typical</small></p>
-              </div>
-              <div class="qa-city-profile__price-scope">
-                <span class="qa-city-profile__scope-badge{% if not price.is_city_scope %} qa-city-profile__scope-badge--fallback{% endif %}">
-                  {% if price.is_city_scope %}City price{% else %}National estimate{% endif %}
-                </span>
-                <span>Observed {{ price.observed }}</span>
-              </div>
-              <details class="qa-city-profile__evidence">
-                <summary>Where this comes from</summary>
-                <div class="qa-city-profile__evidence-body">
-                  <p>{{ price.scope }} · {{ price.source_class }} · {{ price.confidence }} confidence</p>
-                  <a href="{{ price.source_url }}">Source: {{ price.source_name }}</a>
-                </div>
-              </details>
-            </article>
-          {% endfor %}
-        </div>
+        {% include "components/culture/price_list.html" with groups=city_profile.price_groups %}
         {% if city_profile.has_national_fallback %}
           <p class="qa-context-freshness-note">
             Where we have no checked price from the city, we show the national estimate and say so.

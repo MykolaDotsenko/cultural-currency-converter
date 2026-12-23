@@ -1,0 +1,25 @@
+{% for group in groups %}
+  <section class="qa-price-list"
+           aria-labelledby="price-list-{{ forloop.counter }}"
+           data-price-list>
+    <h3 class="qa-price-list__place" id="price-list-{{ forloop.counter }}">{{ group.title }}</h3>
+    <dl class="qa-price-list__rows">
+      {% for price in group.prices %}
+        <div class="qa-price-list__row">
+          <dt>{{ price.label }}</dt>
+          <dd>
+            {{ price.amounts }} <abbr>{{ price.currency_code }}</abbr>
+          </dd>
+        </div>
+      {% endfor %}
+    </dl>
+    <ul class="qa-price-list__sources" aria-label="Sources">
+      {% for source in group.sources %}
+        <li>
+          {% if source.covers %}{{ source.covers }}:{% endif %}
+          <a href="{{ source.url }}">{{ source.name }}</a>, seen {{ source.observed }}, {{ source.quality }}
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endfor %}

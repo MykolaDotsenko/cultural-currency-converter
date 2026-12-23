@@ -7,6 +7,7 @@ from enum import StrEnum
 
 from django.utils import timezone
 
+from apps.common.country_text import country_in_sentence
 from apps.countries.models import CountryCurrency
 from apps.culture.city_profile import build_city_money_profile
 from apps.culture.explore import (
@@ -70,6 +71,11 @@ _COLLECTION_ORDER: tuple[ExploreCollectionKind, ...] = (
     ExploreCollectionKind.SHARED_CURRENCY_COUNTRIES,
     ExploreCollectionKind.RECENTLY_REVIEWED_DESTINATIONS,
 )
+
+
+def _spoken_list(names: tuple[str, ...]) -> str:
+    *rest, last = (country_in_sentence(name) for name in names)
+    return f"{', '.join(rest)} and {last}" if rest else last
 
 
 def _dedupe_evidence(
@@ -228,7 +234,7 @@ def _payment_items(*, as_of: date, limit: int) -> tuple[ExploreCollectionItem, .
             ExploreCollectionItem(
                 key=f"payment:{profile.country.iso2}",
                 title=profile.country.name,
-                summary=profile.summary.strip() or "Reviewed cash and card guidance.",
+                summary=profile.summary.strip() or "How to pay by card and cash.",
                 country_codes=(profile.country.iso2,),
                 currency_codes=(link.currency.code,),
                 reviewed_on=profile.verified_at.date(),
@@ -271,7 +277,7 @@ def _shared_currency_items(*, as_of: date, limit: int) -> tuple[ExploreCollectio
         evidence = _dedupe_evidence(
             tuple(
                 ExploreCollectionEvidence(
-                    source_name=f"{link.country.name} current-currency source",
+                    source_name=f"{link.country.name} currency",
                     source_url=link.source,
                 )
                 for link in group
@@ -283,7 +289,7 @@ def _shared_currency_items(*, as_of: date, limit: int) -> tuple[ExploreCollectio
             ExploreCollectionItem(
                 key=f"shared-currency:{currency.code}",
                 title=f"{currency.name} · {currency.code}",
-                summary=f"Current primary currency in {', '.join(country_names)}.",
+                summary=f"You pay with it in {_spoken_list(country_names)}.",
                 country_codes=countries,
                 currency_codes=(currency.code,),
                 evidence=evidence,
@@ -357,9 +363,9 @@ def _recent_destination_items(
                 ),
                 title=destination.scope_label,
                 summary=(
-                    "Reviewed city money context."
+                    "Everyday prices and how to pay in this city."
                     if destination.is_city_scope
-                    else "Reviewed country money context."
+                    else "How to pay in this country."
                 ),
                 country_codes=(destination.country_code,),
                 currency_codes=(destination.currency_code,),
@@ -441,7 +447,7 @@ def build_explore_collections(
         ),
         ExploreCollectionKind.RECENTLY_REVIEWED_DESTINATIONS: (
             "recently-reviewed-destinations",
-            "Recently reviewed destinations",
+            "Latest checks",
             "Newest checks first, never by popularity or price.",
         ),
     }

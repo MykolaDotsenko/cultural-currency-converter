@@ -561,7 +561,7 @@ def test_payment_seed_never_overwrites_a_newer_editorial_review():
     france = CulturalProfile.objects.get(country__iso2="FR")
     assert france.summary == "Edited by a reviewer."
     assert france.verified_at == newer
-    assert "Reviewed payment guidance is ready: created=0, existing=28." in output.getvalue()
+    assert "Reviewed payment guidance is ready: created=0, existing=29." in output.getvalue()
 
 
 @pytest.mark.django_db
@@ -576,3 +576,19 @@ def test_explore_limit_keeps_every_seeded_scope_reachable():
     assert len(destinations) < EXPLORE_DESTINATION_LIMIT
     # Alphabetically last: the first scopes a too-low cap would drop.
     assert {"GB", "CH"} <= {destination.country_code for destination in destinations}
+
+
+@pytest.mark.django_db
+def test_payment_advice_leaves_an_unsupported_tipping_claim_blank():
+    call_command("seed_reference_data", stdout=StringIO())
+    call_command("seed_destination_context", stdout=StringIO())
+    profiles = {p.country.iso2: p for p in CulturalProfile.objects.select_related("country")}
+
+    # No official page confirms tipping here, so the guide shows no tipping card at all.
+    assert {code for code, profile in profiles.items() if not profile.tipping} == {
+        "PL",
+        "TH",
+        "ID",
+    }
+    for code, source in {"NZ": "studywithnewzealand.govt.nz", "TR": "ticaret.gov.tr"}.items():
+        assert source in profiles[code].source_notes

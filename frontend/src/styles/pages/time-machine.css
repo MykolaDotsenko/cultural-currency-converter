@@ -71,6 +71,8 @@
 }
 
 .qa-tm-sum__to {
+  /* The bars of $ and € reach above the figures. */
+  margin-block: var(--qa-space-2);
   font-family: var(--font-display);
   font-size: clamp(2.25rem, 7vw, 3.8rem);
   font-weight: 460;
