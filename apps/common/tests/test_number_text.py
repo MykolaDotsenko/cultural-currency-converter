@@ -4,7 +4,7 @@ from decimal import Decimal
 
 import pytest
 
-from apps.common.number_text import group_thousands, shorten_rate
+from apps.common.number_text import group_thousands, plain_amount, shorten_rate
 
 
 @pytest.mark.parametrize(
@@ -39,3 +39,20 @@ def test_group_thousands_only_touches_long_plain_numbers(text, expected):
 )
 def test_rates_keep_six_useful_digits(rate, text):
     assert shorten_rate(Decimal(rate)) == text
+
+
+@pytest.mark.parametrize(
+    ("stored", "text"),
+    [
+        ("100.000000000000", "100"),
+        ("100.500000000000", "100.50"),
+        ("261.240000000000", "261.24"),
+        ("1.001000000000", "1.001"),
+        ("104700.000000000000", "104\u00a0700"),
+        ("0.000000000000", "0"),
+        ("-12.300000000000", "-12.30"),
+        ("1E+3", "1000"),
+    ],
+)
+def test_a_stored_amount_drops_the_zeros_of_its_column(stored, text):
+    assert plain_amount(Decimal(stored)) == text

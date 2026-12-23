@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load money %}
 {% block title %}Account · Cultural Currency Converter{% endblock %}
 {% block content %}
   <section class="qa-account-home" aria-labelledby="account-profile-title">
@@ -128,8 +129,8 @@
                   <p>
                     {{ profile.source_currency.code }} → {{ profile.destination_currency.code }}
                     · {{ profile.fx_markup_percent|floatformat:"-2" }}% markup
-                    · {{ profile.source_fixed_fee|floatformat:"-12" }} {{ profile.source_currency.code }}
-                    + {{ profile.destination_fixed_fee|floatformat:"-12" }} {{ profile.destination_currency.code }}
+                    · {{ profile.source_fixed_fee|amount }} {{ profile.source_currency.code }}
+                    + {{ profile.destination_fixed_fee|amount }} {{ profile.destination_currency.code }}
                   </p>
                 </div>
                 <form method="post" action="{% url 'delete_fee_profile' profile.id %}">

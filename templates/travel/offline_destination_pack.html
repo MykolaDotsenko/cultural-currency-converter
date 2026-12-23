@@ -72,27 +72,27 @@
       </p>
       <h1>{{ pack.destination_label }}</h1>
       <p class="lede">
-        A self-contained snapshot for {{ pack.scenario_title }}. It uses saved FX state and reviewed
-        destination context captured when this {% if pwa_snapshot %}device copy{% else %}file{% endif %} was generated.
+        A self-contained snapshot for {{ pack.scenario_title }}. It keeps the rate and the prices as
+        they were when this {% if pwa_snapshot %}device copy{% else %}file{% endif %} was made.
       </p>
       <div class="notice" role="note">
         <strong>Offline means stored, not live.</strong>
         This {% if pwa_snapshot %}offline app snapshot{% else %}file{% endif %} never refreshes itself.
-        The FX figure below is a saved reference observation, not a current executable rate.
+        The rate below is the one you saved, not the rate of today.
         {% if pwa_snapshot %}
-          Reconnect and use Refresh offline copy before travel when freshness matters.
+          Before you travel, connect and use Refresh offline copy.
         {% else %}
-          Re-download the pack before travel when freshness matters.
+          Before you travel, download it again.
         {% endif %}
       </div>
       <div class="grid">
         <section aria-labelledby="fx-title">
-          <p class="eyebrow">Stored FX reference</p>
+          <p class="eyebrow">Your saved rate</p>
           <h2 id="fx-title">
-            {{ pack.fx_reference.source_amount|floatformat:"-12"|grouped }} {{ pack.fx_reference.source_currency }}
-            → {{ pack.fx_reference.destination_amount|floatformat:"-12"|grouped }} {{ pack.fx_reference.destination_currency }}
+            {{ pack.fx_reference.source_amount|amount }} {{ pack.fx_reference.source_currency }}
+            → {{ pack.fx_reference.destination_amount|amount }} {{ pack.fx_reference.destination_currency }}
           </h2>
-          <p class="metric">Rate {{ pack.fx_reference.rate|floatformat:"-18" }}</p>
+          <p class="metric">Rate {{ pack.fx_reference.rate|short_rate }}</p>
           <p>
             Effective {{ pack.fx_reference.effective_date|date:"j M Y" }}
             {% if pack.fx_reference.provider_keys %}
@@ -114,21 +114,21 @@
           </p>
           <h2 id="budget-title">
             {% if pack.trip_budget.is_over_reference %}
-              {{ pack.trip_budget.over_reference|floatformat:"-12"|grouped }} {{ pack.fx_reference.destination_currency }} over budget
+              {{ pack.trip_budget.over_reference|amount }} {{ pack.fx_reference.destination_currency }} over budget
             {% else %}
-              {{ pack.trip_budget.remaining|floatformat:"-12"|grouped }} {{ pack.fx_reference.destination_currency }} left
+              {{ pack.trip_budget.remaining|amount }} {{ pack.fx_reference.destination_currency }} left
             {% endif %}
           </h2>
           <p>
-            Budget {{ pack.trip_budget.reference_budget|floatformat:"-12"|grouped }}
+            Budget {{ pack.trip_budget.reference_budget|amount }}
             {{ pack.fx_reference.destination_currency }} · spent
-            {{ pack.trip_budget.confirmed_spend|floatformat:"-12"|grouped }} {{ pack.fx_reference.destination_currency }}
+            {{ pack.trip_budget.confirmed_spend|amount }} {{ pack.fx_reference.destination_currency }}
           </p>
           {% if pack.budget_basis == "payment_estimate" %}
             <p class="muted">
               The budget is what stays after the fees you entered: {{ pack.fx_markup_percent|floatformat:"-2" }}% on the rate,
-              {{ pack.source_fixed_fee|floatformat:"-12" }} {{ pack.fx_reference.source_currency }} at home and
-              {{ pack.destination_fixed_fee|floatformat:"-12" }} {{ pack.fx_reference.destination_currency }} there.
+              {{ pack.source_fixed_fee|amount }} {{ pack.fx_reference.source_currency }} at home and
+              {{ pack.destination_fixed_fee|amount }} {{ pack.fx_reference.destination_currency }} there.
             </p>
           {% endif %}
           {% if pack.trip_budget.remaining_per_day is not None %}
@@ -191,22 +191,22 @@
         </section>
       {% endif %}
       <section aria-labelledby="scope-title">
-        <p class="eyebrow">Scope & freshness</p>
+        <p class="eyebrow">Your trip</p>
         <h2 id="scope-title">{{ pack.destination_label }}</h2>
         <p>
-          Destination context captured as of {{ pack.context_as_of|date:"j M Y" }} · pack generated
-          {{ pack.generated_at|date:"j M Y, H:i T" }}.
+          Made on {{ pack.generated_at|date:"j M Y, H:i T" }} with the prices known on
+          {{ pack.context_as_of|date:"j M Y" }}.
         </p>
         {% if pack.travel_start_date %}
           <p>
-            Saved travel window: {{ pack.travel_start_date|date:"j M Y" }}
+            You travel {{ pack.travel_start_date|date:"j M Y" }}
             {% if pack.travel_end_date %}→ {{ pack.travel_end_date|date:"j M Y" }}{% endif %}
-            {% if pack.duration_days %}· {{ pack.duration_days }} planned day{{ pack.duration_days|pluralize }}{% endif %}
+            {% if pack.duration_days %}· {{ pack.duration_days }} day{{ pack.duration_days|pluralize }}{% endif %}
             · {{ pack.travelers }} traveler{{ pack.travelers|pluralize }}
           </p>
         {% elif pack.duration_days %}
           <p>
-            Saved planning duration: {{ pack.duration_days }} day{{ pack.duration_days|pluralize }}
+            You planned {{ pack.duration_days }} day{{ pack.duration_days|pluralize }}
             · {{ pack.travelers }} traveler{{ pack.travelers|pluralize }}
           </p>
         {% endif %}
@@ -215,20 +215,17 @@
         {% if pack.destination_context.prices %}
           <section aria-labelledby="value-title">
             <p class="eyebrow">Everyday value</p>
-            <h2 id="value-title">Sourced local price anchors</h2>
+            <h2 id="value-title">What things cost</h2>
             {% for item in pack.destination_context.prices %}
               <article class="row">
                 <h3>{{ item.label }}</h3>
                 <p>
-                  {{ item.amount_low|floatformat:"-12" }}
-                  {% if item.amount_high %}–{{ item.amount_high|floatformat:"-12" }}{% endif %}
-                  {{ item.currency_code }}
+                  <strong>{{ item.amount_low|amount }}{% if item.amount_high and item.amount_high != item.amount_low %}–{{ item.amount_high|amount }}{% endif %} {{ item.currency_code }}</strong>
                   · {{ item.scope_label }}
                   {% if item.detail %}<br>{{ item.detail }}{% endif %}
                 </p>
                 <p class="source">
-                  Observed {{ item.observed_at|date:"j M Y" }} · confidence {{ item.confidence }}
-                  · source: <a href="{{ item.source_url }}"
+                  Seen {{ item.observed_at|date:"j M Y" }}: <a href="{{ item.source_url }}"
     rel="noreferrer noopener">{{ item.source_name }}</a>
                 </p>
               </article>
@@ -238,7 +235,7 @@
         {% if pack.destination_context.payment %}
           <section aria-labelledby="payment-title">
             <p class="eyebrow">Money use</p>
-            <h2 id="payment-title">Payment context</h2>
+            <h2 id="payment-title">How to pay</h2>
             {% with payment=pack.destination_context.payment %}
               {% if payment.summary %}
                 <div class="row">
