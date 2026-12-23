@@ -24,7 +24,9 @@ from apps.exchange.comparison import (
 from apps.exchange.comparison_presentation import build_destination_comparison_component
 from apps.exchange.comparison_snapshot import build_saved_comparison_token
 from apps.exchange.forms import DestinationComparisonForm
+from apps.exchange.places_share_snapshot import PlaceToShare
 from apps.exchange.web.place_preview import describe_place
+from apps.exchange.web.places_share import places_share_url
 
 LatestGatewayFactory = Callable[[], LatestQuoteGateway]
 
@@ -155,6 +157,7 @@ def destination_comparison_view(
     comparison_error = None
     comparison_save_token = ""
     comparison_reopen_url = ""
+    share_url = ""
     status = 200
 
     if request.method == "POST":
@@ -239,6 +242,22 @@ def destination_comparison_view(
                             right_destination=cleaned["right_destination"],
                             assumptions=cleaned["budget_assumptions"],
                         )
+                        share_url = places_share_url(
+                            [
+                                PlaceToShare(
+                                    token=cleaned[f"{side}_destination"],
+                                    name=cleaned[f"{side}_destination_name"],
+                                    minor_units=cleaned[f"{side}_destination_minor_units"],
+                                    conversion=submission.money_context.conversion,
+                                    context=submission.money_context.destination_context,
+                                )
+                                for side, submission in (
+                                    ("left", left_submission),
+                                    ("right", right_submission),
+                                )
+                            ],
+                            source_minor_units=cleaned["source_minor_units"],
+                        )
                         reopen_params = _comparison_reopen_params(form, cleaned)
                         comparison_reopen_url = _comparison_url(reopen_params)
                         for side, context in (("left", left_context), ("right", right_context)):
@@ -260,6 +279,7 @@ def destination_comparison_view(
             "comparison_error": comparison_error,
             "comparison_save_token": comparison_save_token,
             "comparison_reopen_url": comparison_reopen_url,
+            "places_share_url": share_url,
             "reference_data_ready": form.reference_data_ready,
         },
         status=status,

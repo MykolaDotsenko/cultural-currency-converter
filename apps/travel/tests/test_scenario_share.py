@@ -201,7 +201,7 @@ def test_public_scenario_share_is_provider_free_account_free_and_private(
     assert "private" in response["Cache-Control"]
     assert "no-store" in response["Cache-Control"]
     assert response["X-Robots-Tag"] == "noindex, nofollow"
-    assert response["Referrer-Policy"] == "no-referrer"
+    assert response["Referrer-Policy"] == "same-origin"
 
     body = " ".join(response.content.decode("utf-8").split())
     assert "Tokyo, Japan" in body

@@ -1,6 +1,7 @@
 // Each shareable page with the parameter it cannot work without.
 const SHAREABLE_PATHS = new Map([
   ["/share/conversion/", "snapshot"],
+  ["/share/places/", "snapshot"],
   ["/share/travel/", "snapshot"],
   ["/time-machine/", "ask"],
   ["/time-machine/trip/", "year"],

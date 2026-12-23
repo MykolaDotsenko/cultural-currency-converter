@@ -11,11 +11,13 @@ from django.views.decorators.http import require_http_methods
 from apps.exchange.application import ConverterSubmissionCommand, run_converter_submission
 from apps.exchange.cache import LatestQuoteGateway
 from apps.exchange.forms import SameAmountDestinationsForm
+from apps.exchange.places_share_snapshot import PlaceToShare
 from apps.exchange.same_amount import (
     SameAmountDestinationSnapshot,
     compose_same_amount_across_destinations,
 )
 from apps.exchange.same_amount_presentation import build_same_amount_component
+from apps.exchange.web.places_share import places_share_url
 
 LatestGatewayFactory = Callable[[], LatestQuoteGateway]
 
@@ -53,6 +55,7 @@ def same_amount_destinations_view(
         initial=_get_initial(request) if request.method == "GET" else None,
     )
     component = None
+    share_url = ""
     status = 200
 
     if request.method == "POST":
@@ -96,8 +99,7 @@ def same_amount_destinations_view(
                             "currency_code": destination["currency_code"],
                             "title": "Reference rate unavailable",
                             "detail": (
-                                "No amount has been inferred for this destination. "
-                                "The other selected destinations remain valid."
+                                "We do not guess a sum for this place. The other places are still correct."
                             ),
                         }
                     )
@@ -125,6 +127,19 @@ def same_amount_destinations_view(
                         destination["token"] for destination in cleaned["resolved_destinations"]
                     ),
                 )
+                share_url = places_share_url(
+                    [
+                        PlaceToShare(
+                            token=item.token,
+                            name=item.scope_label,
+                            minor_units=item.minor_units,
+                            conversion=item.context.conversion,
+                            context=item.context.destination_context,
+                        )
+                        for item in snapshots
+                    ],
+                    source_minor_units=cleaned["source_minor_units"],
+                )
             else:
                 component = {
                     "source_amount": format(cleaned["amount_decimal"], "f"),
@@ -142,6 +157,7 @@ def same_amount_destinations_view(
         {
             "form": form,
             "same_amount": component,
+            "places_share_url": share_url,
             "reference_data_ready": form.reference_data_ready,
         },
         status=status,

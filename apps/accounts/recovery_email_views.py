@@ -17,6 +17,7 @@ from apps.accounts.recovery_email import (
     propose_recovery_email,
 )
 from apps.accounts.views import _profile_context
+from apps.common.security import PRIVATE_ADDRESS_POLICY
 
 
 @login_required
@@ -60,6 +61,6 @@ def confirm_recovery_email(request: HttpRequest, token: str) -> HttpResponse:
         messages.success(request, "Recovery email verified.")
         return redirect("profile")
     response = render(request, "accounts/recovery_email_confirm.html")
-    response["Referrer-Policy"] = "no-referrer"
+    response["Referrer-Policy"] = PRIVATE_ADDRESS_POLICY
     response["Cache-Control"] = "no-store"
     return response

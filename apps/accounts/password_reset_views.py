@@ -19,11 +19,12 @@ from apps.accounts.password_reset import (
     request_verified_password_reset,
     verified_password_token_generator,
 )
+from apps.common.security import PRIVATE_ADDRESS_POLICY
 
 
 def _private_response(response: HttpResponse) -> HttpResponse:
     response["Cache-Control"] = "no-store"
-    response["Referrer-Policy"] = "no-referrer"
+    response["Referrer-Policy"] = PRIVATE_ADDRESS_POLICY
     return response
 
 

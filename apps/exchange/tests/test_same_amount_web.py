@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from datetime import timedelta
 from decimal import Decimal
 from unittest.mock import patch
@@ -164,9 +165,9 @@ def test_same_amount_get_is_provider_free_and_exposes_premium_contract(
         response = client.get(reverse("same_amount_destinations"))
 
     assert response.status_code == 200
-    assert b"One amount. Several places. No artificial winner." in response.content
+    assert b"One amount. Several places." in response.content
     assert b"Choose two to four destinations." in response.content
-    assert b"View across destinations" in response.content
+    assert b"See it in each place" in response.content
     assert b"Tokyo, Japan" in response.content
     assert b"Toronto, Canada" in response.content
     # The dropdown prompt must never become a selectable destination.
@@ -197,13 +198,13 @@ def test_same_amount_post_preserves_selection_order_and_independent_fx_semantics
     norway_index = body.index(b"Norway")
     assert toronto_index < tokyo_index < norway_index
 
-    assert b"151.00" in body
+    assert re.search(rb"151 <span>CAD", body)
     assert "17\u00a0450" in body.decode()
     # The result comes first, so the form folds away.
     form_panel = body[body.index(b"qa-same-amount__instrument") :].split(b">")[0]
     assert b"open" not in form_panel
     assert body.count(b"data-landmark-cover") == 3
-    assert b"1180.00" in body
+    assert re.search(rb"1180 <span>NOK", body)
     assert body.count(b"ECB") >= 3
     assert b"Toronto coffee source" in body
     assert b"Tokyo coffee source" in body
@@ -213,15 +214,14 @@ def test_same_amount_post_preserves_selection_order_and_independent_fx_semantics
     assert b"Cards are commonly accepted for routine purchases." in body
     assert b"Use clearly identified ATMs and review disclosed fees." in body
     assert b"Follow reviewed local tipping customs." in body
-    assert b"Reviewed local context assembled as of" in body
-    assert b"City price" in body
+    assert b"Local prices and payment advice as of" in body
     assert b"National estimate" in body
-    assert b"National estimate" in body
-    assert b"Curated factual" in body
-    assert b"High confidence" in body
+    assert b"high confidence" in body
+    # The point of the page: what the sum buys, not only what it becomes.
+    assert re.search(rb"<strong>(About|At least|Up to) [0-9]", body)
     assert b"No winner is calculated." in body
     assert b"cost-of-living index" in body
-    assert b"PPP estimate" in body
+    assert b"purchasing-power-parity" in body
 
 
 @pytest.mark.django_db
@@ -242,7 +242,7 @@ def test_same_amount_partial_provider_failure_keeps_successful_destinations(
     norway_index = body.index(b"Norway")
     assert toronto_index < tokyo_index < norway_index
     assert b"Reference rate unavailable" in body
-    assert b"The other selected destinations remain valid." in response.content
+    assert b"The other places are still correct." in response.content
     assert b"upstream same-amount test failure" not in response.content
     assert b"Part of the view is unavailable." in response.content
 

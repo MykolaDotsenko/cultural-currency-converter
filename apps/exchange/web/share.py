@@ -7,6 +7,7 @@ from django.shortcuts import render
 from django.urls import reverse
 from django.views.decorators.http import require_GET
 
+from apps.common.security import PRIVATE_ADDRESS_POLICY
 from apps.countries.share_picture import draw_share_picture, picture_response
 from apps.exchange.share_presentation import (
     build_conversion_share_card,
@@ -24,11 +25,11 @@ def _share_snapshot(request: HttpRequest):
     return token, snapshot
 
 
-def _private_share_headers(response: HttpResponse) -> HttpResponse:
+def private_share_headers(response: HttpResponse) -> HttpResponse:
     response["Cache-Control"] = "private, no-store"
     response["Pragma"] = "no-cache"
     response["X-Robots-Tag"] = "noindex, nofollow"
-    response["Referrer-Policy"] = "no-referrer"
+    response["Referrer-Policy"] = PRIVATE_ADDRESS_POLICY
     return response
 
 
@@ -60,13 +61,13 @@ def conversion_share_card_view(request: HttpRequest) -> HttpResponse:
             },
         },
     )
-    return _private_share_headers(response)
+    return private_share_headers(response)
 
 
 @require_GET
 def conversion_share_card_picture_view(request: HttpRequest) -> HttpResponse:
     _token, snapshot = _share_snapshot(request)
     picture = build_conversion_share_picture(build_conversion_share_card(snapshot))
-    return _private_share_headers(
+    return private_share_headers(
         picture_response(draw_share_picture(picture), _picture_name(snapshot), private=True)
     )

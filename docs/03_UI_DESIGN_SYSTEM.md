@@ -201,6 +201,10 @@ One gesture, a fade with a rise of about 10 px, serves all of them. Content is c
 
 The cover is an A4 sheet drawn by the server (`draw_cover_poster` in `apps/countries/share_picture.py`): the photograph above, the engraved plate below with place, title, dates and an optional amount. The photographer's credit is part of the picture. One page prints on one sheet.
 
+## Shared comparison
+
+A shared comparison (`draw_places_picture`) gives every place an equal column: its photograph, then a plate in its own ink with the name, the sum and two purchases. The question runs across the middle in the display face. The same line has one size on every plate, so no place looks like the winner. Three or four narrow plates stack a purchase over its count instead of shrinking it.
+
 ## Brand mark
 
 Three linked Cs stand on a shallow bridge: currency, culture, connection. The letters use the brand green, the bridge the metal accent. In the header the mark stands before the wordmark and is decorative; the link is named by the words. The installed app uses one C on the bridge, because three are unreadable at icon size. The mark is drawn in code (`templates/components/icons/brand_mark.html`), so it stays sharp and follows forced colours. Do not stretch it, recolour it per country or use it as a pattern.

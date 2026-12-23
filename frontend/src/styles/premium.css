@@ -1769,8 +1769,7 @@ details.qa-tool-panel:not([open]) {
 }
 
 /* A field without a hint must not stretch its control to match its neighbour. */
-.qa-tool-panel .qa-field,
-.qa-same-amount__money .qa-field {
+.qa-tool-panel .qa-field {
   align-content: start;
 }
 

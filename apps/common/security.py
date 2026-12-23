@@ -280,3 +280,9 @@ def csp_report(request: HttpRequest) -> HttpResponse:
         )
 
     return HttpResponse(status=204)
+
+
+# For a page whose own address is private. Other sites never learn it. "no-referrer" would hide
+# it from our own server too: the browser then sends "Origin: null" and every form on the page,
+# down to the theme switch, is refused as a forgery.
+PRIVATE_ADDRESS_POLICY = "same-origin"

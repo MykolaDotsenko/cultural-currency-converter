@@ -1,14 +1,16 @@
 {% extends "base.html" %}
+{% load vite engraving %}
 {% block title %}One amount across destinations · Cultural Currency Converter{% endblock %}
 {% block head_meta %}
   <meta name="description"
-        content="View one source amount across several explicit destinations with independent reference FX, effective dates and reviewed local money context.">
+        content="See what one sum becomes in two to four places: the local amount, what it buys there and how people pay.">
+  {% vite_asset "frontend/src/styles/pages/same-amount.css" %}
 {% endblock %}
 {% block content %}
   <section class="qa-product-intro qa-same-amount-intro"
            aria-labelledby="same-amount-title">
-    <p class="qa-foundation-kicker">Explore · same amount</p>
-    <h1 id="same-amount-title">One amount. Several places. No artificial winner.</h1>
+    <p class="qa-foundation-kicker">Explore</p>
+    <h1 id="same-amount-title">One amount. Several places.</h1>
     <p class="qa-foundation-lede">
       See what one sum becomes in several places, each with its own rate and local prices.
     </p>
@@ -19,11 +21,8 @@
       <summary class="qa-tool-panel__toggle"
                {% if not same_amount %}hidden{% endif %}>Change the amount or places</summary>
       <div class="qa-same-amount__heading">
-        <div>
-          <p class="qa-foundation-kicker">Build the view</p>
-          <h2 id="same-amount-form-title">Choose two to four destinations.</h2>
-        </div>
-        <p>Results keep a fixed order and are never sorted by price or value.</p>
+        <h2 id="same-amount-form-title">Choose two to four destinations.</h2>
+        <p>The places keep the order of this list. Nothing is ranked.</p>
       </div>
       {% if form.errors %}
         <div class="qa-inline-alert qa-inline-alert--error"
@@ -56,7 +55,7 @@
                 <span class="qa-field__message qa-field__message--error"
                       id="amount-error">{{ form.amount.errors.0 }}</span>
               {% else %}
-                <span class="qa-field__message">The same source amount is used for every destination.</span>
+                <span class="qa-field__message">The same sum goes to every place.</span>
               {% endif %}
             </label>
             <label class="qa-field{% if form.source_currency.errors %} qa-field--error{% endif %}">
@@ -70,7 +69,7 @@
           </div>
           <fieldset class="qa-same-amount__destination-fieldset{% if form.destinations.errors %} qa-field--error{% endif %}">
             <legend class="qa-field__label">{{ form.destinations.label }}</legend>
-            <p class="qa-field__message">A city has its own checked prices; a country uses national ones.</p>
+            <p class="qa-field__message">Choose a city for its own prices, or a whole country.</p>
             <div class="qa-same-amount__choice-panel">{{ form.destinations }}</div>
             {% if form.destinations.errors %}
               <p class="qa-field__message qa-field__message--error"
@@ -78,8 +77,8 @@
             {% endif %}
           </fieldset>
           <div class="qa-same-amount__action">
-            <button class="qa-primary-button" type="submit">View across destinations</button>
-            <p>Rates are requested only after you submit. Each place shows its own rate, date and source.</p>
+            <button class="qa-primary-button" type="submit">See it in each place</button>
+            <p>Each place shows its own rate, date and source.</p>
           </div>
         </form>
       {% else %}
@@ -91,194 +90,137 @@
   {% if same_amount %}
     <section class="qa-same-amount__results"
              aria-labelledby="same-amount-results-title">
-      <div class="qa-same-amount__results-heading">
-        <div>
-          <p class="qa-foundation-kicker">Reference view</p>
-          <h2 id="same-amount-results-title">
-            {{ same_amount.source_amount }} {{ same_amount.source_currency_code }}
-            across your selected destinations
-          </h2>
-        </div>
-        <p>Each place stands on its own. If one rate is unavailable, the others still count.</p>
-      </div>
+      <h2 id="same-amount-results-title">
+        What {{ same_amount.source_amount }} {{ same_amount.source_currency_code }} becomes
+      </h2>
       {% if same_amount.partial %}
-        {% include "components/product_state.html" with state="partial" label="Partial result" title="Part of the view is unavailable." detail="Successful destination observations remain valid and are shown below." %}
+        {% include "components/product_state.html" with state="partial" label="Partial result" title="Part of the view is unavailable." detail="The other places are correct and are shown below." %}
       {% endif %}
       <div class="qa-same-amount__grid">
         {% for item in same_amount.items %}
-          <article class="qa-same-amount-card{% if not item.available %} qa-same-amount-card--unavailable{% endif %}"
+          <article class="qa-place-card qa-same-amount-card{% if not item.available %} qa-same-amount-card--unavailable{% endif %}"
                    data-destination-token="{{ item.token }}">
-            {% if item.scene %}
-              {% include "components/country/landmark_cover.html" with scene=item.scene modifier="side" sizes="(min-width: 56rem) 34rem, 100vw" %}
-            {% endif %}
-            <header class="qa-same-amount-card__header">
-              <div>
-                <p class="qa-foundation-kicker">
-                  {{ item.currency_code }} ·
-                  {% if item.available %}current reference{% else %}unavailable{% endif %}
-                </p>
-                <h3>{{ item.scope_label }}</h3>
-              </div>
-              {% if item.available %}
-                {% if item.stale %}
-                  <span class="qa-status-badge qa-status-badge--cached">Cached reference</span>
-                {% else %}
-                  <span class="qa-status-badge qa-status-badge--reference">Reference rate</span>
-                {% endif %}
-              {% endif %}
-            </header>
             {% if item.available %}
-              <div class="qa-same-amount-card__amount">
-                <p>{{ item.output_amount }} <span>{{ item.currency_code }}</span></p>
-                <p>
-                  {{ same_amount.source_amount }} {{ same_amount.source_currency_code }}
-                  · 1 {{ same_amount.source_currency_code }} = {{ item.rate }} {{ item.currency_code }}
+              {% if item.scene %}
+                {% include "components/country/landmark_cover.html" with scene=item.scene modifier="side" sizes="(min-width: 56rem) 34rem, 100vw" %}
+              {% endif %}
+              <div class="qa-note-plate" data-country-theme="{{ item.theme }}">
+                {% engraving item.currency_code "note" %}
+                <h3>{{ item.scope_label }}</h3>
+                <p class="qa-place-card__amount qa-same-amount-card__amount">
+                  {{ item.output_amount }} <span>{{ item.currency_code }}</span>
                 </p>
               </div>
-              <dl class="qa-same-amount-card__trust">
-                <div>
-                  <dt>Effective</dt>
-                  <dd>
-                    {{ item.effective_date }}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Source</dt>
-                  <dd>
-                    {{ item.provider }}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Fetched</dt>
-                  <dd>
-                    {{ item.fetched_at }}
-                  </dd>
-                </div>
-              </dl>
-              <div class="qa-context-freshness-note"
-                   role="status"
-                   aria-label="{{ item.scope_label }} reviewed local context status">
-                {% if item.context_state == "available" %}
-                  Reviewed local context assembled as of {{ item.context_as_of }}.
-                  City and national evidence keep their original scope below.
-                {% elif item.context_state == "degraded" %}
-                  Reviewed local context is temporarily unavailable as of {{ item.context_as_of }}.
-                  The FX observation above remains valid and no missing local facts are inferred.
-                {% elif item.context_state == "empty" %}
-                  No reviewed current local price or payment context is available as of
-                  {{ item.context_as_of }}. The FX observation above remains usable on its own.
-                {% else %}
-                  Local context is not applicable to this destination view as of {{ item.context_as_of }}.
+              <div class="qa-place-card__body">
+                {% if item.prices %}
+                  {% include "components/comparison/place_prices.html" with lines=item.prices %}
                 {% endif %}
-              </div>
-              {% if item.prices or item.payment_summary %}
-                <details class="qa-same-amount-card__context">
-                  <summary>
-                    Reviewed local context
-                    {% if item.price_count %}· {{ item.price_count }} price anchor{{ item.price_count|pluralize }}{% endif %}
-                  </summary>
-                  <div class="qa-same-amount-card__context-body">
-                    {% if item.prices %}
-                      <div class="qa-same-amount-card__prices">
-                        {% for price in item.prices %}
-                          <div>
-                            <p><strong>{{ price.label }}</strong></p>
-                            <p>
-                              <span class="qa-city-profile__scope-badge{% if price.scope_is_fallback %} qa-city-profile__scope-badge--fallback{% endif %}">
-                                {{ price.scope_badge }}
-                              </span>
-                              {{ price.amount }} {{ price.currency_code }} · {{ price.scope }}
-                            </p>
-                            <p>
-                              observed {{ price.observed }} · {{ price.source_class }} ·
-                              {{ price.confidence }} confidence ·
-                              <a href="{{ price.source_url }}">{{ price.source_name }}</a>
-                            </p>
-                          </div>
-                        {% endfor %}
-                      </div>
+                {% if item.payment_summary %}
+                  <details class="qa-same-amount-card__payment">
+                    <summary>How people pay</summary>
+                    <p>{{ item.payment_summary }}</p>
+                    <dl class="qa-payment-guide__list">
+                      {% if item.payment_customs %}
+                        <div>
+                          <dt>Cards</dt>
+                          <dd>
+                            {{ item.payment_customs }}
+                          </dd>
+                        </div>
+                      {% endif %}
+                      {% if item.cash_usage %}
+                        <div>
+                          <dt>Cash</dt>
+                          <dd>
+                            {{ item.cash_usage }}
+                          </dd>
+                        </div>
+                      {% endif %}
+                      {% if item.atm_notes %}
+                        <div>
+                          <dt>ATMs</dt>
+                          <dd>
+                            {{ item.atm_notes }}
+                          </dd>
+                        </div>
+                      {% endif %}
+                      {% if item.tipping %}
+                        <div>
+                          <dt>Tipping</dt>
+                          <dd>
+                            {{ item.tipping }}
+                          </dd>
+                        </div>
+                      {% endif %}
+                      {% if item.dcc_warning %}
+                        <div>
+                          <dt>If a shop offers your own currency</dt>
+                          <dd>
+                            {{ item.dcc_warning }}
+                          </dd>
+                        </div>
+                      {% endif %}
+                    </dl>
+                    {% if item.payment_source_url %}
+                      <p>
+                        Checked {{ item.payment_verified_at }} ·
+                        <a href="{{ item.payment_source_url }}">{{ item.payment_source_name }}</a>
+                      </p>
                     {% endif %}
-                    {% if item.payment_summary %}
-                      <div class="qa-same-amount-card__payment">
-                        <p class="qa-field__label">Payment reality</p>
-                        <p>{{ item.payment_summary }}</p>
-                        <dl class="qa-payment-guide__list">
-                          {% if item.payment_customs %}
-                            <div>
-                              <dt>Cards</dt>
-                              <dd>
-                                {{ item.payment_customs }}
-                              </dd>
-                            </div>
-                          {% endif %}
-                          {% if item.cash_usage %}
-                            <div>
-                              <dt>Cash</dt>
-                              <dd>
-                                {{ item.cash_usage }}
-                              </dd>
-                            </div>
-                          {% endif %}
-                          {% if item.atm_notes %}
-                            <div>
-                              <dt>ATMs</dt>
-                              <dd>
-                                {{ item.atm_notes }}
-                              </dd>
-                            </div>
-                          {% endif %}
-                          {% if item.tipping %}
-                            <div>
-                              <dt>Tipping</dt>
-                              <dd>
-                                {{ item.tipping }}
-                              </dd>
-                            </div>
-                          {% endif %}
-                          {% if item.dcc_warning %}
-                            <div>
-                              <dt>DCC</dt>
-                              <dd>
-                                {{ item.dcc_warning }}
-                              </dd>
-                            </div>
-                          {% endif %}
-                        </dl>
-                        {% if item.payment_source_url %}
-                          <p>
-                            Reviewed {{ item.payment_verified_at }} ·
-                            <a href="{{ item.payment_source_url }}">Source: {{ item.payment_source_name }}</a>
-                          </p>
-                        {% endif %}
-                      </div>
-                    {% endif %}
-                  </div>
-                </details>
-              {% endif %}
-              <div class="qa-same-amount-card__actions">
-                <a class="qa-primary-button" href="{{ item.converter_url }}">Open conversion</a>
-                <a class="qa-secondary-button" href="{{ item.budget_url }}">Build budget</a>
-                {% if item.city_profile_url %}
-                  <a class="qa-same-amount-card__text-action"
-                     href="{{ item.city_profile_url }}">City money guide</a>
+                  </details>
                 {% endif %}
+                <p class="qa-place-card__rate">
+                  {% if item.same_currency %}
+                    <strong>The same currency, nothing is exchanged</strong>
+                  {% else %}
+                    <strong>1 {{ same_amount.source_currency_code }} = {{ item.rate }} {{ item.currency_code }}</strong>
+                    <span>{{ item.effective_date }}{% if item.stale %}, the last rate we have{% endif %} · {{ item.provider }}</span>
+                  {% endif %}
+                  <span class="qa-context-freshness-note"
+                        role="status"
+                        aria-label="How fresh the local facts for {{ item.scope_label }} are">
+                    {% if item.context_state == "available" %}
+                      Local prices and payment advice as of {{ item.context_as_of }}.
+                    {% elif item.context_state == "degraded" %}
+                      Local prices and payment advice are not loading right now. The rate is still correct.
+                    {% elif item.context_state == "empty" %}
+                      We have no checked prices or payment advice here as of {{ item.context_as_of }}.
+                    {% else %}
+                      Local prices do not apply here.
+                    {% endif %}
+                  </span>
+                </p>
+                <div class="qa-same-amount-card__actions">
+                  <a class="qa-primary-button" href="{{ item.converter_url }}">Open conversion</a>
+                  <a class="qa-secondary-button" href="{{ item.budget_url }}">Build budget</a>
+                  {% if item.city_profile_url %}
+                    <a class="qa-saved-row__text-action"
+                       href="{{ item.city_profile_url }}">City money guide</a>
+                  {% endif %}
+                </div>
               </div>
             {% else %}
-              <div class="qa-inline-alert qa-degraded-panel" role="status">
-                <h4>{{ item.title }}</h4>
-                <p>{{ item.detail }}</p>
+              <div class="qa-place-card__body">
+                <h3>{{ item.scope_label }}</h3>
+                <div class="qa-inline-alert qa-degraded-panel" role="status">
+                  <h4>{{ item.title }}</h4>
+                  <p>{{ item.detail }}</p>
+                </div>
               </div>
             {% endif %}
           </article>
         {% endfor %}
       </div>
-      <div class="qa-same-amount__caveat">
+      {% if places_share_url %}
+        <p>
+          <a class="qa-secondary-button" href="{{ places_share_url }}">Share as a picture</a>
+        </p>
+      {% endif %}
+      <p class="qa-same-amount__caveat">
         <strong>No winner is calculated.</strong>
-        <span>
-          Converted amounts, city prices and country payment context remain separate evidence.
-          They are never collapsed into a cost-of-living index, PPP estimate or recommendation.
-        </span>
-      </div>
+        Each count uses the whole sum and that place’s own prices, so it is a rough picture. It is
+        not a cost-of-living index, a purchasing-power-parity measure or financial advice.
+      </p>
     </section>
   {% endif %}
 {% endblock %}

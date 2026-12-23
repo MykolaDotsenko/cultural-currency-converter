@@ -1,0 +1,77 @@
+/* One place under a shared sum: a plate in its ink, what the sum buys there and the rate. */
+.qa-place-card {
+  container-type: inline-size;
+  display: grid;
+  overflow: hidden;
+  grid-template-rows: auto 1fr;
+  border: 1px solid var(--qa-hairline);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+
+.qa-shell .qa-place-card > .qa-note-plate {
+  margin: 0;
+  padding: clamp(1.25rem, 6cqi, 1.75rem);
+  border-radius: 0;
+}
+
+.qa-shell .qa-place-card h3 {
+  margin: 0;
+  color: inherit;
+  font-size: 1.2rem;
+}
+
+.qa-place-card :is(p, dl, dd) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.qa-place-card .qa-place-card__amount {
+  margin-block-start: var(--qa-space-3);
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 11cqi, 3.2rem);
+  font-variant-numeric: lining-nums;
+  line-height: 1.05;
+}
+
+.qa-place-card__amount span {
+  font-family: var(--font-sans);
+  font-size: 0.4em;
+  font-weight: 600;
+}
+
+.qa-place-card__body {
+  display: grid;
+  align-content: space-between;
+  gap: var(--qa-space-5);
+  padding: clamp(1.25rem, 6cqi, 1.75rem);
+}
+
+.qa-place-card dl {
+  display: grid;
+  gap: var(--qa-space-4);
+}
+
+.qa-place-card :is(dt, dd span, dd a, .qa-place-card__rate span) {
+  display: block;
+  color: var(--color-muted);
+  font-size: var(--text-body-sm);
+}
+
+.qa-place-card dd strong {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-variant-numeric: lining-nums;
+  font-weight: 460;
+}
+
+.qa-place-card__rate {
+  padding-block-start: var(--qa-space-4);
+  border-block-start: 1px solid var(--qa-hairline);
+}
+
+.qa-shell .qa-place-card .qa-context-freshness-note {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}

@@ -220,6 +220,10 @@
   color: var(--color-brand);
 }
 
+.qa-place-value > .qa-places-share-entry {
+  margin-block: var(--qa-space-5) 0;
+}
+
 .qa-destination-comparison__day,
 .qa-destination-comparison__save {
   padding-block-start: clamp(1.5rem, 3vw, 2.25rem);

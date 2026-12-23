@@ -29,6 +29,10 @@ from apps.exchange.web.money_feel import money_feel_picture_view, money_feel_vie
 from apps.exchange.web.payment_estimate import payment_estimate_view
 from apps.exchange.web.picker import picker_options_view
 from apps.exchange.web.place_preview import place_preview_view
+from apps.exchange.web.places_share import (
+    places_share_card_picture_view,
+    places_share_card_view,
+)
 from apps.exchange.web.quick_phrase import quick_phrase_view
 from apps.exchange.web.same_amount import same_amount_destinations_view
 from apps.exchange.web.share import (
@@ -162,6 +166,14 @@ def conversion_explanation(request: HttpRequest) -> HttpResponse:
 
 def share_conversion_card(request: HttpRequest) -> HttpResponse:
     return conversion_share_card_view(request)
+
+
+def share_places_card(request: HttpRequest) -> HttpResponse:
+    return places_share_card_view(request)
+
+
+def share_places_card_picture(request: HttpRequest) -> HttpResponse:
+    return places_share_card_picture_view(request)
 
 
 def share_conversion_card_picture(request: HttpRequest) -> HttpResponse:

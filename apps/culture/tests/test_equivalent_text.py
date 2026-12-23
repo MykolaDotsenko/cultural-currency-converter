@@ -4,7 +4,7 @@ from decimal import Decimal
 
 import pytest
 
-from apps.culture.presentation import _equivalent_text
+from apps.culture.presentation import purchase_count_text
 from apps.culture.services import PurchaseEquivalent
 
 
@@ -22,4 +22,4 @@ def test_very_wide_ranges_keep_only_their_lower_end(low, high, text):
         minimum_count=Decimal(low), maximum_count=Decimal(high), status="range"
     )
 
-    assert _equivalent_text(equivalent) == text
+    assert purchase_count_text(equivalent) == text
