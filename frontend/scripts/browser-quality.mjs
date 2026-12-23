@@ -269,7 +269,13 @@ async function assertNoHorizontalOverflow(page, label) {
 }
 
 async function assertAxe(page, label) {
-  const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+  // axe normally merges results of several frames in a spare blank page. In Firefox that page
+  // sometimes never answers and holds the run. No page here has frames, so the same rules can run
+  // in the page itself.
+  const results = await new AxeBuilder({ page })
+    .withTags(WCAG_TAGS)
+    .setLegacyMode(BROWSER_ENGINE === "firefox")
+    .analyze();
   if (results.violations.length > 0) {
     const details = results.violations
       .map((violation) => {
