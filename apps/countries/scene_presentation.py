@@ -47,6 +47,12 @@ def city_scene_component(country_code: str, city_slug: str) -> dict[str, str] | 
     return photo_component(photo) if photo is not None else None
 
 
+def place_scene_component(country_code: str, city_slug: str) -> dict[str, str] | None:
+    """Return one photograph for a place, so a form and its result show the same one."""
+
+    return city_scene_component(country_code, city_slug) or country_scene_component(country_code)
+
+
 def photo_component(photo: CountryPhoto) -> dict[str, str]:
     sources = [(static(photo.static_path(width)), width) for width in GALLERY_WIDTHS]
     return {

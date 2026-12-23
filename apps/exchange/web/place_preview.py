@@ -8,7 +8,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_GET
 
 from apps.countries.models import City, Country, Currency
-from apps.countries.scene_presentation import city_scene_component, country_scene_component
+from apps.countries.scene_presentation import place_scene_component
 from apps.countries.theme_profiles import country_theme_key
 from apps.exchange.forms import destination_reference
 
@@ -34,7 +34,7 @@ def describe_place(token: str, places: Mapping[str, tuple[Country, City | None, 
         if slug
         else reverse("country_money_profile", args=(country.iso2,)),
         "theme": country_theme_key(country.iso2),
-        "scene": city_scene_component(country.iso2, slug) or country_scene_component(country.iso2),
+        "scene": place_scene_component(country.iso2, slug),
     }
 
 

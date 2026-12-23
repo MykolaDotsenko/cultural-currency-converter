@@ -320,6 +320,8 @@ def test_comparison_post_uses_two_trusted_conversions_and_preserves_scope(
     assert b"open" not in form_panel.split(b">")[0]
     results = body[body.index(b"qa-destination-comparison__results") :]
     assert results.count(b"data-landmark-cover") == 2
+    # The same photograph of Tokyo that the form showed, not another one from Japan.
+    assert b"jp-shibuya-crossing" in results
     assert b"5900.00" in body
     assert body.count(b"ECB") >= 2
     assert b"Tokyo price source" in body
