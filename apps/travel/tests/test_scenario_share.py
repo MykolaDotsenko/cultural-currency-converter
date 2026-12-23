@@ -23,6 +23,10 @@ from apps.travel.models import (
     ScenarioNotificationPreference,
     ScenarioNotificationType,
 )
+from apps.travel.share_presentation import (
+    build_scenario_share_card,
+    build_scenario_share_picture,
+)
 from apps.travel.share_snapshot import (
     ScenarioShareSnapshot,
     ScenarioShareTokenError,
@@ -202,14 +206,11 @@ def test_public_scenario_share_is_provider_free_account_free_and_private(
     body = " ".join(response.content.decode("utf-8").split())
     assert "Tokyo, Japan" in body
     assert "600 EUR" in body
-    assert "104700 JPY" in body
+    assert "104 700 JPY" in body
     assert "30 Sep 2026" in body
     assert "ECB" in body
-    assert "does not refresh the exchange rate" in body
-    assert (
-        "no account, scenario ID, trip dates, spending, Camera data or notification settings"
-        in body
-    )
+    assert "keeps the rate of that day and does not change" in body
+    assert "Your name, dates and spending stay private." in body
 
     for private_value in (
         owner.username,
@@ -222,27 +223,23 @@ def test_public_scenario_share_is_provider_free_account_free_and_private(
         assert private_value not in body
 
 
-def test_scenario_share_svg_is_safe_and_invalid_tokens_fail_closed(client, private_scenario):
+def test_trip_share_picture_and_invalid_links_fail_closed(client, private_scenario):
     owner, scenario, observation = private_scenario
     token = build_scenario_share_token(scenario, observation)
 
-    svg = client.get(f"{reverse('share_scenario_card_svg')}?snapshot={token}")
+    picture = client.get(f"{reverse('share_scenario_card_picture')}?snapshot={token}")
 
-    assert svg.status_code == 200
-    assert svg["Content-Type"].startswith("image/svg+xml")
-    assert "private" in svg["Cache-Control"]
-    assert "no-store" in svg["Cache-Control"]
-    body = svg.content.decode("utf-8")
-    assert "<script" not in body.lower()
-    assert "Tokyo, Japan" in body
-    assert "600 EUR" in body
-    assert "104700 JPY" in body
-    assert owner.username not in body
-    assert scenario.title not in body
-    assert "4321" not in body
-    assert "7.25" not in body
+    assert picture.status_code == 200
+    assert picture["Content-Type"] == "image/jpeg"
+    assert "no-store" in picture["Cache-Control"]
+    assert picture["X-Robots-Tag"] == "noindex, nofollow"
+    drawn = build_scenario_share_picture(
+        build_scenario_share_card(load_scenario_share_token(token))
+    )
+    words = " ".join([drawn.kicker, drawn.title, drawn.figure, *drawn.lines, drawn.footnote])
+    assert "Tokyo, Japan 600 EUR is about 104\u00a0700 JPY" in words
+    for private_value in (owner.username, scenario.title, "4321", "7.25"):
+        assert private_value not in words
 
-    page_invalid = client.get(reverse("share_scenario_card"), {"snapshot": "invalid"})
-    svg_invalid = client.get(reverse("share_scenario_card_svg"), {"snapshot": "invalid"})
-    assert page_invalid.status_code == 404
-    assert svg_invalid.status_code == 404
+    for name in ("share_scenario_card", "share_scenario_card_picture"):
+        assert client.get(reverse(name), {"snapshot": "invalid"}).status_code == 404

@@ -583,3 +583,101 @@ button.qa-saved-row__text-action {
     opacity: 1;
   }
 }
+
+/*
+ * A shelf appears once it holds something. Before that one welcome speaks for all of them. A shelf
+ * with news of its own, such as history being switched off, always stays.
+ */
+[data-local-saved-state-page]
+.qa-saved-section:not([data-saved-notice]):has(> .qa-saved-empty:not([hidden])):not(
+  :has(.qa-saved-row, .qa-device-trip, form:not([hidden]), [role="status"]:not(:empty, [hidden]))
+) {
+  display: none;
+}
+
+.qa-saved-welcome {
+  display: none;
+  overflow: hidden;
+  border: 1px solid var(--qa-hairline);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+
+[data-local-saved-state-page]:not(
+    :has(
+      .qa-saved-row,
+      .qa-device-trip,
+      .qa-saved-trip-focus,
+      .qa-saved-empty[data-local-pending],
+      [data-device-trips-status]:not(:empty, [hidden])
+    )
+  )
+  > .qa-saved-welcome {
+  display: grid;
+}
+
+.qa-saved-welcome__copy {
+  align-self: center;
+  padding: clamp(1.25rem, 4vw, 3rem);
+}
+
+.qa-shell .qa-saved-welcome__copy h2 {
+  margin: 0;
+  font-size: clamp(1.7rem, 3.4vw, 2.6rem);
+}
+
+.qa-saved-welcome__copy > p {
+  max-width: 46ch;
+  margin-block: var(--qa-space-4) var(--qa-space-6);
+  color: var(--color-muted);
+}
+
+.qa-saved-welcome .qa-saved-row__actions {
+  justify-content: flex-start;
+}
+
+.qa-landmark-cover--welcome {
+  min-block-size: clamp(12rem, 32vw, 24rem);
+}
+
+.qa-landmark-cover--welcome .qa-landmark-cover__image {
+  position: absolute;
+  inset: 0;
+}
+
+.qa-landmark-cover--welcome .qa-landmark-cover__credit {
+  font-size: 0.68rem;
+}
+
+@media (min-width: 60rem) {
+  .qa-saved-welcome {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .qa-saved-welcome > .qa-landmark-cover {
+    order: 1;
+  }
+}
+
+/*
+ * Until this browser's own records are read, nobody knows whether the page is empty. The space is
+ * kept and the lists stay unseen for that moment, so nothing jumps. If the script never comes, they
+ * show anyway.
+ */
+@media (scripting: enabled) {
+  [data-local-saved-state-page]:has(.qa-saved-empty[data-local-pending]) {
+    min-block-size: 100vh;
+  }
+
+  [data-local-saved-state-page]:has(.qa-saved-empty[data-local-pending])
+    > :is(.qa-saved-section:not(:has(.qa-saved-row)), .qa-saved-state__storage-note) {
+    visibility: hidden;
+    animation: qa-saved-late 1ms linear 1500ms forwards;
+  }
+}
+
+@keyframes qa-saved-late {
+  to {
+    visibility: visible;
+  }
+}

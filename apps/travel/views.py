@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import json
+import logging
 from typing import cast
 from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import DatabaseError
 from django.db.models import F, OuterRef, Subquery
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -16,6 +18,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from apps.accounts.preferences import recent_history_enabled
 from apps.countries.models import CountryCurrency, Currency
+from apps.countries.scene_presentation import landmark_of_the_day
 from apps.culture.models import TypicalPrice, TypicalPriceCategory
 from apps.culture.price_quality import PRICE_CONTEXT_MAX_AGE
 from apps.culture.provenance import is_valid_provenance_url
@@ -48,6 +51,8 @@ from apps.travel.scenario_schedule import TripSchedule, TripScheduleState, evalu
 from apps.travel.services import FavouriteSyncError, serialize_favourite, sync_user_favourites
 
 MAX_SYNC_BODY_BYTES = 16_384
+
+logger = logging.getLogger(__name__)
 
 
 def _pair_url(favourite: FavouritePair, *, swap: bool = False) -> str:
@@ -451,6 +456,16 @@ def _saved_comparison_rows(user) -> list[dict[str, object]]:
     return rows
 
 
+def _currency_choices() -> list[Currency]:
+    """Return the currencies to choose from, or none: what a browser keeps opens without us."""
+
+    try:
+        return list(Currency.objects.filter(is_active=True).order_by("code"))
+    except DatabaseError:
+        logger.warning("saved_currency_choices_unavailable", exc_info=True)
+        return []
+
+
 @never_cache
 @require_GET
 def saved_state(request: HttpRequest) -> HttpResponse:
@@ -467,13 +482,12 @@ def saved_state(request: HttpRequest) -> HttpResponse:
         "travel/saved_state.html",
         {
             "saved_trip_focus": saved_trip_focus,
+            "welcome_scene": landmark_of_the_day(timezone.localdate()),
             "account_scenario_rows": scenario_rows,
             "account_saved_currency_rows": _saved_currency_rows(request.user)
             if authenticated
             else [],
-            "currency_choices": (
-                Currency.objects.filter(is_active=True).order_by("code") if authenticated else ()
-            ),
+            "currency_choices": _currency_choices(),
             "account_saved_place_rows": _saved_place_rows(request.user) if authenticated else [],
             "account_saved_comparison_rows": (
                 _saved_comparison_rows(request.user) if authenticated else []
@@ -540,15 +554,6 @@ def sync_favourites(request: HttpRequest) -> JsonResponse:
             "createdCount": result.created_count,
         }
     )
-
-
-@never_cache
-@require_GET
-def saved_currency_options(request: HttpRequest) -> JsonResponse:
-    currencies = list(
-        Currency.objects.filter(is_active=True).order_by("code").values("code", "name")[:300]
-    )
-    return JsonResponse({"currencies": currencies})
 
 
 def _currency_json_error(message: str, *, status: int) -> JsonResponse:

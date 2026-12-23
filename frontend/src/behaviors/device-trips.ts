@@ -138,6 +138,7 @@ function wireSection(section: HTMLElement): void {
   const settle = () => {
     const none = list.childElementCount === 0;
     empty.hidden = !none;
+    empty.removeAttribute("data-local-pending");
     if (importUrl) section.hidden = none;
     for (const part of section.querySelectorAll<HTMLElement>("[data-device-trips-movable]")) {
       part.hidden = !list.querySelector("[data-device-trip]");

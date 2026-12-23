@@ -5,7 +5,8 @@ from decimal import Decimal
 
 from django.utils.formats import date_format
 
-from apps.common.number_text import shorten_rate
+from apps.common.number_text import group_thousands, shorten_rate
+from apps.countries.share_picture import DEFAULT_INK, SharePicture
 from apps.exchange.domain import ObservationGranularity
 from apps.exchange.share_snapshot import ConversionShareSnapshot
 
@@ -18,7 +19,6 @@ class ConversionShareCard:
     relation_symbol: str
     rate_line: str
     status_label: str
-    data_class: str
     effective_date_label: str
     requested_date_label: str
     provider_label: str
@@ -26,7 +26,6 @@ class ConversionShareCard:
     trust_note: str
     title: str
     description: str
-    output_font_size: int
     output_currency: str
 
 
@@ -34,18 +33,7 @@ def _decimal_text(value: Decimal) -> str:
     text = format(value, "f")
     if "." in text:
         text = text.rstrip("0").rstrip(".")
-    return text or "0"
-
-
-def _output_font_size(text: str) -> int:
-    length = len(text)
-    if length <= 18:
-        return 84
-    if length <= 26:
-        return 70
-    if length <= 36:
-        return 58
-    return 48
+    return group_thousands(text or "0")
 
 
 def build_conversion_share_card(snapshot: ConversionShareSnapshot) -> ConversionShareCard:
@@ -65,50 +53,36 @@ def build_conversion_share_card(snapshot: ConversionShareSnapshot) -> Conversion
     )
 
     if exact:
-        status_label = "Exact 1:1"
-        data_class = "Historical exact 1:1" if snapshot.historical else "Exact 1:1"
-        provider_label = "No external rate source"
-        trust_note = (
-            "The currencies are identical. This shared snapshot uses an exact 1:1 identity rate."
-        )
+        status_label = "Same currency"
+        provider_label = ""
+        trust_note = "Both sides use the same currency, so nothing is exchanged."
     else:
         provider_label = ", ".join(key.upper() for key in snapshot.provider_keys)
         if snapshot.historical:
             if periodic:
                 period = snapshot.observation_granularity.value.capitalize()
-                status_label = f"{period} historical"
-                data_class = f"{period} historical observation"
+                status_label = f"{period} rate"
             else:
-                status_label = "Historical reference"
-                data_class = "Historical reference"
-            trust_note = (
-                "Historical snapshot. The observation date and source stay attached to the shared "
-                "number; it is not a current rate."
-            )
+                status_label = "Rate of that day"
+            trust_note = "This is a rate from the past, not today's."
         elif snapshot.stale:
-            status_label = "Cached reference"
-            data_class = "Cached reference"
+            status_label = "Last rate we had"
             trust_note = (
-                "Cached reference snapshot. It was already marked stale when shared and must not "
-                "be treated as a current executable rate."
+                "A newer rate could not be read when this was shared, so it may differ from the "
+                "rate of that day."
             )
         else:
             status_label = "Reference rate"
-            data_class = "Reference rate"
-            trust_note = (
-                "Stored share snapshot. Reference exchange-rate data is informational; payment "
-                "providers may use different rates or add fees."
-            )
+            trust_note = "Banks, cards and exchange offices use their own rates and may add fees."
 
     effective_date_label = date_format(snapshot.effective_date, "j M Y")
     requested_date_label = (
         date_format(snapshot.requested_date, "j M Y") if snapshot.requested_date is not None else ""
     )
-    fetched_at_label = snapshot.fetched_at.strftime("%d %b %Y · %H:%M UTC")
+    fetched_at_label = snapshot.fetched_at.strftime("%d %b %Y, %H:%M UTC")
     title = f"{input_text} → {output_text} · Cultural Currency"
     description = (
-        f"{input_text} {relation_label} {output_text}. "
-        f"{data_class}; effective {effective_date_label}."
+        f"{input_text} {relation_label} {output_text}. {status_label}, {effective_date_label}."
     )
 
     return ConversionShareCard(
@@ -118,7 +92,6 @@ def build_conversion_share_card(snapshot: ConversionShareSnapshot) -> Conversion
         relation_symbol=relation_symbol,
         rate_line=rate_line,
         status_label=status_label,
-        data_class=data_class,
         effective_date_label=effective_date_label,
         requested_date_label=requested_date_label,
         provider_label=provider_label,
@@ -126,6 +99,17 @@ def build_conversion_share_card(snapshot: ConversionShareSnapshot) -> Conversion
         trust_note=trust_note,
         title=title,
         description=description,
-        output_font_size=_output_font_size(output_text),
         output_currency=snapshot.quote_currency,
+    )
+
+
+def build_conversion_share_picture(card: ConversionShareCard) -> SharePicture:
+    return SharePicture(
+        kicker="Cultural Currency",
+        title=f"{card.input_text} {'is about' if card.relation_symbol != '=' else 'is'}",
+        figure=card.output_text,
+        lines=(card.rate_line, f"{card.status_label}, {card.effective_date_label}"),
+        footnote=card.trust_note,
+        ink=DEFAULT_INK,
+        currency_code=card.output_currency,
     )

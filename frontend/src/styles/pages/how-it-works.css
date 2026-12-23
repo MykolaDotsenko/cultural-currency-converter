@@ -1,0 +1,364 @@
+/* Loaded only by /how-it-works/, so no other page pays for it. */
+
+.qa-tour {
+  display: grid;
+  max-inline-size: 72rem;
+  gap: clamp(5rem, 14vw, 11rem);
+  margin-inline: auto;
+  padding-block-end: clamp(2rem, 8vw, 6rem);
+}
+
+.qa-tour > * {
+  min-inline-size: 0;
+}
+
+.qa-shell .qa-tour__hero {
+  margin-block-end: calc(-1 * clamp(2.5rem, 9vw, 8rem));
+}
+
+.qa-shell .qa-tour__hero > h1 {
+  max-inline-size: 15em;
+  margin: 0;
+  font-size: clamp(2.6rem, 7.4vw, 5.6rem);
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.qa-shell .qa-tour__hero > p {
+  max-inline-size: 40rem;
+  margin: var(--qa-space-5) 0 0;
+}
+
+.qa-shell .qa-tour h2 {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3.6rem);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.qa-shell .qa-tour__words {
+  display: grid;
+  max-inline-size: 42rem;
+  gap: var(--qa-space-4);
+}
+
+.qa-shell .qa-tour__words > p,
+.qa-shell .qa-tour__advice > p,
+.qa-shell .qa-tour__table > p {
+  margin: 0;
+  font-size: clamp(1.1rem, 1.6vw, 1.3rem);
+  line-height: 1.55;
+}
+
+.qa-shell .qa-tour .qa-tour__source {
+  display: block;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-body-sm);
+}
+
+/* Two places and the bridge between them, as in the mark of the product. */
+.qa-tour__crossing {
+  display: grid;
+  gap: var(--qa-space-6);
+}
+
+.qa-tour__places {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.5rem, 1.5vw, 1.25rem);
+}
+
+.qa-shell .qa-landmark-cover--tour {
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+
+.qa-tour__bridge {
+  position: absolute;
+  inset: 8% 0 auto;
+  inline-size: 100%;
+  block-size: 45%;
+  pointer-events: none;
+}
+
+.qa-tour__bridge path {
+  stroke: #f7f1e3;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 55%));
+}
+
+.qa-shell .qa-tour__sums {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.5rem, 1.5vw, 1.25rem);
+}
+
+.qa-shell .qa-tour__sums > p {
+  margin: 0;
+  font-family: var(--font-display);
+  font-optical-sizing: none;
+  font-size: clamp(1.45rem, 6vw, 4.5rem);
+  font-variant-numeric: lining-nums;
+  font-weight: 460;
+  letter-spacing: var(--qa-track-display);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.qa-tour__meals {
+  display: grid;
+  gap: clamp(2rem, 5vw, 3.5rem);
+}
+
+.qa-tour__table {
+  display: grid;
+  gap: var(--qa-space-3);
+}
+
+.qa-shell .qa-tour__table > p > strong {
+  font-family: var(--font-display);
+  font-optical-sizing: none;
+  font-size: 1.5em;
+  font-variant-numeric: lining-nums;
+  font-weight: 460;
+}
+
+.qa-tour__plates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(0.35rem, 1vw, 0.75rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qa-tour__plate svg {
+  display: block;
+  inline-size: clamp(2.4rem, 6.6vw, 4.6rem);
+  fill: var(--color-brand);
+  stroke: var(--color-brand);
+  stroke-width: 1.25;
+}
+
+.qa-tour__plate circle + circle {
+  fill: none;
+  stroke: var(--qa-tour-inner, #e2c88f);
+}
+
+.qa-tour__plate--maybe svg {
+  --qa-tour-inner: var(--color-brand);
+
+  fill: none;
+}
+
+.qa-tour__paying {
+  display: grid;
+  gap: clamp(1.5rem, 4vw, 4rem);
+}
+
+.qa-tour__advice {
+  display: grid;
+  align-content: start;
+  max-inline-size: 42rem;
+  gap: var(--qa-space-4);
+}
+
+.qa-tour__stage {
+  display: grid;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: center;
+}
+
+/* Without scroll-driven motion both years simply stand side by side. */
+.qa-tour__years {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.5rem, 1.5vw, 1.25rem);
+}
+
+.qa-shell .qa-landmark-cover--tour-year {
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+
+.qa-tour__counter {
+  display: none;
+}
+
+.qa-tour__next ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--qa-space-6);
+  margin: var(--qa-space-8) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qa-tour__next li {
+  display: grid;
+  align-content: start;
+  gap: var(--qa-space-1);
+  padding-block-start: var(--qa-space-4);
+  border-block-start: 1px solid var(--qa-hairline);
+}
+
+.qa-tour__next li > a {
+  min-block-size: 2rem;
+  font-size: 1.15rem;
+  font-weight: 650;
+}
+
+.qa-tour__next li > span {
+  color: var(--color-muted);
+}
+
+.qa-shell .qa-tour__next > p {
+  margin: var(--qa-space-5) 0 0;
+}
+
+.qa-tour__next > p > a {
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (min-width: 48rem) {
+  .qa-shell .qa-landmark-cover--tour {
+    aspect-ratio: 4 / 3;
+  }
+
+  .qa-tour__paying {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 60rem) {
+  .qa-tour__stage {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+
+@property --qa-tour-year {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 1971;
+}
+
+/* The scroll itself is the only clock: nothing plays alone and nothing takes the wheel. */
+@media (prefers-reduced-motion: no-preference) {
+  .qa-tour__bridge path {
+    animation: qa-tour-draw 1400ms 250ms var(--qa-ease-enter) both;
+  }
+
+  @supports (animation-timeline: view()) {
+    .qa-tour__table {
+      view-timeline: --qa-tour-table block;
+    }
+
+    .qa-tour__plate {
+      animation: qa-tour-serve linear both;
+      animation-timeline: --qa-tour-table;
+      animation-range: entry 40% cover 38%;
+    }
+
+    .qa-tour__plate:nth-child(n + 4) {
+      animation-range: cover 18% cover 42%;
+    }
+
+    .qa-tour__plate:nth-child(n + 9) {
+      animation-range: cover 24% cover 46%;
+    }
+
+    .qa-tour__plate:nth-child(n + 15) {
+      animation-range: cover 30% cover 50%;
+    }
+
+    .qa-tour__past {
+      block-size: 230vh;
+      view-timeline: --qa-tour-past block;
+    }
+
+    .qa-tour__stage {
+      position: sticky;
+      inset-block-start: max(5.5rem, calc(50vh - 17rem));
+    }
+
+    .qa-tour__years {
+      position: relative;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .qa-shell .qa-landmark-cover--tour-year {
+      grid-area: 1 / 1;
+      aspect-ratio: 4 / 3;
+    }
+
+    .qa-landmark-cover--tour-year + .qa-landmark-cover--tour-year {
+      animation: qa-tour-reveal linear both;
+      animation-timeline: --qa-tour-past;
+      animation-range: contain 15% contain 65%;
+    }
+
+    .qa-tour__counter {
+      position: absolute;
+      inset: auto auto 3.2rem 1.25rem;
+      display: block;
+      margin: 0;
+      color: #f7f1e3;
+      counter-reset: qa-tour-year var(--qa-tour-year);
+      font-family: var(--font-display);
+      font-optical-sizing: none;
+      font-size: min(18vw, clamp(3.5rem, 11vw, 7.5rem));
+      font-variant-numeric: lining-nums tabular-nums;
+      line-height: 1;
+      text-shadow: 0 2px 18px rgb(0 0 0 / 65%);
+      animation: qa-tour-count linear both;
+      animation-timeline: --qa-tour-past;
+      animation-range: contain 15% contain 65%;
+    }
+
+    .qa-tour__counter::before {
+      content: counter(qa-tour-year);
+    }
+  }
+
+  @keyframes qa-tour-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+
+  @keyframes qa-tour-serve {
+    from {
+      opacity: 0.12;
+      scale: 0.7;
+    }
+  }
+
+  /* The old photograph is uncovered from the side, so both captions stay readable. */
+  @keyframes qa-tour-reveal {
+    from {
+      clip-path: inset(0 0 0 100%);
+    }
+
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  @keyframes qa-tour-count {
+    from {
+      --qa-tour-year: 2020;
+    }
+
+    to {
+      --qa-tour-year: 1971;
+    }
+  }
+}

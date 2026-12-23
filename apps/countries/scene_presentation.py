@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import date
+
 from django.templatetags.static import static
 
 from apps.countries.backdrops import BACKDROP_WIDTHS, COUNTRY_BACKDROPS, country_backdrop
@@ -24,6 +26,13 @@ def country_scene_component(country_code: str) -> dict[str, str] | None:
     }
 
 
+def landmark_of_the_day(day: date) -> dict[str, str] | None:
+    """Return a different landmark each day, the same one for everybody."""
+
+    codes = sorted(COUNTRY_BACKDROPS)
+    return country_scene_component(codes[day.toordinal() % len(codes)]) if codes else None
+
+
 def city_scene_component(country_code: str, city_slug: str) -> dict[str, str] | None:
     """Return a photograph taken in this very city: the landmark, or one from the gallery."""
 
@@ -35,10 +44,16 @@ def city_scene_component(country_code: str, city_slug: str) -> dict[str, str] | 
     photo = next(
         (photo for photo in country_gallery(country_code) if photo.city_slug == city_slug), None
     )
-    return _photo_component(photo) if photo is not None else None
+    return photo_component(photo) if photo is not None else None
 
 
-def _photo_component(photo: CountryPhoto) -> dict[str, str]:
+def place_scene_component(country_code: str, city_slug: str) -> dict[str, str] | None:
+    """Return one photograph for a place, so a form and its result show the same one."""
+
+    return city_scene_component(country_code, city_slug) or country_scene_component(country_code)
+
+
+def photo_component(photo: CountryPhoto) -> dict[str, str]:
     sources = [(static(photo.static_path(width)), width) for width in GALLERY_WIDTHS]
     return {
         "src": sources[-1][0],
@@ -55,7 +70,7 @@ def _photo_component(photo: CountryPhoto) -> dict[str, str]:
 def country_gallery_components(country_code: str) -> tuple[dict[str, str], ...]:
     """Describe the photographs that join the landmark in a country's guide."""
 
-    return tuple(_photo_component(photo) for photo in country_gallery(country_code))
+    return tuple(photo_component(photo) for photo in country_gallery(country_code))
 
 
 def build_country_scene_map() -> dict[str, dict[str, object]]:

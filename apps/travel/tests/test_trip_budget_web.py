@@ -104,15 +104,13 @@ def test_saved_budget_detail_shows_original_reference_and_zero_confirmed_spend(
     assert "Nothing spent yet." in text
     assert "Only the amount is kept: no shop, receipt or description." in text
     assert "data-landmark-cover" in text
-    assert "Mount Fuji" in text
+    assert "Shibuya Crossing" in text
 
 
 @pytest.mark.django_db
 def test_saved_trip_opens_without_a_cover(client, trip_budget_scenario, monkeypatch):
     owner, scenario = trip_budget_scenario
-    monkeypatch.setattr(
-        "apps.travel.scenario_web.country_scene_component", lambda _country_code: None
-    )
+    monkeypatch.setattr("apps.travel.models.chosen_photo", lambda *_place: None)
     client.force_login(owner)
 
     response = client.get(reverse("saved_scenario_detail", args=(scenario.pk,)))

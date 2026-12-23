@@ -12,7 +12,7 @@ import math
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass, replace
-from functools import lru_cache
+from functools import lru_cache, partial
 from io import BytesIO
 from pathlib import Path
 from typing import Any
@@ -24,6 +24,10 @@ from apps.countries.engraving import VIEW_RADIUS, currency_engraving
 
 WIDTH, HEIGHT = 1200, 630
 _MARGIN = 72
+# The proportions of A4, so a cover prints to the edge of the sheet.
+POSTER_WIDTH, POSTER_HEIGHT = 1080, 1528
+_POSTER_PHOTO_HEIGHT = 810
+_POSTER_TITLE_SIZES = (170, 148, 126, 108, 92, 78, 66, 56)
 _PHOTO_WIDTH = 440
 # The house ink, for a card that belongs to no single country.
 DEFAULT_INK = "#143028"
@@ -137,19 +141,17 @@ def _write(
         x += font.getlength(part)
 
 
+def _start_length(word: str, role: str, size: int, weight: int, end: int) -> float:
+    return _length(word[:end], role, size, weight)
+
+
 def _pieces(text: str, role: str, size: int, weight: int, width: float) -> Iterator[str]:
     """The words of a text, with any word wider than the column cut to fit it."""
 
     for word in text.split(" "):
         while _length(word, role, size, weight) > width:
-            fits = max(
-                1,
-                bisect.bisect_right(
-                    range(1, len(word)),
-                    width,
-                    key=lambda end, word=word: _length(word[:end], role, size, weight),
-                ),
-            )
+            lengths = partial(_start_length, word, role, size, weight)
+            fits = max(1, bisect.bisect_right(range(1, len(word)), width, key=lengths))
             yield word[:fits]
             word = word[fits:]
         yield word
@@ -346,11 +348,11 @@ def draw_share_picture(card: SharePicture) -> bytes:
             weight=row.weight,
             fill=row.fill,
         )
-    for index, row in enumerate(reversed(foot_rows)):
+    for index, words in enumerate(reversed(foot_rows)):
         _write(
             draw,
             (_MARGIN, HEIGHT - 48 - index * 25),
-            row,
+            words,
             role="text",
             size=foot_size,
             weight=450,
@@ -358,6 +360,95 @@ def draw_share_picture(card: SharePicture) -> bytes:
         )
     output = BytesIO()
     canvas.save(output, format="JPEG", quality=88, subsampling=0, optimize=True)
+    return output.getvalue()
+
+
+@dataclass(frozen=True, slots=True)
+class CoverPoster:
+    """A saved trip as one tall sheet: the whole photograph above an engraved plate."""
+
+    kicker: str
+    title: str
+    lines: tuple[str, ...]
+    ink: str
+    currency_code: str
+    photo: Path
+    photo_caption: str
+    figure: str = ""
+    figure_note: str = ""
+
+
+def draw_cover_poster(cover: CoverPoster) -> bytes:
+    canvas = Image.new("RGB", (POSTER_WIDTH, POSTER_HEIGHT), cover.ink)
+    # The rosette is an engraving on the plate, so the photograph covers its upper edge.
+    lines = _rosette(cover.currency_code, 400)
+    canvas.paste(
+        _GOLD,
+        (POSTER_WIDTH - 560, _POSTER_PHOTO_HEIGHT - 20),
+        lines.point([round(value * 0.32) for value in range(256)]),
+    )
+    with Image.open(cover.photo) as source:
+        photo = ImageOps.fit(
+            source.convert("RGB"), (POSTER_WIDTH, _POSTER_PHOTO_HEIGHT), Image.Resampling.LANCZOS
+        )
+    canvas.paste(photo, (0, 0))
+    draw = ImageDraw.Draw(canvas)
+    draw.rectangle((0, _POSTER_PHOTO_HEIGHT, POSTER_WIDTH, _POSTER_PHOTO_HEIGHT + 5), fill=_GOLD)
+
+    width = POSTER_WIDTH - 2 * _MARGIN
+    y = _POSTER_PHOTO_HEIGHT + 92.0
+    _write(
+        draw,
+        (_MARGIN, y),
+        cover.kicker.upper(),
+        role="text",
+        size=28,
+        weight=700,
+        fill=_GOLD,
+    )
+    y += 14
+    title = _spelled(cover.title)
+    role = _title_role(title)
+    # A short name alone on the plate may be large; next to a sum it leaves room for the sum.
+    sizes, limit = ((108, 92, 78, 66, 56), 2) if cover.figure else (_POSTER_TITLE_SIZES, 3)
+    size, rows = _fitted(title, role, 450, width, sizes, 1)
+    if rows[0].endswith("\u2026") or size < 108:
+        size, rows = _fitted(title, role, 450, width, sizes[-5:], limit)
+    for row in rows:
+        y += size * 1.08
+        _write(draw, (_MARGIN, y), row, role=role, size=size, weight=450, fill=_PAPER)
+    y += 26
+    for line in cover.lines:
+        y += 44
+        _write(draw, (_MARGIN, y), line, role="text", size=32, weight=500, fill=_SOFT)
+    if cover.figure:
+        size, rows = _fitted(cover.figure, "display", 460, width, (92, 78, 64, 52), 1)
+        y += 34 + size
+        _write(draw, (_MARGIN, y), rows[0], role="display", size=size, weight=460, fill=_PAPER)
+        if cover.figure_note:
+            y += 48
+            _write(
+                draw,
+                (_MARGIN, y),
+                cover.figure_note,
+                role="text",
+                size=28,
+                weight=500,
+                fill=_SOFT,
+            )
+    credit_size, rows = _fitted(cover.photo_caption, "text", 450, width, (22, 20, 18), 1)
+    for index, row in enumerate(("Cultural Currency", *reversed(rows))):
+        _write(
+            draw,
+            (_MARGIN, POSTER_HEIGHT - 52 - index * 28),
+            row,
+            role="text",
+            size=credit_size,
+            weight=450,
+            fill=_SOFT,
+        )
+    output = BytesIO()
+    canvas.save(output, format="JPEG", quality=90, subsampling=0, optimize=True)
     return output.getvalue()
 
 

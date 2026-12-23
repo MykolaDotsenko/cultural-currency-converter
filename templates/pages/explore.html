@@ -86,16 +86,50 @@
                     <article class="qa-saved-row qa-explore-country qa-country-atmosphere"
                              data-country-theme="{{ country.theme }}">
                       {% if country.scene %}
-                        {% include "components/country/landmark_cover.html" with scene=country.scene modifier="card" lazy=True sizes="(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 100vw" %}
+                        {% include "components/country/landmark_cover.html" with scene=country.scene modifier="card" hide_credit=True lazy=True sizes="(min-width: 64rem) 24rem, 48vw" %}
                       {% endif %}
                       <div class="qa-saved-row__copy">
                         <p class="qa-foundation-kicker">
                           {{ country.currency_code }}
-                          {% if country.subregion %}· {{ country.subregion }}{% endif %}
+                          {% if country.subregion %}<span class="qa-explore-country__area">· {{ country.subregion }}</span>{% endif %}
                         </p>
-                        <h4>
-                          <a href="{{ country.profile_url }}">{{ country.country_name }}</a>
-                        </h4>
+                        <div class="qa-explore-country__head"
+                             data-local-saved-place
+                             data-place-token="{{ country.token }}"
+                             data-place-country-code="{{ country.country_code }}"
+                             data-place-country-name="{{ country.country_name }}"
+                             data-place-city-slug=""
+                             data-place-city-name=""
+                             data-place-currency-code="{{ country.currency_code }}">
+                          <h4>
+                            <a href="{{ country.profile_url }}">{{ country.country_name }}</a>
+                          </h4>
+                          {% if country.converter_url %}
+                            <button class="qa-explore-save-button"
+                                    type="button"
+                                    data-save-place
+                                    hidden>
+                              <span data-save-place-label>Save</span>
+                            </button>
+                            {% if user.is_authenticated %}
+                              <noscript>
+                                <form method="post" action="{% url 'save_place' %}">
+                                  {% csrf_token %}
+                                  <input type="hidden"
+                                         name="country_code"
+                                         value="{{ country.country_code }}">
+                                  <input type="hidden" name="city_slug" value="">
+                                  <button class="qa-explore-save-button"
+                                          type="submit">Save to account</button>
+                                </form>
+                              </noscript>
+                            {% endif %}
+                            <span class="qa-visually-hidden"
+                                  role="status"
+                                  aria-live="polite"
+                                  data-save-place-status></span>
+                          {% endif %}
+                        </div>
                         {% if country.cities %}
                           <div class="qa-saved-list qa-explore-city-list"
                                aria-label="Cities in {{ country.country_name|in_sentence }}">
@@ -117,7 +151,7 @@
                                 <div class="qa-saved-row__actions">
                                   <a class="qa-explore-action qa-explore-action--primary"
                                      href="{{ city.converter_url }}">Convert</a>
-                                  <a class="qa-explore-action"
+                                  <a class="qa-explore-action qa-explore-action--compare"
                                      href="{{ city.comparison_url }}">Compare</a>
                                   <button class="qa-explore-save-button"
                                           type="button"
@@ -149,57 +183,36 @@
                             {% endfor %}
                           </div>
                         {% else %}
-                          <p class="qa-saved-row__meta">No city prices yet.</p>
+                          <div class="qa-saved-row__actions">
+                            {% if country.converter_url %}
+                              <a class="qa-explore-action qa-explore-action--primary"
+                                 href="{{ country.converter_url }}">Convert</a>
+                              <a class="qa-explore-action qa-explore-action--compare"
+                                 href="{{ country.comparison_url }}">Compare</a>
+                            {% endif %}
+                          </div>
                         {% endif %}
                       </div>
-                      {% if country.converter_url %}
-                        <div class="qa-saved-row__actions"
-                             data-local-saved-place
-                             data-place-token="{{ country.token }}"
-                             data-place-country-code="{{ country.country_code }}"
-                             data-place-country-name="{{ country.country_name }}"
-                             data-place-city-slug=""
-                             data-place-city-name=""
-                             data-place-currency-code="{{ country.currency_code }}">
-                          <a class="qa-explore-action qa-explore-action--primary"
-                             href="{{ country.profile_url }}">Country guide</a>
-                          {% if not country.cities %}
-                            <a class="qa-explore-action"
-                               href="{{ country.converter_url }}">Convert</a>
-                            <a class="qa-explore-action"
-                               href="{{ country.comparison_url }}">Compare</a>
-                          {% endif %}
-                          <button class="qa-explore-save-button"
-                                  type="button"
-                                  data-save-place
-                                  hidden>
-                            <span data-save-place-label>Save</span>
-                          </button>
-                          {% if user.is_authenticated %}
-                            <noscript>
-                              <form method="post" action="{% url 'save_place' %}">
-                                {% csrf_token %}
-                                <input type="hidden"
-                                       name="country_code"
-                                       value="{{ country.country_code }}">
-                                <input type="hidden" name="city_slug" value="">
-                                <button class="qa-explore-save-button"
-                                        type="submit">Save to account</button>
-                              </form>
-                            </noscript>
-                          {% endif %}
-                          <span class="qa-visually-hidden"
-                                role="status"
-                                aria-live="polite"
-                                data-save-place-status></span>
-                        </div>
-                      {% endif %}
                     </article>
                   {% endfor %}
                 </div>
               </section>
             {% endfor %}
           </div>
+          <details class="qa-explore-credits">
+            <summary>Who took these photographs</summary>
+            <ul>
+              {% for region in explore_regions %}
+                {% for country in region.countries %}
+                  {% if country.scene %}
+                    <li>
+                      <a href="{{ country.scene.source_url }}">{{ country.scene.credit }}</a>
+                    </li>
+                  {% endif %}
+                {% endfor %}
+              {% endfor %}
+            </ul>
+          </details>
         {% elif explore_destinations %}
           <div class="qa-saved-list">
             {% for card in explore_destinations %}

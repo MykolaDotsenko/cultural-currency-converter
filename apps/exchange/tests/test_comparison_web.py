@@ -180,7 +180,8 @@ def test_comparison_get_is_provider_free(client, comparison_reference_data):
     assert b"Same money. Two places." in response.content
     assert b"Tokyo, Japan" in response.content
     assert b"Norway" in response.content
-    assert b"Rates are requested only after you submit." in response.content
+    assert b"Your first place" in response.content
+    assert b"Your second place" in response.content
     provider_factory.assert_not_called()
 
 
@@ -317,7 +318,10 @@ def test_comparison_post_uses_two_trusted_conversions_and_preserves_scope(
     # The result comes first: the form folds away and each side opens with its photograph.
     form_panel = body[body.index(b"qa-destination-comparison__instrument") :][:120]
     assert b"open" not in form_panel.split(b">")[0]
-    assert body.count(b"data-landmark-cover") == 2
+    results = body[body.index(b"qa-destination-comparison__results") :]
+    assert results.count(b"data-landmark-cover") == 2
+    # The same photograph of Tokyo that the form showed, not another one from Japan.
+    assert b"jp-shibuya-crossing" in results
     assert b"5900.00" in body
     assert body.count(b"ECB") >= 2
     assert b"Tokyo price source" in body
@@ -409,8 +413,8 @@ def test_comparison_field_descriptions_have_rendered_targets(
     response = client.get(reverse("destination_comparison"))
 
     assert response.status_code == 200
-    assert b'aria-describedby="units_coffee-hint"' in response.content
-    assert b'id="units_coffee-hint"' in response.content
+    assert b'aria-describedby="comparison-day-hint"' in response.content
+    assert b'id="comparison-day-hint"' in response.content
     assert b'id="duration_days-hint"' in response.content
     assert b'id="travelers-hint"' in response.content
 

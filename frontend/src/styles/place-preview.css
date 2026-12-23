@@ -1,0 +1,65 @@
+/* The chosen place beside the form that asks for it. Shared by Plan and Compare. */
+
+.qa-place-preview {
+  display: grid;
+  min-inline-size: 0;
+  block-size: 100%;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.qa-landmark-cover--preview {
+  min-block-size: clamp(12rem, 30vw, 19rem);
+}
+
+.qa-landmark-cover--preview .qa-landmark-cover__image {
+  position: absolute;
+  inset: 0;
+}
+
+.qa-landmark-cover--preview .qa-landmark-cover__credit {
+  font-size: 0.68rem;
+}
+
+.qa-shell .qa-place-preview__plate {
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border-radius: 0;
+}
+
+.qa-place-preview__plate p {
+  margin: var(--qa-space-1) 0 0;
+}
+
+.qa-place-preview__plate a {
+  display: inline-flex;
+  min-block-size: 2.75rem;
+  align-items: center;
+  color: var(--qa-note-ink);
+  text-underline-offset: 0.2em;
+}
+
+.qa-shell .qa-place-preview__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-optical-sizing: none;
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  letter-spacing: var(--qa-track-display);
+  line-height: 1.1;
+}
+
+.qa-place-preview--half .qa-landmark-cover--preview {
+  min-block-size: clamp(9rem, 24vw, 16rem);
+}
+
+.qa-place-preview__plate--waiting {
+  display: grid;
+  min-block-size: clamp(9rem, 24vw, 16rem);
+  grid-row: 1 / -1;
+  align-content: end;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Not in a folded form: motion there would wait, paused, until somebody opens it. */
+  :is(.qa-plan, details[open]) .qa-place-preview {
+    animation: qa-settle 380ms var(--qa-ease-enter) both;
+  }
+}

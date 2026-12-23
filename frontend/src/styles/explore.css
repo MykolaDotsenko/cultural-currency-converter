@@ -125,8 +125,6 @@
 
 .qa-explore-region > .qa-saved-list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 clamp(2rem, 5vw, 4rem);
 }
 
 .qa-explore-country {
@@ -221,12 +219,6 @@
   max-width: 62rem;
   padding-block: var(--qa-space-5);
   border-block: 1px solid var(--qa-hairline);
-}
-
-@media (max-width: 64rem) {
-  .qa-explore-region > .qa-saved-list {
-    grid-template-columns: 1fr;
-  }
 }
 
 @media (max-width: 44rem) {
@@ -964,7 +956,19 @@
 
 .qa-city-profile__payment-evidence {
   max-width: 46rem;
-  margin-block-start: var(--qa-space-4);
+  margin-block-start: 0;
+}
+
+.qa-city-profile .qa-saved-section > .qa-context-facts {
+  margin-block: 0;
+}
+
+/* Two buttons, then two quiet links under them, never a link left alone on a line. */
+.qa-city-profile__hero-links {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  gap: 0 var(--qa-space-5);
 }
 
 .qa-city-profile__next-actions {

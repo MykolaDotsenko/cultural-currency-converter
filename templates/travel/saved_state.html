@@ -56,6 +56,23 @@
         {% include "travel/returning_trip_home.html" with returning_trip_home=saved_trip_focus %}
       </section>
     {% endif %}
+    <section class="qa-saved-welcome" aria-labelledby="saved-welcome-title">
+      {% if welcome_scene %}
+        {% include "components/country/landmark_cover.html" with scene=welcome_scene modifier="welcome" lazy=True sizes="(min-width: 60rem) 36rem, 100vw" %}
+      {% endif %}
+      <div class="qa-saved-welcome__copy">
+        <h2 id="saved-welcome-title">Nothing saved yet</h2>
+        <p>
+          Keep a trip and see what has changed when you come back: the rate, the days left, the money
+          left. Places, pairs and conversions you want again will wait here too.
+        </p>
+        <div class="qa-saved-row__actions">
+          <a class="qa-primary-button" href="{% url 'destination_mode' %}">Plan a trip</a>
+          <a class="qa-secondary-button" href="{% url 'converter' %}">Convert money</a>
+          <a class="qa-secondary-button" href="{% url 'explore' %}">Look at places</a>
+        </div>
+      </div>
+    </section>
     {% include "travel/device_trips.html" %}
     {% if user.is_authenticated %}
       <section class="qa-saved-section" aria-labelledby="saved-scenarios-title">
@@ -233,7 +250,9 @@
       </section>
     {% endif %}
     {% if user.is_authenticated %}
-      <section class="qa-saved-section" aria-labelledby="account-history-title">
+      <section class="qa-saved-section"
+               aria-labelledby="account-history-title"
+               {% if not account_recent_history_enabled %}data-saved-notice{% endif %}>
         <div class="qa-saved-section__heading">
           <div>
             <h2 id="account-history-title">Recent conversions</h2>
@@ -652,25 +671,23 @@
           </div>
         </div>
       {% else %}
-        <form class="qa-inline-form"
-              data-local-currency-form
-              data-currency-options-url="{% url 'saved_currency_options' %}">
+        <form class="qa-inline-form" data-local-currency-form>
           <label class="qa-field__label" for="local-saved-currency-code">Add currency</label>
           <select id="local-saved-currency-code"
                   class="qa-native-select"
                   name="currency_code"
                   required
                   disabled>
-            <option value="">Loading currencies…</option>
+            <option value="">Choose currency</option>
+            {% for currency in currency_choices %}
+              <option value="{{ currency.code }}"
+                      data-currency-name="{{ currency.name }}">{{ currency.code }} · {{ currency.name }}</option>
+            {% endfor %}
           </select>
           <button class="qa-secondary-button"
                   type="submit"
                   data-local-currency-submit
                   disabled>Save in this browser</button>
-          <span class="qa-visually-hidden"
-                role="status"
-                aria-live="polite"
-                data-local-currency-options-status></span>
         </form>
       {% endif %}
       <p class="qa-saved-empty"

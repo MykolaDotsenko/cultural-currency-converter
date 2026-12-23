@@ -8,7 +8,7 @@ from django.urls import reverse
 from django.utils.formats import date_format
 
 from apps.common.number_text import group_thousands, shorten_rate
-from apps.countries.scene_presentation import country_scene_component
+from apps.countries.scene_presentation import place_scene_component
 from apps.countries.theme_profiles import country_theme_key
 from apps.culture.models import TypicalPriceCategory
 from apps.culture.presentation import build_destination_context_component
@@ -118,7 +118,7 @@ def _side_component(
         "destination_country_code": side.destination_country_code,
         "destination_city_slug": side.destination_city_slug,
         "theme": country_theme_key(side.destination_country_code),
-        "scene": country_scene_component(side.destination_country_code),
+        "scene": place_scene_component(side.destination_country_code, side.destination_city_slug),
         "currency_code": side.currency_code,
         "converted_amount": _money_text(side.converted_amount, minor_units=minor_units),
         "rate": shorten_rate(side.conversion.quote.rate),

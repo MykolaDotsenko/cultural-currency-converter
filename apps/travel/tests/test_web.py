@@ -1,8 +1,13 @@
+from unittest.mock import patch
+
+import pytest
+from django.db import OperationalError
 from django.test import override_settings
 from django.urls import reverse
 
 
 @override_settings(VITE_DEV_SERVER_ENABLED=True)
+@pytest.mark.django_db
 def test_saved_state_page_is_anonymous_browser_local_shell(client):
     response = client.get(reverse("saved_state"))
 
@@ -23,3 +28,12 @@ def test_saved_state_page_is_anonymous_browser_local_shell(client):
     assert "<noscript>" in content
     assert "<noscript>\n      <style>" not in content
     assert "JavaScript is needed to show what you saved in this browser." in content
+
+
+def test_saved_opens_even_when_the_database_does_not_answer(client):
+    with patch("apps.travel.views.Currency.objects.filter", side_effect=OperationalError("down")):
+        response = client.get(reverse("saved_state"))
+
+    assert response.status_code == 200
+    assert b"data-device-trips-list" in response.content
+    assert b"data-currency-name" not in response.content

@@ -190,8 +190,7 @@ def test_explore_country_card_and_region_link_to_reviewed_country_guide(
     response = client.get(reverse("explore"))
     assert response.status_code == 200
     href = reverse("country_money_profile", args=("JP",))
-    assert href.encode() in response.content
-    assert b"Country guide" in response.content
+    assert f'<a href="{href}">Japan</a>'.encode() in response.content
 
 
 @pytest.mark.django_db

@@ -11,6 +11,10 @@
     <a data-trip-command-action="guide" href="#scenario-local-context-title">Local prices</a>
   {% endif %}
   <a data-trip-command-action="plan" href="#scenario-summary-title">Plan</a>
+  {% if trip_cover %}
+    <a data-trip-command-action="cover"
+       href="{% url 'trip_cover' scenario.pk %}">Cover</a>
+  {% endif %}
   {% if notification_rows %}
     <a data-trip-command-action="notifications"
        href="#scenario-notifications-title">Reminders</a>

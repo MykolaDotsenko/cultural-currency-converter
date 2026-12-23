@@ -363,6 +363,8 @@ Travel timing is explicit planning metadata, not inferred itinerary state. An en
 
 Trip and budget scenarios require destination-country context. A destination city must belong to that country. Country/currency associations are validated against the current temporal mapping when the scenario is created.
 
+`cover_photo` holds the key of one reviewed photograph of the destination, or nothing for the default one. A key that no longer belongs to the place falls back to the default. `cover_shows_amount` is false until the owner turns it on. Neither affects money, observations or what a share link contains.
+
 ### SavedScenarioBudgetItem
 
 Budget assumptions are normalized child rows rather than an opaque JSON payload. Each scenario can store at most one assumption per category, expressed as positive units per person per day.

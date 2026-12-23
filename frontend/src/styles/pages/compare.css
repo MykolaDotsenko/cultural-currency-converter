@@ -1,4 +1,5 @@
 /* Loaded only by /compare/, so no other page pays for it. */
+@import "../place-preview.css";
 
 .qa-destination-comparison,
 .qa-destination-comparison__results {
@@ -38,6 +39,20 @@
   gap: clamp(1.25rem, 3vw, 2rem);
 }
 
+/* Short numbers share a row on every screen until enlarged text needs the width. */
+.qa-destination-comparison__trip {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+}
+
+.qa-destination-comparison__basket-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.4rem), 1fr));
+  gap: var(--qa-space-4);
+}
+
+.qa-destination-comparison__basket-grid > .qa-field {
+  align-content: end;
+}
+
 .qa-destination-comparison__money :is(input, select) {
   min-width: 0;
   width: 100%;
@@ -45,16 +60,21 @@
 
 .qa-destination-comparison__destinations {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  border-block: 1px solid var(--qa-hairline);
+  overflow: hidden;
+  gap: 2px;
+  border: 1px solid var(--qa-hairline);
+  border-radius: var(--radius-lg);
 }
 
-.qa-destination-comparison__destinations > .qa-field {
-  padding-block: var(--qa-space-5);
+.qa-destination-comparison__half {
+  display: grid;
+  min-inline-size: 0;
+  grid-template-rows: 1fr auto;
+  background: var(--color-surface);
 }
 
-.qa-destination-comparison__destinations > .qa-field + .qa-field {
-  border-block-start: 1px solid var(--qa-hairline);
+.qa-destination-comparison__half > .qa-field {
+  padding: var(--qa-space-4) var(--qa-space-5) var(--qa-space-5);
 }
 
 .qa-destination-comparison__basket {
@@ -338,21 +358,8 @@
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
   }
 
-  .qa-destination-comparison__trip,
   .qa-destination-comparison__destinations {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .qa-destination-comparison__destinations {
-    column-gap: clamp(1.25rem, 3vw, 2rem);
-  }
-
-  .qa-destination-comparison__destinations > .qa-field + .qa-field {
-    border-block-start: 0;
-  }
-
-  .qa-destination-comparison__basket-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .qa-destination-comparison__action,

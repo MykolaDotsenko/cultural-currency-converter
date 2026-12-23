@@ -156,51 +156,14 @@ function currencyConverterUrl(
   return `${url.pathname}${url.search}`;
 }
 
-interface CurrencyOptionPayload {
-  currencies: Array<{ code: string; name: string }>;
-}
-
-async function loadLocalCurrencyOptions(page: HTMLElement): Promise<void> {
-  if (page.dataset.accountMode === "true") return;
+/** The choices come with the page; saving them needs this script, so it unlocks the form. */
+function unlockLocalCurrencyForm(page: HTMLElement): void {
   const form = page.querySelector<HTMLFormElement>("[data-local-currency-form]");
   const select = form?.querySelector<HTMLSelectElement>("[name='currency_code']");
   const submit = form?.querySelector<HTMLButtonElement>("[data-local-currency-submit]");
-  const status = form?.querySelector<HTMLElement>("[data-local-currency-options-status]");
-  const url = form?.dataset.currencyOptionsUrl;
-  if (!form || !select || !submit || !url || form.dataset.optionsLoaded === "true") return;
-
-  form.dataset.optionsLoaded = "true";
-  try {
-    const response = await fetch(url, { credentials: "same-origin" });
-    if (!response.ok) throw new Error(`Currency options failed with status ${response.status}.`);
-    const payload = (await response.json()) as CurrencyOptionPayload;
-    const options = payload.currencies.filter(
-      (item) => /^[A-Z]{3}$/.test(item.code) && item.name.trim().length > 0,
-    );
-    select.replaceChildren(new Option("Choose currency", ""));
-    for (const item of options) {
-      const option = new Option(`${item.code} · ${item.name}`, item.code);
-      option.dataset.currencyName = item.name;
-      select.add(option);
-    }
-    select.disabled = options.length === 0;
-    submit.disabled = options.length === 0;
-    if (status) {
-      status.textContent =
-        options.length > 0
-          ? "Currency choices are ready."
-          : "No active currency choices are currently available.";
-    }
-  } catch {
-    form.dataset.optionsLoaded = "false";
-    select.replaceChildren(new Option("Currencies unavailable", ""));
-    select.disabled = true;
-    submit.disabled = true;
-    if (status) {
-      status.textContent =
-        "Currency choices could not be loaded. Existing browser-saved currencies remain available.";
-    }
-  }
+  if (!select || !submit || select.options.length < 2) return;
+  select.disabled = false;
+  submit.disabled = false;
 }
 
 function renderCurrencies(
@@ -831,5 +794,5 @@ export function wireSavedPage(): void {
   }
 
   renderSavedPage();
-  void loadLocalCurrencyOptions(page);
+  unlockLocalCurrencyForm(page);
 }

@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% load vite %}
+{% block title %}Trip cover · {{ cover_title }}{% endblock %}
+{% block head_meta %}
+  <meta name="robots" content="noindex">
+  <meta name="description"
+        content="Choose the photograph and the words on the cover of your trip.">
+  {% vite_asset "frontend/src/styles/pages/trip-cover.css" %}
+{% endblock %}
+{% block content %}
+  <div class="qa-cover-page">
+    <header class="qa-cover-page__intro">
+      <h1>The cover of your trip</h1>
+      <p class="qa-foundation-lede">
+        Pick the photograph you want to remember {{ place }} by. It also appears on the trip itself.
+      </p>
+    </header>
+    <p id="trip-cover-status"
+       class="qa-cover-page__status"
+       role="status"
+       data-share-picture-status>{{ status_text }}</p>
+    <div id="trip-cover-view"
+         class="qa-cover-page__view"
+         data-country-theme="{{ theme }}">
+      <img id="trip-cover-picture"
+           class="qa-cover-page__picture"
+           src="{{ picture_url }}"
+           width="1080"
+           height="1528"
+           alt="Cover: {{ cover_title }}. {{ chosen.title }}.">
+      <div class="qa-cover-page__side">
+        <form method="post"
+              action="{% url 'trip_cover' scenario.pk %}"
+              class="qa-cover-page__form"
+              hx-post="{% url 'trip_cover' scenario.pk %}"
+              hx-trigger="change, submit"
+              hx-target="#trip-cover-view"
+              hx-select="#trip-cover-view"
+              hx-select-oob="#trip-cover-status:innerHTML"
+              hx-swap="outerHTML show:none"
+              hx-sync="this:queue last">
+          {% csrf_token %}
+          <input type="hidden" name="version" value="{{ version }}">
+          <fieldset class="qa-cover-page__photos">
+            <legend>Photograph</legend>
+            {% for photo in photos %}
+              <label class="qa-cover-photo">
+                <input id="cover-{{ photo.key }}"
+                       type="radio"
+                       name="cover_photo"
+                       value="{{ photo.key }}"
+                       {% if photo.key == chosen.key %}checked{% endif %}>
+                <img src="{{ photo.scene.src }}"
+                     srcset="{{ photo.scene.srcset }}"
+                     sizes="(min-width: 60rem) 11rem, 45vw"
+                     width="480"
+                     height="360"
+                     loading="lazy"
+                     decoding="async"
+                     alt="">
+                <span>{{ photo.title }}</span>
+              </label>
+            {% endfor %}
+          </fieldset>
+          <div class="qa-field{% if form.title.errors %} qa-field--error{% endif %}">
+            <label class="qa-field__label"
+                   for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
+            {{ form.title }}
+            {% if form.title.errors %}
+              <p class="qa-field__message qa-field__message--error">{{ form.title.errors.0 }}</p>
+            {% elif title_left_out %}
+              <p class="qa-field__message">
+                The cover shows the place instead, because it cannot draw all of these letters.
+              </p>
+            {% endif %}
+          </div>
+          <label class="qa-cover-page__check">
+            {{ form.cover_shows_amount }}
+            <span>{{ form.cover_shows_amount.label }}</span>
+          </label>
+          <noscript>
+            <button class="qa-primary-button" type="submit">Update the cover</button>
+          </noscript>
+        </form>
+        <div class="qa-cover-page__actions">
+          <a class="qa-primary-button"
+             href="{{ picture_url }}"
+             download="{{ picture_name }}">Save as a picture</a>
+          <button class="qa-secondary-button"
+                  type="button"
+                  data-share-picture="{{ picture_url }}"
+                  data-share-picture-name="{{ picture_name }}"
+                  hidden>Share</button>
+          <button class="qa-secondary-button" type="button" data-print-page hidden>Print</button>
+        </div>
+        <p class="qa-cover-page__note">
+          Only you can open this page. To change the dates,
+          <a href="{% url 'edit_saved_scenario' scenario.pk %}">edit the trip</a>.
+          Photo: <a href="{{ chosen.scene.source_url }}">{{ chosen.author_line }}</a>.
+        </p>
+        <p class="qa-cover-page__note">
+          <a href="{% url 'saved_scenario_detail' scenario.pk %}">Back to the trip</a>
+        </p>
+      </div>
+    </div>
+  </div>
+{% endblock %}
