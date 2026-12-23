@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load country_names %}
 {% block title %}
   {% if city_profile %}{{ city_profile.scope_label }} money profile · Cultural Currency Converter{% else %}City money profile · Cultural Currency Converter{% endif %}
 {% endblock %}
@@ -136,7 +137,7 @@
         <div class="qa-saved-section__heading">
           <div>
             <p class="qa-foundation-kicker">Payment context</p>
-            <h2 id="city-profile-payment-title">Paying in {{ city_profile.country_name }}</h2>
+            <h2 id="city-profile-payment-title">Paying in {{ city_profile.country_name|in_sentence }}</h2>
           </div>
         </div>
         {% if city_profile.payment %}
@@ -171,7 +172,7 @@
           <div class="qa-saved-section__heading">
             <div>
               <p class="qa-foundation-kicker">Official country statistics</p>
-              <h2 id="city-profile-economic-title">Economic context for {{ city_profile.country_name }}</h2>
+              <h2 id="city-profile-economic-title">Economic context for {{ city_profile.country_name|in_sentence }}</h2>
               <p>Country-level indicators, not city prices or predictions of what your money buys.</p>
             </div>
           </div>
@@ -208,7 +209,7 @@
           <div class="qa-saved-section__heading">
             <div>
               <p class="qa-foundation-kicker">National calendar</p>
-              <h2 id="city-profile-calendar-title">Public holidays in {{ city_profile.country_name }}</h2>
+              <h2 id="city-profile-calendar-title">Public holidays in {{ city_profile.country_name|in_sentence }}</h2>
               <p>Published national holidays within the next {{ city_profile.calendar.window_days }} days; regional holidays are not included.</p>
             </div>
           </div>

@@ -402,7 +402,11 @@ def test_wave_three_adds_only_official_city_transit_with_provenance():
     for (country_code, slug), (name, currency_code, amount) in expected.items():
         city = City.objects.get(country__iso2=country_code, slug=slug)
         assert city.name == name
-        prices = list(TypicalPrice.objects.filter(city_ref=city, is_published=True))
+        prices = list(
+            TypicalPrice.objects.filter(
+                city_ref=city, is_published=True, observed_at=date(2026, 10, 10)
+            )
+        )
         assert len(prices) == 1
         price = prices[0]
         assert price.category == TypicalPriceCategory.TRANSIT
@@ -439,6 +443,7 @@ def test_wave_three_is_idempotent_and_does_not_invent_other_prices():
         TypicalPrice.objects.filter(
             city_ref__country__iso2__in={"CH", "PL"},
             city_ref__slug__in={"zurich", "warsaw"},
+            observed_at=date(2026, 10, 10),
             is_published=True,
         ).count()
         == 2
@@ -481,6 +486,47 @@ def test_paris_wave_adds_direct_core_coverage_with_its_own_review_date():
 
 
 @pytest.mark.django_db
+def test_wave_five_gives_every_seeded_country_everyday_prices():
+    call_command("seed_reference_data", stdout=StringIO())
+    first = StringIO()
+    second = StringIO()
+    call_command("seed_destination_context", stdout=first)
+    call_command("seed_destination_context", stdout=second)
+
+    assert "City price wave 5 is ready: created=18, existing=0." in first.getvalue()
+    assert "City price wave 5 is ready: created=0, existing=18." in second.getvalue()
+
+    for country_code, slug, currency_code in (
+        ("US", "new-york", "USD"),
+        ("GB", "london", "GBP"),
+        ("AU", "sydney", "AUD"),
+        ("CH", "zurich", "CHF"),
+        ("PL", "warsaw", "PLN"),
+    ):
+        prices = TypicalPrice.objects.filter(
+            city_ref__country__iso2=country_code, city_ref__slug=slug, is_published=True
+        ).select_related("currency")
+        assert {price.category for price in prices} == set(CITY_COVERAGE_CORE_CATEGORIES)
+        assert {price.currency.code for price in prices} == {currency_code}
+        fares = [price for price in prices if price.category == TypicalPriceCategory.TRANSIT]
+        assert len(fares) == 1
+        # Only a fare read from the operator may be called authoritative.
+        assert (fares[0].source_class == TypicalPriceSourceClass.AUTHORITATIVE) == (
+            country_code in {"CH", "PL"}
+        )
+
+    # A country chosen without a city shows its reviewed city, so the comparison is never empty.
+    context = build_destination_context(
+        country_code="US",
+        converted_amount=Decimal("100"),
+        quote_currency="USD",
+        as_of=date(2026, 12, 23),
+    )
+    assert context is not None
+    assert {price.scope_label for price in context.prices} == {"New York"}
+
+
+@pytest.mark.django_db
 def test_payment_profiles_are_sourced_and_leave_unsupported_fields_blank():
     call_command("seed_reference_data", stdout=StringIO())
     call_command("seed_destination_context", stdout=StringIO())
@@ -515,7 +561,7 @@ def test_payment_seed_never_overwrites_a_newer_editorial_review():
     france = CulturalProfile.objects.get(country__iso2="FR")
     assert france.summary == "Edited by a reviewer."
     assert france.verified_at == newer
-    assert "Reviewed payment guidance is ready: created=0, existing=12." in output.getvalue()
+    assert "Reviewed payment guidance is ready: created=0, existing=13." in output.getvalue()
 
 
 @pytest.mark.django_db

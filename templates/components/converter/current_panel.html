@@ -1,4 +1,4 @@
-{% load partials %}
+{% load country_names partials %}
 <section id="converter-panel"
          class="qa-workspace qa-current-converter"
          aria-labelledby="current-converter-title">
@@ -407,12 +407,12 @@
           {% if destination_context_component %}
             {% if not everyday_rows and not result_component.paying_tips %}
               <p class="qa-place-value__empty">
-                We have no reviewed everyday prices or payment advice for {{ destination.country_name }} yet.
+                We have no reviewed everyday prices or payment advice for {{ destination.country_name|in_sentence }} yet.
               </p>
             {% endif %}
             <details class="qa-progressive-disclosure qa-progressive-disclosure--context"
                      id="local-context-details">
-              <summary>More about money in {{ destination.country_name }}</summary>
+              <summary>More about money in {{ destination.country_name|in_sentence }}</summary>
               {% include "components/culture/destination_context.html" with component=destination_context_component %}
             </details>
           {% elif result_component.destination_context_state == "degraded" %}
@@ -531,7 +531,7 @@
               <div>
                 <p class="qa-foundation-kicker">Today’s travel context</p>
                 <h3 id="current-destination-context-entry-title">
-                  See current local context for {{ current_context.country_name }}
+                  See current local context for {{ current_context.country_name|in_sentence }}
                 </h3>
                 <p>
                   Current payment guidance and same-currency price observations are separate from

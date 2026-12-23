@@ -1,10 +1,11 @@
+{% load country_names %}
 {% with destination_context=component %}
   <section class="qa-destination-context{% if destination_context.hero_image %} qa-destination-context--with-hero{% endif %}"
            aria-labelledby="destination-context-title">
     <div class="qa-destination-context__heading">
       <div>
         <p class="qa-foundation-kicker">Money Context Lens</p>
-        <h3 id="destination-context-title">What does this amount mean in {{ destination_context.country_name }}?</h3>
+        <h3 id="destination-context-title">What does this amount mean in {{ destination_context.country_name|in_sentence }}?</h3>
       </div>
       {% if destination_context.show_explore_nav %}
         <nav class="qa-explore-nav" aria-label="Explore conversion context">
@@ -181,7 +182,7 @@
                aria-labelledby="payment-context-title">
         <div>
           <p class="qa-foundation-kicker">Payment context</p>
-          <h4 id="payment-context-title">Paying in {{ destination_context.country_name }}</h4>
+          <h4 id="payment-context-title">Paying in {{ destination_context.country_name|in_sentence }}</h4>
         </div>
         {% if destination_context.payment %}
           <div class="qa-context-section__layout">

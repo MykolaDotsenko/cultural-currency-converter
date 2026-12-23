@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load country_names %}
 {% block title %}
   {% if country_profile %}{{ country_profile.country_name }} money guide · Cultural Currency Converter{% else %}Country money guide · Cultural Currency Converter{% endif %}
 {% endblock %}
@@ -24,7 +25,7 @@
         {% include "components/country/landmark_cover.html" with scene=country_profile.scene modifier="hero" sizes="(min-width: 64rem) 34rem, 100vw" %}
       {% endif %}
       <p class="qa-foundation-kicker">Country money guide · reviewed context</p>
-      <h1 id="country-profile-title">Money in {{ country_profile.country_name }}</h1>
+      <h1 id="country-profile-title">Money in {{ country_profile.country_name|in_sentence }}</h1>
       <p class="qa-foundation-lede">
         Local currency: <strong>{{ country_profile.currency_name }} · {{ country_profile.currency_code }}</strong>.
         How to pay, what everyday things cost and official figures, without requesting an exchange rate.

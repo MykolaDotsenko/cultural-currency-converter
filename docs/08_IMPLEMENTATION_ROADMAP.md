@@ -38,7 +38,7 @@ Roadmap item numbers are stable planning IDs. When an item ships, it moves to th
 
 ## Shipped roadmap items
 
-- **Answer-first result (ADR-027) — shipped.** After the amount and one line of rate and date, the result shows what the money buys at home and there, paired by kind of purchase with each side's own amount, price and evidence; then how to pay; then one row of next steps. Fee and budget tools stay collapsed until asked for. The section is omitted without reviewed evidence, explicitly non-comparative, and never shown for historical FX.
+- **Answer-first result (ADR-027) — shipped.** After the amount and one line of rate and date, the result shows what the money buys at home and there, paired by kind of purchase with each side's own amount, price and evidence; then how to pay; then one row of next steps. Fee and budget tools stay collapsed until asked for. City price wave 5 gives the comparison evidence for the United States, United Kingdom and Australia and completes Switzerland and Poland; when a price range is very wide, only its lower end is shown ("At least 174"). The section is omitted without reviewed evidence, explicitly non-comparative, and never shown for historical FX.
 
 The following previously planned items are now part of the current product baseline:
 

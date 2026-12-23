@@ -6,6 +6,7 @@ from decimal import Decimal
 
 from django.utils.formats import date_format
 
+from apps.common.number_text import shorten_rate
 from apps.travel.models import SavedScenarioKind
 from apps.travel.share_snapshot import ScenarioShareSnapshot
 
@@ -59,7 +60,7 @@ def build_scenario_share_card(snapshot: ScenarioShareSnapshot) -> ScenarioShareC
     relation_label = "equals" if exact else "approximately"
     relation_symbol = "=" if exact else "≈"
     rate_line = (
-        f"1 {snapshot.base_currency} = {_decimal_text(snapshot.rate)} {snapshot.quote_currency}"
+        f"1 {snapshot.base_currency} = {shorten_rate(snapshot.rate)} {snapshot.quote_currency}"
     )
 
     if exact:

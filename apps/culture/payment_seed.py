@@ -178,6 +178,31 @@ _PAYMENT_PROFILES: tuple[_PaymentSpec, ...] = (
         ),
     ),
     _PaymentSpec(
+        country_code="US",
+        summary=(
+            "Cards work almost everywhere in the United States, and restaurant prices do not "
+            "include the tip: 15–20% is usual for a sit-down meal."
+        ),
+        payment_customs=(
+            "Some independent businesses do not take cards, and a few places add a surcharge for "
+            "paying by card. Your own bank may charge for foreign use."
+        ),
+        cash_usage="Carry a little cash for tips and small businesses.",
+        tipping=(
+            "About 15–20% in sit-down restaurants and 10% at a buffet. Check the bill first: a "
+            "service charge may already be added, most often for larger groups."
+        ),
+        atm_notes=(
+            "A cash machine that does not belong to a bank can add its own fee. Check your bank's "
+            "fees as well."
+        ),
+        source_name="Visit The USA",
+        source_url="https://www.visittheusa.com/info/shopping-spending-money",
+        supporting_sources=(
+            "Card surcharges and cash tips: https://www.nyctourism.com/tipping-sales-tax/",
+        ),
+    ),
+    _PaymentSpec(
         country_code="GB",
         summary="Contactless cards and phone payments are widely used in the United Kingdom.",
         payment_customs=(

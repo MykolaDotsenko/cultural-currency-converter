@@ -5,6 +5,7 @@ from enum import StrEnum
 
 from django.utils.formats import date_format
 
+from apps.common.country_text import country_in_sentence
 from apps.exchange.domain import ConversionResult
 from apps.exchange.money_context import MoneyContext, MoneyContextState
 
@@ -101,7 +102,7 @@ def build_paying_tips(
             tips.append(
                 PayingTip(
                     kind="payment",
-                    title=f"Paying in {destination.country_name}",
+                    title=f"Paying in {country_in_sentence(destination.country_name)}",
                     text=summary,
                     evidence_label=reviewed,
                     evidence_url=payment.source_url,

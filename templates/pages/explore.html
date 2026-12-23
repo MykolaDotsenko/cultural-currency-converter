@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load country_names %}
 {% block title %}
   Explore travel money · Cultural Currency Converter
 {% endblock %}
@@ -88,7 +89,7 @@
                         </h4>
                         {% if country.cities %}
                           <div class="qa-saved-list qa-explore-city-list"
-                               aria-label="Reviewed cities in {{ country.country_name }}">
+                               aria-label="Reviewed cities in {{ country.country_name|in_sentence }}">
                             {% for city in country.cities %}
                               <div class="qa-saved-row qa-explore-city-row"
                                    data-local-saved-place

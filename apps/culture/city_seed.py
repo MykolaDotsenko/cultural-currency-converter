@@ -55,7 +55,7 @@ def _context_price(
     unit: str,
     label: str,
     low: str,
-    high: str,
+    high: str | None,
     city_name: str,
     source_url: str,
     notes: str,
@@ -66,7 +66,7 @@ def _context_price(
         unit=unit,
         label=label,
         amount_low=_money(low),
-        amount_high=_money(high),
+        amount_high=_money(high) if high is not None else None,
         source_name=f"Numbeo · {city_name}",
         source_url=source_url,
         source_class=_CITY_CONTEXT_SOURCE_CLASS,
@@ -96,6 +96,25 @@ def _transit_price(
         source_class=TypicalPriceSourceClass.AUTHORITATIVE,
         confidence=TypicalPriceConfidence.HIGH,
         notes=notes,
+        display_order=30,
+    )
+
+
+def _context_transit(*, city_name: str, source_url: str, low: str, high: str | None) -> _PriceSpec:
+    """A crowdsourced fare, for cities whose operator page could not be read directly."""
+
+    return _context_price(
+        category=TypicalPriceCategory.TRANSIT,
+        unit=TypicalPriceUnit.RIDE,
+        label="One-way public transport ticket",
+        low=low,
+        high=high,
+        city_name=city_name,
+        source_url=source_url,
+        notes=(
+            "City-level crowdsourced fare range reviewed on 2026-12-23; not an official tariff. "
+            "Distance, time of day and ticket type can change the fare."
+        ),
         display_order=30,
     )
 
@@ -503,6 +522,105 @@ _WAVE_FOUR_CITIES: tuple[_CitySpec, ...] = (
 )
 
 
+_WAVE_FIVE_OBSERVED_AT = date(2026, 12, 23)
+_WAVE_FIVE_VERIFIED_AT = datetime(2026, 12, 23, 0, 30, tzinfo=UTC)
+
+# Read from the source pages themselves. They list bread and rice per pound, so the fixed basket
+# scales those two to 500 g and 1 kg. Zurich and Warsaw keep their official wave-three fares.
+_WAVE_FIVE_CITIES: tuple[_CitySpec, ...] = (
+    _CitySpec(
+        country_code="US",
+        currency_code="USD",
+        slug="new-york",
+        name="New York",
+        prices=_city_prices(
+            city_name="New York",
+            source_url="https://www.numbeo.com/cost-of-living/in/New-York",
+            coffee=("5.00", "12.00"),
+            meal=("20.00", "50.00"),
+            groceries=("6.60", "29.95"),
+            reviewed_on="2026-12-23",
+            transit=_context_transit(
+                city_name="New York",
+                source_url="https://www.numbeo.com/cost-of-living/in/New-York",
+                low="3.00",
+                high=None,
+            ),
+        ),
+    ),
+    _CitySpec(
+        country_code="GB",
+        currency_code="GBP",
+        slug="london",
+        name="London",
+        prices=_city_prices(
+            city_name="London",
+            source_url="https://www.numbeo.com/cost-of-living/in/London",
+            coffee=("3.25", "5.00"),
+            meal=("12.50", "35.00"),
+            groceries=("5.19", "14.00"),
+            reviewed_on="2026-12-23",
+            transit=_context_transit(
+                city_name="London",
+                source_url="https://www.numbeo.com/cost-of-living/in/London",
+                low="2.50",
+                high="4.00",
+            ),
+        ),
+    ),
+    _CitySpec(
+        country_code="AU",
+        currency_code="AUD",
+        slug="sydney",
+        name="Sydney",
+        prices=_city_prices(
+            city_name="Sydney",
+            source_url="https://www.numbeo.com/cost-of-living/in/Sydney",
+            coffee=("4.50", "8.00"),
+            meal=("20.00", "40.00"),
+            groceries=("10.43", "25.80"),
+            reviewed_on="2026-12-23",
+            transit=_context_transit(
+                city_name="Sydney",
+                source_url="https://www.numbeo.com/cost-of-living/in/Sydney",
+                low="3.30",
+                high="10.00",
+            ),
+        ),
+    ),
+    _CitySpec(
+        country_code="CH",
+        currency_code="CHF",
+        slug="zurich",
+        name="Zurich",
+        prices=_city_prices(
+            city_name="Zurich",
+            source_url="https://www.numbeo.com/cost-of-living/in/Zurich",
+            coffee=("3.00", "7.00"),
+            meal=("20.00", "50.00"),
+            groceries=("8.66", "19.98"),
+            reviewed_on="2026-12-23",
+            transit=None,
+        ),
+    ),
+    _CitySpec(
+        country_code="PL",
+        currency_code="PLN",
+        slug="warsaw",
+        name="Warsaw",
+        prices=_city_prices(
+            city_name="Warsaw",
+            source_url="https://www.numbeo.com/cost-of-living/in/Warsaw",
+            coffee=("6.00", "22.00"),
+            meal=("34.00", "60.00"),
+            groceries=("20.91", "48.91"),
+            reviewed_on="2026-12-23",
+            transit=None,
+        ),
+    ),
+)
+
+
 def _seed_curated_city_prices(
     *,
     cities: tuple[_CitySpec, ...],
@@ -599,4 +717,14 @@ def seed_curated_city_prices_wave4() -> tuple[int, int]:
         cities=_WAVE_FOUR_CITIES,
         observed_at=_WAVE_FOUR_OBSERVED_AT,
         verified_at=_WAVE_FOUR_VERIFIED_AT,
+    )
+
+
+def seed_curated_city_prices_wave5() -> tuple[int, int]:
+    """Seed everyday anchors for five countries that had few or no reviewed prices."""
+
+    return _seed_curated_city_prices(
+        cities=_WAVE_FIVE_CITIES,
+        observed_at=_WAVE_FIVE_OBSERVED_AT,
+        verified_at=_WAVE_FIVE_VERIFIED_AT,
     )

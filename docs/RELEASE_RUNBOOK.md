@@ -443,11 +443,22 @@ auto-refresh the hosted demo until durable data topology is verified.
 
 `seed_reference_data` now includes France with its franc and euro eras, and
 `seed_destination_context` adds Paris (all four core categories) plus payment
-guidance for twelve countries. Both commands are idempotent and never replace a
+guidance for thirteen countries. Both commands are idempotent and never replace a
 payment profile that was reviewed later than the seeded one. The payment and
 Paris sources were read on 2026-12-22 **through indexed search excerpts, not the
 full pages**; an operator should open each stored source link once before
 importing these rows into a persistent database.
+
+The Paris prices from Numbeo were confirmed on the full page on 2026-12-23; the
+Paris fare from RATP still needs that check.
+
+City price wave 5 adds New York, London and Sydney (all four core categories) and
+completes Zurich and Warsaw, which had only their official fare. These Numbeo
+pages were read **directly** on 2026-12-23. The New York, London and Sydney fares
+are crowdsourced, not official, because the operators' pages could not be read
+automatically; replace them with the operator tariff after a manual check. The
+United States payment guidance was read through indexed search excerpts, like the
+other profiles.
 
 ## Guarded economic-context scheduled ingestion (PR-07)
 
