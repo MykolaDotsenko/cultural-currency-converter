@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load money %}
+{% load country_names money %}
 {% block title %}{{ scenario.title|default:scenario.get_kind_display }} · Saved scenario{% endblock %}
 {% block head_meta %}
   <meta name="robots" content="noindex">
@@ -652,7 +652,7 @@
                          data-trip-readiness-evidence>
                   <div>
                     <p class="qa-foundation-kicker">Before you go · reviewed evidence</p>
-                    <h3 id="saved-trip-readiness-evidence-title">Useful checks for {{ readiness.country_name }}</h3>
+                    <h3 id="saved-trip-readiness-evidence-title">Useful checks for {{ readiness.country_name|in_sentence }}</h3>
                     <p>
                       Context assembled {{ readiness.as_of }} from previously reviewed country records.
                       These details are informational and do not predict exchange rates,

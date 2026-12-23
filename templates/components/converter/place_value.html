@@ -1,3 +1,4 @@
+{% load country_names %}
 <section class="qa-place-value"
          data-conversion-place-value
          aria-labelledby="place-value-title">
@@ -26,7 +27,7 @@
                 {% if row.source %}
                   {% include "components/converter/place_value_price.html" with price=row.source side="source" place=source.country_name %}
                 {% else %}
-                  <p class="qa-place-value__empty">No reviewed price for {{ source.country_name }} yet.</p>
+                  <p class="qa-place-value__empty">No reviewed price for {{ source.country_name|in_sentence }} yet.</p>
                 {% endif %}
               {% endif %}
               {% include "components/converter/place_value_price.html" with price=row.destination side="destination" place=destination.country_name %}

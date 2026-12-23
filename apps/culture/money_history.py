@@ -13,6 +13,8 @@ from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
 
+from apps.common.country_text import country_in_sentence
+
 DATA_PATH = Path(__file__).resolve().parent / "data" / "money_history.json"
 
 _EURO_RATES_SOURCE = "https://www.ecb.europa.eu/press/pr/date/1998/html/pr981231_2.en.html"
@@ -62,7 +64,7 @@ class MoneyCountry:
     def place(self) -> str:
         """The name as it reads inside a sentence."""
 
-        return f"the {self.name}" if self.name.startswith("United ") else self.name
+        return country_in_sentence(self.name)
 
     @property
     def current_era(self) -> CurrencyEra:

@@ -12,6 +12,10 @@ def _money_text(value: Decimal, *, minor_units: int) -> str:
     return f"{value:.{minor_units}f}"
 
 
+# From this spread on, both ends together say less than the lower end alone.
+_WIDE_RANGE_RATIO = 3
+
+
 def _whole_count(value: Decimal) -> int:
     return int(value.to_integral_value(rounding=ROUND_FLOOR))
 
@@ -25,6 +29,9 @@ def _equivalent_text(value: PurchaseEquivalent) -> str:
         return f"Up to {_whole_count(value.maximum_count)}"
     if value.status == "single":
         return f"About {_whole_count(value.maximum_count)}"
+    # "174–1047 coffees" reads as noise. The lower end alone is true and easy to picture.
+    if value.maximum_count >= value.minimum_count * _WIDE_RANGE_RATIO:
+        return f"At least {_whole_count(value.minimum_count)}"
     return f"About {_whole_count(value.minimum_count)}–{_whole_count(value.maximum_count)}"
 
 

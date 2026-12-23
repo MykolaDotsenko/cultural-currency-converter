@@ -9,7 +9,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
 
-from apps.common.number_text import group_thousands
+from apps.common.number_text import group_thousands, shorten_rate
 from apps.countries.scene_presentation import build_country_scene_map, country_scene_component
 from apps.countries.theme_profiles import country_theme_key, country_theme_profile
 from apps.culture.time_machine_presentation import conversion_time_link, daily_trip_component
@@ -202,7 +202,8 @@ def build_result_component(
     fetched_at = None if same_currency else result.quote.fetched_at.strftime("%d %b %Y · %H:%M UTC")
     input_text = _grouped_money_text(result.input_amount, minor_units=base_minor_units)
     output_text = _grouped_money_text(result.output_amount, minor_units=quote_minor_units)
-    rate_text = _decimal_text(result.quote.rate)
+    exact_rate = _decimal_text(result.quote.rate)
+    rate_text = shorten_rate(result.quote.rate)
 
     source_country_code = _selected_value(form, "source_country")
     destination_country_code = _selected_value(form, "destination_country")
@@ -432,6 +433,7 @@ def build_result_component(
             "rate_line": (
                 f"1 {result.quote.base_currency} = {rate_text} {result.quote.quote_currency}"
             ),
+            "exact_rate": exact_rate if exact_rate != rate_text else "",
             "data_class": data_class,
             "requested_date": requested_date,
             "effective_date": effective_date,

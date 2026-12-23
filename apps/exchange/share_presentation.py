@@ -5,6 +5,7 @@ from decimal import Decimal
 
 from django.utils.formats import date_format
 
+from apps.common.number_text import shorten_rate
 from apps.exchange.domain import ObservationGranularity
 from apps.exchange.share_snapshot import ConversionShareSnapshot
 
@@ -59,7 +60,7 @@ def build_conversion_share_card(snapshot: ConversionShareSnapshot) -> Conversion
     relation_label = "equals" if exact else "approximately"
     relation_symbol = "=" if exact else "≈"
     rate_line = (
-        f"1 {snapshot.base_currency} = {_decimal_text(snapshot.rate)} {snapshot.quote_currency}"
+        f"1 {snapshot.base_currency} = {shorten_rate(snapshot.rate)} {snapshot.quote_currency}"
     )
 
     if exact:

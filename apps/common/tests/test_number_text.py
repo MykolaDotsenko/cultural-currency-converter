@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+from decimal import Decimal
+
 import pytest
 
-from apps.common.number_text import group_thousands
+from apps.common.number_text import group_thousands, shorten_rate
 
 
 @pytest.mark.parametrize(
@@ -20,3 +22,20 @@ from apps.common.number_text import group_thousands
 )
 def test_group_thousands_only_touches_long_plain_numbers(text, expected):
     assert group_thousands(text) == expected
+
+
+@pytest.mark.parametrize(
+    ("rate", "text"),
+    [
+        ("161.5740740740740740740740741", "161.574"),
+        ("1.08", "1.08"),
+        ("174.50", "174.5"),
+        ("0.00618902439", "0.00618902"),
+        ("16500.4567", "16500.5"),
+        ("1234567.8", "1234568"),
+        ("100", "100"),
+        ("0", "0"),
+    ],
+)
+def test_rates_keep_six_useful_digits(rate, text):
+    assert shorten_rate(Decimal(rate)) == text

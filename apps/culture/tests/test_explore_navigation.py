@@ -17,6 +17,7 @@ from apps.culture.explore_presentation import (
     build_explore_collection_components,
     build_explore_region_components,
 )
+from apps.culture.models import CulturalProfile, TypicalPrice
 
 AS_OF = date(2026, 10, 1)
 
@@ -41,7 +42,10 @@ def test_regional_explore_groups_only_reviewed_destination_scopes(seeded_explore
     ]
 
     by_name = {region.name: region for region in regions}
-    assert [country.country_name for country in by_name["Americas"].countries] == ["Canada"]
+    assert [country.country_name for country in by_name["Americas"].countries] == [
+        "Canada",
+        "United States",
+    ]
     assert [country.country_name for country in by_name["Asia"].countries] == [
         "Japan",
         "Singapore",
@@ -70,7 +74,16 @@ def test_regional_explore_groups_only_reviewed_destination_scopes(seeded_explore
     assert [city.name for city in japan.cities] == ["Tokyo"]
     assert japan.cities[0].slug == "tokyo"
 
-    # The reference seed contains the US, but Explore has no reviewed US context yet.
+
+@pytest.mark.django_db
+def test_regional_explore_leaves_out_a_country_without_reviewed_context(seeded_explore_ux):
+    TypicalPrice.objects.filter(country__iso2="US").delete()
+    CulturalProfile.objects.filter(country__iso2="US").delete()
+
+    regions = build_explore_regions(
+        build_explore_destinations(as_of=AS_OF, limit=EXPLORE_DESTINATION_LIMIT)
+    )
+
     assert all(country.country_code != "US" for region in regions for country in region.countries)
 
 

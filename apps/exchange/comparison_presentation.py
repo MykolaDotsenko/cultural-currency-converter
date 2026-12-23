@@ -7,7 +7,7 @@ from django.conf import settings
 from django.urls import reverse
 from django.utils.formats import date_format
 
-from apps.common.number_text import group_thousands
+from apps.common.number_text import group_thousands, shorten_rate
 from apps.countries.scene_presentation import country_scene_component
 from apps.countries.theme_profiles import country_theme_key
 from apps.exchange.ai.contextual import (
@@ -108,7 +108,7 @@ def _side_component(
         "scene": country_scene_component(side.destination_country_code),
         "currency_code": side.currency_code,
         "converted_amount": _money_text(side.converted_amount, minor_units=minor_units),
-        "rate": _decimal_text(side.conversion.quote.rate),
+        "rate": shorten_rate(side.conversion.quote.rate),
         "effective_date": date_format(side.conversion.quote.effective_date, "j M Y"),
         "providers": _provider_label(side),
         "stale": side.conversion.stale,

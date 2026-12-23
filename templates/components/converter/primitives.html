@@ -99,6 +99,14 @@
             </dd>
           </div>
         {% endif %}
+        {% if component.exact_rate %}
+          <div>
+            <dt>Exact rate used</dt>
+            <dd>
+              {{ component.exact_rate }}
+            </dd>
+          </div>
+        {% endif %}
         <div>
           <dt>Provider</dt>
           <dd>
