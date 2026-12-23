@@ -2769,22 +2769,27 @@ async function assertCountryScene(page) {
 }
 
 async function assertReducedMotion(page, surface) {
+  // What began before the switch may still end. Only what moves after it counts.
+  await waitForFinishedMotion(page, `${surface}/reduced-motion`);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.waitForFunction(
-    () => document.getAnimations().every((animation) => animation.playState !== "running"),
-    null,
-    { timeout: 500 },
-  );
-  const state = await page.evaluate(() => ({
-    matches: matchMedia("(prefers-reduced-motion: reduce)").matches,
-    runningAnimations: document
-      .getAnimations()
-      .filter((animation) => animation.playState === "running").length,
-  }));
+  const state = await page.evaluate(async () => {
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    await frame();
+    await frame();
+    return {
+      matches: matchMedia("(prefers-reduced-motion: reduce)").matches,
+      // By length and not by the clock, so a slow computer gives the same answer as a fast one.
+      moving: document
+        .getAnimations()
+        .filter((motion) => motion.playState === "running" || motion.pending)
+        .filter((motion) => motion.effect?.getComputedTiming().endTime > 100)
+        .map((motion) => motion.animationName ?? motion.transitionProperty ?? "motion"),
+    };
+  });
   assert(state.matches, `${surface}: reduced-motion media emulation did not apply`);
   assert(
-    state.runningAnimations === 0,
-    `${surface}: ${state.runningAnimations} animation(s) still running in reduced-motion mode`,
+    state.moving.length === 0,
+    `${surface}: still moving in reduced-motion mode: ${state.moving.join(", ")}`,
   );
   await assertNoHorizontalOverflow(page, `${surface}/reduced-motion`);
 }
