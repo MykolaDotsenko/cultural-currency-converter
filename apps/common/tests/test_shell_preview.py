@@ -32,7 +32,9 @@ class QuietAtlasShellPreviewTests(SimpleTestCase):
         self.assertContains(response, "Euro · EUR")
         self.assertContains(response, "Japan")
         self.assertContains(response, "Japanese yen · JPY")
-        self.assertNotContains(response, "<form")
+        # The theme choice in the footer is the only form.
+        self.assertContains(response, "<form", count=1)
+        self.assertContains(response, "data-appearance>")
         self.assertNotContains(response, 'id="converter-panel"')
 
     @override_settings(DEBUG=False)

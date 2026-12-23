@@ -14,6 +14,8 @@ from apps.exchange.forms import destination_reference
 
 # Offered while nothing is chosen: well-known places from different parts of the world.
 SUGGESTED_PLACES = ("JP:tokyo", "FR:paris", "TH:bangkok", "US")
+# The same four photographs, for a shop somewhere in the country.
+SHOP_COUNTRIES = ("JP", "FR", "TH", "US")
 
 
 def describe_place(token: str, places: Mapping[str, tuple[Country, City | None, Currency]]):
@@ -38,12 +40,13 @@ def describe_place(token: str, places: Mapping[str, tuple[Country, City | None, 
     }
 
 
-def suggested_places(places: Mapping[str, tuple[Country, City | None, Currency]]):
+def suggested_places(
+    places: Mapping[str, tuple[Country, City | None, Currency]],
+    tokens: tuple[str, ...] = SUGGESTED_PLACES,
+):
     """Return the known suggestions, each with its tile in ``suggested-places.webp``."""
 
-    found = (
-        (tile, describe_place(token, places)) for tile, token in enumerate(SUGGESTED_PLACES, 1)
-    )
+    found = ((tile, describe_place(token, places)) for tile, token in enumerate(tokens, 1))
     return [{**place, "tile": tile} for tile, place in found if place and place["scene"]]
 
 
@@ -51,15 +54,19 @@ def suggested_places(places: Mapping[str, tuple[Country, City | None, Currency]]
 def place_preview_view(request: HttpRequest) -> HttpResponse:
     """Show the place somebody has just chosen. It reads names and photographs, never a rate."""
 
-    names = ("destination", "left_destination", "right_destination")
+    names = ("destination", "left_destination", "right_destination", "purchase_country")
     field = next((name for name in names if name in request.GET), "destination")
     places = destination_reference()
+    shopping = field == "purchase_country"
+    suggestions = SHOP_COUNTRIES if shopping else SUGGESTED_PLACES
+    offered = shopping or field == "destination"
     return render(
         request,
         "components/country/place_preview.html",
         {
             "place": describe_place(request.GET.get(field, "").strip(), places),
-            "suggested_places": suggested_places(places) if field == "destination" else (),
+            "suggested_places": suggested_places(places, suggestions) if offered else (),
+            "shopping_picks": shopping,
             "order": {"left_destination": "first", "right_destination": "second"}.get(field, ""),
         },
     )

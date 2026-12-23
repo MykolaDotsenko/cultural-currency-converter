@@ -1,0 +1,22 @@
+<form class="qa-appearance"
+      method="post"
+      action="{% url 'appearance' %}"
+      data-appearance>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <fieldset>
+    <legend>Theme</legend>
+    <button type="submit"
+            name="theme"
+            value="auto"
+            aria-pressed="{% if chosen_theme %}false{% else %}true{% endif %}">Device</button>
+    <button type="submit"
+            name="theme"
+            value="light"
+            aria-pressed="{% if chosen_theme == 'light' %}true{% else %}false{% endif %}">Light</button>
+    <button type="submit"
+            name="theme"
+            value="dark"
+            aria-pressed="{% if chosen_theme == 'dark' %}true{% else %}false{% endif %}">Dark</button>
+  </fieldset>
+</form>

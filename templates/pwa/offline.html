@@ -4,18 +4,31 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="light">
-    <meta name="theme-color" content="#f5f2eb">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color"
+          content="#f5f2eb"
+          media="(prefers-color-scheme: light)">
+    <meta name="theme-color"
+          content="#111513"
+          media="(prefers-color-scheme: dark)">
     <meta name="robots" content="noindex,nofollow">
     <meta name="description"
           content="Offline fallback for Cultural Currency without cached private financial pages.">
     <title>Offline · Cultural Currency</title>
     <style>
       :root {
-        color-scheme: light;
+        color-scheme: light dark;
+        --page: #f5f2eb;
+        --ink: #171b19;
+        --line: #dcd6cb;
+        --card: #fffdf9;
+        --metal: #7a623d;
+        --soft: #666861;
+        --edge: #aaa399;
+        --brand: #173f36;
         font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        background: #f5f2eb;
-        color: #171b19;
+        background: var(--page);
+        color: var(--ink);
       }
       * { box-sizing: border-box; }
       body {
@@ -24,18 +37,18 @@
         place-items: center;
         margin: 0;
         padding: 1rem;
-        background: #f5f2eb;
+        background: var(--page);
       }
       main {
         width: min(100%, 42rem);
         padding: clamp(1.5rem, 6vw, 3.5rem);
-        border: 1px solid #dcd6cb;
+        border: 1px solid var(--line);
         border-radius: 1.125rem;
-        background: #fffdf9;
+        background: var(--card);
       }
       .kicker {
         margin: 0 0 1rem;
-        color: #7a623d;
+        color: var(--metal);
         font-size: .75rem;
         font-weight: 700;
         letter-spacing: .12em;
@@ -52,13 +65,13 @@
       p {
         max-width: 60ch;
         margin: 1.25rem 0 0;
-        color: #666861;
+        color: var(--soft);
         line-height: 1.7;
       }
       .offline-trips {
         margin-top: 2rem;
         padding-top: 1.25rem;
-        border-top: 1px solid #dcd6cb;
+        border-top: 1px solid var(--line);
       }
       .offline-trips h2 { margin: 0; font-size: 1.05rem; }
       .offline-trip-list { display: grid; gap: .75rem; margin-top: 1rem; }
@@ -68,20 +81,20 @@
         align-items: center;
         margin: 0;
         padding: .75rem 1rem;
-        border: 1px solid #dcd6cb;
+        border: 1px solid var(--line);
         border-radius: .625rem;
-        background: #fffdf9;
+        background: var(--card);
       }
       .offline-trip-link span {
-        color: #666861;
+        color: var(--soft);
         font-size: .82rem;
         font-weight: 500;
       }
       .trust {
         margin-top: 2rem;
         padding-top: 1.25rem;
-        border-top: 1px solid #dcd6cb;
-        color: #171b19;
+        border-top: 1px solid var(--line);
+        color: var(--ink);
         font-size: .9rem;
       }
       a {
@@ -90,13 +103,25 @@
         align-items: center;
         margin-top: 1.75rem;
         padding: .6rem 1rem;
-        border: 1px solid #aaa399;
+        border: 1px solid var(--edge);
         border-radius: .375rem;
-        color: #173f36;
+        color: var(--brand);
         font-weight: 650;
         text-decoration: none;
       }
-      a:focus-visible { outline: 2px solid #173f36; outline-offset: 3px; }
+      a:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+      @media screen and (prefers-color-scheme: dark) {
+        :root {
+          --page: #111513;
+          --ink: #f2ede1;
+          --line: #333b36;
+          --card: #1a1f1c;
+          --metal: #d3b67d;
+          --soft: #b6b3a8;
+          --edge: #737b75;
+          --brand: #93cbb7;
+        }
+      }
     </style>
   </head>
   <body>

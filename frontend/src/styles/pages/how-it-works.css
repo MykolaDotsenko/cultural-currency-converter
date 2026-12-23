@@ -148,7 +148,7 @@
 
 .qa-tour__plate circle + circle {
   fill: none;
-  stroke: var(--qa-tour-inner, #e2c88f);
+  stroke: var(--qa-tour-inner, light-dark(#e2c88f, #2f5548));
 }
 
 .qa-tour__plate--maybe svg {

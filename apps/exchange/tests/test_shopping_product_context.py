@@ -175,7 +175,7 @@ def test_product_lookup_failure_is_optional_not_shopping_failure(
 
     assert response.status_code == 200
     assert b"Product context is temporarily unavailable" in response.content
-    assert b"Item price" in response.content
+    assert b'name="item_price"' in response.content
 
 
 @pytest.mark.django_db
@@ -195,7 +195,7 @@ def test_unicode_barcode_cannot_trigger_optional_shopping_provider(
 
     assert response.status_code == 200
     assert b"Check the barcode" in response.content
-    assert b"Item price" in response.content
+    assert b'name="item_price"' in response.content
     provider.assert_not_called()
 
 
@@ -245,7 +245,7 @@ def test_web_shopping_cache_outage_is_optional_and_preserves_manual_entry(
 
     assert response.status_code == 200
     assert b"Product context is temporarily unavailable" in response.content
-    assert b"Item price" in response.content
+    assert b'name="item_price"' in response.content
     assert b"private" not in response.content
 
 

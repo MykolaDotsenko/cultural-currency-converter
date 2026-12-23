@@ -59,7 +59,7 @@ from django.urls import resolve, reverse
         (
             "shopping_calculation",
             {},
-            "pages/shopping.html",
+            "components/shopping/product.html",
             ("product_context.name", "public_prices", "public_prices_message"),
         ),
         (

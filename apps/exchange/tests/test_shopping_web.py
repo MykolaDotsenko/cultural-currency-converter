@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from unittest.mock import patch
@@ -76,7 +77,7 @@ def test_shopping_get_is_provider_free(client, shopping_reference_data):
 
     assert response.status_code == 200
     assert b"Price abroad, cost at home." in response.content
-    assert b"Item price" in response.content
+    assert b"Where is the shop?" in response.content
     assert b"Unknown costs" in response.content
     provider_factory.assert_not_called()
 
@@ -101,9 +102,9 @@ def test_shopping_post_uses_explicit_total_and_canonical_reference_rate(
     assert b"1 Oct 2026" in body
     assert b"ECB" in body
     assert b'data-country-theme="us"' in body
-    assert b"duties not explicitly entered" in body
-    assert b"taxes not explicitly entered" in body
-    assert b"issuer or merchant fees not explicitly entered" in body
+    assert b"Import duty, if your country charges it" in body
+    assert b"Sales tax or VAT the shop has not shown" in body
+    assert b"Card, bank or shop fees you did not enter" in body
 
 
 @pytest.mark.django_db
@@ -134,7 +135,7 @@ def test_shopping_country_currency_mismatch_fails_before_provider_access(
         )
 
     assert response.status_code == 422
-    assert b"currently associated with this purchase country" in response.content
+    assert b"This country uses another currency" in response.content
     provider_factory.assert_not_called()
 
 
@@ -187,3 +188,33 @@ def test_shopping_uses_purchase_currency_precision(
     assert response.status_code == 422
     assert b"at most 2 decimal places" in response.content
     provider_factory.assert_not_called()
+
+
+@pytest.mark.django_db
+def test_a_shop_country_brings_its_currency_and_photograph(client, shopping_reference_data):
+    page = client.get(reverse("shopping_calculation"), {"purchase_country": "US"}).content.decode()
+    preview = client.get(reverse("place_preview"), {"purchase_country": "US"}).content.decode()
+
+    assert '<option value="USD" selected>' in page
+    for content in (page, preview):
+        assert 'data-place-currency="USD"' in content
+        assert "Statue of Liberty" in content
+
+
+@pytest.mark.django_db
+def test_suggested_countries_link_back_to_shopping(client, shopping_reference_data):
+    preview = client.get(reverse("place_preview"), {"purchase_country": ""}).content.decode()
+
+    assert "Or pick a country" in preview
+    assert "/shopping/?purchase_country=US" in preview
+    assert "/destination/" not in preview
+
+
+@pytest.mark.django_db
+def test_optional_costs_are_folded_until_they_matter(client, shopping_reference_data):
+    url = reverse("shopping_calculation")
+    opened = re.compile(r'class="qa-shop-form__extra"\s+open')
+
+    assert not opened.search(client.get(url).content.decode())
+    assert opened.search(client.get(url, {"known_fees": "4"}).content.decode())
+    assert opened.search(client.post(url, _payload(fx_markup_percent="99")).content.decode())

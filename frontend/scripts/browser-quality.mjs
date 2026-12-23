@@ -41,6 +41,7 @@ const SURFACES = [
   { name: "trip-in-year", path: "/time-machine/trip/?from=FI&to=JP&amount=600&year=1971" },
   { name: "family-sum", path: "/time-machine/family/?country=IT&year=1965&amount=80000" },
   { name: "how-it-works", path: "/how-it-works/" },
+  { name: "shopping", path: "/shopping/" },
   { name: "saved-state", path: "/saved/" },
   { name: "account-login", path: "/accounts/login/" },
   { name: "account-signup", path: "/accounts/signup/" },
@@ -288,12 +289,21 @@ async function waitForFinishedMotion(page) {
 }
 
 async function assertAxe(page, label) {
+  await runAxe(page, label, (axe) => axe.withTags(WCAG_TAGS));
+  if (BROWSER_ENGINE !== "chromium") return;
+
+  // The other theme changes only colours, and those are the same in every engine.
+  await page.emulateMedia({ colorScheme: "dark" });
+  await runAxe(page, `${label}/dark`, (axe) => axe.withRules(["color-contrast"]));
+  await page.emulateMedia({ colorScheme: "light" });
+}
+
+async function runAxe(page, label, choose) {
   await waitForFinishedMotion(page);
   // axe normally merges results of several frames in a spare blank page. In Firefox that page
   // sometimes never answers and holds the run. No page here has frames, so the same rules can run
   // in the page itself.
-  const results = await new AxeBuilder({ page })
-    .withTags(WCAG_TAGS)
+  const results = await choose(new AxeBuilder({ page }))
     .setLegacyMode(BROWSER_ENGINE === "firefox")
     .analyze();
   if (results.violations.length > 0) {
@@ -4231,6 +4241,83 @@ async function assertPlanFlow(page) {
   await assertAxe(page, "destination-mode/chosen");
 }
 
+async function assertShoppingFlow(page) {
+  const form = page.locator(".qa-shop-form");
+  const preview = page.locator("#destination-preview");
+  await form.locator('input[name="item_price"]').fill("12800");
+  await preview.getByRole("link", { name: "Japan", exact: true }).click();
+  await preview.locator("[data-landmark-cover]").waitFor();
+  await page.waitForFunction(
+    () => document.querySelector('select[name="purchase_currency"]')?.value === "JPY",
+  );
+  assert(
+    (await form.locator('input[name="item_price"]').inputValue()) === "12800",
+    "shopping: choosing a country lost the price already typed",
+  );
+  await form.getByText("Fees and card markup", { exact: true }).click();
+  await form.locator('input[name="fx_markup_percent"]').fill("2.5");
+  await assertAxe(page, "shopping/chosen");
+  await form.getByRole("button", { name: "See the cost at home", exact: true }).click();
+  await page.getByRole("heading", { name: "Bought in Japan", exact: true }).waitFor();
+  await page.waitForLoadState("networkidle");
+  assert(
+    (await page.locator(".qa-shop-receipt").innerText()).includes("Card markup, 2.5%"),
+    "shopping: the receipt does not name the card markup",
+  );
+  await assertNoHorizontalOverflow(page, "shopping/result");
+  await assertAxe(page, "shopping/result");
+}
+
+/** A chosen theme holds from the first paint of the next page, and the device can have it back. */
+async function assertAppearance(browser) {
+  const context = await browser.newContext({ colorScheme: "light" });
+  const page = await context.newPage();
+  const paper = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const theme = () => page.evaluate(() => document.documentElement.dataset.theme ?? "");
+  await page.goto(`${BASE_URL}/how-it-works/`, { waitUntil: "networkidle" });
+  const light = await paper();
+  const choice = page.locator("[data-appearance]");
+
+  await choice.getByRole("button", { name: "Dark", exact: true }).click();
+  await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+  const dark = await paper();
+  assert(dark !== light, "appearance: the dark theme did not change the page");
+  assert(new URL(page.url()).pathname === "/how-it-works/", "appearance: the page was left");
+
+  const response = await page.goto(`${BASE_URL}/saved/`, { waitUntil: "networkidle" });
+  assert(
+    (await response.text()).includes('data-theme="dark"'),
+    "appearance: the server did not send the chosen theme, so the page would flash",
+  );
+  assert((await paper()) === dark, "appearance: the choice was lost on the next page");
+
+  await choice.getByRole("button", { name: "Device", exact: true }).click();
+  await page.waitForFunction(() => !document.documentElement.dataset.theme);
+  assert((await paper()) === light, "appearance: the device theme did not return");
+  await page.emulateMedia({ colorScheme: "dark" });
+  assert((await paper()) === dark, "appearance: the page does not follow the device");
+  await choice.getByRole("button", { name: "Light", exact: true }).click();
+  await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
+  assert((await paper()) === light, "appearance: a light choice lost to a dark device");
+  await page.emulateMedia({ colorScheme: "dark", media: "print" });
+  await choice.getByRole("button", { name: "Dark", exact: true }).evaluate((b) => b.click());
+  await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+  assert((await paper()) !== dark, "appearance: paper was printed dark");
+  assert((await theme()) === "dark", "appearance: printing changed the choice");
+  await context.close();
+
+  const plain = await browser.newContext({ javaScriptEnabled: false, colorScheme: "light" });
+  const still = await plain.newPage();
+  await still.goto(`${BASE_URL}/explore/`);
+  await still.locator("[data-appearance] button[value='dark']").click();
+  assert(
+    new URL(still.url()).pathname === "/explore/" &&
+      (await still.locator("html").getAttribute("data-theme")) === "dark",
+    "appearance: the switch does not work without JavaScript",
+  );
+  await plain.close();
+}
+
 async function assertDestinationComparisonQuality(page) {
   const form = page.locator(".qa-destination-comparison__form");
   await form.waitFor();
@@ -4574,6 +4661,7 @@ const activeSurfaces =
           "current-converter",
           "destination-mode",
           "destination-comparison",
+          "shopping",
           "explore",
           "city-money-profile",
           "time-machine",
@@ -4689,6 +4777,7 @@ try {
 
       if (["wide-1440", "mobile-390"].includes(viewport.name)) {
         if (surface.name === "destination-mode") await assertPlanFlow(page);
+        if (surface.name === "shopping") await assertShoppingFlow(page);
         if (surface.name === "usual-day") await assertUsualDayFlow(page, consoleErrors);
         if (surface.name === "money-feel") await assertMoneyFeelFlow(page);
         if (surface.name === "trip-in-year") await assertTripInYearFlow(page);
@@ -4748,6 +4837,7 @@ try {
     }
   }
 
+  await assertAppearance(browser);
   if (BROWSER_SCOPE === "full") {
     await assertShoppingBarcodeScanner(browser);
     await assertQuickPhrase(browser);

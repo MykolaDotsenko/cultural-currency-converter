@@ -1,11 +1,17 @@
 {% load static vite %}
 <!DOCTYPE html>
-<html lang="{% block html_lang %}en{% endblock %}">
+<html lang="{% block html_lang %}en{% endblock %}"
+      {% if chosen_theme %} data-theme="{{ chosen_theme }}"{% endif %}>
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="light">
-    <meta name="theme-color" content="#F5F2EB">
+    <meta name="color-scheme" content="{{ chosen_theme|default:'light dark' }}">
+    <meta name="theme-color"
+          content="{% if chosen_theme == 'dark' %}#111513{% else %}#f5f2eb{% endif %}"
+          media="(prefers-color-scheme: light)">
+    <meta name="theme-color"
+          content="{% if chosen_theme == 'light' %}#f5f2eb{% else %}#111513{% endif %}"
+          media="(prefers-color-scheme: dark)">
     <meta name="application-name" content="Cultural Currency">
     <link rel="manifest" href="{% url 'web_app_manifest' %}">
     <link rel="icon"
@@ -89,6 +95,7 @@
           <a class="qa-header-link" href="{% url 'how_it_works' %}">How it works</a>
         </p>
         <p>Reference data is attributed where shown.</p>
+        {% include "components/shell/appearance.html" %}
       </div>
     </footer>
   </body>

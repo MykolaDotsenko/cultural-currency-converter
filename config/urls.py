@@ -5,6 +5,7 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
+from apps.common.appearance import set_appearance
 from apps.common.health import health_live, health_ready, health_revision
 from apps.common.pwa import favicon, offline_shell, service_worker, web_app_manifest
 from apps.common.security import csp_report
@@ -346,6 +347,7 @@ urlpatterns = [
     path("health/live/", health_live, name="health_live"),
     path("health/ready/", health_ready, name="health_ready"),
     path("health/revision/", health_revision, name="health_revision"),
+    path("appearance/", set_appearance, name="appearance"),
     path("security/csp-report/", csp_report, name="csp_report"),
     path("admin/", admin.site.urls),
     path("_design/shell/", shell_preview, name="shell_preview"),

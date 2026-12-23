@@ -38,6 +38,7 @@ Roadmap item numbers are stable planning IDs. When an item ships, it moves to th
 
 ## Shipped roadmap items
 
+- **Dark theme — shipped.** The page follows the device, with a Light and Dark choice in the footer; rules in [Design system](03_UI_DESIGN_SYSTEM.md#two-themes);
 - **Engraved visual identity (ADR-028) — shipped.** Titles, places and large sums use an editorial serif. The result sits on a dark plate in the ink of the destination country, with a rosette drawn from its currency code; the rosette also marks guide headers and shared cards. The first screen shows both landmarks without scrolling on a desktop, and Explore regions with two countries fill the row. City and country guides, Plan and the evidence labels use plain words ("City price", "National estimate") instead of internal terms.
 - **Answer-first saved trip (ADR-027) — shipped.** A saved trip, budget or purchase opens with the sum that matters, a spent-of-budget bar and one main action, then spending, the rate then and now, local prices, the plan, reminders and the offline copy. A new reminder starts in the time zone of the device, and the page uses plain words instead of internal terms.
 - **Answer-first result (ADR-027) — shipped.** After the amount and one line of rate and date, the result shows what the money buys at home and there, paired by kind of purchase with each side's own amount, price and evidence; then how to pay; then one row of next steps. Fee and budget tools stay collapsed until asked for. City price wave 5 gives the comparison evidence for the United States, United Kingdom and Australia and completes Switzerland and Poland; when a price range is very wide, only its lower end is shown ("At least 174"). The section is omitted without reviewed evidence, explicitly non-comparative, and never shown for historical FX.
@@ -94,7 +95,7 @@ The owner's four concept documents were compared with the code and the running a
 | 2 | T-08 public pages, T-10 share a comparison, T-09 collections, T-15 what next, T-17 measurement | people find the product, share it, and we learn |
 | 3 | T-16 holidays and figures, T-14 before-you-go check, T-07 push and email, P-01 traveller price notes | reasons to return, and data of our own |
 | 4 | T-06 more cities, T-13 Ukraine, T-11 languages, T-12 own question, P-03 price in working time | wider reach |
-| 5 | T-18 Google/Apple sign-in, T-21 dark theme, T-19 Pro, T-23 partner links | after evidence of return |
+| 5 | T-18 Google/Apple sign-in, T-19 Pro, T-23 partner links | after evidence of return |
 
 The two remaining P items are new ideas that set the product apart; the T items are what the concept documents ask for and the product lacks. T-02, T-04, T-09 and T-12 depend on [ADR-030](09_ADR_LOG.md#adr-030--a-bounded-answer-about-enough-usual-and-further), which is proposed and not yet accepted.
 

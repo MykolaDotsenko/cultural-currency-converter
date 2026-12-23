@@ -71,8 +71,8 @@
 
 .qa-money-studio__route--featured {
   border-color: var(--color-brand);
-  background: linear-gradient(153deg, #215348 0%, var(--color-brand) 76%);
-  color: var(--color-inverse);
+  background: linear-gradient(153deg, #215348 0%, var(--qa-plate) 76%);
+  color: #fff;
 }
 
 .qa-money-studio__number {
