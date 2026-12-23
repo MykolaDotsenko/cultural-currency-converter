@@ -147,6 +147,10 @@ _COMPARISON_SPECS = {
 }
 
 
+def _travelers_text(count: int) -> str:
+    return f"{count} traveler{'' if count == 1 else 's'}"
+
+
 def available_budget_explanation_intents() -> tuple[ContextualIntentSpec, ...]:
     return tuple(_BUDGET_SPECS[intent] for intent in BudgetExplanationIntent)
 
@@ -202,7 +206,7 @@ def build_budget_explanation_packet(
             id="trip_assumptions",
             statement=(
                 f"The explicit scenario uses {interpretation.duration_days} days and "
-                f"{interpretation.travelers} travelers."
+                f"{_travelers_text(interpretation.travelers)}."
             ),
         ),
         GroundedFact(
@@ -306,7 +310,7 @@ def build_comparison_explanation_packet(
             statement=(
                 f"Both sides use the same explicit scenario of "
                 f"{comparison.assumptions.duration_days} days and "
-                f"{comparison.assumptions.travelers} travelers with the same selected "
+                f"{_travelers_text(comparison.assumptions.travelers)} with the same selected "
                 "reference-basket units."
             ),
         ),

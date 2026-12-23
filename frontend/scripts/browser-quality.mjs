@@ -4041,9 +4041,9 @@ async function assertDestinationComparisonQuality(page) {
   await assumptionNote.waitFor();
   const assumptionText = await assumptionNote.innerText();
   assert(
-    /Coffee 1\/person\/day/i.test(assumptionText) &&
-      /Casual Meal 2\/person\/day/i.test(assumptionText) &&
-      /Transit 2\/person\/day/i.test(assumptionText),
+    /Coffee × 1/.test(assumptionText) &&
+      /Casual meal × 2/.test(assumptionText) &&
+      /Transit × 2/.test(assumptionText),
     `destination-comparison: explicit shared basket assumptions are incomplete: ${assumptionText}`,
   );
   const sides = results.locator(".qa-destination-comparison-side");
@@ -4072,7 +4072,7 @@ async function assertDestinationComparisonQuality(page) {
       );
     } else {
       assert(
-        (await side.getByText(/No reviewed payment guidance is available/i).count()) === 1,
+        (await side.getByText(/no checked payment advice/i).count()) === 1,
         "destination-comparison: payment-context absence is not explicit",
       );
     }

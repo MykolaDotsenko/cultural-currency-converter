@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from apps.culture.models import TypicalPriceCategory
 
 MAX_EVERYDAY_ROWS = 3
+MAX_SIDE_BY_SIDE_ROWS = 4
 
 PriceComponent = Mapping[str, object]
 
@@ -29,16 +30,10 @@ def _category_label(value: object) -> str:
     return "" if category is TypicalPriceCategory.OTHER else str(category.label)
 
 
-def build_everyday_rows(
+def _pair(
     source_prices: Sequence[PriceComponent],
     destination_prices: Sequence[PriceComponent],
 ) -> tuple[EverydayValueRow, ...]:
-    """Pair prices by category, comparable rows first.
-
-    This only arranges prices that were already reviewed and counted. It never fills a gap,
-    averages two prices or says which place is cheaper.
-    """
-
     remaining = list(source_prices)
     paired: list[EverydayValueRow] = []
     alone: list[EverydayValueRow] = []
@@ -58,4 +53,45 @@ def build_everyday_rows(
         (alone if match is None else paired).append(
             EverydayValueRow(category=label, source=match, destination=destination)
         )
-    return tuple((paired + alone)[:MAX_EVERYDAY_ROWS])
+    return tuple(paired + alone)
+
+
+def build_everyday_rows(
+    source_prices: Sequence[PriceComponent],
+    destination_prices: Sequence[PriceComponent],
+) -> tuple[EverydayValueRow, ...]:
+    """Pair prices by category, comparable rows first.
+
+    This only arranges prices that were already reviewed and counted. It never fills a gap,
+    averages two prices or says which place is cheaper.
+    """
+
+    return _pair(source_prices, destination_prices)[:MAX_EVERYDAY_ROWS]
+
+
+@dataclass(frozen=True, slots=True)
+class SideBySideRow:
+    """One kind of purchase in two places. A place without a reviewed price stays empty."""
+
+    category: str
+    left: PriceComponent | None
+    right: PriceComponent | None
+
+
+def build_side_by_side_rows(
+    left_prices: Sequence[PriceComponent],
+    right_prices: Sequence[PriceComponent],
+) -> tuple[SideBySideRow, ...]:
+    """Pair prices of two equal places: shared kinds first, then what only one place has."""
+
+    rows = [
+        SideBySideRow(category=row.category, left=row.source, right=row.destination)
+        for row in _pair(left_prices, right_prices)
+    ]
+    used = [row.left for row in rows if row.left is not None]
+    rows += [
+        SideBySideRow(category=_category_label(price.get("category")), left=price, right=None)
+        for price in left_prices
+        if not any(price is item for item in used)
+    ]
+    return tuple(rows[:MAX_SIDE_BY_SIDE_ROWS])

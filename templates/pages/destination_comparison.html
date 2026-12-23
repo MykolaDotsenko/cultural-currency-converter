@@ -1,8 +1,10 @@
 {% extends "base.html" %}
+{% load country_names vite %}
 {% block title %}Compare destinations · Cultural Currency Converter{% endblock %}
 {% block head_meta %}
   <meta name="description"
         content="Compare the same travel-money amount across two destinations using trusted reference FX, sourced local-value anchors and explicit budget assumptions.">
+  {% vite_asset "frontend/src/styles/pages/compare.css" %}
 {% endblock %}
 {% block content %}
   <section class="qa-foundation-intro qa-destination-comparison-intro"
@@ -33,7 +35,7 @@
                {% if not comparison %}hidden{% endif %}>Change the amount, places or trip</summary>
       <div class="qa-destination-comparison__heading">
         <h2 id="destination-comparison-form-title">Your budget and two places</h2>
-        <p>We show both sides and never pick a winner. A price we have not checked is marked as missing.</p>
+        <p>You see both sides. We never pick a winner, and a price we have not checked is marked as missing.</p>
       </div>
       {% if form.errors %}
         <div class="qa-inline-alert qa-inline-alert--error"
@@ -126,7 +128,7 @@
             </label>
           </div>
           <fieldset class="qa-destination-comparison__basket">
-            <legend class="qa-field__label">Daily reference basket</legend>
+            <legend class="qa-field__label">A normal day</legend>
             <p class="qa-field__message">
               How much of each one person has in a day. Change it to match your own habits.
             </p>
@@ -159,63 +161,89 @@
     <section class="qa-destination-comparison__results"
              aria-labelledby="destination-comparison-results-title">
       <div class="qa-destination-comparison__results-heading">
-        <div>
-          <p class="qa-foundation-kicker">Side by side</p>
-          <h2 id="destination-comparison-results-title">
-            {{ comparison.source_amount }} {{ comparison.source_currency_code }}
-            · {{ comparison.duration_days }} day{{ comparison.duration_days|pluralize }}
-            · {{ comparison.travelers }} traveler{{ comparison.travelers|pluralize }}
-          </h2>
-        </div>
+        <h2 id="destination-comparison-results-title">
+          {{ comparison.source_amount }} {{ comparison.source_currency_code }}, side by side
+        </h2>
         <p>
-          {% if comparison.coverage_complete %}
-            Both sides have checked prices for everything in the basket.
-          {% else %}
-            Coverage is partial. Missing prices are marked, not estimated.
-          {% endif %}
+          For {{ comparison.duration_days }} day{{ comparison.duration_days|pluralize }}
+          and {{ comparison.travelers }} traveler{{ comparison.travelers|pluralize }}
         </p>
       </div>
-      <div class="qa-continuity-note" aria-label="Shared comparison assumptions">
-        <div>
-          <strong>Same basket on both sides</strong>
-          <span>
-            {% for item in comparison.selected_categories %}
-              {{ item.label }} {{ item.units }}/person/day{% if not forloop.last %} · {% endif %}
+      <div class="qa-destination-comparison__places">
+        {% include "components/comparison/destination_head.html" with side=comparison.left %}
+        {% include "components/comparison/destination_head.html" with side=comparison.right %}
+      </div>
+      <section class="qa-place-value"
+               data-compare-everyday
+               aria-labelledby="compare-everyday-title">
+        <h3 id="compare-everyday-title">What all of it would buy</h3>
+        {% if comparison.everyday_rows %}
+          <div class="qa-place-value__cells qa-place-value__places">
+            <p>
+              <strong>{{ comparison.left.destination_name }}</strong>
+              <span>{{ comparison.left.converted_amount }} {{ comparison.left.currency_code }}</span>
+            </p>
+            <p>
+              <strong>{{ comparison.right.destination_name }}</strong>
+              <span>{{ comparison.right.converted_amount }} {{ comparison.right.currency_code }}</span>
+            </p>
+          </div>
+          <ul class="qa-place-value__rows">
+            {% for row in comparison.everyday_rows %}
+              <li>
+                <h4>{{ row.category|default:"Something else" }}</h4>
+                <div class="qa-place-value__cells">
+                  {% if row.left %}
+                    {% include "components/converter/place_value_price.html" with price=row.left side="left" place=comparison.left.destination_name %}
+                  {% else %}
+                    <p class="qa-place-value__empty">
+                      No checked price for {{ comparison.left.destination_name|in_sentence }} yet.
+                    </p>
+                  {% endif %}
+                  {% if row.right %}
+                    {% include "components/converter/place_value_price.html" with price=row.right side="right" place=comparison.right.destination_name %}
+                  {% else %}
+                    <p class="qa-place-value__empty">
+                      No checked price for {{ comparison.right.destination_name|in_sentence }} yet.
+                    </p>
+                  {% endif %}
+                </div>
+              </li>
             {% endfor %}
-          </span>
-        </div>
-        <span>
-          Checked in both places:
-          {% if comparison.shared_categories %}
-            {{ comparison.shared_categories|join:", " }}
-          {% else %}
-            nothing from this basket yet
-          {% endif %}
-        </span>
+          </ul>
+        {% else %}
+          <p class="qa-place-value__empty">We have no checked prices for these two places yet.</p>
+        {% endif %}
+        <p class="qa-place-value__note">
+          <strong>No winner is calculated.</strong>
+          Each count uses the whole sum and that place’s own prices, so it is a rough picture. It is
+          not a cost-of-living index, a purchasing-power-parity measure or financial advice.
+        </p>
+      </section>
+      <div class="qa-destination-comparison__day">
+        <h3>Your day in each place</h3>
+        <p aria-label="Shared comparison assumptions" role="note">
+          Counted the same way on both sides, for one person:
+          {% for item in comparison.selected_categories %}
+            <span>{{ item.label }} × {{ item.units }}{% if not forloop.last %},{% endif %}</span>
+          {% endfor %}
+        </p>
+        {% if not comparison.coverage_complete %}
+          <p>Coverage is partial. Missing prices are marked, not estimated.</p>
+        {% endif %}
       </div>
       <div class="qa-destination-comparison__grid">
-        {% with side=comparison.left %}
-          {% include "components/comparison/destination_side.html" %}
-        {% endwith %}
-        {% with side=comparison.right %}
-          {% include "components/comparison/destination_side.html" %}
-        {% endwith %}
-      </div>
-      <div class="qa-destination-comparison__caveat">
-        <strong>No winner is calculated.</strong>
-        <span>
-          The two places use different currencies and prices. This is not a cost-of-living index,
-          a purchasing-power-parity measure or financial advice.
-        </span>
+        {% include "components/comparison/destination_side.html" with side=comparison.left side_id="compare-left" %}
+        {% include "components/comparison/destination_side.html" with side=comparison.right side_id="compare-right" %}
       </div>
       {% if comparison.ai_explanation %}
         <section class="qa-ai-explanation-entry" aria-labelledby="comparison-ai-title">
           <div>
-            <p class="qa-foundation-kicker">Optional AI · signed comparison facts only</p>
-            <h3 id="comparison-ai-title">Ask about this exact comparison</h3>
+            <p class="qa-foundation-kicker">Optional AI</p>
+            <h3 id="comparison-ai-title">Ask about this comparison</h3>
             <p>
-              AI can explain the trusted side-by-side result, evidence coverage or reviewed payment
-              context. It cannot rank destinations, create missing prices or change either rate.
+              AI puts the numbers above into plain words. It cannot change them, add a missing price
+              or pick a place for you.
             </p>
           </div>
           <div class="qa-result-actions"
@@ -247,7 +275,7 @@
           <div class="qa-ai-explanation-status">
             <span id="comparison-explanation-loading"
                   class="qa-loading-indicator htmx-indicator"
-                  aria-hidden="true">Explaining signed comparison facts…</span>
+                  aria-hidden="true">Writing the explanation…</span>
             <p id="comparison-explanation-client-status"
                class="qa-field__message"
                tabindex="-1"></p>
@@ -266,13 +294,13 @@
                aria-live="polite"></div>
         </section>
       {% endif %}
-      <div class="qa-continuity-note" aria-label="Saved comparison continuity">
+      <div class="qa-destination-comparison__save">
         <div>
-          <strong>Save the inputs, not today’s answer.</strong>
-          <span>
-            Reopening restores the same amount, destinations, duration, travelers and basket.
-            It does not reuse rates, local prices or a previous result.
-          </span>
+          <h3>Keep this comparison</h3>
+          <p>
+            We save the amount, places and basket. Rates and prices are checked again when you
+            open it.
+          </p>
         </div>
         {% if user.is_authenticated %}
           <form method="post" action="{% url 'save_comparison' %}">
@@ -280,7 +308,7 @@
             <input type="hidden"
                    name="comparison_save_token"
                    value="{{ comparison_save_token }}">
-            <button class="qa-secondary-button" type="submit">Save comparison inputs</button>
+            <button class="qa-secondary-button" type="submit">Save comparison</button>
           </form>
         {% else %}
           <a class="qa-secondary-button"

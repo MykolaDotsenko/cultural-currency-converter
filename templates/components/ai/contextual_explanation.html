@@ -29,11 +29,11 @@
       </ul>
     </div>
     <div>
-      <p class="qa-foundation-kicker">Trust boundary</p>
+      <p class="qa-foundation-kicker">Keep in mind</p>
       <p>{{ explanation.result.watch_out_for.text }}</p>
     </div>
     <div>
-      <p class="qa-foundation-kicker">Check the source context</p>
+      <p class="qa-foundation-kicker">Where the numbers come from</p>
       <p>{{ explanation.result.next_step.text }}</p>
     </div>
     {% if explanation.facts_used %}
@@ -43,27 +43,23 @@
           {% for fact in explanation.facts_used %}
             <li>
               <span>{{ fact.statement }}</span>
-              <code>{{ fact.id }}</code>
             </li>
           {% endfor %}
         </ul>
-        <p class="qa-field__message">
-          The explanation is allowed to use only this signed server-built fact set and the
-          capability-specific rules for this question.
-        </p>
+        <p class="qa-field__message">The explanation may use only these facts.</p>
       </details>
     {% endif %}
     <p class="qa-ai-explanation__meta">
       {{ explanation.result.source_label }}.
       {% if not explanation.result.generated %}
-        Live AI is unavailable; the deterministic result above is unchanged.
+        Live AI is unavailable; the result above is unchanged.
         {% if is_htmx_fragment %}
           Choose the same question again to retry.
         {% else %}
           Return to {{ explanation.surface_label|lower }} and choose the same question again to retry.
         {% endif %}
       {% elif explanation.cache_status == "persistent_hit" %}
-        Reused from the validated explanation cache.
+        Written earlier for the same question and facts.
       {% endif %}
     </p>
   </section>
