@@ -4026,6 +4026,9 @@ async function assertDestinationComparisonQuality(page) {
     comparisonResponse.status() === 200,
     `destination-comparison: comparison returned ${comparisonResponse.status()}`,
   );
+  // The result is a new page. A click before its scripts run opens the explanation as a page of
+  // its own, which is the fallback without JavaScript and not what is checked here.
+  await waitForSettledPage(page);
 
   const results = page.locator(".qa-destination-comparison__results");
   await results.waitFor();
