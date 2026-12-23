@@ -38,6 +38,9 @@ def test_current_conversion_surfaces_canon_decision_layer_and_cultural_portal(
     assert "Discover the place behind the money." in body
     assert body.count("qa-country-preview") >= 2
     assert body.count("qa-cultural-portal-trigger") >= 2
+    # The answer sits on the plate of the destination, engraved with its currency.
+    assert '<div class="qa-note-plate" data-country-theme="jp">' in " ".join(body.split())
+    assert body.count('data-engraving="JPY"') == 1
     assert len(gateway.calls) == 1
 
 

@@ -1,0 +1,9 @@
+{% if rosette %}
+  <svg class="qa-engraving qa-engraving--{{ placement }}"
+       viewBox="-{{ radius }} -{{ radius }} {{ size }} {{ size }}"
+       data-engraving="{{ rosette.code }}"
+       aria-hidden="true"
+       focusable="false">
+    {% include "components/country/engraving_lines.html" %}
+  </svg>
+{% endif %}

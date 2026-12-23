@@ -7,7 +7,7 @@
   margin-block-end: var(--qa-space-5);
   font-size: clamp(1.45rem, 3.5vw, 2.1rem);
   font-weight: 530;
-  letter-spacing: -0.035em;
+  letter-spacing: var(--qa-track-display);
 }
 
 .qa-place-value__cells {

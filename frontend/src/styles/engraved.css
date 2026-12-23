@@ -1,0 +1,396 @@
+/* The two marks of the brand: an editorial serif for places and money, and engraved line work
+   that belongs to each currency. See ADR-028. */
+
+h1,
+h2,
+:is(
+  .qa-explore-region > .qa-saved-section__heading h3,
+  .qa-explore-country h4,
+  .qa-country-plate .qa-selector-trigger__country,
+  .qa-destination-context__heading h3,
+  .qa-money-studio__title,
+  .qa-place-value > h3,
+  .qa-place-value__count,
+  .qa-bilateral-result__place,
+  .qa-price-card__equivalent,
+  .qa-price-card--fact .qa-price-card__price,
+  .qa-budget-interpretation__reference strong,
+  .qa-payment-estimate__heading h3,
+  .qa-payment-estimate__amount,
+  .qa-amount-control__input,
+  .qa-result__output,
+  .qa-trip-money-pass h3,
+  .qa-brand
+) {
+  font-family: var(--font-display);
+  font-optical-sizing: none;
+  font-variant-numeric: lining-nums;
+}
+
+.qa-shell h1 {
+  font-weight: 430;
+  letter-spacing: -0.022em;
+  line-height: 1.02;
+}
+
+.qa-shell h2 {
+  font-weight: 450;
+}
+
+.qa-brand {
+  font-size: 1.3rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.qa-shell .qa-price-card__price small {
+  font-family: var(--font-sans);
+}
+
+/* Narrow screens and enlarged text still need the label to wrap. */
+@media (min-width: 60rem) {
+  .qa-destination-mode .qa-primary-button {
+    white-space: nowrap;
+  }
+}
+
+/* Small headings that only name a block of controls stay with the controls. */
+.qa-shell
+:is(.qa-result__title, h2.qa-foundation-kicker, .qa-price-card--fact .qa-price-card__equivalent) {
+  font-family: var(--font-sans);
+  font-weight: 650;
+}
+
+.qa-shell .qa-place-value__count {
+  font-weight: 460;
+  letter-spacing: -0.01em;
+}
+
+/* Engraving */
+.qa-engraving {
+  position: absolute;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.4;
+  pointer-events: none;
+}
+
+/* Guides wear the same mark as a watermark in the paper. */
+.qa-engraving--guide {
+  z-index: 0;
+  inset-block-start: -7rem;
+  inset-inline-start: -8rem;
+  inline-size: 24rem;
+  block-size: 24rem;
+  color: var(--qa-context-accent);
+  opacity: 0.2;
+}
+
+.qa-place-hero {
+  position: relative;
+}
+
+.qa-place-hero > :not(.qa-engraving) {
+  z-index: 1;
+}
+
+.qa-place-hero > .qa-engraving {
+  margin: 0;
+}
+
+/* The result is the moment people came for, so it looks like money: one dark plate in the colour
+   of the destination. Each ink comes from the country's material palette and mirrors note_hex in
+   apps/countries/theme_profiles.py, where a test holds the contrast. */
+[data-country-theme="fi"] {
+  --qa-note: #16333f;
+}
+
+[data-country-theme="jp"] {
+  --qa-note: #3e1c1a;
+}
+
+[data-country-theme="fr"] {
+  --qa-note: #262c40;
+}
+
+[data-country-theme="us"] {
+  --qa-note: #182c46;
+}
+
+[data-country-theme="gb"] {
+  --qa-note: #12352b;
+}
+
+[data-country-theme="de"] {
+  --qa-note: #272c2b;
+}
+
+[data-country-theme="it"] {
+  --qa-note: #3c2619;
+}
+
+[data-country-theme="es"] {
+  --qa-note: #482616;
+}
+
+[data-country-theme="pt"] {
+  --qa-note: #143746;
+}
+
+[data-country-theme="nl"] {
+  --qa-note: #1d3247;
+}
+
+[data-country-theme="ch"] {
+  --qa-note: #2b2c32;
+}
+
+[data-country-theme="se"] {
+  --qa-note: #19334d;
+}
+
+[data-country-theme="no"] {
+  --qa-note: #102f3a;
+}
+
+[data-country-theme="dk"] {
+  --qa-note: #3c2220;
+}
+
+[data-country-theme="pl"] {
+  --qa-note: #3b1f26;
+}
+
+[data-country-theme="cz"] {
+  --qa-note: #36281e;
+}
+
+[data-country-theme="tr"] {
+  --qa-note: #133a3c;
+}
+
+[data-country-theme="ca"] {
+  --qa-note: #1f352d;
+}
+
+[data-country-theme="au"] {
+  --qa-note: #3e2918;
+}
+
+[data-country-theme="nz"] {
+  --qa-note: #103530;
+}
+
+[data-country-theme="sg"] {
+  --qa-note: #103b31;
+}
+
+[data-country-theme="kr"] {
+  --qa-note: #272840;
+}
+
+[data-country-theme="th"] {
+  --qa-note: #3b2c15;
+}
+
+[data-country-theme="ae"] {
+  --qa-note: #372b1c;
+}
+
+[data-country-theme="cn"] {
+  --qa-note: #371d23;
+}
+
+[data-country-theme="in"] {
+  --qa-note: #452411;
+}
+
+[data-country-theme="id"] {
+  --qa-note: #143a2d;
+}
+
+[data-country-theme="mx"] {
+  --qa-note: #42201b;
+}
+
+[data-country-theme="br"] {
+  --qa-note: #143926;
+}
+
+[data-country-theme="za"] {
+  --qa-note: #3a2d17;
+}
+
+.qa-note-plate {
+  --qa-note-ink: #f7f1e3;
+  --color-ink: var(--qa-note-ink);
+  --color-muted: #dcd5c5;
+  --color-tertiary: #dcd5c5;
+  --color-brand: var(--qa-note-ink);
+  --color-focus: var(--qa-note-ink);
+  --qa-accent-metal: #e2c88f;
+  --qa-hairline: rgb(247 241 227 / 0.24);
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(1.25rem, 4cqi, 2.5rem);
+  border-radius: var(--radius-lg);
+  background: var(--qa-note, #143028);
+  color: var(--qa-note-ink);
+}
+
+.qa-engraving--note {
+  z-index: -1;
+  inset-block-start: 50%;
+  inset-inline-end: -9rem;
+  inline-size: 34rem;
+  block-size: 34rem;
+  translate: 0 -50%;
+  color: #e9d6a8;
+  opacity: 0.42;
+}
+
+@container (max-width: 40rem) {
+  .qa-engraving--note {
+    inset-block-start: 0;
+    inset-inline-end: -11rem;
+    inline-size: 25rem;
+    block-size: 25rem;
+    opacity: 0.32;
+  }
+}
+
+.qa-note-plate .qa-bilateral-result {
+  margin: 0 0 clamp(1.25rem, 3cqi, 2rem);
+  padding: 0 0 var(--qa-space-4);
+  border-block-start: 0;
+}
+
+.qa-note-plate .qa-bilateral-result__side {
+  --qa-context-accent: var(--qa-accent-metal);
+
+  background: none;
+}
+
+.qa-note-plate .qa-bilateral-result__side--destination {
+  border-inline-end: 0.18rem solid var(--qa-accent-metal);
+}
+
+.qa-note-plate .qa-bilateral-result__connector {
+  align-self: center;
+}
+
+.qa-note-plate .qa-bilateral-result__place {
+  font-size: 1.25rem;
+  font-weight: 480;
+}
+
+.qa-note-plate .qa-result__output {
+  font-size: clamp(3.4rem, 15cqi, 8rem);
+  font-weight: 420;
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+
+.qa-note-plate .qa-result__amounts {
+  gap: var(--qa-space-3);
+}
+
+/* A long sum gets smaller instead of breaking between its digits. */
+.qa-note-plate .qa-result__output:has([data-sum="long"]) {
+  font-size: clamp(2rem, 13cqi, 7.5rem);
+}
+
+.qa-note-plate .qa-result__output:has([data-sum="very-long"]) {
+  font-size: clamp(1.55rem, 8.4cqi, 6rem);
+}
+
+.qa-note-plate :is(.qa-rate-meta, .qa-bilateral-result) {
+  max-width: none;
+  align-items: start;
+}
+
+.qa-note-plate .qa-result__currency {
+  font-family: var(--font-sans);
+}
+
+.qa-note-plate :is(a, summary) {
+  color: var(--qa-note-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The plate is pressed once when a new answer arrives; nothing keeps moving afterwards. */
+  .qa-engraving--note {
+    animation: qa-engrave 900ms var(--qa-ease-enter) both;
+  }
+
+  @keyframes qa-engrave {
+    from {
+      opacity: 0;
+      rotate: -14deg;
+      scale: 0.94;
+    }
+  }
+}
+
+/* First screen: words on the left, the quick phrase beside them, then the two places. */
+@media (min-width: 60rem) {
+  .qa-shell__main > .qa-product-intro:has(> .qa-quick-phrase) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, 26rem);
+    gap: 0 var(--qa-space-10);
+    align-items: end;
+  }
+
+  .qa-product-intro:has(> .qa-quick-phrase) > :is(h1, .qa-foundation-lede) {
+    grid-column: 1;
+  }
+
+  .qa-product-intro > .qa-quick-phrase {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .qa-note-plate {
+    border: 1px solid CanvasText;
+  }
+
+  .qa-engraving {
+    display: none;
+  }
+}
+
+/* Explore: one quiet row of links, and a region with two countries fills the width. */
+.qa-explore-page {
+  gap: clamp(2rem, 4vw, 3rem);
+}
+
+.qa-explore-page > .qa-explore-jump-nav {
+  padding-block: 0;
+  border-block-end: 0;
+}
+
+.qa-explore-page > .qa-explore-directory {
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
+.qa-explore-directory > .qa-saved-state {
+  gap: clamp(2.5rem, 5vw, 4rem);
+  margin-block-start: var(--qa-space-6);
+}
+
+@container (max-width: 24rem) {
+  .qa-note-plate {
+    margin-inline: calc(-1 * var(--qa-space-2));
+    padding: var(--qa-space-4);
+  }
+
+  .qa-note-plate .qa-result__output {
+    gap: 0.15em;
+  }
+}

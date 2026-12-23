@@ -45,45 +45,6 @@
   letter-spacing: -0.015em;
 }
 
-.qa-brand__mark {
-  position: relative;
-  inline-size: 1.75rem;
-  block-size: 1.75rem;
-  flex: 0 0 auto;
-  border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-pill, 999px);
-  background: var(--color-surface);
-}
-
-.qa-brand__mark::before,
-.qa-brand__mark::after {
-  position: absolute;
-  inset-block-start: 50%;
-  inline-size: 0.38rem;
-  block-size: 0.38rem;
-  border-radius: 999px;
-  background: var(--color-brand);
-  content: "";
-  transform: translateY(-50%);
-}
-
-.qa-brand__mark::before {
-  inset-inline-start: 0.34rem;
-}
-
-.qa-brand__mark::after {
-  inset-inline-end: 0.34rem;
-}
-
-.qa-brand__line {
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline: 0.55rem;
-  block-size: 1px;
-  background: var(--color-brand);
-  transform: translateY(-50%);
-}
-
 .qa-shell__main {
   width: 100%;
   max-width: var(--qa-shell-max);
@@ -469,7 +430,7 @@
   font-size: clamp(2.25rem, 8vw, 4.75rem);
   font-variant-numeric: tabular-nums;
   font-weight: 680;
-  letter-spacing: -0.045em;
+  letter-spacing: var(--qa-track-display);
   line-height: 0.98;
 }
 
@@ -573,13 +534,6 @@
   .qa-context::before,
   .qa-context__accent {
     display: none;
-  }
-
-  .qa-brand__mark,
-  .qa-brand__line,
-  .qa-brand__mark::before,
-  .qa-brand__mark::after {
-    forced-color-adjust: auto;
   }
 }
 

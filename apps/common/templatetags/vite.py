@@ -15,6 +15,8 @@ from django.utils.safestring import SafeString
 
 register = template.Library()
 
+_PRELOADED_FONT_PREFIX = "newsreader-display-latin-core"
+
 
 class ViteManifestError(ImproperlyConfigured):
     """Raised when the Vite asset bridge cannot satisfy its rendering contract."""
@@ -26,6 +28,7 @@ class ManifestChunk(TypedDict, total=False):
     isEntry: bool
     imports: list[str]
     css: list[str]
+    assets: list[str]
 
 
 Manifest = dict[str, ManifestChunk]
@@ -174,6 +177,19 @@ def _render_production_asset(entry: str) -> SafeString:
     preload_urls = [_static_asset_url(str(chunk["file"])) for chunk in imported_chunks]
     script_url = _static_asset_url(str(entry_chunk["file"]))
 
+    # The first screen is set in this face, so the browser should not wait for the stylesheet to
+    # find out about it. Other faces of the family load only when a page needs their letters.
+    font_urls = [
+        _static_asset_url(file_name)
+        for file_name in _string_list(entry_chunk, "assets", chunk_key=entry)
+        if PurePosixPath(file_name).name.startswith(_PRELOADED_FONT_PREFIX)
+        and file_name.endswith(".woff2")
+    ]
+    font_tags = format_html_join(
+        "\n",
+        '<link rel="preload" href="{}" as="font" type="font/woff2" crossorigin>',
+        ((url,) for url in font_urls),
+    )
     stylesheet_tags = format_html_join(
         "\n",
         '<link rel="stylesheet" href="{}">',
@@ -186,7 +202,7 @@ def _render_production_asset(entry: str) -> SafeString:
         ((url,) for url in preload_urls),
     )
 
-    parts = [part for part in (stylesheet_tags, script_tag, preload_tags) if part]
+    parts = [part for part in (font_tags, stylesheet_tags, script_tag, preload_tags) if part]
     return format_html_join("\n", "{}", ((part,) for part in parts))
 
 

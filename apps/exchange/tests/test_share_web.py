@@ -132,6 +132,8 @@ def test_exact_share_svg_uses_equals_and_no_external_provider(client) -> None:
     body = response.content.decode("utf-8")
     assert "<script" not in body.lower()
     assert "= 12 EUR" in body
+    assert 'id="engraving-share-1"' in body
+    assert "http" not in body.replace("http://www.w3.org/2000/svg", "")
     assert "≈ 12 EUR" not in body
     assert "No external rate source" in body
 

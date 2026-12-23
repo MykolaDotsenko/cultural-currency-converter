@@ -411,7 +411,7 @@ def build_explore_collections(
     metadata = {
         ExploreCollectionKind.CITY_MONEY_PROFILES: (
             "city-money-profiles",
-            "City money profiles",
+            "City money guides",
             "Cities with their own checked prices.",
         ),
         ExploreCollectionKind.CURRENCY_STORIES: (

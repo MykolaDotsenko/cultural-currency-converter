@@ -27,6 +27,7 @@ class ConversionShareCard:
     title: str
     description: str
     output_font_size: int
+    output_currency: str
 
 
 def _decimal_text(value: Decimal) -> str:
@@ -126,4 +127,5 @@ def build_conversion_share_card(snapshot: ConversionShareSnapshot) -> Conversion
         title=title,
         description=description,
         output_font_size=_output_font_size(output_text),
+        output_currency=snapshot.quote_currency,
     )

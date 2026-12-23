@@ -16,7 +16,7 @@
   font-size: clamp(1.3rem, 2.5vw, 1.85rem);
   font-weight: 520;
   line-height: 1.15;
-  letter-spacing: -0.035em;
+  letter-spacing: var(--qa-track-display);
 }
 
 .qa-guide-map__heading > p:last-child {
@@ -46,13 +46,6 @@
   color: var(--color-ink);
   text-decoration: none;
   overflow-wrap: anywhere;
-}
-
-.qa-guide-map__index {
-  color: var(--color-tertiary);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
 }
 
 .qa-guide-map__link-title {
@@ -119,7 +112,6 @@
     box-shadow: none;
   }
 
-  .qa-guide-map__index,
   .qa-guide-map__status {
     color: CanvasText;
   }

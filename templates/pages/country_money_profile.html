@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load country_names %}
+{% load country_names engraving %}
 {% block title %}
   {% if country_profile %}{{ country_profile.country_name }} money guide · Cultural Currency Converter{% else %}Country money guide · Cultural Currency Converter{% endif %}
 {% endblock %}
@@ -21,17 +21,18 @@
     <section class="qa-foundation-intro qa-country-atmosphere{% if country_profile.scene %} qa-place-hero{% endif %}"
              data-country-theme="{{ country_profile.theme }}"
              aria-labelledby="country-profile-title">
+      {% engraving country_profile.currency_code "guide" %}
       {% if country_profile.scene %}
         {% include "components/country/landmark_cover.html" with scene=country_profile.scene modifier="hero" sizes="(min-width: 64rem) 34rem, 100vw" %}
       {% endif %}
-      <p class="qa-foundation-kicker">Country money guide · reviewed context</p>
+      <p class="qa-foundation-kicker">Country money guide</p>
       <h1 id="country-profile-title">Money in {{ country_profile.country_name|in_sentence }}</h1>
       <p class="qa-foundation-lede">
         Local currency: <strong>{{ country_profile.currency_name }} · {{ country_profile.currency_code }}</strong>.
-        How to pay, what everyday things cost and official figures, without requesting an exchange rate.
+        How to pay, what everyday things cost and official figures.
       </p>
       <p class="qa-context-freshness-note">
-        Context assembled {{ country_profile.as_of }}. Every fact below shows its own date and source.
+        As of {{ country_profile.as_of }}. Every fact below shows its own date and source.
       </p>
       <div class="qa-saved-row__actions" aria-label="Country money next steps">
         <a class="qa-primary-button" href="{{ country_profile.converter_url }}">Convert money</a>
@@ -51,12 +52,12 @@
       <div class="qa-guide-map__links">
         <a class="qa-guide-map__link" href="#country-profile-prices-title">
           <span class="qa-guide-map__link-title">Everyday prices</span>
-          <span class="qa-guide-map__status">{{ country_profile.national_price_count }} national · {{ country_profile.city_example_count }} city examples</span>
+          <span class="qa-guide-map__status">{% if country_profile.national_price_count %}{{ country_profile.national_price_count }} for the whole country{% endif %}{% if country_profile.national_price_count and country_profile.city_example_count %}, {% endif %}{% if country_profile.city_example_count %}{{ country_profile.city_example_count }} from cities{% endif %}{% if not country_profile.national_price_count and not country_profile.city_example_count %}Not checked yet{% endif %}</span>
           <span class="qa-guide-map__arrow" aria-hidden="true">↘</span>
         </a>
         <a class="qa-guide-map__link" href="#country-profile-payment-title">
           <span class="qa-guide-map__link-title">Paying locally</span>
-          <span class="qa-guide-map__status">{% if country_profile.payment %}Reviewed guidance{% else %}No reviewed guidance{% endif %}</span>
+          <span class="qa-guide-map__status">{% if country_profile.payment %}Cards, cash, ATMs and tips{% else %}Not checked yet{% endif %}</span>
           <span class="qa-guide-map__arrow" aria-hidden="true">↘</span>
         </a>
         {% if country_profile.economic %}
@@ -83,7 +84,7 @@
         {% endif %}
         <a class="qa-guide-map__link" href="#country-profile-next-title">
           <span class="qa-guide-map__link-title">Continue planning</span>
-          <span class="qa-guide-map__status">Use trusted tools</span>
+          <span class="qa-guide-map__status">Budget, compare or save</span>
           <span class="qa-guide-map__arrow" aria-hidden="true">↘</span>
         </a>
       </div>
@@ -110,23 +111,22 @@
             {% endfor %}
           </dl>
           <p class="qa-context-source">
-            Reviewed {{ country_profile.payment.verified }} ·
+            Checked {{ country_profile.payment.verified }} ·
             <a href="{{ country_profile.payment.source_url }}">Source: {{ country_profile.payment.source_name }}</a>
           </p>
         {% else %}
-          <p class="qa-saved-empty">No reviewed payment guidance is available for this country yet.</p>
+          <p class="qa-saved-empty">We have not checked how people pay in this country yet.</p>
         {% endif %}
       </section>
       <section class="qa-saved-section"
                aria-labelledby="country-profile-prices-title">
         <div class="qa-saved-section__heading">
           <div>
-            <p class="qa-foundation-kicker">Everyday money evidence</p>
-            <h2 id="country-profile-prices-title">Illustrative local prices</h2>
+            <p class="qa-foundation-kicker">Everyday prices</p>
+            <h2 id="country-profile-prices-title">What things cost</h2>
             <p>
-              {{ country_profile.national_price_count }} national estimate{{ country_profile.national_price_count|pluralize }}
-              · {{ country_profile.city_example_count }} city example{{ country_profile.city_example_count|pluralize }}.
-              Individual city examples do not represent national averages.
+              {% if country_profile.national_price_count %}Estimates for the whole country.{% endif %}
+              {% if country_profile.city_example_count %}A price from one city is not the national average.{% endif %}
             </p>
           </div>
         </div>
@@ -137,7 +137,7 @@
                 <p class="qa-price-card__label">{{ price.label }}</p>
                 <p class="qa-price-card__price">{{ price.price_text }} <small>typical</small></p>
                 <p class="qa-price-card__equivalent">
-                  {% if price.is_national %}National estimate{% else %}City-specific example · {{ price.scope }}{% endif %}
+                  {% if price.is_national %}National estimate{% else %}City price · {{ price.scope }}{% endif %}
                 </p>
                 <p class="qa-price-card__meta">
                   Observed {{ price.observed }} · {{ price.source_class }} · {{ price.confidence }} confidence
@@ -147,24 +147,20 @@
             {% endfor %}
           </div>
         {% else %}
-          <p class="qa-saved-empty">No current verified everyday-price examples are available.</p>
+          <p class="qa-saved-empty">We have no checked everyday prices here yet.</p>
         {% endif %}
         {% if country_profile.reviewed_cities %}
           <nav class="qa-city-profile__next-actions"
                aria-label="Reviewed city money guides">
             {% for city in country_profile.reviewed_cities %}
               <a class="qa-saved-row__text-action"
-                 href="{{ city.profile_url }}">Explore {{ city.name }} city money profile</a>
+                 href="{{ city.profile_url }}">Money in {{ city.name }}</a>
             {% endfor %}
           </nav>
-          <p class="qa-context-freshness-note">
-            City profiles open the reviewed evidence for that specific place. A city price
-            example must not be read as a national average.
-          </p>
+          <p class="qa-context-freshness-note">Each city guide shows prices from that city only.</p>
         {% endif %}
         <p class="qa-context-disclaimer">
-          These are bounded sourced examples, not live shelf prices, a national price average,
-          a cost-of-living ranking or a purchasing-power calculation.
+          These are examples with a source, not today's shelf prices and not a cost-of-living ranking.
         </p>
       </section>
       {% if country_profile.economic %}
@@ -173,7 +169,7 @@
           <div class="qa-saved-section__heading">
             <div>
               <p class="qa-foundation-kicker">Official statistics</p>
-              <h2 id="country-profile-economy-title">National economic context</h2>
+              <h2 id="country-profile-economy-title">The wider economy</h2>
             </div>
           </div>
           <div class="qa-price-grid">
@@ -201,8 +197,7 @@
             {% endif %}
           </div>
           <p class="qa-context-disclaimer">
-            Macro indicators describe broad national conditions, not city prices,
-            merchant offers or an executable bank exchange rate.
+            These figures describe the whole country. They are not shop prices or a bank's exchange rate.
           </p>
         </section>
       {% endif %}
@@ -238,8 +233,7 @@
             {% endfor %}
           </div>
           <p class="qa-context-disclaimer">
-            Holidays may affect bank, shop and transport hours. The calendar does not verify
-            whether a particular business is open; confirm directly before relying on it.
+            Holidays may affect bank, shop and transport hours. We do not know whether a particular place is open, so check with it first.
           </p>
         </section>
       {% endif %}
@@ -247,10 +241,9 @@
         <div class="qa-saved-section__heading">
           <div>
             <p class="qa-foundation-kicker">Continue planning</p>
-            <h2 id="country-profile-next-title">Turn context into a budget</h2>
+            <h2 id="country-profile-next-title">Plan with these prices</h2>
             <p>
-              Trusted FX conversion, trip budgets and comparisons remain in the canonical
-              tools; this read-only guide neither fetches a live rate nor saves your data.
+              Convert an amount, build a trip budget or compare two places. This guide does not show a live rate.
             </p>
           </div>
         </div>

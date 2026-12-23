@@ -14,7 +14,7 @@
   margin-block: var(--qa-space-3);
   font-size: clamp(1.5rem, 3.6vw, 2.4rem);
   line-height: 1.15;
-  letter-spacing: -0.035em;
+  letter-spacing: var(--qa-track-display);
   font-weight: 520;
 }
 

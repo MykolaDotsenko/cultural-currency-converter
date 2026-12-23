@@ -26,7 +26,7 @@
   font-size: clamp(1.75rem, 4vw, 3rem);
   font-weight: 480;
   line-height: 1.05;
-  letter-spacing: -0.045em;
+  letter-spacing: var(--qa-track-display);
 }
 
 .qa-money-studio__heading p:not(.qa-foundation-kicker) {
@@ -93,7 +93,7 @@
   font-size: clamp(1.35rem, 2.2vw, 1.8rem);
   font-weight: 525;
   line-height: 1.1;
-  letter-spacing: -0.04em;
+  letter-spacing: var(--qa-track-display);
 }
 
 .qa-money-studio__description {

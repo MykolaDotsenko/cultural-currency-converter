@@ -207,7 +207,16 @@ Prefer:
 - source/destination as one bilateral instrument rather than two independent cards;
 - contextual sections that read like an editorial spread rather than a dashboard.
 
-The project uses a platform-native sans stack so first-paint metrics stay stable and no runtime webfont activation can move navigation or financial UI. Premium hierarchy comes from scale, weight, spacing and composition rather than a downloaded typeface.
+Two faces share the work (ADR-028). An editorial serif, `--font-display`, sets page and section titles, place names and large sums. The platform-native sans stack sets navigation, labels, controls, evidence, small currency codes and body text. Do not set the serif below about 20px or use it for form controls other than the large amount.
+
+The serif is self-hosted and preloaded. Its fallback has matching metrics, so the page does not jump when the face arrives.
+
+### Engraved marks
+
+- Each currency has its own rosette of fine lines, drawn only from the letters of its ISO code. It borrows the craft of banknote engraving and never copies a real note, emblem or flag.
+- The result sits on one dark plate in the ink of the destination country (`note_hex` in `apps/countries/theme_profiles.py`). Every text colour on it keeps at least 7:1.
+- One plate per page. The rosette may repeat as a faint watermark in a guide header and on a shared card. It is not a background pattern for other surfaces.
+- The rosette turns into place once when an answer arrives. It stays still under reduced motion and is hidden in forced colours.
 
 The free-tier Gemini runtime explanation remains part of the product. Premium visual direction does not imply paid AI infrastructure.
 

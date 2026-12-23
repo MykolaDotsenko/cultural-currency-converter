@@ -7,7 +7,7 @@
 {% block content %}
   <section class="qa-foundation-intro qa-destination-mode-intro"
            aria-labelledby="destination-mode-title">
-    <p class="qa-foundation-kicker">Destination mode</p>
+    <p class="qa-foundation-kicker">Plan a trip</p>
     <h1 id="destination-mode-title">Start with the place.</h1>
     <p class="qa-foundation-lede">
       Tell us what money you have and where you are going. We find the local currency for you.
@@ -18,9 +18,7 @@
     <div class="qa-tool-panel qa-destination-mode__instrument">
       {% if replanned_from_history %}
         <p class="qa-context-freshness-note">
-          A new plan from recent history. Valid starting inputs and the selected destination
-          may have been prefilled. No historical output, observed FX rate or effective date
-          was copied. Check the source currency and amount before continuing.
+          A new plan from your recent history. We filled in what we could, but not the old rate or result. Check the amount and currency before you continue.
         </p>
       {% endif %}
       <div class="qa-destination-mode__heading">
@@ -89,14 +87,14 @@
             {% endif %}
           </div>
           <div class="qa-destination-mode__action">
-            <button class="qa-primary-button" type="submit">Open destination conversion</button>
+            <button class="qa-primary-button" type="submit">See what it means</button>
             <p>No rate is requested on this page. The next screen shows it with its date and source.</p>
           </div>
         </form>
       {% else %}
         <div class="qa-inline-alert" role="status">
-          <h3>Destination reference data is unavailable.</h3>
-          <p>The converter remains available, but destination-first planning cannot resolve a local currency yet.</p>
+          <h3>The list of places is not available right now.</h3>
+          <p>You can still convert money by choosing the currencies yourself.</p>
           <a class="qa-secondary-button" href="{% url 'converter' %}">Open converter</a>
         </div>
       {% endif %}

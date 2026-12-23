@@ -15,7 +15,7 @@
   font-size: clamp(1.65rem, 3.6vw, 2.6rem);
   font-weight: 500;
   line-height: 1.1;
-  letter-spacing: -0.04em;
+  letter-spacing: var(--qa-track-display);
 }
 
 .qa-trip-command-index__intro > p:last-child {

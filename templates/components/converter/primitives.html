@@ -145,7 +145,7 @@
         <span class="qa-visually-hidden">
           {% if component.exact %}equals{% else %}approximately{% endif %}
         </span>
-        <span>{{ component.output_amount }}</span>
+        <span {% if component.output_amount|length > 8 %}data-sum="very-long"{% elif component.output_amount|length > 5 %}data-sum="long"{% endif %}>{{ component.output_amount }}</span>
         <span class="qa-result__currency">{{ component.output_currency }}</span>
       </p>
     </div>

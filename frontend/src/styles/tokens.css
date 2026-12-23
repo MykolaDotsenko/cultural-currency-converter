@@ -5,6 +5,9 @@
     ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
     Arial, sans-serif;
 
+  /* Headlines, places and sums of money. Everything a person operates stays in the system sans. */
+  --font-display: "Atlas Display", "Atlas Display Fallback", ui-serif, Georgia, serif;
+
   --color-canvas: #f5f2eb;
   --color-surface: #fffdf9;
   --color-surface-soft: #eeebe4;
@@ -63,6 +66,9 @@
   --qa-space-16: 4rem;
   --qa-space-20: 5rem;
   --qa-space-24: 6rem;
+
+  /* A serif needs air: the tight tracking of a grotesque closes its counters. */
+  --qa-track-display: -0.018em;
 
   --qa-duration-instant: 100ms;
   --qa-duration-fast: 160ms;

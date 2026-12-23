@@ -2890,6 +2890,9 @@ async function collectPerformance(page) {
     return {
       requestCount: applicationResources.length + (navigation ? 1 : 0),
       browserRequestCount: resources.length + (navigation ? 1 : 0),
+      requestPaths: applicationResources.map(
+        (entry) => `${entry.initiatorType} ${new URL(entry.name).pathname}`,
+      ),
       transferBytes: sum(applicationResources, "transferSize"),
       encodedBodyBytes: sum(applicationResources, "encodedBodySize"),
       jsEncodedBodyBytes: sum(byExtension(".js"), "encodedBodySize"),
@@ -3500,7 +3503,7 @@ async function assertSameAmountQuality(page) {
       "same-amount: canonical budget action is missing",
     );
     assert(
-      (await card.getByRole("link", { name: "City money profile", exact: true }).count()) === 1,
+      (await card.getByRole("link", { name: "City money guide", exact: true }).count()) === 1,
       "same-amount: city profile action is missing or duplicated",
     );
   }
@@ -3576,7 +3579,7 @@ async function assertCountryMoneyGuideQuality(page) {
   await assertLandmarkCover(page, "Mount Fuji");
 
   assert(
-    (await page.getByText("without requesting an exchange rate", { exact: false }).count()) === 1,
+    (await page.getByText("This guide does not show a live rate", { exact: false }).count()) === 1,
     "country-guide: must clearly disclose its provider-free scope",
   );
 
@@ -3587,7 +3590,7 @@ async function assertCountryMoneyGuideQuality(page) {
   for (const card of await priceCards.all()) {
     const scope = await card.locator(".qa-price-card__equivalent").innerText();
     assert(
-      scope.includes("National estimate") || scope.includes("City-specific example"),
+      scope.includes("National estimate") || scope.includes("City price"),
       "country-guide: every price example must show its national-or-city scope",
     );
     assert(
@@ -3721,7 +3724,9 @@ async function assertCityProfileQuality(page) {
   const priceCards = page.locator(".qa-city-profile__price-card");
   assert((await priceCards.count()) > 0, "city-profile: expected at least one reviewed price card");
   assert(
-    (await page.getByText("Context assembled as of", { exact: false }).count()) === 1,
+    (await page
+      .getByText("Every fact below shows its own date and source", { exact: false })
+      .count()) === 1,
     "city-profile: current context assembly date is not visible",
   );
   assert(
@@ -4052,7 +4057,7 @@ async function assertDestinationComparisonQuality(page) {
     }
   }
   assert(
-    (await sides.first().getByRole("link", { name: "City money profile", exact: true }).count()) ===
+    (await sides.first().getByRole("link", { name: "City money guide", exact: true }).count()) ===
       1,
     "destination-comparison: city-scoped side lost its City Money Profile handoff",
   );
@@ -4345,7 +4350,7 @@ try {
       const initialPerformanceEvidence = await collectPerformance(page);
       assert(
         initialPerformanceEvidence.requestCount <= PERFORMANCE_BUDGETS.initialRequestCount,
-        `${surface.name}/${viewport.name}: initial request count ${initialPerformanceEvidence.requestCount} exceeds ${PERFORMANCE_BUDGETS.initialRequestCount} request budget`,
+        `${surface.name}/${viewport.name}: initial request count ${initialPerformanceEvidence.requestCount} exceeds ${PERFORMANCE_BUDGETS.initialRequestCount} request budget: ${initialPerformanceEvidence.requestPaths.join(", ")}`,
       );
       if (BROWSER_ENGINE === "chromium" && initialPerformanceEvidence.layoutShiftScore !== null) {
         assert(

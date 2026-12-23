@@ -122,6 +122,32 @@ class ViteProductionAssetTests(SimpleTestCase):
         self.assertEqual(positions, sorted(positions))
         self.assertEqual(html.count("shared-222.css"), 1)
 
+    def test_production_preloads_only_the_core_display_font_before_the_stylesheet(self) -> None:
+        self.write_manifest(
+            {
+                "frontend/src/app.ts": {
+                    "file": "assets/app.js",
+                    "isEntry": True,
+                    "css": ["assets/app.css"],
+                    "assets": [
+                        "assets/newsreader-display-latin-core-1.woff2",
+                        "assets/newsreader-display-latin-ext-2.woff2",
+                        "assets/picture-3.webp",
+                    ],
+                },
+            }
+        )
+
+        html = self.render()
+
+        font = (
+            '<link rel="preload" href="/static/build/assets/newsreader-display-latin-core-1.woff2"'
+            ' as="font" type="font/woff2" crossorigin>'
+        )
+        self.assertIn(font, html)
+        self.assertEqual(html.count('rel="preload"'), 1)
+        self.assertLess(html.index(font), html.index('rel="stylesheet"'))
+
     def test_production_ignores_dynamic_imports_for_initial_preload(self) -> None:
         self.write_manifest(
             {

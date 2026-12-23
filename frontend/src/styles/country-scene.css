@@ -39,10 +39,6 @@
   line-height: 1.55;
 }
 
-.qa-product-intro .qa-product-intro__signature {
-  margin-block: var(--qa-space-2) 0;
-}
-
 .qa-current-converter .qa-workspace__amount {
   margin-block-end: calc(-1 * var(--qa-space-3));
 }
