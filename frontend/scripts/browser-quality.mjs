@@ -181,7 +181,16 @@ function consumeExpectedConsoleErrors(
 
 async function waitForStableLayout(page) {
   await page.evaluate(async () => {
-    await document.fonts.ready;
+    // Without a limit a font that never settles would hold the whole run until the job times out.
+    await Promise.race([
+      document.fonts.ready,
+      new Promise((_, reject) => {
+        setTimeout(() => {
+          const faces = [...document.fonts].map((face) => `${face.family} ${face.status}`);
+          reject(new Error(`fonts did not settle on ${location.pathname}: ${faces.join(", ")}`));
+        }, 15000);
+      }),
+    ]);
     await new Promise((resolve) => {
       requestAnimationFrame(() => requestAnimationFrame(resolve));
     });
@@ -2879,8 +2888,11 @@ async function installLayoutShiftObserver(page) {
 async function collectPerformance(page) {
   return page.evaluate(() => {
     const resources = performance.getEntriesByType("resource");
+    // The service worker registers after load on purpose, so whether it is already listed here
+    // depends on timing. assertPwaFoundation checks it on its own.
+    const notInitial = ["/favicon.ico", "/service-worker.js"];
     const applicationResources = resources.filter(
-      (entry) => new URL(entry.name).pathname !== "/favicon.ico",
+      (entry) => !notInitial.includes(new URL(entry.name).pathname),
     );
     const sum = (entries, key) => entries.reduce((total, entry) => total + (entry[key] || 0), 0);
     const byExtension = (extension) =>
@@ -4284,7 +4296,20 @@ async function assertHeadingIsNotCovered(page, label) {
 }
 
 async function openSurface(page, surface) {
-  const response = await page.goto(`${BASE_URL}${surface.path}`, { waitUntil: "networkidle" });
+  const pending = new Set();
+  const start = (request) => pending.add(request.url());
+  const finish = (request) => pending.delete(request.url());
+  page.on("request", start);
+  page.on("requestfinished", finish);
+  page.on("requestfailed", finish);
+  const response = await page
+    .goto(`${BASE_URL}${surface.path}`, { waitUntil: "networkidle" })
+    .catch((error) => {
+      throw new Error(`${surface.name}: ${error.message} Still open: ${[...pending].join(", ")}`);
+    });
+  page.off("request", start);
+  page.off("requestfinished", finish);
+  page.off("requestfailed", finish);
   await waitForStableLayout(page);
   assert(
     response?.ok(),
