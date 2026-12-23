@@ -104,20 +104,7 @@
             {% if check.holidays %}
               <section aria-labelledby="check-holidays-title" data-trip-holidays>
                 <h2 id="check-holidays-title">Holidays while you are there</h2>
-                {% if check.holidays.items %}
-                  <ul class="qa-check__holidays">
-                    {% for holiday in check.holidays.items %}
-                      <li>
-                        <strong>{{ holiday.date }}</strong>
-                        <span>{{ holiday.name }}</span>
-                        <a class="qa-check__meta"
-                           href="{{ holiday.source_url }}">{{ holiday.source_name }}</a>
-                      </li>
-                    {% endfor %}
-                  </ul>
-                {% endif %}
-                <p>{{ check.holidays.text }}</p>
-                {% if check.holidays.truncated %}<p class="qa-check__meta">{{ check.holidays.truncated }}</p>{% endif %}
+                {% include "components/travel/trip_holidays.html" with holidays=check.holidays %}
               </section>
             {% endif %}
             {% if check.payment %}

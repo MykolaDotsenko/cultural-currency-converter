@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 
 
-def _sources(rows: Iterable[dict[str, object]]) -> tuple[dict[str, object], ...]:
+def fact_sources(rows: Iterable[dict[str, object]]) -> tuple[dict[str, object], ...]:
     """Name each source once; say what it covers only when there are several."""
 
     rows = tuple(rows)
@@ -44,11 +44,14 @@ def build_economic_facts(economic: dict[str, object] | None) -> dict[str, object
             "value": metric["value_text"],
             "source_name": metric["source_name"],
             "source_url": metric["source_url"],
-            "source_detail": f"{metric['source_dataset']}, {str(metric['status']).lower()}",
+            # A final figure needs no remark, an estimate or a preliminary one does.
+            "source_detail": str(metric["status"]).lower()
+            if metric["status"] in ("Estimate", "Preliminary")
+            else "",
         }
         for metric in metrics
     )
-    return {"rows": rows, "sources": _sources(rows)}
+    return {"rows": rows, "sources": fact_sources(rows)}
 
 
 def build_holiday_facts(calendar: dict[str, object] | None) -> dict[str, object] | None:
@@ -60,8 +63,8 @@ def build_holiday_facts(calendar: dict[str, object] | None) -> dict[str, object]
     rows = tuple(
         {
             "label": holiday["name"],
-            "note": ", ".join(
-                part for part in ("Today" if holiday["is_today"] else "", holiday["types"]) if part
+            "note": ". ".join(
+                part for part in ("Today" if holiday["is_today"] else "", holiday["note"]) if part
             ),
             "value": holiday["date"],
             "source_name": holiday["source_name"],
@@ -69,4 +72,4 @@ def build_holiday_facts(calendar: dict[str, object] | None) -> dict[str, object]
         }
         for holiday in holidays
     )
-    return {"rows": rows, "sources": _sources(rows)}
+    return {"rows": rows, "sources": fact_sources(rows)}

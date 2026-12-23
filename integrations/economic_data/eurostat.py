@@ -15,6 +15,8 @@ from integrations.http_transport import make_pinned_https_urlopen
 BASE_URL = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data"
 urlopen = make_pinned_https_urlopen("ec.europa.eu")
 HICP_DATASET = "prc_hicp_minr"
+# The page a person can read, unlike the address the figures come from.
+PAGE_URL = f"https://ec.europa.eu/eurostat/databrowser/view/{HICP_DATASET}/default/table?lang=en"
 MAX_RESPONSE_BYTES = 2 * 1024 * 1024
 
 
@@ -84,6 +86,9 @@ def parse_eurostat_hicp(
         raise EconomicDataSourceError("Eurostat JSON-stat dimension sizes are invalid.") from exc
 
     time_axis = dimension_ids.index("time")
+    if 0 in normalized_sizes:
+        # A country outside the dataset comes back with an empty dimension, not with an error.
+        return None
     for position, size in enumerate(normalized_sizes):
         if position != time_axis and size != 1:
             raise EconomicDataSourceError(
@@ -159,7 +164,7 @@ class EurostatEconomicClient:
             payload,
             country_code=code,
             retrieved_at=datetime.now(UTC),
-            source_url=url,
+            source_url=PAGE_URL,
         )
         return (observation,) if observation is not None else ()
 

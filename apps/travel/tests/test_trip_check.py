@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from html import unescape
+from unittest.mock import patch
 from uuid import uuid4
 
 import pytest
@@ -12,6 +13,7 @@ from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
 from apps.countries.models import City, Country, CountryCurrency, Currency
+from apps.culture.holiday_regions import CITY_HOLIDAY_REGIONS
 from apps.culture.models import CulturalProfile, PublicHolidayObservation, TypicalPrice
 from apps.culture.services import select_typical_prices
 from apps.exchange.city_prices import current_city_prices, priced_cities, prices_by_city
@@ -124,8 +126,8 @@ def _holiday(places, day, name):
         date=day,
         name=name,
         national_holiday=True,
-        source_name="Nager.Date",
-        source_url="https://date.nager.at/",
+        source_name="Holiday source",
+        source_url="https://example.com/holidays",
         source_retrieved_at=NOW,
         is_published=True,
     )
@@ -250,9 +252,10 @@ def test_holidays_of_the_stay_are_named_and_others_are_not(client, places, trip)
 
     check, text = _open(client, trip)
 
-    assert [item["name"] for item in check["holidays"]["items"]] == ["The last day"]
+    assert [row["label"] for row in check["holidays"]["facts"]["rows"]] == ["The last day"]
     assert "Tuesday, 6 Apr" in text
     assert "may be closed" in text
+    assert "fall on a holiday" not in text
 
 
 def test_no_holiday_and_no_list_of_holidays_are_different_answers(client, places, trip):
@@ -261,7 +264,7 @@ def test_no_holiday_and_no_list_of_holidays_are_different_answers(client, places
     _check, with_list = _open(client, trip)
 
     assert "We have no holiday list for Japan for these dates yet." in without_list
-    assert "No national holidays in Japan from 28 Mar 2027 to 6 Apr 2027." in with_list
+    assert "No public holidays in Tokyo from 28 Mar 2027 to 6 Apr 2027." in with_list
 
 
 def test_two_payment_tips_are_shown_with_their_source(client, places, trip):
@@ -287,7 +290,7 @@ def test_two_payment_tips_are_shown_with_their_source(client, places, trip):
     [
         ("review_rate", "the exchange rate", "Holidays while you are there"),
         ("review_prices", "local prices", "About 12 700 JPY"),
-        ("build_trip_calendar_review", "holidays", "About 12 700 JPY"),
+        ("build_trip_holidays", "holidays", "About 12 700 JPY"),
         ("_payment", "payment advice", "About 12 700 JPY"),
         ("day_money", "money for a day", "Holidays while you are there"),
     ],
@@ -413,3 +416,33 @@ def test_the_home_card_leads_here_and_rounds_its_figures(client, places, owner):
     assert f'href="{reverse("trip_check", args=(budget.pk,))}">Before you go</a>' in text
     assert "About 14 988 JPY per day" in text
     assert "10 500 JPY less" in text
+
+
+def test_holidays_of_the_region_count_for_a_trip_to_its_city(client, places, trip):
+    tokyo = trip.destination_city
+    row = _holiday(places, date(2027, 4, 5), "Regional day")
+    PublicHolidayObservation.objects.filter(pk=row.pk).update(
+        national_holiday=False, subdivision_codes=["JP-13"]
+    )
+
+    with patch.dict(CITY_HOLIDAY_REGIONS, {("JP", tokyo.slug): "JP-13"}):
+        check, text = _open(client, trip)
+    assert [row["label"] for row in check["holidays"]["facts"]["rows"]] == ["Regional day"]
+    assert "Monday, 5 Apr 2027" in text
+
+    check, _text = _open(client, trip)
+    assert check["holidays"]["facts"] is None
+
+
+def test_a_long_holiday_that_fills_the_trip_is_said_first(client, places, trip):
+    for day in (30, 31):
+        _holiday(places, date(2027, 3, day), "Long holiday")
+    for day in range(1, 9):
+        _holiday(places, date(2027, 4, day), "Long holiday")
+
+    check, text = _open(client, trip)
+
+    (row,) = check["holidays"]["facts"]["rows"]
+    # The whole period is shown, the count stops at the last day of the stay.
+    assert row["value"] == "30 Mar \u2013 8 Apr 2027"
+    assert "8 of the 10 days fall on a holiday." in text

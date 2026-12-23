@@ -256,6 +256,7 @@ def _economic_metric_payload(metric) -> dict[str, object]:
 def _holiday_item_payload(item) -> dict[str, object]:
     return {
         "date": item.date.isoformat(),
+        "endDate": item.last_day.isoformat(),
         "name": item.name,
         "holidayTypes": list(item.holiday_types),
         "sourceName": item.source_name,

@@ -16,13 +16,13 @@ def _metric(indicator: str, value: str, source: str) -> dict[str, object]:
             indicator=indicator,
             value=Decimal(value),
             unit="percent",
-            benchmark_label="United States = 1" if indicator == "price_level_ratio" else "",
+            benchmark_label="United States = 100" if indicator == "price_level_index" else "",
             period_start=date(2026, 10, 1),
             frequency="monthly",
             observation_status="final",
             source=source.lower(),
             source_name=source,
-            source_url=f"https://example.test/{source.lower()}",
+            source_url=f"https://example.test/{source.lower().replace(' ', '-')}",
             source_dataset="prices",
         )
     )
@@ -33,28 +33,32 @@ def _holiday(name: str, *, today: bool = False) -> dict[str, object]:
         "name": name,
         "date": "1 Jan 2027",
         "is_today": today,
-        "types": "",
-        "source_name": "Nager.Date",
-        "source_url": "https://date.nager.at/",
+        "note": "",
+        "source_name": "Holiday source",
+        "source_url": "https://example.test/holidays",
     }
 
 
 def test_official_figures_say_what_when_and_from_whom():
     facts = build_economic_facts(
         {
-            "inflation": _metric("inflation_yoy", "2.94", "OECD"),
-            "price_level": _metric("price_level_ratio", "0.634", "Eurostat"),
+            "inflation": _metric("inflation_yoy", "2.94", "Eurostat"),
+            "price_level": _metric("price_level_index", "134.4", "World Bank"),
         }
     )
 
     assert facts is not None
     assert [(row["label"], row["note"], row["value"]) for row in facts["rows"]] == [
-        ("Change in prices over a year", "Consumer prices, Oct 2026", "2.9%"),
-        ("Price level", "United States = 1, Oct 2026", "0.63"),
+        ("Change in prices over a year", "Consumer prices, Oct 2026", "+2.9%"),
+        (
+            "Prices of everyday things",
+            "Compared with the United States, Oct 2026",
+            "34% higher",
+        ),
     ]
     assert [source["covers"] for source in facts["sources"]] == [
         "Change in prices over a year",
-        "Price level",
+        "Prices of everyday things",
     ]
 
 
@@ -65,7 +69,7 @@ def test_holidays_share_one_source_line_and_mark_today():
     html = render_to_string("components/culture/fact_list.html", {"facts": facts})
 
     assert [row["note"] for row in facts["rows"]] == ["Today", ""]
-    assert html.count("https://date.nager.at/") == 1
+    assert html.count("https://example.test/holidays") == 1
     assert "Source:" in html
     assert html.count("<small>") == 1
 

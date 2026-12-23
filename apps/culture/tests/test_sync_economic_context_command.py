@@ -41,8 +41,8 @@ def finland(db):
 def test_sync_economic_context_dry_run_rolls_back(monkeypatch, finland):
     monkeypatch.setattr(
         "apps.culture.management.commands.sync_economic_context."
-        "WorldBankEconomicClient.fetch_country",
-        lambda self, country_iso3: (_world_bank_observation(country_iso3),),
+        "WorldBankEconomicClient.fetch_countries",
+        lambda self, codes: tuple(_world_bank_observation(code) for code in codes),
     )
 
     call_command(
@@ -59,8 +59,8 @@ def test_sync_economic_context_dry_run_rolls_back(monkeypatch, finland):
 def test_sync_economic_context_persists_validated_observation(monkeypatch, finland):
     monkeypatch.setattr(
         "apps.culture.management.commands.sync_economic_context."
-        "WorldBankEconomicClient.fetch_country",
-        lambda self, country_iso3: (_world_bank_observation(country_iso3),),
+        "WorldBankEconomicClient.fetch_countries",
+        lambda self, codes: tuple(_world_bank_observation(code) for code in codes),
     )
 
     call_command(
@@ -82,8 +82,8 @@ def test_sync_economic_context_aborts_before_writes_when_any_source_fails(
 ):
     monkeypatch.setattr(
         "apps.culture.management.commands.sync_economic_context."
-        "WorldBankEconomicClient.fetch_country",
-        lambda self, country_iso3: (_world_bank_observation(country_iso3),),
+        "WorldBankEconomicClient.fetch_countries",
+        lambda self, codes: tuple(_world_bank_observation(code) for code in codes),
     )
 
     def fail_eurostat(self, country_iso2):
@@ -94,11 +94,6 @@ def test_sync_economic_context_aborts_before_writes_when_any_source_fails(
         "EurostatEconomicClient.fetch_country",
         fail_eurostat,
     )
-    monkeypatch.setattr(
-        "apps.culture.management.commands.sync_economic_context.OECDEconomicClient.fetch_countries",
-        lambda self, country_iso3_codes: (),
-    )
-
     with pytest.raises(CommandError, match="aborted before database writes"):
         call_command("sync_economic_context", source="all", country=["FI"])
 
@@ -109,8 +104,8 @@ def test_sync_economic_context_aborts_before_writes_when_any_source_fails(
 def test_scheduled_economic_sync_refuses_empty_provider_result(monkeypatch, finland):
     monkeypatch.setattr(
         "apps.culture.management.commands.sync_economic_context."
-        "WorldBankEconomicClient.fetch_country",
-        lambda self, country_iso3: (),
+        "WorldBankEconomicClient.fetch_countries",
+        lambda self, codes: (),
     )
 
     with pytest.raises(CommandError, match="no observations"):
@@ -128,8 +123,8 @@ def test_scheduled_economic_sync_refuses_empty_provider_result(monkeypatch, finl
 def test_manual_economic_sync_can_explicitly_inspect_empty_coverage(monkeypatch, finland):
     monkeypatch.setattr(
         "apps.culture.management.commands.sync_economic_context."
-        "WorldBankEconomicClient.fetch_country",
-        lambda self, country_iso3: (),
+        "WorldBankEconomicClient.fetch_countries",
+        lambda self, codes: (),
     )
 
     call_command(
@@ -145,8 +140,8 @@ def test_manual_economic_sync_can_explicitly_inspect_empty_coverage(monkeypatch,
 def test_economic_dry_run_emits_only_aggregate_rolled_back_counts(monkeypatch, finland):
     monkeypatch.setattr(
         "apps.culture.management.commands.sync_economic_context."
-        "WorldBankEconomicClient.fetch_country",
-        lambda self, country_iso3: (_world_bank_observation(country_iso3),),
+        "WorldBankEconomicClient.fetch_countries",
+        lambda self, codes: tuple(_world_bank_observation(code) for code in codes),
     )
     with patch("apps.common.job_observability.logger.info") as emit:
         call_command("sync_economic_context", source="world_bank", country=["FI"], dry_run=True)

@@ -9,6 +9,7 @@ from django.utils import timezone
 
 from apps.countries.models import Country, Currency
 from apps.culture.economic import build_economic_context, persist_economic_observation
+from apps.culture.economic_seed import seed_official_figures
 from apps.culture.models import EconomicObservation
 from apps.culture.presentation import build_destination_context_component
 from apps.culture.services import build_destination_context
@@ -56,7 +57,6 @@ def _observation(
         source_name={
             "eurostat": "Eurostat",
             "world_bank": "World Bank",
-            "oecd": "OECD",
         }[source],
         source_url=f"https://example.test/{source}",
         source_retrieved_at=datetime(2026, 10, 8, tzinfo=UTC),
@@ -84,21 +84,12 @@ def test_economic_context_prefers_provider_semantics_before_raw_recency(finland)
     )
     _observation(
         country=finland,
-        source="oecd",
-        indicator="price_level_index",
-        value="111.2",
-        period_start=date(2024, 1, 1),
-        unit="index",
-        benchmark_label="OECD = 100",
-    )
-    _observation(
-        country=finland,
         source="world_bank",
-        indicator="price_level_ratio",
-        value="1.09",
+        indicator="price_level_index",
+        value="90.63",
         period_start=date(2025, 1, 1),
-        unit="ratio",
-        benchmark_label="United States = 1",
+        unit="index",
+        benchmark_label="United States = 100",
     )
 
     context = build_economic_context(country=finland, as_of=date(2026, 10, 8))
@@ -108,9 +99,8 @@ def test_economic_context_prefers_provider_semantics_before_raw_recency(finland)
     assert context.inflation.source == "eurostat"
     assert context.inflation.value == Decimal("0.8")
     assert context.price_level is not None
-    assert context.price_level.source == "oecd"
-    assert context.price_level.value == Decimal("111.2")
-    assert context.price_level.benchmark_label == "OECD = 100"
+    assert context.price_level.value == Decimal("90.63")
+    assert context.price_level.benchmark_label == "United States = 100"
 
 
 @pytest.mark.django_db
@@ -127,11 +117,11 @@ def test_economic_context_ignores_stale_observations(finland):
     _observation(
         country=finland,
         source="world_bank",
-        indicator="price_level_ratio",
-        value="1.2",
+        indicator="price_level_index",
+        value="120",
         period_start=old,
-        unit="ratio",
-        benchmark_label="United States = 1",
+        unit="index",
+        benchmark_label="United States = 100",
     )
 
     assert build_economic_context(country=finland) is None
@@ -178,12 +168,12 @@ def test_destination_context_and_presentation_include_macro_evidence(finland, eu
     )
     _observation(
         country=finland,
-        source="oecd",
+        source="world_bank",
         indicator="price_level_index",
-        value="111.2",
-        period_start=date(2024, 1, 1),
+        value="90.63",
+        period_start=date(2025, 1, 1),
         unit="index",
-        benchmark_label="OECD = 100",
+        benchmark_label="United States = 100",
     )
 
     context = build_destination_context(
@@ -200,6 +190,53 @@ def test_destination_context_and_presentation_include_macro_evidence(finland, eu
     component = build_destination_context_component(context, historical=False)
     economic = component["economic"]
     assert economic is not None
-    assert economic["inflation"]["value_text"] == "0.8%"
-    assert economic["price_level"]["value_text"] == "111.2"
-    assert economic["price_level"]["interpretation"] == "OECD = 100"
+    assert economic["inflation"]["value_text"] == "+0.8%"
+    assert economic["price_level"]["value_text"] == "9% lower"
+    assert economic["price_level"]["interpretation"] == "Compared with the United States"
+
+
+@pytest.mark.django_db
+def test_figure_for_a_whole_year_stays_until_the_next_one_can_be_published(finland):
+    _observation(
+        country=finland,
+        source="world_bank",
+        indicator="inflation_yoy",
+        value="1.4",
+        period_start=date(2025, 1, 1),
+        unit="percent",
+    )
+
+    december = build_economic_context(country=finland, as_of=date(2026, 12, 23))
+    much_later = build_economic_context(country=finland, as_of=date(2027, 12, 23))
+
+    assert december is not None and december.inflation is not None
+    assert much_later is None
+
+
+@pytest.mark.django_db
+def test_united_states_is_not_compared_with_itself(db):
+    country = Country.objects.create(iso2="US", iso3="USA", name="United States")
+    _observation(
+        country=country,
+        source="world_bank",
+        indicator="price_level_index",
+        value="100",
+        period_start=date(2025, 1, 1),
+        unit="index",
+        benchmark_label="United States = 100",
+    )
+
+    assert build_economic_context(country=country, as_of=date(2026, 10, 8)) is None
+
+
+@pytest.mark.django_db
+def test_seeded_figures_never_replace_imported_ones(finland):
+    created, existing = seed_official_figures()
+    row = EconomicObservation.objects.get(indicator="price_level_index")
+    row.value = Decimal("77")
+    row.save()
+
+    assert created == 3 and existing == 0
+    assert seed_official_figures() == (0, 3)
+    row.refresh_from_db()
+    assert row.value == Decimal("77")

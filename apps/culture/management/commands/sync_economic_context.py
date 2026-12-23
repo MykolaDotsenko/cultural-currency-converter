@@ -11,17 +11,16 @@ from apps.culture.economic import persist_economic_observation
 from integrations.economic_data import (
     EconomicDataSourceError,
     EurostatEconomicClient,
-    OECDEconomicClient,
     WorldBankEconomicClient,
 )
 
-_SOURCE_CHOICES = ("all", "world_bank", "eurostat", "oecd")
+_SOURCE_CHOICES = ("all", "world_bank", "eurostat")
 
 
 class Command(ObservableJobCommand):
     job_name = "economic_context"
     help = (
-        "Fetch authoritative macro observations from World Bank, Eurostat and OECD, "
+        "Fetch authoritative macro observations from the World Bank and Eurostat, "
         "then atomically publish validated EconomicObservation rows."
     )
 
@@ -46,9 +45,7 @@ class Command(ObservableJobCommand):
             raise CommandError("No active countries matched the requested filters.")
 
         selected_sources = (
-            ("world_bank", "eurostat", "oecd")
-            if options["source"] == "all"
-            else (options["source"],)
+            ("world_bank", "eurostat") if options["source"] == "all" else (options["source"],)
         )
 
         observations = []
@@ -112,11 +109,8 @@ class Command(ObservableJobCommand):
 
     def _fetch_source(self, source: str, countries: tuple[Country, ...]):
         if source == "world_bank":
-            client = WorldBankEconomicClient()
-            return tuple(
-                observation
-                for country in countries
-                for observation in client.fetch_country(country.iso3)
+            return WorldBankEconomicClient().fetch_countries(
+                {country.iso3: country.iso2 for country in countries}
             )
         if source == "eurostat":
             client = EurostatEconomicClient()
@@ -125,7 +119,4 @@ class Command(ObservableJobCommand):
                 for country in countries
                 for observation in client.fetch_country(country.iso2)
             )
-        if source == "oecd":
-            client = OECDEconomicClient()
-            return client.fetch_countries({country.iso3 for country in countries})
         raise AssertionError(f"Unsupported economic source: {source}")

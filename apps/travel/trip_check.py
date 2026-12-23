@@ -8,7 +8,7 @@ from datetime import date, datetime, timedelta
 from decimal import Decimal
 
 from apps.countries.models import City, Country
-from apps.culture.models import PublicHolidayObservation, TypicalPrice
+from apps.culture.models import TypicalPrice
 from apps.culture.services import (
     TypicalPriceContext,
     current_reviewed_prices,
@@ -157,14 +157,3 @@ def day_money(
         days=summary.days,
         travelers=scenario.travelers,
     )
-
-
-def has_holiday_list(country: Country, *, years: Iterable[int]) -> bool:
-    """Whether every year of the trip has a published list, so that silence means no holiday."""
-
-    listed = set(
-        PublicHolidayObservation.objects.filter(
-            country=country, is_published=True, date__year__in=(wanted := set(years))
-        ).values_list("date__year", flat=True)
-    )
-    return wanted <= listed

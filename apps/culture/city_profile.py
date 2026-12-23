@@ -15,7 +15,7 @@ from apps.countries.theme_profiles import country_theme_key
 from apps.culture.calendar import CalendarContext
 from apps.culture.economic import EconomicContext
 from apps.culture.fact_list import build_economic_facts, build_holiday_facts
-from apps.culture.presentation import economic_metric_component, holiday_item_component
+from apps.culture.presentation import economic_metric_component, holiday_calendar_component
 from apps.culture.price_list import build_price_groups
 from apps.culture.services import (
     PaymentContext,
@@ -94,6 +94,7 @@ def build_city_money_profile(
         quote_currency=link.currency.code,
         as_of=selected_date,
         price_limit=6,
+        holiday_days=90,
     )
     if context is None:
         return None
@@ -197,19 +198,7 @@ def build_city_money_profile_component(profile: CityMoneyProfile) -> dict[str, o
         )
         economic = {"inflation": inflation, "price_level": price_level}
 
-    calendar = None
-    if profile.calendar is not None:
-        calendar = {
-            "today": tuple(
-                holiday_item_component(item, as_of=profile.calendar.as_of)
-                for item in profile.calendar.today
-            ),
-            "upcoming": tuple(
-                holiday_item_component(item, as_of=profile.calendar.as_of)
-                for item in profile.calendar.upcoming
-            ),
-            "window_days": profile.calendar.window_days,
-        }
+    calendar = holiday_calendar_component(profile.calendar)
 
     return {
         "scope_label": profile.scope_label,

@@ -472,7 +472,7 @@ supported it.
 
 ## Guarded economic-context scheduled ingestion (PR-07)
 
-The existing World Bank, Eurostat and OECD ingestion command already validates
+The World Bank and Eurostat ingestion command already validates
 all external responses **before** its database transaction. For scheduled
 runs only, use the new `--require-observations` flag so a successful-but-empty
 provider result does not silently count as a completed refresh. This flag
@@ -491,39 +491,42 @@ ECONOMIC_CONTEXT_SCHEDULER_APPROVED=true ECONOMIC_SYNC_SOURCE=world_bank \
 The script refuses an absent approval, requires explicit allow-listed provider
 selection, verifies PostgreSQL and the reference catalog, then runs the
 existing ingestion through the strict nonempty gate. The supported provider
-choices are `world_bank`, `eurostat`, `oecd`, `all`; broad `all` sweeps
+choices are `world_bank`, `eurostat`, `all`; broad `all` sweeps
 require separate operational review because of source coverage/volume. It
 creates **no Render Cron Job**, subscription, credentials or billing changes.
 Actual automated freshness is unverified until a real scheduled execution
 and audit trail exist.
 
-## Guarded public-holiday scheduled ingestion (PR-08)
+## Public holidays every autumn
 
-`sync_public_holidays` deliberately reconciles a country/year scope and
-can unpublish previously observed holidays that disappeared from a later
-provider response. A transient **empty** provider result must not silently
-retire the full holiday set during unattended operation.
-
-The opt-in `--require-nonempty-scopes` switch raises an error **before the
-transaction** when any requested country/year has zero observations.
-Unattended jobs must use this strict mode. Manual synchronization retains
-the existing explicit reconciliation behaviour for carefully reviewed cases,
-including legitimately empty scopes.
-
-The unactivated guarded entrypoint requires explicit approval, a specified
-country and a bounded horizon:
+The holidays are a file in the release. A new installation gets them, together with the
+official figures, from `seed_destination_context`. An installation that already runs needs
+one command after a release that changes the file:
 
 ```bash
-HOLIDAY_SYNC_SCHEDULER_APPROVED=true HOLIDAY_SYNC_COUNTRY=FI \
-  HOLIDAY_SYNC_YEARS_AHEAD=1 bash scripts/render-holiday-sync-job.sh
+python manage.py sync_public_holidays --dry-run
+python manage.py sync_public_holidays
 ```
 
-PostgreSQL and baseline reference data checks run before any provider call.
-No cron service, extra billing or Render environment was created/changed in
-this PR. After durable storage and operator approval, schedule a bounded set
-of supported country/year scopes and test retries, no-data failures,
-freshness, national-only presentation and actual scheduler execution.
-A strict rejection should be reviewed, not bypassed automatically.
+**In October**, when most countries have announced the next year, rebuild the file in a separate
+environment, review the difference and compare a few countries with their official pages:
+
+```bash
+pip install holidays
+python scripts/build_public_holidays.py --years 2027 2028 --retrieved 2027-10-12
+```
+
+The dates of 2027 for the United Arab Emirates depend on the moon and are marked. Rebuild the
+file again once they are announced.
+
+A scheduled run is only a reminder. It contacts no other service, keeps the rows that are
+stored and fails with the names of the countries that have no list yet:
+
+```bash
+HOLIDAY_SYNC_SCHEDULER_APPROVED=true bash scripts/render-holiday-sync-job.sh
+```
+
+No scheduled task has been created on Render.
 
 ## Background job completion telemetry (PR-09)
 

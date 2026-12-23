@@ -206,7 +206,7 @@ The success payload contains:
 - Money Context state and destination scope;
 - reviewed price/payment context when available, with source/provenance and observation dates;
 - optional official economic context (inflation and comparative price-level evidence) with explicit period, source dataset, benchmark, status and provenance. These fields are broad statistical context and are not merchant prices or purchasing-power claims;
-- optional public-holiday calendar context containing national holidays in the bounded current destination window, with source provenance. It does not represent entity-specific opening hours.
+- optional public-holiday calendar context containing the holidays of the country, and of the region when a city is given, in the bounded current destination window, with source provenance. Consecutive days of one holiday are one item from `date` to `endDate`. It does not represent entity-specific opening hours.
 
 Historical conversions return Money Context as `not_applicable`; the API does not present current local-price/payment context as historical truth.
 

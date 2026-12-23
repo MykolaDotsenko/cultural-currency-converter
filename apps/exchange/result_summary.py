@@ -6,6 +6,7 @@ from enum import StrEnum
 from django.utils.formats import date_format
 
 from apps.common.country_text import country_in_sentence
+from apps.common.date_text import date_range_text
 from apps.exchange.domain import ConversionResult
 from apps.exchange.money_context import MoneyContext, MoneyContextState
 
@@ -131,12 +132,12 @@ def build_paying_tips(
             tips.append(
                 PayingTip(
                     kind="holiday",
-                    title="National holiday",
+                    title="Public holiday",
                     text=(
-                        f"{holiday.name} on {date_format(holiday.date, 'j M Y')} may affect opening "
-                        "hours. Confirm hours with each bank, shop or service."
+                        f"{holiday.name}, {date_range_text(holiday.date, holiday.end_date, month='M')}. "
+                        "Banks, shops and transport may keep other hours, so check before you go."
                     ),
-                    evidence_label=f"National calendar · {holiday.source_name}",
+                    evidence_label=holiday.source_name,
                     evidence_url=holiday.source_url,
                 )
             )

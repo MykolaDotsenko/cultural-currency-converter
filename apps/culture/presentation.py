@@ -4,8 +4,10 @@ from decimal import ROUND_FLOOR, Decimal
 
 from django.utils.formats import date_format
 
+from apps.common.date_text import date_range_text
 from apps.common.number_text import group_thousands
 from apps.common.presentation.media_view_models import ImageViewModel
+from apps.culture.calendar import CalendarContext, PublicHolidayContextItem
 from apps.culture.fact_list import build_economic_facts, build_holiday_facts
 from apps.culture.price_list import build_price_groups
 from apps.culture.services import DestinationContext, PurchaseEquivalent
@@ -44,17 +46,18 @@ def purchase_count_text(value: PurchaseEquivalent) -> str:
 
 def economic_metric_component(metric) -> dict[str, object]:
     if metric.indicator == "inflation_yoy":
-        value_text = f"{metric.value.quantize(Decimal('0.1'))}%"
+        value_text = f"{metric.value.quantize(Decimal('0.1')):+}%".replace("-", "\u2212")
         label = "Change in prices over a year"
         interpretation = "Consumer prices"
     elif metric.indicator == "price_level_index":
-        value_text = f"{metric.value.quantize(Decimal('0.1'))}"
-        label = "Price level"
-        interpretation = metric.benchmark_label or "Published benchmark = 100"
-    elif metric.indicator == "price_level_ratio":
-        value_text = f"{metric.value.quantize(Decimal('0.01'))}"
-        label = "Price level"
-        interpretation = metric.benchmark_label or "Published benchmark ratio"
+        difference = (metric.value - 100).quantize(Decimal("1"))
+        value_text = (
+            f"{abs(difference)}% {'higher' if difference > 0 else 'lower'}"
+            if difference
+            else "About the same"
+        )
+        label = "Prices of everyday things"
+        interpretation = "Compared with the United States"
     else:
         value_text = str(metric.value)
         label = "Economic context"
@@ -75,15 +78,24 @@ def economic_metric_component(metric) -> dict[str, object]:
     }
 
 
-def holiday_item_component(item, *, as_of) -> dict[str, object]:
+def holiday_calendar_component(calendar: CalendarContext | None) -> dict[str, object] | None:
+    if calendar is None:
+        return None
+
+    def component(item: PublicHolidayContextItem) -> dict[str, object]:
+        return {
+            "name": item.name,
+            "date": date_range_text(item.date, item.end_date, month="M"),
+            "is_today": item.date == calendar.as_of,
+            "note": item.note,
+            "source_name": item.source_name,
+            "source_url": item.source_url,
+        }
+
     return {
-        "name": item.name,
-        "date": date_format(item.date, "j M Y"),
-        "is_today": item.date == as_of,
-        # Every date here is a public holiday already; name only the unusual kinds.
-        "types": ", ".join(kind for kind in item.holiday_types if kind != "Public"),
-        "source_name": item.source_name,
-        "source_url": item.source_url,
+        "today": [component(item) for item in calendar.today],
+        "upcoming": [component(item) for item in calendar.upcoming],
+        "window_days": calendar.window_days,
     }
 
 
@@ -139,19 +151,7 @@ def build_destination_context_component(
             "metric_count": int(inflation is not None) + int(price_level is not None),
         }
 
-    calendar = None
-    if context.calendar is not None:
-        calendar = {
-            "today": [
-                holiday_item_component(item, as_of=context.calendar.as_of)
-                for item in context.calendar.today
-            ],
-            "upcoming": [
-                holiday_item_component(item, as_of=context.calendar.as_of)
-                for item in context.calendar.upcoming
-            ],
-            "window_days": context.calendar.window_days,
-        }
+    calendar = holiday_calendar_component(context.calendar)
 
     payment = None
     if context.payment is not None:

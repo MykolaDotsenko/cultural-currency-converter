@@ -1,0 +1,5 @@
+<p>{{ holidays.text }}</p>
+{% if holidays.facts %}
+  {% include "components/culture/fact_list.html" with facts=holidays.facts %}
+{% endif %}
+{% if holidays.truncated %}<p class="qa-context-disclaimer">{{ holidays.truncated }}</p>{% endif %}

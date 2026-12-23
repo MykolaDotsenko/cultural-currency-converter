@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping
 from datetime import UTC, date, datetime
 from decimal import Decimal, InvalidOperation
 from http.client import HTTPException
@@ -13,11 +14,14 @@ from integrations.economic_data.base import EconomicDataSourceError, EconomicSou
 from integrations.http_transport import make_pinned_https_urlopen
 
 BASE_URL = "https://api.worldbank.org/v2"
+# The page a person can read, unlike the address the figures come from.
+PAGE_URL = "https://data.worldbank.org/indicator"
 urlopen = make_pinned_https_urlopen("api.worldbank.org")
 MAX_RESPONSE_BYTES = 1024 * 1024
 
 WORLD_BANK_INFLATION = "FP.CPI.TOTL.ZG"
-WORLD_BANK_PRICE_LEVEL_RATIO = "PA.NUS.PPPC.RF"
+# What households buy, without rent-free public services or investment.
+WORLD_BANK_PRICE_LEVEL = "PA.NUS.PRVT.PLI"
 
 
 def _finite_decimal(value: Any) -> Decimal:
@@ -66,10 +70,10 @@ def parse_world_bank_indicator(
             indicator = "inflation_yoy"
             unit = "percent"
             benchmark = ""
-        elif indicator_code == WORLD_BANK_PRICE_LEVEL_RATIO:
-            indicator = "price_level_ratio"
-            unit = "ratio"
-            benchmark = "United States = 1"
+        elif indicator_code == WORLD_BANK_PRICE_LEVEL:
+            indicator = "price_level_index"
+            unit = "index"
+            benchmark = "United States = 100"
         else:
             raise ValueError("Unsupported World Bank indicator code.")
 
@@ -101,39 +105,47 @@ class WorldBankEconomicClient:
             raise ValueError("World Bank timeout must be > 0 and <= 30 seconds.")
         self.timeout_seconds = timeout_seconds
 
-    def fetch_country(
+    def fetch_countries(
         self,
-        country_iso3: str,
+        iso2_by_iso3: Mapping[str, str],
         *,
         as_of: date | None = None,
     ) -> tuple[EconomicSourceObservation, ...]:
-        code = country_iso3.strip().upper()
-        if len(code) != 3 or not code.isascii() or not code.isalpha():
-            raise ValueError("World Bank country code must be ISO alpha-3.")
+        """The newest figure of every country, with one request for each indicator."""
+
+        if not iso2_by_iso3:
+            return ()
+        codes = tuple(sorted(code.strip().upper() for code in iso2_by_iso3))
+        if any(len(code) != 3 or not code.isascii() or not code.isalpha() for code in codes):
+            raise ValueError("World Bank country codes must be ISO alpha-3.")
 
         today = as_of or date.today()
         start_year = max(1900, today.year - 5)
         retrieved_at = datetime.now(UTC)
         observations: list[EconomicSourceObservation] = []
-        for indicator_code in (WORLD_BANK_INFLATION, WORLD_BANK_PRICE_LEVEL_RATIO):
+        for indicator_code in (WORLD_BANK_INFLATION, WORLD_BANK_PRICE_LEVEL):
             params = urlencode(
                 {
                     "format": "json",
                     "date": f"{start_year}:{today.year}",
-                    "per_page": "100",
+                    "per_page": "2000",
                 }
             )
-            url = f"{BASE_URL}/country/{code.lower()}/indicator/{indicator_code}?{params}"
-            payload = self._fetch_json(url)
-            observation = parse_world_bank_indicator(
-                payload,
-                indicator_code=indicator_code,
-                country_code=code,
-                retrieved_at=retrieved_at,
-                source_url=url,
+            payload = self._fetch_json(
+                f"{BASE_URL}/country/{';'.join(codes).lower()}/indicator/{indicator_code}?{params}"
             )
-            if observation is not None:
-                observations.append(observation)
+            for code in codes:
+                observation = parse_world_bank_indicator(
+                    payload,
+                    indicator_code=indicator_code,
+                    country_code=code,
+                    retrieved_at=retrieved_at,
+                    source_url=(
+                        f"{PAGE_URL}/{indicator_code}?locations={iso2_by_iso3[code].upper()}"
+                    ),
+                )
+                if observation is not None:
+                    observations.append(observation)
         return tuple(observations)
 
     def _fetch_json(self, url: str) -> Any:

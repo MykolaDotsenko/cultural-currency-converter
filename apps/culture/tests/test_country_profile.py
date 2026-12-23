@@ -77,6 +77,9 @@ def test_country_guide_never_promotes_city_price_into_national_average(reviewed_
 def test_country_guide_renders_macro_and_holiday_evidence_without_external_fx(
     client, reviewed_country_data
 ):
+    # The seed brings real figures and holidays; this test needs its own.
+    EconomicObservation.objects.all().delete()
+    PublicHolidayObservation.objects.all().delete()
     country = Country.objects.get(iso2="JP")
     EconomicObservation.objects.create(
         country=country,
@@ -101,7 +104,7 @@ def test_country_guide_renders_macro_and_holiday_evidence_without_external_fx(
         national_holiday=True,
         subdivision_codes=[],
         holiday_types=["Public"],
-        source_name="Nager.Date",
+        source_name="Holiday source",
         source_url="https://example.org/japan-holidays",
         source_retrieved_at=datetime(2026, 10, 8, tzinfo=UTC),
         is_published=True,
@@ -116,8 +119,8 @@ def test_country_guide_renders_macro_and_holiday_evidence_without_external_fx(
     assert b"2.3%" in response.content
     assert b">World Bank</a>" in response.content
     assert b"Reviewed country holiday" in response.content
-    assert b">Nager.Date</a>" in response.content
-    assert b"Regional dates are not included" in response.content
+    assert b">Holiday source</a>" in response.content
+    assert b"Regions and cities can have their own" in response.content
     assert b"This guide does not show a live rate." in response.content
     gateway_factory.assert_not_called()
 
@@ -126,6 +129,8 @@ def test_country_guide_renders_macro_and_holiday_evidence_without_external_fx(
 def test_country_guide_excludes_stale_economy_and_non_national_holidays(
     client, reviewed_country_data
 ):
+    EconomicObservation.objects.all().delete()
+    PublicHolidayObservation.objects.all().delete()
     country = Country.objects.get(iso2="JP")
     EconomicObservation.objects.create(
         country=country,
@@ -150,7 +155,7 @@ def test_country_guide_excludes_stale_economy_and_non_national_holidays(
         national_holiday=False,
         subdivision_codes=["JP-01"],
         holiday_types=["Public"],
-        source_name="Nager.Date",
+        source_name="Holiday source",
         source_url="https://example.org/regional",
         source_retrieved_at=datetime(2026, 10, 8, tzinfo=UTC),
         is_published=True,

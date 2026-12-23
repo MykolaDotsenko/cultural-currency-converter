@@ -498,13 +498,11 @@ class TypicalPrice(models.Model):
 class EconomicObservationSource(models.TextChoices):
     WORLD_BANK = "world_bank", "World Bank"
     EUROSTAT = "eurostat", "Eurostat"
-    OECD = "oecd", "OECD"
 
 
 class EconomicIndicator(models.TextChoices):
     INFLATION_YOY = "inflation_yoy", "Consumer price inflation, year over year"
     PRICE_LEVEL_INDEX = "price_level_index", "Comparative price level index"
-    PRICE_LEVEL_RATIO = "price_level_ratio", "Price level ratio to US benchmark"
 
 
 class EconomicObservationFrequency(models.TextChoices):
@@ -625,7 +623,7 @@ class PublicHolidayObservation(models.Model):
     national_holiday = models.BooleanField(default=True)
     subdivision_codes = models.JSONField(default=list, blank=True)
     holiday_types = models.JSONField(default=list, blank=True)
-    source_name = models.CharField(max_length=120, default="Nager.Date")
+    source_name = models.CharField(max_length=120)
     source_url = models.URLField(max_length=700)
     source_retrieved_at = models.DateTimeField()
     is_published = models.BooleanField(default=True, db_index=True)

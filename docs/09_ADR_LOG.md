@@ -411,6 +411,22 @@ A family sum is worth sending only with the words that belong to it: whose money
 
 **Revisit when:** people ask to edit or withdraw a shared page, or reports show abuse.
 
+## ADR-032 — Public holidays come with the release
+
+**Status:** active
+
+A traveller should learn that the shops may be closed on Monday. The import from Nager.Date existed but could not deliver that: it failed for Australia, Switzerland and the United States, had nothing for the United Arab Emirates, India and Thailand, and one failure stopped all 30 countries. Its terms also ask for sponsorship when the use is commercial.
+
+**Decision:** the calendar is a file in the repository, built once a year from the open `holidays` package (MIT licence) and reviewed as a difference. Every installation has it from the first minute, no page depends on an outside service, and the holidays of regions are included. The Nager.Date client is gone.
+
+The OECD price level is gone for a similar reason. It covered fewer countries and used another basis than the World Bank index that replaces it, so two countries could not be read side by side.
+
+**What this costs:** someone has to rebuild the file each autumn. `sync_public_holidays` fails from October until they do. A holiday announced at short notice is missing until the next release, unless an editor adds it in the admin.
+
+**Rejected:** the package as a dependency of the application, because its rules would change what people see without a review.
+
+**Revisit when:** more than one short-notice holiday a year has to be added by hand.
+
 ## Adding/changing a decision
 
 Create or update an ADR when a change affects a durable project-wide choice.

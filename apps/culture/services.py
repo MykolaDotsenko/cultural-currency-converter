@@ -12,6 +12,7 @@ from django.utils import timezone
 from apps.countries.models import City, Country, CountryCurrency
 from apps.culture.calendar import CalendarContext, build_calendar_context
 from apps.culture.economic import EconomicContext, build_economic_context
+from apps.culture.holiday_regions import holiday_region
 from apps.culture.models import (
     CulturalProfile,
     StoryDatePrecision,
@@ -415,6 +416,7 @@ def build_destination_context(
     as_of: date | None = None,
     price_limit: int = 3,
     city_slug: str = "",
+    holiday_days: int = 30,
 ) -> DestinationContext | None:
     if not country_code:
         return None
@@ -481,7 +483,13 @@ def build_destination_context(
         payment=payment,
         prices=prices,
         economic=build_economic_context(country=country, as_of=selected_date),
-        calendar=build_calendar_context(country=country, as_of=selected_date),
+        calendar=build_calendar_context(
+            country=country,
+            as_of=selected_date,
+            window_days=holiday_days,
+            limit=3 if holiday_days <= 30 else 6,
+            region=holiday_region(country.iso2, city.slug) if city is not None else "",
+        ),
         city_slug=city.slug if city is not None else "",
         city_name=city.name if city is not None else "",
     )

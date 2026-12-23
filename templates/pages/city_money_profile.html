@@ -89,7 +89,7 @@
         {% if city_profile.calendar %}
           <a class="qa-guide-map__link" href="#city-profile-calendar-title">
             <span class="qa-guide-map__link-title">Public holidays</span>
-            <span class="qa-guide-map__status">National calendar</span>
+            <span class="qa-guide-map__status">Local calendar</span>
             <span class="qa-guide-map__arrow" aria-hidden="true">↘</span>
           </a>
         {% endif %}
@@ -182,9 +182,11 @@
                  aria-labelledby="city-profile-calendar-title">
           <div class="qa-saved-section__heading">
             <div>
-              <p class="qa-foundation-kicker">National calendar</p>
-              <h2 id="city-profile-calendar-title">Public holidays in {{ city_profile.country_name|in_sentence }}</h2>
-              <p>Published national holidays within the next {{ city_profile.calendar.window_days }} days; regional holidays are not included.</p>
+              <p class="qa-foundation-kicker">Local calendar</p>
+              <h2 id="city-profile-calendar-title">The next public holidays in {{ city_profile.city_name }}</h2>
+              <p>
+                Holidays of the country and the region in the next {{ city_profile.calendar.window_days }} days.
+              </p>
             </div>
           </div>
           {% include "components/culture/fact_list.html" with facts=city_profile.holiday_facts %}

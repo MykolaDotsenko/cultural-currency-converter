@@ -6,11 +6,10 @@ from decimal import Decimal
 import pytest
 
 from apps.countries.models import Country, Currency
-from apps.culture.calendar import build_calendar_context, reconcile_public_holiday_year
+from apps.culture.calendar import build_calendar_context
 from apps.culture.models import PublicHolidayObservation
 from apps.culture.presentation import build_destination_context_component
 from apps.culture.services import build_destination_context
-from integrations.holidays.base import HolidaySourceObservation
 
 
 @pytest.fixture
@@ -18,102 +17,81 @@ def finland(db):
     return Country.objects.create(iso2="FI", iso3="FIN", name="Finland")
 
 
-def _source_holiday(
-    *,
-    name: str,
-    holiday_date: date,
-    national: bool = True,
-    subdivisions: tuple[str, ...] = (),
-) -> HolidaySourceObservation:
-    return HolidaySourceObservation(
-        country_code="FI",
-        date=holiday_date,
+def _holiday(country, day, name, *, regions=(), kind="Public"):
+    return PublicHolidayObservation.objects.create(
+        country=country,
+        date=day,
         name=name,
-        national_holiday=national,
-        subdivision_codes=subdivisions,
-        holiday_types=("Public",),
-        source_name="Nager.Date",
-        source_url=f"https://nagerholidays.com/api/v4/Holidays/fi/{holiday_date.year}",
-        retrieved_at=datetime(2026, 10, 8, tzinfo=UTC),
+        national_holiday=not regions,
+        subdivision_codes=list(regions),
+        holiday_types=[kind],
+        source_name="Holiday source",
+        source_url="https://example.test/holidays",
+        source_retrieved_at=datetime(2026, 10, 8, tzinfo=UTC),
     )
+
+
+def _names(context):
+    return [item.name for item in (*context.today, *context.upcoming)]
 
 
 @pytest.mark.django_db
-def test_calendar_context_exposes_only_national_holidays(finland):
-    for observation in (
-        _source_holiday(name="Today Holiday", holiday_date=date(2026, 10, 8)),
-        _source_holiday(
-            name="Regional Holiday",
-            holiday_date=date(2026, 10, 9),
-            national=False,
-            subdivisions=("FI-01",),
-        ),
-        _source_holiday(name="Next Holiday", holiday_date=date(2026, 10, 20)),
-        _source_holiday(name="Too Far", holiday_date=date(2026, 12, 6)),
-    ):
-        reconcile_public_holiday_year(
-            country=finland,
-            year=2026,
-            observations=(
-                *tuple(
-                    _source_holiday(
-                        name=row.name,
-                        holiday_date=row.date,
-                        national=row.national_holiday,
-                        subdivisions=tuple(row.subdivision_codes),
-                    )
-                    for row in PublicHolidayObservation.objects.filter(country=finland)
-                ),
-                observation,
-            ),
-        )
+def test_regional_holidays_need_an_exact_place(finland):
+    _holiday(finland, date(2026, 10, 8), "Today")
+    _holiday(finland, date(2026, 10, 9), "Here", regions=("FI-01",))
+    _holiday(finland, date(2026, 10, 10), "Elsewhere", regions=("FI-02",))
+    _holiday(finland, date(2026, 12, 6), "Too far")
 
-    context = build_calendar_context(
-        country=finland,
-        as_of=date(2026, 10, 8),
-        window_days=30,
-    )
+    country = build_calendar_context(country=finland, as_of=date(2026, 10, 8))
+    place = build_calendar_context(country=finland, as_of=date(2026, 10, 8), region="FI-01")
+
+    assert country is not None and place is not None
+    assert [item.name for item in country.today] == ["Today"]
+    assert _names(country) == ["Today"]
+    assert _names(place) == ["Today", "Here"]
+
+
+@pytest.mark.django_db
+def test_days_of_one_holiday_become_one_period(finland):
+    for day in (6, 7, 8):
+        _holiday(finland, date(2027, 2, day), "Spring Festival")
+    _holiday(finland, date(2027, 2, 9), "Spring Festival", kind="In lieu")
+    # Saturday, then the Monday in its place.
+    _holiday(finland, date(2027, 7, 17), "Constitution Day")
+    _holiday(finland, date(2027, 7, 19), "Constitution Day", kind="In lieu")
+
+    winter = build_calendar_context(country=finland, as_of=date(2027, 2, 1))
+    summer = build_calendar_context(country=finland, as_of=date(2027, 7, 1))
+
+    assert winter is not None and summer is not None
+    (festival,), (constitution,) = winter.upcoming, summer.upcoming
+    assert (festival.date, festival.last_day) == (date(2027, 2, 6), date(2027, 2, 9))
+    assert (constitution.date, constitution.last_day) == (date(2027, 7, 17), date(2027, 7, 19))
+    assert festival.note == constitution.note == ""
+
+
+@pytest.mark.django_db
+def test_day_off_apart_from_its_holiday_says_why(finland):
+    _holiday(finland, date(2027, 12, 25), "Christmas Day")
+    _holiday(finland, date(2027, 12, 26), "Boxing Day")
+    _holiday(finland, date(2027, 12, 27), "Christmas Day", kind="In lieu")
+    _holiday(finland, date(2028, 1, 6), "Moon Day", kind="Tentative")
+
+    context = build_calendar_context(country=finland, as_of=date(2027, 12, 20), limit=6)
 
     assert context is not None
-    assert [item.name for item in context.today] == ["Today Holiday"]
-    assert [item.name for item in context.upcoming] == ["Next Holiday"]
-    assert "Regional Holiday" not in {item.name for item in (*context.today, *context.upcoming)}
-
-
-@pytest.mark.django_db
-def test_reconcile_holiday_year_retires_removed_upstream_rows(finland):
-    first = (
-        _source_holiday(name="Holiday A", holiday_date=date(2026, 12, 6)),
-        _source_holiday(name="Holiday B", holiday_date=date(2026, 12, 25)),
-    )
-    created, updated, retired = reconcile_public_holiday_year(
-        country=finland,
-        year=2026,
-        observations=first,
-    )
-
-    assert (created, updated, retired) == (2, 0, 0)
-
-    second = (_source_holiday(name="Holiday A", holiday_date=date(2026, 12, 6)),)
-    created, updated, retired = reconcile_public_holiday_year(
-        country=finland,
-        year=2026,
-        observations=second,
-    )
-
-    assert (created, updated, retired) == (0, 1, 1)
-    assert PublicHolidayObservation.objects.get(name="Holiday A").is_published is True
-    assert PublicHolidayObservation.objects.get(name="Holiday B").is_published is False
+    assert [(item.name, item.date.day, item.note) for item in context.upcoming] == [
+        ("Christmas Day", 25, ""),
+        ("Boxing Day", 26, ""),
+        ("Christmas Day", 27, "Day off in place of the weekend"),
+        ("Moon Day", 6, "The date may move by a day or two"),
+    ]
 
 
 @pytest.mark.django_db
 def test_destination_context_presents_neutral_holiday_guidance(finland):
     euro = Currency.objects.create(code="EUR", name="Euro")
-    reconcile_public_holiday_year(
-        country=finland,
-        year=2026,
-        observations=(_source_holiday(name="Independence Day", holiday_date=date(2026, 12, 6)),),
-    )
+    _holiday(finland, date(2026, 12, 6), "Independence Day")
 
     context = build_destination_context(
         country_code="FI",
@@ -123,9 +101,7 @@ def test_destination_context_presents_neutral_holiday_guidance(finland):
     )
 
     assert context is not None
-    assert context.calendar is not None
     component = build_destination_context_component(context, historical=False)
-    assert component["calendar"] is not None
     assert component["calendar"]["today"] == []
     assert component["calendar"]["upcoming"][0]["name"] == "Independence Day"
     assert component["calendar"]["upcoming"][0]["date"] == "6 Dec 2026"

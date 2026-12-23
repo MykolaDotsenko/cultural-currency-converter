@@ -168,6 +168,28 @@
           </section>
         {% endwith %}
       {% endif %}
+      {% if pack.holidays %}
+        <section aria-labelledby="holidays-title">
+          <p class="eyebrow">Your dates</p>
+          <h2 id="holidays-title">Holidays while you are there</h2>
+          <p>{{ pack.holidays.text }}</p>
+          {% for holiday in pack.holidays.facts.rows %}
+            <div class="row">
+              <h3>{{ holiday.label }}</h3>
+              <p>
+                {{ holiday.value }}
+                {% if holiday.note %}<span class="muted">· {{ holiday.note }}</span>{% endif %}
+              </p>
+            </div>
+          {% endfor %}
+          {% if pack.holidays.truncated %}<p class="muted">{{ pack.holidays.truncated }}</p>{% endif %}
+          {% for source in pack.holidays.facts.sources %}
+            <p class="source">
+              Source: <a href="{{ source.url }}" rel="noreferrer noopener">{{ source.name }}</a>
+            </p>
+          {% endfor %}
+        </section>
+      {% endif %}
       <section aria-labelledby="scope-title">
         <p class="eyebrow">Scope & freshness</p>
         <h2 id="scope-title">{{ pack.destination_label }}</h2>

@@ -11,6 +11,7 @@ from apps.countries.models import Country
 from apps.culture.models import (
     EconomicIndicator,
     EconomicObservation,
+    EconomicObservationFrequency,
 )
 from integrations.economic_data import EconomicSourceObservation
 
@@ -22,9 +23,10 @@ _INFLATION_SOURCE_PRIORITY = {
     "world_bank": 1,
 }
 _PRICE_LEVEL_SOURCE_PRIORITY = {
-    "oecd": 0,
-    "world_bank": 1,
+    "world_bank": 0,
 }
+# A figure for a whole year is dated by its first day, so it is a year younger than it looks.
+_ANNUAL_PERIOD = timedelta(days=365)
 
 
 @dataclass(frozen=True, slots=True)
@@ -96,10 +98,16 @@ def build_economic_context(
             country=country,
             is_published=True,
             indicator=EconomicIndicator.INFLATION_YOY,
-            period_start__gte=inflation_cutoff,
+            period_start__gte=inflation_cutoff - _ANNUAL_PERIOD,
             period_start__lte=selected_date,
         ).order_by("-period_start", "source", "pk")
     )
+    inflation_rows = [
+        row
+        for row in inflation_rows
+        if row.frequency == EconomicObservationFrequency.ANNUAL
+        or row.period_start >= inflation_cutoff
+    ]
     inflation_row = _select_latest(
         inflation_rows,
         priority=_INFLATION_SOURCE_PRIORITY,
@@ -110,13 +118,13 @@ def build_economic_context(
         EconomicObservation.objects.filter(
             country=country,
             is_published=True,
-            indicator__in=(
-                EconomicIndicator.PRICE_LEVEL_INDEX,
-                EconomicIndicator.PRICE_LEVEL_RATIO,
-            ),
+            indicator=EconomicIndicator.PRICE_LEVEL_INDEX,
             period_start__gte=annual_cutoff,
             period_start__lte=selected_date,
         ).order_by("-period_start", "source", "pk")
+        # Comparing the United States with itself says nothing.
+        if country.iso2 != "US"
+        else ()
     )
     price_level_row = _select_latest(
         price_level_rows,

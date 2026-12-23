@@ -36,8 +36,8 @@ Those boundaries are more important to this project than adding another conversi
 - explicit-assumption Real Payment Estimate for known FX markup and fixed fees, with exact-pair account fee profiles and a signed handoff into payment-adjusted Budget Interpretation;
 - foreign-purchase Shopping estimate with explicit item price, shipping, known purchase-currency fees and optional user-entered FX markup, preserving current reference-rate provider/effective-date semantics while leaving unknown duties/taxes/issuer costs explicitly unknown;
 - sourced everyday-value and payment context;
-- official macro context from World Bank, Eurostat and OECD through an offline-ingested Economic Context layer, preserving inflation/price-level period, benchmark and provenance without treating macro indicators as merchant prices or FX truth;
-- cached national public-holiday context from Nager.Date Community v4, with atomic country/year reconciliation and neutral “opening hours may differ” guidance rather than unsupported business-hours claims;
+- official macro context from the World Bank and Eurostat through an offline-ingested Economic Context layer, preserving inflation/price-level period, benchmark and provenance without treating macro indicators as merchant prices or FX truth;
+- public holidays of 30 countries, and of the regions of their cities, from a checked-in open calendar, shown in guides, saved trips and the offline copy with "may be closed" wording rather than unsupported opening hours;
 - barcode-driven Open Food Facts product identity in Shopping, with cache/throttle/ODbL attribution and a signed carry-forward token while shelf price remains explicit user-confirmed input;
 - deterministic at-a-glance result summaries that prioritize historical/stale/exact trust semantics and only use reviewed Money Context anchors when available;
 - a fast four-card post-conversion decision layer for local buying power, payment reality, reviewed money tips and budget meaning, with deeper evidence kept behind progressive disclosure;

@@ -10,12 +10,6 @@
         {% if destination_context.show_explore_nav %}
           <nav class="qa-explore-nav" aria-label="Explore conversion context">
             <a href="#everyday-value">Everyday value</a>
-            {% if destination_context.economic %}
-              <a href="#economic-context">Economic context</a>
-            {% endif %}
-            {% if destination_context.calendar %}
-              <a href="#calendar-context">Calendar</a>
-            {% endif %}
             <a href="#payment-context">Payment context</a>
             <a href="#money-culture-entry-title">Money &amp; culture</a>
           </nav>
@@ -58,39 +52,6 @@
           <p class="qa-context-empty">We have no checked prices for this place yet.</p>
         {% endif %}
       </section>
-      {% if destination_context.economic %}
-        <section id="economic-context"
-                 class="qa-context-section"
-                 aria-labelledby="economic-context-title">
-          <div>
-            <p class="qa-foundation-kicker">Economic context</p>
-            <h4 id="economic-context-title">How prices are moving</h4>
-          </div>
-          <div class="qa-context-section__body">
-            {% include "components/culture/fact_list.html" with facts=destination_context.economic_facts %}
-            <p class="qa-context-disclaimer">
-              Official figures for the whole country. They do not say what this amount buys today.
-            </p>
-          </div>
-        </section>
-      {% endif %}
-      {% if destination_context.calendar %}
-        <section id="calendar-context"
-                 class="qa-context-section"
-                 aria-labelledby="calendar-context-title">
-          <div>
-            <p class="qa-foundation-kicker">Local calendar</p>
-            <h4 id="calendar-context-title">Public holidays that may affect your plans</h4>
-          </div>
-          <div class="qa-context-section__body">
-            {% include "components/culture/fact_list.html" with facts=destination_context.holiday_facts %}
-            <p class="qa-context-disclaimer">
-              Banks, shops and transport can keep other hours on these days. Check the place before
-              you go.
-            </p>
-          </div>
-        </section>
-      {% endif %}
       <section id="payment-context"
                class="qa-context-section{% if destination_context.payment_culture_image %} qa-context-section--with-media{% endif %}"
                aria-labelledby="payment-context-title">
@@ -130,6 +91,39 @@
           <p class="qa-context-empty">We have no checked payment advice for this place yet.</p>
         {% endif %}
       </section>
+      {% if destination_context.calendar %}
+        <section id="calendar-context"
+                 class="qa-context-section"
+                 aria-labelledby="calendar-context-title">
+          <div>
+            <p class="qa-foundation-kicker">Local calendar</p>
+            <h4 id="calendar-context-title">Public holidays that may affect your plans</h4>
+          </div>
+          <div class="qa-context-section__body">
+            {% include "components/culture/fact_list.html" with facts=destination_context.holiday_facts %}
+            <p class="qa-context-disclaimer">
+              Banks, shops and transport can keep other hours on these days. Check the place before
+              you go.
+            </p>
+          </div>
+        </section>
+      {% endif %}
+      {% if destination_context.economic %}
+        <section id="economic-context"
+                 class="qa-context-section"
+                 aria-labelledby="economic-context-title">
+          <div>
+            <p class="qa-foundation-kicker">Economic context</p>
+            <h4 id="economic-context-title">How prices are moving</h4>
+          </div>
+          <div class="qa-context-section__body">
+            {% include "components/culture/fact_list.html" with facts=destination_context.economic_facts %}
+            <p class="qa-context-disclaimer">
+              Official figures for the whole country. They do not say what this amount buys today.
+            </p>
+          </div>
+        </section>
+      {% endif %}
     </div>
     <details class="qa-source-details qa-money-context-trust">
       <summary>How fresh this is</summary>

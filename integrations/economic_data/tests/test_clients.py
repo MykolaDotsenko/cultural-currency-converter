@@ -2,12 +2,13 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from decimal import Decimal
+from unittest.mock import patch
 
 from integrations.economic_data.eurostat import parse_eurostat_hicp
-from integrations.economic_data.oecd import parse_oecd_price_level_csv
 from integrations.economic_data.world_bank import (
     WORLD_BANK_INFLATION,
-    WORLD_BANK_PRICE_LEVEL_RATIO,
+    WORLD_BANK_PRICE_LEVEL,
+    WorldBankEconomicClient,
     parse_world_bank_indicator,
 )
 
@@ -53,14 +54,14 @@ def test_world_bank_parser_selects_latest_non_null_observation():
     assert observation.unit == "percent"
 
 
-def test_world_bank_price_level_ratio_has_explicit_us_benchmark():
+def test_world_bank_price_level_has_explicit_us_benchmark():
     payload = [
         {"page": 1, "pages": 1, "total": 1},
         [
             {
                 "countryiso3code": "JPN",
                 "date": "2025",
-                "value": 0.82,
+                "value": 69.05,
                 "obs_status": "F",
             }
         ],
@@ -68,16 +69,16 @@ def test_world_bank_price_level_ratio_has_explicit_us_benchmark():
 
     observation = parse_world_bank_indicator(
         payload,
-        indicator_code=WORLD_BANK_PRICE_LEVEL_RATIO,
+        indicator_code=WORLD_BANK_PRICE_LEVEL,
         country_code="JPN",
         retrieved_at=datetime(2026, 10, 8, tzinfo=UTC),
-        source_url="https://api.worldbank.org/v2/country/jpn/indicator/PA.NUS.PPPC.RF",
+        source_url="https://api.worldbank.org/v2/country/jpn/indicator/PA.NUS.PRVT.PLI",
     )
 
     assert observation is not None
-    assert observation.indicator == "price_level_ratio"
-    assert observation.value == Decimal("0.82")
-    assert observation.benchmark_label == "United States = 1"
+    assert observation.indicator == "price_level_index"
+    assert observation.value == Decimal("69.05")
+    assert observation.benchmark_label == "United States = 100"
     assert observation.observation_status == "estimate"
 
 
@@ -117,28 +118,46 @@ def test_eurostat_jsonstat_parser_selects_latest_month():
     assert observation.frequency == "monthly"
 
 
-def test_oecd_csv_parser_prefers_oecd_benchmark_for_latest_year():
-    raw = (
-        b"REF_AREA,Analytical categories,BASE_REF_AREA,TIME_PERIOD,OBS_VALUE,OBS_STATUS\n"
-        b"FIN,Gross Domestic Product,EU27_2020,2024,118.4,P\n"
-        b"FIN,Gross Domestic Product,OECD,2024,111.2,P\n"
-        b"FIN,Gross Domestic Product,OECD,2023,109.8,\n"
-        b"JPN,Gross Domestic Product,OECD,2024,92.1,P\n"
-        b"FIN,Actual individual consumption,OECD,2024,107.0,P\n"
+def test_eurostat_answers_nothing_for_a_country_outside_the_dataset():
+    payload = {
+        "id": ["freq", "unit", "coicop18", "geo", "time"],
+        "size": [1, 1, 1, 0, 3],
+        "dimension": {},
+        "value": {},
+    }
+
+    assert (
+        parse_eurostat_hicp(
+            payload,
+            country_code="AE",
+            retrieved_at=datetime(2026, 10, 8, tzinfo=UTC),
+            source_url="https://ec.europa.eu/eurostat/api/example",
+        )
+        is None
     )
 
-    observations = parse_oecd_price_level_csv(
-        raw,
-        requested_country_codes={"FIN", "JPN"},
-        retrieved_at=datetime(2026, 10, 8, tzinfo=UTC),
-        source_url="https://sdmx.oecd.org/public/rest/data/example",
-    )
 
-    assert len(observations) == 2
-    fin = next(item for item in observations if item.country_code == "FIN")
-    jpn = next(item for item in observations if item.country_code == "JPN")
-    assert fin.value == Decimal("111.2")
-    assert fin.benchmark_label == "OECD = 100"
-    assert fin.period_start.isoformat() == "2024-01-01"
-    assert fin.observation_status == "preliminary"
-    assert jpn.value == Decimal("92.1")
+def test_world_bank_asks_once_for_each_indicator_and_links_a_readable_page():
+    def row(code, value):
+        return {"countryiso3code": code, "date": "2025", "value": value}
+
+    with patch.object(
+        WorldBankEconomicClient,
+        "_fetch_json",
+        return_value=[{"page": 1}, [row("FIN", 1.5), row("JPN", 3.2), row("USA", None)]],
+    ) as fetch:
+        observations = WorldBankEconomicClient().fetch_countries(
+            {"JPN": "JP", "FIN": "FI", "USA": "US"}
+        )
+
+    assert fetch.call_count == 2
+    assert "/country/fin;jpn;usa/indicator/" in fetch.call_args.args[0]
+    assert [(item.country_code, item.indicator) for item in observations] == [
+        ("FIN", "inflation_yoy"),
+        ("JPN", "inflation_yoy"),
+        ("FIN", "price_level_index"),
+        ("JPN", "price_level_index"),
+    ]
+    assert observations[1].source_url == (
+        "https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG?locations=JP"
+    )

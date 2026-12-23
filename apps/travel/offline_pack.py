@@ -27,6 +27,7 @@ from apps.travel.trip_budget import (
     calculate_trip_budget_summary,
     resolve_trip_budget_reference,
 )
+from apps.travel.trip_holidays import build_trip_holidays
 
 logger = logging.getLogger("cultural_currency.travel")
 
@@ -95,6 +96,8 @@ class OfflineDestinationPack:
     destination_context_state: OfflineDestinationContextState
     # One rule for the head and three prices to remember, from the same stored rate.
     head_rule: dict[str, object] | None = None
+    # Holidays of the stay, or none when the trip has no dates.
+    holidays: dict[str, object] | None = None
 
     @property
     def destination_label(self) -> str:
@@ -206,7 +209,20 @@ def build_offline_destination_pack(
         destination_context=destination_context,
         destination_context_state=destination_state,
         head_rule=_head_rule(scenario, latest, destination_context),
+        holidays=_holidays(scenario, as_of=selected_date),
     )
+
+
+def _holidays(scenario: SavedScenario, *, as_of: date) -> dict[str, object] | None:
+    try:
+        return build_trip_holidays(scenario, as_of=as_of)
+    except (DatabaseError, ValueError) as exc:
+        # The copy is still worth having without them.
+        logger.warning(
+            "offline_trip_holidays_unavailable",
+            extra={"scenario_id": scenario.pk, "error_code": exc.__class__.__name__},
+        )
+        return None
 
 
 def _head_rule(

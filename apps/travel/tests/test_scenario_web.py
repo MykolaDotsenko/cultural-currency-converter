@@ -26,11 +26,6 @@ from apps.exchange.payment_budget_snapshot import build_payment_budget_handoff_t
 from apps.exchange.payment_estimate import estimate_payment_value
 from apps.exchange.providers.base import FxProviderUnavailable
 from apps.travel.models import SavedScenario, SavedScenarioBudgetBasis, SavedScenarioKind
-from apps.travel.trip_readiness import (
-    TripCalendarReview,
-    build_trip_calendar_review,
-    build_trip_readiness,
-)
 
 User = get_user_model()
 
@@ -1104,68 +1099,19 @@ def _readiness_destination() -> DestinationContext:
                     date=date(2026, 10, 15),
                     name="National holiday within trip",
                     holiday_types=("Public",),
-                    source_name="Nager.Date",
+                    source_name="Holiday source",
                     source_url="https://example.test/national-holiday",
                 ),
                 PublicHolidayContextItem(
                     date=date(2026, 10, 25),
                     name="Holiday outside trip",
                     holiday_types=("Public",),
-                    source_name="Nager.Date",
+                    source_name="Holiday source",
                     source_url="https://example.test/holiday-outside-trip",
                 ),
             ),
             window_days=30,
         ),
-    )
-
-
-def test_readiness_uses_reviewed_data_and_filters_holidays_to_saved_trip_window():
-    result = build_trip_readiness(
-        _readiness_destination(),
-        as_of=date(2026, 10, 9),
-        travel_start_date=date(2026, 10, 13),
-        travel_end_date=date(2026, 10, 18),
-    )
-
-    assert result is not None
-    assert [item["name"] for item in result["holidays"]] == ["National holiday within trip"]
-    assert result["calendar_window_days"] == 30
-    assert result["has_trip_dates"] is True
-
-
-def test_readiness_does_not_invent_holidays_for_unscheduled_or_future_trip():
-    destination = _readiness_destination()
-    for start, end in (
-        (None, None),
-        (date(2026, 12, 1), date(2026, 12, 8)),
-    ):
-        result = build_trip_readiness(
-            destination,
-            as_of=date(2026, 10, 9),
-            travel_start_date=start,
-            travel_end_date=end,
-        )
-        assert result is None
-
-
-def test_readiness_does_not_invent_guidance_when_no_reviewed_evidence():
-    destination = DestinationContext(
-        country_code="JP",
-        country_name="Japan",
-        as_of=date(2026, 10, 9),
-        payment=None,
-        prices=(),
-        calendar=None,
-    )
-    assert (
-        build_trip_readiness(
-            destination,
-            as_of=date(2026, 10, 9),
-            travel_start_date=date(2026, 10, 13),
-            travel_end_date=date(2026, 10, 18),
-        )
-        is None
     )
 
 
@@ -1181,7 +1127,7 @@ def test_trip_readiness_is_opt_in_and_visible_with_provenance(client, scenario_r
         national_holiday=True,
         subdivision_codes=[],
         holiday_types=["Public"],
-        source_name="Nager.Date",
+        source_name="Holiday source",
         source_url="https://example.test/national-holiday",
         source_retrieved_at=datetime(2026, 10, 9, tzinfo=UTC),
         is_published=True,
@@ -1203,7 +1149,7 @@ def test_trip_readiness_is_opt_in_and_visible_with_provenance(client, scenario_r
     with patch("apps.travel.scenario_web.build_destination_context") as builder:
         idle = client.get(reverse("saved_scenario_detail", args=(scenario.pk,)))
     builder.assert_not_called()
-    assert b"data-trip-readiness-evidence" not in idle.content
+    assert b"data-trip-holidays" not in idle.content
 
     with (
         patch("apps.travel.scenario_web.timezone.localdate", return_value=date(2026, 10, 9)),
@@ -1217,13 +1163,13 @@ def test_trip_readiness_is_opt_in_and_visible_with_provenance(client, scenario_r
             {"local_context": "1"},
         )
     assert refreshed.status_code == 200
-    assert b"data-trip-readiness-evidence" in refreshed.content
+    assert b"data-trip-holidays" in refreshed.content
     assert b"National holiday within trip" in refreshed.content
     assert b"Holiday outside trip" in refreshed.content
     assert b"Holidays during your trip" in refreshed.content
     assert b"Choose the local currency, not DCC." in refreshed.content
     assert b"Reviewed bank guide" in refreshed.content
-    assert b"A day we do not list can still be a holiday" in refreshed.content
+    assert b"may be closed or keep shorter hours" in refreshed.content
     assert b"Your saved rate stays as it is" in refreshed.content
 
 
@@ -1241,7 +1187,7 @@ def test_future_saved_trip_uses_reviewed_holidays_from_its_dates_without_provide
         national_holiday=True,
         subdivision_codes=[],
         holiday_types=["Public"],
-        source_name="Nager.Date",
+        source_name="Holiday source",
         source_url="https://example.test/jp-future-national",
         source_retrieved_at=datetime(2026, 10, 9, tzinfo=UTC),
         is_published=True,
@@ -1253,7 +1199,7 @@ def test_future_saved_trip_uses_reviewed_holidays_from_its_dates_without_provide
         national_holiday=False,
         subdivision_codes=["JP-01"],
         holiday_types=["Public"],
-        source_name="Nager.Date",
+        source_name="Holiday source",
         source_url="https://example.test/jp-regional",
         source_retrieved_at=datetime(2026, 10, 9, tzinfo=UTC),
         is_published=True,
@@ -1287,85 +1233,14 @@ def test_future_saved_trip_uses_reviewed_holidays_from_its_dates_without_provide
     assert b"Future reviewed national holiday" in response.content
     assert b"Unrelated regional-only holiday" not in response.content
     # The refreshed Money Context Lens may separately include today's
-    # 30-day calendar. Only the trip-readiness section must use trip dates.
-    readiness = response.context["local_context"]["trip_readiness"]
-    assert [holiday["name"] for holiday in readiness["holidays"]] == [
+    # 30-day calendar. Only the trip section must use trip dates.
+    holidays = response.context["local_context"]["trip_holidays"]
+    assert [row["label"] for row in holidays["facts"]["rows"]] == [
         "Future reviewed national holiday"
     ]
-    assert b"3 Dec 2026" in response.content
-    assert b"9 Dec 2026" in response.content
-    assert b"A day we do not list can still be a holiday" in response.content
+    assert b"Sunday, 6 Dec 2026" in response.content
     context_builder.assert_called_once()
     provider.assert_not_called()
-
-
-@pytest.mark.django_db
-def test_trip_calendar_review_is_bounded_to_first_90_days_and_excludes_past_dates(
-    scenario_reference_data,
-):
-    japan = Country.objects.get(iso2="JP")
-    with patch("apps.travel.trip_readiness.build_calendar_context") as builder:
-        builder.return_value = None
-        review = build_trip_calendar_review(
-            country=japan,
-            as_of=date(2026, 10, 9),
-            travel_start_date=date(2026, 11, 1),
-            travel_end_date=date(2027, 3, 1),
-        )
-    assert review is not None
-    assert review.window_start == date(2026, 11, 1)
-    assert review.window_end == date(2027, 1, 29)
-    assert review.truncated is True
-    builder.assert_called_once_with(country=japan, as_of=date(2026, 11, 1), window_days=89, limit=6)
-
-    assert (
-        build_trip_calendar_review(
-            country=japan,
-            as_of=date(2026, 10, 9),
-            travel_start_date=date(2026, 9, 1),
-            travel_end_date=date(2026, 9, 10),
-        )
-        is None
-    )
-    assert (
-        build_trip_calendar_review(
-            country=japan,
-            as_of=date(2026, 10, 9),
-            travel_start_date=None,
-            travel_end_date=None,
-        )
-        is None
-    )
-
-
-def test_explicit_trip_calendar_check_reports_missing_evidence_without_inventing_a_holiday():
-    destination = DestinationContext(
-        country_code="JP",
-        country_name="Japan",
-        as_of=date(2026, 10, 9),
-        payment=None,
-        prices=(),
-        calendar=None,
-    )
-    reviewed = TripCalendarReview(
-        calendar=None,
-        window_start=date(2026, 12, 3),
-        window_end=date(2026, 12, 9),
-        truncated=False,
-    )
-    result = build_trip_readiness(
-        destination,
-        as_of=date(2026, 10, 9),
-        travel_start_date=date(2026, 12, 3),
-        travel_end_date=date(2026, 12, 9),
-        calendar_review=reviewed,
-    )
-    assert result is not None
-    assert result["holidays"] == ()
-    assert result["trip_calendar_checked"] is True
-    assert result["has_calendar_evidence"] is False
-    assert result["trip_calendar_window_start"] == "3 Dec 2026"
-    assert result["trip_calendar_window_end"] == "9 Dec 2026"
 
 
 @pytest.mark.django_db
@@ -1382,7 +1257,7 @@ def test_saved_trip_holiday_evidence_is_not_hidden_by_empty_current_money_contex
         national_holiday=True,
         subdivision_codes=[],
         holiday_types=["Public"],
-        source_name="Nager.Date",
+        source_name="Holiday source",
         source_url="https://example.test/only-trip-holiday",
         source_retrieved_at=datetime(2026, 10, 9, tzinfo=UTC),
         is_published=True,
@@ -1417,8 +1292,6 @@ def test_saved_trip_holiday_evidence_is_not_hidden_by_empty_current_money_contex
     assert page.context["local_context"]["component"] is None
     assert b"Only reviewed trip-window holiday" in page.content
     assert b"We have no checked prices or payment advice here yet" in page.content
-    assert b"3 Dec 2026" in page.content
-    assert b"9 Dec 2026" in page.content
     assert b"Your saved figures are not" in page.content
     context_builder.assert_called_once()
     provider.assert_not_called()
@@ -1443,7 +1316,7 @@ def test_saved_trip_without_current_context_or_trip_dates_stays_empty(
     scenario = SavedScenario.objects.get(user=user)
     with (
         patch("apps.travel.scenario_web.build_destination_context", return_value=None),
-        patch("apps.travel.scenario_web.build_trip_calendar_review", return_value=None) as builder,
+        patch("apps.travel.scenario_web.build_trip_holidays", return_value=None) as builder,
     ):
         page = client.get(
             reverse("saved_scenario_detail", args=(scenario.pk,)),

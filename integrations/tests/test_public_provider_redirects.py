@@ -15,8 +15,6 @@ import pytest
     [
         ("integrations.economic_data.eurostat", "ec.europa.eu"),
         ("integrations.economic_data.world_bank", "api.worldbank.org"),
-        ("integrations.economic_data.oecd", "sdmx.oecd.org"),
-        ("integrations.holidays.nager", "nagerholidays.com"),
         ("integrations.wikidata.client", "www.wikidata.org"),
         ("integrations.product_data.open_food_facts", "world.openfoodfacts.org"),
         ("integrations.price_data.open_prices", "prices.openfoodfacts.org"),

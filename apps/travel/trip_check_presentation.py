@@ -25,12 +25,11 @@ from apps.travel.trip_check import (
     PriceReview,
     RateReview,
     day_money,
-    has_holiday_list,
     review_prices,
     review_rate,
 )
 from apps.travel.trip_cover import cover_place, travel_dates_text
-from apps.travel.trip_readiness import TripCalendarReview, build_trip_calendar_review
+from apps.travel.trip_holidays import build_trip_holidays
 
 type Component = dict[str, object]
 
@@ -121,44 +120,6 @@ def _same_rate_text(rate: RateReview) -> str:
         if percent
         else "almost the same exchange rate"
     )
-
-
-def _holidays(
-    scenario: SavedScenario, review: TripCalendarReview | None, *, listed: bool
-) -> Component | None:
-    if review is None or scenario.destination_country is None:
-        return None
-    country = country_in_sentence(scenario.destination_country.name)
-    dates = f"{_day(review.window_start)} to {_day(review.window_end)}"
-    if review.window_start == review.window_end:
-        dates = _day(review.window_start)
-    found = (
-        [
-            {
-                "name": item.name,
-                "date": date_format(item.date, "l, j M"),
-                "source_name": item.source_name,
-                "source_url": item.source_url,
-            }
-            for item in (*review.calendar.today, *review.calendar.upcoming)
-            if item.date <= review.window_end
-        ]
-        if review.calendar is not None
-        else []
-    )
-    if found:
-        text = "Shops, banks and offices may be closed or keep shorter hours."
-    elif listed:
-        text = f"No national holidays in {country} from {dates}."
-        if review.window_start == review.window_end:
-            text = f"No national holiday in {country} on {dates}."
-    else:
-        text = f"We have no holiday list for {country} for these dates yet."
-    return {
-        "items": found,
-        "text": text,
-        "truncated": f"We looked at the first 90 days, {dates}." if review.truncated else "",
-    }
 
 
 def _payment(scenario: SavedScenario) -> Component | None:
@@ -263,21 +224,7 @@ def build_trip_check(
             as_of=as_of,
         ),
     )
-    review = part(
-        "holidays",
-        lambda: build_trip_calendar_review(
-            country=country,
-            as_of=as_of,
-            travel_start_date=scenario.travel_start_date,
-            travel_end_date=scenario.travel_end_date,
-        ),
-    )
-    listed = review is not None and part(
-        "holidays",
-        lambda: has_holiday_list(
-            country, years=range(review.window_start.year, review.window_end.year + 1)
-        ),
-    )
+    holidays = part("holidays", lambda: build_trip_holidays(scenario, as_of=as_of))
     payment = part("payment advice", lambda: _payment(scenario))
     day = part(
         "money for a day",
@@ -366,7 +313,7 @@ def build_trip_check(
             if prices is not None and prices.added
             else ""
         ),
-        "holidays": _holidays(scenario, review, listed=bool(listed)),
+        "holidays": holidays,
         "payment": payment,
         "guide_url": (
             reverse("city_money_profile", args=(country.iso2, scenario.destination_city.slug))
