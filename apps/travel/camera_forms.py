@@ -6,37 +6,11 @@ from typing import Any
 from django import forms
 
 from apps.exchange.camera import (
-    MAX_CAMERA_UPLOAD_BYTES,
     CameraTokenError,
     load_camera_candidate_token,
 )
 from apps.exchange.forms import parse_amount_text
 from apps.travel.camera_scope import camera_scope_for_scenario
-
-
-class CameraUploadForm(forms.Form):
-    image = forms.FileField(
-        label="Photo or screenshot",
-        widget=forms.ClearableFileInput(
-            attrs={
-                "accept": "image/jpeg,image/png,image/webp",
-                "capture": "environment",
-                "class": "qa-file-input",
-            }
-        ),
-    )
-
-    def clean_image(self):
-        image = self.cleaned_data["image"]
-        if image.size <= 0:
-            raise forms.ValidationError("Choose an image to scan.")
-        if image.size > MAX_CAMERA_UPLOAD_BYTES:
-            raise forms.ValidationError("Image is too large. Use an image up to 8 MiB.")
-
-        content_type = str(getattr(image, "content_type", "") or "").split(";", 1)[0].lower()
-        if content_type not in {"image/jpeg", "image/png", "image/webp"}:
-            raise forms.ValidationError("Use a JPEG, PNG or WebP image.")
-        return image
 
 
 class CameraCandidateConfirmationForm(forms.Form):
@@ -64,7 +38,7 @@ class CameraCandidateConfirmationForm(forms.Form):
         self.scope = camera_scope_for_scenario(scenario_id)
         self.destination_currency_code = destination_currency_code.upper()
         self.destination_minor_units = destination_minor_units
-        self.fields["amount"].label = f"Confirm amount in {self.destination_currency_code}"
+        self.fields["amount"].label = f"Amount in {self.destination_currency_code}"
 
     def add_error(self, field: str | None, error: Any) -> None:
         super().add_error(field, error)

@@ -132,7 +132,7 @@ export function enhanceUsualDay(): void {
 }
 
 // A form with a mistake comes back as the same page with the mistake named, and has to be shown.
-const FORM_PAGES = new Set(["usual-day-view", "enough-view"]);
+const FORM_PAGES = new Set(["usual-day-view", "enough-view", "price-check-view"]);
 if (typeof document !== "undefined") {
   document.addEventListener("htmx:beforeSwap", (event) => {
     const detail = (

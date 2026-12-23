@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% load engraving vite %}
+{% block title %}
+  {% if check %}{{ check.paid }} for {{ check.what }} in {{ check.city }} · Cultural Currency{% else %}Is this a usual price? · Cultural Currency{% endif %}
+{% endblock %}
+{% block head_meta %}
+  <meta name="description"
+        content="Enter a price or take a photo of it, and see whether it is usual for that city.">
+  {% if check %}
+    <meta property="og:title"
+          content="{{ check.word }}: {{ check.paid }} for {{ check.what }} in {{ check.city }}">
+    <meta property="og:description" content="{{ check.note }}">
+  {% endif %}
+  <meta property="og:type" content="website">
+  {% vite_asset "frontend/src/styles/pages/usual-day.css" %}
+  {% vite_asset "frontend/src/styles/pages/price-check.css" %}
+{% endblock %}
+{% block content %}
+  <p id="price-check-status" class="qa-visually-hidden" role="status">
+    {% if check %}
+      {{ check.word }}. {{ check.note }}
+    {% elif needs_item %}
+      Now say what this price is for.
+    {% endif %}
+  </p>
+  <div id="price-check-view" class="qa-day qa-price-check">
+    {% if check %}
+      <header class="qa-answer-hero" data-country-theme="{{ check.theme }}">
+        <div class="qa-note-plate qa-answer-hero__plate">
+          {% engraving check.currency_code "note" %}
+          <h1 data-price-standing="{{ check.standing }}">
+            <small>{{ check.paid }} for {{ check.what }} in {{ check.city }}</small>
+            {{ check.word }}
+          </h1>
+          <p class="qa-price-check__note">{{ check.note }}</p>
+          {% if check.at_home %}
+            <p>
+              {{ check.paid }} is about {{ check.at_home }}.
+              {% if check.stale %}The rate is an older saved one, because a newer one could not be read.{% endif %}
+            </p>
+          {% endif %}
+        </div>
+        {% if check.scene %}
+          {% include "components/country/landmark_cover.html" with scene=check.scene modifier="hero" sizes="(min-width: 48rem) 34rem, 100vw" %}
+        {% endif %}
+      </header>
+      {% if check.scale %}
+        <section class="qa-price-check__why" aria-labelledby="price-check-why">
+          <h2 id="price-check-why" class="qa-day__heading">What we compared</h2>
+          {% include "components/exchange/price_scale.html" with scale=check.scale %}
+          <p>
+            {{ check.hint }}
+            {% if check.is_national %}
+              This is an estimate for the whole of {{ check.country_name }}, because we have no checked price from {{ check.city }} itself.
+            {% endif %}
+          </p>
+          <p class="qa-field__message">
+            Source: <a href="{{ check.source.url }}">{{ check.source.name }}</a>, seen {{ check.source.observed }}.
+            The place, the size and the hour all change a price, so this does not say whether yours is right.
+            {% if check.rate %}Reference rate of {{ check.rate.date }}, {{ check.rate.source }}.{% endif %}
+          </p>
+        </section>
+      {% endif %}
+    {% else %}
+      <header class="qa-day__intro">
+        <h1>Is this a usual price?</h1>
+        <p class="qa-foundation-lede">
+          {% if photo_form %}Take a photo of a price or type it.{% else %}Type a price you see.{% endif %} We put it beside the prices we checked in that city.
+        </p>
+      </header>
+    {% endif %}
+    {% if not ready %}
+      {% url 'explore' as explore_url %}
+      {% include "components/product_state.html" with state="unavailable" label="Prices unavailable" title="City prices are not available right now." detail="This page needs checked prices for at least two cities." action_href=explore_url action_label="Go to Explore" %}
+    {% else %}
+      <div class="qa-price-check__ask">
+        {# After an answer, a photo or a mistake the form is what a person needs next. #}
+        {% if photo_form and not check and not needs_item and not form.errors %}
+          {% include "components/exchange/price_photo_form.html" %}
+        {% endif %}
+        <form method="get"
+              id="price-check-form"
+              action="{% url 'price_check' %}"
+              class="qa-day__form"
+              novalidate
+              hx-get="{% url 'price_check' %}"
+              hx-trigger="submit"
+              hx-target="#price-check-view"
+              hx-select="#price-check-view"
+              hx-select-oob="#price-check-status:innerHTML"
+              hx-swap="outerHTML show:#price-check-view:top"
+              hx-sync="this:replace">
+          {% if form.errors %}
+            <div class="qa-inline-alert qa-inline-alert--error"
+                 id="price-check-errors"
+                 role="alert">
+              <h2>Check your numbers</h2>
+              <ul>
+                {% for field in form %}
+                  {% for error in field.errors %}
+                    <li>
+                      <a href="#{{ field.id_for_label }}">{{ field.label }}: {{ error }}</a>
+                    </li>
+                  {% endfor %}
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+          {{ form.item }}
+          {# Enter in a field presses the first button, so the first one keeps what was chosen. #}
+          <button class="qa-visually-hidden"
+                  type="submit"
+                  tabindex="-1"
+                  aria-hidden="true"></button>
+          {% if needs_item and read_amounts %}
+            <div class="qa-price-check__read">
+              <h2 class="qa-day__heading">Is this the price?</h2>
+              {% if read_amounts|length > 1 %}
+                <p>The photo shows several amounts. Choose yours or correct it below.</p>
+                <ul>
+                  {% for amount in read_amounts %}
+                    <li>
+                      <a href="{{ amount.url }}"
+                         {% if amount.is_chosen %}aria-current="true"{% endif %}>{{ amount.text }}</a>
+                    </li>
+                  {% endfor %}
+                </ul>
+              {% else %}
+                <p>We read {{ read_amounts.0.text }} in your photo. Correct it if that is wrong.</p>
+              {% endif %}
+            </div>
+          {% else %}
+            <h2 class="qa-day__heading">{% if check %}Another price{% else %}The price you see{% endif %}</h2>
+          {% endif %}
+          <div class="qa-price-check__fields">
+            <label class="qa-field qa-price-check__amount{% if form.amount.errors %} qa-field--error{% endif %}">
+              <span class="qa-field__label">{{ form.amount.label }}{% if currency_code %}, {{ currency_code }}{% endif %}</span>
+              {{ form.amount }}
+            </label>
+            {% for field in selects %}
+              <label class="qa-field{% if field.errors %} qa-field--error{% endif %}">
+                <span class="qa-field__label">{{ field.label }}</span>
+                {{ field }}
+              </label>
+            {% endfor %}
+          </div>
+          <fieldset class="qa-price-check__items">
+            <legend class="qa-day__heading">What is it for?</legend>
+            <div>
+              {% for item in items %}
+                <button id="item-{{ item.key }}"
+                        type="submit"
+                        name="item"
+                        value="{{ item.key }}"
+                        aria-pressed="{{ item.is_chosen|yesno:'true,false' }}">
+                  {{ item.name }}
+                  {% if not item.has_price %}<small>no price yet</small>{% endif %}
+                </button>
+              {% endfor %}
+            </div>
+          </fieldset>
+        </form>
+        {% if photo_form %}
+          {% if check or needs_item or form.errors %}
+            {% include "components/exchange/price_photo_form.html" %}
+          {% endif %}
+        {% endif %}
+      </div>
+      {% if check %}
+        <div class="qa-day__actions">
+          {% include "components/share_actions.html" with share_title="Is this a usual price?" share_text=check.word %}
+        </div>
+      {% endif %}
+      {% if price_groups %}
+        {% if check %}
+          <details class="qa-tool-panel">
+            <summary class="qa-tool-panel__toggle">All the prices we checked in {{ city_name }}</summary>
+            <div class="qa-day__sources">
+              {% include "components/culture/price_list.html" with groups=price_groups %}
+            </div>
+          </details>
+        {% else %}
+          <section class="qa-price-check__board" aria-labelledby="price-board-title">
+            <h2 id="price-board-title" class="qa-day__heading">Prices we checked</h2>
+            <div class="qa-day__sources">
+              {% include "components/culture/price_list.html" with groups=price_groups %}
+            </div>
+          </section>
+        {% endif %}
+      {% endif %}
+    {% endif %}
+  </div>
+{% endblock %}

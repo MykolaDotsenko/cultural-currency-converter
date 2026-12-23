@@ -1,0 +1,18 @@
+{# A frame that opens the camera or the gallery. With scripts the photo is sent as soon as it is chosen. #}
+<div class="qa-field{% if upload_form.image.errors %} qa-field--error{% endif %}">
+  <label class="qa-price-photo__pick"
+         for="{{ upload_form.image.id_for_label }}">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M4 8h3.2l1.6-2.5h6.4L16.8 8H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" />
+      <circle cx="12" cy="13.2" r="3.4" />
+    </svg>
+    <span data-price-photo-label>Photo of a menu, tag or receipt</span>
+  </label>
+  {{ upload_form.image }}
+  {% if upload_form.image.errors %}
+    <p class="qa-field__message qa-field__message--error"
+       id="photo-error"
+       role="alert">{{ upload_form.image.errors.0 }}</p>
+  {% endif %}
+</div>
+<button class="qa-primary-button" type="submit" data-price-photo-send>Read the price</button>

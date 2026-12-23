@@ -253,7 +253,7 @@ The configured provider/model is an implementation choice and may change after q
 
 ## Multimodal inputs
 
-Camera amount extraction and explicit confirmed-spend handoff are available for saved budget scenarios. Voice is limited to dictating one conversion phrase into the quick-convert field.
+The price check (`/price-check/`) reads a photo for anyone, signed in or not, under the same limit per person, and stores nothing. Camera amount extraction and explicit confirmed-spend handoff are available for saved budget scenarios. Voice is limited to dictating one conversion phrase into the quick-convert field.
 
 The Camera boundary is intentionally stricter than ordinary destination context:
 
@@ -415,7 +415,7 @@ Use the canonical application services and existing view models instead.
 | Reviewed card/cash/ATM/tipping/DCC guidance | Convert context, City Profile, saved-scenario explicit context refresh | Put the relevant *reviewed* tip next to a payment decision; dates and country scope must remain visible |
 | Open Food Facts | Shopping optional barcode lookup and product identity; read-only API v1 | Optional scanner and clearer identity-first UI; not a source of shelf prices |
 | Open Prices | Explicit opt-in Shopping historical evidence and read-only API v1 | Make proof/location/date/discount evidence easier to interpret; never auto-fill Shopping's current item price |
-| Gemini structured text and Camera | Optional Convert/Explore/Budget/Compare explanations; opt-in saved-trip Camera | Use bounded, signed, verified fact packets for insight placement; no AI-authored rate/price/fee or automatic spend |
+| Gemini structured text and Camera | Optional Convert/Explore/Budget/Compare explanations; opt-in Camera in saved trips and the price check | Use bounded, signed, verified fact packets for insight placement; no AI-authored rate/price/fee or automatic spend |
 | Wikimedia Commons / Europeana / reviewed media | Approved and published destination/historical imagery | Expand editorial coverage only with source, licence, crop and publication review; absent media is valid |
 | In-app scenario notifications | Account-owned saved scenario preferences and inbox | Operational scheduler and measured delivery; a created preference is not itself a delivered message |
 | Explicit offline/PWA snapshot | Saved Trip offline section and generic offline app shell | Keep exact stored-as-of/stale semantics; never cache private navigation HTML automatically |

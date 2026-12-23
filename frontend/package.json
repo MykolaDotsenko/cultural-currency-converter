@@ -14,7 +14,7 @@
     "check": "biome check .",
     "check:write": "biome check --write .",
     "quality": "npm run typecheck && npm run check && npm run test:unit && npm run css:contracts && npm run build && npm run perf:budget",
-    "test:unit": "node --test scripts/test-trip-draft-store.mjs scripts/test-usual-day.mjs",
+    "test:unit": "node --test scripts/test-trip-draft-store.mjs scripts/test-usual-day.mjs scripts/test-price-photo.mjs",
     "perf:budget": "node scripts/check-performance-budgets.mjs",
     "browser:quality": "node scripts/browser-quality.mjs",
     "css:contracts": "node scripts/check-css-contracts.mjs"

@@ -151,6 +151,8 @@
               <a class="qa-secondary-button"
                  href="{% url 'is_it_enough' %}?there={{ country_profile.country_code }}">Is my money enough here?</a>
               <a class="qa-secondary-button"
+                 href="{% url 'price_check' %}?there={{ country_profile.country_code }}">Check a price you see</a>
+              <a class="qa-secondary-button"
                  data-usual-day-link
                  href="{% url 'usual_day' %}?there={{ country_profile.country_code }}">Your usual day in {{ country_profile.country_name|in_sentence }}</a>
               <a class="qa-secondary-button"

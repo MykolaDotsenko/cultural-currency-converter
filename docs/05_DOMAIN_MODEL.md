@@ -416,6 +416,10 @@ The account scenario detail can compare the immutable initial observation with t
 
 `apps/travel/trip_check.py` compares what was known when a trip was saved with what is known now. Nothing is stored and nothing is fetched. The rate is compared from the first and the newest kept observation; a move of less than 1% is not a change, and a newest rate older than three days asks for a check instead. A price counts as changed only against the newest earlier observation of the same item that was already verified when the trip was saved. A budget keeps the rate it was saved with, so its money for a day does not move with the market.
 
+## PriceCheck
+
+`apps/exchange/price_check.py` puts one price beside the newest reviewed `TypicalPrice` of the same category in the same place: the city's own row, else the national one with its label. A price at either end of a range is inside it. A range whose high end is at least `WIDE_RANGE_RATIO` (3) times its low end answers only for prices outside it. A row with one price, and any museum, is one checked price: the answer is less, the same within a tenth (`CLEAR_GAP`), or more. Nothing is stored.
+
 ## Camera amount extraction
 
 Camera input has no durable database model in the first slice.
@@ -431,7 +435,7 @@ Camera input has no durable database model in the first slice.
 
 A provider response may contain at most six candidates. Empty output is a distinct “no amount found” state; malformed provider data is not accepted as a valid extraction.
 
-A signed camera candidate token binds one normalized candidate to a narrow scenario scope for a short time. User confirmation may correct the amount but cannot silently reinterpret an explicit conflicting currency. The resulting confirmed-camera token contains scope, amount, currency code and a signed unique confirmation id. It is not a spend record and carries no image, merchant, receipt text, account/card field or provider prose. The confirmation id becomes the spend idempotency key only if the user performs the later explicit **Add to trip budget** action.
+A signed camera candidate token binds one normalized candidate to a narrow scenario scope for a short time. User confirmation may correct the amount but cannot silently reinterpret an explicit conflicting currency. The resulting confirmed-camera token contains scope, amount, currency code and a signed unique confirmation id. It is not a spend record and carries no image, merchant, receipt text, account/card field or provider prose. The confirmation id becomes the spend idempotency key only if the user performs the later explicit **Add to my spending** action.
 
 ### SavedScenarioSpendEntry
 

@@ -10,9 +10,11 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
+from django.utils import timezone
 from PIL import Image
 
 from apps.countries.models import City, Country, CountryCurrency, Currency
+from apps.culture.models import TypicalPrice
 from apps.exchange.ai_quota import AIQuotaSurface
 from apps.exchange.camera import (
     CameraAmountCandidate,
@@ -151,9 +153,9 @@ def test_camera_page_is_owner_scoped_and_explains_ephemeral_privacy(client, came
     response = client.get(reverse("camera_scan_saved_scenario", args=(scenario.pk,)))
 
     assert response.status_code == 200
-    assert b"Scan a visible price" in response.content
-    assert b"Image processing is ephemeral" in response.content
-    assert b"does not save the uploaded image" in response.content
+    assert b"Scan a price" in response.content
+    assert b"We do not keep the photo." in response.content
+    assert b"Nothing is counted until you say the amount is right." in response.content
     assert b'name="robots" content="noindex"' in response.content
     assert scenario.spend_entries.count() == 0
 
@@ -203,12 +205,13 @@ def test_scan_shows_only_confirmation_paths_compatible_with_trip_currency(
         )
 
     assert response.status_code == 200
-    assert b"4800 JPY" in response.content
+    # What can be confirmed stands in a field to correct; the dollars are only named.
+    assert b'value="4800"' in response.content
     assert b"52.4 USD" in response.content
-    assert b"820 JPY" in response.content
-    assert response.content.count(b"Confirm this amount") == 2
+    assert b'value="820"' in response.content
+    assert response.content.count(b"This is right") == 2
     text = _normalized_response_text(response)
-    assert "cannot be confirmed as trip spend" in text
+    assert "is not in JPY, the money of this trip, so it cannot be added here." in text
     assert b"receipt.png" not in response.content
     assert scenario.spend_entries.count() == 0
     service.scan.assert_called_once()
@@ -277,8 +280,8 @@ def test_camera_provider_failure_is_non_persisting_and_recoverable(
         )
 
     assert response.status_code == 503
-    assert b"Camera extraction is temporarily unavailable" in response.content
-    assert b"No amount was stored." in response.content
+    assert b"Photos cannot be read right now" in response.content
+    assert b"Nothing was saved." in response.content
     assert scenario.spend_entries.count() == 0
 
 
@@ -305,9 +308,11 @@ def test_user_can_correct_and_confirm_candidate_without_persisting_spend(
     assert response.status_code == 200
     assert b"4750 JPY" in response.content
     text = _normalized_response_text(response)
-    assert "uploaded image itself was not persisted" in text
-    assert "Nothing is added until you choose" in text
-    assert "Add to trip budget" in text
+    assert "We did not keep your photo." in text
+    assert "Not counted yet." in text
+    assert "Add to my spending" in text
+    # This trip's city holds no checked price here, so no comparison is offered.
+    assert "Is it a usual price" not in text
     assert reverse("add_confirmed_camera_spend", args=(scenario.pk,)).encode() in response.content
     assert scenario.spend_entries.count() == 0
 
@@ -579,3 +584,39 @@ def test_spent_camera_quota_never_sends_the_image_to_the_provider(client, camera
     assert "Retry-After" in response
     assert "add the amount to the trip by hand" in _normalized_response_text(response)
     service_factory.assert_not_called()
+
+
+@pytest.mark.django_db
+def test_a_confirmed_amount_can_be_put_beside_checked_prices(client, camera_scenario):
+    owner, scenario = camera_scenario
+    client.force_login(owner)
+    TypicalPrice.objects.create(
+        country=scenario.destination_country,
+        city_ref=scenario.destination_city,
+        city="Tokyo",
+        currency=scenario.destination_currency,
+        category="casual_meal",
+        unit="meal",
+        label="Meal",
+        amount_low=900,
+        amount_high=1500,
+        source_name="Example",
+        source_url="https://example.com/prices",
+        observed_at=timezone.localdate(),
+        verified_at=timezone.now(),
+        is_published=True,
+    )
+    token = make_camera_candidate_token(
+        _candidate("4800"), scope=camera_scope_for_scenario(scenario.pk)
+    )
+    response = client.post(
+        reverse("camera_scan_saved_scenario", args=(scenario.pk,)),
+        {"action": "confirm", "candidate_token": token, "amount": "4750"},
+    )
+
+    assert "Is it a usual price in Tokyo?" in _normalized_response_text(response)
+    # Only what has a checked price here is offered, and looking adds nothing to the trip.
+    (meal,) = response.context["usual_price"]["choices"]
+    assert meal["name"] == "Meal"
+    assert "amount=4750" in meal["url"] and "home=EUR" in meal["url"]
+    assert scenario.spend_entries.count() == 0

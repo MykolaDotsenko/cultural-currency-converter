@@ -123,6 +123,8 @@
             <a class="qa-secondary-button"
                href="{% url 'is_it_enough' %}?there={{ city_profile.country_code }}:{{ city_profile.city_slug }}">Is my money enough here?</a>
             <a class="qa-secondary-button"
+               href="{% url 'price_check' %}?there={{ city_profile.country_code }}:{{ city_profile.city_slug }}">Check a price you see</a>
+            <a class="qa-secondary-button"
                data-usual-day-link
                href="{% url 'usual_day' %}?there={{ city_profile.country_code }}:{{ city_profile.city_slug }}">Your usual day in {{ city_profile.city_name }}</a>
             <a class="qa-secondary-button"

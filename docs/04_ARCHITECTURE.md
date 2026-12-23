@@ -157,6 +157,7 @@ Camera extraction is a separate sensitive-input boundary and does not bypass Mon
 - the project-owned provider schema requests amount, currency, semantic kind and confidence only;
 - raw media, merchant identity, receipt text and banking identifiers are not persisted;
 - provider output is normalized into `CameraAmountCandidate` values and remains untrusted until the user confirms or corrects it;
+- the price check (`apps/exchange/web/price_check.py`) shares the upload form, the limit and the reading step (`apps/exchange/web/photo_scan.py`) but writes nothing, so it needs no token: the amounts return in the address of the page, and no comparison is made before the person names what the price is for;
 - signed camera candidate/confirmation tokens are short-lived and scope-bound to the saved scenario;
 - live provider calls are forbidden inside database transactions;
 - confirmation itself never writes spend;

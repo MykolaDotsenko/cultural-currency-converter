@@ -760,20 +760,17 @@
   }
 
   .qa-primary-nav {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
     grid-column: 1 / -1;
     grid-row: 2;
     gap: 0;
-    justify-content: stretch;
+    justify-content: space-between;
   }
 
   .qa-primary-nav__link {
-    width: 100%;
+    min-width: 2.75rem;
     min-height: 2.75rem;
-    padding-inline: var(--qa-space-1);
-    font-size: clamp(0.75rem, 3vw, var(--text-body-sm));
-    overflow-wrap: anywhere;
+    padding-inline: 0.2rem;
+    font-size: clamp(0.75rem, 3.2vw, var(--text-body-sm));
   }
 
   /* Two auth actions cannot safely share a 320px line with the wordmark. */
@@ -790,6 +787,21 @@
   body[data-account-authenticated="true"] .qa-header-actions > *,
   body[data-account-authenticated="true"] .qa-header-actions form {
     width: auto;
+  }
+}
+
+/* Three actions leave no room for the name beside its mark; the link keeps its spoken name. */
+@media (max-width: 30rem) {
+  .qa-shell__header-inner:has(> .qa-header-actions > :nth-child(3)) .qa-brand__wordmark {
+    display: none;
+  }
+}
+
+/* Six words do not fit on one line of the narrowest phones. */
+@media (max-width: 22.4rem) {
+  .qa-primary-nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

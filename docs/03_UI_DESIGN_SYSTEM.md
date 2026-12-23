@@ -297,7 +297,7 @@ Every state must be named in text, not colour alone. The state panel must explai
 ## Global navigation contract
 
 Every full-page Quiet Atlas surface uses the same server-rendered primary navigation:
-**Convert, Plan, Compare, Explore, Saved**. The brand mark and wordmark link to
+**Convert, Plan, Compare, Check, Explore, Saved**. The brand mark and wordmark link to
 the canonical converter. Account sign-in/profile/sign-out actions remain independent
 of the primary navigation. A page may add a genuinely contextual action (for example,
 **Back to trip** from Camera), but it must not reproduce primary navigation links.

@@ -16,6 +16,7 @@ OPEN_PAGES = (
     "destination_comparison",
     "same_amount_destinations",
     "is_it_enough",
+    "price_check",
     "usual_day",
     "money_feel",
     "shopping_calculation",

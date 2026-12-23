@@ -17,6 +17,7 @@ let deviceTripsModule: Promise<typeof import("./behaviors/device-trips")> | null
 let rateChartModule: Promise<typeof import("./behaviors/rate-chart")> | null = null;
 let barcodeScannerModule: Promise<typeof import("./behaviors/shopping-barcode-scanner")> | null =
   null;
+let pricePhotoModule: Promise<typeof import("./behaviors/price-photo")> | null = null;
 let keepsakeModule: Promise<typeof import("./behaviors/keepsake")> | null = null;
 
 function contains(root: EnhancementRoot, selector: string): boolean {
@@ -79,6 +80,15 @@ function loadShoppingBarcodeScanner(root: EnhancementRoot): void {
     .catch((error: unknown) => reportEnhancementFailure("Shopping barcode scanner", error));
 }
 
+function loadPricePhotos(root: EnhancementRoot): void {
+  if (!contains(root, "form[data-price-photo]")) return;
+
+  pricePhotoModule ??= import("./behaviors/price-photo");
+  void pricePhotoModule
+    .then((module) => module.enhancePricePhotos())
+    .catch((error: unknown) => reportEnhancementFailure("Price photo", error));
+}
+
 function loadKeepsake(root: EnhancementRoot): void {
   if (!contains(root, "[data-family-words], [data-print-page], [data-share-picture]")) return;
 
@@ -110,6 +120,7 @@ export function loadEnhancements(root: EnhancementRoot = document): void {
   loadLocalSavedState(root);
   loadDeviceTrips(root);
   loadOfflineTrip(root);
+  loadPricePhotos(root);
   loadKeepsake(root);
   loadRateCharts(root);
   loadShoppingBarcodeScanner(root);

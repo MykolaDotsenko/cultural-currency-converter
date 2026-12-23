@@ -12,6 +12,8 @@ from apps.culture.provenance import is_valid_provenance_url
 PRICE_CONTEXT_MAX_AGE = timedelta(days=730)
 # As many kinds of purchase as a place can show, one price each.
 MAX_PRICE_KINDS = 8
+# From this spread on, a range is too wide for its two ends to say much together.
+WIDE_RANGE_RATIO = 3
 
 
 class TypicalPriceUnit(models.TextChoices):

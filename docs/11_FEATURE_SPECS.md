@@ -25,7 +25,6 @@ Scores (0–100) are the review's judgement of how much a feature adds to distin
 | ID | Feature | Score | Effect on uniqueness | Needs first |
 | --- | --- | --- | --- | --- |
 | T-01 | Launch on a persistent database | 100 | none, but nothing counts without it | owner access to Render |
-| T-04 | Camera: is this price usual here? | 93 | raises | nothing |
 | T-06 | More cities | 90 | supports | sources, photographs |
 | T-07 | Push and email reminders | 89 | keeps up | T-01, scheduler |
 | T-09 | "Where 100 goes further" collections | 87 | raises | nothing |
@@ -37,7 +36,7 @@ Scores (0–100) are the review's judgement of how much a feature adds to distin
 | T-19 | Travel Pro | 68 | none | T-17, T-18 |
 | T-23 | Partner links | 45 | none | T-19 |
 
-Suggested order: T-01 → T-04 → T-09, T-17 → T-07 → T-06, T-13 → T-11, T-12 → the rest.
+Suggested order: T-01 → T-09, T-17 → T-07 → T-06, T-13 → T-11, T-12 → the rest.
 
 ---
 
@@ -50,22 +49,6 @@ Suggested order: T-01 → T-04 → T-09, T-17 → T-07 → T-06, T-13 → T-11, 
 **Build:** follow the runbook. The owner confirms that `DATABASE_URL` is set and points to persistent PostgreSQL, without sharing its value. Then run the persistence drill with a disposable account.
 
 **Done when:** a test trip survives a restart and a second release; initial migrations do not repeat; backup and restore are proven; the deployed revision equals `master`.
-
-## T-04 — Camera: is this price usual here?
-
-**Outcome:** a photo of a menu gives "Lunch here usually costs 900–1500 yen. This one is above that."
-
-**Today:** the camera reads an amount, the person confirms it, and it converts or joins the trip's spending. It opens only from a saved budget and compares the price with nothing.
-
-**Build:**
-
-- After the amount is confirmed, the person picks what it is: coffee, meal, ride, groceries, museum, taxi or a night's stay. A suggestion may be preselected, never applied silently.
-- Compare with the published row for the city, or the country with that label. Answer: below, within or above the usual range, with the range, its place, source and date.
-- An entry from the city guide and the main menu, not only from a saved trip.
-
-**Boundaries:** no "overpriced", "scam" or "tourist price". No comparison when the range is too wide to help (the rule behind "At least" today) or the row is out of date. The image stays temporary (ADR-020) and the AI limit applies.
-
-**Done when:** a wrong category can be changed without a new photo; every branch, including "we have no price for this", has a test; the AI provider being down still leaves manual entry with the same comparison.
 
 ## T-06 — More cities
 
@@ -179,12 +162,12 @@ Most tasks above bring the product up to the market. Six ideas joined the plan o
 
 | ID | Idea | Score | Closest found elsewhere | Needs first |
 | --- | --- | --- | --- | --- |
-| P-01 | Traveller price notes | 94 | Fair Price uses traveller reports with an AI estimate | T-01, T-04 |
+| P-01 | Traveller price notes | 94 | Fair Price uses traveller reports with an AI estimate | T-01 |
 | P-03 | Price in working time | 86 | published studies, mostly from 2015–2018 | wage source |
 
 "Found" means the search results of 23 December 2026, not a full market study. Figures in the example sentences are illustrative unless a task says otherwise.
 
-Order: P-01 after T-04; P-03 when a wage source is approved.
+Order: P-01 after T-01; P-03 when a wage source is approved.
 
 ### P-01 — Traveller price notes
 
@@ -192,7 +175,7 @@ Order: P-01 after T-04; P-03 when a wage source is approved.
 
 **Build:**
 
-- After a camera or manual price check (T-04), one optional question: "Add this price for other travellers?" Off by default, asked each time.
+- After a price check (`/price-check/`), one optional question: "Add this price for other travellers?" Off by default, asked each time.
 - A note keeps the city, the category, the amount and the month. No photo, shop name, exact time, account or device is shown or exported.
 - Notes appear only as a range, after at least ten notes from different people within twelve months, with the count and the period.
 - The range is a separate row under the published price. It never overwrites `TypicalPrice` and never enters a verdict until its own quality rule is approved.

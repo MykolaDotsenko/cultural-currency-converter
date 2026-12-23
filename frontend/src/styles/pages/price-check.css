@@ -1,0 +1,255 @@
+/* Loaded only by /price-check/, on top of the form styles it shares with the usual day. */
+@import "../answer-hero.css";
+@import "../price-scale.css";
+
+.qa-shell .qa-price-check__note {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2.6vw, 1.6rem);
+  line-height: 1.3;
+}
+
+/* A sentence of an answer, not one word: smaller, and it shrinks with the screen. */
+.qa-shell .qa-price-check .qa-answer-hero__plate > h1 {
+  font-size: min(clamp(2.2rem, 5.4vw, 3.9rem), 10.4vw);
+  text-wrap: balance;
+}
+
+.qa-price-check__why {
+  display: grid;
+  gap: var(--qa-space-4);
+}
+
+.qa-price-check__why > p {
+  max-inline-size: 46rem;
+  margin: 0;
+}
+
+.qa-price-check__ask {
+  display: grid;
+  gap: clamp(1.25rem, 3vw, 2rem);
+  align-items: start;
+}
+
+@media (min-width: 60rem) {
+  .qa-price-check__ask:has(> .qa-price-photo) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 19rem);
+  }
+
+  .qa-price-check__ask:has(> .qa-price-photo:first-child) {
+    grid-template-columns: minmax(0, 19rem) minmax(0, 1fr);
+  }
+}
+
+.qa-price-photo {
+  display: grid;
+  gap: var(--qa-space-4);
+  align-content: start;
+}
+
+.qa-price-photo > p {
+  margin: 0;
+}
+
+/* The whole frame is the button; the real file field stays reachable under it. */
+.qa-price-photo__pick {
+  display: grid;
+  gap: var(--qa-space-3);
+  place-content: center;
+  justify-items: center;
+  min-block-size: clamp(8.5rem, 24vw, 13rem);
+  padding: var(--qa-space-5);
+  border: 1px dashed var(--color-border-control);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+
+.qa-price-photo__pick:hover {
+  border-color: var(--color-brand);
+  color: var(--color-brand);
+}
+
+.qa-price-photo .qa-field:focus-within .qa-price-photo__pick {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.qa-price-photo__pick svg {
+  inline-size: 2.75rem;
+  fill: none;
+  stroke: var(--qa-accent-metal);
+  stroke-width: 1.4;
+}
+
+/* With scripts, choosing a photo is enough, so the field and its button step back. */
+.qa-price-photo[data-ready] .qa-file-input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+}
+
+.qa-price-photo[data-ready] .qa-field {
+  position: relative;
+}
+
+.qa-price-photo[aria-busy="true"] .qa-price-photo__pick {
+  border-style: solid;
+  color: var(--color-muted);
+  cursor: progress;
+}
+
+.qa-price-check__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: var(--qa-space-4) var(--qa-space-5);
+  align-items: end;
+}
+
+/* The one thing a person has to type is the largest thing in the form. */
+.qa-price-check__amount {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 47.99rem) {
+  .qa-price-check__fields > :nth-child(2) {
+    grid-column: 1 / -1;
+  }
+}
+
+.qa-price-check__fields .qa-text-input {
+  block-size: auto;
+  padding-block: 0.15em;
+  border-block-end-color: var(--color-border-control);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 2.8rem);
+  font-variant-numeric: lining-nums;
+}
+
+.qa-price-check__items {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.qa-price-check__items > legend {
+  padding: 0;
+  font-family: var(--font-display);
+}
+
+.qa-price-check__items > div,
+.qa-price-check__read ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qa-space-3);
+  margin: var(--qa-space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+nav.qa-price-check__items > div {
+  margin-block-start: 0;
+}
+
+.qa-price-check__items :is(button, a),
+.qa-price-check__read a {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 var(--qa-space-2);
+  align-items: baseline;
+  max-inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding: 0.6rem min(1.1rem, 5vw);
+  border: 1px solid var(--color-border-control);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.qa-price-check__items :is(button, a):hover,
+.qa-price-check__read a:hover {
+  border-color: var(--color-brand);
+  color: var(--color-brand);
+}
+
+.qa-price-check__items small {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+.qa-price-check__items [aria-pressed="true"],
+.qa-price-check__read [aria-current] {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-canvas);
+}
+
+.qa-price-check__items [aria-pressed="true"] small {
+  color: inherit;
+}
+
+.qa-price-check__read > p {
+  margin: var(--qa-space-3) 0 0;
+}
+
+.qa-price-check__candidates {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qa-price-check__candidates > li + li {
+  margin-block-start: var(--qa-space-5);
+  padding-block-start: var(--qa-space-5);
+  border-block-start: 1px solid var(--qa-hairline);
+}
+
+.qa-price-check__candidates form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qa-space-4) var(--qa-space-5);
+  align-items: end;
+}
+
+.qa-price-check__candidates .qa-field {
+  flex: 1 1 14rem;
+}
+
+.qa-price-check__candidates .qa-text-input {
+  block-size: auto;
+  padding-block: 0.15em;
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 5vw, 2.4rem);
+  font-variant-numeric: lining-nums;
+}
+
+.qa-price-check__confirm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qa-space-3);
+}
+
+.qa-price-photo--alone {
+  max-inline-size: 34rem;
+}
+
+.qa-price-check__board {
+  display: grid;
+  gap: var(--qa-space-4);
+}
+
+@media (forced-colors: active) {
+  .qa-price-check__items [aria-pressed="true"],
+  .qa-price-check__read [aria-current] {
+    outline: 2px solid Highlight;
+  }
+}

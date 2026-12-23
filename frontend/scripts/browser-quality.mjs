@@ -43,6 +43,7 @@ const SURFACES = [
     name: "enough",
     path: "/enough/?amount=600&currency=EUR&there=JP:tokyo&days=4&people=2",
   },
+  { name: "price-check", path: "/price-check/?there=JP:tokyo&home=EUR" },
   { name: "money-feel", path: "/money-feel/?home=FI:helsinki&there=JP:tokyo" },
   { name: "trip-in-year", path: "/time-machine/trip/?from=FI&to=JP&amount=600&year=1971" },
   { name: "family-sum", path: "/time-machine/family/?country=IT&year=1965&amount=80000" },
@@ -53,6 +54,16 @@ const SURFACES = [
   { name: "account-signup", path: "/accounts/signup/" },
   { name: "rate-series", path: "/_design/rate-series/" },
 ];
+
+// A small picture for the test-only camera reader, which always finds 4800 in the local money.
+const QA_PRICE_PHOTO = {
+  name: "qa-price.png",
+  mimeType: "image/png",
+  buffer: Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAAKUlEQVR4nO3NMQEAAAjDMMC/52ECvlRA00nqs3m9AwAAAAAAAAAAgMMWx/EDPS4YA2MAAAAASUVORK5CYII=",
+    "base64",
+  ),
+};
 
 function assertBrowserConfiguration() {
   if (!browserType) {
@@ -2525,27 +2536,24 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
   // deterministic extractor. The image still goes through decode/re-encode,
   // candidate signing, explicit user confirmation and a separate spend POST.
   await page.getByRole("link", { name: "Scan a price", exact: true }).click();
-  await page.getByRole("heading", { name: "Scan a visible price", level: 1 }).waitFor();
-  await page.locator('input[type="file"]').setInputFiles({
-    name: "qa-price.png",
-    mimeType: "image/png",
-    buffer: Buffer.from(
-      "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAAKUlEQVR4nO3NMQEAAAjDMMC/52ECvlRA00nqs3m9AwAAAAAAAAAAgMMWx/EDPS4YA2MAAAAASUVORK5CYII=",
-      "base64",
-    ),
-  });
+  await page.getByRole("heading", { name: "Scan a price", exact: true, level: 1 }).waitFor();
+  await page.locator("form[data-price-photo][data-ready]").waitFor();
+  // Choosing the photo is enough: the page sends it by itself.
   await Promise.all([
     page.waitForResponse(
       (response) =>
         response.request().method() === "POST" &&
         /\/saved\/scenarios\/\d+\/camera\/$/.test(new URL(response.url()).pathname),
     ),
-    page.getByRole("button", { name: "Extract visible amounts", exact: true }).click(),
+    page.locator('input[type="file"]').setInputFiles(QA_PRICE_PHOTO),
   ]);
-  await page.getByRole("heading", { name: "Choose and confirm a candidate", level: 2 }).waitFor();
-  await page.getByRole("heading", { name: "4800 JPY", level: 3 }).waitFor();
+  await page.getByRole("heading", { name: "Is this the amount?", level: 2 }).waitFor();
   assert(
-    (await page.getByText("Image processing is ephemeral", { exact: true }).count()) === 1,
+    (await page.getByLabel("Amount in JPY").inputValue()) === "4800",
+    "camera/e2e: the amount read from the photo is not offered for correction",
+  );
+  assert(
+    (await page.getByText("We do not keep the photo.", { exact: false }).count()) === 1,
     "camera/e2e: ephemeral-processing privacy boundary is missing",
   );
   await assertAxe(page, "camera/e2e/candidate");
@@ -2556,23 +2564,21 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
         response.request().method() === "POST" &&
         /\/saved\/scenarios\/\d+\/camera\/$/.test(new URL(response.url()).pathname),
     ),
-    page.getByRole("button", { name: "Confirm this amount", exact: true }).click(),
+    page.getByRole("button", { name: "This is right", exact: true }).click(),
   ]);
   await page.getByRole("heading", { name: "4800 JPY", level: 1 }).waitFor();
-  await page
-    .getByRole("heading", { name: "Ready for an explicit spend handoff", level: 2 })
-    .waitFor();
+  // The confirmed amount can be put beside checked prices without leaving the page.
+  await page.getByRole("link", { name: "Meal", exact: true }).click();
+  await page.locator("#price-check-short [data-price-standing]").waitFor();
   assert(
-    (await page
-      .getByText("The uploaded image itself was not persisted.", { exact: false })
-      .count()) >= 1,
+    (await page.getByText("We did not keep your photo.", { exact: false }).count()) >= 1,
     "camera/e2e: confirmation page lost the no-raw-media persistence boundary",
   );
   await assertAxe(page, "camera/e2e/confirmed");
 
   await Promise.all([
     page.waitForURL((url) => /^\/saved\/scenarios\/\d+\/$/.test(url.pathname)),
-    page.getByRole("button", { name: "Add to trip budget", exact: true }).click(),
+    page.getByRole("button", { name: "Add to my spending", exact: true }).click(),
   ]);
   await page.getByText("4800 JPY added to your spending.", { exact: true }).waitFor();
 
@@ -3995,6 +4001,50 @@ async function assertEnoughFlow(page, consoleErrors) {
   consoleErrors.splice(0, consoleErrors.length, ...unexpected);
 }
 
+async function assertPriceCheckFlow(page, consoleErrors) {
+  const answer = page.locator("h1[data-price-standing]");
+  await page.locator("[name=amount]").fill("3000");
+  await page.locator("#item-meal").click();
+  await answer.getByText("Above the usual range").waitFor();
+  await waitForSettledPage(page);
+  assert(page.url().includes("item=meal"), "price-check: the address does not hold the answer");
+  assert(
+    await answer.evaluate((title) => title.getBoundingClientRect().top >= 0),
+    "price-check: the answer opened above the visible part of the page",
+  );
+  await assertAxe(page, "price-check/answer");
+
+  // Another kind of thing and another number need no new price.
+  await page.locator("[name=count]").selectOption("3");
+  await answer.getByText("3 meals").waitFor();
+  await page.locator("#item-coffee").click();
+  await answer.getByText("3 coffees").waitFor();
+  await waitForSettledPage(page);
+
+  // A mistake is named in place of the old answer. The browser reports the 422 as an error.
+  await page.locator("[name=amount]").fill("a lot");
+  await page.locator("[name=amount]").press("Enter");
+  await page.locator("#price-check-errors").waitFor();
+  assert((await answer.count()) === 0, "price-check: an old answer stayed beside a mistake");
+  await assertAxe(page, "price-check/error");
+  const unexpected = consoleErrors.filter((text) => !text.includes("422"));
+  consoleErrors.splice(0, consoleErrors.length, ...unexpected);
+
+  // A photo is sent as soon as it is chosen, and its amount waits for the person.
+  await page.locator("form[data-price-photo][data-ready]").waitFor();
+  await page.locator('input[type="file"]').setInputFiles(QA_PRICE_PHOTO);
+  await page.getByRole("heading", { name: "Is this the price?" }).waitFor();
+  assert((await answer.count()) === 0, "price-check: a photo was compared before it was confirmed");
+  assert(
+    (await page.locator("[name=amount]").inputValue()) === "4800",
+    "price-check: the amount from the photo is not in the form",
+  );
+  await assertAxe(page, "price-check/photo");
+  await page.locator("#item-meal").click();
+  await answer.getByText("4800 JPY").waitFor();
+  await waitForSettledPage(page);
+}
+
 async function assertUsualDayFlow(page, consoleErrors) {
   await page.locator("#more-coffee").click();
   const title = page.locator("#usual-day-sum-title");
@@ -4832,6 +4882,7 @@ const activeSurfaces =
           "time-machine",
           "usual-day",
           "enough",
+          "price-check",
           "money-feel",
           "trip-in-year",
           "family-sum",
@@ -4953,6 +5004,7 @@ try {
         if (surface.name === "shopping") await assertShoppingFlow(page);
         if (surface.name === "usual-day") await assertUsualDayFlow(page, consoleErrors);
         if (surface.name === "enough") await assertEnoughFlow(page, consoleErrors);
+        if (surface.name === "price-check") await assertPriceCheckFlow(page, consoleErrors);
         if (surface.name === "money-feel") await assertMoneyFeelFlow(page);
         if (surface.name === "trip-in-year") await assertTripInYearFlow(page);
         if (surface.name === "family-sum") await assertFamilySumFlow(page);

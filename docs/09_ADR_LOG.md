@@ -216,7 +216,7 @@ Historical and currency-only conversions do not silently receive current destina
 
 User-selected Camera media is processed only after explicit action, normalized in memory and not persisted by the application. Before any external multimodal call, the image is decoded, size/pixel bounded, orientation-normalized, metadata-stripped and re-encoded. Provider output is restricted to a project-owned monetary candidate schema.
 
-An extracted value is not financial truth. Explicit currency conflicts are blocked and the user must confirm or correct the amount before a short-lived scope-bound confirmation token is created. This token contains no source image, merchant text, receipt body or banking identifier. Camera extraction itself does not write `SavedScenarioSpendEntry`; persistence is a separate explicit **Add to trip budget** handoff through the existing idempotent spend service, using the token's signed confirmation id as the submission key.
+An extracted value is not financial truth. Explicit currency conflicts are blocked and the user must confirm or correct the amount before a short-lived scope-bound confirmation token is created. This token contains no source image, merchant text, receipt body or banking identifier. Camera extraction itself does not write `SavedScenarioSpendEntry`; persistence is a separate explicit **Add to my spending** step through the existing idempotent spend service, using the token's signed confirmation id as the submission key.
 
 **Why:** receipts, ATM screens and screenshots may contain sensitive information, while OCR/multimodal extraction is probabilistic. Ephemeral processing plus confirmation keeps sensitive media out of durable state and prevents model output from becoming silent financial input.
 
@@ -391,7 +391,7 @@ People come with "Is this enough?", "Is this price normal?" and "Where does it g
 
 **Risk:** 1.5 is a judgement, not a measured limit. Examples are few, and many come from crowdsourced sources. Test the wording with real people before wide release.
 
-**In force:** the answer about enough shipped first, in `apps/exchange/enough.py`, together with the matching changes in the product documents and the AI instructions. The other three answers are allowed but not built; until each ships, its pages keep the earlier rules.
+**In force:** the answer about enough shipped first, in `apps/exchange/enough.py`, together with the matching changes in the product documents and the AI instructions. The answer about a usual price followed in `apps/exchange/price_check.py`. A range too wide to say anything about a price inside it still answers for a price outside it, and a place with only one checked price compares with that price instead of calling it a range. The other two answers are allowed but not built; until each ships, its pages keep the earlier rules.
 
 ## ADR-031 — A family's words travel in the link, not in the database
 

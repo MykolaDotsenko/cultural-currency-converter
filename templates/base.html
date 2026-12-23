@@ -57,6 +57,9 @@
                href="{% url 'destination_comparison' %}"
                {% if route == 'destination_comparison' %}aria-current="page"{% endif %}>Compare</a>
             <a class="qa-primary-nav__link"
+               href="{% url 'price_check' %}"
+               {% if route == 'price_check' %}aria-current="page"{% endif %}>Check</a>
+            <a class="qa-primary-nav__link"
                href="{% url 'explore' %}"
                {% if route == 'explore' %}aria-current="page"{% endif %}>Explore</a>
             <a class="qa-primary-nav__link"

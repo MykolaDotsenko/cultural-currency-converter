@@ -1,0 +1,25 @@
+{# Reads the amounts in one photo. The page then asks which of them is the price. #}
+<form method="post"
+      enctype="multipart/form-data"
+      action="{% url 'price_check_photo' %}"
+      class="qa-price-photo"
+      data-price-photo
+      novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="there" value="{{ form.there.value }}">
+  <input type="hidden" name="home" value="{{ form.home.value }}">
+  <h2 class="qa-day__heading">{% if check or needs_item %}Another photo{% else %}From a photo{% endif %}</h2>
+  {% include "components/exchange/photo_pick.html" with upload_form=photo_form %}
+  {% if photo_unavailable %}
+    <p class="qa-field__message qa-field__message--error" role="alert">
+      Photos cannot be read right now. Type the price instead: the answer is the same.
+    </p>
+  {% elif photo_refusal %}
+    <p class="qa-field__message qa-field__message--error" role="alert">
+      {{ photo_refusal.title }} {{ photo_refusal.detail }} You can type the price instead.
+    </p>
+  {% endif %}
+  <p class="qa-field__message">
+    Google’s AI reads only the amounts. We do not keep the photo. Leave card and account numbers out of it.
+  </p>
+</form>

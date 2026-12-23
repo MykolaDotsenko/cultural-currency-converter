@@ -35,6 +35,7 @@ from apps.exchange.web.places_share import (
     places_share_card_picture_view,
     places_share_card_view,
 )
+from apps.exchange.web.price_check import price_check_photo_view, price_check_view
 from apps.exchange.web.quick_phrase import quick_phrase_view
 from apps.exchange.web.same_amount import same_amount_destinations_view
 from apps.exchange.web.share import (
@@ -95,6 +96,14 @@ def is_it_enough(request: HttpRequest) -> HttpResponse:
 
 def is_it_enough_picture(request: HttpRequest) -> HttpResponse:
     return enough_picture_view(request, latest_gateway_factory=build_latest_quote_gateway)
+
+
+def price_check(request: HttpRequest) -> HttpResponse:
+    return price_check_view(request, latest_gateway_factory=build_latest_quote_gateway)
+
+
+def price_check_photo(request: HttpRequest) -> HttpResponse:
+    return price_check_photo_view(request)
 
 
 def usual_day(request: HttpRequest) -> HttpResponse:

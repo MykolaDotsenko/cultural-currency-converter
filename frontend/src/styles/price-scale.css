@@ -1,0 +1,80 @@
+/* One price on one line, beside the prices we checked. Imported by the pages that draw it. */
+
+.qa-price-scale {
+  display: grid;
+  gap: var(--qa-space-2);
+  max-inline-size: 46rem;
+  margin: 0;
+}
+
+.qa-price-scale svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+}
+
+.qa-price-scale__track {
+  fill: var(--color-border-control);
+}
+
+.qa-price-scale__range {
+  fill: var(--qa-accent-metal);
+}
+
+.qa-price-scale__price {
+  fill: var(--color-ink);
+  stroke: var(--color-canvas);
+  stroke-width: 3;
+}
+
+.qa-price-scale figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qa-space-1) var(--qa-space-6);
+}
+
+.qa-price-scale__key {
+  display: inline-flex;
+  gap: var(--qa-space-2);
+  align-items: center;
+}
+
+.qa-price-scale__key::before {
+  flex: none;
+  inline-size: 0.8rem;
+  block-size: 0.8rem;
+  border-radius: 50%;
+  background: var(--color-ink);
+  content: "";
+}
+
+.qa-price-scale__key--range::before {
+  inline-size: 1.4rem;
+  border-radius: 3px;
+  background: var(--qa-accent-metal);
+}
+
+.qa-price-short {
+  display: grid;
+  gap: var(--qa-space-3);
+}
+
+.qa-price-short > p {
+  margin: 0;
+}
+
+.qa-price-short__word {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+@media (forced-colors: active) {
+  .qa-price-scale svg,
+  .qa-price-scale__key::before {
+    forced-color-adjust: none;
+  }
+}

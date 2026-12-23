@@ -342,7 +342,7 @@ After the user confirms or corrects an extracted amount:
 
 1. the page shows the confirmed destination-currency amount;
 2. no spend is written yet;
-3. **Add to trip budget** performs a separate CSRF-protected POST;
+3. **Add to my spending** performs a separate CSRF-protected POST;
 4. the server reloads and verifies the short-lived scenario-scoped signed confirmation token;
 5. the signed token—not an editable amount field—is the authoritative handoff value;
 6. the existing idempotent saved-scenario spend service records only amount, source and timestamp;
@@ -412,9 +412,13 @@ The Camera flow for saved budget scenarios is explicit end to end:
 - an explicit detected currency that conflicts with the saved scenario currency cannot cross the confirmation boundary;
 - the user can correct the amount before confirmation;
 - confirmation creates a short-lived signed amount/currency/scope token with a unique confirmation id and still performs no spend write;
-- **Add to trip budget** is a second explicit action that re-verifies the token and persists through the same idempotent Trip Budget Remaining contract used by manual spend;
+- **Add to my spending** is a second explicit action that re-verifies the token and persists through the same idempotent Trip Budget Remaining contract used by manual spend;
 - replaying one confirmation cannot double-count spend, while a separately confirmed identical amount remains a separate user action.
 
+
+### Is this a usual price?
+
+**Check** in the menu opens one screen: a frame that takes a photo, a price field and seven things a price can be for. The thing is the button: naming it gives the answer, so there is no separate step to confirm. After a photo the form comes first and asks "Is this the price?"; other amounts in the photo are one tap each. The answer opens at the top with the range drawn on one line under it, and another thing, city or number needs no new photo. Choosing a photo sends it by itself; it is made smaller on the device first, because people use this on a connection abroad. Without scripts the same photo form has a button. When photos cannot be read, the page says so and the typed price gives the same answer.
 
 ### A cover for a saved trip
 

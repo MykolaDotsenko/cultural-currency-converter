@@ -1,51 +1,54 @@
 {% extends "base.html" %}
+{% load vite %}
 {% block title %}Amount confirmed · {{ scenario.title|default:scenario.get_kind_display }}{% endblock %}
 {% block head_meta %}
   <meta name="robots" content="noindex">
+  {% vite_asset "frontend/src/styles/pages/usual-day.css" %}
+  {% vite_asset "frontend/src/styles/pages/price-check.css" %}
 {% endblock %}
 {% block header_context_actions %}
   <a class="qa-header-link"
      href="{% url 'saved_scenario_detail' scenario.pk %}">Back to trip</a>
 {% endblock %}
 {% block content %}
-  <section class="qa-foundation-intro" aria-labelledby="camera-confirmed-title">
-    <p class="qa-foundation-kicker">Camera · confirmed by you</p>
-    <h1 id="camera-confirmed-title">
-      {{ confirmed_amount_display }} {{ scenario.destination_currency.code }}
-    </h1>
-    <p class="qa-foundation-lede">
-      This amount passed the explicit user-confirmation boundary. The uploaded image itself was not
-      persisted.
-    </p>
-  </section>
-  <div class="qa-saved-state">
-    <section class="qa-saved-section" aria-labelledby="camera-confirmation-status">
-      <div class="qa-saved-section__heading">
-        <div>
-          <p class="qa-foundation-kicker">Confirmation state</p>
-          <h2 id="camera-confirmation-status">Ready for an explicit spend handoff</h2>
-          <p>
-            Confirmation does not silently change your trip budget. The amount is represented by a
-            short-lived signed token so the next explicit action can prove what you confirmed
-            without retaining the source image.
-          </p>
+  <div class="qa-day qa-price-check">
+    <header class="qa-day__intro">
+      <h1>{{ confirmed_amount_display }} {{ scenario.destination_currency.code }}</h1>
+      <p class="qa-foundation-lede">Not counted yet. Add it to what you have spent on this trip, or only look.</p>
+    </header>
+    <form method="post"
+          action="{% url 'add_confirmed_camera_spend' scenario.pk %}"
+          class="qa-price-check__confirm">
+      {% csrf_token %}
+      <input type="hidden"
+             name="confirmed_camera_token"
+             value="{{ confirmed_camera_token }}">
+      <button class="qa-primary-button" type="submit">Add to my spending</button>
+      <a class="qa-secondary-button"
+         href="{% url 'saved_scenario_detail' scenario.pk %}">Do not add it</a>
+    </form>
+    {% if usual_price %}
+      <section class="qa-day__form" aria-labelledby="usual-price-title">
+        <h2 id="usual-price-title"
+            class="qa-day__heading">Is it a usual price in {{ usual_price.city }}?</h2>
+        <nav class="qa-price-check__items" aria-label="What the price is for">
+          <div>
+            {% for item in usual_price.choices %}
+              <a href="{{ item.url }}"
+                 hx-get="{{ item.url }}&amp;view=short"
+                 hx-target="#price-check-short"
+                 hx-swap="outerHTML"
+                 hx-indicator="this">{{ item.name }}</a>
+            {% endfor %}
+          </div>
+        </nav>
+        <div id="price-check-short">
+          <p>Say what it is for. This changes nothing in your trip.</p>
         </div>
-      </div>
-      <form method="post"
-            action="{% url 'add_confirmed_camera_spend' scenario.pk %}"
-            class="qa-saved-row__actions">
-        {% csrf_token %}
-        <input type="hidden"
-               name="confirmed_camera_token"
-               value="{{ confirmed_camera_token }}">
-        <button class="qa-primary-button" type="submit">Add to trip budget</button>
-        <a class="qa-secondary-button"
-           href="{% url 'saved_scenario_detail' scenario.pk %}">Return without adding</a>
-      </form>
-    </section>
-    <p class="qa-saved-state__privacy">
-      Nothing is added until you choose <strong>Add to trip budget</strong>. The handoff stores only
-      the confirmed amount, destination currency, Camera confirmation source and timestamp.
+      </section>
+    {% endif %}
+    <p class="qa-field__message">
+      We did not keep your photo. Adding saves only the amount, its currency and the time.
     </p>
   </div>
 {% endblock %}

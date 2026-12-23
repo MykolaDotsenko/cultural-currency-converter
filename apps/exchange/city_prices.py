@@ -11,7 +11,7 @@ from django.db.models import Prefetch
 
 from apps.countries.models import City, CountryCurrency, Currency
 from apps.culture.models import TypicalPrice
-from apps.culture.price_quality import PRICE_CONTEXT_MAX_AGE
+from apps.culture.price_quality import MAX_PRICE_KINDS, PRICE_CONTEXT_MAX_AGE
 from apps.culture.services import (
     TypicalPriceContext,
     current_reviewed_prices,
@@ -89,10 +89,10 @@ def city_for_currency(cities: dict[str, PricedCity], currency_code: str) -> str:
     return familiar or (matching[0] if matching else "")
 
 
-def current_city_prices(
+def place_prices(
     city: PricedCity, *, as_of: date, converted_amount: Decimal = Decimal(0)
 ) -> dict[str, TypicalPriceContext]:
-    """One current price per kind of purchase, observed in this city itself."""
+    """The city's own price of each kind, or the national one where the city has none."""
 
     prices = select_typical_prices(
         country=city.city.country,
@@ -100,9 +100,18 @@ def current_city_prices(
         currency_code=city.currency.code,
         converted_amount=converted_amount,
         as_of=as_of,
-        limit=8,
+        limit=MAX_PRICE_KINDS,
     )
-    return {price.category: price for price in prices if price.city_slug == city.city.slug}
+    return {price.category: price for price in prices}
+
+
+def current_city_prices(
+    city: PricedCity, *, as_of: date, converted_amount: Decimal = Decimal(0)
+) -> dict[str, TypicalPriceContext]:
+    """One current price per kind of purchase, observed in this city itself."""
+
+    prices = place_prices(city, as_of=as_of, converted_amount=converted_amount)
+    return {kind: price for kind, price in prices.items() if price.city_slug == city.city.slug}
 
 
 def prices_by_city(
