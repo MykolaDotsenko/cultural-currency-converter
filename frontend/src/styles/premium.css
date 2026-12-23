@@ -854,7 +854,7 @@ h3 {
 /* Saved/account surfaces: lists and form rhythm instead of dashboard cards. */
 .qa-saved-state {
   max-width: 70rem;
-  gap: var(--qa-space-16);
+  gap: var(--qa-space-12);
 }
 
 .qa-saved-section {

@@ -241,7 +241,7 @@ def test_saved_place_reentry_resolves_current_currency_instead_of_storing_snapsh
 
     assert response.status_code == 200
     assert f'data-account-place-id="{place.pk}"'.encode() in response.content
-    assert b"Current primary currency SEK" in response.content
+    assert b"Currency: SEK" in response.content
     assert b"destination_currency=SEK" in response.content
 
 
@@ -383,8 +383,8 @@ def test_saved_comparison_delete_and_saved_page_are_owner_scoped(
     body = page.content.decode()
     assert f'data-saved-comparison-id="{own.pk}"' in body
     assert f'data-saved-comparison-id="{hidden.pk}"' not in body
-    assert "Reopen inputs" in body
-    assert "Re-check now" in body
+    assert "Reopen saved comparison" in body
+    assert "Compare again" in body
     assert 'action="/compare/"' in body
     assert 'name="amount" value="500"' in body
     assert 'name="left_destination" value="JP:tokyo"' in body
@@ -429,9 +429,8 @@ def test_signed_in_saved_page_exposes_explicit_local_place_import_not_auto_migra
     response = client.get(reverse("saved_state"))
 
     assert response.status_code == 200
-    assert b"Import browser places to account" in response.content
-    assert b"Sign-in never uploads these automatically." in response.content
-    assert b"Import is an explicit, idempotent action" in response.content
+    assert b"Move places to my account" in response.content
+    assert b"They stay here until you move them." in response.content
     assert not SavedPlace.objects.filter(user=user).exists()
 
 

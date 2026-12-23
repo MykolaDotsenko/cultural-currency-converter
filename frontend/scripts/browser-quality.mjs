@@ -1598,7 +1598,7 @@ async function assertSavedStateFlow(page) {
 
   await page.getByRole("heading", { name: "Tokyo, Japan" }).waitFor();
   await page.getByRole("heading", { name: "EUR → JPY" }).waitFor();
-  await page.getByText("100 EUR → 17450 JPY", { exact: true }).waitFor();
+  await page.getByText("100 EUR → 17\u00a0450 JPY", { exact: true }).waitFor();
   await page.getByText("100 FIM → 21.35 USD", { exact: true }).waitFor();
 
   const savedPlaceRow = page.locator('[data-saved-place-id="JP:tokyo"]');
@@ -1781,7 +1781,7 @@ async function assertSavedStateFlow(page) {
     .click();
   await page.getByText("Place removed from this browser.", { exact: true }).waitFor();
   await page
-    .getByText("No saved places yet. Save a reviewed country or city from Explore.", {
+    .getByText("No saved places yet. Save a country or city from Explore.", {
       exact: true,
     })
     .waitFor();
@@ -1801,7 +1801,7 @@ async function assertSavedStateFlow(page) {
 
   await page.getByRole("button", { name: "Clear recent history" }).click();
   await page.getByText("Recent history cleared from this browser.", { exact: true }).waitFor();
-  await page.getByText("No recent conversions in this browser yet.", { exact: true }).waitFor();
+  await page.getByText("No recent conversions yet.", { exact: true }).waitFor();
   assert(
     await page.getByRole("button", { name: "Clear recent history" }).isHidden(),
     "saved-state: clear-recents action remained visible after the list became empty",
@@ -1888,13 +1888,13 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
     page.getByRole("button", { name: "Create account" }).click(),
   ]);
 
-  await page.getByRole("heading", { name: "Account recent history" }).waitFor();
+  await page.getByRole("heading", { name: "Recent conversions" }).waitFor();
   await page
-    .getByText("No account recent history. Browser-only history below stays on this device.", {
+    .getByText("Nothing here yet.", {
       exact: true,
     })
     .waitFor();
-  await page.getByText("100 EUR → 17450 JPY", { exact: true }).waitFor();
+  await page.getByText("100 EUR → 17\u00a0450 JPY", { exact: true }).waitFor();
   assert(
     (await page.locator("[data-account-recent-id]").count()) === 0,
     "account-history: sign-up silently imported browser-local recent history",
@@ -1905,7 +1905,7 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
   );
   await page.getByRole("heading", { name: "Tokyo, Japan" }).waitFor();
   const importPlaces = page.getByRole("button", {
-    name: "Import browser places to account",
+    name: "Move places to my account",
     exact: true,
   });
   await importPlaces.waitFor();
@@ -2117,7 +2117,7 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
       1,
     "account-history: remove action is missing row-specific accessible context",
   );
-  await page.getByText("100 EUR → 17450 JPY", { exact: true }).waitFor();
+  await page.getByText("100 EUR → 17\u00a0450 JPY", { exact: true }).waitFor();
   assert(
     await page
       .getByRole("button", { name: "Clear account history" })
@@ -2134,9 +2134,9 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
     (await page.locator("[data-account-recent-id]").count()) === 0,
     "account-history: clear action left account recent rows behind",
   );
-  await page.getByText("100 EUR → 17450 JPY", { exact: true }).waitFor();
+  await page.getByText("100 EUR → 17\u00a0450 JPY", { exact: true }).waitFor();
   await page
-    .getByText("No account recent history. Browser-only history below stays on this device.", {
+    .getByText("Nothing here yet.", {
       exact: true,
     })
     .waitFor();
@@ -3040,9 +3040,7 @@ async function assertNoJavaScriptSavedStateFallback(browser) {
     assert(savedResponse?.ok(), "no-js Saved & recent page failed");
     const savedPageText = await page.locator("body").innerText();
     assert(
-      savedPageText.includes(
-        "JavaScript is required to read browser-local saved places, saved pairs and recent history.",
-      ),
+      savedPageText.includes("JavaScript is needed to show what you saved in this browser."),
       "no-js Saved page did not expose the browser-local storage explanation",
     );
     assert(

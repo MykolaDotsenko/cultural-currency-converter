@@ -184,6 +184,13 @@
   gap: var(--qa-space-2);
 }
 
+button.qa-saved-row__text-action {
+  border: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
 .qa-saved-row__text-action {
   min-block-size: 2.75rem;
   display: inline-flex;
@@ -210,6 +217,105 @@
   border: 1px dashed var(--color-border-control);
   border-radius: var(--radius-lg);
   color: var(--color-muted);
+}
+
+/* An empty list is one quiet line, so that what is saved stays the loudest thing here. */
+.qa-saved-state .qa-saved-empty {
+  min-block-size: 0;
+  max-width: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--qa-space-3);
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.qa-saved-state .qa-saved-empty[hidden] {
+  display: none;
+}
+
+.qa-saved-state .qa-saved-list:empty {
+  display: none;
+}
+
+.qa-saved-state .qa-saved-row__actions {
+  max-inline-size: none;
+  align-items: center;
+}
+
+.qa-saved-state .qa-saved-row__actions .qa-primary-button {
+  min-inline-size: 0;
+}
+
+.qa-saved-state .qa-saved-row__actions .qa-secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qa-shell
+  .qa-saved-state
+  :is(
+    .qa-device-trip h3,
+    .qa-device-trip__sum,
+    .qa-device-trip__latest strong,
+    .qa-saved-row__copy h3,
+    .qa-saved-row__copy h4,
+    .qa-saved-section__heading h3
+  ) {
+  font-family: var(--font-display);
+  font-optical-sizing: none;
+  font-variant-numeric: lining-nums;
+  font-weight: 460;
+}
+
+.qa-shell .qa-saved-state .qa-saved-row__copy :is(h3, h4),
+.qa-shell .qa-saved-state .qa-saved-section__heading h3 {
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+
+.qa-saved-state .qa-saved-row__copy > :is(.qa-scenario-lifecycle, .qa-foundation-kicker) {
+  margin-block-end: var(--qa-space-3);
+}
+
+/* An empty status line stays a live region but takes no room. */
+.qa-saved-state .qa-saved-row__meta:empty {
+  position: absolute;
+}
+
+.qa-saved-state .qa-saved-section__heading[hidden] {
+  display: none;
+}
+
+.qa-shell .qa-saved-intro {
+  margin-block-end: var(--qa-space-6);
+}
+
+.qa-shell .qa-saved-intro h1 {
+  font-size: clamp(2.4rem, 5.5vw, 4rem);
+}
+
+.qa-shell .qa-saved-intro .qa-foundation-lede {
+  margin-block-start: var(--qa-space-4);
+  font-size: 1.05rem;
+}
+
+.qa-shell__main:has(> .qa-saved-intro) {
+  padding-block-start: clamp(1.5rem, 4vw, 3rem);
+}
+
+/* Routine storage news is for assistive technology and tests, not a line to read. */
+.qa-saved-state__storage-note[data-storage-tone="neutral"] {
+  position: absolute;
+  overflow: hidden;
+  inline-size: 1px;
+  block-size: 1px;
+  min-block-size: 0;
+  padding: 0;
+  clip-path: inset(50%);
 }
 
 .qa-saved-state__privacy {
@@ -267,6 +373,12 @@
   .qa-saved-row__actions > * {
     width: 100%;
     justify-content: center;
+  }
+
+  /* The main action keeps its own row; the quiet ones share the next. */
+  .qa-saved-state .qa-saved-row__actions > :not(.qa-primary-button) {
+    width: auto;
+    flex: 1 1 auto;
   }
 }
 
@@ -596,7 +708,7 @@
 }
 
 .qa-device-trip h3 {
-  font-size: 1.5rem;
+  font-size: 1.75rem;
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
@@ -606,8 +718,7 @@
 }
 
 .qa-device-trip__sum {
-  font-size: 1.2rem;
-  font-weight: 650;
+  font-size: 1.6rem;
 }
 
 .qa-device-trip__latest:not(:empty) p {
@@ -616,7 +727,7 @@
 
 .qa-device-trip__latest strong {
   display: block;
-  font-size: 1.2rem;
+  font-size: 1.6rem;
 }
 
 .qa-device-trip__actions {

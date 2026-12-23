@@ -104,7 +104,7 @@ class SavedCurrencyTests(TestCase):
         self.assertIn('data-account-currency-id="', content)
         self.assertIn("source_currency=EUR", content)
         self.assertIn("destination_currency=EUR", content)
-        self.assertIn("Import browser currencies to account", content)
+        self.assertIn("Move currencies to my account", content)
 
     def test_currency_options_are_loaded_explicitly(self):
         response = self.client.get(reverse("saved_currency_options"))

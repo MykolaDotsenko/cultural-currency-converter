@@ -169,8 +169,8 @@ class RecentHistoryWebTests(TestCase):
         response = self.client.get(reverse("saved_state"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Account recent history")
-        self.assertContains(response, "Browser-only history")
+        self.assertContains(response, "Recent conversions")
+        self.assertContains(response, "Recent on this device")
         self.assertContains(response, f'data-account-recent-id="{recent.pk}"')
         self.assertContains(response, 'aria-label="Repeat conversion: 10 EUR to JPY"')
         self.assertContains(response, 'aria-label="Compare destination: Japan"')
@@ -178,7 +178,7 @@ class RecentHistoryWebTests(TestCase):
         self.assertContains(response, 'aria-label="Swap conversion: 10 EUR to JPY"')
         self.assertContains(response, 'aria-label="Remove recent conversion: 10 EUR to JPY"')
         self.assertContains(response, "qa-destructive-button")
-        self.assertContains(response, "never uploaded automatically")
+        self.assertContains(response, "never uploaded on its own")
 
     def test_recent_plan_preserves_input_only_not_historical_rate(self):
         recent = self._create_recent(user=self.user)
@@ -233,7 +233,7 @@ class RecentHistoryWebTests(TestCase):
 
         response = self.client.get(reverse("saved_state"))
 
-        self.assertContains(response, "Off. No future conversions are added to your account.")
+        self.assertContains(response, "Off. New conversions are not kept in your account.")
         self.assertContains(response, f'data-account-recent-id="{recent.pk}"')
 
     def test_same_currency_converter_records_only_after_opt_in(self):

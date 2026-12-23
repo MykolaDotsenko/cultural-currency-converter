@@ -10,7 +10,6 @@
          {% if user.is_authenticated %}hidden{% endif %}>
   <div class="qa-saved-section__heading">
     <div>
-      <p class="qa-foundation-kicker">On this device</p>
       <h2 id="device-trips-title">Your trips</h2>
       {% if user.is_authenticated %}
         <p>
@@ -38,7 +37,7 @@
      hidden></p>
   <div class="qa-device-trips__list" data-device-trips-list></div>
   <p class="qa-saved-empty" data-device-trips-empty>
-    <span>Trips you save appear here. Convert an amount for a country you want to visit, then choose Save trip.</span>
+    <span>No trips yet. Convert an amount for a country you want to visit, then choose Save trip.</span>
     <a class="qa-saved-row__text-action" href="{% url 'converter' %}">Convert an amount</a>
   </p>
   {# Drafts come from an earlier version. They hold no rate and are drawn without the server. #}
