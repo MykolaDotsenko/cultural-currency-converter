@@ -33,6 +33,14 @@ class TripInYear:
     last_year: int
     # The year someone asked for when no rate exists for it.
     missing_year: int | None = None
+    # The stated budget at the latest yearly rate both countries have.
+    exchanged_now: Decimal = Decimal(0)
+
+    @property
+    def reach(self) -> Decimal:
+        """How far the budget went there then, compared with the same budget now."""
+
+        return self.journey.exchanged_then_today / self.exchanged_now
 
 
 def _photo_years(country_code: str) -> list[int]:
@@ -70,5 +78,10 @@ def build_trip_in_year(
         trip = build_trip(home, year=candidate, amount=amount, direction=DIRECTION_NOW)
         journey = build_journey(trip, there)
         if journey is not None:
-            return TripInYear(trip, journey, first, last, None if candidate == year else year)
+            # The journey first puts the sum into the prices of its own latest year. A traveller
+            # changes the budget they have, so here the stated sum crosses at that year's rate.
+            now = amount * journey.exchanged_today / journey.home_today
+            return TripInYear(
+                trip, journey, first, last, None if candidate == year else year, exchanged_now=now
+            )
     return None

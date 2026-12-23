@@ -116,8 +116,8 @@ def build_trip_in_year_component(view: TripInYear) -> dict[str, object]:
         "money_changed": trip.era.code != home.current_era.code,
         "exchanged_then": estimate_text(journey.exchanged_then, journey.era),
         "worth_today": estimate_text(journey.exchanged_then_today, there.current_era),
-        "exchanged_today": estimate_text(journey.exchanged_today, there.current_era),
-        "insight": reach_text(journey.reach),
+        "exchanged_today": estimate_text(view.exchanged_now, there.current_era),
+        "insight": reach_text(view.reach),
         "today_year": journey.today_year,
         "missing_year": view.missing_year,
         "first_year": view.first_year,
@@ -145,7 +145,7 @@ def build_trip_in_year_picture(view: TripInYear) -> SharePicture:
         lines=(
             f"As much as {estimate_text(journey.exchanged_then_today, there.current_era)} "
             "buys there now.",
-            reach_text(journey.reach),
+            reach_text(view.reach),
         ),
         footnote="An estimate from yearly prices and rates. Cultural Currency",
         ink=profile.note_hex if profile else DEFAULT_INK,

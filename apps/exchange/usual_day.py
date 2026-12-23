@@ -113,6 +113,10 @@ class MoneyRange:
         return MoneyRange(self.low * factor, self.high * factor)
 
 
+# Sums are shown rounded and prices are samples, so a smaller gap than this is no difference.
+CLEAR_GAP = Decimal("1.1")
+
+
 class DayDifference(StrEnum):
     """How two ranges of the same day sit beside each other."""
 
@@ -148,9 +152,9 @@ class PricedDay:
         if there is None:
             return None
         here = self.home.total
-        if there.high < here.low:
+        if there.high * CLEAR_GAP < here.low:
             return DayDifference.LOWER
-        if there.low > here.high:
+        if there.low > here.high * CLEAR_GAP:
             return DayDifference.HIGHER
         return DayDifference.OVERLAP
 

@@ -62,11 +62,17 @@ def _difference_text(priced: PricedDay, other: PlaceDay) -> str:
     home, there = priced.home.place.name, other.place.name
     match priced.difference(other):
         case DayDifference.LOWER:
-            return f"Even the dearest version of this day in {there} costs less than the cheapest in {home}."
+            return (
+                f"In the prices we have, even the dear version of this day in {there} "
+                f"costs less than the cheap one in {home}."
+            )
         case DayDifference.HIGHER:
-            return f"Even the cheapest version of this day in {there} costs more than the dearest in {home}."
+            return (
+                f"In the prices we have, even the cheap version of this day in {there} "
+                f"costs more than the dear one in {home}."
+            )
         case DayDifference.OVERLAP:
-            return "The two sums overlap, so it depends on where you go in each city."
+            return "The two sums meet or overlap, so it depends on where you go in each city."
         case _:
             return "No exchange rate right now, so each city keeps its own money."
 

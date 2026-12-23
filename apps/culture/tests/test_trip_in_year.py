@@ -7,7 +7,7 @@ import pytest
 from django.urls import reverse
 from PIL import Image
 
-from apps.culture.money_history import MONEY_COUNTRIES
+from apps.culture.money_history import MONEY_COUNTRIES, load_money_history
 from apps.culture.trip_in_year import build_trip_in_year, suggested_year
 from apps.culture.trip_in_year_presentation import country_using, trip_in_year_link
 
@@ -132,3 +132,16 @@ def test_links_carry_the_trips_own_amount_and_never_guess_a_euro_country():
     assert not trip_in_year_link(home="FI", there="JP", currency_code="USD", amount=Decimal(5))
     assert not trip_in_year_link(home="FI", there="PL", currency_code="EUR", amount=Decimal(5))
     assert (country_using("JPY"), country_using("EUR")) == ("JP", "")
+
+
+def test_the_budget_goes_now_as_stated_even_when_the_records_end_in_different_years():
+    # American prices end a year before British ones; the traveller still changes 600 pounds.
+    view = build_trip_in_year(
+        MONEY_COUNTRIES["GB"], MONEY_COUNTRIES["US"], amount=Decimal(600), year=1985
+    )
+
+    assert view is not None
+    pounds = load_money_history().usd_rate("GB", view.journey.today_year)
+    assert pounds is not None
+    assert abs(view.exchanged_now - 600 / pounds) < Decimal("0.01")
+    assert view.reach == view.journey.exchanged_then_today / view.exchanged_now

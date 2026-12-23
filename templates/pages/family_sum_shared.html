@@ -25,7 +25,10 @@
       {% else %}
         <h1>A sum our family remembers</h1>
       {% endif %}
-      {% if reported %}
+      {% if too_many_reports %}
+        <p class="qa-inline-alert"
+           role="status">Too many reports came from this connection. Please try again in ten minutes.</p>
+      {% elif reported %}
         <p class="qa-inline-alert" role="status">Thank you. {% if words_hidden %}The words are hidden while we look at them.{% else %}We have looked at these words before and left them up. Your report is noted.{% endif %}</p>
       {% elif words_hidden %}
         <p class="qa-story-page__note">The words on this page are hidden while we look at them.</p>

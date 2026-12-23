@@ -6,6 +6,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.urls import reverse
 from PIL import Image
 
@@ -185,3 +186,26 @@ def test_only_a_real_link_can_be_reported(client):
     assert client.post(reverse("report_family_sum"), {"t": "made-up"}).status_code == 404
     assert client.get(reverse("report_family_sum")).status_code == 405
     assert not FamilySumReport.objects.exists()
+
+
+def test_reports_from_one_address_are_limited_and_still_answered(client, shared, monkeypatch):
+    cache.clear()
+    monkeypatch.setattr("apps.culture.time_story_views._REPORTS_PER_WINDOW", 1)
+    first = client.post(reverse("report_family_sum"), {"t": _token(shared)})
+    other = client.post(reverse("share_family_sum"), _SUM | {"whose": "Another"})
+    second = client.post(reverse("report_family_sum"), {"t": _token(other)})
+
+    assert first.status_code == 200
+    assert second.status_code == 429
+    assert "try again in ten minutes" in _text(second)
+    assert FamilySumReport.objects.count() == 1
+
+
+def test_a_report_works_when_the_shared_cache_is_down(client, shared, monkeypatch):
+    def fail(*args, **kwargs):
+        raise ConnectionError("cache down")
+
+    monkeypatch.setattr("apps.culture.time_story_views.cache.add", fail)
+
+    assert client.post(reverse("report_family_sum"), {"t": _token(shared)}).status_code == 200
+    assert FamilySumReport.objects.get().words_hidden

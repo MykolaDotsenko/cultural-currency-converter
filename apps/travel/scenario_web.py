@@ -483,7 +483,7 @@ def _before_you_go(
     """Ways to get a feel for the place. They read the trip and never write to it."""
 
     destination = scenario.destination_country
-    if scenario.kind != SavedScenarioKind.BUDGET or destination is None or observation is None:
+    if scenario.kind == SavedScenarioKind.SHOPPING or destination is None or observation is None:
         return None
     home = scenario.source_country.iso2 if scenario.source_country is not None else ""
     slug = scenario.destination_city.slug if scenario.destination_city is not None else ""

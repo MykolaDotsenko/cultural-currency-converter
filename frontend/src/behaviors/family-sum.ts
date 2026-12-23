@@ -29,17 +29,20 @@ export function showWords(target: HTMLElement, text: string): void {
   target.hidden = !target.textContent;
 }
 
+// Kept outside the page: a page restored by Back has new elements that need their handlers again.
+const ready = new WeakSet<HTMLElement>();
+
 export function enhanceFamilySum(): void {
   for (const button of document.querySelectorAll<HTMLButtonElement>("[data-print-page]")) {
-    if (button.dataset.printReady === "true") continue;
-    button.dataset.printReady = "true";
+    if (ready.has(button)) continue;
+    ready.add(button);
     button.hidden = false;
     button.addEventListener("click", () => window.print());
   }
 
   const form = document.querySelector<HTMLFormElement>("form[data-family-words]");
-  if (!form || form.dataset.familyReady === "true") return;
-  form.dataset.familyReady = "true";
+  if (!form || ready.has(form)) return;
+  ready.add(form);
 
   const draft = readDraft();
   for (const name of FIELDS) {

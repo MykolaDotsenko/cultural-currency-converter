@@ -7,11 +7,15 @@ nothing here calculates money.
 
 from __future__ import annotations
 
+import bisect
+import math
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass, replace
 from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
+from typing import Any
 
 from django.http import HttpResponse
 from PIL import Image, ImageDraw, ImageFont, ImageOps
@@ -133,9 +137,27 @@ def _write(
         x += font.getlength(part)
 
 
+def _pieces(text: str, role: str, size: int, weight: int, width: float) -> Iterator[str]:
+    """The words of a text, with any word wider than the column cut to fit it."""
+
+    for word in text.split(" "):
+        while _length(word, role, size, weight) > width:
+            fits = max(
+                1,
+                bisect.bisect_right(
+                    range(1, len(word)),
+                    width,
+                    key=lambda end, word=word: _length(word[:end], role, size, weight),
+                ),
+            )
+            yield word[:fits]
+            word = word[fits:]
+        yield word
+
+
 def _wrap(text: str, role: str, size: int, weight: int, width: float, limit: int) -> list[str]:
     rows: list[str] = []
-    for word in text.split(" "):
+    for word in _pieces(text, role, size, weight, width):
         joined = f"{rows[-1]} {word}" if rows else word
         if rows and _length(joined, role, size, weight) <= width:
             rows[-1] = joined
@@ -191,15 +213,18 @@ def _rosette(code: str, radius: int) -> Image.Image:
     draw = ImageDraw.Draw(mask)
     ratio = radius * scale / VIEW_RADIUS
     for ring in currency_engraving(code).rings:
-        curve = Image.new("L", (side, side), 0)
-        ImageDraw.Draw(curve).line(
-            [(side / 2 + x * ratio, side / 2 + y * ratio) for x, y in _curve(ring.path)],
-            fill=255,
-            width=scale,
-        )
+        curve = _curve(ring.path)
         for angle in ring.angles:
-            turned = curve.rotate(-float(angle), resample=Image.Resampling.BILINEAR)
-            draw.bitmap((0, 0), turned, fill=255)
+            turn = math.radians(float(angle))
+            cosine, sine = math.cos(turn) * ratio, math.sin(turn) * ratio
+            draw.line(
+                [
+                    (side / 2 + x * cosine - y * sine, side / 2 + x * sine + y * cosine)
+                    for x, y in curve
+                ],
+                fill=255,
+                width=scale,
+            )
     return mask.resize((radius * 2, radius * 2), Image.Resampling.LANCZOS)
 
 
@@ -229,6 +254,47 @@ def _paste_photo(canvas: Image.Image, card: SharePicture) -> None:
             weight=500,
             fill=_PAPER,
         )
+
+
+_TITLE_SIZES = (50, 44, 38, 34, 30)
+_FIGURE_SIZES = (104, 88, 74, 60, 48)
+_LINE_SIZES = (25, 23, 21, 19, 18)
+
+
+@dataclass(frozen=True, slots=True)
+class _Row:
+    text: str
+    y: float
+    role: str
+    size: int
+    weight: int
+    fill: str
+
+
+def _column(card: SharePicture, width: float, step: int) -> tuple[list[_Row], float, bool]:
+    """Title, figure and lines from the top, how far down they reach and whether all of it fits."""
+
+    placed: list[_Row] = []
+    y, whole = 118.0, True
+
+    def add(
+        text: str, role: str, weight: int, sizes: tuple[int, ...], limit: int, **look: Any
+    ) -> None:
+        nonlocal y, whole
+        size, rows = _fitted(text, role, weight, width, sizes, limit)
+        whole = whole and not (rows[-1].endswith("\u2026") and not text.endswith("\u2026"))
+        for row in rows:
+            y += size * look["leading"]
+            placed.append(_Row(row, y, role, size, weight, look["fill"]))
+
+    add(card.title, _title_role(card.title), 450, _TITLE_SIZES[step:], 3, leading=1.14, fill=_PAPER)
+    y += 14
+    add(card.figure, "display", 460, _FIGURE_SIZES[step:], 1, leading=1.02, fill=_PAPER)
+    y += 20
+    for line in card.lines:
+        add(line, "text", 500, _LINE_SIZES[step:], 2 + step, leading=1.42, fill=_SOFT)
+        y += 6
+    return placed, y, whole
 
 
 def draw_share_picture(card: SharePicture) -> bytes:
@@ -263,31 +329,30 @@ def draw_share_picture(card: SharePicture) -> bytes:
         weight=700,
         fill=_GOLD,
     )
-    y = 96.0
-    role = _title_role(card.title)
-    size, rows = _fitted(card.title, role, 450, width, (50, 44, 38, 34), 3)
-    y += 22
-    for row in rows:
-        y += size * 1.14
-        _write(draw, (_MARGIN, y), row, role=role, size=size, weight=450, fill=_PAPER)
-    size, rows = _fitted(card.figure, "display", 460, width, (104, 88, 74, 60, 48), 1)
-    y += 14 + size * 1.02
-    _write(draw, (_MARGIN, y), rows[0], role="display", size=size, weight=460, fill=_PAPER)
-    y += 20
-    for line in card.lines:
-        size, rows = _fitted(line, "text", 500, width, (25, 23, 21), 2)
-        for row in rows:
-            y += size * 1.42
-            _write(draw, (_MARGIN, y), row, role="text", size=size, weight=500, fill=_SOFT)
-        y += 6
-    size, rows = _fitted(card.footnote, "text", 450, width, (18, 17, 16), 2)
-    for index, row in enumerate(reversed(rows)):
+    foot_size, foot_rows = _fitted(card.footnote, "text", 450, width, (18, 17, 16), 2)
+    floor = HEIGHT - 48 - 25 * len(foot_rows)
+    # Long words from a family still belong on the picture whole, so everything steps down together.
+    for step in range(len(_TITLE_SIZES)):
+        placed, bottom, whole = _column(card, width, step)
+        if whole and bottom <= floor:
+            break
+    for row in placed:
+        _write(
+            draw,
+            (_MARGIN, row.y),
+            row.text,
+            role=row.role,
+            size=row.size,
+            weight=row.weight,
+            fill=row.fill,
+        )
+    for index, row in enumerate(reversed(foot_rows)):
         _write(
             draw,
             (_MARGIN, HEIGHT - 48 - index * 25),
             row,
             role="text",
-            size=size,
+            size=foot_size,
             weight=450,
             fill=_SOFT,
         )

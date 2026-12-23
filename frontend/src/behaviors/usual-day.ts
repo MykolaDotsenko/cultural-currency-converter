@@ -80,25 +80,35 @@ export function linkWithDay(href: string, day: StoredDay): string {
   return `${url.pathname}${url.search}`;
 }
 
+// Kept outside the page: a page restored by Back has new elements that need their handlers again.
+const ready = new WeakSet<HTMLElement>();
+// A day that came with somebody's link is theirs. Only a day changed on this page is remembered.
+let changedHere = false;
+
 export function enhanceUsualDay(): void {
   const storage = browserStorage();
 
   for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-usual-day-link]")) {
-    if (link.dataset.usualDayReady === "true") continue;
-    link.dataset.usualDayReady = "true";
+    if (ready.has(link)) continue;
+    ready.add(link);
     const day = read(storage);
     if (day) link.href = linkWithDay(link.href, day);
   }
 
   const form = document.querySelector<HTMLFormElement>("form[data-usual-day]");
-  if (!form || form.dataset.usualDayReady === "true") return;
-  form.dataset.usualDayReady = "true";
+  if (!form || ready.has(form)) return;
+  ready.add(form);
+  for (const type of ["change", "submit"]) {
+    form.addEventListener(type, (event) => {
+      if (event.isTrusted) changedHere = true;
+    });
+  }
 
   const stored = read(storage);
   if (form.dataset.usualDayUntouched === "true") {
     // The page opened with its starting day; someone who has counted before gets their own.
     if (stored && applyStoredDay(form, stored)) form.requestSubmit();
-  } else {
+  } else if (changedHere) {
     const day = formDay(form);
     try {
       if (day) storage?.setItem(USUAL_DAY_KEY, JSON.stringify(day));
@@ -117,5 +127,22 @@ export function enhanceUsualDay(): void {
     } catch {
       memory.textContent = "This browser did not let us forget the day.";
     }
+  });
+}
+
+// A day with a mistake comes back as the same page with the mistake named, and has to be shown.
+if (typeof document !== "undefined") {
+  document.addEventListener("htmx:beforeSwap", (event) => {
+    const detail = (
+      event as CustomEvent<{
+        xhr: XMLHttpRequest;
+        shouldSwap: boolean;
+        isError: boolean;
+        target?: Element;
+      }>
+    ).detail;
+    if (detail.xhr.status !== 422 || detail.target?.id !== "usual-day-view") return;
+    detail.shouldSwap = true;
+    detail.isError = false;
   });
 }

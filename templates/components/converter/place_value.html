@@ -47,6 +47,19 @@
       guarantee or a ranking of places.
     </p>
   {% endif %}
+  {% if result_component.paying_tips %}
+    <ul class="qa-place-value__tips">
+      {% for tip in result_component.paying_tips %}
+        <li data-paying-tip="{{ tip.kind }}">
+          <h4>{{ tip.title }}</h4>
+          <p>{{ tip.text }}</p>
+          <p class="qa-place-value__evidence">
+            <a href="{{ tip.evidence_url }}">{{ tip.evidence_label }}</a>
+          </p>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
   {% if usual_day or year_trip %}
     <div class="qa-place-value__day">
       {% if usual_day %}
@@ -60,32 +73,19 @@
       {% endif %}
       <p class="qa-place-value__links">
         {% if usual_day %}
-          <a class="qa-secondary-button"
+          <a class="qa-place-value__link"
              data-usual-day-link
              href="{{ usual_day.url }}">Count your own day</a>
           {% if usual_day.feel_url %}
-            <a class="qa-secondary-button"
+            <a class="qa-place-value__link"
                href="{{ usual_day.feel_url }}">Learn to read prices there</a>
           {% endif %}
         {% endif %}
         {% if year_trip %}
-          <a class="qa-secondary-button"
+          <a class="qa-place-value__link"
              href="{{ year_trip.href }}">Take this trip in {{ year_trip.year }}</a>
         {% endif %}
       </p>
     </div>
-  {% endif %}
-  {% if result_component.paying_tips %}
-    <ul class="qa-place-value__tips">
-      {% for tip in result_component.paying_tips %}
-        <li data-paying-tip="{{ tip.kind }}">
-          <h4>{{ tip.title }}</h4>
-          <p>{{ tip.text }}</p>
-          <p class="qa-place-value__evidence">
-            <a href="{{ tip.evidence_url }}">{{ tip.evidence_label }}</a>
-          </p>
-        </li>
-      {% endfor %}
-    </ul>
   {% endif %}
 </section>

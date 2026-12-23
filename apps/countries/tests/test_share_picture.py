@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from io import BytesIO
 from pathlib import Path
 
@@ -7,7 +8,7 @@ import pytest
 from django.conf import settings
 from PIL import Image
 
-from apps.countries.share_picture import SharePicture, can_draw, draw_share_picture
+from apps.countries.share_picture import SharePicture, _column, can_draw, draw_share_picture
 from apps.culture.period_photos import PERIOD_PHOTOS
 
 _CARD = SharePicture(
@@ -38,8 +39,6 @@ def test_a_card_is_a_light_picture_of_the_size_messengers_expect():
 def test_a_photograph_fills_the_right_side():
     photo = PERIOD_PHOTOS[0]
     path = Path(settings.BASE_DIR) / "static" / photo.static_path(1200)
-    from dataclasses import replace
-
     plain = _drawn(_CARD)
     pictured = _drawn(replace(_CARD, photo=path, photo_caption=f"{photo.place}, {photo.dated}"))
 
@@ -47,8 +46,6 @@ def test_a_photograph_fills_the_right_side():
 
 
 def test_a_very_long_title_still_fits():
-    from dataclasses import replace
-
     _drawn(replace(_CARD, title="A long memory of the family " * 12))
 
 
@@ -64,3 +61,30 @@ def test_a_very_long_title_still_fits():
 )
 def test_letters_the_fonts_lack_are_noticed(text, expected):
     assert can_draw(text) is expected
+
+
+def test_long_words_from_a_family_fit_whole():
+    story = (
+        "Three months of picking berries and helping at the shop, all saved for a sewing machine "
+        "that my mother still uses every single winter evening at our home."
+    )
+    card = replace(
+        _CARD,
+        title="Grandmother\u2019s first pay from the shop in Tampere, summer: 400 markkaa",
+        lines=("is about what it buys in today\u2019s shops.", story),
+    )
+
+    for step in range(5):
+        rows, _bottom, whole = _column(card, 648, step)
+        if whole:
+            break
+    assert whole
+    assert " ".join(row.text for row in rows).endswith(story)
+
+
+def test_a_word_wider_than_the_card_is_cut_into_lines():
+    rows, _bottom, _whole = _column(replace(_CARD, lines=("m" * 160,)), 648, 4)
+
+    pieces = [row for row in rows if set(row.text) == {"m"}]
+    assert len(pieces) > 1
+    assert sum(len(row.text) for row in pieces) == 160

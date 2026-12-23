@@ -44,6 +44,7 @@
             id="usual-day-form"
             action="{% url 'usual_day' %}"
             class="qa-day__form"
+            novalidate
             data-usual-day
             data-usual-day-untouched="{{ untouched|yesno:'true,false' }}"
             hx-get="{% url 'usual_day' %}"

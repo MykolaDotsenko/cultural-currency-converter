@@ -20,6 +20,7 @@ from apps.culture.models import (
 )
 from apps.exchange.domain import DEFAULT_SOURCE_POLICY, ConversionResult, RateQuote
 from apps.travel.models import SavedScenarioKind, SavedScenarioSpendSource
+from apps.travel.scenario_web import _before_you_go
 from apps.travel.scenarios import (
     SavedScenarioSpec,
     create_saved_scenario,
@@ -373,3 +374,18 @@ def test_offline_snapshot_revision_changes_when_confirmed_spend_changes(
     assert before_revision != after_revision
     normalized = " ".join(after.content.decode("utf-8").split())
     assert "confirmed spend 5000 JPY" in normalized
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("kind", "offered"), [(SavedScenarioKind.TRIP, True), (SavedScenarioKind.SHOPPING, False)]
+)
+def test_every_saved_trip_gets_its_ways_in_and_a_purchase_does_not(
+    offline_pack_scenario, kind, offered
+):
+    _owner, scenario = offline_pack_scenario
+    scenario.kind = kind
+
+    links = _before_you_go(scenario, scenario.observations.first(), as_of=timezone.localdate())
+
+    assert (links is not None) is offered

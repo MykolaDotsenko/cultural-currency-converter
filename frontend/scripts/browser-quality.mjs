@@ -3733,7 +3733,7 @@ async function assertTimeMachineFlow(page, consoleErrors) {
   consoleErrors.splice(0, consoleErrors.length, ...unexpected);
 }
 
-async function assertUsualDayFlow(page) {
+async function assertUsualDayFlow(page, consoleErrors) {
   await page.locator("#more-coffee").click();
   const title = page.locator("#usual-day-sum-title");
   await title.getByText("3 coffees").waitFor();
@@ -3743,6 +3743,25 @@ async function assertUsualDayFlow(page) {
     "usual-day: changing a count lost keyboard focus",
   );
   await assertAxe(page, "usual-day/changed");
+
+  // Back restores the page from memory; its buttons have to work again.
+  await page.goBack();
+  await title.getByText("2 coffees").waitFor();
+  await page.locator("[data-usual-day-forget]").click();
+  await page.getByText("Forgotten.", { exact: false }).waitFor();
+
+  // A mistake is named in place of the old answer. The browser reports the 422 as an error.
+  await page.locator("[name=there]").selectOption("FI:helsinki");
+  await page.locator("#usual-day-errors").waitFor();
+  assert((await title.count()) === 0, "usual-day: an old answer stayed beside a mistake");
+  await assertAxe(page, "usual-day/error");
+  const unexpected = consoleErrors.filter((text) => !text.includes("422"));
+  consoleErrors.splice(0, consoleErrors.length, ...unexpected);
+  await page.locator("[name=there]").selectOption("JP:tokyo");
+  await title.getByText("2 coffees").waitFor();
+  await page.locator("#more-coffee").click();
+  await title.getByText("3 coffees").waitFor();
+  await waitForSettledPage(page);
 
   // The day belongs to the person, so another city opens with it.
   await page.goto(`${BASE_URL}/my-day/?there=GB`, { waitUntil: "load" });
@@ -4548,7 +4567,7 @@ try {
       }
 
       if (["wide-1440", "mobile-390"].includes(viewport.name)) {
-        if (surface.name === "usual-day") await assertUsualDayFlow(page);
+        if (surface.name === "usual-day") await assertUsualDayFlow(page, consoleErrors);
         if (surface.name === "money-feel") await assertMoneyFeelFlow(page);
         if (surface.name === "trip-in-year") await assertTripInYearFlow(page);
         if (surface.name === "family-sum") await assertFamilySumFlow(page);

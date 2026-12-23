@@ -401,9 +401,9 @@ A family sum is worth sending only with the words that belong to it: whose money
 
 **Decision:** nothing is published or stored when someone shares. The server checks the words, signs them together with the country, year and sum, and returns them inside the link. Whoever has the link can read them; without the link they are nowhere. The person first sees the exact page others will see. No account is needed.
 
-**Limits:** 60 characters for whose it was and 160 for the story, one line each, no markup, no control or direction characters. Pages are kept out of search and shared caches. No AI reads or writes the words.
+**Limits:** 60 characters for whose it was and 160 for the story, one line each, no markup, no control or direction characters. Pages are kept out of search and shared caches. No AI reads or writes the words. Our own logs record the path without the query (`scripts/render-start.sh`); the hosting provider's router may still log full addresses, which is outside our control.
 
-**Reports:** anyone with the link can report it. The words disappear at once for every copy of that link, the sum stays, and a moderator restores or keeps them hidden in the admin. Restored words are not hidden again by a second report.
+**Reports:** anyone with the link can report it. The words disappear at once for every copy of that link, the sum stays, and a moderator restores or keeps them hidden in the admin. Restored words are not hidden again by a second report. One address may send ten reports in ten minutes.
 
 **What this costs:** a link cannot be edited, and the sender cannot withdraw it except by reporting it. It is long. A changed signing key ends all old links. The page tells people that anyone with the link can read the words.
 

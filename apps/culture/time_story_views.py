@@ -2,9 +2,15 @@
 
 from __future__ import annotations
 
+import hashlib
+import hmac
+import logging
+import time
 from decimal import Decimal
 from typing import Any
 
+from django.conf import settings
+from django.core.cache import cache
 from django.db import transaction
 from django.db.models import F
 from django.http import Http404, HttpRequest, HttpResponse
@@ -35,7 +41,12 @@ from apps.culture.trip_in_year_presentation import (
     build_trip_in_year_component,
     build_trip_in_year_picture,
 )
+from apps.exchange.api_quota import client_address
 
+logger = logging.getLogger("cultural_currency.security")
+
+_REPORT_WINDOW_SECONDS = 600
+_REPORTS_PER_WINDOW = 10
 _EXAMPLE_TRIP = {"from": "FI", "to": "JP", "amount": "600", "year": "1985"}
 _EXAMPLE_SUM = {"country": "IT", "year": "1965", "amount": "80000"}
 
@@ -165,7 +176,25 @@ def _shared(token: str) -> tuple[FamilySum, bool]:
     return (FamilySum(family.trip, FamilyWords()) if hidden else family), hidden
 
 
-def _shared_page(request: HttpRequest, token: str, *, reported: bool = False) -> HttpResponse:
+def _may_report(request: HttpRequest) -> bool:
+    """A report stores a row, so one address may send only a few in ten minutes."""
+
+    address = hmac.new(
+        settings.SECRET_KEY.encode(), client_address(request).encode(), hashlib.sha256
+    ).hexdigest()[:32]
+    key = f"family-report:v1:{int(time.time()) // _REPORT_WINDOW_SECONDS}:{address}"
+    try:
+        count = 1 if cache.add(key, 1, timeout=_REPORT_WINDOW_SECONDS) else cache.incr(key)
+    except Exception:
+        # A report protects people, so a cache outage must not stop it.
+        logger.warning("family_report_limit_unavailable", exc_info=True)
+        return True
+    return count <= _REPORTS_PER_WINDOW
+
+
+def _shared_page(
+    request: HttpRequest, token: str, *, reported: bool = False, too_many_reports: bool = False
+) -> HttpResponse:
     family, hidden = _shared(token)
     component = build_family_sum_component(family)
     picture_url = shared_family_url(token, name="family_sum_picture")
@@ -178,6 +207,7 @@ def _shared_page(request: HttpRequest, token: str, *, reported: bool = False) ->
                 "token": token,
                 "words_hidden": hidden,
                 "reported": reported,
+                "too_many_reports": too_many_reports,
                 "share_url": request.build_absolute_uri(shared_family_url(token)),
                 "picture_url": picture_url,
                 "social_preview": {
@@ -185,6 +215,7 @@ def _shared_page(request: HttpRequest, token: str, *, reported: bool = False) ->
                     "alt": f"{component['then']} in {component['place']}, {component['year']}",
                 },
             },
+            status=429 if too_many_reports else 200,
         )
     )
 
@@ -200,6 +231,8 @@ def report_family_sum(request: HttpRequest) -> HttpResponse:
 
     token = request.POST.get("t", "")
     _shared(token)
+    if not _may_report(request):
+        return _shared_page(request, token, too_many_reports=True)
     with transaction.atomic():
         report, created = FamilySumReport.objects.get_or_create(
             token_digest=token_digest(token), defaults={"token": token}

@@ -13,8 +13,10 @@ from PIL import Image
 from apps.accounts.models import BudgetPreset
 from apps.countries.models import City, Country, CountryCurrency, Currency
 from apps.culture.models import CulturalProfile, TypicalPrice, TypicalPriceCategory
+from apps.culture.services import PurchaseEquivalent, TypicalPriceContext
 from apps.exchange.domain import DEFAULT_SOURCE_POLICY, RateQuote
 from apps.exchange.providers.base import FxProviderUnavailable
+from apps.exchange.usual_day import DayDifference, DayPlace, UsualDay, price_day
 
 _PLACES = {
     # city: (country, currency, minor units, {category: (low, high)})
@@ -237,3 +239,48 @@ def test_guides_and_explore_lead_to_the_day(client, page):
         assert f"{reverse('money_feel')}?there=JP" in html
     for name in ("usual_day", "money_feel", "trip_in_year", "family_sum"):
         assert f'href="{reverse(name)}' in explore
+
+
+@pytest.mark.parametrize(
+    ("home", "there", "expected"),
+    [
+        # 26 and 26 on the page: too close to call either day dearer.
+        ((26, 43), (10, 25.9), DayDifference.OVERLAP),
+        ((26, 43), (10, 20), DayDifference.LOWER),
+        ((26, 43), (44, 60), DayDifference.OVERLAP),
+        ((26, 43), (50, 60), DayDifference.HIGHER),
+    ],
+)
+def test_a_verdict_needs_a_gap_people_can_see(home, there, expected):
+    def place(name, prices):
+        row = TypicalPriceContext(
+            category="coffee",
+            label="Coffee",
+            city=name,
+            country_name="Finland",
+            currency_minor_units=2,
+            equivalent=PurchaseEquivalent(Decimal(1), Decimal(1), ""),
+            amount_low=Decimal(str(prices[0])),
+            amount_high=Decimal(str(prices[1])),
+            currency_code="EUR",
+            source_name="Example",
+            source_url="https://example.com/",
+            observed_at=timezone.localdate(),
+            confidence="medium",
+            source_class="curated_factual",
+        )
+        return DayPlace(
+            token=name,
+            name=name,
+            country_code="FI",
+            country_name="Finland",
+            currency_code="EUR",
+            minor_units=2,
+            prices={"coffee": row},
+            units_per_home=Decimal(1),
+        )
+
+    priced = price_day(UsualDay(coffee=1), place("A", home), [place("B", there)])
+
+    assert priced is not None
+    assert priced.difference(priced.others[0]) is expected
