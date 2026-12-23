@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load money %}
 {% block title %}Saved & recent · Cultural Currency Converter{% endblock %}
 {% block head_meta %}
   <meta name="robots" content="noindex">
@@ -8,25 +9,21 @@
 {% block content %}
   <section class="qa-foundation-intro qa-saved-intro"
            aria-labelledby="saved-page-title">
-    <p class="qa-foundation-kicker">Return faster</p>
     <h1 id="saved-page-title">Saved &amp; recent</h1>
     {% if user.is_authenticated %}
       <p class="qa-foundation-lede">
-        Saved scenarios, comparisons, places and pairs belong to your account. Browser-only places
-        move to the account only when you explicitly import them. Cross-device recent history is
-        separate and stays off until you enable it.
+        Your trips, comparisons and shortcuts, kept in your account. What you saved only in this
+        browser stays here until you move it.
       </p>
     {% else %}
       <p class="qa-foundation-lede">
-        Everything here is kept in this browser, without an account. The server draws your trips and
-        checks rates when you ask, but keeps no copy.
+        Your trips, recent conversions and shortcuts, kept in this browser, without an account.
       </p>
     {% endif %}
   </section>
   <div class="qa-saved-state"
        data-local-saved-state-page
        data-account-mode="{% if user.is_authenticated %}true{% else %}false{% endif %}"
-       data-account-history-enabled="{% if account_recent_history_enabled %}true{% else %}false{% endif %}"
        data-converter-url="{% url 'converter' %}"
        data-comparison-url="{% url 'destination_comparison' %}"
        data-destination-mode-url="{% url 'destination_mode' %}"
@@ -39,11 +36,11 @@
     <noscript>
       <p class="qa-saved-state__storage-note" data-storage-tone="warning">
         {% if user.is_authenticated %}
-          Account-saved scenarios, pairs and account recent history remain available. JavaScript is
-          required to read browser-only saved places and browser-only recent history on this device.
+          Everything saved in your account is here. JavaScript is needed to show what is kept only
+          in this browser.
         {% else %}
-          JavaScript is required to read browser-local saved places, saved pairs and recent history.
-          The converter still works without JavaScript.
+          JavaScript is needed to show what you saved in this browser. You can still convert without
+          it.
         {% endif %}
       </p>
     </noscript>
@@ -53,12 +50,8 @@
                aria-labelledby="saved-trip-focus-title">
         <div class="qa-saved-trip-focus__heading">
           <p class="qa-foundation-kicker">Continue your trip</p>
-          <h2 id="saved-trip-focus-title">Pick up where your travel-money plan left off.</h2>
-          <p>
-            Start with the active or nearest upcoming trip. Opening Saved never refreshes the FX
-            rate; re-checking stays an explicit action and the original saved observation remains
-            the baseline.
-          </p>
+          <h2 id="saved-trip-focus-title">Pick up where you left off</h2>
+          <p>Your current or next trip. The rate stays as you saved it until you check it again.</p>
         </div>
         {% include "travel/returning_trip_home.html" with returning_trip_home=saved_trip_focus %}
       </section>
@@ -68,14 +61,10 @@
       <section class="qa-saved-section" aria-labelledby="saved-scenarios-title">
         <div class="qa-saved-section__heading">
           <div>
-            <p class="qa-foundation-kicker">Plans</p>
             <h2 id="saved-scenarios-title">
-              {% if saved_trip_focus %}Other saved scenarios{% else %}Saved scenarios{% endif %}
+              {% if saved_trip_focus %}Other saved plans{% else %}Saved plans{% endif %}
             </h2>
-            <p>
-              Budget scenarios keep the trusted conversion snapshot, destination scope and only
-              the assumptions you explicitly chose. They do not import browser-only history.
-            </p>
+            <p>Each plan keeps its amount, place and the rate of the day you saved it.</p>
           </div>
         </div>
         {% if account_scenario_rows %}
@@ -97,7 +86,7 @@
                       {% elif scenario.destination_country %}
                         {{ scenario.destination_country.name }}
                       {% else %}
-                        No destination context
+                        No place chosen
                       {% endif %}
                     </p>
                     <p class="qa-saved-row__meta">
@@ -109,9 +98,9 @@
                       {% if row.latest_recorded_at and row.latest_effective_date %}
                         {% if row.latest_was_recheck %}Re-checked{% else %}Saved{% endif %}
                         {{ row.latest_recorded_at|date:"j M Y" }}
-                        · reference effective {{ row.latest_effective_date|date:"j M Y" }}
+                        · rate of {{ row.latest_effective_date|date:"j M Y" }}
                       {% else %}
-                        No stored reference observation
+                        No rate saved
                       {% endif %}
                     </p>
                   </div>
@@ -140,7 +129,7 @@
                     {% endif %}
                     <form method="post" action="{% url 'delete_saved_scenario' scenario.pk %}">
                       {% csrf_token %}
-                      <button class="qa-secondary-button qa-destructive-button"
+                      <button class="qa-saved-row__text-action"
                               type="submit"
                               aria-label="Remove saved scenario: {{ scenario.title|default:scenario.get_kind_display }}">
                         Remove
@@ -155,11 +144,9 @@
           <p class="qa-saved-empty">
             <span>
               {% if saved_trip_focus %}
-                Your active or nearest upcoming trip is already highlighted above. Other saved
-                scenarios will appear here.
+                Your next trip is shown above. Other plans will appear here.
               {% else %}
-                No account-saved scenarios yet. Interpret a destination budget, then save the result
-                when you want to reopen the same assumptions later.
+                No saved plans yet. Build a budget for a place, then save it.
               {% endif %}
             </span>
             <a class="qa-saved-row__text-action"
@@ -172,11 +159,10 @@
       <section class="qa-saved-section" aria-labelledby="saved-comparisons-title">
         <div class="qa-saved-section__heading">
           <div>
-            <p class="qa-foundation-kicker">Comparisons</p>
             <h2 id="saved-comparisons-title">Saved comparisons</h2>
             <p>
-              Saved comparisons keep canonical inputs and your explicit daily basket only. Rates,
-              prices, rankings and rendered results are never persisted as reusable truth.
+              We keep the amount, the two places and your basket. Rates and prices are checked
+              again when you compare.
             </p>
           </div>
         </div>
@@ -186,7 +172,6 @@
               {% with saved=row.comparison %}
                 <article class="qa-saved-row" data-saved-comparison-id="{{ saved.pk }}">
                   <div class="qa-saved-row__copy">
-                    <p class="qa-foundation-kicker">Canonical inputs · account-owned</p>
                     <h3>{{ row.left_label }} ↔ {{ row.right_label }}</h3>
                     <p>
                       {{ saved.source_amount|floatformat:"-12" }} {{ saved.source_currency.code }}
@@ -194,15 +179,15 @@
                       · {{ saved.travelers }} traveler{{ saved.travelers|pluralize }}
                     </p>
                     <p class="qa-saved-row__meta">
-                      Basket:
+                      Each person, each day:
                       {% for item in row.budget_items %}
-                        {{ item.category|cut:"_" }} {{ item.units_per_person_per_day|floatformat:"-2" }}/day{% if not forloop.last %} · {% endif %}
+                        {{ item.label }} × {{ item.units|floatformat:"-2" }}{% if not forloop.last %} · {% endif %}
                       {% endfor %}
                     </p>
                     {% if not row.available %}
                       <p class="qa-saved-row__meta">
-                        One canonical destination or currency is no longer current. Inputs remain
-                        saved, but reopen/re-check is disabled until that identity is supported again.
+                        One of these places or currencies is not available right now. Your
+                        comparison is kept.
                       </p>
                     {% endif %}
                   </div>
@@ -211,7 +196,7 @@
                       <a class="qa-primary-button"
                          href="{{ row.reopen_url }}"
                          aria-label="Reopen saved comparison: {{ row.left_label }} and {{ row.right_label }}">
-                        Reopen inputs
+                        Open
                       </a>
                       <form method="post" action="{% url 'destination_comparison' %}">
                         {% csrf_token %}
@@ -221,13 +206,13 @@
                         <button class="qa-secondary-button"
                                 type="submit"
                                 aria-label="Re-check saved comparison now: {{ row.left_label }} and {{ row.right_label }}">
-                          Re-check now
+                          Compare again
                         </button>
                       </form>
                     {% endif %}
                     <form method="post" action="{% url 'delete_saved_comparison' saved.pk %}">
                       {% csrf_token %}
-                      <button class="qa-secondary-button qa-destructive-button"
+                      <button class="qa-saved-row__text-action"
                               type="submit"
                               aria-label="Remove saved comparison: {{ row.left_label }} and {{ row.right_label }}">
                         Remove
@@ -240,374 +225,25 @@
           </div>
         {% else %}
           <p class="qa-saved-empty">
-            <span>No saved comparisons yet. Run a destination comparison, then save its inputs.</span>
+            <span>No saved comparisons yet. Compare two places, then save the result.</span>
             <a class="qa-saved-row__text-action"
                href="{% url 'destination_comparison' %}">Compare destinations</a>
           </p>
         {% endif %}
       </section>
     {% endif %}
-    <section class="qa-saved-section" aria-labelledby="saved-currencies-title">
-      <div class="qa-saved-section__heading">
-        <div>
-          <p class="qa-foundation-kicker">Currencies</p>
-          <h2 id="saved-currencies-title">Saved currencies</h2>
-          <p>
-            Save a currency without freezing an amount, country or FX rate. Re-entry only
-            preselects that currency in the canonical converter.
-          </p>
-        </div>
-        {% if user.is_authenticated and account_saved_currency_rows %}
-          <form method="post" action="{% url 'clear_saved_currencies' %}">
-            {% csrf_token %}
-            <button class="qa-secondary-button qa-destructive-button"
-                    type="submit">Clear account currencies</button>
-          </form>
-        {% elif not user.is_authenticated %}
-          <button class="qa-secondary-button qa-destructive-button"
-                  type="button"
-                  data-clear-currencies
-                  hidden>Clear saved currencies</button>
-        {% endif %}
-      </div>
-      {% if user.is_authenticated %}
-        <form class="qa-inline-form"
-              method="post"
-              action="{% url 'save_currency' %}">
-          {% csrf_token %}
-          <label class="qa-field__label" for="saved-currency-code">Add currency</label>
-          <select id="saved-currency-code" name="currency_code" required>
-            <option value="">Choose currency</option>
-            {% for currency in currency_choices %}
-              <option value="{{ currency.code }}">{{ currency.code }} · {{ currency.name }}</option>
-            {% endfor %}
-          </select>
-          <button class="qa-secondary-button" type="submit">Save currency</button>
-        </form>
-        {% if account_saved_currency_rows %}
-          <div class="qa-saved-list" data-account-currencies-list>
-            {% for row in account_saved_currency_rows %}
-              {% with saved=row.saved %}
-                <article class="qa-saved-row" data-account-currency-id="{{ saved.pk }}">
-                  <div class="qa-saved-row__copy">
-                    <h3>{{ saved.currency.code }} · {{ saved.currency.name }}</h3>
-                    <p class="qa-saved-row__meta">
-                      Account-owned currency shortcut · no amount, country or rate stored
-                    </p>
-                  </div>
-                  <div class="qa-saved-row__actions">
-                    {% if row.available %}
-                      <a class="qa-primary-button"
-                         href="{{ row.source_url }}"
-                         aria-label="Use {{ saved.currency.code }} as source currency">Use as source</a>
-                      <a class="qa-secondary-button"
-                         href="{{ row.destination_url }}"
-                         aria-label="Use {{ saved.currency.code }} as destination currency">Use as destination</a>
-                    {% endif %}
-                    <form method="post" action="{% url 'delete_saved_currency' saved.pk %}">
-                      {% csrf_token %}
-                      <button class="qa-secondary-button qa-destructive-button"
-                              type="submit"
-                              aria-label="Remove saved currency: {{ saved.currency.code }}">Remove</button>
-                    </form>
-                  </div>
-                </article>
-              {% endwith %}
-            {% endfor %}
-          </div>
-        {% else %}
-          <p class="qa-saved-empty">No account-saved currencies yet.</p>
-        {% endif %}
-        <div class="qa-continuity-note" data-local-currency-migration>
-          <div>
-            <strong>This device</strong>
-            <span data-local-currency-migration-summary
-                  data-local-pending>Checking browser-only currencies…</span>
-          </div>
-          <button class="qa-secondary-button"
-                  type="button"
-                  data-import-local-currencies
-                  hidden>Import browser currencies to account</button>
-          <span class="qa-visually-hidden"
-                role="status"
-                aria-live="polite"
-                data-local-currency-migration-status></span>
-        </div>
-        <div class="qa-saved-section__heading">
-          <div>
-            <p class="qa-foundation-kicker">Browser-only</p>
-            <h3>Currencies still on this device</h3>
-            <p>Sign-in never uploads these automatically. Import is an explicit action.</p>
-          </div>
-          <button class="qa-secondary-button qa-destructive-button"
-                  type="button"
-                  data-clear-currencies
-                  hidden>Clear browser currencies</button>
-        </div>
-      {% else %}
-        <form class="qa-inline-form"
-              data-local-currency-form
-              data-currency-options-url="{% url 'saved_currency_options' %}">
-          <label class="qa-field__label" for="local-saved-currency-code">Add currency</label>
-          <select id="local-saved-currency-code" name="currency_code" required disabled>
-            <option value="">Loading currencies…</option>
-          </select>
-          <button class="qa-secondary-button"
-                  type="submit"
-                  data-local-currency-submit
-                  disabled>Save in this browser</button>
-          <span class="qa-visually-hidden"
-                role="status"
-                aria-live="polite"
-                data-local-currency-options-status></span>
-        </form>
-      {% endif %}
-      <p class="qa-saved-empty"
-         data-currencies-empty
-         data-local-pending>Checking saved currencies in this browser…</p>
-      <div class="qa-saved-list" data-currencies-list></div>
-    </section>
-    <section class="qa-saved-section" aria-labelledby="saved-places-title">
-      <div class="qa-saved-section__heading">
-        <div>
-          <p class="qa-foundation-kicker">Places</p>
-          <h2 id="saved-places-title">My places</h2>
-          {% if user.is_authenticated %}
-            <p>
-              Account places store canonical country and optional city identity only. Current
-              currency is resolved again when you return, so a saved shortcut never freezes old
-              monetary context.
-            </p>
-          {% else %}
-            <p>
-              These destinations stay in this browser. Country/city identity and the current
-              currency shortcut let you return to canonical product flows without rebuilding scope.
-            </p>
-          {% endif %}
-        </div>
-        {% if user.is_authenticated %}
-          {% if account_saved_place_rows %}
-            <form method="post" action="{% url 'clear_saved_places' %}">
-              {% csrf_token %}
-              <button class="qa-secondary-button qa-destructive-button"
-                      type="submit">Clear account places</button>
-            </form>
-          {% endif %}
-        {% else %}
-          <button class="qa-secondary-button qa-destructive-button"
-                  type="button"
-                  data-clear-places
-                  hidden>Clear saved places</button>
-        {% endif %}
-      </div>
-      {% if user.is_authenticated %}
-        {% if account_saved_place_rows %}
-          <div class="qa-saved-list" data-account-places-list>
-            {% for row in account_saved_place_rows %}
-              {% with place=row.place %}
-                <article class="qa-saved-row" data-account-place-id="{{ place.pk }}">
-                  <div class="qa-saved-row__copy">
-                    <p class="qa-foundation-kicker">
-                      {% if place.city %}City{% else %}Country{% endif %}
-                      · account-owned
-                    </p>
-                    <h3>
-                      {% if place.city %}
-                        {{ place.city.name }}, {{ place.country.name }}
-                      {% else %}
-                        {{ place.country.name }}
-                      {% endif %}
-                    </h3>
-                    <p class="qa-saved-row__meta">
-                      {% if row.available %}
-                        Current primary currency {{ row.currency_code }}
-                      {% else %}
-                        Canonical re-entry is currently unavailable; the saved identity is retained.
-                      {% endif %}
-                    </p>
-                  </div>
-                  <div class="qa-saved-row__actions">
-                    {% if row.available %}
-                      <a class="qa-primary-button" href="{{ row.converter_url }}">Convert</a>
-                      <a class="qa-secondary-button" href="{{ row.budget_url }}">Budget</a>
-                      <a class="qa-secondary-button" href="{{ row.compare_url }}">Compare</a>
-                      {% if row.profile_url %}
-                        <a class="qa-saved-row__text-action"
-                           href="{{ row.profile_url }}">City profile</a>
-                      {% else %}
-                        <a class="qa-saved-row__text-action"
-                           href="{% url 'explore' %}#regional-directory">Explore</a>
-                      {% endif %}
-                    {% endif %}
-                    <form method="post" action="{% url 'delete_saved_place' place.pk %}">
-                      {% csrf_token %}
-                      <button class="qa-secondary-button qa-destructive-button"
-                              type="submit"
-                              aria-label="Remove saved place: {% if place.city %}{{ place.city.name }}, {% endif %}{{ place.country.name }}">
-                        Remove
-                      </button>
-                    </form>
-                  </div>
-                </article>
-              {% endwith %}
-            {% endfor %}
-          </div>
-        {% else %}
-          <p class="qa-saved-empty">
-            <span>No account-saved places yet. Save a reviewed destination from Explore.</span>
-            <a class="qa-saved-row__text-action" href="{% url 'explore' %}">Explore destinations</a>
-          </p>
-        {% endif %}
-        <div class="qa-continuity-note" data-local-place-migration>
-          <div>
-            <strong>This device</strong>
-            <span data-local-place-migration-summary
-                  data-local-pending>Checking browser-only places…</span>
-          </div>
-          <button class="qa-secondary-button"
-                  type="button"
-                  data-import-local-places
-                  hidden>Import browser places to account</button>
-          <span class="qa-visually-hidden"
-                role="status"
-                aria-live="polite"
-                data-local-place-migration-status></span>
-        </div>
-        <div class="qa-saved-section__heading">
-          <div>
-            <p class="qa-foundation-kicker">Browser-only</p>
-            <h3>Places still on this device</h3>
-            <p>
-              Sign-in never uploads these automatically. Import is an explicit, idempotent action;
-              successful imports remove only the confirmed local copies.
-            </p>
-          </div>
-          <button class="qa-secondary-button qa-destructive-button"
-                  type="button"
-                  data-clear-places
-                  hidden>Clear browser places</button>
-        </div>
-      {% endif %}
-      <p class="qa-saved-empty"
-         data-places-empty
-         data-local-pending>Checking saved places in this browser…</p>
-      <div class="qa-saved-list" data-places-list></div>
-    </section>
-    <section class="qa-saved-section" aria-labelledby="saved-pairs-title">
-      <div class="qa-saved-section__heading">
-        <div>
-          <p class="qa-foundation-kicker">Favourites</p>
-          <h2 id="saved-pairs-title">Saved pairs</h2>
-          {% if user.is_authenticated %}
-            <p>
-              Account-saved pairs keep country and currency context only. Amount is intentionally
-              not stored.
-            </p>
-          {% else %}
-            <p>Pairs restore country and currency context only. Amount is intentionally left blank.</p>
-          {% endif %}
-        </div>
-        {% if user.is_authenticated %}
-          {% if account_favourite_rows %}
-            <form method="post" action="{% url 'clear_favourites' %}">
-              {% csrf_token %}
-              <button class="qa-secondary-button qa-destructive-button"
-                      type="submit">Clear account favourites</button>
-            </form>
-          {% endif %}
-        {% else %}
-          <button class="qa-secondary-button qa-destructive-button"
-                  type="button"
-                  data-clear-favourites
-                  hidden>Clear saved pairs</button>
-        {% endif %}
-      </div>
-      {% if user.is_authenticated %}
-        {% if account_favourite_rows %}
-          <div class="qa-saved-list" data-account-favourites-list>
-            {% for row in account_favourite_rows %}
-              {% with favourite=row.favourite %}
-                <article class="qa-saved-row" data-account-favourite-id="{{ favourite.pk }}">
-                  <div class="qa-saved-row__copy">
-                    <h3>{{ favourite.source_currency.code }} → {{ favourite.destination_currency.code }}</h3>
-                    <p>
-                      {% if favourite.source_country %}
-                        {{ favourite.source_country.name }}
-                      {% else %}
-                        No country context
-                      {% endif %}
-                      →
-                      {% if favourite.destination_country %}
-                        {{ favourite.destination_country.name }}
-                      {% else %}
-                        No country context
-                      {% endif %}
-                    </p>
-                    <p class="qa-saved-row__meta">
-                      Saved {{ favourite.created_at|date:"j M Y" }} · amount is not stored
-                    </p>
-                  </div>
-                  <div class="qa-saved-row__actions">
-                    <a class="qa-primary-button"
-                       href="{{ row.use_url }}"
-                       aria-label="Use pair: {{ favourite.source_currency.code }} to {{ favourite.destination_currency.code }}">
-                      Use pair
-                    </a>
-                    {% if row.compare_url %}
-                      <a class="qa-secondary-button"
-                         href="{{ row.compare_url }}"
-                         aria-label="Compare destination: {{ favourite.destination_country.name }}">
-                        Compare
-                      </a>
-                    {% endif %}
-                    <a class="qa-saved-row__text-action"
-                       href="{{ row.reverse_url }}"
-                       aria-label="Reverse pair: {{ favourite.source_currency.code }} to {{ favourite.destination_currency.code }}">
-                      Reverse pair
-                    </a>
-                    <form method="post" action="{% url 'delete_favourite' favourite.pk %}">
-                      {% csrf_token %}
-                      <button class="qa-secondary-button"
-                              type="submit"
-                              aria-label="Remove saved pair: {{ favourite.source_currency.code }} to {{ favourite.destination_currency.code }}">
-                        Remove
-                      </button>
-                    </form>
-                  </div>
-                </article>
-              {% endwith %}
-            {% endfor %}
-          </div>
-        {% else %}
-          <p class="qa-saved-empty" data-account-favourites-empty>
-            <span>No account-saved pairs yet. Save a pair after a conversion for quicker access.</span>
-            <a class="qa-saved-row__text-action" href="{% url 'converter' %}">Convert a pair</a>
-          </p>
-        {% endif %}
-      {% else %}
-        <p class="qa-saved-empty"
-           data-favourites-empty
-           data-local-pending>Checking saved pairs in this browser…</p>
-        <div class="qa-saved-list" data-favourites-list></div>
-      {% endif %}
-    </section>
     {% if user.is_authenticated %}
       <section class="qa-saved-section" aria-labelledby="account-history-title">
         <div class="qa-saved-section__heading">
           <div>
-            <p class="qa-foundation-kicker">Cross-device</p>
-            <h2 id="account-history-title">Account recent history</h2>
+            <h2 id="account-history-title">Recent conversions</h2>
             {% if account_recent_history_enabled %}
-              <p>
-                On. Future successful conversions are stored in your account, up to 50 entries.
-                Older browser-only history is not imported automatically.
-              </p>
+              <p>Your last 50 conversions, kept in your account.</p>
             {% else %}
               <p>
-                Off. No future conversions are added to your account. Existing account history,
-                if any, stays available until you remove it.
+                Off. New conversions are not kept in your account.
+                <a href="{% url 'profile' %}">Change this</a>
               </p>
-              <a class="qa-secondary-button" href="{% url 'profile' %}">Manage history privacy</a>
             {% endif %}
           </div>
           {% if account_recent_rows %}
@@ -625,29 +261,28 @@
                 <article class="qa-saved-row" data-account-recent-id="{{ recent.pk }}">
                   <div class="qa-saved-row__copy">
                     <h3>
-                      {{ recent.input_amount }} {{ recent.source_currency.code }}
+                      {{ recent.input_amount|grouped }} {{ recent.source_currency.code }}
                       →
-                      {{ recent.output_amount }} {{ recent.destination_currency.code }}
+                      {{ recent.output_amount|grouped }} {{ recent.destination_currency.code }}
                     </h3>
                     <p>
                       {% if recent.source_country %}
                         {{ recent.source_country.name }}
                       {% else %}
-                        No country context
+                        No country
                       {% endif %}
                       →
                       {% if recent.destination_country %}
                         {{ recent.destination_country.name }}
                       {% else %}
-                        No country context
+                        No country
                       {% endif %}
                     </p>
                     <p class="qa-saved-row__meta">
                       {% if recent.rate_mode == "historical" %}
-                        Historical · requested {{ recent.requested_date|date:"j M Y" }} · observation
-                        {{ recent.effective_date|date:"j M Y" }}
+                        Past rate of {{ recent.effective_date|date:"j M Y" }}
                       {% else %}
-                        Latest available · effective {{ recent.effective_date|date:"j M Y" }}
+                        Rate of {{ recent.effective_date|date:"j M Y" }}
                       {% endif %}
                       · {{ recent.converted_at|date:"j M Y, H:i" }}
                     </p>
@@ -679,7 +314,7 @@
                     </a>
                     <form method="post" action="{% url 'delete_recent_conversion' recent.pk %}">
                       {% csrf_token %}
-                      <button class="qa-secondary-button"
+                      <button class="qa-saved-row__text-action"
                               type="submit"
                               aria-label="Remove recent conversion: {{ recent.input_amount }} {{ recent.source_currency.code }} to {{ recent.destination_currency.code }}">
                         Remove
@@ -692,20 +327,19 @@
           </div>
         {% else %}
           <p class="qa-saved-empty">
-            <span>No account recent history. Browser-only history below stays on this device.</span>
+            <span>Nothing here yet.</span>
             <a class="qa-saved-row__text-action" href="{% url 'converter' %}">Start a conversion</a>
           </p>
         {% endif %}
       </section>
-      <section class="qa-saved-section" aria-labelledby="browser-history-title">
+      <section class="qa-saved-section"
+               aria-labelledby="browser-history-title"
+               data-local-recents-block
+               hidden>
         <div class="qa-saved-section__heading">
           <div>
-            <p class="qa-foundation-kicker">This device</p>
-            <h2 id="browser-history-title">Browser-only history</h2>
-            <p>
-              Older local recents stay on this browser and are never uploaded automatically,
-              including after account history is enabled.
-            </p>
+            <h2 id="browser-history-title">Recent on this device</h2>
+            <p>Conversions kept only in this browser.</p>
           </div>
           <button class="qa-secondary-button qa-destructive-button"
                   type="button"
@@ -721,12 +355,8 @@
       <section class="qa-saved-section" aria-labelledby="recent-conversions-title">
         <div class="qa-saved-section__heading">
           <div>
-            <p class="qa-foundation-kicker">Recent</p>
             <h2 id="recent-conversions-title">Recent conversions</h2>
-            <p>
-              Up to 10 recent conversions stay on this device so you can repeat, compare the
-              destination or reverse the pair without rebuilding the context.
-            </p>
+            <p>Your last 10, ready to repeat, compare or plan.</p>
           </div>
           <button class="qa-secondary-button qa-destructive-button"
                   type="button"
@@ -739,15 +369,322 @@
         <div class="qa-saved-list" data-recents-list></div>
       </section>
     {% endif %}
+    <section class="qa-saved-section" aria-labelledby="saved-places-title">
+      <div class="qa-saved-section__heading">
+        <div>
+          <h2 id="saved-places-title">My places</h2>
+          {% if user.is_authenticated %}
+            <p>Countries and cities you want to come back to.</p>
+          {% else %}
+            <p>Countries and cities you want to come back to.</p>
+          {% endif %}
+        </div>
+        {% if user.is_authenticated %}
+          {% if account_saved_place_rows %}
+            <form method="post" action="{% url 'clear_saved_places' %}">
+              {% csrf_token %}
+              <button class="qa-secondary-button qa-destructive-button"
+                      type="submit">Clear account places</button>
+            </form>
+          {% endif %}
+        {% else %}
+          <button class="qa-secondary-button qa-destructive-button"
+                  type="button"
+                  data-clear-places
+                  hidden>Clear saved places</button>
+        {% endif %}
+      </div>
+      {% if user.is_authenticated %}
+        {% if account_saved_place_rows %}
+          <div class="qa-saved-list" data-account-places-list>
+            {% for row in account_saved_place_rows %}
+              {% with place=row.place %}
+                <article class="qa-saved-row" data-account-place-id="{{ place.pk }}">
+                  <div class="qa-saved-row__copy">
+                    <p class="qa-foundation-kicker">{% if place.city %}City{% else %}Country{% endif %}</p>
+                    <h3>
+                      {% if place.city %}
+                        {{ place.city.name }}, {{ place.country.name }}
+                      {% else %}
+                        {{ place.country.name }}
+                      {% endif %}
+                    </h3>
+                    <p class="qa-saved-row__meta">
+                      {% if row.available %}
+                        Currency: {{ row.currency_code }}
+                      {% else %}
+                        Not available right now. We keep it saved.
+                      {% endif %}
+                    </p>
+                  </div>
+                  <div class="qa-saved-row__actions">
+                    {% if row.available %}
+                      <a class="qa-primary-button" href="{{ row.converter_url }}">Convert</a>
+                      <a class="qa-secondary-button" href="{{ row.budget_url }}">Budget</a>
+                      <a class="qa-secondary-button" href="{{ row.compare_url }}">Compare</a>
+                      {% if row.profile_url %}
+                        <a class="qa-saved-row__text-action"
+                           href="{{ row.profile_url }}">City profile</a>
+                      {% else %}
+                        <a class="qa-saved-row__text-action"
+                           href="{% url 'explore' %}#regional-directory">Explore</a>
+                      {% endif %}
+                    {% endif %}
+                    <form method="post" action="{% url 'delete_saved_place' place.pk %}">
+                      {% csrf_token %}
+                      <button class="qa-saved-row__text-action"
+                              type="submit"
+                              aria-label="Remove saved place: {% if place.city %}{{ place.city.name }}, {% endif %}{{ place.country.name }}">
+                        Remove
+                      </button>
+                    </form>
+                  </div>
+                </article>
+              {% endwith %}
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="qa-saved-empty">
+            <span>No saved places yet. Save a country or city from Explore.</span>
+            <a class="qa-saved-row__text-action" href="{% url 'explore' %}">Explore destinations</a>
+          </p>
+        {% endif %}
+        <p class="qa-saved-row__meta"
+           role="status"
+           aria-live="polite"
+           data-local-place-migration-status></p>
+        <div class="qa-saved-section__heading" data-local-places-block hidden>
+          <div>
+            <h3>Places still on this device</h3>
+            <p data-local-place-migration-summary>They stay here until you move them.</p>
+          </div>
+          <div class="qa-saved-row__actions">
+            <button class="qa-secondary-button"
+                    type="button"
+                    data-import-local-places
+                    hidden>Move places to my account</button>
+            <button class="qa-saved-row__text-action"
+                    type="button"
+                    data-clear-places
+                    hidden>Clear browser places</button>
+          </div>
+        </div>
+      {% endif %}
+      <p class="qa-saved-empty"
+         data-places-empty
+         data-local-pending>Checking saved places in this browser…</p>
+      <div class="qa-saved-list" data-places-list></div>
+    </section>
+    <section class="qa-saved-section" aria-labelledby="saved-pairs-title">
+      <div class="qa-saved-section__heading">
+        <div>
+          <h2 id="saved-pairs-title">Saved pairs</h2>
+          <p>Two countries and their currencies, ready for a new amount.</p>
+        </div>
+        {% if user.is_authenticated %}
+          {% if account_favourite_rows %}
+            <form method="post" action="{% url 'clear_favourites' %}">
+              {% csrf_token %}
+              <button class="qa-secondary-button qa-destructive-button"
+                      type="submit">Clear account favourites</button>
+            </form>
+          {% endif %}
+        {% else %}
+          <button class="qa-secondary-button qa-destructive-button"
+                  type="button"
+                  data-clear-favourites
+                  hidden>Clear saved pairs</button>
+        {% endif %}
+      </div>
+      {% if user.is_authenticated %}
+        {% if account_favourite_rows %}
+          <div class="qa-saved-list" data-account-favourites-list>
+            {% for row in account_favourite_rows %}
+              {% with favourite=row.favourite %}
+                <article class="qa-saved-row" data-account-favourite-id="{{ favourite.pk }}">
+                  <div class="qa-saved-row__copy">
+                    <h3>{{ favourite.source_currency.code }} → {{ favourite.destination_currency.code }}</h3>
+                    <p>
+                      {% if favourite.source_country %}
+                        {{ favourite.source_country.name }}
+                      {% else %}
+                        No country
+                      {% endif %}
+                      →
+                      {% if favourite.destination_country %}
+                        {{ favourite.destination_country.name }}
+                      {% else %}
+                        No country
+                      {% endif %}
+                    </p>
+                    <p class="qa-saved-row__meta">Saved {{ favourite.created_at|date:"j M Y" }}</p>
+                  </div>
+                  <div class="qa-saved-row__actions">
+                    <a class="qa-primary-button"
+                       href="{{ row.use_url }}"
+                       aria-label="Use pair: {{ favourite.source_currency.code }} to {{ favourite.destination_currency.code }}">
+                      Use pair
+                    </a>
+                    {% if row.compare_url %}
+                      <a class="qa-secondary-button"
+                         href="{{ row.compare_url }}"
+                         aria-label="Compare destination: {{ favourite.destination_country.name }}">
+                        Compare
+                      </a>
+                    {% endif %}
+                    <a class="qa-saved-row__text-action"
+                       href="{{ row.reverse_url }}"
+                       aria-label="Reverse pair: {{ favourite.source_currency.code }} to {{ favourite.destination_currency.code }}">
+                      Reverse pair
+                    </a>
+                    <form method="post" action="{% url 'delete_favourite' favourite.pk %}">
+                      {% csrf_token %}
+                      <button class="qa-saved-row__text-action"
+                              type="submit"
+                              aria-label="Remove saved pair: {{ favourite.source_currency.code }} to {{ favourite.destination_currency.code }}">
+                        Remove
+                      </button>
+                    </form>
+                  </div>
+                </article>
+              {% endwith %}
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="qa-saved-empty" data-account-favourites-empty>
+            <span>No saved pairs yet. Save one after a conversion.</span>
+            <a class="qa-saved-row__text-action" href="{% url 'converter' %}">Convert a pair</a>
+          </p>
+        {% endif %}
+      {% else %}
+        <p class="qa-saved-empty"
+           data-favourites-empty
+           data-local-pending>Checking saved pairs in this browser…</p>
+        <div class="qa-saved-list" data-favourites-list></div>
+      {% endif %}
+    </section>
+    <section class="qa-saved-section" aria-labelledby="saved-currencies-title">
+      <div class="qa-saved-section__heading">
+        <div>
+          <h2 id="saved-currencies-title">Saved currencies</h2>
+          <p>Start a conversion with a currency you use often.</p>
+        </div>
+        {% if user.is_authenticated and account_saved_currency_rows %}
+          <form method="post" action="{% url 'clear_saved_currencies' %}">
+            {% csrf_token %}
+            <button class="qa-secondary-button qa-destructive-button"
+                    type="submit">Clear account currencies</button>
+          </form>
+        {% elif not user.is_authenticated %}
+          <button class="qa-secondary-button qa-destructive-button"
+                  type="button"
+                  data-clear-currencies
+                  hidden>Clear saved currencies</button>
+        {% endif %}
+      </div>
+      {% if user.is_authenticated %}
+        <form class="qa-inline-form"
+              method="post"
+              action="{% url 'save_currency' %}">
+          {% csrf_token %}
+          <label class="qa-field__label" for="saved-currency-code">Add currency</label>
+          <select id="saved-currency-code"
+                  class="qa-native-select"
+                  name="currency_code"
+                  required>
+            <option value="">Choose currency</option>
+            {% for currency in currency_choices %}
+              <option value="{{ currency.code }}">{{ currency.code }} · {{ currency.name }}</option>
+            {% endfor %}
+          </select>
+          <button class="qa-secondary-button" type="submit">Save currency</button>
+        </form>
+        {% if account_saved_currency_rows %}
+          <div class="qa-saved-list" data-account-currencies-list>
+            {% for row in account_saved_currency_rows %}
+              {% with saved=row.saved %}
+                <article class="qa-saved-row" data-account-currency-id="{{ saved.pk }}">
+                  <div class="qa-saved-row__copy">
+                    <h3>{{ saved.currency.code }} · {{ saved.currency.name }}</h3>
+                    <p class="qa-saved-row__meta">Currency only, no amount</p>
+                  </div>
+                  <div class="qa-saved-row__actions">
+                    {% if row.available %}
+                      <a class="qa-primary-button"
+                         href="{{ row.source_url }}"
+                         aria-label="Use {{ saved.currency.code }} as source currency">Use as source</a>
+                      <a class="qa-secondary-button"
+                         href="{{ row.destination_url }}"
+                         aria-label="Use {{ saved.currency.code }} as destination currency">Use as destination</a>
+                    {% endif %}
+                    <form method="post" action="{% url 'delete_saved_currency' saved.pk %}">
+                      {% csrf_token %}
+                      <button class="qa-saved-row__text-action"
+                              type="submit"
+                              aria-label="Remove saved currency: {{ saved.currency.code }}">Remove</button>
+                    </form>
+                  </div>
+                </article>
+              {% endwith %}
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="qa-saved-empty">No saved currencies yet.</p>
+        {% endif %}
+        <p class="qa-saved-row__meta"
+           role="status"
+           aria-live="polite"
+           data-local-currency-migration-status></p>
+        <div class="qa-saved-section__heading" data-local-currencies-block hidden>
+          <div>
+            <h3>Currencies still on this device</h3>
+            <p data-local-currency-migration-summary>They stay here until you move them.</p>
+          </div>
+          <div class="qa-saved-row__actions">
+            <button class="qa-secondary-button"
+                    type="button"
+                    data-import-local-currencies
+                    hidden>Move currencies to my account</button>
+            <button class="qa-saved-row__text-action"
+                    type="button"
+                    data-clear-currencies
+                    hidden>Clear browser currencies</button>
+          </div>
+        </div>
+      {% else %}
+        <form class="qa-inline-form"
+              data-local-currency-form
+              data-currency-options-url="{% url 'saved_currency_options' %}">
+          <label class="qa-field__label" for="local-saved-currency-code">Add currency</label>
+          <select id="local-saved-currency-code"
+                  class="qa-native-select"
+                  name="currency_code"
+                  required
+                  disabled>
+            <option value="">Loading currencies…</option>
+          </select>
+          <button class="qa-secondary-button"
+                  type="submit"
+                  data-local-currency-submit
+                  disabled>Save in this browser</button>
+          <span class="qa-visually-hidden"
+                role="status"
+                aria-live="polite"
+                data-local-currency-options-status></span>
+        </form>
+      {% endif %}
+      <p class="qa-saved-empty"
+         data-currencies-empty
+         data-local-pending>Checking saved currencies in this browser…</p>
+      <div class="qa-saved-list" data-currencies-list></div>
+    </section>
     <p class="qa-saved-state__privacy">
       {% if user.is_authenticated %}
-        Browser-only currencies, places and history are never uploaded automatically. Place migration, scenario
-        creation and comparison saving are explicit account actions. Reopening a saved comparison
-        does not request a rate; “Re-check now” does. Deleting your account removes account-owned
-        scenarios, comparisons, places, favourites and recent history.
+        What is kept only in this browser is never uploaded on its own. Deleting your account removes
+        everything saved in it.
       {% else %}
-        Clearing browser site data also removes these items, including local trip drafts. Signing in does not silently upload
-        browser-only currencies or places; you can explicitly import them from Saved & recent after sign-in.
+        Clearing site data in your browser removes everything here. Signing in uploads nothing on its
+        own; you choose what to move.
       {% endif %}
     </p>
   </div>

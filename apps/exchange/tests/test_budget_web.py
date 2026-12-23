@@ -235,7 +235,7 @@ def test_budget_interpretation_uses_signed_conversion_and_explicit_basket(
     )
 
     assert response.status_code == 200
-    assert b"Within this reference range" in response.content
+    assert b"About what this basket costs" in response.content
     assert "17\u00a0450 JPY" in response.content.decode()
     assert b"1745 JPY" in response.content
     assert "11\u00a0000" in response.content.decode()
@@ -351,7 +351,7 @@ def test_non_javascript_budget_interpretation_returns_full_page(client, referenc
     assert response.status_code == 200
     assert b"<html" in response.content
     assert b"A transparent reference basket, not a guessed travel budget" in response.content
-    assert b"Above this reference basket" in response.content
+    assert b"More than this basket costs" in response.content
 
 
 @pytest.mark.django_db
@@ -384,7 +384,7 @@ def test_budget_interpretation_preserves_requested_category_when_source_row_disa
     assert response.status_code == 200
     assert b"Insufficient current data" in response.content
     assert b"Missing: Casual Meal" in response.content
-    assert b"Within this reference range" not in response.content
+    assert b"About what this basket costs" not in response.content
 
 
 @pytest.mark.django_db
@@ -463,7 +463,7 @@ def test_budget_ai_builtin_fallback_uses_signed_deterministic_result(
     assert b"4 days" in response.content
     assert b"2 travelers" in response.content
     assert b"Live AI is unavailable" in response.content
-    assert b"deterministic result above is unchanged" in response.content
+    assert b"result above is unchanged" in response.content
     assert b"Facts used" in response.content
 
 

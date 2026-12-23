@@ -10,6 +10,9 @@ from django.utils.formats import date_format
 from apps.common.number_text import group_thousands, shorten_rate
 from apps.countries.scene_presentation import country_scene_component
 from apps.countries.theme_profiles import country_theme_key
+from apps.culture.models import TypicalPriceCategory
+from apps.culture.presentation import build_destination_context_component
+from apps.culture.services import DestinationContext
 from apps.exchange.ai.contextual import (
     COMPARISON_AI_CAPABILITY,
     ComparisonExplanationIntent,
@@ -17,8 +20,10 @@ from apps.exchange.ai.contextual import (
     build_comparison_explanation_packet,
 )
 from apps.exchange.ai.packet_tokens import GroundedPacketTokenError, build_grounded_packet_token
-from apps.exchange.budget import BudgetBand, BudgetInterpretationState
+from apps.exchange.budget import BudgetInterpretationState
+from apps.exchange.budget_presentation import budget_band_label
 from apps.exchange.comparison import DestinationComparison, DestinationComparisonSide
+from apps.exchange.everyday_value import build_side_by_side_rows
 
 
 def _money_text(value: Decimal, *, minor_units: int) -> str:
@@ -32,13 +37,21 @@ def _decimal_text(value: Decimal) -> str:
     return text or "0"
 
 
-def _band_label(band: BudgetBand | None) -> str:
-    labels = {
-        BudgetBand.BELOW_REFERENCE: "Below this reference basket",
-        BudgetBand.WITHIN_REFERENCE: "Within this reference range",
-        BudgetBand.ABOVE_REFERENCE: "Above this reference basket",
-    }
-    return labels.get(band, "")
+def _category_label(value: str) -> str:
+    try:
+        return str(TypicalPriceCategory(value).label)
+    except ValueError:
+        return value.replace("_", " ").capitalize()
+
+
+def _whole_or_money_text(value: Decimal, *, minor_units: int) -> str:
+    return _money_text(value, minor_units=0 if value == value.to_integral_value() else minor_units)
+
+
+def _price_components(context: DestinationContext | None) -> list[dict[str, object]]:
+    if context is None:
+        return []
+    return build_destination_context_component(context, historical=False)["prices"]
 
 
 def _provider_label(side: DestinationComparisonSide) -> str:
@@ -117,25 +130,22 @@ def _side_component(
         **actions,
         "budget": {
             "complete": budget.state is BudgetInterpretationState.COMPLETE,
-            "band_label": _band_label(budget.band),
-            "available_budget": _money_text(
-                budget.available_destination_budget,
-                minor_units=minor_units,
-            ),
+            "band_label": budget_band_label(budget.band),
             "daily_budget_per_person": _money_text(
                 budget.daily_budget_per_person,
                 minor_units=minor_units,
             ),
-            "reference_low": _money_text(
-                budget.known_reference_total_low,
+            "daily_low": _money_text(
+                sum((line.per_person_daily_low for line in budget.lines), Decimal(0)),
                 minor_units=minor_units,
             ),
-            "reference_high": _money_text(
-                budget.known_reference_total_high,
+            "daily_high": _money_text(
+                sum((line.per_person_daily_high for line in budget.lines), Decimal(0)),
                 minor_units=minor_units,
             ),
+            "covered_categories": tuple(_category_label(line.category) for line in budget.lines),
             "missing_categories": tuple(
-                category.replace("_", " ").title() for category in budget.missing_categories
+                _category_label(category) for category in budget.missing_categories
             ),
             "lines": tuple(
                 {
@@ -158,8 +168,6 @@ def _side_component(
                         line.per_person_daily_high,
                         minor_units=minor_units,
                     ),
-                    "total_low": _money_text(line.total_low, minor_units=minor_units),
-                    "total_high": _money_text(line.total_high, minor_units=minor_units),
                     "observed_at": date_format(line.observed_at, "j M Y"),
                     "confidence": line.confidence.capitalize(),
                     "source_class": line.source_class.replace("_", " ").capitalize(),
@@ -195,6 +203,8 @@ def build_destination_comparison_component(
     source_minor_units: int,
     left_minor_units: int,
     right_minor_units: int,
+    left_context: DestinationContext | None = None,
+    right_context: DestinationContext | None = None,
     ai_locale: str = "en",
     ai_focus_instruction_suffix: str = "",
 ) -> dict[str, object]:
@@ -230,7 +240,7 @@ def build_destination_comparison_component(
             ai_explanation = {"prompts": tuple(prompts)}
 
     return {
-        "source_amount": _money_text(
+        "source_amount": _whole_or_money_text(
             comparison.source_amount,
             minor_units=source_minor_units,
         ),
@@ -238,15 +248,19 @@ def build_destination_comparison_component(
         "duration_days": comparison.assumptions.duration_days,
         "travelers": comparison.assumptions.travelers,
         "coverage_complete": comparison.coverage_complete,
+        "everyday_rows": build_side_by_side_rows(
+            _price_components(left_context),
+            _price_components(right_context),
+        ),
         "selected_categories": tuple(
             {
-                "label": item.category.replace("_", " ").title(),
+                "label": _category_label(item.category),
                 "units": _decimal_text(item.units_per_person_per_day),
             }
             for item in comparison.assumptions.categories
         ),
         "shared_categories": tuple(
-            category.replace("_", " ").title() for category in comparison.shared_categories
+            _category_label(category) for category in comparison.shared_categories
         ),
         "left": _side_component(
             comparison.left,

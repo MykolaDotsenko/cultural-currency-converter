@@ -22,7 +22,4 @@ def test_saved_state_page_is_anonymous_browser_local_shell(client):
     assert content.count("data-local-pending") >= 4
     assert "<noscript>" in content
     assert "<noscript>\n      <style>" not in content
-    assert (
-        "JavaScript is required to read browser-local saved places, saved pairs and recent history."
-        in content
-    )
+    assert "JavaScript is needed to show what you saved in this browser." in content

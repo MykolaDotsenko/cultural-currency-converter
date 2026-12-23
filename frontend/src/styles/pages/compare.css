@@ -1,0 +1,381 @@
+/* Loaded only by /compare/, so no other page pays for it. */
+
+.qa-destination-comparison,
+.qa-destination-comparison__results {
+  min-inline-size: 0;
+  max-width: 78rem;
+}
+
+/* The form */
+.qa-destination-comparison__instrument {
+  max-inline-size: 100%;
+}
+
+.qa-destination-comparison__heading {
+  max-width: 48rem;
+  margin-block-end: var(--qa-space-6);
+}
+
+.qa-destination-comparison__heading p {
+  margin: var(--qa-space-2) 0 0;
+  color: var(--color-muted);
+}
+
+.qa-shell :is(.qa-destination-comparison__heading, .qa-destination-comparison__results-heading) h2 {
+  margin: 0;
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  letter-spacing: var(--qa-track-display);
+  line-height: 1.05;
+}
+
+.qa-destination-comparison__form,
+.qa-destination-comparison__money,
+.qa-destination-comparison__trip,
+.qa-destination-comparison__basket-grid {
+  display: grid;
+  min-inline-size: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.25rem, 3vw, 2rem);
+}
+
+.qa-destination-comparison__money :is(input, select) {
+  min-width: 0;
+  width: 100%;
+}
+
+.qa-destination-comparison__destinations {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-block: 1px solid var(--qa-hairline);
+}
+
+.qa-destination-comparison__destinations > .qa-field {
+  padding-block: var(--qa-space-5);
+}
+
+.qa-destination-comparison__destinations > .qa-field + .qa-field {
+  border-block-start: 1px solid var(--qa-hairline);
+}
+
+.qa-destination-comparison__basket {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.qa-destination-comparison__basket > .qa-field__message {
+  max-width: 48rem;
+  margin-block: var(--qa-space-2) var(--qa-space-5);
+}
+
+.qa-destination-comparison__action {
+  display: grid;
+  gap: var(--qa-space-4) var(--qa-space-5);
+}
+
+.qa-destination-comparison__action p {
+  max-width: 34rem;
+  margin: 0;
+  color: var(--color-tertiary);
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+
+/* The answer */
+.qa-destination-comparison__results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.5rem, 3.5vw, 2.75rem);
+  margin-block-start: clamp(1.75rem, 4vw, 3rem);
+}
+
+.qa-destination-comparison__results > * {
+  margin-block: 0;
+}
+
+.qa-destination-comparison__results-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--qa-space-2) var(--qa-space-6);
+}
+
+.qa-destination-comparison__results-heading > p {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.qa-destination-comparison__places,
+.qa-destination-comparison__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1rem, 2.5vw, 2rem);
+}
+
+/* One picture and one plate read as a single banknote. */
+.qa-compare-place {
+  container-type: inline-size;
+  display: grid;
+  overflow: hidden;
+  grid-template-rows: auto 1fr;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--qa-shadow-premium);
+}
+
+.qa-compare-place > .qa-landmark-cover {
+  margin: 0;
+  border-radius: 0;
+}
+
+.qa-compare-place > .qa-note-plate {
+  margin: 0;
+  padding: clamp(1.25rem, 6cqi, 2.25rem);
+  border-radius: 0;
+}
+
+.qa-compare-place p {
+  margin: 0;
+}
+
+.qa-destination-comparison__results .qa-ai-explanation-region > .qa-ai-explanation {
+  margin-block-start: 0;
+}
+
+.qa-shell
+  :is(
+    .qa-compare-place__name,
+    .qa-compare-place__amount,
+    .qa-destination-comparison-side > h3,
+    .qa-destination-comparison__day h3,
+    .qa-destination-comparison__save h3
+  ) {
+  margin: 0;
+  color: inherit;
+  font-family: var(--font-display);
+  font-optical-sizing: none;
+  font-variant-numeric: lining-nums;
+  font-weight: 460;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+}
+
+.qa-destination-comparison__results .qa-ai-explanation-entry h3 {
+  font-family: var(--font-display);
+  font-weight: 460;
+}
+
+.qa-shell .qa-compare-place .qa-compare-place__name {
+  font-size: clamp(1.3rem, 5.5cqi, 1.75rem);
+}
+
+.qa-shell .qa-compare-place .qa-compare-place__amount {
+  margin-block: var(--qa-space-3);
+  font-size: clamp(2rem, 11cqi, 3.9rem);
+  font-weight: 420;
+  overflow-wrap: anywhere;
+}
+
+.qa-compare-place__amount span {
+  font-family: var(--font-sans);
+  font-size: 0.4em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.qa-compare-place__daily {
+  color: var(--color-muted);
+}
+
+.qa-destination-comparison__results > .qa-place-value {
+  padding: 0;
+}
+
+.qa-shell
+  .qa-destination-comparison__results
+  .qa-place-value
+  [data-value-side]
+  .qa-place-value__count {
+  color: var(--color-brand);
+}
+
+.qa-destination-comparison__day,
+.qa-destination-comparison__save {
+  padding-block-start: clamp(1.5rem, 3vw, 2.25rem);
+  border-block-start: 1px solid var(--qa-hairline);
+}
+
+.qa-shell :is(.qa-destination-comparison__day, .qa-destination-comparison__save) h3 {
+  font-size: clamp(1.45rem, 3.5vw, 2.1rem);
+}
+
+.qa-destination-comparison__results
+  :is(.qa-destination-comparison__day, .qa-destination-comparison__save)
+  p {
+  max-width: 44rem;
+  margin: var(--qa-space-2) 0 0;
+  color: var(--color-muted);
+}
+
+.qa-destination-comparison__day span {
+  color: var(--color-ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.qa-destination-comparison-side {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: var(--qa-space-5);
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--qa-hairline);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+
+.qa-shell .qa-destination-comparison-side > h3 {
+  font-size: 1.45rem;
+}
+
+.qa-destination-comparison-side :is(p, dl, h4) {
+  margin: 0;
+}
+
+.qa-destination-comparison-side h4 {
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.qa-destination-comparison-side__band {
+  font-weight: 650;
+}
+
+.qa-destination-comparison-side__budget,
+.qa-destination-comparison-side__payment {
+  display: grid;
+  gap: var(--qa-space-3);
+}
+
+.qa-destination-comparison-side__payment,
+.qa-destination-comparison-side__rate {
+  padding-block-start: var(--qa-space-5);
+  border-block-start: 1px solid var(--qa-hairline);
+}
+
+/* Label and value share a row until the text is too large for both. */
+.qa-destination-comparison-side__facts > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: var(--qa-space-1) var(--qa-space-4);
+  padding-block: var(--qa-space-2);
+}
+
+.qa-destination-comparison-side__facts dt {
+  color: var(--color-muted);
+}
+
+.qa-destination-comparison-side__facts dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.qa-destination-comparison-side__line {
+  display: grid;
+  gap: var(--qa-space-1);
+  padding-block: var(--qa-space-4);
+  border-block-start: 1px solid var(--qa-hairline);
+}
+
+.qa-destination-comparison-side__line-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+
+.qa-destination-comparison-side__rate {
+  display: grid;
+  gap: var(--qa-space-1);
+}
+
+.qa-destination-comparison-side__rate span,
+.qa-destination-comparison-side > .qa-context-freshness-note {
+  color: var(--color-muted);
+  font-size: var(--text-body-sm);
+}
+
+.qa-destination-comparison-side > .qa-context-freshness-note {
+  padding: 0;
+  border: 0;
+}
+
+.qa-destination-comparison-side > .qa-saved-row__actions {
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.qa-destination-comparison__results a.qa-secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qa-destination-comparison__results > .qa-ai-explanation-entry {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+}
+
+.qa-destination-comparison__save {
+  display: grid;
+  gap: var(--qa-space-4);
+  justify-items: start;
+}
+
+@media (min-width: 44rem) {
+  .qa-destination-comparison__money {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  }
+
+  .qa-destination-comparison__trip,
+  .qa-destination-comparison__destinations {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .qa-destination-comparison__destinations {
+    column-gap: clamp(1.25rem, 3vw, 2rem);
+  }
+
+  .qa-destination-comparison__destinations > .qa-field + .qa-field {
+    border-block-start: 0;
+  }
+
+  .qa-destination-comparison__basket-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .qa-destination-comparison__action,
+  .qa-destination-comparison__save {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .qa-destination-comparison__save {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+@media (min-width: 56rem) {
+  .qa-destination-comparison__places,
+  .qa-destination-comparison__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (forced-colors: active) {
+  .qa-compare-place,
+  .qa-destination-comparison-side {
+    border: 1px solid CanvasText;
+  }
+}

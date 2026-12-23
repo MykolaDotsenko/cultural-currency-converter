@@ -37,11 +37,11 @@ def _decimal_text(value: Decimal) -> str:
     return text or "0"
 
 
-def _band_label(band: BudgetBand | None) -> str:
+def budget_band_label(band: BudgetBand | None) -> str:
     labels = {
-        BudgetBand.BELOW_REFERENCE: "Below this reference basket",
-        BudgetBand.WITHIN_REFERENCE: "Within this reference range",
-        BudgetBand.ABOVE_REFERENCE: "Above this reference basket",
+        BudgetBand.BELOW_REFERENCE: "Less than this basket costs",
+        BudgetBand.WITHIN_REFERENCE: "About what this basket costs",
+        BudgetBand.ABOVE_REFERENCE: "More than this basket costs",
     }
     return labels.get(band, "")
 
@@ -147,7 +147,7 @@ def build_budget_component(
     if interpretation is not None:
         result_component = {
             "complete": interpretation.state is BudgetInterpretationState.COMPLETE,
-            "band_label": _band_label(interpretation.band),
+            "band_label": budget_band_label(interpretation.band),
             "available_budget": _money_text(
                 interpretation.available_destination_budget,
                 minor_units=destination_minor_units,

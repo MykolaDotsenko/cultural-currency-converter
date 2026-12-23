@@ -14,6 +14,7 @@ from django.views.decorators.http import require_http_methods
 
 from apps.accounts.ai_preferences import explanation_preferences
 from apps.accounts.preferences import home_currency_code
+from apps.culture.services import DestinationContext
 from apps.exchange.application import ConverterSubmissionCommand, run_converter_submission
 from apps.exchange.cache import LatestQuoteGateway
 from apps.exchange.comparison import (
@@ -59,10 +60,10 @@ def _comparison_initial_from_query(request: HttpRequest) -> dict[str, str] | Non
     return initial or None
 
 
-def _comparison_reopen_url(
+def _comparison_reopen_params(
     form: DestinationComparisonForm,
     cleaned: dict[str, object],
-) -> str:
+) -> dict[str, str]:
     params = {
         "amount": str(cleaned["amount"]).strip(),
         "source_currency": str(cleaned["source_currency"]),
@@ -76,7 +77,37 @@ def _comparison_reopen_url(
         value = cleaned.get(field_name)
         if value is not None:
             params[field_name] = format(value, "f")
+    return params
+
+
+def _comparison_url(params: dict[str, str]) -> str:
     return f"{reverse('destination_comparison')}?{urlencode(params)}"
+
+
+def _city_example(
+    form: DestinationComparisonForm,
+    params: dict[str, str],
+    field_name: str,
+    context: DestinationContext | None,
+) -> dict[str, str] | None:
+    """Offer the city behind a country's prices, because one city never stands for the country."""
+
+    if context is None or context.city_slug:
+        return None
+    choices = {
+        token: label
+        for _group, options in form.fields[field_name].choices
+        if isinstance(options, (list, tuple))
+        for token, label in options
+    }
+    for price in context.prices:
+        token = f"{context.country_code}:{price.city_slug}"
+        if price.city_slug and token in choices:
+            return {
+                "name": choices[token].split(",")[0],
+                "url": _comparison_url({**params, field_name: token}),
+            }
+    return None
 
 
 def _historical_gateway_not_allowed() -> Never:
@@ -186,6 +217,8 @@ def destination_comparison_view(
                         }
                         status = 422
                     else:
+                        left_context = left_submission.money_context.destination_context
+                        right_context = right_submission.money_context.destination_context
                         comparison_component = build_destination_comparison_component(
                             comparison,
                             left_destination_name=cleaned["left_destination_name"],
@@ -193,6 +226,8 @@ def destination_comparison_view(
                             source_minor_units=cleaned["source_minor_units"],
                             left_minor_units=cleaned["left_destination_minor_units"],
                             right_minor_units=cleaned["right_destination_minor_units"],
+                            left_context=left_context,
+                            right_context=right_context,
                             ai_locale=ai_preferences.locale,
                             ai_focus_instruction_suffix=ai_preferences.focus_instruction_suffix,
                         )
@@ -203,7 +238,12 @@ def destination_comparison_view(
                             right_destination=cleaned["right_destination"],
                             assumptions=cleaned["budget_assumptions"],
                         )
-                        comparison_reopen_url = _comparison_reopen_url(form, cleaned)
+                        reopen_params = _comparison_reopen_params(form, cleaned)
+                        comparison_reopen_url = _comparison_url(reopen_params)
+                        for side, context in (("left", left_context), ("right", right_context)):
+                            comparison_component[side]["city_example"] = _city_example(
+                                form, reopen_params, f"{side}_destination", context
+                            )
 
     return render(
         request,

@@ -200,8 +200,8 @@ class FavouriteSyncWebTests(TestCase):
         self.assertIn('aria-label="Reverse pair: EUR to JPY"', content)
         self.assertIn('aria-label="Remove saved pair: EUR to JPY"', content)
         self.assertIn("qa-destructive-button", content)
-        self.assertIn('data-account-history-enabled="false"', content)
-        self.assertIn("Browser-only history", content)
+        self.assertIn("New conversions are not kept in your account.", content)
+        self.assertIn("Recent on this device", content)
 
 
 class FavouriteConcurrentSyncTests(TransactionTestCase):

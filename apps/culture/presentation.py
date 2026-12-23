@@ -4,6 +4,7 @@ from decimal import ROUND_FLOOR, Decimal
 
 from django.utils.formats import date_format
 
+from apps.common.number_text import group_thousands
 from apps.common.presentation.media_view_models import ImageViewModel
 from apps.culture.services import DestinationContext, PurchaseEquivalent
 
@@ -20,19 +21,23 @@ def _whole_count(value: Decimal) -> int:
     return int(value.to_integral_value(rounding=ROUND_FLOOR))
 
 
+def _count_text(value: Decimal) -> str:
+    return group_thousands(str(_whole_count(value)))
+
+
 def _equivalent_text(value: PurchaseEquivalent) -> str:
     if value.status == "zero":
         return "0 for this converted amount"
     if value.status == "below_one":
         return "Less than 1"
     if value.status == "up_to":
-        return f"Up to {_whole_count(value.maximum_count)}"
+        return f"Up to {_count_text(value.maximum_count)}"
     if value.status == "single":
-        return f"About {_whole_count(value.maximum_count)}"
+        return f"About {_count_text(value.maximum_count)}"
     # "174–1047 coffees" reads as noise. The lower end alone is true and easy to picture.
     if value.maximum_count >= value.minimum_count * _WIDE_RANGE_RATIO:
-        return f"At least {_whole_count(value.minimum_count)}"
-    return f"About {_whole_count(value.minimum_count)}–{_whole_count(value.maximum_count)}"
+        return f"At least {_count_text(value.minimum_count)}"
+    return f"About {_count_text(value.minimum_count)}–{_count_text(value.maximum_count)}"
 
 
 def economic_metric_component(metric) -> dict[str, object]:

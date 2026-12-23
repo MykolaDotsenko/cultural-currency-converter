@@ -1,90 +1,81 @@
-<article class="qa-destination-comparison-side qa-country-atmosphere"
+{% load country_names %}
+<article class="qa-destination-comparison-side"
          data-country-theme="{{ side.theme }}">
-  {% if side.scene %}
-    {% include "components/country/landmark_cover.html" with scene=side.scene modifier="side" sizes="(min-width: 56rem) 38rem, 100vw" %}
-  {% endif %}
-  <div class="qa-destination-comparison-side__heading">
-    <div>
-      <p class="qa-foundation-kicker">
-        {% if side.destination_city_slug %}City scope{% else %}Country scope{% endif %}
-      </p>
-      <h3>{{ side.destination_name }}</h3>
-    </div>
-    <p class="qa-destination-comparison-side__amount">
-      {{ side.converted_amount }} <span>{{ side.currency_code }}</span>
-    </p>
-  </div>
+  <h3>A day in {{ side.destination_name|in_sentence }}</h3>
   <section class="qa-destination-comparison-side__budget"
-           aria-label="{{ side.destination_name }} budget interpretation">
-    <div class="qa-destination-comparison-side__budget-heading">
-      <div>
-        <p class="qa-foundation-kicker">Reference basket</p>
-        {% if side.budget.complete %}
-          <p class="qa-destination-comparison-side__band">{{ side.budget.band_label }}</p>
-        {% else %}
-          <p class="qa-destination-comparison-side__band">Insufficient current data</p>
-        {% endif %}
-      </div>
-      <p class="qa-destination-comparison-side__daily">
-        {{ side.budget.daily_budget_per_person }} {{ side.currency_code }}
-        <span>per person / day</span>
-      </p>
-    </div>
+           aria-label="Daily basket in {{ side.destination_name }}">
+    {% if side.budget.complete %}
+      <p class="qa-destination-comparison-side__band">{{ side.budget.band_label }}</p>
+    {% elif not side.budget.lines %}
+      <p class="qa-destination-comparison-side__band">No country-wide prices for this basket yet</p>
+    {% else %}
+      <p class="qa-destination-comparison-side__band">Only part of this basket has checked prices</p>
+    {% endif %}
     <dl class="qa-destination-comparison-side__facts">
       <div>
-        <dt>Your budget here</dt>
+        <dt>You have</dt>
         <dd>
-          {{ side.budget.available_budget }} {{ side.currency_code }}
+          {{ side.budget.daily_budget_per_person }} {{ side.currency_code }}
         </dd>
       </div>
-      <div>
-        <dt>Basket for the trip</dt>
-        <dd>
-          {{ side.budget.reference_low }}–{{ side.budget.reference_high }}
-          {{ side.currency_code }}
-        </dd>
-      </div>
-      <div>
-        <dt>Prices</dt>
-        <dd>
-          {% if side.budget.complete %}
-            Every item has a checked price.
-          {% else %}
-            Missing: {{ side.budget.missing_categories|join:", " }}
-          {% endif %}
-        </dd>
-      </div>
+      {% if side.budget.lines %}
+        <div>
+          <dt>
+            {% if side.budget.complete %}
+              This basket costs
+            {% else %}
+              {{ side.budget.covered_categories|join:" and " }}
+            {% endif %}
+          </dt>
+          <dd>
+            {{ side.budget.daily_low }}–{{ side.budget.daily_high }} {{ side.currency_code }}
+          </dd>
+        </div>
+      {% endif %}
+      {% if side.budget.missing_categories %}
+        <div>
+          <dt>No price yet</dt>
+          <dd>
+            {{ side.budget.missing_categories|join:", " }}
+          </dd>
+        </div>
+      {% endif %}
     </dl>
+    {% if side.city_example and not side.budget.complete %}
+      <p>
+        Prices from {{ side.city_example.name }} do not stand for the whole country, so they are not
+        counted here.
+        <a href="{{ side.city_example.url }}">Compare with {{ side.city_example.name }} instead</a>
+      </p>
+    {% endif %}
     {% if side.budget.lines %}
-      <div class="qa-destination-comparison-side__lines">
-        {% for line in side.budget.lines %}
-          <div class="qa-destination-comparison-side__line">
-            <div>
-              <strong>{{ line.label }}</strong>
-              <span>
-                <span class="qa-city-profile__scope-badge{% if line.scope_kind == 'national' %} qa-city-profile__scope-badge--fallback{% endif %}">
-                  {% if line.scope_kind == "city" %}City price{% else %}National estimate{% endif %}
-                </span>
-                {{ line.units }} / person / day · {{ line.scope_label }}
-              </span>
+      <details class="qa-source-details">
+        <summary>Prices in this basket</summary>
+        <div class="qa-destination-comparison-side__lines">
+          {% for line in side.budget.lines %}
+            <div class="qa-destination-comparison-side__line">
+              <p>
+                <strong>{{ line.label }} × {{ line.units }}</strong>
+                <span class="qa-city-profile__scope-badge{% if line.scope_kind == 'national' %} qa-city-profile__scope-badge--fallback{% endif %}">{{ line.scope_badge }}</span>
+              </p>
+              <p class="qa-destination-comparison-side__line-value">
+                {{ line.daily_low }}–{{ line.daily_high }} {{ side.currency_code }}
+              </p>
+              <p class="qa-context-source">
+                {{ line.scope_label }} · {{ line.observed_at }} · {{ line.source_class }} ·
+                {{ line.confidence }} confidence ·
+                <a href="{{ line.source_url }}" rel="noopener noreferrer">{{ line.source_name }}</a>
+              </p>
             </div>
-            <div class="qa-destination-comparison-side__line-value">
-              {{ line.total_low }}–{{ line.total_high }} {{ side.currency_code }}
-            </div>
-            <p class="qa-context-source">
-              Observed {{ line.observed_at }} · {{ line.source_class }} ·
-              {{ line.confidence }} confidence ·
-              <a href="{{ line.source_url }}" rel="noopener noreferrer">{{ line.source_name }}</a>
-            </p>
-          </div>
-        {% endfor %}
-      </div>
+          {% endfor %}
+        </div>
+      </details>
     {% endif %}
   </section>
   {% if side.payment %}
     <section class="qa-destination-comparison-side__payment"
-             aria-label="{{ side.destination_name }} payment context">
-      <p class="qa-foundation-kicker">Payment context</p>
+             aria-labelledby="{{ side_id }}-paying">
+      <h4 id="{{ side_id }}-paying">How people pay</h4>
       {% if side.payment.summary %}<p>{{ side.payment.summary }}</p>{% endif %}
       <details class="qa-source-details qa-payment-guide">
         <summary>Full payment guide</summary>
@@ -123,7 +114,7 @@
           {% endif %}
           {% if side.payment.dcc_warning %}
             <div>
-              <dt>Dynamic currency conversion</dt>
+              <dt>If a shop offers your own currency</dt>
               <dd>
                 {{ side.payment.dcc_warning }}
               </dd>
@@ -132,51 +123,35 @@
         </dl>
       </details>
       <p class="qa-context-source">
-        Verified {{ side.payment.verified_at }} ·
+        Checked {{ side.payment.verified_at }} ·
         <a href="{{ side.payment.source_url }}"
            rel="noopener noreferrer">{{ side.payment.source_name }}</a>
       </p>
     </section>
   {% else %}
-    <div class="qa-saved-empty" role="status">
-      No reviewed payment guidance is available for {{ side.destination_name }}.
-      No payment behaviour is inferred from price or FX data.
-    </div>
+    <p class="qa-destination-comparison-side__payment" role="status">
+      We have no checked payment advice for {{ side.destination_name|in_sentence }} yet.
+    </p>
   {% endif %}
-  <dl class="qa-destination-comparison-side__rate">
-    <div>
-      <dt>Reference rate</dt>
-      <dd>
-        1 {{ comparison.source_currency_code }} = {{ side.rate }} {{ side.currency_code }}
-      </dd>
-    </div>
-    <div>
-      <dt>Effective date</dt>
-      <dd>{{ side.effective_date }}{% if side.stale %} · stale fallback{% endif %}</dd>
-    </div>
-    <div>
-      <dt>Provider</dt>
-      <dd>
-        {{ side.providers }}
-      </dd>
-    </div>
-  </dl>
-  <div class="qa-context-freshness-note"
-       role="status"
-       aria-label="{{ side.destination_name }} reviewed local context status">
+  <p class="qa-destination-comparison-side__rate">
+    <strong>1 {{ comparison.source_currency_code }} = {{ side.rate }} {{ side.currency_code }}</strong>
+    <span>{{ side.effective_date }}{% if side.stale %}, the last rate we have{% endif %} · {{ side.providers }}</span>
+  </p>
+  <p class="qa-context-freshness-note"
+     role="status"
+     aria-label="How fresh the local facts for {{ side.destination_name }} are">
     {% if side.context_state == "available" %}
-      Reviewed local context assembled as of {{ side.context_as_of }}.
+      Local prices and payment advice as of {{ side.context_as_of }}.
     {% elif side.context_state == "degraded" %}
-      Reviewed local context is temporarily unavailable as of {{ side.context_as_of }}.
-      The trusted FX observation above remains valid and missing local facts are not inferred.
+      Local prices and payment advice are not loading right now. The rate above is still correct.
     {% elif side.context_state == "empty" %}
-      No reviewed current local price or payment context is available as of {{ side.context_as_of }}.
+      We have no checked prices or payment advice here as of {{ side.context_as_of }}.
     {% else %}
-      Local context is not applicable to this comparison side as of {{ side.context_as_of }}.
+      Local prices do not apply to this side.
     {% endif %}
-  </div>
+  </p>
   <div class="qa-saved-row__actions"
-       aria-label="{{ side.destination_name }} canonical actions">
+       aria-label="Continue with {{ side.destination_name }}">
     <a class="qa-primary-button" href="{{ side.converter_url }}">Open conversion</a>
     <a class="qa-secondary-button" href="{{ side.budget_url }}">Build budget</a>
     {% if side.city_profile_url %}

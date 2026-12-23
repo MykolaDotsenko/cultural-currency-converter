@@ -260,7 +260,7 @@ def test_successful_signed_in_comparison_exposes_signed_input_only_save_action(
     assert snapshot.assumptions.travelers == 1
     assert b'action="/saved/comparisons/create/"' in response.content
     assert b'name="comparison_save_token"' in response.content
-    assert b"Save the inputs, not today" in response.content
+    assert b"Keep this comparison" in response.content
 
 
 @pytest.mark.django_db
@@ -322,8 +322,11 @@ def test_comparison_post_uses_two_trusted_conversions_and_preserves_scope(
     assert body.count(b"ECB") >= 2
     assert b"Tokyo price source" in body
     assert b"Norway price source" in body
-    assert b"City scope" in body
-    assert b"Country scope" in body
+    assert b"What all of it would buy" in body
+    # 87 250 JPY over 500-700 JPY, and 5900 NOK over 45-65 NOK.
+    assert "About 124–174".encode() in body
+    assert "About 90–131".encode() in body
+    assert body.count(b"qa-note-plate") == 2
     assert b"No winner is calculated." in body
     assert b"purchasing-power-parity" in body
 
@@ -344,7 +347,7 @@ def test_comparison_partial_coverage_keeps_known_rows_and_names_missing_category
 
     assert response.status_code == 200
     assert b"Coverage is partial." in response.content
-    assert b"Missing: Transit" in response.content
+    assert b"No checked price for Norway yet." in response.content
     assert b"Norway price source" in response.content
 
 
@@ -431,7 +434,7 @@ def test_comparison_result_exposes_only_signed_grounded_ai_prompts(
         "comparison_coverage",
         "comparison_payment",
     )
-    assert b"signed comparison facts only" in response.content
+    assert b"Ask about this comparison" in response.content
     assert b'name="grounded_explanation_token"' in response.content
     assert b'name="prompt_id"' not in response.content
     assert gateway.calls == [("EUR", "JPY"), ("EUR", "NOK")]
@@ -554,7 +557,7 @@ def test_comparison_result_survives_optional_ai_packet_contract_failure(
     assert response.status_code == 200
     assert b"No winner is calculated." in response.content
     assert response.context["comparison"]["ai_explanation"] is None
-    assert b"signed comparison facts only" not in response.content
+    assert b"Ask about this comparison" not in response.content
     assert gateway.calls == [("EUR", "JPY"), ("EUR", "NOK")]
 
 
@@ -596,10 +599,10 @@ def test_comparison_frontend_exposes_full_backend_context_contract(
     component = response.context["comparison"]
     assert component["selected_categories"] == (
         {"label": "Coffee", "units": "1"},
-        {"label": "Casual Meal", "units": "2"},
+        {"label": "Casual meal", "units": "2"},
         {"label": "Transit", "units": "2"},
     )
-    assert component["shared_categories"] == ("Coffee", "Casual Meal", "Transit")
+    assert component["shared_categories"] == ("Coffee", "Casual meal", "Transit")
 
     left = component["left"]
     right = component["right"]
@@ -631,8 +634,8 @@ def test_comparison_frontend_exposes_full_backend_context_contract(
     assert right["theme"] == "no"
 
     body = response.content
-    assert b"Same basket on both sides" in body
-    assert body.count(b"Reviewed local context assembled as of") == 2
+    assert b"Your day in each place" in body
+    assert body.count(b"Local prices and payment advice as of") == 2
     assert b"City price" in body
     assert b"National estimate" in body
     assert b"Curated factual" in body
@@ -670,3 +673,29 @@ def test_comparison_ai_spent_quota_never_builds_the_service(
     assert response.status_code == 429
     assert "Retry-After" in response
     service_factory.assert_not_called()
+
+
+@pytest.mark.django_db
+def test_country_without_national_prices_offers_its_city_instead_of_a_zero_basket(
+    client,
+    comparison_reference_data,
+):
+    oslo = City.objects.create(country=comparison_reference_data["no"], slug="oslo", name="Oslo")
+    TypicalPrice.objects.filter(country=comparison_reference_data["no"]).update(city_ref=oslo)
+
+    with patch(
+        "apps.exchange.views.build_latest_quote_gateway",
+        return_value=ComparisonGateway(),
+    ):
+        response = client.post(reverse("destination_comparison"), _payload())
+
+    body = response.content.decode()
+    right = response.context["comparison"]["right"]
+    assert right["budget"]["lines"] == ()
+    assert "0.00–0.00" not in body
+    assert "No country-wide prices for this basket yet" in body
+    assert "Compare with Oslo instead" in body
+    params = parse_qs(urlparse(right["city_example"]["url"]).query)
+    assert params["right_destination"] == ["NO:oslo"]
+    assert params["left_destination"] == ["JP:tokyo"]
+    assert response.context["comparison"]["left"]["city_example"] is None

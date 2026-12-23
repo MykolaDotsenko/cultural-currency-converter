@@ -1,6 +1,10 @@
 """Everyday prices are arranged side by side, never compared or invented."""
 
-from apps.exchange.everyday_value import MAX_EVERYDAY_ROWS, build_everyday_rows
+from apps.exchange.everyday_value import (
+    MAX_EVERYDAY_ROWS,
+    build_everyday_rows,
+    build_side_by_side_rows,
+)
 
 
 def _price(label: str, category: str) -> dict[str, object]:
@@ -39,3 +43,16 @@ def test_one_source_price_is_used_once_and_rows_stay_few():
 
 def test_no_destination_price_means_no_rows():
     assert build_everyday_rows([_price("Home coffee", "coffee")], []) == ()
+
+
+def test_side_by_side_rows_keep_what_only_one_place_has():
+    rows = build_side_by_side_rows(
+        [_price("Left food", "groceries"), _price("Left ticket", "transit")],
+        [_price("Right coffee", "coffee"), _price("Right ticket", "transit")],
+    )
+
+    assert [(row.category, bool(row.left), bool(row.right)) for row in rows] == [
+        ("Transit", True, True),
+        ("Coffee", False, True),
+        ("Groceries", True, False),
+    ]

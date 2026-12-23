@@ -16,7 +16,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from apps.accounts.preferences import recent_history_enabled
 from apps.countries.models import CountryCurrency, Currency
-from apps.culture.models import TypicalPrice
+from apps.culture.models import TypicalPrice, TypicalPriceCategory
 from apps.culture.price_quality import PRICE_CONTEXT_MAX_AGE
 from apps.culture.provenance import is_valid_provenance_url
 from apps.exchange.comparison_snapshot import (
@@ -435,7 +435,17 @@ def _saved_comparison_rows(user) -> list[dict[str, object]]:
                     if comparison.right_city is not None
                     else comparison.right_country.name
                 ),
-                "budget_items": tuple(comparison.budget_items.all()),
+                "budget_items": tuple(
+                    {
+                        "label": (
+                            str(TypicalPriceCategory(item.category).label)
+                            if item.category in TypicalPriceCategory.values
+                            else item.category.replace("_", " ").capitalize()
+                        ),
+                        "units": item.units_per_person_per_day,
+                    }
+                    for item in comparison.budget_items.all()
+                ),
             }
         )
     return rows

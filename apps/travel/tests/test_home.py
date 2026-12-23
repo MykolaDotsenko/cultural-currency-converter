@@ -341,7 +341,7 @@ def test_saved_page_prioritizes_nearest_trip_without_live_fx(
     html = response.content.decode()
     assert "data-saved-trip-focus" in html
     assert "Continue your trip" in html
-    assert "Pick up where your travel-money plan left off." in html
+    assert "Pick up where you left off" in html
     assert "Tokyo soon" in html
     assert "Re-check reference rate" in html
     assert reverse("recheck_saved_scenario", args=(near.pk,)) in html

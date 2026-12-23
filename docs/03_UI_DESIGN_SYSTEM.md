@@ -215,7 +215,8 @@ The serif is self-hosted and preloaded. Its fallback has matching metrics, so th
 
 - Each currency has its own rosette of fine lines, drawn only from the letters of its ISO code. It borrows the craft of banknote engraving and never copies a real note, emblem or flag.
 - The result sits on one dark plate in the ink of the destination country (`note_hex` in `apps/countries/theme_profiles.py`). Every text colour on it keeps at least 7:1.
-- One plate per page. The rosette may repeat as a faint watermark in a guide header and on a shared card. It is not a background pattern for other surfaces.
+- One plate per answer: one on a conversion result, and one for each place on Compare. The rosette may repeat as a faint watermark in a guide header and on a shared card. It is not a background pattern for other surfaces.
+- Saved sums and names use the display serif, like the answers they came from. Section notes use everyday words: no storage terms, record counts or ownership labels.
 - The rosette turns into place once when an answer arrives. It stays still under reduced motion and is hidden in forced colours.
 
 The free-tier Gemini runtime explanation remains part of the product. Premium visual direction does not imply paid AI infrastructure.
