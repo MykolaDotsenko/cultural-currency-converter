@@ -2890,6 +2890,9 @@ async function collectPerformance(page) {
     return {
       requestCount: applicationResources.length + (navigation ? 1 : 0),
       browserRequestCount: resources.length + (navigation ? 1 : 0),
+      requestPaths: applicationResources.map(
+        (entry) => `${entry.initiatorType} ${new URL(entry.name).pathname}`,
+      ),
       transferBytes: sum(applicationResources, "transferSize"),
       encodedBodyBytes: sum(applicationResources, "encodedBodySize"),
       jsEncodedBodyBytes: sum(byExtension(".js"), "encodedBodySize"),
@@ -4347,7 +4350,7 @@ try {
       const initialPerformanceEvidence = await collectPerformance(page);
       assert(
         initialPerformanceEvidence.requestCount <= PERFORMANCE_BUDGETS.initialRequestCount,
-        `${surface.name}/${viewport.name}: initial request count ${initialPerformanceEvidence.requestCount} exceeds ${PERFORMANCE_BUDGETS.initialRequestCount} request budget`,
+        `${surface.name}/${viewport.name}: initial request count ${initialPerformanceEvidence.requestCount} exceeds ${PERFORMANCE_BUDGETS.initialRequestCount} request budget: ${initialPerformanceEvidence.requestPaths.join(", ")}`,
       );
       if (BROWSER_ENGINE === "chromium" && initialPerformanceEvidence.layoutShiftScore !== null) {
         assert(

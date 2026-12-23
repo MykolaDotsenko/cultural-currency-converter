@@ -47,8 +47,11 @@ h2,
   font-family: var(--font-sans);
 }
 
-.qa-shell .qa-primary-button {
-  white-space: nowrap;
+/* Narrow screens and enlarged text still need the label to wrap. */
+@media (min-width: 60rem) {
+  .qa-destination-mode .qa-primary-button {
+    white-space: nowrap;
+  }
 }
 
 /* Small headings that only name a block of controls stay with the controls. */
