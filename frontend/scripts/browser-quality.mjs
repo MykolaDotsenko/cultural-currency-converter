@@ -4026,12 +4026,12 @@ async function assertDestinationComparisonQuality(page) {
     comparisonResponse.status() === 200,
     `destination-comparison: comparison returned ${comparisonResponse.status()}`,
   );
-  // The result is a new page. A click before its scripts run opens the explanation as a page of
-  // its own, which is the fallback without JavaScript and not what is checked here.
-  await waitForSettledPage(page);
-
+  // The result is a new page, so wait for its content first and then for its scripts. A click
+  // before they run opens the explanation as a page of its own, which is the fallback without
+  // JavaScript and not what is checked here.
   const results = page.locator(".qa-destination-comparison__results");
   await results.waitFor();
+  await waitForSettledPage(page);
   await results.getByText("No winner is calculated.", { exact: true }).waitFor();
   assert(
     (await page.getByRole("link", { name: "Explore", exact: true }).count()) === 1,
