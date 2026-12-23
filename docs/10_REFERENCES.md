@@ -34,6 +34,7 @@ Verify time-sensitive framework/provider details against current official docume
 - Wikidata: https://www.wikidata.org/
 - World Bank Indicators API: https://api.worldbank.org/v2/
 - Eurostat dissemination statistics API: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/
+- Museum, taxi and hotel prices: the official page of each museum, tariff and statistics office, listed one by one in `apps/culture/data/visitor_prices.json`
 - Public holidays, the open `holidays` package (MIT licence): https://github.com/vacanza/holidays
 - Open Food Facts API: https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/
 - Open Food Facts reuse/licensing: https://openfoodfacts.github.io/openfoodfacts-server/api/tutorials/license-be-on-the-legal-side/

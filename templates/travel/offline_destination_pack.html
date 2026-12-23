@@ -224,6 +224,7 @@
                   {% if item.amount_high %}–{{ item.amount_high|floatformat:"-12" }}{% endif %}
                   {{ item.currency_code }}
                   · {{ item.scope_label }}
+                  {% if item.detail %}<br>{{ item.detail }}{% endif %}
                 </p>
                 <p class="source">
                   Observed {{ item.observed_at|date:"j M Y" }} · confidence {{ item.confidence }}

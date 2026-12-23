@@ -777,6 +777,8 @@ _BUDGET_DEFAULT_UNITS: dict[str, Decimal] = {
     "groceries": Decimal("1"),
     "other": Decimal("1"),
 }
+# Offered but not counted until the person asks: most days have no taxi, and a room is shared.
+_BUDGET_OPT_IN = frozenset({"museum", "taxi", "lodging"})
 
 
 class BudgetInterpretationForm(forms.Form):
@@ -850,10 +852,14 @@ class BudgetInterpretationForm(forms.Form):
                 decimal_places=2,
                 initial=(
                     _BUDGET_DEFAULT_UNITS.get(category, Decimal("1"))
-                    if category in visible_labels
+                    if category in visible_labels and category not in _BUDGET_OPT_IN
                     else None
                 ),
-                label=f"{label} per person / day",
+                label=(
+                    "Hotel room, how many each night"
+                    if category == TypicalPriceCategory.LODGING
+                    else f"{label}, how many a day"
+                ),
                 widget=forms.NumberInput(
                     attrs={
                         "class": "qa-text-input",

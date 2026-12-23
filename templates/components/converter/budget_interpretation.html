@@ -8,12 +8,11 @@
            aria-labelledby="budget-interpretation-title">
     <div class="qa-budget-interpretation__heading">
       <div>
-        <p class="qa-foundation-kicker">Budget interpretation</p>
-        <h3 id="budget-interpretation-title">Put this amount against a small daily reference basket</h3>
+        <p class="qa-foundation-kicker">Daily budget</p>
+        <h3 id="budget-interpretation-title">See how far this money goes each day</h3>
         <p>
-          Compare your converted amount with sourced current price anchors for
-          {{ budget_interpretation.destination_name }}. You control the trip length, number of
-          travelers and how many reference items to include per person each day.
+          Choose what one person buys on a usual day in
+          {{ budget_interpretation.destination_name }}. We add it up from prices we checked.
         </p>
       </div>
       <div class="qa-budget-interpretation__reference">
@@ -41,7 +40,7 @@
     {% if budget_interpretation.selected_preset_name %}
       <p class="qa-context-freshness-note" role="status">
         Using saved budget preset <strong>{{ budget_interpretation.selected_preset_name }}</strong>.
-        Destination evidence and the signed planning amount remain unchanged.
+        The place, the prices and your money stay the same.
       </p>
     {% endif %}
     {% if budget_interpretation.result %}
@@ -49,11 +48,11 @@
         <div class="qa-budget-interpretation__result" aria-live="polite">
           <div class="qa-budget-interpretation__result-heading">
             <div>
-              <p class="qa-foundation-kicker">{{ budget_interpretation.basis_label }} · Reference-basket comparison</p>
+              <p class="qa-foundation-kicker">{{ budget_interpretation.basis_label }} · Your basket</p>
               {% if result.complete %}
                 <p class="qa-budget-interpretation__band">{{ result.band_label }}</p>
               {% else %}
-                <p class="qa-budget-interpretation__band">Insufficient current data</p>
+                <p class="qa-budget-interpretation__band">A price is missing</p>
               {% endif %}
             </div>
             <p class="qa-budget-interpretation__daily">
@@ -63,29 +62,29 @@
           </div>
           <dl class="qa-budget-interpretation__facts">
             <div>
-              <dt>Available destination amount</dt>
+              <dt>Your money there</dt>
               <dd>
                 {{ result.available_budget }} {{ budget_interpretation.currency_code }}
               </dd>
             </div>
             <div>
-              <dt>Trip assumptions</dt>
+              <dt>Your trip</dt>
               <dd>
                 {{ result.duration_days }} day{{ result.duration_days|pluralize }} · {{ result.travelers }} traveler{{ result.travelers|pluralize }}
               </dd>
             </div>
             <div>
-              <dt>Known basket range</dt>
+              <dt>This basket costs</dt>
               <dd>
-                {{ result.reference_low }}–{{ result.reference_high }}
+                {{ result.reference_text }}
                 {{ budget_interpretation.currency_code }}
               </dd>
             </div>
             <div>
-              <dt>Coverage</dt>
+              <dt>Prices we have</dt>
               <dd>
                 {% if result.complete %}
-                  All selected reference categories matched current sourced anchors.
+                  Every item you chose has a checked price.
                 {% else %}
                   Missing: {{ result.missing_categories|join:", " }}
                 {% endif %}
@@ -94,7 +93,7 @@
           </dl>
           {% if result.lines %}
             <div class="qa-budget-interpretation__lines"
-                 aria-label="Budget reference lines">
+                 aria-label="What the basket is made of">
               {% for line in result.lines %}
                 <article class="qa-budget-interpretation__line">
                   <div>
@@ -103,24 +102,16 @@
                       <span class="qa-city-profile__scope-badge{% if line.scope_is_fallback %} qa-city-profile__scope-badge--fallback{% endif %}">
                         {{ line.scope_badge }}
                       </span>
-                      {{ line.units }} per person / day · {{ line.scope_label }}
+                      {{ line.units }} a day for each person
                     </p>
                   </div>
                   <div class="qa-budget-interpretation__line-values">
-                    <span>
-                      {{ line.daily_low }}–{{ line.daily_high }}
-                      {{ budget_interpretation.currency_code }} / person / day
-                    </span>
-                    <strong>
-                      {{ line.total_low }}–{{ line.total_high }}
-                      {{ budget_interpretation.currency_code }} total
-                    </strong>
+                    <span>{{ line.daily_text }} {{ budget_interpretation.currency_code }} a day</span>
+                    <strong>{{ line.total_text }} {{ budget_interpretation.currency_code }} for the trip</strong>
                   </div>
                   <p class="qa-context-source">
-                    Observed {{ line.observed_at }} · {{ line.source_class }} ·
-                    {{ line.confidence }} confidence ·
                     <a href="{{ line.source_url }}"
-                       rel="noopener noreferrer">{{ line.source_name }}</a>
+                       rel="noopener noreferrer">{{ line.source_name }}</a>, seen {{ line.observed_at }}, {{ line.quality }}
                   </p>
                 </article>
               {% endfor %}
@@ -133,11 +124,8 @@
       <section class="qa-ai-explanation-entry" aria-labelledby="budget-ai-title">
         <div>
           <p class="qa-foundation-kicker">Optional AI · signed budget facts only</p>
-          <h4 id="budget-ai-title">Ask about this exact interpretation</h4>
-          <p>
-            Each question is bound to the deterministic result above. AI cannot change the
-            conversion, basket totals, evidence coverage or destination scope.
-          </p>
+          <h4 id="budget-ai-title">Ask about this budget</h4>
+          <p>AI explains the numbers above in plain words. It cannot change them.</p>
         </div>
         <div class="qa-result-actions"
              aria-label="Suggested budget explanation questions">
@@ -237,8 +225,8 @@
             {% endfor %}
           </div>
           <p class="qa-field__message">
-            Applying a preset replaces only trip length, traveler count and daily basket units.
-            Destination, current price evidence and the signed planning amount stay unchanged.
+            A preset changes only the days, the people and the numbers below. The place, the
+            prices and your money stay the same.
           </p>
         </div>
       {% endif %}
@@ -250,8 +238,7 @@
             <span class="qa-field__message qa-field__message--error"
                   id="duration_days-error">{{ budget_interpretation.form.duration_days.errors.0 }}</span>
           {% endif %}
-          <span class="qa-field__message"
-                id="duration_days-hint">Calendar days in this scenario.</span>
+          <span class="qa-field__message" id="duration_days-hint">How many days you stay.</span>
         </label>
         <label class="qa-field">
           <span class="qa-field__label">{{ budget_interpretation.form.travelers.label }}</span>
@@ -261,14 +248,13 @@
                   id="travelers-error">{{ budget_interpretation.form.travelers.errors.0 }}</span>
           {% endif %}
           <span class="qa-field__message"
-                id="travelers-hint">People sharing the converted amount.</span>
+                id="travelers-hint">How many people share this money.</span>
         </label>
       </div>
       <fieldset class="qa-budget-interpretation__basket">
-        <legend class="qa-field__label">Daily reference basket</legend>
+        <legend class="qa-field__label">One day for one person</legend>
         <p class="qa-field__message">
-          These are explicit editable assumptions, not a claim about what every traveler spends.
-          Clear a field to leave that reference item out.
+          Change the numbers to match your days. Leave a field empty and we do not count it.
         </p>
         <div class="qa-budget-interpretation__category-grid">
           {% for item in budget_interpretation.fields %}
@@ -284,13 +270,15 @@
                 <span class="qa-city-profile__scope-badge{% if item.scope_is_fallback %} qa-city-profile__scope-badge--fallback{% endif %}">
                   {{ item.scope_badge }}
                 </span>
-                Anchor {{ item.price_low }}{% if item.price_high %}–{{ item.price_high }}{% endif %}
-                {{ item.currency_code }} · {{ item.scope_label }}
+                <strong>{{ item.price_text }} {{ item.currency_code }}</strong>
+                {% if item.shares_room %}
+                  <small>1 for a room of your own, 0.5 when two people share.</small>
+                {% endif %}
+                {% if item.detail %}<small>{{ item.detail }}</small>{% endif %}
               </span>
               <span class="qa-context-source" id="{{ item.field.html_name }}-source">
-                Observed {{ item.observed_at }} · {{ item.source_class }} ·
-                {{ item.confidence }} confidence ·
-                <a href="{{ item.source_url }}" rel="noopener noreferrer">{{ item.source_name }}</a>
+                <a href="{{ item.source_url }}"
+                   rel="noopener noreferrer">{{ item.source_name }}</a>, seen {{ item.observed_at }}, {{ item.quality }}
               </span>
             </div>
           {% endfor %}
@@ -308,7 +296,7 @@
                    placeholder="e.g. Weekend city"
                    value="{{ budget_interpretation.preset_name_value }}">
             <span class="qa-field__message">
-              Stores only duration, travelers and basket units — never destination, FX or prices.
+              Keeps only the days, the people and the numbers, never the place, the rate or the prices.
             </span>
           </label>
           <button class="qa-secondary-button"
@@ -320,8 +308,8 @@
       <div class="qa-budget-interpretation__actions">
         <span id="budget-interpretation-loading"
               class="qa-loading-indicator htmx-indicator"
-              aria-live="polite">Interpreting budget…</span>
-        <button class="qa-secondary-button" type="submit">Interpret budget</button>
+              aria-live="polite">Adding it up…</span>
+        <button class="qa-secondary-button" type="submit">Add up my day</button>
       </div>
     </form>
     {% if budget_interpretation.result and budget_interpretation.save_payload %}
@@ -409,10 +397,9 @@
       </div>
     {% endif %}
     <p class="qa-budget-interpretation__caveat">
-      This compares only the visible reference basket with current sourced price anchors. It is
-      not a full trip-cost forecast, historical purchasing-power estimate or financial advice.
-      Accommodation, flights and unselected categories are not silently added.
+      This adds up only what you chose above. It is not a full trip-cost forecast or financial
+      advice: flights, shopping and anything you left empty are not counted.
     </p>
-    <p class="qa-context-source">Local context date: {{ budget_interpretation.as_of }}.</p>
+    <p class="qa-context-source">Prices as known on {{ budget_interpretation.as_of }}.</p>
   </section>
 {% endif %}

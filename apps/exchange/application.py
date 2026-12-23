@@ -10,6 +10,7 @@ from django.utils import timezone
 
 from apps.countries.models import Currency
 from apps.countries.services import HistoricalCurrencySuggestion, historical_currency_suggestion
+from apps.culture.price_quality import MAX_PRICE_KINDS
 from apps.exchange.cache import HistoricalQuoteGateway, LatestQuoteGateway
 from apps.exchange.domain import (
     ConversionRepresentationError,
@@ -18,7 +19,7 @@ from apps.exchange.domain import (
     HistoricalObservationUnavailable,
     HistoricalOutOfCoverage,
 )
-from apps.exchange.money_context import MoneyContext, build_money_context
+from apps.exchange.money_context import HEADLINE_PRICES, MoneyContext, build_money_context
 from apps.exchange.providers.base import FxProviderError, FxProviderInvalidPayload
 from apps.exchange.services import quote_conversion, quote_historical_conversion
 
@@ -38,6 +39,8 @@ class ConverterSubmissionCommand:
     destination_city_slug: str = ""
     historical: bool = False
     requested_date: date | None = None
+    # A budget can use every kind of price; the result itself shows only the first few.
+    for_planning: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,6 +59,8 @@ class ConverterSubmissionResult:
     money_context: MoneyContext | None
     error: ConverterSubmissionError | None
     historical_suggestions: tuple[HistoricalSuggestion, ...]
+    # The same context with every price of the place, for the budget form only.
+    planning_context: MoneyContext | None = None
 
     @property
     def conversion(self) -> ConversionResult | None:
@@ -173,10 +178,12 @@ def run_converter_submission(
         destination_country_code=command.destination_country,
         destination_city_slug=command.destination_city_slug,
         as_of=context_as_of or request_local_date,
+        price_limit=MAX_PRICE_KINDS if command.for_planning else HEADLINE_PRICES,
     )
 
     return ConverterSubmissionResult(
-        money_context=money_context,
+        money_context=money_context.with_headline_prices(),
+        planning_context=money_context if command.for_planning else None,
         error=None,
         historical_suggestions=historical_suggestions,
     )

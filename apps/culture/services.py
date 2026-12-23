@@ -21,7 +21,7 @@ from apps.culture.models import (
     StoryMomentStatus,
     TypicalPrice,
 )
-from apps.culture.price_quality import PRICE_CONTEXT_MAX_AGE
+from apps.culture.price_quality import MAX_PRICE_KINDS, PRICE_CONTEXT_MAX_AGE
 from apps.culture.provenance import (
     ProvenanceUrlError,
     is_valid_provenance_url,
@@ -248,6 +248,7 @@ class TypicalPriceContext:
     source_url: str
     equivalent: PurchaseEquivalent
     city_slug: str = ""
+    detail: str = ""
 
     @property
     def scope_label(self) -> str:
@@ -351,6 +352,7 @@ def typical_price_context(row: TypicalPrice, *, converted_amount: Decimal) -> Ty
             row.amount_high,
         ),
         city_slug=row.city_ref.slug if row.city_ref_id is not None else "",
+        detail=row.detail,
     )
 
 
@@ -365,7 +367,7 @@ def select_typical_prices(
 ) -> tuple[TypicalPriceContext, ...]:
     """The newest reviewed price of each kind for one place, a city's own before the national."""
 
-    price_candidate_limit = min(limit * 4, 24)
+    price_candidate_limit = min(limit * 4, 40)
     base_prices = current_reviewed_prices(as_of=as_of).filter(
         Q(city_ref__country=country) | Q(city_ref__isnull=True, city=""),
         country=country,
@@ -420,8 +422,8 @@ def build_destination_context(
 ) -> DestinationContext | None:
     if not country_code:
         return None
-    if not 1 <= price_limit <= 6:
-        raise ValueError("Destination price limit must be between 1 and 6.")
+    if not 1 <= price_limit <= MAX_PRICE_KINDS:
+        raise ValueError("Destination price limit must be between 1 and 8.")
 
     country = Country.objects.filter(iso2=country_code.upper(), is_active=True).first()
     if country is None:

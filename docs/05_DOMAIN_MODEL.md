@@ -124,7 +124,7 @@ The aggregate preserves submitted order and may contain both successful and fail
 
 ## UsualDay
 
-`apps/exchange/usual_day.py` holds four counts (coffees, meals out, rides, bags of groceries; 0–9 each) and prices them from current `TypicalPrice` rows in two or more cities. A line counts only when every compared city has a reviewed price for it, so totals always cover the same things. Totals stay ranges. Without an exchange rate the local total remains and no comparison is made. One day is called cheaper only when its high end stays at least a tenth below the other's low end, always 'in the prices we have'; anything closer counts as an overlap. The day is input, not a fact: it lives in the address and in the browser, which remembers only a day the person changed there and never one that arrived in a link, and becomes a `BudgetPreset` only when a signed-in person saves it.
+`apps/exchange/usual_day.py` holds six counts (coffees, meals out, rides, bags of groceries, short taxi rides, museum tickets; 0–9 each, the last two start at 0) and prices them from current `TypicalPrice` rows in two or more cities. A line counts only when every compared city has a reviewed price for it, so totals always cover the same things. Totals stay ranges. Without an exchange rate the local total remains and no comparison is made. One day is called cheaper only when its high end stays at least a tenth below the other's low end, always 'in the prices we have'; anything closer counts as an overlap. The day is input, not a fact: it lives in the address and in the browser, which remembers only a day the person changed there and never one that arrived in a link, and becomes a `BudgetPreset` only when a signed-in person saves it.
 
 ## LookNext
 
@@ -219,7 +219,7 @@ Important meaning includes:
 - city/national scope;
 - canonical `City` relationship for published city-scoped observations;
 - legacy city display text retained only for migration/unpublished compatibility;
-- normalized category/unit semantics (`coffee→serving`, `casual_meal→meal`, `transit→ride`, `groceries→basket`, `other→item`);
+- normalized category/unit semantics (`coffee→serving`, `casual_meal→meal`, `transit→ride`, `groceries→basket`, `museum→ticket`, `taxi→trip`, `lodging→night`, `other→item`);
 - positive ordered range/value;
 - the country's current primary currency for published current-context data;
 - observation date within the shared freshness policy;
@@ -227,6 +227,10 @@ Important meaning includes:
 - explicit verification;
 - duplicate identity scoped by canonical destination, category, unit, normalized label and observation date;
 - confidence/trust class.
+
+Museum, taxi and lodging rows carry a public `detail` line: which ticket, which ride and tariff, which month or season. Without it a published row is refused. A taxi price is worked out by `apps/culture/taxi_fare.py` from the published tariff for 5 km and 10 minutes on a weekday by day; it is never a quote for a ride.
+
+A conversion result shows the first three prices. Guides and the budget form read up to eight (`MAX_PRICE_KINDS`), so a new category never makes the result longer.
 
 When the same item was observed twice, the newer observation is the current one and the older one stays only as history, for example for the check before a trip.
 

@@ -45,6 +45,14 @@ Current selection rules are deliberately semantic rather than “newest number w
 
 These indicators are broad statistical context only. They must not replace reviewed merchant-price observations, executable payment quotes, FX truth, cost-of-living rankings or historical purchasing-power evidence.
 
+## Museum, taxi and hotel prices
+
+`apps/culture/data/visitor_prices.json` holds 51 prices read from official pages on 23 December 2026 and 39 named gaps, together one entry for each of the 30 countries and three kinds. Nothing is fetched at run time. `load_visitor_prices` works out the taxi fares from the tariffs, checks every row by the same rules as other prices and never replaces a row that an editor changed.
+
+- A page of a city, a ministry, a statistics office or the museum itself makes an "official figure". The price list of one taxi company is a "checked fact" and names the company.
+- A site that refuses automated reading is not worked around. Its city stays a gap with the reason, and `report_city_coverage` prints it.
+- Hotel figures are averages of a statistics office and state their month or season. Most offices publish only the number of nights, not the price, so 21 countries have a gap. Booking sites are not a source.
+
 ## Public holiday context
 
 The holidays of all 30 countries come with the release as `apps/culture/data/public_holidays.json`, at present for 2026 and 2027. `scripts/build_public_holidays.py` writes the file from the open `holidays` package (MIT licence), which is needed only for that step. No page and no scheduled task asks an outside service ([ADR-032](09_ADR_LOG.md#adr-032--public-holidays-come-with-the-release)).

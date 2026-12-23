@@ -2,10 +2,12 @@ from __future__ import annotations
 
 import re
 from decimal import Decimal
+from io import StringIO
 from unittest.mock import patch
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.core.management import call_command
 from django.urls import reverse
 from django.utils import timezone
 
@@ -18,11 +20,13 @@ from apps.culture.models import (
 from apps.culture.services import DestinationContext
 from apps.exchange.ai.packet_tokens import GroundedPacketTokenError
 from apps.exchange.ai.service import RuntimeExplanationService
+from apps.exchange.application import ConverterSubmissionCommand, run_converter_submission
 from apps.exchange.budget import BudgetCategoryAssumption
 from apps.exchange.budget_presets import upsert_budget_preset
 from apps.exchange.budget_snapshot import build_budget_context_snapshot_token
 from apps.exchange.domain import DEFAULT_SOURCE_POLICY, ConversionResult, RateQuote
-from apps.exchange.money_context import MoneyContext, MoneyContextState
+from apps.exchange.forms import BudgetInterpretationForm
+from apps.exchange.money_context import HEADLINE_PRICES, MoneyContext, MoneyContextState
 from apps.exchange.payment_budget_snapshot import build_payment_budget_handoff_token
 from apps.exchange.payment_estimate import estimate_payment_value
 
@@ -162,13 +166,13 @@ def test_current_conversion_offers_budget_interpretation_from_sourced_anchors(
         response = client.post(reverse("converter"), _payload(), HTTP_HX_REQUEST="true")
 
     assert response.status_code == 200
-    assert b"Put this amount against a small daily reference basket" in response.content
-    assert b"Cup of coffee per person / day" in response.content
-    assert b"Casual meal per person / day" in response.content
-    assert b"Transit per person / day" not in response.content
+    assert b"See how far this money goes each day" in response.content
+    assert b"Cup of coffee, how many a day" in response.content
+    assert b"Casual meal, how many a day" in response.content
+    assert b"Transit, how many a day" not in response.content
     assert _extract_budget_token(response.content)
     converter_close = response.content.index(b"</form>")
-    budget_heading = response.content.index(b"Budget interpretation")
+    budget_heading = response.content.index(b"Daily budget")
     assert converter_close < budget_heading
 
 
@@ -332,7 +336,7 @@ def test_budget_interpretation_requires_at_least_one_visible_reference_item(
 
     assert response.status_code == 422
     assert b"Keep at least one daily reference item" in response.content
-    assert b"Reference-basket comparison" not in response.content
+    assert b"Your basket" not in response.content
 
 
 @pytest.mark.django_db
@@ -350,7 +354,7 @@ def test_non_javascript_budget_interpretation_returns_full_page(client, referenc
 
     assert response.status_code == 200
     assert b"<html" in response.content
-    assert b"A transparent reference basket, not a guessed travel budget" in response.content
+    assert b"Build your own day, not an average one" in response.content
     assert b"More than this basket costs" in response.content
 
 
@@ -382,7 +386,7 @@ def test_budget_interpretation_preserves_requested_category_when_source_row_disa
     )
 
     assert response.status_code == 200
-    assert b"Insufficient current data" in response.content
+    assert b"A price is missing" in response.content
     assert b"Missing: Casual Meal" in response.content
     assert b"About what this basket costs" not in response.content
 
@@ -552,7 +556,7 @@ def test_budget_result_survives_optional_ai_packet_contract_failure(
         )
 
     assert response.status_code == 200
-    assert b"Reference-basket comparison" in response.content
+    assert b"Your basket" in response.content
     assert response.context["budget_interpretation"]["ai_explanation"] is None
     assert b"signed budget facts only" not in response.content
 
@@ -679,7 +683,7 @@ def test_budget_preset_with_unsourced_category_remains_explicit_and_incomplete(
     assert component["result"]["complete"] is False
     assert component["result"]["missing_categories"] == ("Transit",)
     assert component["hidden_category_fields"] == ({"field_name": "units_transit", "value": "2"},)
-    assert b"Insufficient current data" in response.content
+    assert b"A price is missing" in response.content
     assert b'name="units_transit"' in response.content
     assert b'value="2"' in response.content
 
@@ -771,7 +775,7 @@ def test_foreign_budget_preset_is_rejected_without_interpretation(
 
     assert response.status_code == 422
     assert b"no longer available" in response.content
-    assert b"Reference-basket comparison" not in response.content
+    assert b"Your basket" not in response.content
 
 
 @pytest.mark.django_db
@@ -794,7 +798,7 @@ def test_anonymous_user_cannot_save_budget_preset_but_keeps_result(
 
     assert response.status_code == 403
     assert b"Sign in before saving a budget preset." in response.content
-    assert b"Reference-basket comparison" in response.content
+    assert b"Your basket" in response.content
     assert User.objects.count() == 0
 
 
@@ -864,4 +868,41 @@ def test_budget_preset_rejects_malformed_identifier_without_internal_error(
     assert response.status_code == 422
     assert b"That saved budget preset is no longer available." in response.content
     assert b"invalid literal for int" not in response.content
-    assert b"Reference-basket comparison" not in response.content
+    assert b"Your basket" not in response.content
+
+
+@pytest.mark.django_db
+def test_the_budget_offers_every_kind_of_price_while_the_result_stays_short():
+    call_command("seed_reference_data", stdout=StringIO())
+    call_command("seed_destination_context", stdout=StringIO())
+
+    outcome = run_converter_submission(
+        ConverterSubmissionCommand(
+            amount=Decimal("600"),
+            source_country="FI",
+            source_currency="EUR",
+            destination_country="NO",
+            destination_currency="NOK",
+            destination_city_slug="oslo",
+            for_planning=True,
+        ),
+        latest_gateway_factory=FakeGateway,
+        historical_gateway_factory=FakeGateway,
+    )
+
+    assert outcome.money_context is not None
+    assert outcome.planning_context is not None
+    assert len(outcome.money_context.local_value) == HEADLINE_PRICES
+    kinds = {price.category for price in outcome.planning_context.local_value}
+    assert {"museum", "taxi", "lodging"} <= kinds
+
+
+@pytest.mark.django_db
+def test_visitor_prices_start_empty_in_the_budget():
+    form = BudgetInterpretationForm(
+        category_options=(("coffee", "Coffee"), ("lodging", "Hotel room, one night"))
+    )
+
+    assert form.fields["units_coffee"].initial == 1
+    assert form.fields["units_lodging"].initial is None
+    assert form.fields["units_lodging"].label == "Hotel room, how many each night"

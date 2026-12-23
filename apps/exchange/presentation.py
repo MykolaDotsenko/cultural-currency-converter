@@ -139,6 +139,7 @@ def build_result_component(
     *,
     form: CurrentConversionForm,
     money_context: MoneyContext | None = None,
+    planning_context: MoneyContext | None = None,
 ) -> dict[str, object]:
     base_currency = form.currency_for_code(result.quote.base_currency)
     quote_currency = form.currency_for_code(result.quote.quote_currency)
@@ -262,7 +263,7 @@ def build_result_component(
     )
     budget_interpretation = (
         build_budget_component(
-            money_context,
+            planning_context or money_context,
             destination_minor_units=quote_minor_units,
         )
         if money_context is not None
@@ -541,6 +542,7 @@ def build_converter_context(
     historical_currency_suggestions: list[tuple[str, object]] | None = None,
     destination_context_component: dict[str, object] | None = None,
     money_context: MoneyContext | None = None,
+    planning_context: MoneyContext | None = None,
 ) -> dict[str, object]:
     return {
         "form": form,
@@ -549,7 +551,12 @@ def build_converter_context(
         "source": _selection_context(form, "source"),
         "destination": _selection_context(form, "destination"),
         "result_component": (
-            build_result_component(result, form=form, money_context=money_context)
+            build_result_component(
+                result,
+                form=form,
+                money_context=money_context,
+                planning_context=planning_context,
+            )
             if result
             else None
         ),

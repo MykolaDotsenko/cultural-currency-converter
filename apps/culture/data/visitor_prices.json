@@ -1,0 +1,878 @@
+{
+  "retrieved": "2026-12-23",
+  "prices": [
+    {
+      "country": "JP",
+      "city": "tokyo",
+      "category": "museum",
+      "label": "Tokyo National Museum",
+      "amount_low": "1000",
+      "detail": "Adult ticket for the main collection",
+      "source_kind": "official",
+      "source_name": "Tokyo National Museum",
+      "source_url": "https://www.tnm.jp/modules/r_free_page/index.php?id=156&lang=en"
+    },
+    {
+      "country": "US",
+      "city": "new-york",
+      "category": "museum",
+      "label": "Museum of Modern Art",
+      "amount_low": "30",
+      "detail": "Adult ticket; free for age 16 and under",
+      "source_kind": "official",
+      "source_name": "MoMA",
+      "source_url": "https://visit.moma.org/select"
+    },
+    {
+      "country": "GB",
+      "city": "london",
+      "category": "museum",
+      "label": "Churchill War Rooms",
+      "amount_low": "34",
+      "detail": "Adult ticket, 35 from 1 April 2027. The largest London museums are free",
+      "source_kind": "official",
+      "source_name": "Imperial War Museums",
+      "source_url": "https://www.iwm.org.uk/visits/churchill-war-rooms/booking"
+    },
+    {
+      "country": "FR",
+      "city": "paris",
+      "category": "museum",
+      "label": "Louvre Museum",
+      "amount_low": "32",
+      "detail": "Adult ticket for visitors from outside the EEA; EEA residents pay 22",
+      "source_kind": "official",
+      "source_name": "Louvre",
+      "source_url": "https://www.louvre.fr/en/visit/hours-admission/tickets-and-prices/"
+    },
+    {
+      "country": "DE",
+      "city": "berlin",
+      "category": "museum",
+      "label": "Neues Museum",
+      "amount_low": "14",
+      "detail": "Adult ticket for this museum only",
+      "source_kind": "official",
+      "source_name": "Staatliche Museen zu Berlin",
+      "source_url": "https://www.smb.museum/en/museums-institutions/neues-museum/plan-your-visit/prices-tickets/"
+    },
+    {
+      "country": "PT",
+      "city": "lisbon",
+      "category": "museum",
+      "label": "National Coach Museum",
+      "amount_low": "15",
+      "detail": "Adult ticket",
+      "source_kind": "official",
+      "source_name": "Museus e Monumentos de Portugal",
+      "source_url": "https://www.museusemonumentos.pt/pt/museus-e-monumentos/museu-nacional-dos-coches"
+    },
+    {
+      "country": "NL",
+      "city": "amsterdam",
+      "category": "museum",
+      "label": "Rijksmuseum",
+      "amount_low": "26.50",
+      "detail": "Adult ticket from 1 January 2027; 25 until then",
+      "source_kind": "official",
+      "source_name": "Rijksmuseum",
+      "source_url": "https://www.rijksmuseum.nl/en/visit/practical-info/opening-hours-and-prices"
+    },
+    {
+      "country": "CH",
+      "city": "zurich",
+      "category": "museum",
+      "label": "Kunsthaus Zürich",
+      "amount_low": "24",
+      "detail": "Adult ticket for the collection",
+      "source_kind": "official",
+      "source_name": "Kunsthaus Zürich",
+      "source_url": "https://www.kunsthaus.ch/en/besuch-planen/besucherinfos/"
+    },
+    {
+      "country": "FI",
+      "city": "helsinki",
+      "category": "museum",
+      "label": "Ateneum Art Museum",
+      "amount_low": "21",
+      "amount_high": "23",
+      "detail": "Adult ticket: lower online, higher at the door",
+      "source_kind": "official",
+      "source_name": "Ateneum",
+      "source_url": "https://ateneum.fi/en/opening-hours-and-tickets/"
+    },
+    {
+      "country": "SE",
+      "city": "stockholm",
+      "category": "museum",
+      "label": "Vasa Museum",
+      "amount_low": "195",
+      "amount_high": "240",
+      "detail": "Adult ticket: lower October to April, higher May to September",
+      "source_kind": "official",
+      "source_name": "Vasa Museum",
+      "source_url": "https://www.vasamuseet.se/en/visit/hours-and-admission"
+    },
+    {
+      "country": "NO",
+      "city": "oslo",
+      "category": "museum",
+      "label": "National Museum",
+      "amount_low": "220",
+      "detail": "Adult ticket",
+      "source_kind": "official",
+      "source_name": "Nasjonalmuseet",
+      "source_url": "https://www.nasjonalmuseet.no/en/visit/locations/the-national-museum/"
+    },
+    {
+      "country": "DK",
+      "city": "copenhagen",
+      "category": "museum",
+      "label": "Ny Carlsberg Glyptotek",
+      "amount_low": "135",
+      "amount_high": "150",
+      "detail": "Adult ticket: lower online, higher at the door",
+      "source_kind": "official",
+      "source_name": "Ny Carlsberg Glyptotek",
+      "source_url": "https://glyptoteket.com/visit/tickets"
+    },
+    {
+      "country": "PL",
+      "city": "warsaw",
+      "category": "museum",
+      "label": "Warsaw Rising Museum",
+      "amount_low": "35",
+      "detail": "Adult ticket",
+      "source_kind": "official",
+      "source_name": "Warsaw Rising Museum",
+      "source_url": "https://www.1944.pl/en"
+    },
+    {
+      "country": "CZ",
+      "city": "prague",
+      "category": "museum",
+      "label": "National Museum",
+      "amount_low": "360",
+      "detail": "Adult ticket for both main buildings",
+      "source_kind": "official",
+      "source_name": "National Museum, Prague",
+      "source_url": "https://www.nm.cz/en/visit-us/buildings/museum-complex-of-the-national-museum"
+    },
+    {
+      "country": "TR",
+      "city": "istanbul",
+      "category": "museum",
+      "label": "Istanbul Modern",
+      "amount_low": "1000",
+      "detail": "Adult ticket; residents of Türkiye pay 600",
+      "source_kind": "official",
+      "source_name": "Istanbul Modern",
+      "source_url": "https://www.istanbulmodern.org/en/visit/museum"
+    },
+    {
+      "country": "AE",
+      "city": "dubai",
+      "category": "museum",
+      "label": "Etihad Museum",
+      "amount_low": "25",
+      "detail": "Adult ticket",
+      "source_kind": "official",
+      "source_name": "Dubai Culture",
+      "source_url": "https://etihadmuseum.dubaiculture.gov.ae/en/planyourvisit/pages/default.aspx"
+    },
+    {
+      "country": "TH",
+      "city": "bangkok",
+      "category": "museum",
+      "label": "Jim Thompson House Museum",
+      "amount_low": "250",
+      "detail": "Adult ticket with a guide",
+      "source_kind": "official",
+      "source_name": "Jim Thompson House",
+      "source_url": "https://jimthompsonhouse.org/visitor-information/"
+    },
+    {
+      "country": "ID",
+      "city": "jakarta",
+      "category": "museum",
+      "label": "National Museum of Indonesia",
+      "amount_low": "150000",
+      "detail": "Adult ticket for visitors from abroad; residents pay 50,000",
+      "source_kind": "official",
+      "source_name": "National Museum of Indonesia",
+      "source_url": "https://www.museumnasional.or.id/layanan-blu/"
+    },
+    {
+      "country": "CN",
+      "city": "shanghai",
+      "category": "museum",
+      "label": "Shanghai Natural History Museum",
+      "amount_low": "30",
+      "detail": "Adult ticket",
+      "source_kind": "official",
+      "source_name": "Shanghai Natural History Museum",
+      "source_url": "https://www.snhm.org.cn/cgfw/cgzx.htm"
+    },
+    {
+      "country": "AU",
+      "city": "sydney",
+      "category": "museum",
+      "label": "National Maritime Museum",
+      "amount_low": "35",
+      "amount_high": "40",
+      "detail": "Adult ticket for everything on show: higher until 31 January 2027",
+      "source_kind": "official",
+      "source_name": "Australian National Maritime Museum",
+      "source_url": "https://www.sea.museum/en/visit/tickets"
+    },
+    {
+      "country": "MX",
+      "city": "mexico-city",
+      "category": "museum",
+      "label": "National Museum of Anthropology",
+      "amount_low": "210",
+      "detail": "Adult ticket; residents of Mexico pay half",
+      "source_kind": "official",
+      "source_name": "INAH",
+      "source_url": "https://www.inah.gob.mx/boletines/cinco-millones-de-visitantes-recibio-el-museo-nacional-de-antropologia-en-2025"
+    },
+    {
+      "country": "BR",
+      "city": "sao-paulo",
+      "category": "museum",
+      "label": "São Paulo Museum of Art",
+      "amount_low": "85",
+      "detail": "Adult ticket; free on Tuesdays",
+      "source_kind": "official",
+      "source_name": "MASP",
+      "source_url": "https://www.masp.org.br/visite"
+    },
+    {
+      "country": "ZA",
+      "city": "cape-town",
+      "category": "museum",
+      "label": "Zeitz MOCAA",
+      "amount_low": "350",
+      "detail": "Adult ticket for visitors from outside Africa",
+      "source_kind": "official",
+      "source_name": "Zeitz MOCAA",
+      "source_url": "https://zeitzmocaa.museum/plan-your-visit/"
+    },
+    {
+      "country": "JP",
+      "city": "tokyo",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "500",
+        "included_metres": "1000",
+        "step_metres": "232",
+        "step_amount": "100"
+      },
+      "detail": "Weekday daytime, about 10 minutes, without waiting in traffic. Highest official fare",
+      "source_kind": "official",
+      "source_name": "Kanto District Transport Bureau",
+      "source_url": "https://wwwtb.mlit.go.jp/kanto/content/000369955.pdf"
+    },
+    {
+      "country": "US",
+      "city": "new-york",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "3.00",
+        "step_metres": "321.8688",
+        "step_amount": "0.70",
+        "extra": "1.50"
+      },
+      "detail": "Weekday daytime, about 10 minutes, without waiting in traffic. Lower Manhattan adds 3.25",
+      "source_kind": "official",
+      "source_name": "NYC Taxi & Limousine Commission",
+      "source_url": "https://www.nyc.gov/site/tlc/passengers/taxi-fare.page",
+      "notes": "70 cents per fifth of a mile. The extra is the state surcharge of 0.50 and the improvement surcharge of 1.00."
+    },
+    {
+      "country": "DE",
+      "city": "berlin",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "4.30",
+        "per_km": "2.80",
+        "later_per_km": "2.60",
+        "later_from_metres": 3000
+      },
+      "detail": "Weekday daytime, about 10 minutes, without waiting in traffic",
+      "source_kind": "official",
+      "source_name": "Berlin.de",
+      "source_url": "https://www.berlin.de/en/public-transportation/1756978-2913840-taxi-phone-numbers-fares-rules.en.html"
+    },
+    {
+      "country": "PT",
+      "city": "lisbon",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "2.05",
+        "per_km": "0.60",
+        "per_minute": "0.37"
+      },
+      "detail": "Weekday daytime, about 10 minutes. Official rates for 2027, on every meter by 21 January",
+      "source_kind": "official",
+      "source_name": "AMT",
+      "source_url": "https://www.amt-autoridade.pt/media/6186/comunicado-tarifas-a-vigor-nos-t%C3%A1xis-em-2027.pdf",
+      "notes": "National reference tariff. It applies as soon as a meter has been set to it."
+    },
+    {
+      "country": "NL",
+      "city": "amsterdam",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "4.50",
+        "per_km": "3.31",
+        "per_minute": "0.55"
+      },
+      "detail": "Weekday daytime, about 10 minutes. Highest price allowed from 1 January 2027",
+      "source_kind": "official",
+      "source_name": "Rijksoverheid",
+      "source_url": "https://www.rijksoverheid.nl/documenten/vraag-en-antwoord/taxi/wat-zijn-de-kosten-voor-een-taxi",
+      "notes": "Until 31 December 2026: 4.31, 3.17 per km and 0.52 per minute."
+    },
+    {
+      "country": "FI",
+      "city": "helsinki",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "5.70",
+        "per_km": "1.14",
+        "per_minute": "1.14",
+        "minimum": "14.40"
+      },
+      "detail": "Weekday daytime, about 10 minutes. Price list of Taksi Helsinki",
+      "source_kind": "company",
+      "source_name": "Taksi Helsinki",
+      "source_url": "https://taksihelsinki.fi/en/book-a-taxi/taxi-fares/"
+    },
+    {
+      "country": "SE",
+      "city": "stockholm",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "59",
+        "per_km": "14.90",
+        "per_minute": "9.9167"
+      },
+      "detail": "Weekday daytime, about 10 minutes. Price list of Taxi Stockholm",
+      "source_kind": "company",
+      "source_name": "Taxi Stockholm",
+      "source_url": "https://www.taxistockholm.se/sv/priser/",
+      "notes": "595 kronor per hour. The company compares 10 km in 15 minutes at 357 kronor, which this formula gives."
+    },
+    {
+      "country": "NO",
+      "city": "oslo",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "52",
+        "per_km": "15.53",
+        "per_minute": "8.69",
+        "minimum": "140"
+      },
+      "detail": "Weekday daytime, about 10 minutes. Price list of Oslo Taxi",
+      "source_kind": "company",
+      "source_name": "Oslo Taxi",
+      "source_url": "https://www.oslotaxi.no/en/bestill-taxi/"
+    },
+    {
+      "country": "DK",
+      "city": "copenhagen",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "94.68",
+        "per_km": "14.20",
+        "per_minute": "7.8907"
+      },
+      "detail": "Weekday daytime, about 10 minutes. Highest price allowed in 2026",
+      "source_kind": "official",
+      "source_name": "Færdselsstyrelsen",
+      "source_url": "https://www.fstyr.dk/erhverv/taxi/koerselskontorer/takster-for-prisloft",
+      "notes": "473.44 kroner per hour. The cap changes on 1 January; the 2027 figures were not published yet."
+    },
+    {
+      "country": "PL",
+      "city": "warsaw",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "10.00",
+        "per_km": "5.00"
+      },
+      "detail": "Weekday daytime, about 10 minutes, without waiting in traffic. Highest price allowed",
+      "source_kind": "official",
+      "source_name": "City of Warsaw",
+      "source_url": "https://warszawa19115.pl/en/-/op%C5%82aty-za-przejazd-taks%C3%B3wk%C4%85"
+    },
+    {
+      "country": "TR",
+      "city": "istanbul",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "71.94",
+        "per_km": "47.92",
+        "minimum": "230"
+      },
+      "detail": "Weekday daytime, about 10 minutes, without waiting in traffic. Yellow taxi",
+      "source_kind": "official",
+      "source_name": "Istanbul Metropolitan Municipality",
+      "source_url": "https://tuhim.ibb.gov.tr/media/27494/taksi-ta%C5%9F%C4%B1mac%C4%B1l%C4%B1%C4%9F%C4%B1-%C3%BCcret-tarifesi.pdf"
+    },
+    {
+      "country": "TH",
+      "city": "bangkok",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "35",
+        "included_metres": "1000",
+        "per_km": "6.50"
+      },
+      "detail": "Weekday daytime, about 10 minutes, without waiting in traffic. Standard car",
+      "source_kind": "official",
+      "source_name": "Ministry of Transport, Royal Gazette",
+      "source_url": "https://ratchakitcha.soc.go.th/documents/140D008S0000000001100.pdf",
+      "notes": "Larger cars start at 40 baht."
+    },
+    {
+      "country": "SG",
+      "city": "singapore",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "4.60",
+        "included_metres": "1000",
+        "step_metres": "400",
+        "step_amount": "0.27"
+      },
+      "detail": "Weekday daytime, about 10 minutes, without waiting in traffic. Outside the peak hours",
+      "source_kind": "company",
+      "source_name": "ComfortDelGro",
+      "source_url": "https://www.cdgtaxi.com.sg/fares_oct/",
+      "notes": "Price list of the largest company. Peak hours add 25 percent."
+    },
+    {
+      "country": "KR",
+      "city": "seoul",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "4800",
+        "included_metres": "1600",
+        "step_metres": "131",
+        "step_amount": "100"
+      },
+      "detail": "Weekday daytime, about 10 minutes, without waiting in traffic. Standard taxi",
+      "source_kind": "official",
+      "source_name": "Seoul Metropolitan Government",
+      "source_url": "https://news.seoul.go.kr/traffic/archives/1659"
+    },
+    {
+      "country": "CN",
+      "city": "shanghai",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "14",
+        "included_metres": "3000",
+        "per_km": "2.70"
+      },
+      "detail": "Weekday daytime, about 10 minutes, without waiting in traffic. Standard car",
+      "source_kind": "official",
+      "source_name": "Shanghai Municipal Transport Commission",
+      "source_url": "https://jtw.sh.gov.cn/czqcyj/20180605/0010-10460.html",
+      "notes": "Operators may add or take off 5 percent by the hour of the day."
+    },
+    {
+      "country": "AU",
+      "city": "sydney",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "5.17",
+        "per_km": "2.61",
+        "extra": "1.32"
+      },
+      "detail": "Weekday daytime, about 10 minutes, without waiting in traffic. Highest price allowed",
+      "source_kind": "official",
+      "source_name": "Transport for NSW",
+      "source_url": "https://transportnsw.info/travel-info/ways-to-get-around/taxi-hire-vehicle/rank-hail-taxi-fares-charges",
+      "notes": "The extra is the passenger service levy, which the operator may pass on."
+    },
+    {
+      "country": "NZ",
+      "city": "auckland",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "3",
+        "per_km": "2.95"
+      },
+      "detail": "Weekday daytime, about 10 minutes, without waiting in traffic. Auckland Co-op Taxis",
+      "source_kind": "company",
+      "source_name": "Auckland Transport",
+      "source_url": "https://at.govt.nz/bus-train-ferry/accessible-travel/total-mobility-scheme/total-mobility-taxi-operators-fares"
+    },
+    {
+      "country": "CA",
+      "city": "toronto",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "3.25",
+        "included_metres": "143",
+        "step_metres": "143",
+        "step_amount": "0.25",
+        "extra": "1.00"
+      },
+      "detail": "Weekday daytime, about 10 minutes, without waiting in traffic",
+      "source_kind": "official",
+      "source_name": "City of Toronto",
+      "source_url": "https://www.toronto.ca/legdocs/municode/toronto-code-546.pdf",
+      "notes": "The extra is the fuel surcharge in the municipal code."
+    },
+    {
+      "country": "BR",
+      "city": "sao-paulo",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "6.55",
+        "per_km": "4.80"
+      },
+      "detail": "Weekday daytime, about 10 minutes, without waiting in traffic. Common taxi",
+      "source_kind": "official",
+      "source_name": "São Paulo City Hall",
+      "source_url": "https://prefeitura.sp.gov.br/web/mobilidade/w/saiba_como_e_e_como_funciona/3875"
+    },
+    {
+      "country": "US",
+      "city": "new-york",
+      "category": "lodging",
+      "amount_low": "333.71",
+      "detail": "City average for 2025, all seasons",
+      "source_kind": "official",
+      "source_name": "New York State Comptroller",
+      "source_url": "https://www.osc.ny.gov/files/reports/osdc/2026/pdf/nyc-hotel-industry-report-july-2026.pdf"
+    },
+    {
+      "country": "DE",
+      "city": "berlin",
+      "category": "lodging",
+      "amount_low": "121",
+      "detail": "City average for 2025, all seasons",
+      "source_kind": "official",
+      "source_name": "visitBerlin",
+      "source_url": "https://convention.visitberlin.de/en/conference-hotels-berlin"
+    },
+    {
+      "country": "ES",
+      "city": "madrid",
+      "category": "lodging",
+      "amount_low": "168.60",
+      "detail": "City average for 2025, all seasons",
+      "source_kind": "official",
+      "source_name": "Madrid Destino, data by INE",
+      "source_url": "https://www.madrid-destino.com/sites/default/files/2026-06/AnuarioTurismo_2026_ISSU.pdf"
+    },
+    {
+      "country": "SG",
+      "city": "singapore",
+      "category": "lodging",
+      "amount_low": "272.70",
+      "detail": "Country average for 2025, before service charge and tax",
+      "source_kind": "official",
+      "source_name": "Singapore Tourism Board",
+      "source_url": "https://data.gov.sg/datasets/d_a728577abbe4ff3f3409b9129be28a53/view"
+    },
+    {
+      "country": "CN",
+      "city": "shanghai",
+      "category": "lodging",
+      "amount_low": "731",
+      "amount_high": "846",
+      "detail": "Star-rated hotels: lowest in August 2026, highest in October 2026",
+      "source_kind": "official",
+      "source_name": "Shanghai Bureau of Statistics",
+      "source_url": "https://tjj.sh.gov.cn/ydsj57/index.html",
+      "notes": "Monthly averages, November 2025 to October 2026."
+    },
+    {
+      "country": "AU",
+      "city": "sydney",
+      "category": "lodging",
+      "amount_low": "346",
+      "detail": "City average for the year to September 2026",
+      "source_kind": "official",
+      "source_name": "Destination NSW, data by CBRE",
+      "source_url": "https://www.destinationnsw.com.au/newsroom/australias-leading-hotel-market"
+    },
+    {
+      "country": "NZ",
+      "city": "auckland",
+      "category": "lodging",
+      "amount_low": "177",
+      "amount_high": "250",
+      "detail": "Auckland region in 2025: July average and November average",
+      "source_kind": "official",
+      "source_name": "Tātaki Auckland Unlimited",
+      "source_url": "https://www.aucklandnz.com/getmedia/50143d63-c5fd-4f4d-b128-811d056fee22/Auckland-Destination-Overview-November-2025.pdf",
+      "notes": "The July figure is from the July 2025 report. Other months were not all published, so these may not be the extremes."
+    },
+    {
+      "country": "NO",
+      "city": "oslo",
+      "category": "lodging",
+      "amount_low": "1376",
+      "amount_high": "2091",
+      "detail": "Monthly averages: lowest in January 2026, highest in June 2026",
+      "source_kind": "official",
+      "source_name": "Statistics Norway",
+      "source_url": "https://www.ssb.no/en/statbank/table/14168",
+      "notes": "Table 14168, Oslo, November 2025 to October 2026."
+    },
+    {
+      "country": "FI",
+      "city": "helsinki",
+      "category": "lodging",
+      "amount_low": "112.32",
+      "amount_high": "130.15",
+      "detail": "Helsinki region: lowest in July 2026, highest in November 2025",
+      "source_kind": "official",
+      "source_name": "Statistics Finland",
+      "source_url": "https://stat.fi/en/statistics/matk",
+      "notes": "Table 11ix, hotels in Uusimaa, November 2025 to October 2026."
+    }
+  ],
+  "gaps": [
+    {
+      "country": "IT",
+      "city": "rome",
+      "category": "museum",
+      "reason": "The state museums site did not answer. Castel Sant'Angelo is said to cost 18 EUR; check by hand."
+    },
+    {
+      "country": "ES",
+      "city": "madrid",
+      "category": "museum",
+      "reason": "The official page cannot be read automatically. Open it by hand: the Prado is said to cost 15 EUR."
+    },
+    {
+      "country": "IN",
+      "city": "delhi",
+      "category": "museum",
+      "reason": "The National Museum site did not answer, and its pages are said to give two prices for visitors from abroad."
+    },
+    {
+      "country": "SG",
+      "city": "singapore",
+      "category": "museum",
+      "reason": "The official page cannot be read automatically. Open it by hand: National Gallery Singapore is said to cost 20 SGD for visitors from abroad."
+    },
+    {
+      "country": "KR",
+      "city": "seoul",
+      "category": "museum",
+      "reason": "The best-known museums of the city show their collections for free."
+    },
+    {
+      "country": "NZ",
+      "city": "auckland",
+      "category": "museum",
+      "reason": "The official page cannot be read automatically. Open it by hand: Auckland Museum is said to cost 32 NZD for visitors from abroad."
+    },
+    {
+      "country": "CA",
+      "city": "toronto",
+      "category": "museum",
+      "reason": "The official page cannot be read automatically. Open it by hand: search results show both 30 and 32 CAD for the Art Gallery of Ontario."
+    },
+    {
+      "country": "GB",
+      "city": "london",
+      "category": "taxi",
+      "reason": "The official page cannot be read automatically. Open it by hand: Transport for London publishes the metered tariff."
+    },
+    {
+      "country": "FR",
+      "city": "paris",
+      "category": "taxi",
+      "reason": "The city page names only the start fee of 3 EUR and the minimum of 8 EUR, not the price per kilometre."
+    },
+    {
+      "country": "IT",
+      "city": "rome",
+      "category": "taxi",
+      "reason": "The city site did not answer. The tariff of June 2026 is a PDF there."
+    },
+    {
+      "country": "ES",
+      "city": "madrid",
+      "category": "taxi",
+      "reason": "The official page cannot be read automatically. Open it by hand. The tariff changes on 1 January 2027."
+    },
+    {
+      "country": "CH",
+      "city": "zurich",
+      "category": "taxi",
+      "reason": "The city tariff is no longer in force and no current price list was found."
+    },
+    {
+      "country": "CZ",
+      "city": "prague",
+      "category": "taxi",
+      "reason": "The official page cannot be read automatically. Open it by hand. The price cap was withdrawn and brought back in October 2026."
+    },
+    {
+      "country": "AE",
+      "city": "dubai",
+      "category": "taxi",
+      "reason": "The price per kilometre follows the fuel price each month, and official pages give different figures."
+    },
+    {
+      "country": "IN",
+      "city": "delhi",
+      "category": "taxi",
+      "reason": "The only official list found dates from 2023 and covers prepaid airport taxis."
+    },
+    {
+      "country": "ID",
+      "city": "jakarta",
+      "category": "taxi",
+      "reason": "The new tariff of November 2026 is published without its price per kilometre."
+    },
+    {
+      "country": "MX",
+      "city": "mexico-city",
+      "category": "taxi",
+      "reason": "The city site did not answer."
+    },
+    {
+      "country": "ZA",
+      "city": "cape-town",
+      "category": "taxi",
+      "reason": "No official or company tariff was found."
+    },
+    {
+      "country": "JP",
+      "city": "tokyo",
+      "category": "lodging",
+      "reason": "No official average room price for the city was found."
+    },
+    {
+      "country": "IT",
+      "city": "rome",
+      "category": "lodging",
+      "reason": "No official average room price for the city was found."
+    },
+    {
+      "country": "CH",
+      "city": "zurich",
+      "category": "lodging",
+      "reason": "No official average room price for the city was found."
+    },
+    {
+      "country": "DK",
+      "city": "copenhagen",
+      "category": "lodging",
+      "reason": "No official average room price for the city was found."
+    },
+    {
+      "country": "TR",
+      "city": "istanbul",
+      "category": "lodging",
+      "reason": "No official average room price for the city was found."
+    },
+    {
+      "country": "IN",
+      "city": "delhi",
+      "category": "lodging",
+      "reason": "No official average room price for the city was found."
+    },
+    {
+      "country": "ID",
+      "city": "jakarta",
+      "category": "lodging",
+      "reason": "No official average room price for the city was found."
+    },
+    {
+      "country": "KR",
+      "city": "seoul",
+      "category": "lodging",
+      "reason": "No official average room price for the city was found."
+    },
+    {
+      "country": "MX",
+      "city": "mexico-city",
+      "category": "lodging",
+      "reason": "No official average room price for the city was found."
+    },
+    {
+      "country": "GB",
+      "city": "london",
+      "category": "lodging",
+      "reason": "The official page cannot be read automatically. Open it by hand: the monthly VisitBritain report may give London."
+    },
+    {
+      "country": "FR",
+      "city": "paris",
+      "category": "lodging",
+      "reason": "The official page cannot be read automatically. Open it by hand: the tourist office publishes a monthly report."
+    },
+    {
+      "country": "PT",
+      "city": "lisbon",
+      "category": "lodging",
+      "reason": "The official page cannot be read automatically. Open it by hand: Statistics Portugal publishes the Lisbon region each month."
+    },
+    {
+      "country": "NL",
+      "city": "amsterdam",
+      "category": "lodging",
+      "reason": "Only the change in per cent is published, not an amount."
+    },
+    {
+      "country": "SE",
+      "city": "stockholm",
+      "category": "lodging",
+      "reason": "Only revenue per available room was found, which is a different figure."
+    },
+    {
+      "country": "PL",
+      "city": "warsaw",
+      "category": "lodging",
+      "reason": "The average is published in euros only, not in zloty."
+    },
+    {
+      "country": "CZ",
+      "city": "prague",
+      "category": "lodging",
+      "reason": "The average is published in euros only, not in koruna."
+    },
+    {
+      "country": "AE",
+      "city": "dubai",
+      "category": "lodging",
+      "reason": "The official page cannot be read automatically. Open it by hand. Prices in 2026 are said to be well below the 2025 average."
+    },
+    {
+      "country": "TH",
+      "city": "bangkok",
+      "category": "lodging",
+      "reason": "The official figure covers all of central Thailand and every kind of accommodation, not hotels in Bangkok."
+    },
+    {
+      "country": "CA",
+      "city": "toronto",
+      "category": "lodging",
+      "reason": "The official figure covers the whole province of Ontario, not Toronto."
+    },
+    {
+      "country": "BR",
+      "city": "sao-paulo",
+      "category": "lodging",
+      "reason": "The city observatory could not be opened, and its public reports give occupancy only."
+    },
+    {
+      "country": "ZA",
+      "city": "cape-town",
+      "category": "lodging",
+      "reason": "Only the growth in per cent is published, not an amount."
+    }
+  ]
+}

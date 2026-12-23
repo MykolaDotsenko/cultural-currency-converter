@@ -277,7 +277,7 @@ def test_programming_error_is_not_silenced():
 def test_invalid_price_limit_is_rejected_before_enrichment():
     builder = Mock()
 
-    with pytest.raises(ValueError, match="between 1 and 6"):
+    with pytest.raises(ValueError, match="between 1 and 8"):
         build_money_context(
             conversion=_conversion(),
             destination_country_code="JP",

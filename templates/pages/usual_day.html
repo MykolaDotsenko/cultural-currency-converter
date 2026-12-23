@@ -145,11 +145,11 @@
               </tbody>
             </table>
           </div>
-          {% if usual_day.left_out %}
+          {% for missing in usual_day.left_out %}
             <p class="qa-day__note">
-              We left out {{ usual_day.left_out }} everywhere, because one of these cities has no reviewed price for it yet.
+              {{ missing.item|capfirst }} are left out everywhere: we have no checked price in {{ missing.cities }} yet.
             </p>
-          {% endif %}
+          {% endfor %}
           {% if usual_day.also %}
             <h2 class="qa-day__heading">The same day in your other cities</h2>
             <ul class="qa-day__also">
@@ -188,7 +188,7 @@
             <summary class="qa-tool-panel__toggle">Where these prices come from</summary>
             <p>
               Each sum runs from the lowest to the highest reviewed price. It covers only what you counted:
-              no hotel, rent, sights or shopping. A bag of basic groceries is a litre of milk, a loaf of bread,
+              no hotel, rent or shopping. A taxi ride is 5 km in the daytime. A bag of basic groceries is a litre of milk, a loaf of bread,
               a kilo of rice and 12 eggs.
             </p>
             {% for rate in usual_day.rates %}

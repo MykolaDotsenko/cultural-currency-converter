@@ -5,6 +5,7 @@
   </p>
   <p class="qa-place-value__price">{{ price.label }}</p>
   <p class="qa-place-value__price">{{ price.price_text }} typical · {{ price.scope }}</p>
+  {% if price.detail %}<p class="qa-place-value__price">{{ price.detail }}</p>{% endif %}
   <p class="qa-place-value__evidence">
     {{ price.observed }} · {{ price.confidence }} confidence ·
     <a href="{{ price.source_url }}">{{ price.source_name }}</a>

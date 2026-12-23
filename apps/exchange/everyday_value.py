@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from apps.culture.models import TypicalPriceCategory
 
 MAX_EVERYDAY_ROWS = 3
-MAX_SIDE_BY_SIDE_ROWS = 4
+MAX_SIDE_BY_SIDE_ROWS = 7
 
 PriceComponent = Mapping[str, object]
 

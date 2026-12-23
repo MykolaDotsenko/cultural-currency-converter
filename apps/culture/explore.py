@@ -224,7 +224,7 @@ def build_explore_destinations(
             converted_amount=Decimal("1"),
             quote_currency=link.currency.code,
             as_of=selected_date,
-            price_limit=6,
+            price_limit=8,
         )
         if context is None:
             continue

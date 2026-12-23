@@ -312,6 +312,7 @@ def payment_estimate_view(request: HttpRequest) -> HttpResponse:
                                 estimate.estimated_destination_amount,
                                 minor_units=destination_currency.minor_units,
                             ),
+                            "has_difference": bool(estimate.destination_value_lost),
                             "difference_amount": _money_text(
                                 estimate.destination_value_lost,
                                 minor_units=destination_currency.minor_units,

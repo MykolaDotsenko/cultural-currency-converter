@@ -130,7 +130,7 @@ def test_the_first_answer_needs_no_typing(page):
     # 600+800+360 to 1800+2000+640 yen, about 10 to 25 euros.
     assert day["there"]["local_total"] == "1760\u20134440 JPY"
     assert day["there"]["total"] == "10\u201325 EUR"
-    assert "no hotel, rent, sights or shopping" in text
+    assert "no hotel, rent or shopping" in text
 
 
 def test_both_sides_always_hold_the_same_lines(page):
@@ -138,7 +138,7 @@ def test_both_sides_always_hold_the_same_lines(page):
 
     day = response.context["usual_day"]
     assert [line["label"] for line in day["lines"]] == ["a coffee"]
-    assert "left out bags of groceries everywhere" in text
+    assert "Bags of groceries are left out everywhere: we have no checked price in" in text
     assert day["home"]["total"] == "3\u20135 EUR"
 
 

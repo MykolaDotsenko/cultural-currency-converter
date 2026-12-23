@@ -204,7 +204,7 @@ The success payload contains:
 
 - immutable conversion facts: input/output, rate, currencies, requested/effective date, fetched time, historical granularity, provider attribution, stale state and exact-identity state;
 - Money Context state and destination scope;
-- reviewed price/payment context when available, with source/provenance and observation dates;
+- reviewed price/payment context when available, with source/provenance and observation dates. A price may carry `detail`, a short text that says what exactly it covers; it is empty for everyday items. The payload holds at most three prices, everyday items first;
 - optional official economic context (inflation and comparative price-level evidence) with explicit period, source dataset, benchmark, status and provenance. These fields are broad statistical context and are not merchant prices or purchasing-power claims;
 - optional public-holiday calendar context containing the holidays of the country, and of the region when a city is given, in the bounded current destination window, with source provenance. Consecutive days of one holiday are one item from `date` to `endDate`. It does not represent entity-specific opening hours.
 
