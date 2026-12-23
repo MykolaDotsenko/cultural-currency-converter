@@ -154,6 +154,14 @@ jobs:
               raise SystemExit("Browser quality server did not become ready")
           PY
 
+      - name: Font probe
+        if: matrix.browser != 'chromium'
+        working-directory: frontend
+        run: |
+          (cd .. && NO_FONT_PRELOAD=1 python manage.py runserver 127.0.0.1:8001 --noreload > /tmp/probe.log 2>&1 &)
+          sleep 5
+          node scripts/font-probe.mjs
+
       - name: Axe, reflow, reduced-motion and forced-colors QA
         working-directory: frontend
         run: npm run browser:quality
