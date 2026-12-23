@@ -1072,6 +1072,15 @@ h3 {
   .qa-destination-context__grid > :nth-child(n + 3) {
     border-block-start: 1px solid var(--qa-hairline);
   }
+
+  /* A country without official figures: the holidays keep their column, the line runs across. */
+  .qa-destination-context__grid > :nth-child(3):last-child {
+    grid-column: 1 / -1;
+  }
+
+  .qa-destination-context__grid > :nth-child(3):last-child > * {
+    max-width: 32rem;
+  }
 }
 
 @media (max-width: 58rem) {

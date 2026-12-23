@@ -143,6 +143,8 @@ The compact first-level exploration is:
 - **Payment context** — cash/card/ATM/tipping guidance;
 - **Currency stories** — reviewed facts about the money itself.
 
+Prices and payment advice stand side by side. Coming holidays and official figures follow below them without links of their own, so the choice stays at three.
+
 These paths can evolve. Their purpose is more important than a fixed card layout.
 
 ### One useful insight at a time
