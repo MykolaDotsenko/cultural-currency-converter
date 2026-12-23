@@ -165,6 +165,26 @@
           These are examples with a source, not today's shelf prices and not a cost-of-living ranking.
         </p>
       </section>
+      {% if country_profile.currency_stories.lead %}
+        {% with stories=country_profile.currency_stories %}
+          <section class="qa-saved-section"
+                   aria-labelledby="country-profile-story-title">
+            <div class="qa-saved-section__heading">
+              <div>
+                <p class="qa-foundation-kicker">The money itself</p>
+                <h2 id="country-profile-story-title">{{ stories.lead.title }}</h2>
+              </div>
+            </div>
+            <p>{{ stories.lead.text }}</p>
+            {% include "components/culture/story_sources.html" with sources=stories.lead.sources checked=stories.lead.checked %}
+            <p>
+              <a class="qa-secondary-button"
+                 data-currency-story-link
+                 href="{{ stories.url }}?place={{ country_profile.country_code }}">The story of the {{ stories.name }}</a>
+            </p>
+          </section>
+        {% endwith %}
+      {% endif %}
       {% if country_profile.economic %}
         <section class="qa-saved-section"
                  aria-labelledby="country-profile-economy-title">

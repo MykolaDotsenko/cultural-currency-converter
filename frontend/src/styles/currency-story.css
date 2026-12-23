@@ -1,0 +1,164 @@
+/* The stories of a currency: on its own page, on the page of a pair and inside a result. */
+
+.qa-story-surface {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 3.25rem);
+}
+
+.qa-shell .qa-story-surface > :is(h2, p) {
+  margin: 0;
+}
+
+.qa-story-currency {
+  display: grid;
+  gap: var(--qa-space-5);
+}
+
+.qa-story-currency__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--qa-space-1) var(--qa-space-5);
+}
+
+.qa-shell .qa-story-currency h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.6rem, 3.4vw, 2.2rem);
+}
+
+.qa-story-currency__heading > a {
+  display: inline-flex;
+  min-block-size: 2.75rem;
+  align-items: center;
+}
+
+.qa-money-stories {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: clamp(1.75rem, 4vw, 2.75rem) clamp(1.75rem, 5vw, 3.5rem);
+}
+
+.qa-money-story {
+  display: grid;
+  align-content: start;
+  gap: var(--qa-space-3);
+  padding-block-start: var(--qa-space-4);
+  border-block-start: 1px solid var(--qa-hairline);
+}
+
+.qa-money-story--lead {
+  grid-column: 1 / -1;
+  border-block-start: 2px solid var(--qa-accent-metal);
+}
+
+/* On a wide page the headline stands beside its story instead of leaving half the page empty. */
+@media (min-width: 60rem) {
+  .qa-money-tale .qa-money-story--lead {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(1.75rem, 5vw, 3.5rem);
+    padding-block-start: var(--qa-space-6);
+  }
+
+  .qa-money-tale .qa-money-story--lead > :is(.qa-money-story__label, h2, h4) {
+    grid-column: 1;
+  }
+
+  .qa-money-tale .qa-money-story--lead > :is(h2, h4) {
+    grid-row: 2 / span 2;
+  }
+
+  .qa-money-tale .qa-money-story--lead > p:not(.qa-money-story__label) {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .qa-money-tale .qa-money-story--lead > .qa-money-story__source:not(.qa-money-story__label) {
+    grid-row: 3;
+  }
+}
+
+.qa-shell .qa-money-story > * {
+  max-inline-size: 38rem;
+  margin: 0;
+}
+
+.qa-shell .qa-money-story__label {
+  color: var(--color-muted);
+  font-size: var(--text-meta);
+  font-weight: 650;
+}
+
+.qa-shell .qa-money-story > :is(h2, h4) {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2.4vw, 1.6rem);
+  font-weight: 500;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.qa-shell .qa-money-story--lead > :is(h2, h4) {
+  max-inline-size: 24ch;
+  font-size: clamp(1.75rem, 4.6vw, 2.9rem);
+  line-height: 1.08;
+}
+
+.qa-shell .qa-money-story--lead > p:not([class]) {
+  font-size: clamp(1.05rem, 1.6vw, 1.2rem);
+}
+
+.qa-shell .qa-money-story__year {
+  color: var(--qa-accent-metal);
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 6vw, 3.8rem);
+  font-variant-numeric: lining-nums;
+  line-height: 1;
+}
+
+.qa-shell .qa-money-story__source {
+  color: var(--color-muted);
+  font-size: 0.8rem;
+  line-height: 1.9;
+}
+
+.qa-story-timeline {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qa-story-timeline__item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qa-space-1) var(--qa-space-4);
+  padding-block: var(--qa-space-4);
+  border-block-start: 1px solid var(--qa-hairline);
+}
+
+/* With very large text the event moves below its year instead of off the screen. */
+.qa-story-timeline__item > div {
+  min-inline-size: 0;
+  flex: 1 1 13rem;
+}
+
+.qa-shell .qa-story-timeline__item :is(h4, p) {
+  max-inline-size: 38rem;
+  margin: 0;
+}
+
+.qa-shell .qa-story-timeline__item h4 {
+  font-weight: 650;
+}
+
+.qa-shell .qa-story-timeline__year {
+  color: var(--qa-accent-metal);
+  font-family: var(--font-display);
+  flex: 0 0 clamp(3.5rem, 9vw, 7rem);
+  font-size: 1.35rem;
+  font-variant-numeric: lining-nums;
+  line-height: 1.2;
+}

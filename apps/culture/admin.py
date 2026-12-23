@@ -51,6 +51,8 @@ class StoryMomentAdmin(admin.ModelAdmin):
                     "source_kind",
                     "source_name",
                     "source_url",
+                    "second_source_name",
+                    "second_source_url",
                     "external_id",
                     "source_published_at",
                     "source_retrieved_at",

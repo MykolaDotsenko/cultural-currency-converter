@@ -108,6 +108,12 @@ Target a consistent editorial look:
 
 A photo should communicate place or everyday value without becoming a tourism cliché.
 
+## Currency stories
+
+A story page opens like a banknote: the engraved plate in the colours of the country, the title in the display face and the landmark beside it. The surprising fact leads in large display type. The year a currency began is set as a large bronze numeral, the only number on the page that is an ornament. Sources stand under each story in small type.
+
+Under a result the same story is one quiet card, and only what the reader has not seen yet opens below it.
+
 ## Historical imagery
 
 Historical surfaces should prefer authentic archival photography, documents, currency objects or museum/heritage material with provenance. Story-chapter and timeline evidence are date-scoped and may show a concise human-readable temporal-match label such as exact-date, year-level or reviewed-period match.

@@ -160,6 +160,13 @@ def test_collection_presentation_uses_curated_country_teaser_without_changing_ac
         item_limit=6,
         destinations=destinations,
     )
+    # Collections change every day, so take a country that is on the page today.
+    code = next(
+        item.country_codes[0]
+        for collection in collections
+        for item in collection.items
+        if len(item.country_codes) == 1
+    )
     teaser = ImageViewModel(
         src="/media/japan-teaser.webp",
         ratio="4 / 3",
@@ -173,20 +180,19 @@ def test_collection_presentation_uses_curated_country_teaser_without_changing_ac
 
     components = build_explore_collection_components(
         collections,
-        selected_date=AS_OF,
-        teaser_media_by_country={"JP": teaser},
+        teaser_media_by_country={code: teaser},
     )
 
-    japan_items = [
+    country_items = [
         item
         for component in components
         for item in component["items"]
-        if item["country_codes"] == ("JP",)
+        if item["country_codes"] == (code,)
     ]
-    assert japan_items
-    assert all(item["theme"] == "jp" for item in japan_items)
-    assert all(item["teaser_image"] is teaser for item in japan_items)
-    assert all(item["action_url"] for item in japan_items)
+    assert country_items
+    assert all(item["theme"] == code.lower() for item in country_items)
+    assert all(item["teaser_image"] is teaser for item in country_items)
+    assert all(item["action_url"] for item in country_items)
 
 
 @pytest.mark.django_db
@@ -199,7 +205,6 @@ def test_collection_presentation_exposes_evidence_and_useful_actions(seeded_expl
     )
     components = build_explore_collection_components(
         collections,
-        selected_date=AS_OF,
     )
 
     assert len(components) == 5
@@ -216,12 +221,8 @@ def test_collection_presentation_exposes_evidence_and_useful_actions(seeded_expl
     assert parse_qs(city_compare_url.query)["left_destination"][0].count(":") == 1
 
     stories = next(component for component in components if component["kind"] == "currency_stories")
-    assert stories["items"][0]["action_label"] == "Read money story"
-    story_url = urlparse(str(stories["items"][0]["action_url"]))
-    assert story_url.path == reverse("money_culture_story")
-    story_query = parse_qs(story_url.query)
-    assert story_query["historical"] == ["0"]
-    assert story_query["selected_date"] == [AS_OF.isoformat()]
+    assert str(stories["items"][0]["action_label"]).startswith("The story of the ")
+    assert str(stories["items"][0]["action_url"]).startswith("/currency/")
     assert stories["items"][0]["comparison_url"] == ""
 
     shared = next(

@@ -230,6 +230,10 @@ Published story facts/moments are reviewed factual content with provenance and t
 
 A deterministic composer can create user-facing stories from those facts.
 
+A currency has up to three stories: a surprising fact, the origin of its name (`name_origin`) and its beginning. They live in `apps/culture/data/currency_stories.json`, each with the sentence of the source that supports it, and `seed_story_data` publishes them as `StoryMoment` rows. Published rows never change: a correction gets a new version number, and the seed retires the version before it.
+
+Source rule: a central bank or mint that speaks about its own money is enough alone. For anything else two independent sources are preferred, and the second one is stored and shown beside the first. Some surprising facts rest on one official source. A claim without an open source is not published.
+
 ## MediaAsset
 
 Managed media represents a reviewed media candidate/asset with:

@@ -61,23 +61,23 @@ def test_city_money_profile_collection_uses_direct_city_evidence_only(seeded_col
     assert all(item.evidence for item in collection.items)
 
 
-@pytest.mark.django_db
-def test_currency_story_collection_is_published_provenance_aware_and_alphabetic(
-    seeded_collections,
-):
-    collection = next(
+def _stories(day=AS_OF, **options):
+    return next(
         collection
-        for collection in build_explore_collections(as_of=AS_OF)
+        for collection in build_explore_collections(as_of=day, **options)
         if collection.kind == ExploreCollectionKind.CURRENCY_STORIES
     )
 
-    assert [item.title for item in collection.items] == [
-        "Euro cash arrived in Finland",
-        "Euro cash replaced the French franc",
-        "Finland adopted the euro",
-        "France adopted the euro",
-        "The yen became Japan's currency unit",
-    ]
+
+@pytest.mark.django_db
+def test_currency_stories_are_surprising_facts_that_change_every_day(seeded_collections):
+    collection = _stories()
+    tomorrow = _stories(AS_OF + timedelta(days=1))
+
+    titles = {item.title for item in collection.items}
+    surprises = StoryMoment.objects.filter(category="cultural_money_fact")
+    assert titles <= set(surprises.values_list("title", flat=True))
+    assert not titles & {item.title for item in tomorrow.items}
     assert all(item.key.startswith("story:") for item in collection.items)
     assert all(item.reviewed_on is not None for item in collection.items)
     assert all(item.evidence[0].source_url.startswith("https://") for item in collection.items)
@@ -181,19 +181,18 @@ def test_collection_item_limit_is_applied_independently_per_collection(seeded_co
 def test_invalid_story_provenance_is_suppressed_without_hiding_valid_collection(
     seeded_collections,
 ):
-    corrupted = StoryMoment.objects.get(external_id="curated:fi-euro-cash-changeover")
+    before = _stories()
+    corrupted = StoryMoment.objects.get(title=before.items[0].title)
     StoryMoment.objects.filter(pk=corrupted.pk).update(
-        source_url="https://user:secret@example.org/story"
+        source_url="https://user:secret@example.org/story",
+        second_source_name="",
+        second_source_url="",
     )
 
-    collection = next(
-        collection
-        for collection in build_explore_collections(as_of=AS_OF)
-        if collection.kind == ExploreCollectionKind.CURRENCY_STORIES
-    )
+    collection = _stories()
 
     assert corrupted.title not in {item.title for item in collection.items}
-    assert len(collection.items) == 4
+    assert len(collection.items) == len(before.items)
     assert all(item.has_provenance for item in collection.items)
 
 

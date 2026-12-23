@@ -10,6 +10,7 @@ from django.utils import timezone
 from apps.common.country_text import country_in_sentence
 from apps.countries.models import CountryCurrency
 from apps.culture.city_profile import build_city_money_profile
+from apps.culture.currency_stories import PART_CATEGORIES, StoryPart
 from apps.culture.explore import (
     EXPLORE_DESTINATION_LIMIT,
     ExploreDestination,
@@ -156,43 +157,54 @@ def _city_profile_items(
     return _daily_share(items, limit=limit, day=as_of)
 
 
-def _story_items(*, limit: int) -> tuple[ExploreCollectionItem, ...]:
+def _story_items(*, as_of: date, limit: int) -> tuple[ExploreCollectionItem, ...]:
+    """The surprising fact of each currency. A few a day, so there is something new to read."""
+
+    places: dict[int, list[str]] = {}
+    for link in CountryCurrency.objects.current(as_of).primary().select_related("country"):
+        places.setdefault(link.currency_id, []).append(link.country.iso2)
     queryset = (
         StoryMoment.objects.published()
-        .filter(verified_at__isnull=False)
-        .exclude(source_name="")
-        .exclude(source_url="")
-        .prefetch_related("countries", "currencies")
+        .filter(
+            category=PART_CATEGORIES[StoryPart.SURPRISE],
+            currencies__isnull=False,
+            verified_at__isnull=False,
+        )
+        .distinct()
+        .prefetch_related("currencies")
         .order_by("title", "pk")
     )
     items: list[ExploreCollectionItem] = []
     for moment in queryset:
-        if not is_valid_provenance_url(moment.source_url):
+        evidence = tuple(
+            ExploreCollectionEvidence(
+                source_name=name,
+                source_url=url,
+                evidence_date=moment.source_published_at or moment.verified_at.date(),
+            )
+            for name, url in (
+                (moment.source_name, moment.source_url),
+                (moment.second_source_name, moment.second_source_url),
+            )
+            if name and is_valid_provenance_url(url)
+        )
+        if not evidence:
             continue
-        countries = tuple(sorted(country.iso2 for country in moment.countries.all()))
-        currencies = tuple(sorted(currency.code for currency in moment.currencies.all()))
-        if not countries and not currencies:
-            continue
+        currencies = tuple(moment.currencies.all())
         items.append(
             ExploreCollectionItem(
                 key=f"story:{moment.pk}",
                 title=moment.title,
                 summary=moment.summary,
-                country_codes=countries,
-                currency_codes=currencies,
-                reviewed_on=moment.verified_at.date(),
-                evidence=(
-                    ExploreCollectionEvidence(
-                        source_name=moment.source_name,
-                        source_url=moment.source_url,
-                        evidence_date=moment.source_published_at or moment.verified_at.date(),
-                    ),
+                country_codes=tuple(
+                    sorted({iso2 for row in currencies for iso2 in places.get(row.pk, ())})
                 ),
+                currency_codes=tuple(sorted(row.code for row in currencies)),
+                reviewed_on=moment.verified_at.date(),
+                evidence=evidence,
             )
         )
-        if len(items) >= limit:
-            break
-    return tuple(items)
+    return _daily_share(items, limit=limit, day=as_of)
 
 
 def _payment_items(*, as_of: date, limit: int) -> tuple[ExploreCollectionItem, ...]:
@@ -409,7 +421,10 @@ def build_explore_collections(
             as_of=selected_date,
             limit=item_limit,
         ),
-        ExploreCollectionKind.CURRENCY_STORIES: _story_items(limit=item_limit),
+        ExploreCollectionKind.CURRENCY_STORIES: _story_items(
+            as_of=selected_date,
+            limit=item_limit,
+        ),
         ExploreCollectionKind.CASH_CARD_BEHAVIOUR: _payment_items(
             as_of=selected_date,
             limit=item_limit,
@@ -433,7 +448,7 @@ def build_explore_collections(
         ExploreCollectionKind.CURRENCY_STORIES: (
             "currency-stories",
             "Currency stories",
-            "How today's money came to be.",
+            "Things worth retelling about the money you meet. New ones every day.",
         ),
         ExploreCollectionKind.CASH_CARD_BEHAVIOUR: (
             "cash-card-behaviour",

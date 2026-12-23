@@ -40,6 +40,11 @@ _TEMPORAL_CATEGORIES = frozenset(
         StoryMomentCategory.CASH_CHANGEOVER,
     }
 )
+_CURRENCY_STORY_CATEGORIES = (
+    StoryMomentCategory.NAME_ORIGIN,
+    StoryMomentCategory.CURRENCY_INTRODUCTION,
+    StoryMomentCategory.CULTURAL_MONEY_FACT,
+)
 
 
 class StoryPublicationError(ValueError):
@@ -61,6 +66,10 @@ def _validate_publishable(moment: StoryMoment) -> None:
     if not moment.source_name.strip() or not moment.source_url.strip():
         raise StoryPublicationError("Story moments require source name and URL.")
     _validate_https_url(moment.source_url)
+    if bool(moment.second_source_name.strip()) != bool(moment.second_source_url.strip()):
+        raise StoryPublicationError("A second story source needs both a name and a URL.")
+    if moment.second_source_url:
+        _validate_https_url(moment.second_source_url)
     if moment.verified_at is None:
         raise StoryPublicationError("Story moments require explicit editorial verification.")
     if not moment.countries.exists() and not moment.currencies.exists():
@@ -155,7 +164,9 @@ def select_story_moments(
     if country_codes:
         filters |= Q(countries__iso2__in=country_codes)
     if currency_codes:
-        filters |= Q(currencies__code__in=currency_codes)
+        by_currency = Q(currencies__code__in=currency_codes)
+        # Shared money has events in many countries. Only those of the two asked about belong here.
+        filters |= by_currency & Q(countries__isnull=True) if country_codes else by_currency
     if not filters:
         return ()
 
@@ -165,6 +176,8 @@ def select_story_moments(
         .filter(filters, verified_at__isnull=False)
         .exclude(source_name="")
         .exclude(source_url="")
+        # These are told as the three stories of a currency, not as events in a timeline.
+        .exclude(category__in=_CURRENCY_STORY_CATEGORIES, currencies__isnull=False)
         .prefetch_related("countries", "currencies")
         .distinct()
     )

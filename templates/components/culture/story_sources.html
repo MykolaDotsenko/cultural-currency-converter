@@ -1,0 +1,3 @@
+<p class="qa-money-story__source">
+  {% for source in sources %}<a href="{{ source.url }}">{{ source.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% if checked %}. Checked {{ checked }}{% endif %}
+</p>

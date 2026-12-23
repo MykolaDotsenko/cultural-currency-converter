@@ -15,6 +15,7 @@ from apps.countries.models import City, CountryCurrency
 from apps.countries.scene_presentation import country_gallery_components, country_scene_component
 from apps.countries.theme_profiles import country_theme_key
 from apps.culture.calendar import CalendarContext
+from apps.culture.currency_stories import CurrencyStories, currency_stories
 from apps.culture.economic import EconomicContext
 from apps.culture.fact_list import build_economic_facts, build_holiday_facts
 from apps.culture.presentation import economic_metric_component, holiday_item_component
@@ -35,6 +36,7 @@ class CountryMoneyProfile:
     economic: EconomicContext | None
     calendar: CalendarContext | None
     active_city_slugs: frozenset[str]
+    currency_stories: CurrencyStories
 
 
 def build_country_money_profile(
@@ -90,6 +92,7 @@ def build_country_money_profile(
         economic=context.economic,
         calendar=context.calendar,
         active_city_slugs=active_city_slugs,
+        currency_stories=currency_stories((link.currency.code,))[link.currency.code],
     )
 
 
@@ -198,6 +201,7 @@ def build_country_money_profile_component(profile: CountryMoneyProfile) -> dict[
         "country_name": profile.country_name,
         "currency_code": profile.currency_code,
         "currency_name": profile.currency_name,
+        "currency_stories": profile.currency_stories,
         "time_machine": country_time_link(destination),
         "theme": country_theme_key(destination),
         "scene": country_scene_component(destination),

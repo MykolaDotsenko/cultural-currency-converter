@@ -137,7 +137,7 @@ def test_converter_exposes_progressive_story_entry_without_calling_story_service
         response = client.post(reverse("converter"), payload, HTTP_HX_REQUEST="true")
 
     assert response.status_code == 200
-    assert b"Open culture &amp; currency" in response.content
+    assert b"More about this money" in response.content
     assert b"/story/?" in response.content
     composer.assert_not_called()
 
@@ -152,35 +152,12 @@ def test_htmx_story_returns_fragment_with_deterministic_currency_eras(client, re
 
     assert response.status_code == 200
     assert b"<html" not in response.content
-    assert b"The sourced story behind this currency context" in response.content
-    assert b"Which currency relationship applies here" in response.content
+    assert b"The yen and the euro" in response.content
+    assert b"When the money changed" in response.content
     assert b"Finland" in response.content
-    assert b"Japan" in response.content
-    assert b"Temporal scope:" in response.content
-    assert b"historical purchasing power" in response.content
-    assert b"Missing facts are not filled in" not in response.content
-
-
-@pytest.mark.django_db
-def test_current_story_snapshot_uses_reviewed_payment_context(client, reference_data):
-    _seed_current_destination_context(reference_data)
-
-    response = client.get(
-        reverse("money_culture_story"),
-        _story_query(),
-        HTTP_HX_REQUEST="true",
-    )
-
-    assert response.status_code == 200
-    body = response.content
-    assert b"Cultural snapshot" in body
-    assert b"Local money etiquette" in body
-    assert b"Cards are commonly accepted." in body
-    assert b"Cash remains useful." in body
-    assert b"Tipping is not generally expected." in body
-    assert b"Mini travel-money tip" in body
-    assert b"Choose JPY when a terminal offers dynamic currency conversion." in body
-    assert b"JNTO" in body
+    # The page speaks plainly: no labels from our own database.
+    assert b"Temporal scope" not in response.content
+    assert b"precision" not in response.content
 
 
 @pytest.mark.django_db
@@ -189,9 +166,9 @@ def test_no_javascript_story_returns_full_page(client, reference_data):
 
     assert response.status_code == 200
     assert b"<html" in response.content
-    assert b"Currency history, without invented meaning." in response.content
-    assert b"Which currency relationship applies here" in response.content
-    assert b"Back to converter" in response.content
+    assert b"<h1>The yen and the euro</h1>" in response.content
+    assert b"When the money changed" in response.content
+    assert b"Convert money" in response.content
     assert b"Explore destinations" in response.content
 
 
@@ -295,7 +272,7 @@ def test_story_cover_media_failure_keeps_story_available(client, reference_data,
         )
 
     assert response.status_code == 200
-    assert b"The sourced story behind this currency context" in response.content
+    assert b"The yen and the euro" in response.content
     assert b"temporarily unavailable" not in response.content
     assert any(
         record.msg == "Money and culture story cover media unavailable" for record in caplog.records
@@ -393,13 +370,10 @@ def test_reviewed_story_chapter_renders_period_media_and_source_review_details(
     assert response.status_code == 200
     assert b"Reviewed chapter with evidence" in response.content
     assert b"/media/story-chapter.webp" in response.content
-    assert b"Source &amp; review details" in response.content
-    assert b"Official" in response.content
-    assert b"Published" in response.content
-    assert b"Retrieved" in response.content
-    assert b"Reviewed" in response.content
-    assert b"story-1999" in response.content
-    assert b"Explicitly supported by reviewed source material" in response.content
+    assert b"https://example.org/story-source" in response.content
+    assert b"Official archive" in response.content
+    assert b"Checked " in response.content
+    assert b"story-1999" not in response.content
 
 
 @pytest.mark.django_db

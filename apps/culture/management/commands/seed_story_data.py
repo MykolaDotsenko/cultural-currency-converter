@@ -2,6 +2,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from apps.countries.models import Country, Currency
+from apps.culture.currency_story_seed import seed_currency_stories
 from apps.culture.seed import seed_demo_story_moments
 
 
@@ -28,5 +29,11 @@ class Command(BaseCommand):
         self.stdout.write(
             self.style.SUCCESS(
                 f"Deterministic story data is ready: created={created}, existing={existing}."
+            )
+        )
+        created, existing = seed_currency_stories()
+        self.stdout.write(
+            self.style.SUCCESS(
+                f"Currency stories are ready: created={created}, existing={existing}."
             )
         )

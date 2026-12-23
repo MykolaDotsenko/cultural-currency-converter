@@ -10,6 +10,7 @@ from django.core.management.base import CommandError
 
 from apps.countries.models import City
 from apps.culture.city_health import CITY_COVERAGE_CORE_CATEGORIES, build_city_coverage_health
+from apps.culture.currency_story_seed import load_currency_stories
 from apps.culture.explore import EXPLORE_DESTINATION_LIMIT, build_explore_destinations
 from apps.culture.models import (
     CulturalProfile,
@@ -39,8 +40,11 @@ def test_story_seed_is_reviewed_published_and_idempotent():
     second = StringIO()
     call_command("seed_story_data", stdout=second)
 
-    assert StoryMoment.objects.count() == 5
-    assert StoryMoment.objects.filter(status=StoryMomentStatus.PUBLISHED).count() == 5
+    currency_stories = len(load_currency_stories())
+    assert StoryMoment.objects.count() == 5 + currency_stories
+    assert StoryMoment.objects.exclude(status=StoryMomentStatus.PUBLISHED).count() == 0
+    assert f"created={currency_stories}, existing=0" in first.getvalue()
+    assert f"created=0, existing={currency_stories}" in second.getvalue()
     assert "created=5, existing=0" in first.getvalue()
     assert "created=0, existing=5" in second.getvalue()
 

@@ -1,0 +1,19 @@
+{# Stories of one currency. `nested` lowers the headings under a currency title; `rest_only` leaves out the lead that is already on the page. #}
+<div class="qa-money-stories">
+  {% for story in stories.stories %}
+    {% if not rest_only or not forloop.first %}
+      <article class="qa-money-story{% if forloop.first %} qa-money-story--lead{% endif %}"
+               data-story-part="{{ story.part }}">
+        <p class="qa-money-story__label">{{ story.label }}</p>
+        {% if story.year %}<p class="qa-money-story__year">{{ story.year }}</p>{% endif %}
+        {% if nested %}
+          <h4>{{ story.title }}</h4>
+        {% else %}
+          <h2>{{ story.title }}</h2>
+        {% endif %}
+        <p>{{ story.text }}</p>
+        {% include "components/culture/story_sources.html" with sources=story.sources checked=story.checked %}
+      </article>
+    {% endif %}
+  {% endfor %}
+</div>

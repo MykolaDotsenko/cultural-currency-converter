@@ -5,6 +5,12 @@ from datetime import date
 
 from django.utils.formats import date_format
 
+from apps.common.country_text import country_in_sentence
+from apps.culture.currency_stories import (
+    CurrencyStories,
+    currency_stories,
+    spoken_name,
+)
 from apps.culture.models import StoryDatePrecision, StoryMoment
 from apps.culture.provenance import is_valid_provenance_url
 from apps.culture.services import currency_era_links, select_story_moments
@@ -51,6 +57,27 @@ class StoryComposition:
     status: str
     selected_date: date
     historical: bool
+    # Destination first: that is the money people are curious about.
+    currencies: tuple[CurrencyStories, ...] = ()
+
+    @property
+    def told(self) -> tuple[CurrencyStories, ...]:
+        """Only the currencies that have something to tell."""
+
+        return tuple(currency for currency in self.currencies if currency.stories)
+
+    @property
+    def title(self) -> str:
+        names = [f"the {currency.name}" for currency in self.currencies]
+        text = " and ".join(names) or "the money"
+        return text[0].upper() + text[1:]
+
+    @property
+    def timeline(self) -> tuple[StoryChapter, ...]:
+        """Dated changes of money, oldest first. An undated record has no place in time."""
+
+        dated = [chapter for chapter in self.chapters if chapter.target_date is not None]
+        return tuple(sorted(dated, key=lambda chapter: chapter.target_date or date.min))
 
     @property
     def currency_era_chapters(self) -> tuple[StoryChapter, ...]:
@@ -127,9 +154,15 @@ def compose_story(request: StoryRequest) -> StoryComposition:
     for moment in moments:
         chapters.append(_moment_chapter(moment))
 
-    if not chapters:
+    stories = tuple(
+        currency_stories(
+            code for code in (request.destination_currency, request.source_currency) if code
+        ).values()
+    )
+    told = sum(len(currency.stories) for currency in stories)
+    if not chapters and not told:
         status = "unavailable"
-    elif len(chapters) == 1:
+    elif len(chapters) + told == 1:
         status = "partial"
     else:
         status = "full"
@@ -139,6 +172,7 @@ def compose_story(request: StoryRequest) -> StoryComposition:
         status=status,
         selected_date=request.selected_date,
         historical=request.historical,
+        currencies=stories,
     )
 
 
@@ -184,19 +218,15 @@ def _previous_currency_chapter(
     current_currency_code: str,
 ) -> StoryChapter:
     date_text = _range_text(link.valid_from, link.valid_to)
-    body = (
-        f"Before the recorded {current_currency_code} primary-currency period, "
-        f"{link.country.name} records {link.currency.name} ({link.currency.code}) "
-        f"as its previous primary currency{date_text}."
-    )
+    body = f"People in {country_in_sentence(link.country.name)} paid with it{date_text}."
     source_refs: tuple[StorySourceRef, ...] = ()
     if is_valid_provenance_url(link.source):
-        source_refs = (StorySourceRef(label="Previous currency source", url=link.source),)
+        source_refs = (StorySourceRef(label="Source of the date", url=link.source),)
 
     return StoryChapter(
         kind=f"{side}_previous_currency",
         label="Previous currency",
-        title=f"Before {current_currency_code}: {link.currency.name} ({link.currency.code})",
+        title=f"Before the {spoken_name(current_currency_code)}: {link.currency.name}",
         body=body,
         source_refs=source_refs,
         temporal_scope=_temporal_scope(link.valid_from, link.valid_to),
@@ -209,21 +239,18 @@ def _previous_currency_chapter(
 
 def _currency_era_chapter(link, *, side: str) -> StoryChapter:
     date_text = _range_text(link.valid_from, link.valid_to)
-    role_text = (
-        "primary currency relationship" if link.is_primary else "recorded currency relationship"
-    )
     body = (
-        f"{link.country.name} records {link.currency.name} ({link.currency.code}) as a "
-        f"{role_text}{date_text}."
+        f"The {spoken_name(link.currency.code, link.currency.name)} has been the money of "
+        f"{country_in_sentence(link.country.name)}{date_text}."
     )
     source_refs: tuple[StorySourceRef, ...] = ()
     if is_valid_provenance_url(link.source):
-        source_refs = (StorySourceRef(label="Currency relationship source", url=link.source),)
+        source_refs = (StorySourceRef(label="Source of the date", url=link.source),)
 
     return StoryChapter(
         kind=f"{side}_currency_era",
         label=f"{side.title()} currency era",
-        title=f"{link.country.name} · {link.currency.code}",
+        title=f"{link.country.name}: {link.currency.name}",
         body=body,
         source_refs=source_refs,
         temporal_scope=_temporal_scope(link.valid_from, link.valid_to),
@@ -279,11 +306,11 @@ def _range_text(start: date | None, end: date | None) -> str:
     if start and end:
         if start == end:
             return f" on {date_format(start, 'j M Y')}"
-        return f" from {date_format(start, 'j M Y')} through {date_format(end, 'j M Y')}"
+        return f" from {date_format(start, 'j F Y')} until {date_format(end, 'j F Y')}"
     if start:
-        return f" from {date_format(start, 'j M Y')} onward"
+        return f" since {date_format(start, 'j F Y')}"
     if end:
-        return f" through {date_format(end, 'j M Y')}"
+        return f" until {date_format(end, 'j F Y')}"
     return ""
 
 

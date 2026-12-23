@@ -34,8 +34,8 @@ def test_current_conversion_surfaces_canon_decision_layer_and_cultural_portal(
     assert "Save trip on this device" in body
     assert "sign in and save it there" in body
     assert "data-trip-save-entry" in body
-    assert "Culture &amp; currency portal" in body
-    assert "Discover the place behind the money." in body
+    # No story of the yen is published here, so the panel does not pretend to have one.
+    assert "The money behind the number" in body
     assert body.count("qa-country-preview") >= 2
     assert body.count("qa-cultural-portal-trigger") >= 2
     # The answer sits on the plate of the destination, engraved with its currency.
