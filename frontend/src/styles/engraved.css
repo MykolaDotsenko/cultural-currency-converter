@@ -12,8 +12,6 @@ h2,
   .qa-place-value > h3,
   .qa-place-value__count,
   .qa-bilateral-result__place,
-  .qa-price-card__equivalent,
-  .qa-price-card--fact .qa-price-card__price,
   .qa-budget-interpretation__reference strong,
   .qa-payment-estimate__heading h3,
   .qa-payment-estimate__amount,
@@ -43,10 +41,6 @@ h2,
   letter-spacing: -0.01em;
 }
 
-.qa-shell .qa-price-card__price small {
-  font-family: var(--font-sans);
-}
-
 /* Narrow screens and enlarged text still need the label to wrap. */
 @media (min-width: 60rem) {
   .qa-destination-mode .qa-primary-button {
@@ -55,8 +49,7 @@ h2,
 }
 
 /* Small headings that only name a block of controls stay with the controls. */
-.qa-shell
-:is(.qa-result__title, h2.qa-foundation-kicker, .qa-price-card--fact .qa-price-card__equivalent) {
+.qa-shell :is(.qa-result__title, h2.qa-foundation-kicker) {
   font-family: var(--font-sans);
   font-weight: 650;
 }

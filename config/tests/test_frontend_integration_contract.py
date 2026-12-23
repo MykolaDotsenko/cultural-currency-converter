@@ -27,9 +27,9 @@ from django.urls import resolve, reverse
             "components/culture/destination_context.html",
             (
                 "destination_context.prices",
-                "destination_context.economic.inflation",
-                "destination_context.economic.price_level",
-                "destination_context.calendar.upcoming",
+                "destination_context.economic_facts",
+                "destination_context.economic_facts",
+                "destination_context.holiday_facts",
                 "destination_context.payment.rows",
             ),
         ),
@@ -75,8 +75,8 @@ from django.urls import resolve, reverse
             (
                 "country_profile.payment",
                 "country_profile.price_groups",
-                "country_profile.economic.inflation",
-                "country_profile.calendar.upcoming",
+                "country_profile.economic_facts",
+                "country_profile.holiday_facts",
                 "country_profile.converter_url",
                 "country_profile.reviewed_cities",
             ),

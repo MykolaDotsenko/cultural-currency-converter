@@ -77,7 +77,7 @@ def test_shopping_normal_get_and_product_lookup_never_call_prices(client, identi
 
     assert normal.status_code == 200
     assert product.status_code == 200
-    assert b"View optional community-observed prices" in product.content
+    assert b"See prices other people noted" in product.content
     prices.assert_not_called()
 
 
@@ -100,11 +100,12 @@ def test_explicit_lookup_keeps_prices_separate_from_financial_truth(client, iden
         )
     body = response.content.decode()
     assert response.status_code == 200
-    assert "3.95 EUR per unit" in body
+    assert "3.95 <abbr>EUR</abbr>" in body
+    assert "each for one unit" in body
     assert "Example Market Helsinki" in body
     assert "15 Sep 2026" in body
-    assert "Open Prices record and proof #4" in body
-    assert "manually entered shelf price" in body
+    assert "price record #4" in body
+    assert "Your estimate always uses the price you type" in body
     assert 'name="item_price"' in body
     assert 'value="3.95"' not in body
     lookup.assert_called_once_with(identity.barcode)
@@ -150,8 +151,8 @@ def test_empty_qualified_sample_has_explicit_non_live_state(client, identity):
             {"barcode": identity.barcode, "show_prices": "1"},
         )
     assert response.status_code == 200
-    assert b"No qualifying, dated, proof-linked unit-price observations" in response.content
-    assert b"not live" in response.content
+    assert b"Nobody has noted a price with proof" in response.content
+    assert b"data-public-price-sample" not in response.content
 
 
 def test_public_price_sample_summary_is_bounded_and_does_not_average_currencies(observation):
@@ -168,9 +169,6 @@ def test_public_price_sample_summary_is_bounded_and_does_not_average_currencies(
     assert summary is not None
     assert summary["count"] == 2
     assert summary["place_count"] == 2
-    assert summary["countries"] == "FI, US"
-    assert summary["first_observed"] == "15 Sep 2026"
-    assert summary["last_observed"] == "2 Oct 2026"
     assert summary["mixed_currencies"] is True
     assert "average" not in summary
     assert _public_price_sample_summary(()) is None
@@ -208,16 +206,16 @@ def test_shopping_open_prices_sample_preserves_currency_and_source_boundaries(
 
     assert response.status_code == 200
     assert "data-public-price-sample" in body
-    assert "2 dated observations" in body
-    assert "2 reported places" in body
-    assert "FI, US" in body
-    assert "Observed 15 Sep 2026–2 Oct 2026" in body
-    assert "Observations use different currencies" in body
+    assert "2 dated prices" in body
+    assert "2 places" in body
+    assert "15 Sep 2026" in body
+    assert "2 Oct 2026" in body
+    assert "The currencies differ" in body
     assert "This is not a market average" in body
     assert "Example Market Helsinki" in body
     assert "Example Market Boston" in body
-    assert "3.95 EUR per unit" in body
-    assert "3.95 USD per unit" in body
+    assert "3.95 <abbr>EUR</abbr>" in body
+    assert "3.95 <abbr>USD</abbr>" in body
     assert 'value="3.95"' not in body
     price_lookup.assert_called_once_with(identity.barcode)
     fx.assert_not_called()

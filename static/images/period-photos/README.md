@@ -21,5 +21,10 @@ Every file here is a derivative of a Wikimedia Commons photograph: cropped, resi
 | DE | Tauentzienstraße, West Berlin | April 1978 | Lothar Weber | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:1978-04-XX_Berlin-Sch%C3%B6neberg_Tauentzienstra%C3%9Fe.jpg) |
 | NZ | Queen Street, Auckland | 1960s | Gary Robert Wright, Auckland Libraries | CC BY 4.0 | [original](https://commons.wikimedia.org/wiki/File:Neon_lights_in_Queen_Street%2C_Auckland.jpg) |
 | AU | Flinders Street Station, Melbourne | 1968 | Phillip Capper | CC BY 2.0 | [original](https://commons.wikimedia.org/wiki/File:Melbourne%2C_1968_-_Flickr_-_PhillipC.jpg) |
+| IT | A side street, Naples | March 1972 | Wilford Peloquin | CC BY 2.0 | [original](https://commons.wikimedia.org/wiki/File:Naples_10_Side_street_Italy_March_1972_%2851523403299%29.jpg) |
+| IN | Waterfront near the Gateway of India, Bombay | 1966 | Wilford Peloquin | CC BY 2.0 | [original](https://commons.wikimedia.org/wiki/File:66-263_Bombay_nr_India_Gate_India_1966_%2851192276007%29.jpg) |
+| TH | Bangkok | 1971 | Wilford Peloquin | CC BY 2.0 | [original](https://commons.wikimedia.org/wiki/File:519b_Bangkok%2C_Thailand_1971_%2851311904047%29.jpg) |
+| CZ | Masaryk Station tram stop, Prague | February 1992 | Felix O | CC BY-SA 2.0 | [original](https://commons.wikimedia.org/wiki/File:Praha%2C_Tatra_KT8D5%2C_rok_1992_%2801%29.jpg) |
+| KR | Euljiro crossing, Seoul | 1971 | Celsus Cooperative (셀수스협동조합) | KOGL Type 1 | [original](https://commons.wikimedia.org/wiki/File:1971%EB%85%84_%EC%9D%84%EC%A7%80%EB%A1%9C_%EA%B1%B4%EB%84%90%EB%AA%A9.jpg) |
 
 To add a photograph: check the date and licence on the source page, choose an ordinary street rather than an event, add both sizes, a registry entry with the trip years it may stand for, and a row here. Tests check that all of them agree.

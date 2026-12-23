@@ -14,6 +14,7 @@ from apps.countries.scene_presentation import city_scene_component
 from apps.countries.theme_profiles import country_theme_key
 from apps.culture.calendar import CalendarContext
 from apps.culture.economic import EconomicContext
+from apps.culture.fact_list import build_economic_facts, build_holiday_facts
 from apps.culture.presentation import economic_metric_component, holiday_item_component
 from apps.culture.price_list import build_price_groups
 from apps.culture.services import (
@@ -225,7 +226,9 @@ def build_city_money_profile_component(profile: CityMoneyProfile) -> dict[str, o
         "prices": tuple(_profile_price_component(price) for price in profile.prices),
         "payment": payment,
         "economic": economic,
+        "economic_facts": build_economic_facts(economic),
         "calendar": calendar,
+        "holiday_facts": build_holiday_facts(calendar),
         "direct_price_count": profile.direct_price_count,
         "national_fallback_count": profile.national_fallback_count,
         "has_national_fallback": profile.has_national_fallback,

@@ -114,9 +114,9 @@ def test_country_guide_renders_macro_and_holiday_evidence_without_external_fx(
     assert response.status_code == 200
     assert b"Money in Japan" in response.content
     assert b"2.3%" in response.content
-    assert b"Source: World Bank" in response.content
+    assert b">World Bank</a>" in response.content
     assert b"Reviewed country holiday" in response.content
-    assert b"Source: Nager.Date" in response.content
+    assert b">Nager.Date</a>" in response.content
     assert b"Regional dates are not included" in response.content
     assert b"This guide does not show a live rate." in response.content
     gateway_factory.assert_not_called()

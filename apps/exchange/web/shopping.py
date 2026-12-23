@@ -67,16 +67,11 @@ def _public_price_sample_summary(
     if not observations:
         return None
 
-    dates = tuple(item.observed_at for item in observations)
     places = {(item.country_code, item.location_label) for item in observations}
-    countries = sorted({item.country_code for item in observations})
     currencies = {item.currency for item in observations}
     return {
         "count": len(observations),
         "place_count": len(places),
-        "countries": ", ".join(countries),
-        "first_observed": date_format(min(dates), "j M Y"),
-        "last_observed": date_format(max(dates), "j M Y"),
         "mixed_currencies": len(currencies) > 1,
     }
 
@@ -91,7 +86,6 @@ def _public_price_component(item: PublicPriceObservation) -> dict[str, object]:
         "discounted": item.discounted,
         "source_url": item.source_url,
         "proof_id": item.proof_id,
-        "retrieved_at": date_format(item.retrieved_at, "j M Y"),
     }
 
 

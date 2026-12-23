@@ -897,10 +897,6 @@
   gap: clamp(1.5rem, 4vw, 2.5rem);
 }
 
-.qa-city-profile .qa-price-grid {
-  gap: var(--qa-space-4);
-}
-
 .qa-city-profile__scope-badge {
   display: inline-flex;
   align-items: center;

@@ -1299,7 +1299,7 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
   await page.getByRole("link", { name: "See today’s travel context" }).click();
   await waitForCurrentContext;
   await page
-    .getByText("Current destination context — not historical purchasing power.", {
+    .getByText("These are today's prices and payment habits, not those of the date you picked.", {
       exact: false,
     })
     .waitFor();

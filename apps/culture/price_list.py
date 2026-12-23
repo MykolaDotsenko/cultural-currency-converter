@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from decimal import Decimal
 
 from django.utils.formats import date_format
@@ -10,7 +10,7 @@ from django.utils.formats import date_format
 from apps.common.country_text import country_in_sentence
 from apps.common.number_text import group_thousands
 from apps.culture.models import TypicalPriceSourceClass
-from apps.culture.services import TypicalPriceContext
+from apps.culture.services import PurchaseEquivalent, TypicalPriceContext
 
 _SOURCE_CLASS_TEXT = {
     TypicalPriceSourceClass.AUTHORITATIVE: "official figure",
@@ -32,8 +32,15 @@ def _amounts_text(price: TypicalPriceContext) -> str:
     )
 
 
-def build_price_groups(prices: Iterable[TypicalPriceContext]) -> tuple[dict[str, object], ...]:
-    """Group prices by the place they describe; never mix a city with its country."""
+def build_price_groups(
+    prices: Iterable[TypicalPriceContext],
+    *,
+    equivalent_text: Callable[[PurchaseEquivalent], str] | None = None,
+) -> tuple[dict[str, object], ...]:
+    """Group prices by the place they describe; never mix a city with its country.
+
+    With ``equivalent_text`` each line answers how many the converted amount covers.
+    """
 
     by_scope: dict[str, list[TypicalPriceContext]] = {}
     for price in prices:
@@ -66,6 +73,7 @@ def build_price_groups(prices: Iterable[TypicalPriceContext]) -> tuple[dict[str,
                         "label": price.label,
                         "amounts": _amounts_text(price),
                         "currency_code": price.currency_code,
+                        "equivalent": equivalent_text(price.equivalent) if equivalent_text else "",
                     }
                     for price in group
                 ),

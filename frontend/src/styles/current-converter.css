@@ -750,52 +750,6 @@
   background: var(--color-surface-soft);
 }
 
-.qa-price-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--qa-space-3);
-}
-
-.qa-price-card {
-  display: grid;
-  align-content: space-between;
-  gap: var(--qa-space-3);
-  min-width: 0;
-  padding: var(--qa-space-4);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-}
-
-.qa-price-card__label,
-.qa-price-card__price,
-.qa-price-card__equivalent,
-.qa-price-card__meta {
-  margin: 0;
-}
-
-.qa-price-card__label {
-  font-weight: 750;
-}
-
-.qa-price-card__price {
-  margin-block-start: var(--qa-space-2);
-  color: var(--color-muted);
-  font-size: var(--text-body-sm);
-}
-
-.qa-price-card__equivalent {
-  margin-block-start: var(--qa-space-3);
-  font-size: var(--text-heading-3);
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-}
-
-.qa-price-card__meta {
-  color: var(--color-muted);
-  font-size: var(--text-meta);
-}
-
 .qa-payment-list {
   display: grid;
   margin: 0;
@@ -834,10 +788,6 @@
   .qa-explore-nav {
     justify-content: flex-start;
   }
-
-  .qa-price-grid {
-    grid-template-columns: 1fr;
-  }
 }
 
 @media (max-width: 30rem) {
@@ -855,7 +805,6 @@
 @media (forced-colors: active) {
   .qa-destination-context,
   .qa-context-section,
-  .qa-price-card,
   .qa-payment-list > div,
   .qa-explore-nav a {
     border-color: CanvasText;

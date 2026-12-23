@@ -4,6 +4,8 @@ from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 
+from django.template.loader import render_to_string
+
 from apps.culture.price_list import build_price_groups
 from apps.culture.services import PurchaseEquivalent, TypicalPriceContext
 
@@ -79,3 +81,12 @@ def test_one_source_is_named_once_and_several_say_what_they_cover():
         "Ferry ticket",
     ]
     assert several["sources"][1]["quality"] == "official figure, high confidence"
+
+
+def test_a_price_can_answer_how_many_the_amount_covers():
+    (group,) = build_price_groups([_price()], equivalent_text=lambda value: f"About {value.status}")
+    html = render_to_string("components/culture/price_list.html", {"groups": (group,)})
+
+    assert group["prices"][0]["equivalent"] == "About zero"
+    assert "About zero" in html
+    assert "140\u2013350 TRY" in " ".join(html.split())

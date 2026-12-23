@@ -416,7 +416,7 @@ def test_destination_context_does_not_backdate_current_context(japan_context):
     assert context is not None
     component = build_destination_context_component(context, historical=True)
     assert component["historical_notice"]
-    assert "not backdated" in component["historical_notice"]
+    assert "not those of the date you picked" in component["historical_notice"]
 
 
 @pytest.mark.django_db

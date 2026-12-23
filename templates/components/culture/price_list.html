@@ -2,14 +2,28 @@
   <section class="qa-price-list"
            aria-labelledby="price-list-{{ forloop.counter }}"
            data-price-list>
-    <h3 class="qa-price-list__place" id="price-list-{{ forloop.counter }}">{{ group.title }}</h3>
+    {% if heading_level == 5 %}
+      <h5 class="qa-price-list__place" id="price-list-{{ forloop.counter }}">{{ group.title }}</h5>
+    {% else %}
+      <h3 class="qa-price-list__place" id="price-list-{{ forloop.counter }}">{{ group.title }}</h3>
+    {% endif %}
     <dl class="qa-price-list__rows">
       {% for price in group.prices %}
         <div class="qa-price-list__row">
-          <dt>{{ price.label }}</dt>
-          <dd>
-            {{ price.amounts }} <abbr>{{ price.currency_code }}</abbr>
-          </dd>
+          {% if price.equivalent %}
+            <dt>
+              <span>{{ price.label }}</span>
+              <small>{{ price.amounts }} {{ price.currency_code }}</small>
+            </dt>
+            <dd>
+              {{ price.equivalent }}
+            </dd>
+          {% else %}
+            <dt>{{ price.label }}</dt>
+            <dd>
+              {{ price.amounts }} <abbr>{{ price.currency_code }}</abbr>
+            </dd>
+          {% endif %}
         </div>
       {% endfor %}
     </dl>

@@ -207,8 +207,7 @@ def test_current_destination_context_htmx_is_explicitly_current(client, referenc
 
     assert response.status_code == 200
     assert b"<html" not in response.content
-    assert b"Current destination context" in response.content
-    assert b"not historical purchasing power" in response.content
+    assert b"not those of the date you picked" in response.content
     assert b"Cup of coffee" in response.content
     assert b'aria-label="Explore conversion context"' not in response.content
     assert "HX-Request" in response.get("Vary", "")
