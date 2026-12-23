@@ -344,6 +344,8 @@ When a user reopens a saved scenario, the product can surface:
 - whether the saved budget interpretation changed under the same explicit assumptions;
 - destination-pack freshness and whether an offline refresh is useful.
 
+The saved page opens with one card that answers the question people return with: how much is left to spend, or what the saved sum is worth. Its main action is **Add spending** for a budget and **Check the rate now** for a trip (ADR-027).
+
 The shipped account scenario detail supports an explicit reference-rate re-check. It reuses the exact saved source amount/currency pair, appends a new immutable observation only when the provider observation is distinct, and compares the latest stored reference with the original saved observation. The copy uses neutral **more / less / unchanged** language for the same source amount and never frames the movement as a recommendation to exchange money.
 
 Current local money context is a separate explicit refresh. Opening the saved detail page performs no local-price lookup. **Refresh local money guide** rebuilds reviewed destination price/payment context through the canonical DestinationContext contract, uses the latest already-stored FX output only as the amount anchor for purchase examples and persists nothing. Empty or unavailable context degrades locally without changing the saved scenario, its observation history or Trip Budget Remaining.

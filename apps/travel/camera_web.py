@@ -249,7 +249,7 @@ def add_confirmed_camera_spend(
         )
         messages.error(
             request,
-            "Confirmed spend is temporarily unavailable. Your saved budget was not changed.",
+            "Spending is temporarily unavailable. Your budget was not changed.",
         )
         return redirect("saved_scenario_detail", scenario_id=scenario.pk)
 
@@ -257,7 +257,7 @@ def add_confirmed_camera_spend(
         request,
         (
             f"{_decimal_display_text(entry.amount)} "
-            f"{scenario.destination_currency.code} added to confirmed spend."
+            f"{scenario.destination_currency.code} added to your spending."
         ),
     )
     return redirect("saved_scenario_detail", scenario_id=scenario.pk)

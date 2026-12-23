@@ -19,7 +19,7 @@ h2,
   .qa-payment-estimate__amount,
   .qa-amount-control__input,
   .qa-result__output,
-  .qa-trip-money-pass h3,
+  .qa-trip-money-pass h2,
   .qa-brand
 ) {
   font-family: var(--font-display);

@@ -125,15 +125,6 @@
   }
 }
 
-/* Saved trip: the cover bleeds to the card edge above the money that matters. */
-.qa-trip-money-pass--cover {
-  overflow: hidden;
-}
-
-.qa-trip-money-pass > .qa-landmark-cover {
-  margin: calc(-1 * clamp(1.5rem, 4vw, 2.75rem)) calc(-1 * clamp(1.5rem, 4vw, 2.75rem)) 0;
-}
-
 /* The returning trip is one card: the place, the money left, the next action. */
 .qa-returning-trip-home--cover.qa-returning-trip-home {
   gap: 0;
@@ -509,8 +500,7 @@
 
 .qa-place-hero a.qa-secondary-button,
 .qa-same-amount-card a.qa-secondary-button,
-.qa-returning-trip-home--cover a.qa-secondary-button,
-.qa-trip-money-pass--cover a.qa-secondary-button {
+.qa-returning-trip-home--cover a.qa-secondary-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;

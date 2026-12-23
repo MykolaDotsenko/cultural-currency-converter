@@ -8,6 +8,7 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.db import DatabaseError
 from django.urls import reverse
+from django.utils.html import strip_tags
 
 from apps.countries.models import City, Country, CountryCurrency, Currency
 from apps.culture.calendar import CalendarContext, PublicHolidayContextItem
@@ -32,6 +33,11 @@ from apps.travel.trip_readiness import (
 )
 
 User = get_user_model()
+
+
+def _visible_text(response) -> str:
+    text = strip_tags(response.content.decode("utf-8")).replace("\xa0", " ")
+    return " ".join(text.split())
 
 
 @pytest.fixture(autouse=True)
@@ -228,8 +234,8 @@ def test_signed_in_user_can_save_lightweight_trip_without_second_provider_or_pri
     detail = client.get(reverse("saved_scenario_detail", args=(scenario.pk,)))
     assert detail.status_code == 200
     assert b"Saved trip" in detail.content
-    assert b"Trip without a budget" in detail.content
-    assert b"Travel window" in detail.content
+    assert b"Dates not set" not in detail.content
+    assert b"12 Apr 2027" in detail.content
 
     gateway = FakeLatestGateway()
     with patch("apps.travel.scenario_web.build_latest_quote_gateway", return_value=gateway):
@@ -324,7 +330,7 @@ def test_same_currency_trip_can_be_saved_and_explicitly_refresh_local_context(
     assert detail.status_code == 200
     builder.assert_called_once()
     assert b'data-saved-local-context-state="empty"' in detail.content
-    assert b"Refresh again" in detail.content
+    assert b">Hide</a>" in detail.content
 
 
 @pytest.mark.django_db
@@ -412,9 +418,9 @@ def test_payment_adjusted_budget_can_be_saved_and_reopens_with_adjusted_baseline
     detail = client.get(reverse("saved_scenario_detail", args=(scenario.pk,)))
     assert detail.status_code == 200
     assert b"Payment-adjusted trip budget" not in detail.content
-    assert b"payment-adjusted amount you explicitly saved" in detail.content
-    assert b"101\xc2\xa0292 JPY remaining" in detail.content
-    assert b"Saved payment assumptions" in detail.content
+    assert b"after the fees you entered" in detail.content
+    assert "101 292 JPY" in _visible_text(detail)
+    assert b"Fees included in this budget" in detail.content
     assert b"104\xc2\xa0700" in detail.content
 
     offline = client.get(reverse("download_offline_destination_pack", args=(scenario.pk,)))
@@ -599,11 +605,10 @@ def test_saved_scenario_detail_renders_explicit_budget_and_converter_return(
     assert "max-age=0" in response.headers["Cache-Control"]
     assert b'<meta name="robots" content="noindex">' in response.content
     assert b"Tokyo spring budget" in response.content
-    assert b"Casual Meal" in response.content
-    assert b"2 per person / day" in response.content
+    assert "Casual meal \u00d7 2" in _visible_text(response)
     assert b"104\xc2\xa0700" in response.content
-    assert b"effective 30 Sep 2026" in response.content
-    assert b"Re-run conversion" in response.content
+    assert b"Rate of 30 Sep 2026" in response.content
+    assert b">Convert</a>" in response.content
     assert b"amount=600" in response.content
     assert b"source_currency=EUR" in response.content
     assert b"destination_currency=JPY" in response.content
@@ -634,9 +639,9 @@ def test_saved_scenario_detail_does_not_refresh_local_context_by_default(
 
     assert response.status_code == 200
     builder.assert_not_called()
-    assert b"Refresh local money guide" in response.content
+    assert b"Show local prices" in response.content
     assert b'data-saved-local-context-state="idle"' in response.content
-    assert b"No current local-price lookup runs when this saved page opens." in response.content
+    assert b"qa-destination-context" not in response.content
 
 
 @pytest.mark.django_db
@@ -706,11 +711,11 @@ def test_saved_scenario_explicit_local_context_refresh_uses_latest_stored_observ
     )
     assert b'data-saved-local-context-state="available"' in response.content
     assert b"108\xc2\xa0000 JPY" in response.content
-    assert b"effective 1 Oct 2026" in response.content
+    assert b"1 Oct 2026" in response.content
     assert b"104\xc2\xa0700" in response.content
     assert b"Cards are widely accepted." in response.content
     assert b"Reviewed payments" in response.content
-    assert b"does not refresh the FX rate" in response.content
+    assert b"Your saved rate stays as it is" in response.content
 
 
 @pytest.mark.django_db
@@ -748,7 +753,7 @@ def test_saved_scenario_local_context_refresh_degrades_without_mutating_scenario
 
     assert response.status_code == 200
     assert b'data-saved-local-context-state="degraded"' in response.content
-    assert b"Local money guide is temporarily unavailable." in response.content
+    assert b"Local prices are temporarily unavailable." in response.content
     assert list(scenario.observations.values_list("pk", flat=True)) == observation_ids
     assert any(
         record.msg == "saved_scenario_local_context_unavailable" for record in caplog.records
@@ -794,7 +799,7 @@ def test_saved_scenario_local_context_refresh_has_explicit_empty_state(
 
     assert response.status_code == 200
     assert b'data-saved-local-context-state="empty"' in response.content
-    assert b"No current reviewed price or payment context is available" in response.content
+    assert b"We have no checked prices for this place yet." in response.content
 
 
 @pytest.mark.django_db
@@ -907,22 +912,19 @@ def test_owner_can_recheck_scenario_without_overwriting_initial_observation(
     detail = client.get(reverse("saved_scenario_detail", args=(scenario.pk,)))
     assert detail.status_code == 200
     assert b"3300 JPY more" in detail.content
-    assert b"Reference-rate difference +3.2%" in detail.content
-    assert b"104\xc2\xa0700 JPY" in detail.content
-    assert b"108\xc2\xa0000 JPY" in detail.content
-    assert b"Reference-rate history" in detail.content
-    assert b"2 stored observations" in detail.content
+    assert b"(+3.2%)" in detail.content
+    assert "108 000 instead of 104 700 JPY" in _visible_text(detail)
+    assert "Every rate we kept · 2" in _visible_text(detail)
     assert b"fetched" in detail.content
-    assert b"Initial saved reference" in detail.content
-    assert b"Re-check" in detail.content
+    assert b"When you saved it" in detail.content
+    assert b"Checked " in detail.content
     assert detail.content.count(b"fetched ") >= 2
-    assert b"Travel money mode" in detail.content
-    assert b"What the offline money pack contains" in detail.content
-    assert b"Download portable HTML pack" in detail.content
+    assert b"Download a file instead" in detail.content
+    assert b"Download file" in detail.content
     assert b"Save trip for offline" in detail.content
-    assert b"never silently refreshes offline" in detail.content
+    assert b"never updates itself" in detail.content
     detail_text = " ".join(detail.content.decode("utf-8").split())
-    assert "does not recommend when to exchange money" in detail_text
+    assert "We never say when to exchange" in detail_text
 
 
 @pytest.mark.django_db
@@ -958,8 +960,8 @@ def test_recheck_deduplicates_same_provider_observation(
 
     assert response.status_code == 200
     assert scenario.observations.count() == 1
-    assert b"matches the most recent stored observation" in response.content
-    assert b"No later distinct reference observation is stored yet" in response.content
+    assert b"has not changed since your last check" in response.content
+    assert b"Your last check" not in response.content
 
 
 @pytest.mark.django_db
@@ -992,7 +994,7 @@ def test_recheck_provider_failure_preserves_saved_observations(
     assert response.status_code == 200
     assert scenario.observations.count() == 1
     assert b"temporarily unavailable" in response.content
-    assert b"saved observation was not changed" in response.content
+    assert b"The rate you saved was not changed" in response.content
 
 
 @pytest.mark.django_db
@@ -1048,11 +1050,8 @@ def test_saved_scenario_detail_shows_upcoming_trip_readiness(
         response = client.get(reverse("saved_scenario_detail", args=(scenario.pk,)))
 
     assert response.status_code == 200
-    assert b"Trip timing" in response.content
     assert b"Starts in 7 days" in response.content
     assert b"12 Oct 2026" in response.content
-    assert b"7 days until start" in response.content
-    assert b"Departure is close" in response.content
 
 
 @pytest.mark.django_db
@@ -1077,7 +1076,7 @@ def test_unscheduled_scenario_does_not_invent_trip_timing(
     response = client.get(reverse("saved_scenario_detail", args=(scenario.pk,)))
 
     assert response.status_code == 200
-    assert b'id="scenario-readiness-title"' not in response.content
+    assert b"Dates not set" in response.content
 
 
 def _readiness_destination() -> DestinationContext:
@@ -1131,8 +1130,6 @@ def test_readiness_uses_reviewed_data_and_filters_holidays_to_saved_trip_window(
 
     assert result is not None
     assert [item["name"] for item in result["holidays"]] == ["National holiday within trip"]
-    assert result["tips"][0]["text"] == "Choose the local currency, not DCC."
-    assert result["payment_source_url"] == "https://example.test/payment-guide"
     assert result["calendar_window_days"] == 30
     assert result["has_trip_dates"] is True
 
@@ -1149,9 +1146,7 @@ def test_readiness_does_not_invent_holidays_for_unscheduled_or_future_trip():
             travel_start_date=start,
             travel_end_date=end,
         )
-        assert result is not None
-        assert result["holidays"] == ()
-        assert result["tips"]
+        assert result is None
 
 
 def test_readiness_does_not_invent_guidance_when_no_reviewed_evidence():
@@ -1225,11 +1220,11 @@ def test_trip_readiness_is_opt_in_and_visible_with_provenance(client, scenario_r
     assert b"data-trip-readiness-evidence" in refreshed.content
     assert b"National holiday within trip" in refreshed.content
     assert b"Holiday outside trip" in refreshed.content
-    assert b"National holiday during saved travel dates" in refreshed.content
+    assert b"Holidays during your trip" in refreshed.content
     assert b"Choose the local currency, not DCC." in refreshed.content
-    assert b"Source: Reviewed bank guide" in refreshed.content
-    assert b"Absence of a listed holiday does not mean" in refreshed.content
-    assert b"does not refresh the FX rate" in refreshed.content
+    assert b"Reviewed bank guide" in refreshed.content
+    assert b"A day we do not list can still be a holiday" in refreshed.content
+    assert b"Your saved rate stays as it is" in refreshed.content
 
 
 @pytest.mark.django_db
@@ -1299,7 +1294,7 @@ def test_future_saved_trip_uses_reviewed_holidays_from_its_dates_without_provide
     ]
     assert b"3 Dec 2026" in response.content
     assert b"9 Dec 2026" in response.content
-    assert b"A missing record does not establish" in response.content
+    assert b"A day we do not list can still be a holiday" in response.content
     context_builder.assert_called_once()
     provider.assert_not_called()
 
@@ -1367,7 +1362,6 @@ def test_explicit_trip_calendar_check_reports_missing_evidence_without_inventing
     )
     assert result is not None
     assert result["holidays"] == ()
-    assert result["tips"] == ()
     assert result["trip_calendar_checked"] is True
     assert result["has_calendar_evidence"] is False
     assert result["trip_calendar_window_start"] == "3 Dec 2026"
@@ -1422,10 +1416,10 @@ def test_saved_trip_holiday_evidence_is_not_hidden_by_empty_current_money_contex
     assert page.context["local_context"]["state"] == "available"
     assert page.context["local_context"]["component"] is None
     assert b"Only reviewed trip-window holiday" in page.content
-    assert b"No current reviewed everyday-price" in page.content
+    assert b"We have no checked prices or payment advice here yet" in page.content
     assert b"3 Dec 2026" in page.content
     assert b"9 Dec 2026" in page.content
-    assert b"does not change your saved financial figures" in page.content
+    assert b"Your saved figures are not" in page.content
     context_builder.assert_called_once()
     provider.assert_not_called()
 

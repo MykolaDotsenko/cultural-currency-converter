@@ -98,12 +98,11 @@ def test_saved_budget_detail_shows_original_reference_and_zero_confirmed_spend(
 
     assert response.status_code == 200
     text = _normalized_response_text(response)
-    assert "Trip budget remaining" in text
-    assert "104 700 JPY remaining" in text
-    assert "Confirmed spend 0 JPY" in text
-    assert "About 20 940 JPY per planned day" in text
-    assert "No confirmed spend has been added yet." in text
-    assert "No merchant, receipt image or purchase description is stored here." in text
+    assert "Left to spend" in text
+    assert "Spent 0 of 104 700 JPY" in text
+    assert "About 20 940 JPY per day" in text
+    assert "Nothing spent yet." in text
+    assert "Only the amount is kept: no shop, receipt or description." in text
     assert "data-landmark-cover" in text
     assert "Mount Fuji" in text
 
@@ -142,9 +141,9 @@ def test_owner_can_add_confirmed_spend_and_remaining_uses_original_baseline(
 
     detail = client.get(response.url)
     text = _normalized_response_text(detail)
-    assert "100 000 JPY remaining" in text
-    assert "Confirmed spend 4700 JPY" in text
-    assert "About 20 000 JPY per planned day" in text
+    assert "100 000 JPY" in text
+    assert "Spent 4700 of 104 700 JPY" in text
+    assert "About 20 000 JPY per day" in text
 
 
 @pytest.mark.django_db
@@ -173,8 +172,8 @@ def test_replayed_spend_submission_does_not_double_count_budget(client, trip_bud
     assert entry.submission_key == submission_key
     detail = client.get(reverse("saved_scenario_detail", args=(scenario.pk,)))
     text = _normalized_response_text(detail)
-    assert "Confirmed spend 4700 JPY" in text
-    assert "100 000 JPY remaining" in text
+    assert "Spent 4700 of 104 700 JPY" in text
+    assert "100 000 JPY" in text
 
 
 @pytest.mark.django_db
@@ -225,10 +224,10 @@ def test_rate_recheck_never_moves_trip_budget_reference_baseline(client, trip_bu
 
     assert response.status_code == 200
     text = _normalized_response_text(response)
-    assert "100 000 JPY remaining" in text
-    assert "saved fx reference baseline 104 700 JPY" in text
-    assert "120 000 JPY" in text
-    assert "Re-checking the FX rate never changes this remaining-budget baseline." in text
+    assert "100 000 JPY" in text
+    assert "Spent 4700 of 104 700 JPY" in text
+    assert "120 000 instead of 104 700 JPY" in text.replace("\n", " ")
+    assert "A new rate does not change it." in text
 
 
 @pytest.mark.django_db
@@ -245,7 +244,7 @@ def test_owner_can_remove_spend_and_budget_recalculates(client, trip_budget_scen
     assert response.url == reverse("saved_scenario_detail", args=(scenario.pk,))
     assert scenario.spend_entries.count() == 0
     detail = client.get(response.url)
-    assert b"104\xc2\xa0700 JPY remaining" in detail.content
+    assert "Spent 0 of 104 700 JPY" in _normalized_response_text(detail)
 
 
 @pytest.mark.django_db

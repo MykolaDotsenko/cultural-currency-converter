@@ -139,11 +139,7 @@ async function refreshControlState(control: OfflineTripControl, storage: Storage
       );
     }
     setButtons(control, false, false);
-    updateStatus(
-      control,
-      "Not saved in the installed app on this device. The portable HTML pack remains separate.",
-      "neutral",
-    );
+    updateStatus(control, "Not saved on this device yet.", "neutral");
     return;
   }
 
@@ -151,7 +147,7 @@ async function refreshControlState(control: OfflineTripControl, storage: Storage
     setButtons(control, true, true);
     updateStatus(
       control,
-      "Offline copy is out of date because this saved trip changed. Refresh it before relying on the snapshot.",
+      "Your trip changed after you saved this copy. Refresh it before you go.",
       "warning",
     );
     return;
@@ -162,8 +158,8 @@ async function refreshControlState(control: OfflineTripControl, storage: Storage
   updateStatus(
     control,
     aged
-      ? "Saved for offline on this device, but this stored snapshot is more than 24 hours old. Refresh recommended."
-      : "Saved for offline on this device. Stored snapshot, never live.",
+      ? "Saved on this device more than a day ago. Refresh it before you go."
+      : "Saved on this device. It is a copy and does not update itself.",
     aged ? "warning" : "feedback",
   );
 }
@@ -171,7 +167,7 @@ async function refreshControlState(control: OfflineTripControl, storage: Storage
 async function saveSnapshot(control: OfflineTripControl, storage: Storage): Promise<void> {
   control.saveButton.disabled = true;
   control.removeButton.disabled = true;
-  updateStatus(control, "Saving a private offline snapshot on this device…", "feedback");
+  updateStatus(control, "Saving on this device…", "feedback");
 
   try {
     const response = await fetch(control.snapshotUrl, {
@@ -219,7 +215,7 @@ async function saveSnapshot(control: OfflineTripControl, storage: Storage): Prom
   } catch {
     updateStatus(
       control,
-      "Could not save the offline app copy. Your online scenario was not changed; use the portable HTML pack if needed.",
+      "Could not save it on this device. Your trip was not changed; you can download a file instead.",
       "warning",
     );
   } finally {
@@ -239,11 +235,11 @@ async function removeSnapshot(control: OfflineTripControl, storage: Storage): Pr
       loadMetadata(storage).filter((item) => item.scenarioId !== control.scenarioId),
     );
     setButtons(control, false, false);
-    updateStatus(control, "Offline app copy removed from this device.", "feedback");
+    updateStatus(control, "Offline copy removed from this device.", "feedback");
   } catch {
     updateStatus(
       control,
-      "Could not remove the offline copy from browser storage. Try again before sharing this device.",
+      "Could not remove the offline copy. Try again before you share this device.",
       "warning",
     );
   } finally {
@@ -301,7 +297,7 @@ export function enhanceOfflineTripControls(): void {
     if (!storage || !cacheSupported || !serviceWorkerSupported) {
       updateStatus(
         control,
-        "This browser cannot keep an app snapshot. Use the portable HTML pack instead.",
+        "This browser cannot keep an offline copy. Download a file instead.",
         "warning",
       );
       continue;
@@ -314,7 +310,7 @@ export function enhanceOfflineTripControls(): void {
       void removeSnapshot(control, storage);
     });
 
-    updateStatus(control, "Preparing offline app storage…", "neutral");
+    updateStatus(control, "Checking this device…", "neutral");
     void ensureServiceWorkerReady().then((ready) => {
       if (ready) {
         void refreshControlState(control, storage);

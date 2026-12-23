@@ -172,9 +172,9 @@ def test_active_trip_wins_over_upcoming_and_uses_saved_money_state(home_referenc
     assert home.trip_budget.remaining == Decimal("100000")
     assert home.trip_budget.days == 5
     assert home.trip_budget.remaining_per_day == Decimal("20000")
-    assert home.budget_day_label == "per remaining trip day"
+    assert home.budget_day_label == "per day left"
     assert home.rate_comparison is not None
-    assert home.rate_change_phrase == "3300 JPY more than the saved baseline"
+    assert home.rate_change_phrase == "3300 JPY more"
     assert home.camera_url.endswith(f"/saved/scenarios/{active.pk}/camera/")
     assert home.offline_pack_url.endswith(f"/saved/scenarios/{active.pk}/offline-pack/")
     builder.assert_called_once_with(
@@ -214,7 +214,7 @@ def test_nearest_upcoming_trip_is_selected(home_reference_data):
     assert home.schedule.state is TripScheduleState.UPCOMING
     assert home.schedule.days_until_start == 7
     assert home.primary_action_label == "Open trip"
-    assert home.budget_day_label == "per trip day"
+    assert home.budget_day_label == "per day"
 
 
 @pytest.mark.django_db
@@ -476,9 +476,9 @@ def test_returning_trip_home_keeps_money_context_visible_when_camera_is_enabled(
     camera = reverse("camera_scan_saved_scenario", args=(scenario.pk,))
     assert detail.encode() in response.content
     assert camera.encode() in response.content
-    assert b"Open money context" in response.content
+    assert b"Convert" in response.content
     assert b"Scan a price" in response.content
-    assert b"Offline pack" in response.content
+    assert b"Offline file" in response.content
 
 
 @pytest.mark.django_db

@@ -10,6 +10,7 @@ const applicationEntry = fileURLToPath(new URL("./src/app.ts", import.meta.url))
 const timeMachineStyles = fileURLToPath(
   new URL("./src/styles/pages/time-machine.css", import.meta.url),
 );
+const tripStyles = fileURLToPath(new URL("./src/styles/pages/trip.css", import.meta.url));
 const compareStyles = fileURLToPath(new URL("./src/styles/pages/compare.css", import.meta.url));
 const developmentOrigin = "http://127.0.0.1:5173";
 const productionAssetBase = "/static/build/";
@@ -34,6 +35,7 @@ export default defineConfig(({ command }) => ({
         app: applicationEntry,
         "page-compare": compareStyles,
         "page-time-machine": timeMachineStyles,
+        "page-trip": tripStyles,
       },
     },
   },

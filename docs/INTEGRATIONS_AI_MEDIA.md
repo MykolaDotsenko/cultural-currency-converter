@@ -400,7 +400,7 @@ Use the canonical application services and existing view models instead.
 | REST Countries reference metadata | Country/currency picker, Destination Mode, Explore | More useful country money profiles; imported metadata cannot independently prove current payment/cultural behaviour |
 | Reviewed CountryCurrency / City identity | Destination Mode, City Profile, Country Money Guide, Explore, My Places, Destination Comparison | Reuse canonical country/city identity and current currency when constructing a new trip; offer city-profile links only from directly reviewed city price evidence in the current Money Context; never infer city prices from national prices |
 | Reviewed TypicalPrice + Money Context | Convert, Budget, City Profile, Compare, Saved Trip refresh | Make useful local-value facts more accessible at the decision point without new conversion arithmetic or false affordability claims |
-| World Bank / Eurostat / OECD ingested observations | Current Money Context Lens, Country Money Guide, City Profile, public conversion API v1 | Better profile/saved-trip exposure of country-scoped macro evidence, including dataset/benchmark/period; not a merchant price or a city inflation estimate |
+| World Bank / Eurostat / OECD ingested observations | Current destination context, Country Money Guide, City Profile, public conversion API v1 | Better profile/saved-trip exposure of country-scoped macro evidence, including dataset/benchmark/period; not a merchant price or a city inflation estimate |
 | Nager.Date ingested public holidays | Current Money Context Lens, Country Money Guide, City Profile, conversion API v1 | Reuse national-only dates for trip readiness; never imply an individual business is open or closed |
 | Reviewed card/cash/ATM/tipping/DCC guidance | Convert context, City Profile, saved-scenario explicit context refresh | Put the relevant *reviewed* tip next to a payment decision; dates and country scope must remain visible |
 | Open Food Facts | Shopping optional barcode lookup and product identity; read-only API v1 | Optional scanner and clearer identity-first UI; not a source of shelf prices |
@@ -408,7 +408,7 @@ Use the canonical application services and existing view models instead.
 | Gemini structured text and Camera | Optional Convert/Explore/Budget/Compare explanations; opt-in saved-trip Camera | Use bounded, signed, verified fact packets for insight placement; no AI-authored rate/price/fee or automatic spend |
 | Wikimedia Commons / Europeana / reviewed media | Approved and published destination/historical imagery | Expand editorial coverage only with source, licence, crop and publication review; absent media is valid |
 | In-app scenario notifications | Account-owned saved scenario preferences and inbox | Operational scheduler and measured delivery; a created preference is not itself a delivered message |
-| Explicit offline/PWA snapshot | Saved Trip offline options and generic offline app shell | Keep exact stored-as-of/stale semantics; never cache private navigation HTML automatically |
+| Explicit offline/PWA snapshot | Saved Trip offline section and generic offline app shell | Keep exact stored-as-of/stale semantics; never cache private navigation HTML automatically |
 
 ### Review and regression rules
 

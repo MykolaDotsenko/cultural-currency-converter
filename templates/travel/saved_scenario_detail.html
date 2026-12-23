@@ -1,608 +1,411 @@
 {% extends "base.html" %}
-{% load country_names money %}
-{% block title %}{{ scenario.title|default:scenario.get_kind_display }} · Saved scenario{% endblock %}
+{% load country_names money vite %}
+{% block title %}{{ scenario.title|default:scenario.get_kind_display }} · Saved{% endblock %}
 {% block head_meta %}
   <meta name="robots" content="noindex">
   <meta name="description"
-        content="Review a saved Cultural Currency Converter trip, budget or shopping scenario and its trusted reference observation.">
+        content="A saved trip, budget or purchase with the exchange rate of the day you saved it.">
+  {% vite_asset "frontend/src/styles/pages/trip.css" %}
 {% endblock %}
 {% block content %}
-  {% if trip_schedule and trip_budget %}
-    {% if trip_schedule.state == "active" or trip_schedule.state == "started" %}
-      {% include "travel/mobile_trip_quick_actions.html" with on_trip_page=True convert_url=converter_url scan_available=camera_extraction_available budget_available=trip_budget %}
-    {% endif %}
-  {% endif %}
   <section class="qa-foundation-intro qa-saved-intro"
            aria-labelledby="saved-scenario-title">
     <p class="qa-foundation-kicker">
       {% if scenario.kind == "shopping" %}
-        Saved Shopping estimate
+        Saved purchase
       {% elif scenario.kind == "trip" %}
         Saved trip
       {% else %}
-        Saved budget scenario
+        Trip budget
       {% endif %}
     </p>
     <h1 id="saved-scenario-title">{{ scenario.title|default:scenario.get_kind_display }}</h1>
-    <p class="qa-foundation-lede">
-      {% if scenario.kind == "shopping" %}
-        This page preserves the explicit purchase assumptions and trusted FX observation that were
-        saved with your account. Re-checks never rewrite that original purchase estimate.
-      {% elif scenario.kind == "trip" %}
-        Your destination and the rate from the day you saved it. Check a new rate whenever you like:
-        the original stays here to compare with.
-      {% else %}
-        This page preserves the planning assumptions and trusted FX observation that were saved
-        with your account. It does not silently refresh rates or local prices.
-      {% endif %}
-    </p>
+    {% if scenario.travel_start_date or place_label not in scenario.title %}
+      <p class="qa-foundation-lede">
+        {{ place_label }}
+        {% if scenario.travel_start_date %}
+          · {{ scenario.travel_start_date|date:"j M Y" }}
+          {% if scenario.travel_end_date %}– {{ scenario.travel_end_date|date:"j M Y" }}{% endif %}
+        {% endif %}
+      </p>
+    {% endif %}
     {% if shopping_spend_review %}
       <div class="qa-shopping-review-jump" data-shopping-review-jump>
         <div>
-          <p class="qa-foundation-kicker">Action needed · not recorded</p>
-          <p>Check the original Shopping inputs before you add any confirmed trip spending.</p>
+          <p class="qa-foundation-kicker">Not recorded yet</p>
+          <p>Check the purchase before you add it to this trip.</p>
         </div>
         <a class="qa-primary-button" href="#shopping-spend-review">Review purchase breakdown</a>
       </div>
     {% endif %}
   </section>
-  {% if trip_budget %}
+  {% if scenario.kind != "shopping" %}
     <section class="qa-trip-money-pass{% if trip_cover %} qa-trip-money-pass--cover{% endif %}"
              aria-labelledby="trip-money-pass-title">
       {% if trip_cover %}
         {% include "components/country/landmark_cover.html" with scene=trip_cover modifier="trip" sizes="(min-width: 72rem) 70rem, 100vw" %}
       {% endif %}
-      <div class="qa-trip-money-pass__identity">
-        <p class="qa-foundation-kicker">Travel money mode</p>
-        <h2 id="trip-money-pass-title">
-          {% if scenario.destination_city %}
-            {{ scenario.destination_city.name }}
-          {% elif scenario.destination_country %}
-            {{ scenario.destination_country.name }}
+      <div class="qa-trip-money-pass__answer">
+        <p class="qa-foundation-kicker">
+          {% if trip_schedule %}
+            {{ trip_schedule.headline }}
           {% else %}
-            Saved trip
+            Dates not set
           {% endif %}
-        </h2>
-        {% if trip_schedule %}
-          <p>{{ trip_schedule.headline }}</p>
-        {% endif %}
-      </div>
-      <div class="qa-trip-money-pass__money">
-        <div>
-          <span>Remaining</span>
-          <strong>{{ trip_budget.remaining|grouped }} {{ scenario.destination_currency.code }}</strong>
-        </div>
-        <div>
-          <span>Confirmed spend</span>
-          <strong>{{ trip_budget.confirmed_spend|grouped }} {{ scenario.destination_currency.code }}</strong>
-        </div>
-        {% if trip_budget.has_remaining_per_day %}
-          <div>
-            <span>{{ trip_budget.day_label|capfirst }}</span>
-            <strong>{{ trip_budget.remaining_per_day|grouped }} {{ scenario.destination_currency.code }}</strong>
+        </p>
+        {% if trip_budget %}
+          <h2 id="trip-money-pass-title">
+            {% if trip_budget.is_over_reference %}
+              Over budget by
+            {% else %}
+              Left to spend
+            {% endif %}
+          </h2>
+          <p class="qa-trip-money-pass__sum">
+            {% if trip_budget.is_over_reference %}
+              {{ trip_budget.over_reference|grouped }}
+            {% else %}
+              {{ trip_budget.remaining|grouped }}
+            {% endif %}
+            {{ scenario.destination_currency.code }}
+          </p>
+          {% if trip_budget.has_remaining_per_day %}
+            <p class="qa-trip-money-pass__note">
+              About {{ trip_budget.remaining_per_day|grouped }} {{ scenario.destination_currency.code }}
+              {{ trip_budget.day_label }} · {{ trip_budget.days }} day{{ trip_budget.days|pluralize }}
+            </p>
+          {% endif %}
+          <div class="qa-trip-money-pass__meter">
+            <progress id="trip-budget-meter"
+                      value="{{ trip_budget.confirmed_spend }}"
+                      max="{{ trip_budget.reference_budget }}"></progress>
+            <label for="trip-budget-meter">
+              Spent {{ trip_budget.confirmed_spend|grouped }} of {{ trip_budget.reference_budget|grouped }}
+              {{ scenario.destination_currency.code }}
+            </label>
           </div>
+        {% else %}
+          <h2 id="trip-money-pass-title">
+            {{ scenario.source_amount|floatformat:"-12"|grouped }} {{ scenario.source_currency.code }}
+            {% if initial_observation and not same_currency %}is{% endif %}
+          </h2>
+          {% if same_currency %}
+            <p class="qa-trip-money-pass__note">Same currency at home and there, so there is nothing to exchange.</p>
+          {% elif initial_observation %}
+            <p class="qa-trip-money-pass__sum">
+              {{ initial_observation.output_amount|floatformat:"-12"|grouped }}
+              {{ scenario.destination_currency.code }}
+            </p>
+            <p class="qa-trip-money-pass__note">
+              At the rate of {{ initial_observation.effective_date|date:"j M Y" }}, when you saved it.
+              {% if rate_comparison %}
+                Now {{ rate_comparison.latest_output|grouped }} {{ scenario.destination_currency.code }}:
+                {{ rate_comparison.difference_phrase }}.
+              {% endif %}
+            </p>
+          {% endif %}
         {% endif %}
       </div>
-      <div class="qa-trip-money-pass__actions"
-           aria-label="Trip money quick actions">
-        {% if camera_extraction_available %}
-          <a class="qa-primary-button"
-             href="{% url 'camera_scan_saved_scenario' scenario.pk %}">Scan amount</a>
+      <div class="qa-trip-money-pass__actions">
+        {% if trip_budget %}
+          <a class="qa-primary-button" href="#scenario-trip-budget-title">Add spending</a>
+          {% if camera_extraction_available %}
+            <a class="qa-secondary-button"
+               href="{% url 'camera_scan_saved_scenario' scenario.pk %}">Scan amount</a>
+          {% endif %}
+        {% elif latest_observation and not same_currency %}
+          <form method="post" action="{% url 'recheck_saved_scenario' scenario.pk %}">
+            {% csrf_token %}
+            <button class="qa-primary-button" type="submit">Check the rate now</button>
+          </form>
         {% endif %}
         <a class="qa-secondary-button" href="{{ converter_url }}">Convert</a>
-        <a class="qa-secondary-button" href="#offline-trip-tools">Offline options</a>
       </div>
-      <p class="qa-trip-money-pass__trust">
-        {% if scenario.budget_basis == "payment_estimate" %}
-          Remaining budget is anchored to the payment-adjusted amount you explicitly saved.
-          The raw FX observation stays visible separately, and later rate re-checks never move
-          this spending baseline.
-        {% else %}
-          Remaining budget is anchored to the immutable initial saved FX observation. Rate re-checks
-          are informational and never move this spending baseline.
-        {% endif %}
-      </p>
-      <details class="qa-offline-pack-preview" id="offline-trip-tools">
-        <summary>What the offline money pack contains</summary>
-        <div class="qa-offline-pack-preview__grid">
-          <div>
-            <span>Stored FX reference</span>
-            <strong>
-              {% if latest_observation %}
-                {{ latest_observation.output_amount|floatformat:"-12"|grouped }}
-                {{ scenario.destination_currency.code }}
-              {% else %}
-                Saved scenario reference
-              {% endif %}
-            </strong>
-          </div>
-          <div>
-            <span>Trip budget</span>
-            <strong>{{ trip_budget.remaining|grouped }} {{ scenario.destination_currency.code }} remaining</strong>
-          </div>
-          <div>
-            <span>Local money guide</span>
-            <strong>Reviewed prices &amp; payment context when available</strong>
-          </div>
-          <div>
-            <span>Freshness model</span>
-            <strong>Stored snapshot · never silently refreshes offline</strong>
-          </div>
-        </div>
-        <p class="qa-trip-money-pass__trust">
-          The self-contained HTML is assembled only when you download it. It includes no receipt
-          image, merchant identity, account/card data or purchase description.
-        </p>
-        <a class="qa-secondary-button"
-           href="{% url 'download_offline_destination_pack' scenario.pk %}">Download portable HTML pack</a>
-      </details>
-      <section class="qa-offline-trip-control"
-               aria-labelledby="offline-trip-control-title"
-               data-offline-trip-control
-               data-offline-trip-scenario-id="{{ scenario.pk }}"
-               data-offline-trip-snapshot-url="{{ offline_snapshot_url }}"
-               data-offline-trip-detail-url="{% url 'saved_scenario_detail' scenario.pk %}"
-               data-offline-trip-revision="{{ offline_snapshot_revision }}"
-               data-offline-trip-destination="{% if scenario.destination_city %}{{ scenario.destination_city.name }}, {{ scenario.destination_country.name }}{% else %}{{ scenario.destination_country.name }}{% endif %}">
-        <div class="qa-offline-trip-control__copy">
-          <p class="qa-foundation-kicker">Installed app · explicit device copy</p>
-          <h3 id="offline-trip-control-title">Keep this saved trip available offline</h3>
-          <p>
-            Nothing is stored in the app cache until you choose Save trip for offline.
-            The private copy stays on this browser/device and is never treated as live data.
-          </p>
-          <p class="qa-saved-state__storage-note"
-             data-offline-trip-status
-             data-storage-tone="neutral"
-             aria-live="polite">Checking offline app storage…</p>
-        </div>
-        <div class="qa-saved-row__actions">
-          <button class="qa-secondary-button"
-                  type="button"
-                  data-offline-trip-save
-                  hidden>Save trip for offline</button>
-          <button class="qa-secondary-button qa-destructive-button"
-                  type="button"
-                  data-offline-trip-remove
-                  hidden>Remove offline copy</button>
-        </div>
-        <noscript>
-          <p class="qa-saved-state__privacy">
-            App snapshot controls require JavaScript. The portable HTML pack above remains available.
-          </p>
-        </noscript>
-      </section>
     </section>
-  {% endif %}
-  {% if trip_budget %}
     {% include "travel/trip_command_index.html" %}
   {% endif %}
-  <div class="qa-saved-state">
-    <section class="qa-saved-section" aria-labelledby="scenario-summary-title">
-      <div class="qa-saved-section__heading">
-        <div>
-          <p class="qa-foundation-kicker">Plan</p>
-          <h2 id="scenario-summary-title">Scenario summary</h2>
-        </div>
-        <div class="qa-saved-row__actions">
-          {% if scenario.kind == "shopping" %}
-            <a class="qa-secondary-button" href="{{ reopen_url }}">Reopen Shopping estimate</a>
-          {% else %}
-            <a class="qa-secondary-button" href="{{ converter_url }}">Re-run conversion</a>
-          {% endif %}
-          <a class="qa-secondary-button"
-             href="{% url 'edit_saved_scenario' scenario.pk %}">Edit details</a>
-          {% if scenario.kind == "budget" %}
-            <a class="qa-secondary-button"
-               href="{% url 'replan_saved_budget' scenario.pk %}">Replan trip</a>
-          {% endif %}
-          {% if share_url %}
-            <a class="qa-secondary-button" href="{{ share_url }}">Share safe snapshot</a>
-          {% endif %}
-          <form method="post" action="{% url 'delete_saved_scenario' scenario.pk %}">
-            {% csrf_token %}
-            <button class="qa-secondary-button qa-destructive-button"
-                    type="submit">Remove scenario</button>
-          </form>
-        </div>
+  {% if shopping %}
+    <section class="qa-trip-money-pass" aria-labelledby="scenario-shopping-title">
+      <div class="qa-trip-money-pass__answer">
+        <h2 id="scenario-shopping-title">Estimated cost at home</h2>
+        <p class="qa-trip-money-pass__sum">{{ shopping.estimated_home_cost|grouped }} {{ scenario.destination_currency.code }}</p>
+        <p class="qa-trip-money-pass__note">
+          From the figures you entered, at the rate of the day you saved them.
+        </p>
       </div>
-      {% if trip_schedule %}
-        <div class="qa-inline-alert"
-             data-trip-schedule-state="{{ trip_schedule.state }}">
-          <p class="qa-foundation-kicker">Travel window</p>
-          <h3>{{ trip_schedule.headline }}</h3>
-          <p>{{ trip_schedule.detail }}</p>
+      <div class="qa-trip-money-pass__actions">
+        <a class="qa-primary-button" href="{{ reopen_url }}">Reopen Shopping estimate</a>
+      </div>
+      <dl class="qa-trip-facts qa-trip-money-pass__facts">
+        <div>
+          <dt>Item price</dt>
+          <dd>
+            {{ shopping.item_price }} {{ scenario.source_currency.code }}
+          </dd>
         </div>
-      {% endif %}
-      {% if share_url %}
-        <p class="qa-saved-state__privacy">
-          The share link contains only the stored money snapshot and destination label.
-          It excludes your account identity, private scenario title, travel dates, confirmed spend,
-          Camera data and notification settings.
+        <div>
+          <dt>Shipping</dt>
+          <dd>
+            {{ shopping.shipping }} {{ scenario.source_currency.code }}
+          </dd>
+        </div>
+        <div>
+          <dt>Known fees</dt>
+          <dd>
+            {{ shopping.known_fees }} {{ scenario.source_currency.code }}
+          </dd>
+        </div>
+        <div>
+          <dt>Purchase total</dt>
+          <dd>
+            {{ shopping.purchase_total }} {{ scenario.source_currency.code }}
+          </dd>
+        </div>
+        <div>
+          <dt>At the saved rate</dt>
+          <dd>
+            {{ shopping.reference_home_cost }} {{ scenario.destination_currency.code }}
+          </dd>
+        </div>
+        <div>
+          <dt>Card or bank markup</dt>
+          <dd>
+            {{ shopping.fx_markup_percent }}% · {{ shopping.fx_markup_cost }}
+            {{ scenario.destination_currency.code }}
+          </dd>
+        </div>
+      </dl>
+      {% if shopping.unknown_costs %}
+        <p class="qa-trip-money-pass__note qa-trip-money-pass__facts">
+          Not included: duties, taxes and bank or shop fees you did not enter.
         </p>
       {% endif %}
-      <div class="qa-saved-list">
-        <article class="qa-saved-row">
-          <div class="qa-saved-row__copy">
-            <h3>
-              {% if scenario.kind == "shopping" %}
-                {{ scenario.source_amount|floatformat:"-12"|grouped }} {{ scenario.source_currency.code }}
-                purchase → {{ scenario.destination_currency.code }} home cost
-              {% else %}
-                {{ scenario.source_amount|floatformat:"-12"|grouped }} {{ scenario.source_currency.code }}
-                → {{ scenario.destination_currency.code }}
-              {% endif %}
-            </h3>
-            <p>
-              {% if scenario.destination_city %}
-                {{ scenario.destination_city.name }}, {{ scenario.destination_country.name }}
-              {% elif scenario.destination_country %}
-                {{ scenario.destination_country.name }}
-              {% else %}
-                No destination context
-              {% endif %}
-            </p>
-            <p class="qa-saved-row__meta">
-              {% if scenario.duration_days %}
-                {{ scenario.duration_days }} day{{ scenario.duration_days|pluralize }}
-                · {{ scenario.travelers }} traveler{{ scenario.travelers|pluralize }}
-              {% elif scenario.kind == "trip" %}
-                Trip without a budget
-              {% else %}
-                No duration saved
-              {% endif %}
-              {% if scenario.travel_start_date %}
-                · starts {{ scenario.travel_start_date|date:"j M Y" }}
-                {% if scenario.travel_end_date %}· ends {{ scenario.travel_end_date|date:"j M Y" }}{% endif %}
-              {% endif %}
-              · saved {{ scenario.created_at|date:"j M Y, H:i" }}
-            </p>
-          </div>
-        </article>
-      </div>
     </section>
-    {% if notification_rows %}
-      <section class="qa-saved-section"
-               aria-labelledby="scenario-notifications-title">
-        <div class="qa-saved-section__heading">
-          <div>
-            <p class="qa-foundation-kicker">Explicit opt-in</p>
-            <h2 id="scenario-notifications-title">Trip notifications</h2>
-            <p>
-              Notifications are informational and tied only to this saved scenario.
-              They never recommend when to exchange money.
-            </p>
-          </div>
-          <div class="qa-saved-row__actions">
-            <a class="qa-secondary-button"
-               href="{% url 'notification_inbox' %}">Open notifications</a>
-          </div>
-        </div>
-        <div class="qa-saved-list">
-          {% for row in notification_rows %}
-            <article class="qa-saved-row">
-              <div class="qa-saved-row__copy">
-                <h3>{{ row.label }}</h3>
-                <p>{{ row.help_text }}</p>
-                {% if not row.available %}
-                  <p class="qa-saved-row__meta">
-                    {% if row.notification_type == "pre_trip" %}
-                      Add a saved trip start date before enabling this reminder.
-                    {% else %}
-                      This notification is not applicable to the current saved scenario.
-                    {% endif %}
-                  </p>
-                {% endif %}
-                {% if row.preference and row.preference.last_delivered_at %}
-                  <p class="qa-saved-row__meta">
-                    Last delivered {{ row.preference.last_delivered_at|date:"j M Y, H:i" }}.
-                  </p>
-                {% endif %}
-              </div>
-              {% if row.available %}
-                <form method="post"
-                      action="{% url 'configure_saved_scenario_notification' scenario.pk %}"
-                      class="qa-saved-spend-form">
-                  {% csrf_token %}
-                  <input type="hidden"
-                         name="notification_type"
-                         value="{{ row.notification_type }}">
-                  <div class="qa-field">
-                    <label class="qa-field__label"
-                           for="notification-enabled-{{ row.notification_type }}">
-                      <input id="notification-enabled-{{ row.notification_type }}"
-                             type="checkbox"
-                             name="enabled"
-                             value="1"
-                             {% if row.enabled %}checked{% endif %}>
-                      Enabled
-                    </label>
-                  </div>
-                  <div class="qa-field">
-                    <label class="qa-field__label"
-                           for="notification-timezone-{{ row.notification_type }}">Timezone</label>
-                    <input id="notification-timezone-{{ row.notification_type }}"
-                           class="qa-text-input"
-                           type="text"
-                           name="timezone"
-                           maxlength="64"
-                           autocomplete="off"
-                           value="{{ row.timezone }}">
-                    <p class="qa-field__message">Use an IANA timezone such as Europe/Helsinki.</p>
-                  </div>
-                  <div class="qa-field">
-                    <label class="qa-field__label"
-                           for="notification-cadence-{{ row.notification_type }}">Cadence</label>
-                    <select id="notification-cadence-{{ row.notification_type }}"
-                            class="qa-text-input"
-                            name="cadence">
-                      <option value="once"
-                              {% if row.cadence == "once" %}selected{% endif %}>Once when due</option>
-                      <option value="daily"
-                              {% if row.cadence == "daily" %}selected{% endif %}>At most daily</option>
-                      <option value="weekly"
-                              {% if row.cadence == "weekly" %}selected{% endif %}>At most weekly</option>
-                    </select>
-                  </div>
-                  {% if row.notification_type == "rate_alert" %}
-                    <div class="qa-field">
-                      <label class="qa-field__label"
-                             for="notification-threshold-{{ row.notification_type }}">
-                        Rate-change threshold
-                      </label>
-                      <input id="notification-threshold-{{ row.notification_type }}"
-                             class="qa-text-input"
-                             type="number"
-                             name="rate_change_threshold_percent"
-                             min="0.1"
-                             max="25"
-                             step="0.1"
-                             value="{{ row.threshold }}">
-                      <p class="qa-field__message">Percentage change versus the immutable initial saved reference.</p>
-                    </div>
-                  {% endif %}
-                  <div class="qa-saved-row__actions">
-                    <button class="qa-secondary-button" type="submit">Save notification</button>
-                  </div>
-                </form>
-                {% if row.preference %}
-                  <form method="post"
-                        action="{% url 'delete_saved_scenario_notification' scenario.pk row.notification_type %}">
-                    {% csrf_token %}
-                    <button class="qa-secondary-button qa-destructive-button"
-                            type="submit">Remove notification</button>
-                  </form>
-                {% endif %}
-              {% endif %}
-            </article>
-          {% endfor %}
-        </div>
-      </section>
-    {% endif %}
-    {% if trip_schedule %}
-      <section class="qa-saved-section" aria-labelledby="scenario-readiness-title">
-        <div class="qa-saved-section__heading">
-          <div>
-            <p class="qa-foundation-kicker">Trip timing</p>
-            <h2 id="scenario-readiness-title">{{ trip_schedule.headline }}</h2>
-            <p>{{ trip_schedule.detail }}</p>
-          </div>
-        </div>
-        <div class="qa-saved-list">
-          <article class="qa-saved-row">
-            <div class="qa-saved-row__copy">
-              <h3>
-                {{ trip_schedule.start_date|date:"j M Y" }}
-                {% if trip_schedule.end_date %}→ {{ trip_schedule.end_date|date:"j M Y" }}{% endif %}
-              </h3>
-              <p class="qa-saved-row__meta">
-                {% if trip_schedule.state == "upcoming" %}
-                  Planning anchor · {{ trip_schedule.days_until_start }} day{{ trip_schedule.days_until_start|pluralize }} until start
-                {% elif trip_schedule.state == "active" %}
-                  Saved travel window is currently active
-                {% elif trip_schedule.state == "started" %}
-                  Start date saved · no end date stored
-                {% elif trip_schedule.state == "ended" %}
-                  Saved travel window ended {{ trip_schedule.days_since_end }} day{{ trip_schedule.days_since_end|pluralize }} ago
-                {% endif %}
-              </p>
-            </div>
-          </article>
-        </div>
-      </section>
-    {% endif %}
+  {% endif %}
+  <div class="qa-saved-state qa-trip">
     {% if trip_budget %}
       <section class="qa-saved-section" aria-labelledby="scenario-trip-budget-title">
         <div class="qa-saved-section__heading">
           <div>
-            <p class="qa-foundation-kicker">Confirmed spend</p>
-            <h2 id="scenario-trip-budget-title">Trip budget remaining</h2>
+            <h2 id="scenario-trip-budget-title">Spending</h2>
             <p>
-              This is a lightweight reference budget in {{ scenario.destination_currency.code }}.
-              It subtracts only amounts you explicitly confirm.
               {% if scenario.budget_basis == "payment_estimate" %}
-                The spending baseline is the deterministic payment-adjusted amount saved from your
-                explicit fee assumptions; the original FX observation remains separate evidence.
+                Your budget is what is left of {{ scenario.source_amount|floatformat:"-12"|grouped }}
+                {{ scenario.source_currency.code }} after the fees you entered.
               {% else %}
-                The original saved FX observation remains the spending baseline.
+                Your budget is {{ scenario.source_amount|floatformat:"-12"|grouped }}
+                {{ scenario.source_currency.code }} at the rate you saved.
               {% endif %}
+              A new rate does not change it.
             </p>
           </div>
         </div>
-        <div class="qa-saved-list">
-          <article class="qa-saved-row">
-            <div class="qa-saved-row__copy">
-              {% if trip_budget.is_over_reference %}
-                <h3>
-                  {{ trip_budget.over_reference|grouped }} {{ scenario.destination_currency.code }}
-                  over the saved reference
-                </h3>
-                <p>
-                  Confirmed spend {{ trip_budget.confirmed_spend|grouped }}
-                  {{ scenario.destination_currency.code }} · {{ trip_budget.basis_label|lower }}
-                  {{ trip_budget.reference_budget|grouped }} {{ scenario.destination_currency.code }}.
-                </p>
-              {% else %}
-                <h3>{{ trip_budget.remaining|grouped }} {{ scenario.destination_currency.code }} remaining</h3>
-                <p>
-                  Confirmed spend {{ trip_budget.confirmed_spend|grouped }}
-                  {{ scenario.destination_currency.code }} · {{ trip_budget.basis_label|lower }}
-                  {{ trip_budget.reference_budget|grouped }} {{ scenario.destination_currency.code }}.
-                </p>
-              {% endif %}
-              {% if trip_budget.has_remaining_per_day %}
-                <p class="qa-saved-row__meta">
-                  About {{ trip_budget.remaining_per_day|grouped }}
-                  {{ scenario.destination_currency.code }} {{ trip_budget.day_label }}
-                  · {{ trip_budget.days }} day{{ trip_budget.days|pluralize }}
-                </p>
-              {% elif trip_schedule and trip_schedule.state == "ended" %}
-                <p class="qa-saved-row__meta">
-                  The saved travel window has ended, so no remaining-per-day figure is inferred.
-                </p>
-              {% endif %}
-            </div>
-          </article>
-        </div>
         <form method="post"
               action="{% url 'add_saved_scenario_spend' scenario.pk %}"
-              class="qa-saved-row qa-saved-spend-form"
+              class="qa-trip-spend"
               novalidate>
           {% csrf_token %}
           {{ spend_form.submission_key }}
-          <div class="qa-saved-row__copy">
-            <h3>Add confirmed spend</h3>
-            {% if shopping_spend_review %}
-              <aside id="shopping-spend-review"
-                     class="qa-continuity-note qa-shopping-review"
-                     role="note"
-                     data-shopping-spend-review>
-                <strong>Review Shopping estimate · {{ shopping_spend_review.amount }} {{ shopping_spend_review.currency }}</strong>
-                <p class="qa-shopping-review__lead">
-                  The following amounts came from your signed Shopping calculation.
-                  They are assumptions, <strong>not proof of payment</strong>.
-                </p>
-                <dl class="qa-shopping-review__breakdown">
-                  <div>
-                    <dt>Item price</dt>
-                    <dd>
-                      {{ shopping_spend_review.item_price }} {{ shopping_spend_review.currency }}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Shipping entered</dt>
-                    <dd>
-                      {{ shopping_spend_review.shipping }} {{ shopping_spend_review.currency }}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Known fees entered</dt>
-                    <dd>
-                      {{ shopping_spend_review.known_fees }} {{ shopping_spend_review.currency }}
-                    </dd>
-                  </div>
-                  <div class="qa-shopping-review__total">
-                    <dt>Proposed purchase total</dt>
-                    <dd>
-                      {{ shopping_spend_review.amount }} {{ shopping_spend_review.currency }}
-                    </dd>
-                  </div>
-                </dl>
-                {% if shopping_spend_review.has_fx_markup %}
-                  <p class="qa-shopping-review__boundary">
-                    Your {{ shopping_spend_review.fx_markup_percent }}% home-currency FX markup
-                    assumption is not part of this purchase-currency trip spend.
-                  </p>
-                {% endif %}
+          {% if shopping_spend_review %}
+            <aside id="shopping-spend-review"
+                   class="qa-continuity-note qa-shopping-review"
+                   role="note"
+                   data-shopping-spend-review>
+              <strong>Review Shopping estimate · {{ shopping_spend_review.amount }} {{ shopping_spend_review.currency }}</strong>
+              <p class="qa-shopping-review__lead">
+                These amounts come from your Shopping estimate.
+                They are an estimate, <strong>not proof of payment</strong>.
+              </p>
+              <dl class="qa-shopping-review__breakdown">
+                <div>
+                  <dt>Item price</dt>
+                  <dd>
+                    {{ shopping_spend_review.item_price }} {{ shopping_spend_review.currency }}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Shipping entered</dt>
+                  <dd>
+                    {{ shopping_spend_review.shipping }} {{ shopping_spend_review.currency }}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Known fees entered</dt>
+                  <dd>
+                    {{ shopping_spend_review.known_fees }} {{ shopping_spend_review.currency }}
+                  </dd>
+                </div>
+                <div class="qa-shopping-review__total">
+                  <dt>Proposed purchase total</dt>
+                  <dd>
+                    {{ shopping_spend_review.amount }} {{ shopping_spend_review.currency }}
+                  </dd>
+                </div>
+              </dl>
+              {% if shopping_spend_review.has_fx_markup %}
                 <p class="qa-shopping-review__boundary">
-                  Only enter the amount actually paid. Edit the prefilled amount if shipping,
-                  taxes or fees have not been charged. Nothing has been recorded yet.
-                </p>
-              </aside>
-            {% endif %}
-            <div class="qa-field{% if spend_form.amount.errors %} qa-field--error{% endif %}">
-              <label class="qa-field__label"
-                     for="{{ spend_form.amount.id_for_label }}">{{ spend_form.amount.label }}</label>
-              {{ spend_form.amount }}
-              {% if spend_form.amount.errors %}
-                <p class="qa-field__message qa-field__message--error"
-                   id="spend_amount-error">{{ spend_form.amount.errors.0 }}</p>
-              {% else %}
-                <p class="qa-field__message">
-                  Amount only. No merchant, receipt image or purchase description is stored here.
+                  The {{ shopping_spend_review.fx_markup_percent }}% card markup you entered is charged at
+                  home, so it is not part of this amount.
                 </p>
               {% endif %}
+              <p class="qa-shopping-review__boundary">
+                Only enter the amount actually paid. Edit the prefilled amount if shipping,
+                taxes or fees have not been charged. Nothing has been recorded yet.
+              </p>
+            </aside>
+          {% endif %}
+          <div class="qa-field{% if spend_form.amount.errors %} qa-field--error{% endif %}">
+            <label class="qa-field__label"
+                   for="{{ spend_form.amount.id_for_label }}">{{ spend_form.amount.label }}</label>
+            <div class="qa-trip-spend__row">
+              {{ spend_form.amount }}
+              <button class="qa-primary-button" type="submit">Add</button>
+              {% if camera_extraction_available %}
+                <a class="qa-secondary-button"
+                   href="{% url 'camera_scan_saved_scenario' scenario.pk %}">Scan a price</a>
+              {% endif %}
             </div>
-          </div>
-          <div class="qa-saved-row__actions">
-            <button class="qa-secondary-button" type="submit">Add spend</button>
-            {% if camera_extraction_available %}
-              <a class="qa-secondary-button"
-                 href="{% url 'camera_scan_saved_scenario' scenario.pk %}">Scan a price</a>
+            {% if spend_form.amount.errors %}
+              <p class="qa-field__message qa-field__message--error"
+                 id="spend_amount-error">{{ spend_form.amount.errors.0 }}</p>
+            {% else %}
+              <p class="qa-field__message">Only the amount is kept: no shop, receipt or description.</p>
             {% endif %}
           </div>
         </form>
         {% if spend_entries %}
-          <div class="qa-saved-list" aria-label="Confirmed spend entries">
+          <ul class="qa-trip-entries" aria-label="Your spending">
             {% for entry in spend_entries %}
-              <article class="qa-saved-row">
-                <div class="qa-saved-row__copy">
-                  <h3>{{ entry.amount|floatformat:"-12"|grouped }} {{ scenario.destination_currency.code }}</h3>
-                  <p class="qa-saved-row__meta">
-                    {{ entry.get_source_display }} · recorded {{ entry.recorded_at|date:"j M Y, H:i" }}
-                  </p>
-                </div>
-                <div class="qa-saved-row__actions">
-                  <form method="post"
-                        action="{% url 'delete_saved_scenario_spend' scenario.pk entry.pk %}">
-                    {% csrf_token %}
-                    <button class="qa-secondary-button qa-destructive-button"
-                            type="submit">Remove entry</button>
-                  </form>
-                </div>
-              </article>
+              <li>
+                <strong>{{ entry.amount|floatformat:"-12"|grouped }} {{ scenario.destination_currency.code }}</strong>
+                <span class="qa-saved-row__meta">{% if entry.source == "camera" %}From a photo{% else %}Added by hand{% endif %} · {{ entry.recorded_at|date:"j M Y, H:i" }}</span>
+                <form method="post"
+                      action="{% url 'delete_saved_scenario_spend' scenario.pk entry.pk %}">
+                  {% csrf_token %}
+                  <button class="qa-saved-row__text-action"
+                          type="submit"
+                          aria-label="Remove entry: {{ entry.amount|floatformat:"-12"|grouped }} {{ scenario.destination_currency.code }}">
+                    Remove
+                  </button>
+                </form>
+              </li>
             {% endfor %}
-          </div>
+          </ul>
         {% else %}
-          <p class="qa-saved-empty">No confirmed spend has been added yet.</p>
+          <p class="qa-saved-empty">Nothing spent yet.</p>
         {% endif %}
         {% if scenario.budget_basis == "payment_estimate" %}
-          <details class="qa-source-details">
-            <summary>Saved payment assumptions</summary>
-            <dl class="qa-context-facts">
+          <details class="qa-trip-details">
+            <summary>Fees included in this budget</summary>
+            <dl class="qa-trip-facts">
               <div>
-                <dt>FX markup</dt>
+                <dt>Card or bank markup</dt>
                 <dd>
                   {{ scenario.fx_markup_percent|floatformat:"-2" }}%
                 </dd>
               </div>
               <div>
-                <dt>Source fixed fee</dt>
+                <dt>Fixed fee at home</dt>
                 <dd>
                   {{ scenario.source_fixed_fee|floatformat:"-12" }} {{ scenario.source_currency.code }}
                 </dd>
               </div>
               <div>
-                <dt>Destination fixed fee</dt>
+                <dt>Fixed fee there</dt>
                 <dd>
                   {{ scenario.destination_fixed_fee|floatformat:"-12" }}
                   {{ scenario.destination_currency.code }}
                 </dd>
               </div>
               <div>
-                <dt>Saved planning amount</dt>
+                <dt>Before fees</dt>
                 <dd>
-                  {{ scenario.planning_destination_amount|floatformat:"-12"|grouped }}
+                  {{ initial_observation.output_amount|floatformat:"-12"|grouped }}
                   {{ scenario.destination_currency.code }}
                 </dd>
               </div>
             </dl>
           </details>
         {% endif %}
-        <p class="qa-saved-state__privacy">
-          Re-checking the FX rate never changes this remaining-budget baseline. This is a planning
-          reference, not a bank balance or general expense ledger.
-        </p>
+      </section>
+    {% endif %}
+    {% if not same_currency %}
+      <section class="qa-saved-section" aria-labelledby="scenario-observation-title">
+        <div class="qa-saved-section__heading">
+          <div>
+            <h2 id="scenario-observation-title">Exchange rate</h2>
+            <p>The rate you saved stays here to compare with. We never say when to exchange.</p>
+          </div>
+          {% if trip_budget or shopping or not latest_observation %}
+            <form method="post" action="{% url 'recheck_saved_scenario' scenario.pk %}">
+              {% csrf_token %}
+              <button class="qa-secondary-button" type="submit">Check the rate now</button>
+            </form>
+          {% endif %}
+        </div>
+        {% if initial_observation %}
+          <dl class="qa-trip-rates">
+            <div>
+              <dt>When you saved it</dt>
+              <dd>
+                <strong>1 {{ scenario.source_currency.code }} = {{ initial_observation.rate|short_rate }} {{ scenario.destination_currency.code }}</strong>
+                <span class="qa-saved-row__meta">Rate of {{ initial_observation.effective_date|date:"j M Y" }}{% if initial_observation.stale %}, the last one we had{% endif %}</span>
+              </dd>
+            </div>
+            {% if rate_comparison %}
+              <div>
+                <dt>Your last check</dt>
+                <dd>
+                  <strong>1 {{ scenario.source_currency.code }} = {{ latest_observation.rate|short_rate }} {{ scenario.destination_currency.code }}</strong>
+                  <span class="qa-saved-row__meta">Rate of {{ latest_observation.effective_date|date:"j M Y" }}{% if latest_observation.stale %}, the last one we had{% endif %}</span>
+                </dd>
+              </div>
+              <div>
+                <dt>
+                  For the same {{ scenario.source_amount|floatformat:"-12"|grouped }} {{ scenario.source_currency.code }}
+                </dt>
+                <dd>
+                  <strong>{{ rate_comparison.difference_phrase|capfirst }}</strong>
+                  <span class="qa-saved-row__meta">
+                    {{ rate_comparison.latest_output|grouped }} instead of {{ rate_comparison.initial_output|grouped }}
+                    {{ scenario.destination_currency.code }} ({{ rate_comparison.rate_change_percent }}%)
+                  </span>
+                </dd>
+              </div>
+            {% endif %}
+          </dl>
+          <details class="qa-reference-history">
+            <summary>Every rate we kept · {{ observation_history_count }}</summary>
+            <ol class="qa-reference-history__list">
+              {% for observation in observation_history %}
+                <li class="qa-reference-history__item{% if observation.pk == initial_observation.pk %} qa-reference-history__item--initial{% endif %}">
+                  <div class="qa-reference-history__marker" aria-hidden="true"></div>
+                  <div class="qa-reference-history__content">
+                    <strong>
+                      {% if observation.kind == "initial" %}
+                        When you saved it
+                      {% else %}
+                        Checked {{ observation.recorded_at|date:"j M Y, H:i" }}
+                      {% endif %}
+                    </strong>
+                    <p>
+                      1 {{ scenario.source_currency.code }} =
+                      {{ observation.rate|exact_rate }} {{ scenario.destination_currency.code }}
+                    </p>
+                    <p class="qa-saved-row__meta">
+                      Rate of {{ observation.effective_date|date:"j M Y" }}
+                      · fetched {{ observation.fetched_at|date:"j M Y, H:i" }}
+                      {% if observation.provider_keys %}· source {{ observation.provider_keys|join:", " }}{% endif %}
+                      {% if observation.stale %}· not the newest one at that time{% endif %}
+                    </p>
+                  </div>
+                </li>
+              {% endfor %}
+            </ol>
+          </details>
+        {% else %}
+          <p class="qa-saved-empty">No rate was saved with this plan.</p>
+        {% endif %}
       </section>
     {% endif %}
     {% if scenario.destination_country and scenario.kind != "shopping" %}
@@ -611,20 +414,14 @@
                data-saved-local-context-state="{% if local_context %}{{ local_context.state }}{% else %}idle{% endif %}">
         <div class="qa-saved-section__heading">
           <div>
-            <p class="qa-foundation-kicker">Current destination evidence</p>
-            <h2 id="scenario-local-context-title">Local money guide</h2>
-            <p>
-              Load current reviewed everyday-price and payment context only when you want it.
-              This does not refresh the FX rate and nothing from this guide is stored into the scenario.
-            </p>
+            <h2 id="scenario-local-context-title">Prices and payment in {{ scenario.destination_country.name|in_sentence }}</h2>
+            <p>What everyday things cost and how people pay, with sources. Your saved rate stays as it is.</p>
           </div>
           <div class="qa-saved-row__actions">
-            <a class="qa-secondary-button" href="{{ local_context_url }}">
-              {% if local_context_requested %}Refresh again{% else %}Refresh local money guide{% endif %}
-            </a>
             {% if local_context_requested %}
-              <a class="qa-secondary-button"
-                 href="{{ local_context_hide_url }}">Hide refreshed guide</a>
+              <a class="qa-secondary-button" href="{{ local_context_hide_url }}">Hide</a>
+            {% else %}
+              <a class="qa-secondary-button" href="{{ local_context_url }}">Show local prices</a>
             {% endif %}
           </div>
         </div>
@@ -632,303 +429,317 @@
           {% if local_context.state == "available" %}
             {% if local_context.component %}
               <p class="qa-context-freshness-note" role="note">
-                Any purchase examples use the latest stored FX output —
-                {{ local_context.amount }} {{ local_context.currency }},
-                effective {{ local_context.observation_effective_date|date:"j M Y" }} —
-                only as an amount anchor. Reviewed local context was assembled
-                {{ local_context.as_of|date:"j M Y" }}.
+                Examples use your {{ local_context.amount|grouped }} {{ local_context.currency }}, at the rate of
+                {{ local_context.observation_effective_date|date:"j M Y" }}.
               </p>
             {% else %}
               <p class="qa-context-freshness-note" role="note">
-                No current reviewed everyday-price, payment or economic guide is available.
-                The saved travel-date holiday check below is independent of the original
-                FX observation and does not change your saved financial figures.
+                We have no checked prices or payment advice here yet. Your saved figures are not
+                affected.
               </p>
             {% endif %}
             {% if local_context.trip_readiness %}
               {% with readiness=local_context.trip_readiness %}
-                <section class="qa-context-section"
+                <section class="qa-trip-holidays"
                          aria-labelledby="saved-trip-readiness-evidence-title"
                          data-trip-readiness-evidence>
-                  <div>
-                    <p class="qa-foundation-kicker">Before you go · reviewed evidence</p>
-                    <h3 id="saved-trip-readiness-evidence-title">Useful checks for {{ readiness.country_name|in_sentence }}</h3>
-                    <p>
-                      Context assembled {{ readiness.as_of }} from previously reviewed country records.
-                      These details are informational and do not predict exchange rates,
-                      prices or whether a particular business will be open.
-                    </p>
-                  </div>
-                  <div class="qa-price-grid">
-                    {% for tip in readiness.tips %}
-                      <article class="qa-price-card">
-                        <p class="qa-price-card__label">{{ tip.label }}</p>
-                        <p>{{ tip.text }}</p>
-                        <p class="qa-price-card__meta">
-                          Reviewed {{ readiness.payment_verified }} ·
-                          <a href="{{ readiness.payment_source_url }}">Source: {{ readiness.payment_source }}</a>
-                        </p>
-                      </article>
-                    {% endfor %}
-                    {% for holiday in readiness.holidays %}
-                      <article class="qa-price-card">
-                        <p class="qa-price-card__label">National holiday during saved travel dates</p>
-                        <h4>{{ holiday.name }}</h4>
-                        <p>{{ holiday.date }}</p>
-                        <p class="qa-price-card__meta">
+                  <h3 id="saved-trip-readiness-evidence-title">Holidays during your trip</h3>
+                  {% if readiness.holidays %}
+                    <ul>
+                      {% for holiday in readiness.holidays %}
+                        <li>
+                          <strong>{{ holiday.date }}</strong> {{ holiday.name }}
                           <a href="{{ holiday.source_url }}">Source: {{ holiday.source_name }}</a>
-                        </p>
-                      </article>
-                    {% endfor %}
-                  </div>
-                  <p class="qa-context-disclaimer">
-                    {% if readiness.trip_calendar_checked %}
-                      Reviewed national holiday observations were checked for your saved travel dates,
-                      {{ readiness.trip_calendar_window_start }}–{{ readiness.trip_calendar_window_end }}.
-                      {% if readiness.trip_calendar_truncated %}
-                        For longer trips, only the first 90 days were checked.
-                      {% endif %}
-                      A missing record does not establish that a day is not a holiday.
-                    {% elif readiness.has_calendar_evidence %}
-                      National holiday evidence covers only its reviewed {{ readiness.calendar_window_days }}-day window.
-                    {% else %}
-                      No national holiday observations are available in the current reviewed context.
+                        </li>
+                      {% endfor %}
+                    </ul>
+                  {% endif %}
+                  <p class="qa-saved-row__meta">
+                    {% if readiness.trip_calendar_checked and readiness.has_calendar_evidence %}
+                      We looked for national holidays from {{ readiness.trip_calendar_window_start }}
+                      to {{ readiness.trip_calendar_window_end }}.
+                      {% if readiness.trip_calendar_truncated %}Only the first 90 days were checked.{% endif %}
+                    {% elif not readiness.holidays %}
+                      We have no national holiday list for these dates.
                     {% endif %}
-                    {% if not readiness.has_trip_dates %}
-                      Add explicit travel dates to identify holidays during your trip.
-                    {% endif %}
-                    Absence of a listed holiday does not mean a date or business is unaffected.
-                    Confirm opening hours directly before visiting.
+                    A day we do not list can still be a holiday, so check opening hours before you go.
                   </p>
                 </section>
               {% endwith %}
             {% endif %}
             {% if local_context.component %}
-              {% include "components/culture/destination_context.html" with component=local_context.component %}
+              {% include "components/culture/destination_context.html" with component=local_context.component hide_heading=True %}
             {% endif %}
           {% elif local_context.state == "degraded" %}
-            {% include "components/product_state.html" with state="unavailable" label="Local guide unavailable" title="Local money guide is temporarily unavailable." detail=local_context.message %}
+            {% include "components/product_state.html" with state="unavailable" label="Not available now" title="Local prices are temporarily unavailable." detail=local_context.message %}
           {% else %}
-            {% include "components/product_state.html" with state="empty" label="No reviewed local guide" title="No reviewed local money guide is available yet." detail=local_context.message %}
+            {% include "components/product_state.html" with state="empty" label="Nothing here yet" title="We have no checked prices for this place yet." detail=local_context.message %}
           {% endif %}
-        {% else %}
-          <p class="qa-saved-state__privacy">
-            No current local-price lookup runs when this saved page opens. Refresh is explicit so
-            stored trip evidence and current destination context keep separate meanings.
-          </p>
         {% endif %}
       </section>
     {% endif %}
-    {% if shopping %}
-      <section class="qa-saved-section" aria-labelledby="scenario-shopping-title">
-        <div class="qa-saved-section__heading">
-          <div>
-            <p class="qa-foundation-kicker">Explicit purchase assumptions</p>
-            <h2 id="scenario-shopping-title">Saved Shopping estimate</h2>
-            <p>
-              Item, shipping, known fees and markup are exactly the assumptions saved with the
-              original reference observation. Unknown costs remain unknown.
-            </p>
-          </div>
-        </div>
-        <dl class="qa-context-facts">
-          <div>
-            <dt>Item price</dt>
-            <dd>
-              {{ shopping.item_price }} {{ scenario.source_currency.code }}
-            </dd>
-          </div>
-          <div>
-            <dt>Shipping</dt>
-            <dd>
-              {{ shopping.shipping }} {{ scenario.source_currency.code }}
-            </dd>
-          </div>
-          <div>
-            <dt>Known fees</dt>
-            <dd>
-              {{ shopping.known_fees }} {{ scenario.source_currency.code }}
-            </dd>
-          </div>
-          <div>
-            <dt>Explicit purchase total</dt>
-            <dd>
-              {{ shopping.purchase_total }} {{ scenario.source_currency.code }}
-            </dd>
-          </div>
-          <div>
-            <dt>Original reference home cost</dt>
-            <dd>
-              {{ shopping.reference_home_cost }} {{ scenario.destination_currency.code }}
-            </dd>
-          </div>
-          <div>
-            <dt>FX markup assumption</dt>
-            <dd>
-              {{ shopping.fx_markup_percent }}% · {{ shopping.fx_markup_cost }}
-              {{ scenario.destination_currency.code }}
-            </dd>
-          </div>
-          <div>
-            <dt>Saved estimated home cost</dt>
-            <dd>
-              {{ shopping.estimated_home_cost }} {{ scenario.destination_currency.code }}
-            </dd>
-          </div>
-        </dl>
-        <div class="qa-context-freshness-note" role="note">
-          <strong>Still not included unless explicitly known:</strong>
-          <ul>
-            {% for item in shopping.unknown_costs %}<li>{{ item }}</li>{% endfor %}
-          </ul>
-        </div>
-      </section>
-    {% else %}
-      <section class="qa-saved-section" aria-labelledby="scenario-budget-title">
-        <div class="qa-saved-section__heading">
-          <div>
-            <p class="qa-foundation-kicker">Explicit assumptions</p>
-            <h2 id="scenario-budget-title">Daily reference basket</h2>
-            <p>
-              These are the exact units you chose when saving the scenario. They are planning
-              assumptions, not claims about universal traveler spending.
-            </p>
-          </div>
-        </div>
-        {% if budget_item_rows %}
-          <div class="qa-saved-list">
-            {% for row in budget_item_rows %}
-              <article class="qa-saved-row">
-                <div class="qa-saved-row__copy">
-                  <h3>{{ row.label }}</h3>
-                  <p>{{ row.item.units_per_person_per_day|floatformat:"-2" }} per person / day</p>
-                </div>
-              </article>
-            {% endfor %}
-          </div>
-        {% else %}
-          <p class="qa-saved-empty">No budget-category assumptions were stored with this scenario.</p>
-        {% endif %}
-      </section>
-    {% endif %}
-    <section class="qa-saved-section" aria-labelledby="scenario-observation-title">
+    <section class="qa-saved-section" aria-labelledby="scenario-summary-title">
       <div class="qa-saved-section__heading">
         <div>
-          <p class="qa-foundation-kicker">Trusted reference</p>
-          <h2 id="scenario-observation-title">Saved FX observation</h2>
-          <p>
-            Stored observations are immutable. Re-check uses the same amount and currency pair,
-            and never overwrites the reference you originally saved.
-          </p>
+          <h2 id="scenario-summary-title">
+            {% if scenario.kind == "shopping" %}
+              About this purchase
+            {% else %}
+              Your plan
+            {% endif %}
+          </h2>
         </div>
-        <form method="post" action="{% url 'recheck_saved_scenario' scenario.pk %}">
-          {% csrf_token %}
-          <button class="qa-secondary-button" type="submit">Re-check reference rate</button>
-        </form>
+        <div class="qa-saved-row__actions">
+          <a class="qa-secondary-button"
+             href="{% url 'edit_saved_scenario' scenario.pk %}">Edit details</a>
+          {% if scenario.kind == "shopping" and not shopping %}
+            <a class="qa-secondary-button" href="{{ reopen_url }}">Start a new estimate</a>
+          {% endif %}
+          {% if scenario.kind == "budget" %}
+            <a class="qa-secondary-button"
+               href="{% url 'replan_saved_budget' scenario.pk %}">Replan trip</a>
+          {% endif %}
+          {% if share_url %}
+            <a class="qa-secondary-button" href="{{ share_url }}">Share</a>
+          {% endif %}
+        </div>
       </div>
-      {% if latest_observation %}
-        <div class="qa-saved-list">
-          <article class="qa-saved-row">
-            <div class="qa-saved-row__copy">
-              <h3>
-                {{ latest_observation.input_amount|floatformat:"-12"|grouped }} {{ scenario.source_currency.code }}
-                →
-                {{ latest_observation.output_amount|floatformat:"-12"|grouped }} {{ scenario.destination_currency.code }}
-              </h3>
-              <p>
-                Rate {{ latest_observation.rate|floatformat:"-18" }}
-                · effective {{ latest_observation.effective_date|date:"j M Y" }}
-              </p>
-              <p class="qa-saved-row__meta">
-                {% if latest_observation.provider_keys %}
-                  Provider attribution: {{ latest_observation.provider_keys|join:", " }}
-                  ·
-                {% endif %}
-                {% if latest_observation.stale %}stored as stale ·{% endif %}
-                recorded {{ latest_observation.recorded_at|date:"j M Y, H:i" }}
-              </p>
-            </div>
-          </article>
+      <dl class="qa-trip-facts">
+        <div>
+          <dt>Amount</dt>
+          <dd>
+            {{ scenario.source_amount|floatformat:"-12"|grouped }} {{ scenario.source_currency.code }}
+          </dd>
         </div>
-      {% else %}
-        <p class="qa-saved-empty">No trusted reference observation is attached.</p>
-      {% endif %}
-      {% if rate_comparison %}
-        <div class="qa-saved-list" aria-label="Reference change since saved">
-          <article class="qa-saved-row">
-            <div class="qa-saved-row__copy">
-              <p class="qa-foundation-kicker">Since you saved this</p>
-              <h3>{{ rate_comparison.difference_phrase }}</h3>
-              <p>
-                For the same {{ scenario.source_amount|floatformat:"-12"|grouped }}
-                {{ scenario.source_currency.code }}, the saved reference was
-                {{ rate_comparison.initial_output|grouped }} {{ scenario.destination_currency.code }}
-                and the latest stored reference is
-                {{ rate_comparison.latest_output|grouped }} {{ scenario.destination_currency.code }}.
-              </p>
-              <p class="qa-saved-row__meta">
-                Reference-rate difference {{ rate_comparison.rate_change_percent }}%
-                · saved observation {{ rate_comparison.initial_effective_date|date:"j M Y" }}
-                · latest observation {{ rate_comparison.latest_effective_date|date:"j M Y" }}
-              </p>
-            </div>
-          </article>
+        <div>
+          <dt>Place</dt>
+          <dd>
+            {{ place_label }}
+          </dd>
         </div>
-      {% elif initial_observation %}
-        <p class="qa-saved-state__privacy">
-          No later distinct reference observation is stored yet. Re-checking is informational and
-          does not recommend when to exchange money.
-        </p>
-      {% endif %}
-      {% if observation_history %}
-        <details class="qa-reference-history">
-          <summary>
-            Reference-rate history · {{ observation_history_count }} stored observation{{ observation_history_count|pluralize }}
-          </summary>
-          <ol class="qa-reference-history__list">
-            {% for observation in observation_history %}
-              <li class="qa-reference-history__item{% if observation.pk == initial_observation.pk %} qa-reference-history__item--initial{% endif %}">
-                <div class="qa-reference-history__marker" aria-hidden="true"></div>
-                <div class="qa-reference-history__content">
-                  <div class="qa-reference-history__heading">
-                    <strong>
-                      {% if observation.kind == "initial" %}Initial saved reference{% else %}Re-check{% endif %}
-                    </strong>
-                    <span>{{ observation.recorded_at|date:"j M Y, H:i" }}</span>
-                  </div>
-                  <p>
-                    1 {{ scenario.source_currency.code }} =
-                    {{ observation.rate|floatformat:"-18" }} {{ scenario.destination_currency.code }}
-                  </p>
-                  <p class="qa-saved-row__meta">
-                    {{ observation.input_amount|floatformat:"-12"|grouped }} {{ scenario.source_currency.code }}
-                    → {{ observation.output_amount|floatformat:"-12"|grouped }} {{ scenario.destination_currency.code }}
-                    · effective {{ observation.effective_date|date:"j M Y" }}
-                    · fetched {{ observation.fetched_at|date:"j M Y, H:i" }}
-                    {% if observation.provider_keys %}· {{ observation.provider_keys|join:", " }}{% endif %}
-                    {% if observation.stale %}· stored stale{% endif %}
-                  </p>
-                </div>
-              </li>
-            {% endfor %}
-          </ol>
-          <p class="qa-saved-state__privacy">
-            Every distinct stored observation is immutable. This timeline is descriptive and does
-            not recommend when to exchange money.
-          </p>
-        </details>
-      {% endif %}
-      {% if initial_observation and latest_observation and initial_observation.pk != latest_observation.pk %}
-        <p class="qa-saved-state__privacy">
-          Initial observation effective {{ initial_observation.effective_date|date:"j M Y" }} remains
-          preserved separately from later re-checks.
+        {% if scenario.kind != "shopping" %}
+          <div>
+            <dt>Dates</dt>
+            <dd>
+              {% if scenario.travel_start_date %}
+                {{ scenario.travel_start_date|date:"j M Y" }}
+                {% if scenario.travel_end_date %}– {{ scenario.travel_end_date|date:"j M Y" }}{% endif %}
+              {% else %}
+                Not set
+              {% endif %}
+            </dd>
+          </div>
+        {% endif %}
+        {% if scenario.duration_days %}
+          <div>
+            <dt>For</dt>
+            <dd>
+              {{ scenario.duration_days }} day{{ scenario.duration_days|pluralize }},
+              {{ scenario.travelers }} traveler{{ scenario.travelers|pluralize }}
+            </dd>
+          </div>
+        {% endif %}
+        {% if budget_item_rows %}
+          <div>
+            <dt>Each person, each day</dt>
+            <dd>
+              {% for row in budget_item_rows %}
+                {{ row.label }} × {{ row.item.units_per_person_per_day|floatformat:"-2" }}{% if not forloop.last %} ·{% endif %}
+              {% endfor %}
+            </dd>
+          </div>
+        {% endif %}
+        <div>
+          <dt>Saved</dt>
+          <dd>
+            {{ scenario.created_at|date:"j M Y, H:i" }}
+          </dd>
+        </div>
+      </dl>
+      {% if share_url %}
+        <p class="qa-saved-row__meta">
+          A shared card shows the money and the place. It never shows your name, title, dates or
+          spending.
         </p>
       {% endif %}
     </section>
-    <p class="qa-saved-state__privacy">
-      Saved scenarios are account-owned and are not populated from browser-only history. Removing
-      this scenario also removes its stored assumptions, confirmed spend entries and immutable
-      observations from your account.
-    </p>
+    {% if notification_rows %}
+      <section class="qa-saved-section"
+               aria-labelledby="scenario-notifications-title">
+        <div class="qa-saved-section__heading">
+          <div>
+            <h2 id="scenario-notifications-title">Reminders</h2>
+            <p>Off until you turn them on.</p>
+          </div>
+          <a class="qa-saved-row__text-action"
+             href="{% url 'notification_inbox' %}">Open notifications</a>
+        </div>
+        <div class="qa-trip-reminders">
+          {% for row in notification_rows %}
+            {% if row.available %}
+              <details class="qa-trip-reminder"
+                       data-trip-reminder="{{ row.notification_type }}">
+                <summary>
+                  <span>
+                    <strong>{{ row.label }}</strong>
+                    <span class="qa-saved-row__meta">{{ row.help_text }}</span>
+                  </span>
+                  <span class="qa-trip-reminder__state">
+                    {% if row.enabled %}
+                      On
+                    {% else %}
+                      Off
+                    {% endif %}
+                  </span>
+                </summary>
+                <form method="post"
+                      action="{% url 'configure_saved_scenario_notification' scenario.pk %}"
+                      class="qa-trip-reminder__form">
+                  {% csrf_token %}
+                  <input type="hidden"
+                         name="notification_type"
+                         value="{{ row.notification_type }}">
+                  <label class="qa-trip-reminder__switch">
+                    <input type="checkbox"
+                           name="enabled"
+                           value="1"
+                           {% if row.enabled %}checked{% endif %}>
+                    Remind me
+                  </label>
+                  {% if row.notification_type == "rate_alert" %}
+                    <div class="qa-field">
+                      <label class="qa-field__label"
+                             for="notification-threshold-{{ row.notification_type }}">When it moves by, %</label>
+                      <input id="notification-threshold-{{ row.notification_type }}"
+                             class="qa-native-select"
+                             type="number"
+                             name="rate_change_threshold_percent"
+                             min="0.1"
+                             max="25"
+                             step="0.1"
+                             value="{{ row.threshold }}">
+                    </div>
+                  {% endif %}
+                  <div class="qa-field">
+                    <label class="qa-field__label"
+                           for="notification-cadence-{{ row.notification_type }}">How often</label>
+                    <select id="notification-cadence-{{ row.notification_type }}"
+                            class="qa-native-select"
+                            name="cadence">
+                      <option value="once"
+                              {% if row.cadence == "once" %}selected{% endif %}>Once</option>
+                      <option value="daily"
+                              {% if row.cadence == "daily" %}selected{% endif %}>At most daily</option>
+                      <option value="weekly"
+                              {% if row.cadence == "weekly" %}selected{% endif %}>At most weekly</option>
+                    </select>
+                  </div>
+                  <div class="qa-field">
+                    <label class="qa-field__label"
+                           for="notification-timezone-{{ row.notification_type }}">Your time zone</label>
+                    <input id="notification-timezone-{{ row.notification_type }}"
+                           class="qa-native-select"
+                           type="text"
+                           name="timezone"
+                           maxlength="64"
+                           autocomplete="off"
+                           spellcheck="false"
+                           {% if not row.preference %}data-device-time-zone{% endif %}
+                           value="{{ row.timezone }}">
+                    <p class="qa-field__message">For example, Europe/Helsinki.</p>
+                  </div>
+                  <button class="qa-secondary-button" type="submit">Save reminder</button>
+                </form>
+                {% if row.preference %}
+                  <form method="post"
+                        action="{% url 'delete_saved_scenario_notification' scenario.pk row.notification_type %}">
+                    {% csrf_token %}
+                    <button class="qa-saved-row__text-action" type="submit">Remove reminder</button>
+                  </form>
+                  {% if row.preference.last_delivered_at %}
+                    <p class="qa-saved-row__meta">Last sent {{ row.preference.last_delivered_at|date:"j M Y, H:i" }}.</p>
+                  {% endif %}
+                {% endif %}
+              </details>
+            {% elif row.notification_type == "pre_trip" and scenario.kind != "shopping" %}
+              <div class="qa-trip-reminder qa-trip-reminder--blocked">
+                <span>
+                  <strong>{{ row.label }}</strong>
+                  <span class="qa-saved-row__meta">Add a start date first.</span>
+                </span>
+                <a class="qa-saved-row__text-action"
+                   href="{% url 'edit_saved_scenario' scenario.pk %}">Add dates</a>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+    {% if trip_budget %}
+      <section class="qa-saved-section"
+               id="offline-trip-tools"
+               aria-labelledby="offline-trip-control-title">
+        <div class="qa-offline-trip-control"
+             data-offline-trip-control
+             data-offline-trip-scenario-id="{{ scenario.pk }}"
+             data-offline-trip-snapshot-url="{{ offline_snapshot_url }}"
+             data-offline-trip-detail-url="{% url 'saved_scenario_detail' scenario.pk %}"
+             data-offline-trip-revision="{{ offline_snapshot_revision }}"
+             data-offline-trip-destination="{{ place_label }}">
+          <div class="qa-saved-section__heading">
+            <div>
+              <h2 id="offline-trip-control-title">Take it offline</h2>
+              <p>
+                Your budget, saved rate and local advice without internet. Nothing is stored on this
+                device until you choose Save trip for offline.
+              </p>
+            </div>
+            <div class="qa-saved-row__actions">
+              <button class="qa-secondary-button"
+                      type="button"
+                      data-offline-trip-save
+                      hidden>Save trip for offline</button>
+              <button class="qa-saved-row__text-action"
+                      type="button"
+                      data-offline-trip-remove
+                      hidden>Remove offline copy</button>
+            </div>
+          </div>
+          <p class="qa-saved-row__meta"
+             data-offline-trip-status
+             data-storage-tone="neutral"
+             aria-live="polite">Checking this device…</p>
+          <noscript>
+            <p class="qa-saved-row__meta">Saving in the app needs JavaScript. The file below works without it.</p>
+          </noscript>
+        </div>
+        <details class="qa-trip-details qa-offline-pack-preview">
+          <summary>Download a file instead</summary>
+          <p>
+            One page to open on any device: money left, the saved rate, checked local prices and
+            payment advice. It is a copy of today and never updates itself. It has no receipts, card
+            details or shop names.
+          </p>
+          <a class="qa-secondary-button"
+             href="{% url 'download_offline_destination_pack' scenario.pk %}">Download file</a>
+        </details>
+      </section>
+    {% endif %}
+    <div class="qa-trip-remove">
+      <p class="qa-saved-row__meta">
+        Removing it also deletes the rates{% if trip_budget %}, spending{% endif %} and reminders kept with it.
+      </p>
+      <form method="post" action="{% url 'delete_saved_scenario' scenario.pk %}">
+        {% csrf_token %}
+        <button class="qa-secondary-button qa-destructive-button" type="submit">
+          Remove this
+          {% if scenario.kind == "shopping" %}
+            purchase
+          {% else %}
+            trip
+          {% endif %}
+        </button>
+      </form>
+    </div>
   </div>
 {% endblock %}

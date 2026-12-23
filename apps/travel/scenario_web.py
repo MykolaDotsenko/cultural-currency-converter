@@ -17,6 +17,7 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
+from apps.common.number_text import group_thousands
 from apps.countries.models import City, Country, Currency
 from apps.countries.scene_presentation import country_scene_component
 from apps.culture.presentation import build_destination_context_component
@@ -145,16 +146,16 @@ def _scenario_rate_comparison_component(
     comparison = compare_scenario_observations(initial_observation, latest_observation)
     if comparison.direction is ScenarioRateDirection.HIGHER:
         difference_phrase = (
-            f"{_decimal_input_text(abs(comparison.output_amount_difference))} "
+            f"{group_thousands(_decimal_input_text(abs(comparison.output_amount_difference)))} "
             f"{scenario.destination_currency.code} more"
         )
     elif comparison.direction is ScenarioRateDirection.LOWER:
         difference_phrase = (
-            f"{_decimal_input_text(abs(comparison.output_amount_difference))} "
+            f"{group_thousands(_decimal_input_text(abs(comparison.output_amount_difference)))} "
             f"{scenario.destination_currency.code} less"
         )
     else:
-        difference_phrase = f"no change in {scenario.destination_currency.code} output"
+        difference_phrase = "the same amount"
 
     return {
         "difference_phrase": difference_phrase,
@@ -191,43 +192,16 @@ def _scenario_schedule_component(
     if schedule.state is TripScheduleState.UPCOMING:
         days = schedule.days_until_start or 0
         headline = "Starts tomorrow" if days == 1 else f"Starts in {days} days"
-        if days <= 7:
-            detail = (
-                "Departure is close. A reference-rate re-check can update the comparison "
-                "without changing your original saved baseline."
-            )
-        elif days <= 30:
-            detail = (
-                "This trip is coming up. Re-check the reference rate whenever you want a "
-                "new comparison against the original saved observation."
-            )
-        else:
-            detail = (
-                "The travel window is saved. Nothing refreshes automatically; the original "
-                "FX observation remains your baseline until you choose to re-check."
-            )
     elif schedule.state is TripScheduleState.ACTIVE:
-        headline = "Travel window is active"
-        detail = (
-            "Use this plan as a reference during the saved travel window. Rate re-checks stay "
-            "explicit and never overwrite the original observation."
-        )
+        headline = "Your trip is on"
     elif schedule.state is TripScheduleState.STARTED:
-        headline = "Trip start date reached"
-        detail = (
-            "No end date was saved, so the product does not assume whether travel is still active."
-        )
+        headline = "Your trip has started"
     else:
-        headline = "Travel window ended"
-        detail = (
-            "This scenario remains available as a planning record. Rates and local-price context "
-            "are not silently refreshed after the trip."
-        )
+        headline = "This trip has ended"
 
     return {
         "state": schedule.state,
         "headline": headline,
-        "detail": detail,
         "start_date": schedule.start_date,
         "end_date": schedule.end_date,
         "days_until_start": schedule.days_until_start,
@@ -353,22 +327,16 @@ def _scenario_trip_budget_component(
     day_label = ""
     if summary.day_basis is TripBudgetDayBasis.SCHEDULE:
         if scenario.travel_start_date is not None and as_of < scenario.travel_start_date:
-            day_label = "per trip day"
+            day_label = "per day"
         else:
-            day_label = "per remaining trip day"
+            day_label = "per day left"
     elif summary.day_basis is TripBudgetDayBasis.PLAN:
-        day_label = "per planned day"
+        day_label = "per day"
 
     return {
         "reference_budget": _format_currency_amount(
             summary.reference_budget,
             minor_units=minor_units,
-        ),
-        "basis": scenario.budget_basis,
-        "basis_label": (
-            "Payment-adjusted saved baseline"
-            if scenario.budget_basis == SavedScenarioBudgetBasis.PAYMENT_ESTIMATE
-            else "Saved FX reference baseline"
         ),
         "confirmed_spend": _format_currency_amount(
             summary.confirmed_spend,
@@ -413,9 +381,7 @@ def _scenario_local_context(
         return {
             "state": "empty",
             "component": None,
-            "message": (
-                "Current local context needs a saved trip destination and trusted FX observation."
-            ),
+            "message": ("Local prices need a trip with a place and a saved exchange rate."),
         }
 
     try:
@@ -440,10 +406,7 @@ def _scenario_local_context(
         return {
             "state": "degraded",
             "component": None,
-            "message": (
-                "Current reviewed local money context is temporarily unavailable. "
-                "Your saved scenario and FX observations were not changed."
-            ),
+            "message": ("Try again a little later. Your trip and its saved rate were not changed."),
         }
 
     calendar_review = None
@@ -471,8 +434,7 @@ def _scenario_local_context(
             "state": "empty",
             "component": None,
             "message": (
-                "No current reviewed price or payment context is available for this saved "
-                "destination yet."
+                "We show prices only when we have checked them, so nothing is listed for now."
             ),
         }
 
@@ -528,7 +490,7 @@ def _scenario_detail_context(
     budget_item_rows = tuple(
         {
             "item": item,
-            "label": item.category.replace("_", " ").title(),
+            "label": item.category.replace("_", " ").capitalize(),
         }
         for item in scenario.budget_items.all()
     )
@@ -590,23 +552,23 @@ def _scenario_detail_context(
     notification_specs = (
         (
             ScenarioNotificationType.PRE_TRIP,
-            "Pre-trip reminder",
-            "Prompt me to reopen and re-check this saved trip when departure is close.",
+            "Before you leave",
+            "A nudge to check the rate again when your departure is close.",
             ScenarioNotificationCadence.ONCE,
             scenario.travel_start_date is not None,
         ),
         (
             ScenarioNotificationType.CONTEXT_FRESHNESS,
-            "Context & offline freshness",
-            "Remind me before travel when the stored trip reference is old enough to re-check.",
+            "When the saved rate gets old",
+            "Before the trip, when the rate you keep needs a new check.",
             ScenarioNotificationCadence.WEEKLY,
             scenario.kind in (SavedScenarioKind.TRIP, SavedScenarioKind.BUDGET)
             and scenario.destination_country is not None,
         ),
         (
             ScenarioNotificationType.RATE_ALERT,
-            "Scenario rate alert",
-            "Tell me when the current reference rate moves beyond my explicit threshold.",
+            "When the rate moves",
+            "When it differs from your saved rate by as much as you choose.",
             ScenarioNotificationCadence.DAILY,
             initial_observation is not None,
         ),
@@ -633,8 +595,17 @@ def _scenario_detail_context(
             }
         )
 
+    if scenario.destination_country is None:
+        place_label = "No place chosen"
+    elif scenario.destination_city is None:
+        place_label = scenario.destination_country.name
+    else:
+        place_label = f"{scenario.destination_city.name}, {scenario.destination_country.name}"
+
     return {
         "scenario": scenario,
+        "place_label": place_label,
+        "same_currency": scenario.source_currency_id == scenario.destination_currency_id,
         "budget_item_rows": budget_item_rows,
         "initial_observation": initial_observation,
         "latest_observation": latest_observation,
@@ -1293,7 +1264,7 @@ def add_saved_scenario_spend(request: HttpRequest, scenario_id: int) -> HttpResp
             submission_key=submission_key,
         )
     except SavedScenarioError as exc:
-        messages.error(request, f"Could not add confirmed spend: {exc}")
+        messages.error(request, f"Could not add this spending: {exc}")
         return redirect("saved_scenario_detail", scenario_id=scenario.pk)
     except DatabaseError:
         logger.exception(
@@ -1302,11 +1273,11 @@ def add_saved_scenario_spend(request: HttpRequest, scenario_id: int) -> HttpResp
         )
         messages.error(
             request,
-            "Confirmed spend is temporarily unavailable. Your saved budget was not changed.",
+            "Spending is temporarily unavailable. Your budget was not changed.",
         )
         return redirect("saved_scenario_detail", scenario_id=scenario.pk)
 
-    messages.success(request, "Confirmed spend added to this saved budget.")
+    messages.success(request, "Added to your spending.")
     return redirect("saved_scenario_detail", scenario_id=scenario.pk)
 
 
@@ -1331,7 +1302,7 @@ def delete_saved_scenario_spend(
         scenario_id_value = scenario.pk
         entry.delete()
         scenario.save(update_fields=("updated_at",))
-    messages.success(request, "Confirmed spend entry removed.")
+    messages.success(request, "Removed from your spending.")
     return redirect("saved_scenario_detail", scenario_id=scenario_id_value)
 
 
@@ -1364,7 +1335,7 @@ def recheck_saved_scenario(request: HttpRequest, scenario_id: int) -> HttpRespon
         )
         messages.error(
             request,
-            "The latest reference rate is temporarily unavailable. Your saved observation was not changed.",
+            "The latest rate is temporarily unavailable. The rate you saved was not changed.",
         )
         return redirect("saved_scenario_detail", scenario_id=scenario.pk)
     except (FxProviderError, FxDomainError) as exc:
@@ -1377,14 +1348,14 @@ def recheck_saved_scenario(request: HttpRequest, scenario_id: int) -> HttpRespon
         )
         messages.error(
             request,
-            "The latest reference rate is temporarily unavailable. Your saved observation was not changed.",
+            "The latest rate is temporarily unavailable. The rate you saved was not changed.",
         )
         return redirect("saved_scenario_detail", scenario_id=scenario.pk)
 
     try:
         observation = record_scenario_recheck(scenario, conversion=conversion)
     except SavedScenarioError as exc:
-        messages.error(request, f"Could not re-check this scenario: {exc}")
+        messages.error(request, f"Could not check the rate: {exc}")
         return redirect("saved_scenario_detail", scenario_id=scenario.pk)
     except DatabaseError:
         logger.exception(
@@ -1393,19 +1364,19 @@ def recheck_saved_scenario(request: HttpRequest, scenario_id: int) -> HttpRespon
         )
         messages.error(
             request,
-            "The latest rate was retrieved, but the re-check could not be saved. Your existing observations were not changed.",
+            "We got the latest rate but could not save it. The rates you kept were not changed.",
         )
         return redirect("saved_scenario_detail", scenario_id=scenario.pk)
 
     if latest_before is not None and observation.pk == latest_before.pk:
         messages.info(
             request,
-            "The latest available reference matches the most recent stored observation.",
+            "The rate has not changed since your last check.",
         )
     else:
         messages.success(
             request,
-            "Reference rate re-checked. The original saved observation remains unchanged.",
+            "New rate added. The one you saved stays to compare with.",
         )
     return redirect("saved_scenario_detail", scenario_id=scenario.pk)
 
@@ -1419,5 +1390,5 @@ def delete_saved_scenario(request: HttpRequest, scenario_id: int) -> HttpRespons
         user=request.user,
     )
     scenario.delete()
-    messages.success(request, "Saved scenario removed from your account.")
+    messages.success(request, "Removed from your account.")
     return redirect("saved_state")

@@ -1,4 +1,5 @@
 import { enhanceDeferredLandmarks } from "./behaviors/deferred-landmarks";
+import { fillDeviceTimeZone } from "./behaviors/device-time-zone";
 import { enhanceVoicePhrases } from "./behaviors/voice-phrase";
 
 type EnhancementRoot = Document | Element;
@@ -95,6 +96,7 @@ function loadRateCharts(root: EnhancementRoot): void {
 export function loadEnhancements(root: EnhancementRoot = document): void {
   enhanceDeferredLandmarks(root);
   enhanceVoicePhrases(root);
+  fillDeviceTimeZone(root);
   loadCurrentConverter(root);
   loadLocalSavedState(root);
   loadDeviceTrips(root);
