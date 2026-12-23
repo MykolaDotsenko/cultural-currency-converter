@@ -50,10 +50,15 @@ def _assert_shell_integrity(page: Page) -> None:
             };
         }"""
     )
-    if "system-ui" not in font_state["family"] or font_state["font_resources"]:
+    unexpected_fonts = [
+        name
+        for name in font_state["font_resources"]
+        if "/static/build/assets/newsreader-display-latin-" not in name
+    ]
+    if "system-ui" not in font_state["family"] or unexpected_fonts:
         raise RuntimeError(
-            "Quiet Atlas typography must use the stable system stack without "
-            f"runtime webfont requests: {font_state!r}"
+            "Quiet Atlas body text must use the system stack, and the only web font may be "
+            f"the self-hosted display face: {font_state!r}"
         )
 
     overflow = page.evaluate(

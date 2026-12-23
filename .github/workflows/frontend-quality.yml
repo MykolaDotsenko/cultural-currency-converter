@@ -77,7 +77,7 @@ jobs:
       - name: Verify production asset public base
         run: |
           node --input-type=module -e "
-            import { readdirSync, readFileSync } from 'node:fs';
+            import { readdirSync, readFileSync, statSync } from 'node:fs';
             const cssFiles = readdirSync('static/build/assets').filter((name) => name.endsWith('.css'));
             const fontUrls = cssFiles.flatMap((name) => {
               const css = readFileSync('static/build/assets/' + name, 'utf8');
@@ -85,9 +85,16 @@ jobs:
                 match[1].replace(/^['\"']|['\"']$/g, ''),
               );
             });
-            if (fontUrls.length > 0) {
-              throw new Error(
-                'Production CSS must not trigger runtime webfont requests: ' + fontUrls.join(', '),
-              );
+            // ADR-028 allows one self-hosted display face in two small files and nothing else.
+            const allowed = /^\/static\/build\/assets\/newsreader-display-latin-(?:core|ext)-[\w-]+\.woff2\$/;
+            const unexpected = fontUrls.filter((url) => !allowed.test(url));
+            if (unexpected.length > 0 || fontUrls.length !== 2) {
+              throw new Error('Unexpected webfonts in production CSS: ' + fontUrls.join(', '));
+            }
+            for (const url of fontUrls) {
+              const size = statSync('static/build/assets/' + url.split('/').pop()).size;
+              if (size > 40 * 1024) {
+                throw new Error(url + ' is ' + size + ' bytes; the limit is 40 KiB');
+              }
             }
           "
