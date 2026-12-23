@@ -404,6 +404,28 @@ A plausible future freemium boundary is:
 
 Affiliate or partner revenue may be explored only when it does not bias factual guidance or weaken trust. Commercial relationships must never determine which rate, payment warning or local-money recommendation is presented as factual truth.
 
+## Market position
+
+Reviewed on 23 December 2026 from search results only. Competitor pages could not be opened from the working environment, so their claims are second-hand and unverified. Repeat this review with the products in hand before using it in public claims.
+
+| Idea | Already offered by others | What we add |
+| --- | --- | --- |
+| What a sum buys abroad | [EZ Currency Calculator](https://ezcurrencycalculator.com/world) for 28 countries, [Pack Lightly](https://pack-lightly.com/tool/currency-converter/) with days a budget lasts, [Timm's Travel](https://timmstravel.com/tools/currency-converter) | home and destination in pairs, each price with source and date |
+| How to pay and tip | [Cash by Country](https://cashbycountry.com/), [Convertz](https://convertz.app/countries) for 49 countries | the advice sits beside the person's own sum and trip |
+| Is this price fair | [Fair Price](https://fairprice.tech/), from an AI estimate and traveller reports | planned (T-04): a dated published range, no AI estimate |
+| Money in the past | [navid.me](https://navid.me/free-tools/inflation-calculator) for 187 countries, [RealWorth](https://www.realworth.io/) with salaries | 27 countries, but across a border, with period photographs and a game |
+| Daily trip cost | [TravelBudget](https://travelbudget.co/) for 68 cities | planned (T-02): an answer for the person's own sum |
+
+**Reading:** no single idea is unique. We found nobody joining present value, value at home, value in the past, payment advice and a saved trip around one sum. That join is the position.
+
+| Judgement, 0–100 | Now | After T-01–T-23 | With P-01–P-03 as well |
+| --- | --- | --- | --- |
+| Uniqueness of the whole | 72 | 82 | 90 |
+| Appeal and usefulness | 75 | 90 | 93 |
+| Hard to copy | 45 | 60 | 78 |
+
+These are judgements, not measurements. The gain in uniqueness is smaller than the gain in appeal, because most planned tasks (search pages, languages, sign-in, reminders) are normal elsewhere. Competitors cover more countries. The lasting advantage would be our own dated price data (P-01), the care in presentation and the trust in sources.
+
 ## Non-goals
 
 The product is not intended to be:

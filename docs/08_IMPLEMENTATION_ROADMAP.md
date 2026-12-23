@@ -81,6 +81,23 @@ The remaining premium/product priorities are narrower:
 
 Do not add images simply to increase visual density, and do not duplicate backend truth in frontend-only state.
 
+## Product review, 23 December 2026
+
+The owner's four concept documents were compared with the code and the running application. The list below replaces guesswork about what is missing. Each task has a specification in [Feature specifications](11_FEATURE_SPECS.md); this section owns order and status. Nothing in it is approved for work until the owner says so.
+
+**Shipped, with the review's score for distinctiveness and appeal:** what a sum buys at home and there (97), time machine with period photographs and a daily guess (96), trip with budget and spending (92), how to pay (91), two countries on screen with at least five photographs each (90), comparing two places and one amount in several (88), camera reading a price (87), payment estimate after fees (85), guides and Explore (84), offline copy (82), prepared questions with grounded answers (80), rate history (78), online purchase (76), typed or spoken phrase (74), share cards (72), saved items and history (70).
+
+| Wave | Tasks | Why now |
+| --- | --- | --- |
+| 0 | T-01 launch on a persistent database | nothing reaches users without it |
+| 1 | T-02 "Is it enough?", T-05 more price kinds, T-04 camera price check, T-03 currency stories | the strongest gain in uniqueness |
+| 2 | T-08 public pages, T-10 share a comparison, T-09 collections, T-15 what next, T-17 measurement | people find the product, share it, and we learn |
+| 3 | T-16 holidays and figures, T-14 before-you-go check, T-07 push and email | reasons to return before a trip |
+| 4 | T-06 more cities, T-13 Ukraine, T-11 languages, T-12 own question | wider reach |
+| 5 | T-18 Google/Apple sign-in, T-20 trip cover, T-21 dark theme, T-22 presentation page, T-19 Pro, T-23 partner links | after evidence of return |
+
+T-02, T-04, T-09 and T-12 depend on [ADR-030](09_ADR_LOG.md#adr-030--a-bounded-answer-about-enough-usual-and-further), which is proposed and not yet accepted.
+
 ## Next: high-value product expansion
 
 After the premium visual pass, implement the strongest remaining concepts from the original project vision. This queue contains only features that currently score **60/100 or higher** for combined user usefulness and product distinctiveness. The scores are planning aids, not permanent requirements; re-evaluate them if user evidence or implementation cost changes materially.
