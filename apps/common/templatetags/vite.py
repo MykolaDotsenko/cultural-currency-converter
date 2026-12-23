@@ -204,6 +204,8 @@ def _render_production_asset(entry: str) -> SafeString:
 
     if __import__("os").environ.get("NO_FONT_PRELOAD"):
         font_tags = format_html_join("", "{}", ())
+    if __import__("os").environ.get("NO_FONT_PRELOAD"):
+        font_tags = format_html_join("", "{}", ())
     parts = [part for part in (font_tags, stylesheet_tags, script_tag, preload_tags) if part]
     return format_html_join("\n", "{}", ((part,) for part in parts))
 
