@@ -372,6 +372,45 @@ A country guide showed one landmark and then only text and prices, and a city gu
 
 **Revisit when:** the image files pass about 40 MB, or editors need to change them without a release.
 
+## ADR-030 — A bounded answer about enough, usual and further
+
+**Status:** proposed, waits for the product owner
+
+People come with "Is this enough?", "Is this price normal?" and "Where does it go further?". Current rules forbid an affordability label, a ranking and free text to AI, so the product shows the evidence and leaves the conclusion to the reader. The product review of December 2026 rated these answers among the largest missing features.
+
+**Proposed decision:** allow four narrow answers and nothing wider.
+
+- **Enough (T-02):** four levels computed from the daily amount per person against a visible reference day: not enough below its low end, tight up to its high end, moderate up to 1.5 times the high end, comfortable above. No level when any part has no reviewed price.
+- **Usual (T-04):** below, within or above a published range for one item in one place.
+- **Further (T-09):** order by one named item, one amount and comparable dates, never by an overall cost of living.
+- **Own question (T-12):** free text may only choose among intents the server already defines.
+
+**What stays:** rules in code decide, AI only words the result. Source, date and coverage stay beside the answer. No advice on when to exchange, no judgement about sellers.
+
+**Why the earlier reasoning may no longer win:** the ban protected against guessed answers when little was reviewed. All 30 countries now have reviewed price examples, and an answer that names its evidence and its gaps is more honest than a page that leaves people to guess.
+
+**Risk:** 1.5 is a judgement, not a measured limit. Examples are few, and many come from crowdsourced sources. Test the wording with real people before wide release.
+
+**On acceptance:** update the affected sentences in the product specification, `INTEGRATIONS_AI_MEDIA.md` and the AI instructions in `apps/exchange/ai/contextual.py` in the same change as the first feature. Until then the current rules apply.
+
+## ADR-031 — A family's words travel in the link, not in the database
+
+**Status:** active
+
+A family sum is worth sending only with the words that belong to it: whose money it was and what it was for. That is the first free text from visitors that other people can read.
+
+**Decision:** nothing is published or stored when someone shares. The server checks the words, signs them together with the country, year and sum, and returns them inside the link. Whoever has the link can read them; without the link they are nowhere. The person first sees the exact page others will see. No account is needed.
+
+**Limits:** 60 characters for whose it was and 160 for the story, one line each, no markup, no control or direction characters. Pages are kept out of search and shared caches. No AI reads or writes the words. Our own logs record the path without the query (`scripts/render-start.sh`); the hosting provider's router may still log full addresses, which is outside our control.
+
+**Reports:** anyone with the link can report it. The words disappear at once for every copy of that link, the sum stays, and a moderator restores or keeps them hidden in the admin. Restored words are not hidden again by a second report. One address may send ten reports in ten minutes.
+
+**What this costs:** a link cannot be edited, and the sender cannot withdraw it except by reporting it. It is long. A changed signing key ends all old links. The page tells people that anyone with the link can read the words.
+
+**Rejected:** a table of shared stories, which would need retention, deletion and ownership rules for people without accounts; words in a plain query string, which anyone could alter on our domain.
+
+**Revisit when:** people ask to edit or withdraw a shared page, or reports show abuse.
+
 ## Adding/changing a decision
 
 Create or update an ADR when a change affects a durable project-wide choice.

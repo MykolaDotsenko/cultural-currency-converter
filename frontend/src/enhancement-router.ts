@@ -1,5 +1,7 @@
 import { enhanceDeferredLandmarks } from "./behaviors/deferred-landmarks";
 import { fillDeviceTimeZone } from "./behaviors/device-time-zone";
+import { enhanceShareCards } from "./behaviors/share-card";
+import { enhanceUsualDay } from "./behaviors/usual-day";
 import { enhanceVoicePhrases } from "./behaviors/voice-phrase";
 
 type EnhancementRoot = Document | Element;
@@ -13,7 +15,7 @@ let deviceTripsModule: Promise<typeof import("./behaviors/device-trips")> | null
 let rateChartModule: Promise<typeof import("./behaviors/rate-chart")> | null = null;
 let barcodeScannerModule: Promise<typeof import("./behaviors/shopping-barcode-scanner")> | null =
   null;
-let shareCardModule: Promise<typeof import("./behaviors/share-card")> | null = null;
+let familySumModule: Promise<typeof import("./behaviors/family-sum")> | null = null;
 
 function contains(root: EnhancementRoot, selector: string): boolean {
   if (root instanceof Element && root.matches(selector)) return true;
@@ -75,13 +77,13 @@ function loadShoppingBarcodeScanner(root: EnhancementRoot): void {
     .catch((error: unknown) => reportEnhancementFailure("Shopping barcode scanner", error));
 }
 
-function loadShareCards(root: EnhancementRoot): void {
-  if (!contains(root, "[data-share-card]")) return;
+function loadFamilySum(root: EnhancementRoot): void {
+  if (!contains(root, "[data-family-words], [data-print-page]")) return;
 
-  shareCardModule ??= import("./behaviors/share-card");
-  void shareCardModule
-    .then((module) => module.enhanceShareCards())
-    .catch((error: unknown) => reportEnhancementFailure("Share card", error));
+  familySumModule ??= import("./behaviors/family-sum");
+  void familySumModule
+    .then((module) => module.enhanceFamilySum())
+    .catch((error: unknown) => reportEnhancementFailure("Family sum", error));
 }
 
 function loadRateCharts(root: EnhancementRoot): void {
@@ -97,11 +99,14 @@ export function loadEnhancements(root: EnhancementRoot = document): void {
   enhanceDeferredLandmarks(root);
   enhanceVoicePhrases(root);
   fillDeviceTimeZone(root);
+  // Small and needed on many pages: a separate request each would cost more than their bytes.
+  enhanceShareCards();
+  enhanceUsualDay();
   loadCurrentConverter(root);
   loadLocalSavedState(root);
   loadDeviceTrips(root);
   loadOfflineTrip(root);
-  loadShareCards(root);
+  loadFamilySum(root);
   loadRateCharts(root);
   loadShoppingBarcodeScanner(root);
 }
@@ -114,6 +119,8 @@ document.addEventListener("htmx:afterSwap", () => {
   // cheap and keeps demand-loaded enhancement discovery deterministic.
   loadEnhancements(document);
 });
+
+document.addEventListener("htmx:historyRestore", () => loadEnhancements(document));
 
 document.addEventListener("htmx:beforeCleanupElement", (event) => {
   if (!rateChartModule) return;

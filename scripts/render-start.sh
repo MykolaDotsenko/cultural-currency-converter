@@ -47,9 +47,12 @@ fi
 # Never run automatically seeded writes in ordinary deploys or restarts.
 python manage.py check_reference_catalog
 
+# %(U)s is the path alone. The default format would also record the query and the referring page,
+# and a shared family sum carries the family's own words in its query.
 exec gunicorn config.wsgi:application \
   --bind "0.0.0.0:${PORT:-10000}" \
   --workers "${WEB_CONCURRENCY:-2}" \
   --timeout 120 \
   --access-logfile - \
+  --access-logformat '%(h)s %(t)s "%(m)s %(U)s %(H)s" %(s)s %(b)s %(M)sms' \
   --error-logfile -

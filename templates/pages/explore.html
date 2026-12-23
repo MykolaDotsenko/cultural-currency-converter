@@ -285,6 +285,34 @@
           <a class="qa-primary-button" href="{% url 'time_machine' %}">Take today’s trip</a>
         </div>
       </section>
+      <section class="qa-saved-section"
+               id="your-own-life"
+               aria-labelledby="explore-own-title">
+        <div class="qa-saved-section__heading">
+          <div>
+            <p class="qa-foundation-kicker">Make it yours</p>
+            <h2 id="explore-own-title">Start from your own life.</h2>
+          </div>
+        </div>
+        <ul class="qa-own-life">
+          <li>
+            <h3><a href="{% url 'usual_day' %}" data-usual-day-link>Your usual day, there</a></h3>
+            <p>Your coffees, meals and rides, priced at home and in another city.</p>
+          </li>
+          <li>
+            <h3><a href="{% url 'money_feel' %}">Read prices in your head</a></h3>
+            <p>One easy rule and five quick guesses, so the phone stays in your pocket.</p>
+          </li>
+          <li>
+            <h3><a href="{% url 'trip_in_year' %}">Your trip in another year</a></h3>
+            <p>Take the budget of your next trip to 1985 and see how far it goes.</p>
+          </li>
+          <li>
+            <h3><a href="{% url 'family_sum' %}">A sum your family remembers</a></h3>
+            <p>A first pay or a wedding gift: what it buys today, on a page to keep.</p>
+          </li>
+        </ul>
+      </section>
       <section class="qa-saved-section qa-explore-decision"
                id="decision-view"
                aria-labelledby="explore-same-amount-title">

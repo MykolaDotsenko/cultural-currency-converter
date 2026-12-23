@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from apps.countries.models import Country, Currency
 from apps.culture.explore_ai import available_explore_explanation_intents
+from apps.culture.family_sum import MAX_STORY, MAX_WHOSE, clean_words
 from apps.culture.money_history import MONEY_COUNTRIES, load_money_history
 from apps.culture.story import StoryRequest
 from apps.culture.time_machine import DIRECTION_NOW, DIRECTION_THEN, year_range
@@ -141,14 +142,15 @@ class TimeMachineForm(forms.Form):
         self.fields["country"].choices = choices
         # Rates are recorded against the US dollar, so the United States has no row of its own.
         rates = {"US", *load_money_history().exchange_rates}
-        self.fields["to"].choices = [
-            ("", "Choose for me"),
-            *((code, name) for code, name in choices if code in rates),
-        ]
-        for name in ("country", "direction", "to"):
+        if "to" in self.fields:
+            self.fields["to"].choices = [
+                ("", "Choose for me"),
+                *((code, name) for code, name in choices if code in rates),
+            ]
+        for name in {"country", "direction", "to"} & self.fields.keys():
             self.fields[name].widget.attrs["class"] = "qa-native-select"
         for name in ("year", "amount"):
-            self.fields[name].widget.attrs["class"] = "qa-native-input"
+            self.fields[name].widget.attrs["class"] = "qa-text-input"
         self.fields["year"].widget.attrs.update(
             {"min": min(year_range(code)[0] for code in MONEY_COUNTRIES), "inputmode": "numeric"}
         )
@@ -175,6 +177,88 @@ class TimeMachineForm(forms.Form):
             )
             try:
                 amount = parse_amount_text(cleaned["amount"], minor_units=era.minor_units)
+            except forms.ValidationError as exc:
+                self.add_error("amount", exc)
+            else:
+                if amount <= 0:
+                    self.add_error("amount", "Enter an amount above zero.")
+                cleaned["amount"] = amount
+        return cleaned
+
+
+class FamilySumForm(TimeMachineForm):
+    """The sum itself. It may appear in an address; the words never do."""
+
+    direction = None
+    to = None
+
+    field_order = ("country", "year", "amount")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["amount"].label = "Amount, in the money of that year"
+
+
+class FamilyWordsForm(FamilySumForm):
+    """The sum with the words someone has chosen to share."""
+
+    whose = forms.CharField(label="Whose money was it?", max_length=MAX_WHOSE, required=False)
+    story = forms.CharField(label="What was it for?", max_length=MAX_STORY, required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name in ("whose", "story"):
+            self.fields[name].widget.attrs.update({"class": "qa-text-input", "autocomplete": "off"})
+
+    def clean_whose(self) -> str:
+        return clean_words(self.cleaned_data["whose"], MAX_WHOSE)
+
+    def clean_story(self) -> str:
+        return clean_words(self.cleaned_data["story"], MAX_STORY)
+
+
+class TripInYearForm(forms.Form):
+    """Home, destination and today's budget. A missing or odd year falls back to a good one."""
+
+    home = forms.ChoiceField(
+        label="You live in", error_messages={"required": "Choose your country."}
+    )
+    there = forms.ChoiceField(label="You go to", error_messages={"required": "Choose a country."})
+    amount = forms.CharField(
+        label="Your budget today", max_length=24, error_messages={"required": "Enter an amount."}
+    )
+    year = forms.IntegerField(
+        label="Year", required=False, error_messages={"invalid": "Enter a year such as 1985."}
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        choices = sorted(
+            ((code, country.name) for code, country in MONEY_COUNTRIES.items()),
+            key=lambda choice: choice[1],
+        )
+        for name in ("home", "there"):
+            self.fields[name].choices = [("", "Choose a country"), *choices]
+            self.fields[name].widget.attrs["class"] = "qa-native-select"
+        for name, mode in (("amount", "decimal"), ("year", "numeric")):
+            self.fields[name].widget.attrs.update(
+                {"class": "qa-text-input", "inputmode": mode, "autocomplete": "off"}
+            )
+
+    # Short names keep the address readable: ?from=FI&to=JP.
+    def add_prefix(self, field_name: str) -> str:
+        return {"home": "from", "there": "to"}.get(field_name, field_name)
+
+    def clean(self):
+        cleaned = super().clean()
+        home = MONEY_COUNTRIES.get(cleaned.get("home", ""))
+        if home is not None and home.iso2 == cleaned.get("there"):
+            self.add_error("there", "Choose two different countries.")
+        if home is not None and "amount" in cleaned:
+            try:
+                amount = parse_amount_text(
+                    cleaned["amount"], minor_units=home.current_era.minor_units
+                )
             except forms.ValidationError as exc:
                 self.add_error("amount", exc)
             else:

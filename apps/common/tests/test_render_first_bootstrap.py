@@ -154,3 +154,12 @@ def test_existing_records_are_refused_by_atomic_bootstrap(tmp_path: Path) -> Non
     # atomic transaction. Its failed invocation must prevent Gunicorn.
     assert any("bootstrap_empty_deployment" in call for call in commands)
     assert not any("gunicorn" in call for call in commands)
+
+
+def test_the_server_log_never_records_what_an_address_asks_for():
+    script = _START.read_text()
+    log_format = script.split("--access-logformat", 1)[1].splitlines()[0]
+
+    # %(r)s, %(q)s and %(f)s hold the query, where a shared family sum keeps its words.
+    assert "%(U)s" in log_format
+    assert not any(field in log_format for field in ("%(r)s", "%(q)s", "%(f)s"))

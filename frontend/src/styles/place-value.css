@@ -142,3 +142,41 @@
     color: CanvasText;
   }
 }
+
+/* The person's own day comes after how to pay, as one sentence and a few ways on. */
+.qa-place-value__day {
+  display: grid;
+  gap: var(--qa-space-3);
+  justify-items: start;
+  margin-block-start: var(--qa-space-6);
+  padding-inline-start: var(--qa-space-5);
+  border-inline-start: 3px solid var(--qa-accent-metal);
+}
+
+.qa-shell .qa-place-value__day > * {
+  margin: 0;
+}
+
+/* Quiet links: the practical steps below stay the louder choice. */
+.qa-place-value__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--qa-space-5);
+}
+
+.qa-place-value__link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  color: var(--color-brand);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.qa-place-value__day strong {
+  font-family: var(--font-display);
+  font-size: 1.25em;
+  font-weight: 500;
+  white-space: nowrap;
+}

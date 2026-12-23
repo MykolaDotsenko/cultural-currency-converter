@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% load vite %}
+{% block title %}
+  {% if trip %}{{ trip.amount }} to {{ trip.there_place }} in {{ trip.year }} · Cultural Currency{% else %}Your trip in another year · Cultural Currency{% endif %}
+{% endblock %}
+{% block head_meta %}
+  <meta name="description"
+        content="Take the budget of your next trip to the same country in another year and see how far it would have gone.">
+  {% if trip %}
+    <meta property="og:title"
+          content="My {{ trip.amount }} trip to {{ trip.there_place }}, had I gone in {{ trip.year }}">
+    <meta property="og:description"
+          content="{{ trip.exchanged_then }} then: as much as {{ trip.worth_today }} buys there now.">
+  {% endif %}
+  <meta property="og:type" content="website">
+  {% include "components/media/social_preview_meta.html" %}
+  {% vite_asset "frontend/src/styles/pages/time-stories.css" %}
+{% endblock %}
+{% block content %}
+  <p id="trip-in-year-status" class="qa-visually-hidden" role="status">
+    {% if trip %}In {{ trip.year }}, {{ trip.amount }} of today became {{ trip.exchanged_then }} in {{ trip.there_place }}, as much as {{ trip.worth_today }} buys there now.{% endif %}
+  </p>
+  <div id="trip-in-year-view" class="qa-story-page">
+    {% if trip %}
+      <section class="qa-year-trip"
+               data-country-theme="{{ trip.theme }}"
+               aria-labelledby="trip-in-year-title">
+        {% if trip.scene %}
+          {% include "components/country/landmark_cover.html" with scene=trip.scene modern_photo=trip.modern_photo modifier="year-trip" sizes="(min-width: 60rem) 34rem, 100vw" %}
+        {% endif %}
+        <div class="qa-year-trip__body">
+          <h1 id="trip-in-year-title">
+            {% if example %}A trip{% else %}Your trip{% endif %} to {{ trip.there_place }}, had you gone in
+            <span class="qa-year-trip__year">{{ trip.year }}</span>
+          </h1>
+          {% if trip.missing_year %}
+            <p class="qa-story-page__note">There is no exchange rate for {{ trip.missing_year }}, so this is the nearest year that has one.</p>
+          {% endif %}
+          <p class="qa-year-trip__sum">
+            Your {{ trip.amount }} would have been about
+            <strong>{{ trip.exchanged_then }}</strong>
+          </p>
+          <p class="qa-year-trip__insight">That bought what {{ trip.worth_today }} buys there now. {{ trip.insight }}</p>
+        </div>
+      </section>
+      <nav class="qa-year-trip__years"
+           aria-label="Go in another year"
+           hx-target="#trip-in-year-view"
+           hx-select="#trip-in-year-view"
+           hx-select-oob="#trip-in-year-status:innerHTML"
+           hx-swap="outerHTML transition:true show:none"
+           hx-push-url="true">
+        <ul>
+          {% if trip.previous %}
+            <li>
+              <a id="year-previous"
+                 class="qa-secondary-button"
+                 href="{{ trip.previous.url }}"
+                 hx-get="{{ trip.previous.url }}"><span aria-hidden="true">←</span> {{ trip.previous.year }}</a>
+            </li>
+          {% endif %}
+          {% if trip.next %}
+            <li>
+              <a id="year-next"
+                 class="qa-secondary-button"
+                 href="{{ trip.next.url }}"
+                 hx-get="{{ trip.next.url }}">{{ trip.next.year }} <span aria-hidden="true">→</span></a>
+            </li>
+          {% endif %}
+        </ul>
+        <ul>
+          {% for stop in trip.stops %}
+            <li>
+              <a id="year-stop-{{ stop.year }}"
+                 class="qa-year-trip__stop"
+                 href="{{ stop.url }}"
+                 hx-get="{{ stop.url }}"
+                 {% if stop.current %}aria-current="true"{% endif %}>{{ stop.year }}</a>
+            </li>
+          {% endfor %}
+        </ul>
+      </nav>
+      <ol class="qa-year-trip__steps" aria-label="How the money travelled">
+        <li>
+          <h2>At home</h2>
+          <p class="qa-year-trip__figure">about {{ trip.home_then }}</p>
+          <p>
+            In {{ trip.year }} this bought in {{ trip.home_place }} what {{ trip.amount }} buys now.
+            {% if trip.money_changed %}People still paid in {{ trip.home_money }}.{% endif %}
+          </p>
+        </li>
+        <li>
+          <h2>Across the border</h2>
+          <p class="qa-year-trip__figure">about {{ trip.exchanged_then }}</p>
+          <p>At the average rate of {{ trip.year }}, without fees.</p>
+        </li>
+        <li>
+          <h2>If you went now</h2>
+          <p class="qa-year-trip__figure">about {{ trip.exchanged_today }}</p>
+          <p>The same budget at the average rate of {{ trip.today_year }}. In {{ trip.year }} it bought what {{ trip.worth_today }} buys.</p>
+        </li>
+      </ol>
+      {% with card=trip %}
+        {% include "components/share_actions.html" with share_title="My trip in another year" share_text=card.exchanged_then picture_url=card.picture_url picture_name="my-trip.jpg" %}
+      {% endwith %}
+    {% else %}
+      <header class="qa-story-page__intro">
+        <h1>Your trip in another year</h1>
+        <p class="qa-foundation-lede">
+          {% if unavailable %}
+            We have no yearly exchange rates for {{ unavailable.place }}, so this trip cannot be taken back in time.
+          {% elif needs_home %}
+            One question first: which country do you live in? Several countries share the euro, and prices moved differently in each.
+          {% else %}
+            Take the budget of your next trip to the same country in another year.
+          {% endif %}
+        </p>
+        {% if unavailable %}
+          <p><a href="{% url 'time_machine' %}?country={{ unavailable.code }}&amp;year=1994&amp;amount=100">See what money was worth inside {{ unavailable.place }}</a></p>
+        {% endif %}
+      </header>
+    {% endif %}
+    <section class="qa-story-page__card" aria-labelledby="trip-in-year-form-title">
+      <h2 id="trip-in-year-form-title">{% if example %}Put in your own trip{% elif trip %}Change the trip{% else %}Your trip{% endif %}</h2>
+      <form method="get"
+            action="{% url 'trip_in_year' %}"
+            class="qa-story-page__form">
+        {% if form.errors and not needs_home %}
+          <div class="qa-inline-alert qa-inline-alert--error"
+               id="trip-in-year-errors"
+               role="alert">
+            <h3>Check these details</h3>
+            <ul>
+              {% for field in form %}
+                {% for error in field.errors %}
+                  <li>
+                    <a href="#{{ field.id_for_label }}">{{ field.label }}: {{ error }}</a>
+                  </li>
+                {% endfor %}
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+        {% for field in form %}
+          <label class="qa-field{% if field.errors and not needs_home %} qa-field--error{% endif %}">
+            <span class="qa-field__label">{{ field.label }}</span>
+            {{ field }}
+          </label>
+        {% endfor %}
+        <button class="qa-primary-button" type="submit">Go there then</button>
+      </form>
+    </section>
+    {% if trip %}
+      <p class="qa-story-page__links">
+        <a href="{{ trip.home_story_url }}">What this money meant at home in {{ trip.year }}</a>
+        <a href="{% url 'family_sum' %}">Is there a sum your family remembers?</a>
+      </p>
+      <details class="qa-tool-panel">
+        <summary class="qa-tool-panel__toggle">How we worked this out</summary>
+        <p>
+          We take your budget back to {{ trip.year }} by the change in shop prices at home, exchange it at the average
+          rate of that year, and then compare prices in {{ trip.there_place }} between {{ trip.year }} and {{ trip.today_year }}, the
+          latest full year on record. It is an estimate of ordinary shop prices, not of fares, hotels or how well
+          people lived. Your saved trip and its rate are not changed.
+        </p>
+        <ul>
+          <li>Prices: <a href="https://data.worldbank.org/indicator/FP.CPI.TOTL">World Bank</a>, consumer price index from the IMF, CC BY 4.0</li>
+          <li>Yearly exchange rates: <a href="https://www.federalreserve.gov/releases/h10/">US Federal Reserve, H.10</a>, averaged by us from monthly rates</li>
+        </ul>
+      </details>
+    {% endif %}
+  </div>
+{% endblock %}

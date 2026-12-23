@@ -2,6 +2,10 @@
 const SHAREABLE_PATHS = new Map([
   ["/share/conversion/", "snapshot"],
   ["/time-machine/", "ask"],
+  ["/time-machine/trip/", "year"],
+  ["/time-machine/family/kept/", "t"],
+  ["/my-day/", "there"],
+  ["/money-feel/", "there"],
 ]);
 
 function sameOriginShareUrl(raw: string): string | null {
@@ -45,10 +49,14 @@ async function copyShareUrl(root: HTMLElement, url: string): Promise<void> {
   }
 }
 
+// Kept outside the page: a page restored by Back has new elements that need their handlers again.
+const ready = new WeakSet<HTMLElement>();
+
 export function enhanceShareCards(): void {
   for (const root of document.querySelectorAll<HTMLElement>("[data-share-card]")) {
-    if (root.dataset.shareEnhanced === "true") continue;
-    root.dataset.shareEnhanced = "true";
+    if (ready.has(root)) continue;
+    ready.add(root);
+    setStatus(root, "", "feedback");
 
     const url = sameOriginShareUrl(root.dataset.shareUrl ?? "");
     if (!url) {

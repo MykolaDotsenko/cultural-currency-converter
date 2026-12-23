@@ -434,3 +434,16 @@
     background: CanvasText;
   }
 }
+
+.qa-before-you-go {
+  margin-block: var(--qa-space-6);
+}
+
+.qa-shell .qa-before-you-go > * {
+  margin: 0;
+}
+
+.qa-shell .qa-before-you-go > h2 {
+  margin-block-end: var(--qa-space-3);
+  font-size: var(--text-heading-3);
+}

@@ -18,6 +18,7 @@ from apps.countries.models import City, CountryCurrency, Currency
 from apps.culture.media import select_destination_media
 from apps.culture.presentation import build_destination_context_component
 from apps.culture.services import build_destination_context
+from apps.culture.trip_in_year_presentation import trip_in_year_link
 from apps.exchange.application import ConverterSubmissionCommand, run_converter_submission
 from apps.exchange.budget_presets import budget_presets_for_categories
 from apps.exchange.cache import HistoricalQuoteGateway, LatestQuoteGateway
@@ -37,6 +38,7 @@ from apps.exchange.providers.base import (
     FxProviderUnsupportedPair,
 )
 from apps.exchange.web.common import is_history_restore, is_htmx
+from apps.exchange.web.usual_day import result_day
 from apps.travel.home import build_returning_trip_home
 
 logger = logging.getLogger("cultural_currency.exchange")
@@ -301,6 +303,8 @@ def converter_view(
     historical_suggestions = []
     destination_context_component = None
     source_prices = []
+    usual_day = None
+    year_trip = None
     money_context = None
     response_status = 200
     form_valid = form.is_valid() if convert_requested else False
@@ -392,6 +396,27 @@ def converter_view(
                         },
                     )
 
+                if not result.quote.historical:
+                    year_trip = trip_in_year_link(
+                        home=source_country,
+                        there=destination_country,
+                        currency_code=result.quote.base_currency,
+                        amount=result.input_amount,
+                    )
+                try:
+                    usual_day = result_day(
+                        result,
+                        source_country=source_country,
+                        destination_country=destination_country,
+                        destination_city_slug=command.destination_city_slug,
+                        as_of=money_context.as_of,
+                    )
+                except (DatabaseError, DecimalException, ValueError) as exc:
+                    logger.warning(
+                        "converter_usual_day_unavailable",
+                        extra={"error_code": exc.__class__.__name__},
+                    )
+
     if convert_requested and not form_valid and request.method == "POST":
         response_status = 422
 
@@ -461,6 +486,8 @@ def converter_view(
         else ()
     )
     context["everyday_has_source"] = any(row.source for row in context["everyday_rows"])
+    context["usual_day"] = usual_day
+    context["year_trip"] = year_trip
     context["account_favourite_saved"] = account_favourite_saved
     context["account_recent_history_recorded"] = account_recent_history_recorded
 

@@ -36,6 +36,10 @@ const SURFACES = [
     path: "/story/?source_country=FI&source_currency=EUR&destination_country=JP&destination_currency=JPY&selected_date=2026-09-21&historical=0",
   },
   { name: "time-machine", path: "/time-machine/?country=FI&year=1972&amount=100" },
+  { name: "usual-day", path: "/my-day/?home=FI:helsinki&there=JP:tokyo&coffee=2&lunch=1&rides=2" },
+  { name: "money-feel", path: "/money-feel/?home=FI:helsinki&there=JP:tokyo" },
+  { name: "trip-in-year", path: "/time-machine/trip/?from=FI&to=JP&amount=600&year=1971" },
+  { name: "family-sum", path: "/time-machine/family/?country=IT&year=1965&amount=80000" },
   { name: "saved-state", path: "/saved/" },
   { name: "account-login", path: "/accounts/login/" },
   { name: "account-signup", path: "/accounts/signup/" },
@@ -268,7 +272,20 @@ async function assertNoHorizontalOverflow(page, label) {
   );
 }
 
+/** Contrast can only be judged once a card has finished fading in. */
+async function waitForFinishedMotion(page) {
+  await page.evaluate(() =>
+    Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((motion) => motion.effect?.getComputedTiming().endTime !== Infinity)
+        .map((motion) => motion.finished),
+    ),
+  );
+}
+
 async function assertAxe(page, label) {
+  await waitForFinishedMotion(page);
   // axe normally merges results of several frames in a spare blank page. In Firefox that page
   // sometimes never answers and holds the run. No page here has frames, so the same rules can run
   // in the page itself.
@@ -1023,6 +1040,7 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
   const sourceDialog = page.locator('[data-picker-dialog="source"]');
   const viewport = page.viewportSize();
   if (viewport && viewport.width <= 480) {
+    await waitForFinishedMotion(page);
     const dialogBox = await sourceDialog.boundingBox();
     assert(
       dialogBox &&
@@ -3715,6 +3733,89 @@ async function assertTimeMachineFlow(page, consoleErrors) {
   consoleErrors.splice(0, consoleErrors.length, ...unexpected);
 }
 
+async function assertUsualDayFlow(page, consoleErrors) {
+  await page.locator("#more-coffee").click();
+  const title = page.locator("#usual-day-sum-title");
+  await title.getByText("3 coffees").waitFor();
+  await waitForSettledPage(page);
+  assert(
+    (await page.evaluate(() => document.activeElement?.id)) === "more-coffee",
+    "usual-day: changing a count lost keyboard focus",
+  );
+  await assertAxe(page, "usual-day/changed");
+
+  // Back restores the page from memory; its buttons have to work again.
+  await page.goBack();
+  await title.getByText("2 coffees").waitFor();
+  await page.locator("[data-usual-day-forget]").click();
+  await page.getByText("Forgotten.", { exact: false }).waitFor();
+
+  // A mistake is named in place of the old answer. The browser reports the 422 as an error.
+  await page.locator("[name=there]").selectOption("FI:helsinki");
+  await page.locator("#usual-day-errors").waitFor();
+  assert((await title.count()) === 0, "usual-day: an old answer stayed beside a mistake");
+  await assertAxe(page, "usual-day/error");
+  const unexpected = consoleErrors.filter((text) => !text.includes("422"));
+  consoleErrors.splice(0, consoleErrors.length, ...unexpected);
+  await page.locator("[name=there]").selectOption("JP:tokyo");
+  await title.getByText("2 coffees").waitFor();
+  await page.locator("#more-coffee").click();
+  await title.getByText("3 coffees").waitFor();
+  await waitForSettledPage(page);
+
+  // The day belongs to the person, so another city opens with it.
+  await page.goto(`${BASE_URL}/my-day/?there=GB`, { waitUntil: "load" });
+  await page.waitForURL(/coffee=3/);
+  await title.getByText("3 coffees").waitFor();
+  await page.locator("[data-usual-day-forget]").click();
+  await page.getByText("Forgotten.", { exact: false }).waitFor();
+  await waitForSettledPage(page);
+}
+
+async function assertMoneyFeelFlow(page) {
+  for (let guess = 1; guess <= 5; guess += 1) {
+    const option = page.locator(`#guess-${(guess % 3) + 1}`);
+    if ((await option.count()) === 0) break;
+    const address = page.url();
+    await option.click();
+    await page.waitForURL((url) => url.toString() !== address);
+    await page.locator(".qa-feel__feedback").first().waitFor();
+    await waitForSettledPage(page);
+    if (guess === 1) await assertAxe(page, "money-feel/first-answer");
+  }
+  assert(/answers=\d{3,5}/.test(page.url()), `money-feel: guesses were lost: ${page.url()}`);
+  await assertAxe(page, "money-feel/finished");
+}
+
+async function assertTripInYearFlow(page) {
+  await page.locator("#year-next").click();
+  await page.waitForURL(/year=1972/);
+  await waitForSettledPage(page);
+  assert(
+    (await page.evaluate(() => document.activeElement?.id)) === "year-next",
+    "trip-in-year: changing the year lost keyboard focus",
+  );
+  await assertAxe(page, "trip-in-year/next-year");
+}
+
+async function assertFamilySumFlow(page) {
+  const words = "Grandmother\u2019s first pay";
+  await page.locator("[name=whose]").fill(words);
+  await page.locator("#keepsake-title").getByText(words).waitFor();
+  assert(!page.url().includes("whose"), "family-sum: words must not enter the page address");
+  await page.getByRole("button", { name: "See what others will see" }).click();
+  await page.waitForURL(/\/share\//);
+  await waitForSettledPage(page);
+  await assertAxe(page, "family-sum/preview");
+  await assertNoHorizontalOverflow(page, "family-sum/preview");
+
+  const link = await page.locator("[data-share-url]").getAttribute("data-share-url");
+  await page.goto(link ?? "", { waitUntil: "load" });
+  await page.locator("#keepsake-title").getByText(words).waitFor();
+  await waitForSettledPage(page);
+  await assertAxe(page, "family-sum/kept");
+}
+
 async function assertCityProfileQuality(page) {
   await page.getByRole("heading", { level: 1 }).waitFor();
 
@@ -4356,6 +4457,10 @@ const activeSurfaces =
           "explore",
           "city-money-profile",
           "time-machine",
+          "usual-day",
+          "money-feel",
+          "trip-in-year",
+          "family-sum",
           "money-culture-story",
           "saved-state",
           "rate-series",
@@ -4459,6 +4564,13 @@ try {
 
       if (surface.name === "time-machine" && ["wide-1440", "mobile-390"].includes(viewport.name)) {
         await assertTimeMachineFlow(page, consoleErrors);
+      }
+
+      if (["wide-1440", "mobile-390"].includes(viewport.name)) {
+        if (surface.name === "usual-day") await assertUsualDayFlow(page, consoleErrors);
+        if (surface.name === "money-feel") await assertMoneyFeelFlow(page);
+        if (surface.name === "trip-in-year") await assertTripInYearFlow(page);
+        if (surface.name === "family-sum") await assertFamilySumFlow(page);
       }
 
       if (surface.name === "money-culture-story" && viewport.name === "wide-1440") {

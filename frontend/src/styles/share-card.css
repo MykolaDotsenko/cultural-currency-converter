@@ -88,3 +88,38 @@
     border-color: CanvasText;
   }
 }
+
+/* One line of actions under a result: share, copy, save as a picture. */
+.qa-share-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qa-space-3);
+  align-items: center;
+}
+
+.qa-share-line > .qa-secondary-button:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+}
+
+.qa-share-line__status {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.qa-share-line__status:empty {
+  display: none;
+}
+
+.qa-text-button {
+  min-block-size: 2.75rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-brand);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}

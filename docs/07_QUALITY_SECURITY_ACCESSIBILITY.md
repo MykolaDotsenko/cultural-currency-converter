@@ -15,7 +15,7 @@ The current CI runs checks equivalent to:
 ```bash
 ruff format --check apps config scripts manage.py
 ruff check apps config scripts manage.py
-mypy apps/culture/price_quality.py apps/culture/city_health.py apps/exchange/domain.py apps/exchange/budget.py apps/exchange/comparison.py apps/exchange/money_context.py apps/exchange/payment_estimate.py apps/exchange/result_summary.py apps/exchange/providers/base.py apps/exchange/providers/frankfurter.py apps/travel/scenarios.py config/environment.py config/database.py config/cache.py config/csp.py config/ai.py integrations/gemini/client.py
+mypy apps/culture/price_quality.py apps/culture/city_health.py apps/exchange/domain.py apps/exchange/budget.py apps/exchange/comparison.py apps/exchange/head_rule.py apps/exchange/money_context.py apps/exchange/payment_estimate.py apps/exchange/result_summary.py apps/exchange/providers/base.py apps/exchange/providers/frankfurter.py apps/travel/scenarios.py config/environment.py config/database.py config/cache.py config/csp.py config/ai.py integrations/gemini/client.py
 djlint templates --check
 python manage.py check
 python manage.py makemigrations --check --dry-run
@@ -174,6 +174,8 @@ User-owned database rows should be queried/mutated through the authenticated own
 Cross-device recent history is opt-in. Disabling future recording should not unexpectedly delete existing history unless the user explicitly chooses deletion.
 
 Anonymous browser state should be described as local browser storage, not account sync. Signing in must not silently import browser-local My Places. Supported migration is an explicit user action, and a successful account commit must not be rolled back or misreported merely because later local cleanup fails.
+
+Words people write about their family (`/time-machine/family/`) stay in the browser tab until they ask for a link. The server checks and signs them, sends them back inside the link and keeps nothing. They are length-limited, stripped of control and direction characters and escaped. Shared pages are `noindex` and `no-store`, and our request logs, Gunicorn's included, hold the path without the query or the referring page. A report stores the words for a moderator and hides them at once; see ADR-031.
 
 ## Accessibility baseline
 

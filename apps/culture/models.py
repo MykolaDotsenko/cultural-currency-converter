@@ -707,3 +707,24 @@ class PublicHolidayObservation(models.Model):
     def __str__(self) -> str:
         scope = "national" if self.national_holiday else "subdivision"
         return f"{self.country.iso2} · {self.date} · {self.name} ({scope})"
+
+
+class FamilySumReport(models.Model):
+    """A shared family sum somebody asked us to look at. Written only when a person reports it."""
+
+    token_digest = models.CharField(max_length=64, unique=True, editable=False)
+    # The signed link itself, so a moderator can read what was reported.
+    token = models.TextField(editable=False)
+    reports = models.PositiveIntegerField(default=1, editable=False)
+    words_hidden = models.BooleanField(
+        default=True,
+        help_text="Hidden words are replaced by a short notice; the sum itself stays visible.",
+    )
+    first_reported_at = models.DateTimeField(auto_now_add=True)
+    last_reported_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ("-last_reported_at",)
+
+    def __str__(self) -> str:
+        return f"Family sum {self.token_digest[:12]}"

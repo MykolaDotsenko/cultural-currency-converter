@@ -24,12 +24,18 @@ from apps.exchange.web.gateways import (
     build_latest_quote_gateway,
 )
 from apps.exchange.web.history import historical_series_view
+from apps.exchange.web.money_feel import money_feel_picture_view, money_feel_view
 from apps.exchange.web.payment_estimate import payment_estimate_view
 from apps.exchange.web.picker import picker_options_view
 from apps.exchange.web.quick_phrase import quick_phrase_view
 from apps.exchange.web.same_amount import same_amount_destinations_view
 from apps.exchange.web.share import conversion_share_card_svg_view, conversion_share_card_view
 from apps.exchange.web.shopping import shopping_calculation_view
+from apps.exchange.web.usual_day import (
+    save_usual_day_view,
+    usual_day_picture_view,
+    usual_day_view,
+)
 from apps.travel.history import record_recent_conversion
 from apps.travel.queries import is_user_favourite
 
@@ -66,6 +72,26 @@ def same_amount_destinations(request: HttpRequest) -> HttpResponse:
         request,
         latest_gateway_factory=build_latest_quote_gateway,
     )
+
+
+def usual_day(request: HttpRequest) -> HttpResponse:
+    return usual_day_view(request, latest_gateway_factory=build_latest_quote_gateway)
+
+
+def usual_day_picture(request: HttpRequest) -> HttpResponse:
+    return usual_day_picture_view(request, latest_gateway_factory=build_latest_quote_gateway)
+
+
+def save_usual_day(request: HttpRequest) -> HttpResponse:
+    return save_usual_day_view(request)
+
+
+def money_feel(request: HttpRequest) -> HttpResponse:
+    return money_feel_view(request, latest_gateway_factory=build_latest_quote_gateway)
+
+
+def money_feel_picture(request: HttpRequest) -> HttpResponse:
+    return money_feel_picture_view(request, latest_gateway_factory=build_latest_quote_gateway)
 
 
 def picker_options(request: HttpRequest) -> HttpResponse:

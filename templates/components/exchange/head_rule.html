@@ -1,0 +1,29 @@
+{# The rule and three prices to hold on to. Shared by the practice page and the trip. #}
+{% if rule.sentence %}
+  <p class="qa-head-rule__sentence">{{ rule.sentence }}.</p>
+  {% if rule.example %}
+    <p class="qa-head-rule__example">
+      {{ rule.example.walk }}, so {{ rule.example.local }} is about <strong>{{ rule.example.home }}</strong>.
+    </p>
+  {% endif %}
+  <p class="qa-head-rule__note">{{ rule.error }} Rate of {{ rule.rate_date }}. A quick guide, not an exact sum.</p>
+{% elif rule.same_money %}
+  <p class="qa-head-rule__sentence">Nothing to convert: both cities use {{ rule.local_code }}.</p>
+{% elif rule.rate_date %}
+  <p class="qa-head-rule__sentence">No easy rule comes close enough today.</p>
+  <p class="qa-head-rule__note">Hold on to the prices below instead. Rate of {{ rule.rate_date }}.</p>
+{% else %}
+  <p class="qa-head-rule__sentence">No exchange rate right now.</p>
+  <p class="qa-head-rule__note">These prices still tell you what is normal there.</p>
+{% endif %}
+{% if rule.anchors %}
+  <ul class="qa-head-rule__anchors" aria-label="Three prices to remember">
+    {% for anchor in rule.anchors %}
+      <li>
+        <span>{{ anchor.name|capfirst }}</span>
+        <strong>{{ anchor.local }}</strong>
+        {% if anchor.home %}<span>about {{ anchor.home }}</span>{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}

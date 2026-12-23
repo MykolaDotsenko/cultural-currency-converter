@@ -45,6 +45,15 @@
   letter-spacing: -0.015em;
 }
 
+.qa-brand__mark {
+  flex: none;
+  color: var(--color-brand);
+}
+
+.qa-brand__bridge {
+  stroke: var(--qa-accent-metal);
+}
+
 .qa-shell__main {
   width: 100%;
   max-width: var(--qa-shell-max);

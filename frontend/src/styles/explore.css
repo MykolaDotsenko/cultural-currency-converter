@@ -1107,3 +1107,43 @@
     max-width: 20rem;
   }
 }
+
+/* Four personal ways in: a rule above each, no boxes. */
+.qa-own-life {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--qa-space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qa-own-life > li {
+  position: relative;
+  padding-block: var(--qa-space-4);
+  border-block-start: 2px solid var(--qa-accent-metal);
+}
+
+.qa-shell .qa-own-life > li > * {
+  margin: 0 0 var(--qa-space-2);
+}
+
+.qa-own-life a {
+  color: inherit;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 460;
+  text-decoration: none;
+}
+
+.qa-own-life a::after {
+  position: absolute;
+  content: "";
+  inset: 0;
+}
+
+.qa-own-life > li:hover a {
+  color: var(--color-brand);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}

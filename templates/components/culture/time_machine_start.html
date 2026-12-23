@@ -31,6 +31,20 @@
   <p class="qa-tm-hint">Not sure where to go? Try the year you were born.</p>
   {% include "components/culture/time_machine_form.html" %}
 </section>
+<ul class="qa-tm-cards" aria-label="Make it personal">
+  <li>
+    <a class="qa-tm-card qa-tm-card--link" href="{% url 'family_sum' %}">
+      <strong class="qa-tm-card__sum">Is there a sum your family remembers?</strong>
+      <span>A first pay, a wedding gift, the first rent. See what it buys today and keep it.</span>
+    </a>
+  </li>
+  <li>
+    <a class="qa-tm-card qa-tm-card--link" href="{% url 'trip_in_year' %}">
+      <strong class="qa-tm-card__sum">Take your next trip in another year</strong>
+      <span>Your own budget, the same country, 1985.</span>
+    </a>
+  </li>
+</ul>
 {% if featured_stops %}
   <section aria-labelledby="time-machine-stops-title">
     <h2 id="time-machine-stops-title" class="qa-tm-heading">Years when money itself changed</h2>

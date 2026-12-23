@@ -295,6 +295,10 @@ The web product currently supports:
 - SavedComparison persistence for canonical inputs/explicit basket assumptions only, with provider-free Reopen and explicit canonical Re-check;
 - deterministic money/culture storytelling, Historical Series chronology and reviewed currency-era / previous-currency exploration while keeping historical FX separate from historical purchasing power; historical story chapters can carry independently selected date-scoped sourced evidence plus source publication/retrieval/review metadata and explicit causal-support semantics;
 - a **Time machine** that says what a sum meant in one of 27 countries in a past year, from 1960 where the record allows: today’s equivalent, how many days of the country’s income per person it was, a real Big Mac price where one exists, what the money became across a border, the currency people paid with, a shared trip of the day with a guess, period street photographs, and a link that asks a friend the same question. Estimates follow ADR-024 and ADR-025 and make no claim about wages, living standards or cheaper countries;
+- **My usual day, there** (`/my-day/`): the coffees, meals, rides and groceries a person counts for themselves, priced at home and in up to four other cities from reviewed low–high rows. Both sides always hold the same lines; a line without a reviewed price on either side is left out on both and named. The page says what it does not count (home, hotel, sights, shopping) and calls no country cheaper beyond that day. The counts stay in the browser; an account may keep them as a preset;
+- **A feel for the money** (`/money-feel/`): the easiest rule for turning local prices into home money in the head, worked out by code from the dated rate, with its real error stated, three anchor prices and up to five quick guesses on reviewed local prices. No score is stored and nothing asks the person to come back. The rule also goes into the offline copy of a trip;
+- **Your trip in another year** (`/time-machine/trip/`): the amount of a conversion or a saved trip taken to a past year for both countries, under ADR-024. It reads a trip and never writes to it. A year without a rate moves to the nearest one that has it and says so; a pair without yearly rates gets the reason;
+- **A family sum** (`/time-machine/family/`): a remembered sum, what it buys today, and a page to send or print on one A4 sheet. The family's words follow ADR-031;
 - restrained source → destination presentation with provenance-aware managed destination media and graceful no-media rendering; managed media exposes public-safe creator/rights/retrieval/original-source provenance, human-readable authenticity/temporal-match labels, curated Explore country teasers and managed social-preview metadata without exposing internal fallback/selection mechanics;
 - optional structured AI explanation with deterministic fallback and server-approved grounded quick prompts; Explore AI uses a separate explicit POST over one reviewed destination and intent while Explore GET remains provider-free;
 - trips kept in one browser without an account, with their original rate, an on-request rate check and an explicit move to an account;
@@ -403,6 +407,30 @@ A plausible future freemium boundary is:
 - **Travel Pro candidate:** offline destination packs, camera-assisted price understanding, deeper trip/budget workflows, multiple saved trips/comparisons and user-configured payment-fee profiles.
 
 Affiliate or partner revenue may be explored only when it does not bias factual guidance or weaken trust. Commercial relationships must never determine which rate, payment warning or local-money recommendation is presented as factual truth.
+
+## Market position
+
+Reviewed on 23 December 2026 from search results only. Competitor pages could not be opened from the working environment, so their claims are second-hand and unverified. Repeat this review with the products in hand before using it in public claims.
+
+| Idea | Already offered by others | What we add |
+| --- | --- | --- |
+| What a sum buys abroad | [EZ Currency Calculator](https://ezcurrencycalculator.com/world) for 28 countries, [Pack Lightly](https://pack-lightly.com/tool/currency-converter/) with days a budget lasts, [Timm's Travel](https://timmstravel.com/tools/currency-converter) | home and destination in pairs, each price with source and date |
+| How to pay and tip | [Cash by Country](https://cashbycountry.com/), [Convertz](https://convertz.app/countries) for 49 countries | the advice sits beside the person's own sum and trip |
+| Is this price fair | [Fair Price](https://fairprice.tech/), from an AI estimate and traveller reports | planned (T-04): a dated published range, no AI estimate |
+| Money in the past | [navid.me](https://navid.me/free-tools/inflation-calculator) for 187 countries, [RealWorth](https://www.realworth.io/) with salaries | 27 countries, but across a border, with period photographs and a game |
+| Rules for converting in the head | [calcurate](https://calcurate.app/blog/mental-math-currency-conversion/), [worldmentalcalculation.com](https://worldmentalcalculation.com/fast-currency-conversion-in-your-head-without-a-calculator/) with a rule generator | planned (P-05): practice with real local prices |
+| An everyday habit in other cities | [RoutineSum](https://routinesum.com/) for coffee in nine cities, [Numbeo](https://www.numbeo.com/cost-of-living/comparison.jsp) for averages | planned (P-04): the person's own day, home and there |
+| Daily trip cost | [TravelBudget](https://travelbudget.co/) for 68 cities | planned (T-02): an answer for the person's own sum |
+
+**Reading:** no single idea is unique. We found nobody joining present value, value at home, value in the past, payment advice and a saved trip around one sum. That join is the position.
+
+| Judgement, 0–100 | Now | After T-01–T-23 | With P-01–P-06 as well |
+| --- | --- | --- | --- |
+| Uniqueness of the whole | 72 | 82 | 93 |
+| Appeal and usefulness | 75 | 90 | 96 |
+| Hard to copy | 45 | 60 | 80 |
+
+These are judgements, not measurements, and they assume good content, not only finished code. The gain from the T tasks in uniqueness is smaller than in appeal, because most planned tasks (search pages, languages, sign-in, reminders) are normal elsewhere. Competitors cover more countries. The lasting advantage would be our own dated price data (P-01), the care in presentation and the trust in sources.
 
 ## Non-goals
 

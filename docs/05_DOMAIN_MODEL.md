@@ -122,6 +122,18 @@ For each of two to four explicit destination scopes it preserves:
 
 The aggregate preserves submitted order and may contain both successful and failed destination entries. It has no winner, cost-of-living score, PPP result, affordability band or automatic reordering primitive.
 
+## UsualDay
+
+`apps/exchange/usual_day.py` holds four counts (coffees, meals out, rides, bags of groceries; 0–9 each) and prices them from current `TypicalPrice` rows in two or more cities. A line counts only when every compared city has a reviewed price for it, so totals always cover the same things. Totals stay ranges. Without an exchange rate the local total remains and no comparison is made. One day is called cheaper only when its high end stays at least a tenth below the other's low end, always 'in the prices we have'; anything closer counts as an overlap. The day is input, not a fact: it lives in the address and in the browser, which remembers only a day the person changed there and never one that arrived in a link, and becomes a `BudgetPreset` only when a signed-in person saves it.
+
+## HeadRule
+
+`apps/exchange/head_rule.py` finds the easiest way to do a conversion in the head: at most three steps from a fixed list (move the point, halve, double, add or take away a simple share). The least effort within 5% of the dated rate wins, and the rule carries its own error, rounded up. If nothing is close enough there is no rule. It is worked out again on every page view; a stored copy says which rate it came from and to check it once the rate has moved more than 3%. A rule is never used for a calculated amount.
+
+## FamilySum
+
+`apps/culture/family_sum.py` joins a time machine trip with two optional lines of the family's own words. It is not a stored entity: a shared one is a signed token inside its link (ADR-031). `FamilySumReport` keeps the digest of a reported link, the reported words and the moderator's decision.
+
 ## PaymentEstimate
 
 A payment estimate is a deterministic scenario calculation layered on top of a trusted current conversion.
