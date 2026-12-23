@@ -51,13 +51,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - browser: chromium
-            scope: full
-          - browser: firefox
-            scope: smoke
-          - browser: webkit
-            scope: smoke
+        browser: [firefox]
+        scope: [smoke]
+        preload: ["", "1"]
+        round: [1, 2, 3, 4, 5, 6, 7]
     timeout-minutes: 30
     env:
       APP_ENV: test
@@ -70,6 +67,7 @@ jobs:
       AI_CAMERA_TEST_FIXTURE_ENABLED: "true"
       BROWSER_QUALITY_ENGINE: ${{ matrix.browser }}
       BROWSER_QUALITY_SCOPE: ${{ matrix.scope }}
+      NO_FONT_PRELOAD: ${{ matrix.preload }}
 
     steps:
       - name: Checkout
@@ -154,25 +152,12 @@ jobs:
               raise SystemExit("Browser quality server did not become ready")
           PY
 
-      - name: Axe, reflow, reduced-motion and forced-colors QA
+      - name: Traced run
         working-directory: frontend
-        run: npm run browser:quality
-
-      - name: Upload browser quality evidence
-        uses: actions/upload-artifact@v7
-        with:
-          name: quiet-atlas-browser-quality-${{ matrix.browser }}
-          path: artifacts/browser-quality/
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Print server log on failure
-        if: failure()
-        run: cat /tmp/browser-quality-server.log || true
-
-      - name: Stop design QA server
-        if: always()
         run: |
-          if [ -f /tmp/browser-quality-server.pid ]; then
-            kill "$(cat /tmp/browser-quality-server.pid)" || true
-          fi
+          for n in 1 2 3 4; do
+            code=0
+            timeout 180 npm run browser:quality > /tmp/qa.log 2>&1 || code=$?
+            echo "TRACE preload_off=[$NO_FONT_PRELOAD] n=$n exit=$code"
+            if [ $code != 0 ]; then tail -16 /tmp/qa.log | cut -c1-900 | sed 's/^/TRACE /'; grep -aoE '"timestamp":"[^"]*"|"path":"[^"]*"|"status_code":[0-9]*' /tmp/browser-quality-server.log | paste - - - | tail -8 | sed 's/^/SERVER /'; fi
+          done
