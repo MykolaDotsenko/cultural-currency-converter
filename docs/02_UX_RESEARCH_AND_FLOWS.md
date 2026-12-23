@@ -94,7 +94,7 @@ The time machine starts with a question, not a form: today’s trip names a coun
 
 ### From a person's own life
 
-Four pages measure a place by the visitor instead of an average tourist: my usual day, a feel for the money, a trip in another year and a family sum. They share one shape. The page opens with an answer, already filled in, and the form comes after it, so the first visit needs no typing. Every step is a link or an ordinary form and works without JavaScript; the address holds the state, so a page can be sent or reopened. The exception is a family's words, which never enter an address until the person asks for a link.
+Five pages measure a place by the visitor instead of an average tourist: is it enough, my usual day, a feel for the money, a trip in another year and a family sum. They share one shape. The page opens with an answer, already filled in, and the form comes after it, so the first visit needs no typing. Every step is a link or an ordinary form and works without JavaScript; the address holds the state, so a page can be sent or reopened. The exception is a family's words, which never enter an address until the person asks for a link.
 
 They are reached where the question comes up: under a conversion result, in the country and city guides, on a saved trip ("Before you go"), in the time machine and in Explore. They stay optional and never delay the conversion.
 
@@ -165,7 +165,7 @@ The first Smart result summary slice is now shipped as a deterministic part of t
 
 Explore now reuses the same trust boundary for destination-level AI: there is no empty chatbot and no arbitrary prompt. The user selects one reviewed destination plus a bounded intent such as overview, cash/card or price evidence. The server revalidates that destination against current Explore state, rebuilds trusted DestinationContext and sends only structured fact IDs/values to the existing validated explanation stack. Provider failure falls back deterministically and does not weaken discovery truth.
 
-Budget Interpretation and Destination Comparison now follow a stricter post-result pattern. After the deterministic calculation finishes, the server creates one bounded structured fact packet per suggested question and signs the entire packet plus its capability. The browser sends only that signed packet to the explanation endpoint; it cannot edit the intent, rate, converted amount, basket totals, coverage or destination scopes. Budget and comparison explanations therefore remain optional interpretation layers over an unchanged deterministic result, with no additional FX request and no destination-ranking or affordability verdict.
+Budget Interpretation and Destination Comparison now follow a stricter post-result pattern. After the deterministic calculation finishes, the server creates one bounded structured fact packet per suggested question and signs the entire packet plus its capability. The browser sends only that signed packet to the explanation endpoint; it cannot edit the intent, rate, converted amount, basket totals, coverage or destination scopes. Budget and comparison explanations therefore remain optional interpretation layers over an unchanged deterministic result, with no additional FX request and no destination ranking. AI may repeat the level the application worked out for a basket, never give one of its own.
 
 AI answers must remain downstream of trusted structured data. The interface should make it easy to dismiss or ignore AI without weakening the core conversion experience.
 
@@ -540,8 +540,8 @@ The progressive surface should:
 - expose the actual daily reference items and editable units per person/day;
 - preserve city versus national scope and source/provenance for every line;
 - show available destination amount, per-person daily amount and the known basket range;
-- use neutral labels such as **below reference / within reference / above reference** rather than universal “cheap”, “expensive”, “comfortable” or financial-advice language;
-- return **insufficient data** rather than inventing a band when selected categories cannot be supported;
+- show one of the four levels of ADR-030 (**not enough / tight / moderate / comfortable**), always for the visible basket and beside what it leaves out; never call a place “cheap” or “expensive” and never use financial-advice language;
+- return **insufficient data** rather than inventing a level when selected categories cannot be supported;
 - work with HTMX enhancement and as a complete no-JavaScript page.
 
 The current slice uses the reference conversion basis in the UI. The domain already supports an attached explicit Real Payment Estimate basis, but that should only become a user-facing option once the payment-assumption handoff is designed so the exact assumptions remain visible and trustworthy.

@@ -206,6 +206,37 @@ def test_the_money_of_a_day_is_for_one_person(client, places, trip):
     assert "a day for each person: 254 800 JPY for 10 days and 2 people." in text
 
 
+def test_the_money_of_a_day_is_judged_only_when_every_price_is_there(client, places, trip):
+    check, text = _open(client, trip)
+    assert check["enough"] is None
+
+    for category, low, high in (("transit", 180, 330), ("groceries", 1280, 2250)):
+        TypicalPrice.objects.create(
+            country=places["japan"],
+            city_ref=places["tokyo"],
+            category=category,
+            label=category,
+            amount_low=low,
+            amount_high=high,
+            currency=places["jpy"],
+            source_name="Price source",
+            source_url="https://example.com/prices",
+            observed_at=TODAY,
+            verified_at=NOW,
+            is_published=True,
+        )
+    for category, low, high in (("coffee", 260, 900), ("casual_meal", 900, 2200)):
+        TypicalPrice.objects.filter(category=category).delete()
+        _price(places, low, high, seen=TODAY, checked=NOW, category=category)
+
+    check, text = _open(client, trip)
+    # 12 740 yen a day against a day of 3700 to 8210 yen.
+    assert check["enough"]["level"] == "comfortable"
+    assert "Comfortable for everyday things in Tokyo." in text
+    assert "Your hotel, flights and shopping are not counted." in text
+    assert "amount=254800&currency=JPY&there=JP%3Atokyo&days=10&people=2" in check["enough"]["url"]
+
+
 def test_a_plain_trip_already_under_way_still_shares_the_whole_sum(client, places, owner):
     trip = _trip(
         places,

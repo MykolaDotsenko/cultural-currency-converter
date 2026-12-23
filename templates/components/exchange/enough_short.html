@@ -1,0 +1,43 @@
+{# Under a conversion: one answer, a few stays to try, and the way to the whole page. #}
+<div class="qa-enough-short"
+     id="enough-short"
+     data-enough-level="{{ enough.level }}">
+  {% if enough %}
+    <h4>Is it enough?</h4>
+    <p class="qa-enough-short__answer" role="status">
+      <strong>{{ enough.word|default:"No answer yet" }}</strong>
+      for {{ enough.stay }} in {{ enough.city }}{% if not enough.aside %}, without your hotel{% endif %}
+    </p>
+    <p>
+      {% if enough.level %}
+        {{ enough.note }} {{ enough.lasts }}
+      {% else %}
+        We have no checked price for {{ enough.missing }} there, so we do not guess.
+      {% endif %}
+    </p>
+    <p class="qa-enough-short__basis">
+      A day of {{ enough.day }} costs one person {{ enough.cost }}. {% if enough.aside %}Nothing else is counted.{% else %}Flights, sights and shopping are not counted either.{% endif %}
+      {% if enough.stale %}The rate is an older saved one.{% endif %}
+    </p>
+    <div class="qa-enough-short__stays"
+         role="group"
+         aria-label="Try another stay">
+      {% for stay in enough.stays %}
+        <a id="enough-stay-{{ stay.days }}"
+           href="{{ stay.url }}"
+           hx-get="{{ stay.url }}&amp;view=short"
+           hx-target="#enough-short"
+           hx-swap="outerHTML"
+           hx-indicator="this"
+           {% if stay.is_current %}aria-current="true"{% endif %}>{{ stay.label }}</a>
+      {% endfor %}
+    </div>
+    <a class="qa-place-value__link"
+       data-enough-link
+       href="{{ enough.url }}">Change the people or the day</a>
+  {% else %}
+    <h4>Is it enough?</h4>
+    <p role="status">The answer is not available right now. Your conversion above has not changed.</p>
+    <a class="qa-place-value__link" href="{% url 'is_it_enough' %}">Open the full page</a>
+  {% endif %}
+</div>

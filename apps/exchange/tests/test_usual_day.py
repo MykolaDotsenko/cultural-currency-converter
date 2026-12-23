@@ -16,7 +16,7 @@ from apps.culture.models import CulturalProfile, TypicalPrice, TypicalPriceCateg
 from apps.culture.services import PurchaseEquivalent, TypicalPriceContext
 from apps.exchange.domain import DEFAULT_SOURCE_POLICY, RateQuote
 from apps.exchange.providers.base import FxProviderUnavailable
-from apps.exchange.usual_day import DayDifference, DayPlace, UsualDay, price_day
+from apps.exchange.usual_day import DAY_ITEMS, DayDifference, DayPlace, UsualDay, price_day
 
 _PLACES = {
     # city: (country, currency, minor units, {category: (low, high)})
@@ -118,6 +118,10 @@ def page(client, monkeypatch, priced_places):
         return response, " ".join(response.content.decode(errors="replace").split())
 
     return _page
+
+
+def test_every_part_of_a_day_is_a_known_kind_of_price():
+    assert {item.category for item in DAY_ITEMS} <= set(TypicalPriceCategory.values)
 
 
 def test_the_first_answer_needs_no_typing(page):

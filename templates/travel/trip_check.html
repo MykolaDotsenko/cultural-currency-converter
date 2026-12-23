@@ -89,6 +89,16 @@
               <p>
                 a day{% if check.day.for_whom %} {{ check.day.for_whom }}{% endif %}: {{ check.day.from }} {{ check.currency }}{% if check.day.is_budget %} left{% endif %} for {{ check.day.days }} day{{ check.day.days|pluralize }}{% if check.day.travelers > 1 %} and {{ check.day.travelers }} people{% endif %}.
               </p>
+              {% if check.enough %}
+                <p data-enough-level="{{ check.enough.level }}">
+                  <strong class="qa-check__level">{{ check.enough.word }}</strong>
+                  for everyday things in {{ check.enough.city }}. {{ check.enough.note }}
+                </p>
+                <p class="qa-check__meta">
+                  A day of {{ check.enough.day }} costs one person {{ check.enough.cost }}. Your hotel, flights and shopping are not counted.
+                </p>
+                <a class="qa-check__link" href="{{ check.enough.url }}">Count your own day</a>
+              {% endif %}
             {% elif check.needs_dates %}
               <p>Add your dates to see the money for a day and the holidays during your stay.</p>
               <a class="qa-check__link"

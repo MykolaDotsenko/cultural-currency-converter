@@ -23,6 +23,7 @@ from apps.exchange.ai.packet_tokens import GroundedPacketTokenError, build_groun
 from apps.exchange.budget import BudgetInterpretationState
 from apps.exchange.budget_presentation import budget_band_label
 from apps.exchange.comparison import DestinationComparison, DestinationComparisonSide
+from apps.exchange.enough_presentation import level_text
 from apps.exchange.everyday_value import build_side_by_side_rows
 
 
@@ -130,6 +131,8 @@ def _side_component(
         **actions,
         "budget": {
             "complete": budget.state is BudgetInterpretationState.COMPLETE,
+            "level": budget.level.value if budget.level else "",
+            "level_word": level_text(budget.level),
             "band_label": budget_band_label(budget.band),
             "daily_budget_per_person": _money_text(
                 budget.daily_budget_per_person,

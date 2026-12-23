@@ -146,3 +146,11 @@ a.qa-check__meta {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   }
 }
+
+.qa-check__level {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 500;
+  line-height: 1.2;
+}

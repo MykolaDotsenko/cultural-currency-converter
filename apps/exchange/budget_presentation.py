@@ -24,6 +24,7 @@ from apps.exchange.budget import (
     available_budget_categories,
 )
 from apps.exchange.budget_snapshot import build_budget_context_snapshot_token
+from apps.exchange.enough_presentation import level_text
 from apps.exchange.forms import BudgetInterpretationForm
 from apps.exchange.money_context import MoneyContext
 
@@ -162,6 +163,8 @@ def build_budget_component(
     if interpretation is not None:
         result_component = {
             "complete": interpretation.state is BudgetInterpretationState.COMPLETE,
+            "level": interpretation.level.value if interpretation.level else "",
+            "level_word": level_text(interpretation.level),
             "band_label": budget_band_label(interpretation.band),
             "available_budget": _money_text(
                 interpretation.available_destination_budget,

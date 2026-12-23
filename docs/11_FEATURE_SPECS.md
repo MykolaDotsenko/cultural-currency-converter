@@ -15,7 +15,7 @@ Scores (0–100) are the review's judgement of how much a feature adds to distin
 ## Rules for every task
 
 - The conversion never waits for the new feature and still works when the feature fails.
-- Every figure shows its source and date. A missing figure is named, never filled in. AI never supplies a rate, a price or a verdict.
+- Every figure shows its source and date. A missing figure is named, never filled in. AI never supplies a rate, a price or a level.
 - Plain words, WCAG 2.2 AA, 320 px and 200% text, no-JavaScript fallback, the budgets in `frontend/scripts/performance-budgets.mjs`.
 - Tests for the domain rule, the page and the degraded state. Render at 1280, 390 and 320 px and judge the result as a user.
 - Real photographs follow ADR-023 and ADR-029.
@@ -25,20 +25,19 @@ Scores (0–100) are the review's judgement of how much a feature adds to distin
 | ID | Feature | Score | Effect on uniqueness | Needs first |
 | --- | --- | --- | --- | --- |
 | T-01 | Launch on a persistent database | 100 | none, but nothing counts without it | owner access to Render |
-| T-02 | "Is it enough?" answer | 96 | raises | ADR-030 |
-| T-04 | Camera: is this price usual here? | 93 | raises | ADR-030 |
+| T-04 | Camera: is this price usual here? | 93 | raises | nothing |
 | T-06 | More cities | 90 | supports | sources, photographs |
 | T-07 | Push and email reminders | 89 | keeps up | T-01, scheduler |
-| T-09 | "Where 100 goes further" collections | 87 | raises | ADR-030 |
+| T-09 | "Where 100 goes further" collections | 87 | raises | nothing |
 | T-11 | Ukrainian and other languages | 84 | keeps up | Cyrillic typeface |
-| T-12 | Ask your own question | 82 | keeps up | ADR-030 |
+| T-12 | Ask your own question | 82 | keeps up | nothing |
 | T-13 | Ukraine and the hryvnia | 81 | raises slightly | five photographs, sources |
 | T-17 | Privacy-conscious measurement | 75 | none | T-01 |
 | T-18 | Sign in with Google or Apple | 70 | none | T-01, provider accounts |
 | T-19 | Travel Pro | 68 | none | T-17, T-18 |
 | T-23 | Partner links | 45 | none | T-19 |
 
-Suggested order: T-01 → T-02 → T-04 → T-09, T-17 → T-07 → T-06, T-13 → T-11, T-12 → the rest.
+Suggested order: T-01 → T-04 → T-09, T-17 → T-07 → T-06, T-13 → T-11, T-12 → the rest.
 
 ---
 
@@ -51,24 +50,6 @@ Suggested order: T-01 → T-02 → T-04 → T-09, T-17 → T-07 → T-06, T-13 �
 **Build:** follow the runbook. The owner confirms that `DATABASE_URL` is set and points to persistent PostgreSQL, without sharing its value. Then run the persistence drill with a disposable account.
 
 **Done when:** a test trip survives a restart and a second release; initial migrations do not repeat; backup and restore are proven; the deployed revision equals `master`.
-
-## T-02 — "Is it enough?" answer
-
-**Outcome:** a traveller enters an amount, days and people and reads one plain answer, such as "Comfortable for 4 days in Tokyo, without your hotel".
-
-**Today:** The daily budget compares the amount with a daily basket the person sets, and says "Less than", "About what" or "More than this basket costs". It gives no level for the trip and no number of days, and it sits behind a form.
-
-**Build:**
-
-- A pure domain function next to `interpret_budget`. Input: daily amount per person and the reference day (low, high) built from published `TypicalPrice` rows.
-- Four levels, computed and never written by AI: **Not enough** (below low), **Tight** (low to high), **Moderate** (high to 1.5 × high), **Comfortable** (above that). ADR-030 fixes the limits.
-- "Lasts about N to M days" from the same numbers.
-- A default reference day visible under the answer, editable in one step.
-- The same answer on the result, the saved trip and both sides of a comparison.
-
-**Boundaries:** the answer always names what it covers. A hotel is counted only when the person adds one and the city has a reviewed price; 9 of 30 cities do. Otherwise the answer says that lodging is not included. If any part of the reference day has no reviewed price, there is no level, and the page names the gap. It is not financial advice.
-
-**Done when:** limits have boundary tests including rounding and currencies without minor units; a missing price gives no level; stale rates keep their label; five people unfamiliar with the product can say what the answer covers.
 
 ## T-04 — Camera: is this price usual here?
 
@@ -140,7 +121,7 @@ Suggested order: T-01 → T-02 → T-04 → T-09, T-17 → T-07 → T-06, T-13 �
 
 **Build:** a short text field that maps to an existing intent and place. If a match exists, the current grounded answer is shown. If not, the page says what it can answer. The typed text is data for choosing an intent and never becomes an instruction to the model.
 
-**Boundaries:** ADR-030 changes the current rule only this far. Same limits per person, same required fact IDs, no conversation history. Questions about safety, law, health or investment get a plain refusal and, where one exists, an official link.
+**Boundaries:** ADR-030 allows only this much. Same limits per person, same required fact IDs, no conversation history. Questions about safety, law, health or investment get a plain refusal and, where one exists, an official link.
 
 **Done when:** an evaluation set of at least 100 questions, including attempts to misuse the field, passes before release; with AI off, keyword matching still finds the common intents.
 

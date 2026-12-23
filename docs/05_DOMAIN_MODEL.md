@@ -84,9 +84,9 @@ Its assumptions are intentionally narrow:
 
 The engine uses only sourced `TypicalPriceContext` rows already present in the MoneyContext. A country-level budget does not silently treat a city observation as nationally representative. A city-level budget may combine the requested city with clearly labelled national fallback rows when the destination-context layer supplied them.
 
-The result carries known low/high reference totals, per-person daily budget, source/scope metadata for each matched line and any missing categories. If a requested category is missing, the interpretation is **insufficient data** and no affordability band is guessed.
+The result carries known low/high reference totals, per-person daily budget, source/scope metadata for each matched line and any missing categories. If a requested category is missing, the interpretation is **insufficient data** and no band or level is given.
 
-Current neutral bands are **below reference**, **within reference range** and **above reference range**. They compare only against the explicit reference basket; they are not universal “cheap/expensive”, lifestyle or financial-advice labels.
+Current neutral bands are **below reference**, **within reference range** and **above reference range**. They compare only against the explicit reference basket. `BudgetInterpretation.level` turns the same comparison into one of the four levels described under Enough; neither is a label for a place or financial advice.
 
 Historical FX is not eligible for current budget interpretation because current typical-price context is not historical purchasing-power data. The time machine is a separate read-only estimate from yearly price indexes (ADR-024): it stores nothing, and its figures are never used for budgets, saved results or conversions.
 
@@ -121,6 +121,17 @@ For each of two to four explicit destination scopes it preserves:
 - provenance-bearing local context.
 
 The aggregate preserves submitted order and may contain both successful and failed destination entries. It has no winner, cost-of-living score, PPP result, affordability band or automatic reordering primitive.
+
+## Enough
+
+`apps/exchange/enough.py` answers whether a sum covers some days for some people in one city (ADR-030). It prices one person's day from the six counts of `UsualDay`, using only prices observed in that city, and compares the whole stay, so rounding a daily share never moves a limit:
+
+- **not enough**: the money is below the low end of those days;
+- **tight**: from the low end up to and including the high end;
+- **moderate**: above the high end, up to and including 1.5 times it;
+- **comfortable**: above that. The factor 1.5 is a judgement, not a measurement.
+
+It also gives the whole days the money covers at the high and at the low end. A counted item without a reviewed price gives neither a level nor days. A sum the reader sets aside for a hotel, flights and shopping is taken off first. Days run from 1 to 365 and people from 1 to 20. Nothing is stored: the whole question lives in the address. Under a conversion the starting stay is three days for one person, or one day when the sum does not cover three cheap ones.
 
 ## UsualDay
 

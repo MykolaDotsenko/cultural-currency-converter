@@ -113,9 +113,9 @@ def _account_day(request: HttpRequest) -> UsualDay | None:
         return None
 
 
-def _stepped(count: str, step: int) -> str:
+def stepped(count: str, step: int, *, low: int = 0, high: int = MAX_COUNT) -> str:
     try:
-        return str(min(max(int(count or 0) + step, 0), MAX_COUNT))
+        return str(min(max(int(count or 0) + step, low), high))
     except ValueError:
         return count
 
@@ -134,7 +134,7 @@ def _form_data(request: HttpRequest, cities: dict[str, PricedCity]) -> tuple[dic
 
     key, _, direction = query.get("step", "").partition(":")
     if direction in {"more", "less"} and any(item.key == key for item in DAY_ITEMS):
-        data[key] = _stepped(str(data[key]), 1 if direction == "more" else -1)
+        data[key] = stepped(str(data[key]), 1 if direction == "more" else -1)
     return data, not counted and account_day is None
 
 

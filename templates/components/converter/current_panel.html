@@ -367,7 +367,7 @@
             {% include "components/converter/primitives.html#conversion-result" %}
           {% endwith %}
         </div>
-        {% if everyday_rows or usual_day or year_trip or result_component.paying_tips %}
+        {% if everyday_rows or enough or usual_day or year_trip or result_component.paying_tips %}
           {% include "components/converter/place_value.html" %}
         {% endif %}
         {% if result_component.next_steps %}
