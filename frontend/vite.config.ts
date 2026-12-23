@@ -49,14 +49,6 @@ export default defineConfig(({ command }) => ({
         "page-trip": tripStyles,
         "page-usual-day": usualDayStyles,
       },
-      output: {
-        codeSplitting: {
-          // Small helpers that meet on the same pages travel in one request.
-          groups: [
-            { name: "own-life", test: /behaviors\/(?:share-card|usual-day|family-sum)\.ts$/ },
-          ],
-        },
-      },
     },
   },
 }));

@@ -1,5 +1,7 @@
 import { enhanceDeferredLandmarks } from "./behaviors/deferred-landmarks";
 import { fillDeviceTimeZone } from "./behaviors/device-time-zone";
+import { enhanceShareCards } from "./behaviors/share-card";
+import { enhanceUsualDay } from "./behaviors/usual-day";
 import { enhanceVoicePhrases } from "./behaviors/voice-phrase";
 
 type EnhancementRoot = Document | Element;
@@ -13,9 +15,7 @@ let deviceTripsModule: Promise<typeof import("./behaviors/device-trips")> | null
 let rateChartModule: Promise<typeof import("./behaviors/rate-chart")> | null = null;
 let barcodeScannerModule: Promise<typeof import("./behaviors/shopping-barcode-scanner")> | null =
   null;
-let shareCardModule: Promise<typeof import("./behaviors/share-card")> | null = null;
 let familySumModule: Promise<typeof import("./behaviors/family-sum")> | null = null;
-let usualDayModule: Promise<typeof import("./behaviors/usual-day")> | null = null;
 
 function contains(root: EnhancementRoot, selector: string): boolean {
   if (root instanceof Element && root.matches(selector)) return true;
@@ -77,15 +77,6 @@ function loadShoppingBarcodeScanner(root: EnhancementRoot): void {
     .catch((error: unknown) => reportEnhancementFailure("Shopping barcode scanner", error));
 }
 
-function loadShareCards(root: EnhancementRoot): void {
-  if (!contains(root, "[data-share-card]")) return;
-
-  shareCardModule ??= import("./behaviors/share-card");
-  void shareCardModule
-    .then((module) => module.enhanceShareCards())
-    .catch((error: unknown) => reportEnhancementFailure("Share card", error));
-}
-
 function loadFamilySum(root: EnhancementRoot): void {
   if (!contains(root, "[data-family-words], [data-print-page]")) return;
 
@@ -93,15 +84,6 @@ function loadFamilySum(root: EnhancementRoot): void {
   void familySumModule
     .then((module) => module.enhanceFamilySum())
     .catch((error: unknown) => reportEnhancementFailure("Family sum", error));
-}
-
-function loadUsualDay(root: EnhancementRoot): void {
-  if (!contains(root, "[data-usual-day], [data-usual-day-link]")) return;
-
-  usualDayModule ??= import("./behaviors/usual-day");
-  void usualDayModule
-    .then((module) => module.enhanceUsualDay())
-    .catch((error: unknown) => reportEnhancementFailure("Usual day", error));
 }
 
 function loadRateCharts(root: EnhancementRoot): void {
@@ -117,12 +99,13 @@ export function loadEnhancements(root: EnhancementRoot = document): void {
   enhanceDeferredLandmarks(root);
   enhanceVoicePhrases(root);
   fillDeviceTimeZone(root);
+  // Small and needed on many pages: a separate request each would cost more than their bytes.
+  enhanceShareCards();
+  enhanceUsualDay();
   loadCurrentConverter(root);
   loadLocalSavedState(root);
   loadDeviceTrips(root);
   loadOfflineTrip(root);
-  loadShareCards(root);
-  loadUsualDay(root);
   loadFamilySum(root);
   loadRateCharts(root);
   loadShoppingBarcodeScanner(root);
