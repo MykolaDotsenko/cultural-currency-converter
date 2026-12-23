@@ -26,6 +26,7 @@ from apps.exchange.web.gateways import (
 from apps.exchange.web.history import historical_series_view
 from apps.exchange.web.how_it_works import how_it_works_view
 from apps.exchange.web.money_feel import money_feel_picture_view, money_feel_view
+from apps.exchange.web.pair import currency_pair_picture_view, currency_pair_view
 from apps.exchange.web.payment_estimate import payment_estimate_view
 from apps.exchange.web.picker import picker_options_view
 from apps.exchange.web.place_preview import place_preview_view
@@ -109,6 +110,18 @@ def money_feel(request: HttpRequest) -> HttpResponse:
 
 def money_feel_picture(request: HttpRequest) -> HttpResponse:
     return money_feel_picture_view(request, latest_gateway_factory=build_latest_quote_gateway)
+
+
+def currency_pair(request: HttpRequest, base: str, quote: str) -> HttpResponse:
+    return currency_pair_view(
+        request, base, quote, latest_gateway_factory=build_latest_quote_gateway
+    )
+
+
+def currency_pair_picture(request: HttpRequest, base: str, quote: str) -> HttpResponse:
+    return currency_pair_picture_view(
+        request, base, quote, latest_gateway_factory=build_latest_quote_gateway
+    )
 
 
 def picker_options(request: HttpRequest) -> HttpResponse:

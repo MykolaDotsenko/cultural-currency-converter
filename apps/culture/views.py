@@ -7,6 +7,7 @@ from django.conf import settings
 from django.db import DatabaseError
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.cache import patch_vary_headers
 from django.views.decorators.http import require_GET, require_POST
@@ -43,6 +44,7 @@ from apps.culture.forms import (
     ExploreExplanationForm,
     StoryRequestForm,
 )
+from apps.culture.link_pictures import landmark_picture_url
 from apps.culture.media import select_destination_media
 from apps.culture.presentation import build_destination_context_component
 from apps.culture.services import build_destination_context
@@ -91,6 +93,12 @@ def country_money_profile(request: HttpRequest, country_code: str) -> HttpRespon
         {
             "country_profile": build_country_money_profile_component(profile),
             "country_profile_error": None,
+            "social_preview": {
+                "url": request.build_absolute_uri(
+                    reverse("country_picture", kwargs={"country_code": profile.country_code})
+                ),
+                "alt": f"How money works in {profile.country_name}",
+            },
         },
     )
 
@@ -143,6 +151,19 @@ def city_money_profile(
             social_preview = {
                 "url": request.build_absolute_uri(selection.image.src),
                 "alt": selection.image.alt,
+            }
+        else:
+            social_preview = {
+                "url": request.build_absolute_uri(
+                    reverse(
+                        "city_picture",
+                        kwargs={
+                            "country_code": profile.country_code,
+                            "city_slug": profile.city_slug,
+                        },
+                    )
+                ),
+                "alt": f"How money works in {profile.city_name}",
             }
     except (DatabaseError, ValueError) as exc:
         logger.warning(
@@ -551,7 +572,9 @@ def money_culture_story(request: HttpRequest) -> HttpResponse:
         context |= {"scene": scene, "theme": country_theme_key(story_request.destination_country)}
         if scene is not None and context["social_preview"] is None:
             context["social_preview"] = {
-                "url": request.build_absolute_uri(scene["src"]),
+                "url": request.build_absolute_uri(
+                    landmark_picture_url(story_request.destination_country)
+                ),
                 "alt": scene["landmark"],
             }
     template = "components/culture/story.html" if fragment else "pages/money_culture_story.html"

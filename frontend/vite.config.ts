@@ -28,6 +28,9 @@ const moneyFeelStyles = fileURLToPath(
 const timeStoryStyles = fileURLToPath(
   new URL("./src/styles/pages/time-stories.css", import.meta.url),
 );
+const currencyPairStyles = fileURLToPath(
+  new URL("./src/styles/pages/currency-pair.css", import.meta.url),
+);
 const currencyStoryStyles = fileURLToPath(
   new URL("./src/styles/pages/currency-story.css", import.meta.url),
 );
@@ -59,6 +62,7 @@ export default defineConfig(({ command }) => ({
       input: {
         app: applicationEntry,
         "page-compare": compareStyles,
+        "page-currency-pair": currencyPairStyles,
         "page-currency-story": currencyStoryStyles,
         "page-guide": guideStyles,
         "page-how-it-works": howItWorksStyles,

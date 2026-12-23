@@ -30,7 +30,6 @@ Scores (0–100) are the review's judgement of how much a feature adds to distin
 | T-05 | Lodging, taxi and museum prices | 92 | supports T-02 and T-04 | sources |
 | T-06 | More cities | 90 | supports | sources, photographs |
 | T-07 | Push and email reminders | 89 | keeps up | T-01, scheduler |
-| T-08 | Public pages for search and links | 88 | keeps up | T-01 |
 | T-09 | "Where 100 goes further" collections | 87 | raises | ADR-030 |
 | T-11 | Ukrainian and other languages | 84 | keeps up | Cyrillic typeface |
 | T-12 | Ask your own question | 82 | keeps up | ADR-030 |
@@ -42,7 +41,7 @@ Scores (0–100) are the review's judgement of how much a feature adds to distin
 | T-19 | Travel Pro | 68 | none | T-17, T-18 |
 | T-23 | Partner links | 45 | none | T-19 |
 
-Suggested order: T-01 → T-02 with T-05 → T-04 → T-08, T-09, T-17 → T-16, T-14, T-07 → T-06, T-13 → T-11, T-12 → the rest.
+Suggested order: T-01 → T-02 with T-05 → T-04 → T-09, T-17 → T-16, T-14, T-07 → T-06, T-13 → T-11, T-12 → the rest.
 
 ---
 
@@ -123,18 +122,6 @@ Suggested order: T-01 → T-02 with T-05 → T-04 → T-08, T-09, T-17 → T-16,
 **Needs:** T-01; a scheduled job that runs `scripts/render-notification-job.sh`, a paid Render resource the owner must approve; an email provider and push keys as secrets.
 
 **Done when:** a real scheduled run delivered one message; retries do not duplicate; a lock-screen text shows no amounts unless the person allowed it.
-
-## T-08 — Public pages for search and links
-
-**Outcome:** someone searching "100 euro in yen" finds a page that also says what it buys, and a shared guide link has a picture.
-
-**Today:** country and city guides are public, without a canonical address, link picture or sitemap. `/robots.txt`, `/sitemap.xml`, `/convert/eur/jpy/` and `/currency/jpy/` return 404.
-
-**Build:** `/convert/<from>/<to>/` and `/currency/<code>/`; `robots.txt`, `sitemap.xml`, canonical links; title, description and a link picture per page, as PNG because many services do not show SVG.
-
-**Boundaries:** a crawler must not trigger calls to the rate provider: pages use the last stored rate with its date. Only pairs with reviewed prices on at least one side get a page, so there are no thin copies. Saved, shared and account pages stay `noindex`.
-
-**Done when:** a test proves a page view makes no provider call; the sitemap holds only pages that open; link previews work in three messengers.
 
 ## T-09 — "Where 100 goes further" collections
 

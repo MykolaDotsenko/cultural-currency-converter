@@ -5,7 +5,14 @@
 {% endblock %}
 {% block head_meta %}
   <meta name="description"
-        content="How to pay, what everyday things cost, official figures and public holidays, each with its source.">
+        content="{% if country_profile %}Money in {{ country_profile.country_name|in_sentence }}: how to pay, what everyday things cost and public holidays, each with its source.{% else %}How to pay and what everyday things cost.{% endif %}">
+  {% if country_profile %}
+    <meta property="og:type" content="website">
+    <meta property="og:title"
+          content="How money works in {{ country_profile.country_name|in_sentence }}">
+    <meta property="og:description"
+          content="How to pay, what everyday things cost and when shops may close, each with its source.">
+  {% endif %}
   {% include "components/media/social_preview_meta.html" %}
   {% if country_profile %}
     {% vite_asset "frontend/src/styles/pages/guide.css" %}

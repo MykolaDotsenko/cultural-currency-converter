@@ -89,14 +89,16 @@ def city_for_currency(cities: dict[str, PricedCity], currency_code: str) -> str:
     return familiar or (matching[0] if matching else "")
 
 
-def current_city_prices(city: PricedCity, *, as_of: date) -> dict[str, TypicalPriceContext]:
+def current_city_prices(
+    city: PricedCity, *, as_of: date, converted_amount: Decimal = Decimal(0)
+) -> dict[str, TypicalPriceContext]:
     """One current price per kind of purchase, observed in this city itself."""
 
     prices = select_typical_prices(
         country=city.city.country,
         city=city.city,
         currency_code=city.currency.code,
-        converted_amount=Decimal(0),
+        converted_amount=converted_amount,
         as_of=as_of,
         limit=6,
     )
