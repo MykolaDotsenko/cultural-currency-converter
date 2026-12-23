@@ -381,7 +381,7 @@ h3 {
 
 .qa-result__amounts {
   gap: 0.4rem;
-  margin-block-end: clamp(2rem, 5vw, 3.5rem);
+  margin-block-end: clamp(1.25rem, 3vw, 2rem);
 }
 
 .qa-result__input {
@@ -413,8 +413,8 @@ h3 {
 .qa-rate-meta {
   max-width: 52rem;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--qa-space-5);
-  padding-block-start: var(--qa-space-6);
+  gap: var(--qa-space-2);
+  padding-block-start: var(--qa-space-4);
   border-block-start: 1px solid var(--qa-hairline);
   color: var(--color-muted);
 }
@@ -3042,47 +3042,6 @@ details.qa-tool-panel:not([open]) {
   letter-spacing: 0.035em;
 }
 
-.qa-product-paths {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--qa-space-3);
-  margin-block-start: var(--qa-space-5);
-}
-
-.qa-product-paths__item {
-  display: grid;
-  gap: 0.2rem;
-  min-height: 4.75rem;
-  align-content: center;
-  padding: 0.9rem 1rem;
-  border: 1px solid var(--qa-hairline);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
-  color: var(--color-ink);
-  text-decoration: none;
-}
-
-.qa-product-paths__item strong {
-  font-size: 0.9rem;
-  font-weight: 680;
-}
-
-.qa-product-paths__item span {
-  color: var(--color-muted);
-  font-size: 0.76rem;
-}
-
-.qa-product-paths__item--active {
-  border-color: color-mix(in srgb, var(--color-brand) 35%, var(--qa-hairline));
-  background: color-mix(in srgb, var(--color-brand-soft) 46%, var(--color-surface));
-}
-
-.qa-product-paths__item:hover,
-.qa-product-paths__item:focus-visible {
-  border-color: var(--color-brand);
-}
-
 .qa-workspace__context[data-country-theme] {
   position: relative;
   background:
@@ -3178,138 +3137,6 @@ details.qa-tool-panel:not([open]) {
   color: var(--color-ink);
 }
 
-.qa-decision-summary {
-  margin-block: clamp(2.5rem, 6vw, 4.5rem);
-  padding-block: clamp(1.75rem, 4vw, 3rem);
-  border-block: 1px solid var(--qa-hairline);
-}
-
-.qa-decision-summary__heading {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(15rem, 0.9fr);
-  gap: var(--qa-space-4) clamp(1.5rem, 4vw, 3rem);
-  align-items: end;
-  margin-block-end: var(--qa-space-6);
-}
-
-.qa-decision-summary__heading h3 {
-  margin: 0;
-  font-size: clamp(1.65rem, 4vw, 2.45rem);
-  font-weight: 470;
-}
-
-.qa-decision-summary__heading > p {
-  margin: 0;
-  color: var(--color-muted);
-  line-height: 1.6;
-}
-
-.qa-decision-summary__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--qa-space-3);
-}
-
-.qa-decision-card {
-  display: grid;
-  min-width: 0;
-  align-content: start;
-  gap: var(--qa-space-3);
-  padding: clamp(1rem, 3vw, 1.4rem);
-  border: 1px solid var(--qa-hairline);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--color-surface) 94%, var(--color-canvas));
-}
-
-.qa-decision-card--muted {
-  background: color-mix(in srgb, var(--color-surface-soft) 62%, var(--color-surface));
-}
-
-.qa-decision-card__topline {
-  display: flex;
-  align-items: center;
-  gap: var(--qa-space-2);
-}
-
-.qa-decision-card__ordinal {
-  color: var(--qa-accent-metal);
-  font-size: 0.68rem;
-  font-weight: 760;
-  letter-spacing: 0.08em;
-}
-
-.qa-decision-card__eyebrow {
-  margin: 0;
-  color: var(--color-muted);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.075em;
-  text-transform: uppercase;
-}
-
-.qa-decision-card h4 {
-  margin: 0;
-  font-size: 1.12rem;
-  font-weight: 650;
-}
-
-.qa-decision-card__text,
-.qa-decision-card__meta {
-  margin: 0;
-  color: var(--color-muted);
-  font-size: 0.82rem;
-  line-height: 1.55;
-}
-
-.qa-decision-card__meta {
-  font-size: 0.7rem;
-}
-
-.qa-decision-card__items {
-  display: grid;
-  gap: 0.45rem;
-  margin: 0;
-}
-
-.qa-decision-card__items > div {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--qa-space-3);
-  padding-block: 0.35rem;
-  border-block-end: 1px solid color-mix(in srgb, var(--qa-hairline) 70%, transparent);
-}
-
-.qa-decision-card__items dt {
-  color: var(--color-muted);
-  font-size: 0.78rem;
-}
-
-.qa-decision-card__items dd {
-  margin: 0;
-  color: var(--color-ink);
-  font-size: 0.84rem;
-  font-weight: 690;
-}
-
-.qa-decision-card__link {
-  width: fit-content;
-  margin-block-start: auto;
-  color: var(--color-brand);
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-decoration-thickness: 0.08em;
-  text-underline-offset: 0.18em;
-}
-
-.qa-decision-summary__trust {
-  max-width: 58rem;
-  margin: var(--qa-space-5) 0 0;
-  color: var(--color-tertiary);
-  font-size: 0.74rem;
-  line-height: 1.55;
-}
-
 .qa-progressive-disclosure {
   margin-block: var(--qa-space-6);
   padding-block: var(--qa-space-4);
@@ -3335,7 +3162,7 @@ details.qa-tool-panel:not([open]) {
 
 .qa-cultural-portal {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--qa-space-5);
   margin-block: clamp(2rem, 5vw, 3.5rem);
@@ -3349,18 +3176,6 @@ details.qa-tool-panel:not([open]) {
       transparent 36%
     ),
     color-mix(in srgb, var(--color-surface) 96%, var(--color-canvas));
-}
-
-.qa-cultural-portal__mark {
-  display: grid;
-  inline-size: 3.25rem;
-  block-size: 3.25rem;
-  place-items: center;
-  border: 1px solid color-mix(in srgb, var(--qa-accent-metal) 42%, var(--qa-hairline));
-  border-radius: var(--radius-pill);
-  color: var(--qa-accent-metal);
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 1.55rem;
 }
 
 .qa-cultural-portal__copy {
@@ -3405,18 +3220,6 @@ details.qa-tool-panel:not([open]) {
   line-height: 1.6;
 }
 
-@container (min-width: 46rem) {
-  .qa-decision-summary__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@container (min-width: 66rem) {
-  .qa-decision-summary__grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 46rem) {
   .qa-product-intro {
     grid-template-columns: minmax(0, 1fr);
@@ -3425,22 +3228,8 @@ details.qa-tool-panel:not([open]) {
   .qa-product-intro h1,
   .qa-product-intro .qa-foundation-lede,
   .qa-product-intro__signature,
-  .qa-product-paths {
-    grid-column: 1;
-  }
-
-  .qa-product-paths {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .qa-decision-summary__heading,
   .qa-cultural-portal {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .qa-cultural-portal__mark {
-    inline-size: 2.8rem;
-    block-size: 2.8rem;
   }
 }
 

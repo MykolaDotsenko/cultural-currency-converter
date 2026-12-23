@@ -38,7 +38,7 @@ Roadmap item numbers are stable planning IDs. When an item ships, it moves to th
 
 ## Shipped roadmap items
 
-- **Bilateral source-value lens — shipped first reviewed-evidence slice.** A successful current conversion with a selected source country can now show its already-reviewed local everyday-value anchors alongside the existing destination anchors, using the same canonical backend context engine and each side's own amount/currency. It is progressive, omitted without source price evidence, explicitly non-comparative, and never shown for historical FX. Provider failure remains isolated from the trusted conversion.
+- **Answer-first result (ADR-027) — shipped.** After the amount and one line of rate and date, the result shows what the money buys at home and there, paired by kind of purchase with each side's own amount, price and evidence; then how to pay; then one row of next steps. Fee and budget tools stay collapsed until asked for. The section is omitted without reviewed evidence, explicitly non-comparative, and never shown for historical FX.
 
 The following previously planned items are now part of the current product baseline:
 
@@ -265,7 +265,7 @@ The travel-money intelligence concept adds the following non-duplicative user-fa
    - After a successful conversion, optionally show one concise grounded sentence describing the most useful implication of the result.
    - Prefer deterministic templating when it can communicate the point reliably; use AI only when it adds material explanatory value.
    - Never turn the summary into an unsupported recommendation or investment-style signal.
-   - **Current production slice:** every successful converter result now receives one deterministic at-a-glance summary. Trust semantics win before enrichment: historical results preserve the historical-FX vs purchasing-power boundary, stale results identify the cached reference, and same-currency results stay exact/provider-free. Current non-stale results may use only the first reviewed Money Context price anchor that already passed provenance/freshness validation; otherwise they fall back to reviewed payment guidance or a neutral reference-rate limitation. Unknown/zero purchase-equivalent states fail closed rather than breaking the conversion. Current, fresh, context-backed results additionally reveal up to three complementary sourced fact cards (reviewed card-terminal guidance, published national holidays and a different local-price anchor) with links to the canonical Money Context Lens. Cards are omitted for stale, historical, exact-identity or mismatched contexts, and never repeat the primary summary's payment/price fact. No AI, ranking, cheap/expensive label or inferred affordability is used.
+   - **Current production slice:** historical, stale and same-currency results receive one deterministic at-a-glance sentence. An ordinary current result has none: the amount is followed directly by reviewed everyday prices at home and at the destination, paired by category, and up to three sourced paying tips (payment profile, card-terminal guidance, next national holiday). Each price appears once, with its own evidence. No AI, ranking, cheap/expensive label or inferred affordability is used.
 
 30. **Offline destination packs — 82/100**
    - For future mobile/offline use, allow selected destination money context to remain useful with limited connectivity.

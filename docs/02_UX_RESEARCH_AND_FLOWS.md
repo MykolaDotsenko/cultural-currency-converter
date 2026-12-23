@@ -151,7 +151,7 @@ A useful pattern is:
 - **Quick prompts** — a small set of relevant next questions such as budget fit, cash need, payment warning or destination comparison;
 - **Structured insight panel** — short answer, what matters most, one caution and a useful next action.
 
-The first Smart result summary slice is now shipped as a deterministic part of the successful conversion result, before optional AI. It uses one concise sentence, keeps historical/stale/exact trust meaning ahead of destination enrichment and may reference only reviewed local-price/payment context already shown by the product. This keeps the top-line implication useful without turning it into a recommendation, hidden ranking or generated factual layer.
+The first Smart result summary slice is now shipped as a deterministic part of the successful conversion result, before optional AI. It uses one concise sentence, and only when the result is not an ordinary current rate: historical, exact same-currency or cached. An ordinary result goes straight from the amount to what it buys at home and there (ADR-027), so no price is repeated in a summary above it.
 
 Explore now reuses the same trust boundary for destination-level AI: there is no empty chatbot and no arbitrary prompt. The user selects one reviewed destination plus a bounded intent such as overview, cash/card or price evidence. The server revalidates that destination against current Explore state, rebuilds trusted DestinationContext and sends only structured fact IDs/values to the existing validated explanation stack. Provider failure falls back deterministically and does not weaken discovery truth.
 

@@ -363,14 +363,19 @@
         {% with component=result_component %}
           {% include "components/converter/primitives.html#conversion-result" %}
         {% endwith %}
-        {% if result_component.decision_cards %}
-          {% include "components/converter/decision_summary.html" %}
+        {% if everyday_rows or result_component.paying_tips %}
+          {% include "components/converter/place_value.html" %}
         {% endif %}
         {% if result_component.next_steps %}
-          {% include "components/converter/decision_journey.html" %}
-        {% endif %}
-        {% if source_value_lens %}
-          {% include "components/converter/bilateral_value_lens.html" %}
+          <nav class="qa-next-steps"
+               data-conversion-next-steps
+               aria-label="Next steps from this conversion">
+            {% for step in result_component.next_steps %}
+              <a class="qa-secondary-button"
+                 data-decision-kind="{{ step.kind }}"
+                 href="{{ step.href }}">{{ step.label }}</a>
+            {% endfor %}
+          </nav>
         {% endif %}
         {% if result_component.supporting_insights %}
           <details class="qa-progressive-disclosure">
@@ -400,9 +405,14 @@
         {% endif %}
         {% if not result_component.historical %}
           {% if destination_context_component %}
+            {% if not everyday_rows and not result_component.paying_tips %}
+              <p class="qa-place-value__empty">
+                We have no reviewed everyday prices or payment advice for {{ destination.country_name }} yet.
+              </p>
+            {% endif %}
             <details class="qa-progressive-disclosure qa-progressive-disclosure--context"
                      id="local-context-details">
-              <summary>Explore detailed local money context</summary>
+              <summary>More about money in {{ destination.country_name }}</summary>
               {% include "components/culture/destination_context.html" with component=destination_context_component %}
             </details>
           {% elif result_component.destination_context_state == "degraded" %}
@@ -465,12 +475,6 @@
                data-ai-pending-requests="0"
                aria-busy="false"></div>
         {% endif %}
-        {% if result_component.share_conversion %}
-          <div class="qa-result-actions" aria-label="Share this conversion">
-            <a class="qa-secondary-button"
-               href="{{ result_component.share_conversion.href }}">{{ result_component.share_conversion.label }}</a>
-          </div>
-        {% endif %}
         {% if result_component.stale %}
           <div class="qa-result-actions">
             <button class="qa-secondary-button"
@@ -482,14 +486,10 @@
         {% if result_component.money_culture_story %}
           <section class="qa-cultural-portal"
                    aria-labelledby="money-culture-entry-title">
-            <div class="qa-cultural-portal__mark" aria-hidden="true">?</div>
             <div class="qa-cultural-portal__copy">
               <p class="qa-foundation-kicker">Culture &amp; currency portal</p>
               <h3 id="money-culture-entry-title">Discover the place behind the money.</h3>
-              <p>
-                Open a short sourced snapshot first, then go deeper into currency eras and reviewed
-                money history only if you want to.
-              </p>
+              <p>A short, sourced look at the money people use there now and used before.</p>
               {% if result_component.time_machine %}
                 <p>
                   <a href="{{ result_component.time_machine.href }}">{{ result_component.time_machine.label }}</a>
@@ -587,6 +587,10 @@
                   <span data-save-pair-label>Save pair</span>
                 </button>
               {% endif %}
+              {% if result_component.share_conversion %}
+                <a class="qa-secondary-button"
+                   href="{{ result_component.share_conversion.href }}">{{ result_component.share_conversion.label }}</a>
+              {% endif %}
               <a class="qa-secondary-button" href="{% url 'saved_state' %}">Saved &amp; recent</a>
             </div>
             <p class="qa-local-save-control__status"
@@ -598,7 +602,7 @@
       {% else %}
         <div class="qa-result qa-result--empty">
           <h2 class="qa-result__title">Ready when you are.</h2>
-          <p>Choose your contexts and press Convert to request a reference rate.</p>
+          <p>Pick two places and press Convert to see what your money buys there.</p>
         </div>
       {% endif %}
     </div>
@@ -610,19 +614,29 @@
     <section class="qa-advanced-planning"
              aria-labelledby="advanced-planning-title">
       <div class="qa-advanced-planning__heading">
-        <p class="qa-foundation-kicker">Go deeper when needed</p>
-        <h2 id="advanced-planning-title">Advanced planning tools</h2>
-        <p>Add the fees you know, or turn this amount into a daily budget for your trip.</p>
+        <h2 id="advanced-planning-title">Work it out for your trip</h2>
       </div>
       {% if result_component.payment_estimate %}
-        <div id="payment-estimate-region">
-          {% include "components/converter/payment_estimate.html" with payment_estimate=result_component.payment_estimate %}
-        </div>
+        <details class="qa-planning-tool">
+          <summary>
+            <strong>Card and ATM fees</strong>
+            <span>See what is left after the fees you know about.</span>
+          </summary>
+          <div id="payment-estimate-region">
+            {% include "components/converter/payment_estimate.html" with payment_estimate=result_component.payment_estimate %}
+          </div>
+        </details>
       {% endif %}
       {% if result_component.budget_interpretation %}
-        <div id="budget-interpretation-region">
-          {% include "components/converter/budget_interpretation.html" with budget_interpretation=result_component.budget_interpretation %}
-        </div>
+        <details class="qa-planning-tool">
+          <summary>
+            <strong>Daily budget</strong>
+            <span>Spread this amount over your days and travellers.</span>
+          </summary>
+          <div id="budget-interpretation-region">
+            {% include "components/converter/budget_interpretation.html" with budget_interpretation=result_component.budget_interpretation %}
+          </div>
+        </details>
       {% endif %}
     </section>
   {% endif %}

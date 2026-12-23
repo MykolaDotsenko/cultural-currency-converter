@@ -599,6 +599,15 @@ async function assertAiExplanationReliability(page, consoleErrors) {
 
   await assertAxe(page, "current-converter/ai-explanation");
 }
+/** Follow a next-step link: the collapsed tool behind it must open by itself. */
+async function openPlanningTool(page, kind) {
+  const link = page.locator(`[data-decision-kind='${kind}']`);
+  const region = page.locator((await link.getAttribute("href")) ?? "#missing");
+  assert(!(await region.isVisible()), `current-converter: ${kind} tool did not start collapsed`);
+  await link.click();
+  await region.waitFor({ state: "visible" });
+}
+
 async function assertCurrentConverterFlow(page, consoleErrors) {
   const waitForPost = () =>
     page.waitForResponse(
@@ -659,7 +668,7 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
   // successful conversion itself as failed.
   await page.locator("#id_amount").fill("100");
   await Promise.all([waitForPost(), page.locator(".qa-primary-button").click()]);
-  await page.getByRole("heading", { name: "See what fees may take" }).waitFor();
+  await page.getByRole("heading", { name: "What does this money mean there?" }).waitFor();
 
   // A long result is inserted above the footer. Convert must land on the answer, not past it.
   await page.waitForFunction(() => {
@@ -706,6 +715,8 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
     shareUrl.pathname === "/share/conversion/" && shareUrl.searchParams.has("snapshot"),
     `conversion-share/e2e: malformed share URL ${shareHref}`,
   );
+  // Provider attribution lives one tap away from the rate, and must really open.
+  await page.getByText("Source details", { exact: true }).click();
   const converterProvider = (
     await page
       .locator(".qa-rate-meta__facts > div")
@@ -764,6 +775,16 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
         response.request().method() === "POST" &&
         new URL(response.url()).pathname === "/payment/estimate/",
     );
+
+  // The answer comes first: one row per kind of purchase, each place with its own price.
+  const everydayRows = page.locator(".qa-place-value__rows > li");
+  assert(
+    (await everydayRows.count()) >= 1 &&
+      (await everydayRows.first().locator("[data-value-side='source']").count()) === 1 &&
+      (await everydayRows.first().locator("[data-value-side='destination']").count()) === 1,
+    "current-converter: everyday value does not pair the two places",
+  );
+  await openPlanningTool(page, "payment");
 
   const paymentEstimateForm = page.locator(".qa-payment-estimate__form");
   const paymentEstimateToken = await paymentEstimateForm
@@ -1036,6 +1057,7 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
   await Promise.all([waitForPost(), page.locator(".qa-primary-button").click()]);
   await page.locator("#current-conversion-result").waitFor();
 
+  await page.getByText("Source details", { exact: true }).click();
   const resultText = await page.locator("#current-conversion-result").innerText();
   assert(resultText.includes("12 JPY"), "current-converter: same-currency input is missing");
   assert(
@@ -1079,9 +1101,7 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
 
   const localContextDisclosure = page.locator("#local-context-details");
   await localContextDisclosure.waitFor();
-  await localContextDisclosure
-    .getByText("Explore detailed local money context", { exact: true })
-    .click();
+  await localContextDisclosure.getByText("More about money in Japan", { exact: true }).click();
   await page.getByRole("link", { name: "Everyday value" }).waitFor();
   await page.getByRole("link", { name: "Payment context" }).waitFor();
   await page.getByText("Money Context Lens", { exact: true }).waitFor();
@@ -1222,7 +1242,7 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
   await historicalPost;
   const historicalResult = page.locator("#current-conversion-result");
   await historicalResult.waitFor();
-  await historicalResult.getByText("15 Jun 1998", { exact: true }).first().waitFor();
+  await historicalResult.getByText("Requested date 15 Jun 1998").first().waitFor();
 
   const historicalText = await historicalResult.innerText();
   assert(
@@ -1934,6 +1954,7 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
   feeProfileUrl.searchParams.set("rate_mode", "latest");
   await page.goto(feeProfileUrl.toString(), { waitUntil: "networkidle" });
 
+  await openPlanningTool(page, "payment");
   const accountPaymentForm = page.locator(".qa-payment-estimate__form");
   await accountPaymentForm.waitFor();
   await accountPaymentForm.locator("#id_fx_markup_percent").fill("2");
@@ -2122,6 +2143,7 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
     `trip-budget/e2e: conversion returned ${conversionResponse.status()}`,
   );
 
+  await openPlanningTool(page, "budget");
   const budgetForm = page.locator(".qa-budget-interpretation__form");
   await budgetForm.waitFor();
   await budgetForm.locator("#id_duration_days").fill("5");
