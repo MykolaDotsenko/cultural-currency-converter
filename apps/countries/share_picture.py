@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from django.http import HttpResponse
+from django.utils.translation import pgettext
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from apps.countries.engraving import VIEW_RADIUS, currency_engraving
@@ -36,7 +37,11 @@ _GOLD = "#e2c88f"
 _SOFT = "#dcd5c5"
 _FONT_DIR = Path(__file__).resolve().parent / "fonts"
 _FACES = {
-    "display": ("newsreader-display-latin-core", "newsreader-display-latin-ext"),
+    "display": (
+        "newsreader-display-latin-core",
+        "newsreader-display-latin-ext",
+        "source-serif-display-cyrillic",
+    ),
     "text": (
         "inter-latin-wght-normal",
         "inter-latin-ext-wght-normal",
@@ -48,7 +53,7 @@ _FACES = {
 # A currency sign missing from the serif may still come from the sans.
 _FALLBACKS = {"display": ("display", "text"), "text": ("text", "display")}
 # Signs that no bundled face holds, written the way people also write them.
-_SPELLED = {"\u0e3f": "THB\u00a0", "\u2248": "about\u00a0"}
+_SPELLED = {"\u0e3f": "THB\u00a0"}
 _STEP = re.compile(r"-?\d+(?:\.\d+)?")
 
 
@@ -93,7 +98,7 @@ def _face_for(character: str, role: str) -> str | None:
 def _spelled(text: str) -> str:
     for sign, words in _SPELLED.items():
         text = text.replace(sign, words)
-    return text
+    return text.replace("\u2248", pgettext("before a sum", "about") + "\u00a0")
 
 
 def can_draw(text: str) -> bool:

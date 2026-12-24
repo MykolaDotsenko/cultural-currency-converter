@@ -16,7 +16,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_GET
 
-from apps.common.country_text import with_article
+from apps.common.country_text import country_in_sentence, local_name
 from apps.common.data_text import local_text
 from apps.countries.models import Currency
 from apps.countries.place_photos import chosen_photo
@@ -88,7 +88,7 @@ def _guide(
                 for price in shown
             ),
         )
-        or (f"Currency: {currency_name}",),
+        or (_("Currency: %(name)s") % {"name": local_name(currency_name)},),
         footnote=_("Prices seen by %(date_format)s. %(BRAND)s")
         % {"date_format": date_format(seen, "SHORT_DATE_FORMAT"), "BRAND": _BRAND}
         if seen
@@ -105,7 +105,7 @@ def country_picture(request: HttpRequest, country_code: str) -> HttpResponse:
     if profile is None:
         raise Http404("There is no guide to draw.")
     return _guide(
-        with_article(profile.country_name),
+        country_in_sentence(profile.country_name),
         profile.currency_name,
         profile.prices,
         currency_code=profile.currency_code,
@@ -119,7 +119,7 @@ def city_picture(request: HttpRequest, country_code: str, city_slug: str) -> Htt
     if profile is None:
         raise Http404("There is no guide to draw.")
     return _guide(
-        profile.city_name,
+        local_name(profile.city_name),
         profile.currency_name,
         (price for price in profile.prices if price.city_slug == profile.city_slug),
         currency_code=profile.currency_code,
@@ -138,7 +138,7 @@ def currency_picture(request: HttpRequest, currency_code: str) -> HttpResponse:
     return _picture(
         kicker=_("The story behind the money"),
         title=_("The story of the"),
-        figure=stories.name,
+        figure=local_name(stories.name),
         lines=(stories.lead.title,) if stories.lead else (),
         footnote=_("Every story names its source. %(BRAND)s") % {"BRAND": _BRAND},
         currency_code=currency.code,

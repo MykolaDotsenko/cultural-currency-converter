@@ -88,12 +88,13 @@
         <a class="qa-guide-map__link" href="#city-profile-evidence-title">
           <span class="qa-guide-map__link-title">{% translate "Everyday prices" %}</span>
           <span class="qa-guide-map__status">
-            {% blocktranslate trimmed with direct_price_count=city_profile.direct_price_count %}
-              {{ direct_price_count }} from this city
-            {% endblocktranslate %}
             {% if city_profile.national_fallback_count %}
-              {% blocktranslate trimmed with national_fallback_count=city_profile.national_fallback_count %}
-                , {{ national_fallback_count }} for the whole country
+              {% blocktranslate trimmed with direct_price_count=city_profile.direct_price_count national_fallback_count=city_profile.national_fallback_count %}
+                {{ direct_price_count }} from this city, {{ national_fallback_count }} for the whole country
+              {% endblocktranslate %}
+            {% else %}
+              {% blocktranslate trimmed with direct_price_count=city_profile.direct_price_count %}
+                {{ direct_price_count }} from this city
               {% endblocktranslate %}
             {% endif %}
           </span>

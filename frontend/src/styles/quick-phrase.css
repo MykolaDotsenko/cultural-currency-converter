@@ -61,6 +61,18 @@
   border-radius: var(--radius-pill);
 }
 
+/* Twice the text on a narrow phone: the button moves under the field instead of off the page. */
+@media (max-width: 24rem) {
+  .qa-quick-phrase__row {
+    flex-wrap: wrap;
+    border-radius: 1.75rem;
+  }
+
+  .qa-quick-phrase__input {
+    flex-basis: 5rem;
+  }
+}
+
 .qa-quick-phrase [data-quick-phrase-status] {
   margin-block-start: var(--qa-space-3);
 }

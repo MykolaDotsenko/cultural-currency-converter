@@ -106,7 +106,8 @@ def build_scenario_share_card(snapshot: ScenarioShareSnapshot) -> ScenarioShareC
 def build_scenario_share_picture(card: ScenarioShareCard) -> SharePicture:
     return SharePicture(
         kicker=card.scope_label,
-        title=f"{card.input_text} {_('is about') if card.relation_symbol != '=' else 'is'}",
+        title=(_("%(amount)s is") if card.relation_symbol == "=" else _("%(amount)s is about"))
+        % {"amount": card.input_text},
         figure=card.output_text,
         lines=(card.rate_line, f"{card.status_label}, {card.effective_date_label}"),
         footnote=_("%(trust_note)s Cultural Currency") % {"trust_note": card.trust_note},

@@ -30,11 +30,14 @@
             {{ card.latest.change }}.
           </p>
           <p class="qa-saved-row__meta">
-            {% blocktranslate trimmed with on=card.latest.on|date:"SHORT_DATE_FORMAT" %}
-              Rate of {{ on }}
-            {% endblocktranslate %}
             {% if card.latest.stale %}
-              {% translate ", the last one we have" %}
+              {% blocktranslate trimmed with on=card.latest.on|date:"SHORT_DATE_FORMAT" %}
+                Rate of {{ on }}, the last one we have
+              {% endblocktranslate %}
+            {% else %}
+              {% blocktranslate trimmed with on=card.latest.on|date:"SHORT_DATE_FORMAT" %}
+                Rate of {{ on }}
+              {% endblocktranslate %}
             {% endif %}
           </p>
         {% endif %}

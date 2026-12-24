@@ -11,6 +11,7 @@ from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
+from apps.common.country_text import local_name
 from apps.common.counts import days_text, join_words, people_text, such_days_text
 from apps.common.number_text import bare_amount, plain_amount
 from apps.countries.models import Currency
@@ -263,7 +264,7 @@ def build_enough_picture(component: dict[str, object]) -> SharePicture:
         % {
             "component": component["amount"],
             "component_2": component["stay"],
-            "component_3": component["city"],
+            "component_3": local_name(str(component["city"])),
         },
         figure=str(component["word"]),
         lines=(

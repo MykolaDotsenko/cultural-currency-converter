@@ -32,6 +32,8 @@
 
 .qa-price-list__row dt {
   flex: 1 1 9rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
 .qa-price-list__row dd {
@@ -73,4 +75,17 @@
 
 .qa-price-list > .qa-secondary-button {
   justify-self: start;
+}
+
+/* Long words of a translated fact break instead of pushing the page sideways. */
+.qa-context-facts :is(dt, dd) {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 24rem) {
+  .qa-price-list__row dt,
+  .qa-context-facts :is(dt, dd) {
+    hyphens: auto;
+  }
 }

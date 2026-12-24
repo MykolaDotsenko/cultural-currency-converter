@@ -399,11 +399,14 @@
               <dd>
                 <strong>1 {{ scenario.source_currency.code }} = {{ initial_observation.rate|short_rate }} {{ scenario.destination_currency.code }}</strong>
                 <span class="qa-saved-row__meta">
-                  {% blocktranslate trimmed with effective_date=initial_observation.effective_date|date:"SHORT_DATE_FORMAT" %}
-                    Rate of {{ effective_date }}
-                  {% endblocktranslate %}
                   {% if initial_observation.stale %}
-                    {% translate ", the last one we had" %}
+                    {% blocktranslate trimmed with effective_date=initial_observation.effective_date|date:"SHORT_DATE_FORMAT" %}
+                      Rate of {{ effective_date }}, the last one we had
+                    {% endblocktranslate %}
+                  {% else %}
+                    {% blocktranslate trimmed with effective_date=initial_observation.effective_date|date:"SHORT_DATE_FORMAT" %}
+                      Rate of {{ effective_date }}
+                    {% endblocktranslate %}
                   {% endif %}
                 </span>
               </dd>
@@ -414,11 +417,14 @@
                 <dd>
                   <strong>1 {{ scenario.source_currency.code }} = {{ latest_observation.rate|short_rate }} {{ scenario.destination_currency.code }}</strong>
                   <span class="qa-saved-row__meta">
-                    {% blocktranslate trimmed with effective_date=latest_observation.effective_date|date:"SHORT_DATE_FORMAT" %}
-                      Rate of {{ effective_date }}
-                    {% endblocktranslate %}
                     {% if latest_observation.stale %}
-                      {% translate ", the last one we had" %}
+                      {% blocktranslate trimmed with effective_date=latest_observation.effective_date|date:"SHORT_DATE_FORMAT" %}
+                        Rate of {{ effective_date }}, the last one we had
+                      {% endblocktranslate %}
+                    {% else %}
+                      {% blocktranslate trimmed with effective_date=latest_observation.effective_date|date:"SHORT_DATE_FORMAT" %}
+                        Rate of {{ effective_date }}
+                      {% endblocktranslate %}
                     {% endif %}
                   </span>
                 </dd>
@@ -763,11 +769,11 @@
     {% endif %}
     <div class="qa-trip-remove">
       <p class="qa-saved-row__meta">
-        {% translate "Removing it also deletes the rates" %}
         {% if trip_budget %}
-          {% translate ", spending" %}
+          {% translate "Removing it also deletes the rates, spending and reminders kept with it." %}
+        {% else %}
+          {% translate "Removing it also deletes the rates and reminders kept with it." %}
         {% endif %}
-        {% translate "and reminders kept with it." %}
       </p>
       <form method="post" action="{% url 'delete_saved_scenario' scenario.pk %}">
         {% csrf_token %}

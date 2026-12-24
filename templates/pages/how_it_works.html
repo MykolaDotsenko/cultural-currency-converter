@@ -59,13 +59,16 @@
           {% if money %}
             {% translate "You get a bigger number and still cannot tell whether it is a lot." %}
             <span class="qa-tour__source">
-              {% blocktranslate trimmed with rate_date=money.rate_date|date:"j E Y" %}
-                Reference rate of {{ rate_date }}
-              {% endblocktranslate %}
               {% if money.stale %}
-                {% translate ", the latest we have" %}
+                {% blocktranslate trimmed with rate_date=money.rate_date|date:"j E Y" %}
+                  Reference rate of {{ rate_date }}, the latest we have. Banks and cards add their own fees.
+                {% endblocktranslate %}
+              {% else %}
+                {% blocktranslate trimmed with rate_date=money.rate_date|date:"j E Y" %}
+                  Reference rate of {{ rate_date }}. Banks and cards add their own fees.
+                {% endblocktranslate %}
               {% endif %}
-            {% translate ". Banks and cards add their own fees." %}</span>
+            </span>
           {% else %}
             {% translate "You get another number and still cannot tell whether it is a lot." %}
           {% endif %}

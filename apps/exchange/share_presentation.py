@@ -117,7 +117,8 @@ def build_conversion_share_card(snapshot: ConversionShareSnapshot) -> Conversion
 def build_conversion_share_picture(card: ConversionShareCard) -> SharePicture:
     return SharePicture(
         kicker=_("Cultural Currency"),
-        title=f"{card.input_text} {_('is about') if card.relation_symbol != '=' else 'is'}",
+        title=(_("%(amount)s is") if card.relation_symbol == "=" else _("%(amount)s is about"))
+        % {"amount": card.input_text},
         figure=card.output_text,
         lines=(card.rate_line, f"{card.status_label}, {card.effective_date_label}"),
         footnote=card.trust_note,
