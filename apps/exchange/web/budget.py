@@ -6,6 +6,7 @@ from django.db import DatabaseError
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.utils.cache import patch_vary_headers
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from apps.accounts.ai_preferences import explanation_preferences
@@ -74,8 +75,8 @@ def budget_interpretation_view(request: HttpRequest) -> HttpResponse:
             )
             response_status = 422
             budget_error = {
-                "title": "This payment-adjusted budget request is no longer valid.",
-                "detail": "Recalculate the payment estimate, then reopen budget planning.",
+                "title": _("This payment-adjusted budget request is no longer valid."),
+                "detail": _("Recalculate the payment estimate, then reopen budget planning."),
             }
         else:
             basis = BudgetBasis.PAYMENT_ESTIMATE
@@ -92,8 +93,8 @@ def budget_interpretation_view(request: HttpRequest) -> HttpResponse:
             )
             response_status = 422
             budget_error = {
-                "title": "This budget request is no longer valid.",
-                "detail": "Run the conversion again, then reopen the budget interpretation.",
+                "title": _("This budget request is no longer valid."),
+                "detail": _("Run the conversion again, then reopen the budget interpretation."),
             }
 
     destination_currency = None
@@ -111,15 +112,15 @@ def budget_interpretation_view(request: HttpRequest) -> HttpResponse:
             )
             response_status = 503
             budget_error = {
-                "title": "Budget interpretation is temporarily unavailable.",
-                "detail": "Your reference conversion remains valid. Try the budget view again.",
+                "title": _("Budget interpretation is temporarily unavailable."),
+                "detail": _("Your reference conversion remains valid. Try the budget view again."),
             }
 
     if budget_error is None and destination_currency is None:
         response_status = 422
         budget_error = {
-            "title": "Currency precision metadata is unavailable.",
-            "detail": "Run the conversion again after reference data is restored.",
+            "title": _("Currency precision metadata is unavailable."),
+            "detail": _("Run the conversion again after reference data is restored."),
         }
 
     if budget_error is None and snapshot is not None and destination_currency is not None:
@@ -134,10 +135,12 @@ def budget_interpretation_view(request: HttpRequest) -> HttpResponse:
         if money_context.destination_state is MoneyContextState.DEGRADED:
             response_status = 503
             budget_error = {
-                "title": "Local budget context is temporarily unavailable.",
+                "title": _("Local budget context is temporarily unavailable."),
                 "detail": (
-                    "The signed reference conversion is still valid. "
-                    "Current sourced local-price context could not be loaded."
+                    _(
+                        "The signed reference conversion is still valid. "
+                        "Current sourced local-price context could not be loaded."
+                    )
                 ),
             }
         else:
@@ -159,8 +162,10 @@ def budget_interpretation_view(request: HttpRequest) -> HttpResponse:
                     )
                     response_status = 422
                     budget_error = {
-                        "title": "These payment assumptions can no longer be applied safely.",
-                        "detail": "Recalculate the payment estimate before continuing to budget.",
+                        "title": _("These payment assumptions can no longer be applied safely."),
+                        "detail": _(
+                            "Recalculate the payment estimate before continuing to budget."
+                        ),
                     }
 
             if budget_error is None:
@@ -168,10 +173,12 @@ def budget_interpretation_view(request: HttpRequest) -> HttpResponse:
                 if not anchors:
                     response_status = 422
                     budget_error = {
-                        "title": "There is not enough current local-price context yet.",
+                        "title": _("There is not enough current local-price context yet."),
                         "detail": (
-                            "Budget interpretation needs at least one sourced price anchor "
-                            "at the selected destination scope."
+                            _(
+                                "Budget interpretation needs at least one sourced price anchor "
+                                "at the selected destination scope."
+                            )
                         ),
                     }
                 else:
@@ -193,7 +200,7 @@ def budget_interpretation_view(request: HttpRequest) -> HttpResponse:
                             )
                             if requested_preset_id:
                                 response_status = 503
-                                preset_error = (
+                                preset_error = _(
                                     "Saved budget presets are temporarily unavailable. "
                                     "Enter assumptions manually."
                                 )
@@ -207,14 +214,14 @@ def budget_interpretation_view(request: HttpRequest) -> HttpResponse:
                             )
                         except (TypeError, ValueError, BudgetPresetError):
                             response_status = 422
-                            preset_error = "That saved budget preset is no longer available."
+                            preset_error = _("That saved budget preset is no longer available.")
                         except DatabaseError as exc:
                             logger.warning(
                                 "Budget preset apply failed",
                                 extra={"error_code": exc.__class__.__name__},
                             )
                             response_status = 503
-                            preset_error = (
+                            preset_error = _(
                                 "Saved budget presets are temporarily unavailable. "
                                 "Enter assumptions manually."
                             )
@@ -273,7 +280,7 @@ def budget_interpretation_view(request: HttpRequest) -> HttpResponse:
                                     name_form = BudgetPresetNameForm(request.POST)
                                     if not request.user.is_authenticated:
                                         response_status = 403
-                                        preset_error = "Sign in before saving a budget preset."
+                                        preset_error = _("Sign in before saving a budget preset.")
                                     elif not name_form.is_valid():
                                         response_status = 422
                                         preset_error = name_form.errors["preset_name"][0]
@@ -299,14 +306,14 @@ def budget_interpretation_view(request: HttpRequest) -> HttpResponse:
                                                 extra={"error_code": exc.__class__.__name__},
                                             )
                                             response_status = 503
-                                            preset_error = (
+                                            preset_error = _(
                                                 "This budget interpretation is still valid, but "
                                                 "the preset could not be saved."
                                             )
                                         else:
-                                            preset_notice = (
-                                                f'Saved budget preset "{saved_preset.name}".'
-                                            )
+                                            preset_notice = _('Saved budget preset "%(name)s".') % {
+                                                "name": saved_preset.name
+                                            }
                                             selected_preset_name = saved_preset.name
                         else:
                             response_status = 422

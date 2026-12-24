@@ -6,6 +6,7 @@ from datetime import date
 from decimal import Decimal
 
 from django.utils.formats import date_format
+from django.utils.translation import gettext as _
 
 from apps.common.date_text import date_range_text
 from apps.common.number_text import group_thousands
@@ -53,7 +54,7 @@ def build_trip_cover(scenario: SavedScenario, photo: PlacePhoto) -> CoverPoster:
     lines = [travel_dates_text(scenario.travel_start_date, scenario.travel_end_date)]
     if not lines[0] and scenario.duration_days:
         days = scenario.duration_days
-        lines = [f"{days} day{'s' if days != 1 else ''}"]
+        lines = [_("%(days)s day%(else)s") % {"days": days, "else": "s" if days != 1 else ""}]
     figure = note = ""
     if scenario.cover_shows_amount:
         home = scenario.source_currency
@@ -70,7 +71,7 @@ def build_trip_cover(scenario: SavedScenario, photo: PlacePhoto) -> CoverPoster:
         if first is not None and there.code != home.code:
             local = _amount_text(first.output_amount, there.code, there.minor_units)
             day = date_format(first.effective_date, "j F Y")
-            note = f"{local} at the rate of {day}"
+            note = _("%(local)s at the rate of %(day)s") % {"local": local, "day": day}
     profile = country_theme_profile(scenario.destination_country.iso2)
     return CoverPoster(
         kicker=place if title != place else scenario.destination_country.name,

@@ -1,10 +1,14 @@
-{% load country_names %}
+{% load country_names i18n %}
 <section class="qa-country-gallery"
          data-country-gallery
          aria-labelledby="country-gallery-title">
   <div class="qa-country-gallery__heading">
-    <p class="qa-foundation-kicker">In pictures</p>
-    <h2 id="country-gallery-title">{{ country_name|in_sentence|capfirst }}, beyond the postcard</h2>
+    <p class="qa-foundation-kicker">{% translate "In pictures" %}</p>
+    <h2 id="country-gallery-title">
+      {% blocktranslate trimmed with country_name=country_name|in_sentence|capfirst %}
+        {{ country_name }}, beyond the postcard
+      {% endblocktranslate %}
+    </h2>
   </div>
   <ul class="qa-country-gallery__grid">
     {% for photo in photos %}
@@ -28,8 +32,11 @@
           <figcaption class="qa-country-photo__caption">
             <span class="qa-country-photo__topic">{{ photo.topic }}</span>
             <span class="qa-country-photo__title">{{ photo.landmark }}</span>
-            <a class="qa-country-photo__credit"
-               href="{{ photo.source_url }}">Photo: {{ photo.author_line }}</a>
+            <a class="qa-country-photo__credit" href="{{ photo.source_url }}">
+              {% blocktranslate trimmed with author_line=photo.author_line %}
+                Photo: {{ author_line }}
+              {% endblocktranslate %}
+            </a>
           </figcaption>
         </figure>
       </li>

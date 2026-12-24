@@ -1,23 +1,23 @@
 {% extends "base.html" %}
-{% load country_names travel_notices %}
+{% load counts country_names i18n travel_notices %}
 {% block title %}
-  Explore travel money · Cultural Currency Converter
+  {% translate "Explore travel money · Cultural Currency Converter" %}
 {% endblock %}
 {% block head_meta %}
   <meta name="description"
-        content="Browse countries by region: currency, everyday prices, how to pay and the story of the money, each fact with its source.">
+        content="{% translate 'Browse countries by region: currency, everyday prices, how to pay and the story of the money, each fact with its source.' %}">
   {% include "components/media/social_preview_meta.html" %}
 {% endblock %}
 {% block content %}
   <section class="qa-product-intro" aria-labelledby="explore-title">
-    <p class="qa-foundation-kicker">Explore</p>
-    <h1 id="explore-title">Know the money before you know the place.</h1>
+    <p class="qa-foundation-kicker">{% translate "Explore" %}</p>
+    <h1 id="explore-title">{% translate "Know the money before you know the place." %}</h1>
     <p class="qa-foundation-lede">
-      Pick a place to see its currency, everyday prices and how people pay there.
+      {% translate "Pick a place to see its currency, everyday prices and how people pay there." %}
       {% if explore_stats.country_count %}
-        {{ explore_stats.country_count }} countr{{ explore_stats.country_count|pluralize:"y,ies" }}
-        and {{ explore_stats.city_count }} cit{{ explore_stats.city_count|pluralize:"y,ies" }}, every
-        fact with its source. No popularity or “cheapest” ranking.
+        {% blocktranslate trimmed with country_count=explore_stats.country_count|countries_text city_count=explore_stats.city_count|cities_text %}
+          {{ country_count }} and {{ city_count }}, every fact with its source. No popularity or “cheapest” ranking.
+        {% endblocktranslate %}
       {% endif %}
     </p>
     {% include "components/exchange/ask_form.html" with label="Or ask in your own words" %}
@@ -27,18 +27,23 @@
       <div class="qa-inline-alert" role="status">
         <h2 id="explore-unavailable-title">{{ explore_error.title }}</h2>
         <p>{{ explore_error.detail }}</p>
-        <a class="qa-secondary-button" href="{% url 'converter' %}">Open converter</a>
+        <a class="qa-secondary-button"
+           href="{% url 'converter' %}">{% translate "Open converter" %}</a>
       </div>
     </section>
   {% else %}
     <div class="qa-saved-state qa-explore-page">
-      <nav class="qa-explore-jump-nav" aria-label="Explore sections">
-        <a class="qa-explore-jump-link" href="#regional-directory">Regions &amp; cities</a>
-        <a class="qa-explore-jump-link" href="#time-machine-entry">Time machine</a>
-        <a class="qa-explore-jump-link" href="#decision-view">Same amount</a>
-        <a class="qa-explore-jump-link" href="#explore-collections">Curated collections</a>
+      <nav class="qa-explore-jump-nav"
+           aria-label="{% translate 'Explore sections' %}">
+        <a class="qa-explore-jump-link"
+           href="#regional-directory">{% translate "Regions &amp; cities" %}</a>
+        <a class="qa-explore-jump-link"
+           href="#time-machine-entry">{% translate "Time machine" %}</a>
+        <a class="qa-explore-jump-link" href="#decision-view">{% translate "Same amount" %}</a>
+        <a class="qa-explore-jump-link"
+           href="#explore-collections">{% translate "Curated collections" %}</a>
         {% if explore_ai_form %}
-          <a class="qa-explore-jump-link" href="#explore-ai">AI summary</a>
+          <a class="qa-explore-jump-link" href="#explore-ai">{% translate "AI summary" %}</a>
         {% endif %}
       </nav>
       <section class="qa-saved-section qa-explore-directory"
@@ -46,8 +51,8 @@
                aria-labelledby="explore-regions-title">
         <div class="qa-saved-section__heading">
           <div>
-            <h2 id="explore-regions-title">Where are you going?</h2>
-            <p>A city is listed only when it has its own checked prices.</p>
+            <h2 id="explore-regions-title">{% translate "Where are you going?" %}</h2>
+            <p>{% translate "A city is listed only when it has its own checked prices." %}</p>
           </div>
         </div>
         {% if explore_navigation_error %}
@@ -57,15 +62,16 @@
           </div>
         {% endif %}
         {% if explore_regions %}
-          <nav class="qa-explore-region-nav" aria-label="Explore regions">
+          <nav class="qa-explore-region-nav"
+               aria-label="{% translate 'Explore regions' %}">
             {% for region in explore_regions %}
               <div class="qa-explore-index">
                 <a class="qa-explore-index__region"
-                   href="#region-{{ region.slug }}">{{ region.name }}</a>
+                   href="#region-{{ region.slug }}">{{ region.name|local_name }}</a>
                 <ul class="qa-explore-index__countries">
                   {% for country in region.countries %}
                     <li>
-                      <a href="{{ country.profile_url }}">{{ country.country_name }}</a>
+                      <a href="{{ country.profile_url }}">{{ country.country_name|local_name }}</a>
                     </li>
                   {% endfor %}
                 </ul>
@@ -79,7 +85,7 @@
                        aria-labelledby="region-{{ region.slug }}-title">
                 <div class="qa-saved-section__heading">
                   <div>
-                    <h3 id="region-{{ region.slug }}-title">{{ region.name }}</h3>
+                    <h3 id="region-{{ region.slug }}-title">{{ region.name|local_name }}</h3>
                   </div>
                 </div>
                 <div class="qa-saved-list">
@@ -98,19 +104,19 @@
                              data-local-saved-place
                              data-place-token="{{ country.token }}"
                              data-place-country-code="{{ country.country_code }}"
-                             data-place-country-name="{{ country.country_name }}"
+                             data-place-country-name="{{ country.country_name|local_name }}"
                              data-place-city-slug=""
                              data-place-city-name=""
                              data-place-currency-code="{{ country.currency_code }}">
                           <h4>
-                            <a href="{{ country.profile_url }}">{{ country.country_name }}</a>
+                            <a href="{{ country.profile_url }}">{{ country.country_name|local_name }}</a>
                           </h4>
                           {% if country.converter_url %}
                             <button class="qa-explore-save-button"
                                     type="button"
                                     data-save-place
                                     hidden>
-                              <span data-save-place-label>Save</span>
+                              <span data-save-place-label>{% translate "Save" %}</span>
                             </button>
                             {% if user.is_authenticated %}
                               <noscript>
@@ -121,7 +127,7 @@
                                          value="{{ country.country_code }}">
                                   <input type="hidden" name="city_slug" value="">
                                   <button class="qa-explore-save-button"
-                                          type="submit">Save to account</button>
+                                          type="submit">{% translate "Save to account" %}</button>
                                 </form>
                               </noscript>
                             {% endif %}
@@ -134,32 +140,32 @@
                         {% travel_notice_line country.country_code %}
                         {% if country.cities %}
                           <div class="qa-saved-list qa-explore-city-list"
-                               aria-label="Cities in {{ country.country_name|in_sentence }}">
+                               aria-label="{% blocktranslate trimmed with in_country_name=country.country_name|in_place %}Cities {{ in_country_name }}{% endblocktranslate %}">
                             {% for city in country.cities %}
                               <div class="qa-saved-row qa-explore-city-row"
                                    data-local-saved-place
                                    data-place-token="{{ city.token }}"
                                    data-place-country-code="{{ city.country_code }}"
-                                   data-place-country-name="{{ city.country_name }}"
+                                   data-place-country-name="{{ city.country_name|local_name }}"
                                    data-place-city-slug="{{ city.slug }}"
-                                   data-place-city-name="{{ city.name }}"
+                                   data-place-city-name="{{ city.name|local_name }}"
                                    data-place-currency-code="{{ city.currency_code }}">
                                 <div class="qa-saved-row__copy">
                                   <h5>
                                     <a class="qa-explore-city-link"
-                                       href="{{ city.profile_url }}">{{ city.name }}</a>
+                                       href="{{ city.profile_url }}">{{ city.name|local_name }}</a>
                                   </h5>
                                 </div>
                                 <div class="qa-saved-row__actions">
                                   <a class="qa-explore-action qa-explore-action--primary"
-                                     href="{{ city.converter_url }}">Convert</a>
+                                     href="{{ city.converter_url }}">{% translate "Convert" %}</a>
                                   <a class="qa-explore-action qa-explore-action--compare"
-                                     href="{{ city.comparison_url }}">Compare</a>
+                                     href="{{ city.comparison_url }}">{% translate "Compare" %}</a>
                                   <button class="qa-explore-save-button"
                                           type="button"
                                           data-save-place
                                           hidden>
-                                    <span data-save-place-label>Save</span>
+                                    <span data-save-place-label>{% translate "Save" %}</span>
                                   </button>
                                   {% if user.is_authenticated %}
                                     <noscript>
@@ -172,7 +178,7 @@
                                                name="city_slug"
                                                value="{{ city.slug }}">
                                         <button class="qa-explore-save-button"
-                                                type="submit">Save to account</button>
+                                                type="submit">{% translate "Save to account" %}</button>
                                       </form>
                                     </noscript>
                                   {% endif %}
@@ -188,9 +194,9 @@
                           <div class="qa-saved-row__actions">
                             {% if country.converter_url %}
                               <a class="qa-explore-action qa-explore-action--primary"
-                                 href="{{ country.converter_url }}">Convert</a>
+                                 href="{{ country.converter_url }}">{% translate "Convert" %}</a>
                               <a class="qa-explore-action qa-explore-action--compare"
-                                 href="{{ country.comparison_url }}">Compare</a>
+                                 href="{{ country.comparison_url }}">{% translate "Compare" %}</a>
                             {% endif %}
                           </div>
                         {% endif %}
@@ -202,7 +208,7 @@
             {% endfor %}
           </div>
           <details class="qa-explore-credits">
-            <summary>Who took these photographs</summary>
+            <summary>{% translate "Who took these photographs" %}</summary>
             <ul>
               {% for region in explore_regions %}
                 {% for country in region.countries %}
@@ -224,20 +230,26 @@
                          data-local-saved-place
                          data-place-token="{{ card.token }}"
                          data-place-country-code="{{ destination.country_code }}"
-                         data-place-country-name="{{ destination.country_name }}"
+                         data-place-country-name="{{ destination.country_name|local_name }}"
                          data-place-city-slug="{{ destination.city_slug }}"
-                         data-place-city-name="{{ destination.city_name }}"
+                         data-place-city-name="{{ destination.city_name|local_name }}"
                          data-place-currency-code="{{ destination.currency_code }}">
                   <div class="qa-saved-row__copy">
                     <p class="qa-foundation-kicker">
-                      {% if destination.is_city_scope %}City{% else %}Country{% endif %}
+                      {% if destination.is_city_scope %}
+                        {% translate "City" %}
+                      {% else %}
+                        {% translate "Country" %}
+                      {% endif %}
                       · {{ destination.currency_code }}
                     </p>
-                    <h3>{{ destination.scope_label }}</h3>
+                    <h3>{{ destination.scope_label|local_name }}</h3>
                     <p class="qa-saved-row__meta">
-                      How to pay and what things cost
+                      {% translate "How to pay and what things cost" %}
                       {% if destination.latest_price_observed_at %}
-                        · prices from {{ destination.latest_price_observed_at|date:"j M Y" }}
+                        {% blocktranslate trimmed with latest_price_observed_at=destination.latest_price_observed_at|date:"j M Y" %}
+                          · prices from {{ latest_price_observed_at }}
+                        {% endblocktranslate %}
                       {% endif %}
                     </p>
                   </div>
@@ -245,15 +257,20 @@
                     {% if card.profile_url %}
                       <a class="qa-explore-action qa-explore-action--primary"
                          href="{{ card.profile_url }}">
-                        {% if card.destination.city_slug %}Open city guide{% else %}Open country guide{% endif %}
+                        {% if card.destination.city_slug %}
+                          {% translate "Open city guide" %}
+                        {% else %}
+                          {% translate "Open country guide" %}
+                        {% endif %}
                       </a>
                     {% else %}
                       <a class="qa-explore-action qa-explore-action--primary"
-                         href="{{ card.converter_url }}">Convert</a>
+                         href="{{ card.converter_url }}">{% translate "Convert" %}</a>
                     {% endif %}
-                    <a class="qa-explore-action" href="{{ card.comparison_url }}">Compare</a>
+                    <a class="qa-explore-action"
+                       href="{{ card.comparison_url }}">{% translate "Compare" %}</a>
                     <button class="qa-explore-save-button" type="button" data-save-place hidden>
-                      <span data-save-place-label>Save</span>
+                      <span data-save-place-label>{% translate "Save" %}</span>
                     </button>
                     {% if user.is_authenticated %}
                       <noscript>
@@ -264,7 +281,7 @@
                                  value="{{ destination.country_code }}">
                           <input type="hidden" name="city_slug" value="{{ destination.city_slug }}">
                           <button class="qa-explore-save-button"
-                                  type="submit">Save to account</button>
+                                  type="submit">{% translate "Save to account" %}</button>
                         </form>
                       </noscript>
                     {% endif %}
@@ -282,7 +299,9 @@
           {% include "components/product_state.html" with state="empty" label="Nothing here yet" title="No places have been checked yet." detail="We show a place only once its prices or payment advice have a source." action_href=converter_url action_label="Open converter" %}
         {% endif %}
         <p class="qa-saved-state__privacy">
-          As of {{ explore_as_of|date:"j M Y" }}. A city price is an example from that city, not an average for the country.
+          {% blocktranslate trimmed with explore_as_of=explore_as_of|date:"j M Y" %}
+            As of {{ explore_as_of }}. A city price is an example from that city, not an average for the country.
+          {% endblocktranslate %}
         </p>
       </section>
       <section class="qa-saved-section qa-explore-decision"
@@ -290,14 +309,16 @@
                aria-labelledby="explore-time-title">
         <div class="qa-saved-section__heading">
           <div>
-            <p class="qa-foundation-kicker">Time machine</p>
-            <h2 id="explore-time-title">Now go there in another year.</h2>
+            <p class="qa-foundation-kicker">{% translate "Time machine" %}</p>
+            <h2 id="explore-time-title">{% translate "Now go there in another year." %}</h2>
             <p>
-              Today’s trip: {{ daily_trip.country_name }}, {{ daily_trip.year }}, with
-              {{ daily_trip.amount }} in your pocket. Guess what it is worth now.
+              {% blocktranslate trimmed with country_name=daily_trip.country_name|local_name year=daily_trip.year amount=daily_trip.amount %}
+                Today’s trip: {{ country_name }}, {{ year }}, with {{ amount }} in your pocket. Guess what it is worth now.
+              {% endblocktranslate %}
             </p>
           </div>
-          <a class="qa-primary-button" href="{% url 'time_machine' %}">Take today’s trip</a>
+          <a class="qa-primary-button"
+             href="{% url 'time_machine' %}">{% translate "Take today’s trip" %}</a>
         </div>
       </section>
       <section class="qa-saved-section"
@@ -305,34 +326,35 @@
                aria-labelledby="explore-own-title">
         <div class="qa-saved-section__heading">
           <div>
-            <p class="qa-foundation-kicker">Make it yours</p>
-            <h2 id="explore-own-title">Start from your own life.</h2>
+            <p class="qa-foundation-kicker">{% translate "Make it yours" %}</p>
+            <h2 id="explore-own-title">{% translate "Start from your own life." %}</h2>
           </div>
         </div>
         <ul class="qa-own-life">
           <li>
-            <h3><a href="{% url 'is_it_enough' %}">Is it enough?</a></h3>
-            <p>Your money and your days in a real city, with one plain answer.</p>
+            <h3><a href="{% url 'is_it_enough' %}">{% translate "Is it enough?" %}</a></h3>
+            <p>{% translate "Your money and your days in a real city, with one plain answer." %}</p>
           </li>
           <li>
-            <h3><a href="{% url 'price_check' %}">Is this a usual price?</a></h3>
-            <p>A photo of a menu or a tag, beside the prices we checked in that city.</p>
+            <h3><a href="{% url 'price_check' %}">{% translate "Is this a usual price?" %}</a></h3>
+            <p>{% translate "A photo of a menu or a tag, beside the prices we checked in that city." %}</p>
           </li>
           <li>
-            <h3><a href="{% url 'usual_day' %}" data-usual-day-link>Your usual day, there</a></h3>
-            <p>Your coffees, meals and rides, priced at home and in another city.</p>
+            <h3><a href="{% url 'usual_day' %}"
+   data-usual-day-link>{% translate "Your usual day, there" %}</a></h3>
+            <p>{% translate "Your coffees, meals and rides, priced at home and in another city." %}</p>
           </li>
           <li>
-            <h3><a href="{% url 'money_feel' %}">Read prices in your head</a></h3>
-            <p>One easy rule and five quick guesses, so the phone stays in your pocket.</p>
+            <h3><a href="{% url 'money_feel' %}">{% translate "Read prices in your head" %}</a></h3>
+            <p>{% translate "One easy rule and five quick guesses, so the phone stays in your pocket." %}</p>
           </li>
           <li>
-            <h3><a href="{% url 'trip_in_year' %}">Your trip in another year</a></h3>
-            <p>Take the budget of your next trip to 1985 and see how far it goes.</p>
+            <h3><a href="{% url 'trip_in_year' %}">{% translate "Your trip in another year" %}</a></h3>
+            <p>{% translate "Take the budget of your next trip to 1985 and see how far it goes." %}</p>
           </li>
           <li>
-            <h3><a href="{% url 'family_sum' %}">A sum your family remembers</a></h3>
-            <p>A first pay or a wedding gift: what it buys today, on a page to keep.</p>
+            <h3><a href="{% url 'family_sum' %}">{% translate "A sum your family remembers" %}</a></h3>
+            <p>{% translate "A first pay or a wedding gift: what it buys today, on a page to keep." %}</p>
           </li>
         </ul>
       </section>
@@ -341,25 +363,25 @@
                aria-labelledby="explore-same-amount-title">
         <div class="qa-saved-section__heading">
           <div>
-            <p class="qa-foundation-kicker">Same amount</p>
-            <h2 id="explore-same-amount-title">One amount, several places.</h2>
-            <p>See what one sum becomes in several places, each with its own rate and local prices.</p>
+            <p class="qa-foundation-kicker">{% translate "Same amount" %}</p>
+            <h2 id="explore-same-amount-title">{% translate "One amount, several places." %}</h2>
+            <p>{% translate "See what one sum becomes in several places, each with its own rate and local prices." %}</p>
           </div>
           <a class="qa-primary-button"
-             href="{% url 'same_amount_destinations' %}">Compare one amount</a>
+             href="{% url 'same_amount_destinations' %}">{% translate "Compare one amount" %}</a>
         </div>
         <ul class="qa-own-life">
           <li>
-            <h3><a href="{% url 'where_further' %}">Where money goes further</a></h3>
-            <p>One sum in every city we checked, counted in meals, coffees or taxi rides.</p>
+            <h3><a href="{% url 'where_further' %}">{% translate "Where money goes further" %}</a></h3>
+            <p>{% translate "One sum in every city we checked, counted in meals, coffees or taxi rides." %}</p>
           </li>
           <li>
-            <h3><a href="{% url 'where_dearer' %}">What costs more than at home</a></h3>
-            <p>A cheap city can still have a dear coffee. See where.</p>
+            <h3><a href="{% url 'where_dearer' %}">{% translate "What costs more than at home" %}</a></h3>
+            <p>{% translate "A cheap city can still have a dear coffee. See where." %}</p>
           </li>
           <li>
-            <h3><a href="{% url 'where_cash' %}">Where to bring cash</a></h3>
-            <p>And where a card is all you need, with a source for each country.</p>
+            <h3><a href="{% url 'where_cash' %}">{% translate "Where to bring cash" %}</a></h3>
+            <p>{% translate "And where a card is all you need, with a source for each country." %}</p>
           </li>
         </ul>
       </section>
@@ -368,9 +390,9 @@
                aria-labelledby="explore-collections-title">
         <div class="qa-saved-section__heading">
           <div>
-            <p class="qa-foundation-kicker">Ways in</p>
-            <h2 id="explore-collections-title">Start with what matters to you.</h2>
-            <p>Short ways in. Every card lists its sources.</p>
+            <p class="qa-foundation-kicker">{% translate "Ways in" %}</p>
+            <h2 id="explore-collections-title">{% translate "Start with what matters to you." %}</h2>
+            <p>{% translate "Short ways in. Every card lists its sources." %}</p>
           </div>
         </div>
         {% if explore_collection_error %}
@@ -402,13 +424,19 @@
                           {% if item.currency_codes %}{{ item.currency_codes|join:" · " }}{% endif %}
                           {% if item.reviewed_on %}
                             {% if item.currency_codes %}·{% endif %}
-                            checked {{ item.reviewed_on|date:"j M Y" }}
+                            {% blocktranslate trimmed with reviewed_on=item.reviewed_on|date:"j M Y" %}
+                              checked {{ reviewed_on }}
+                            {% endblocktranslate %}
                           {% endif %}
                         </p>
                         <h4>{{ item.title }}</h4>
                         <p>{{ item.summary }}</p>
                         <details class="qa-saved-state__privacy qa-explore-evidence">
-                          <summary>{{ item.evidence|length }} source{{ item.evidence|length|pluralize }}</summary>
+                          <summary>
+                            {% blocktranslate trimmed with evidence=item.evidence|length|sources_text %}
+                              {{ evidence }}
+                            {% endblocktranslate %}
+                          </summary>
                           <ul>
                             {% for source in item.evidence %}
                               <li>
@@ -427,7 +455,7 @@
                           {% endif %}
                           {% if item.comparison_url %}
                             <a class="qa-explore-action"
-                               href="{{ item.comparison_url }}">Compare</a>
+                               href="{{ item.comparison_url }}">{% translate "Compare" %}</a>
                           {% endif %}
                         </div>
                       {% endif %}
@@ -441,10 +469,10 @@
           <div class="qa-product-state qa-product-state--empty"
                data-product-state="empty"
                role="status">
-            <p class="qa-product-state__label">Nothing here yet</p>
+            <p class="qa-product-state__label">{% translate "Nothing here yet" %}</p>
             <div class="qa-product-state__copy">
-              <h3>No collections yet.</h3>
-              <p>You can still browse by region above.</p>
+              <h3>{% translate "No collections yet." %}</h3>
+              <p>{% translate "You can still browse by region above." %}</p>
             </div>
           </div>
         {% endif %}
@@ -455,10 +483,10 @@
                  aria-labelledby="explore-ai-title">
           <div class="qa-saved-section__heading">
             <div>
-              <p class="qa-foundation-kicker">Optional AI</p>
-              <h2 id="explore-ai-title">Let AI sum up one place.</h2>
+              <p class="qa-foundation-kicker">{% translate "Optional AI" %}</p>
+              <h2 id="explore-ai-title">{% translate "Let AI sum up one place." %}</h2>
               <p>
-                Choose a place and a question. The answer uses only the facts we have checked and never sets a rate or a price.
+                {% translate "Choose a place and a question. The answer uses only the facts we have checked and never sets a rate or a price." %}
               </p>
             </div>
           </div>
@@ -466,7 +494,7 @@
                 action="{% url 'explore_explanation' %}"
                 method="post"
                 data-ai-explanation-trigger
-                data-ai-explanation-label="Explore explanation"
+                data-ai-explanation-label="{% translate 'Explore explanation' %}"
                 hx-post="{% url 'explore_explanation' %}"
                 hx-target="#conversion-explanation-region"
                 hx-swap="innerHTML"
@@ -474,12 +502,12 @@
                 hx-sync="#conversion-explanation-region:replace">
             {% csrf_token %}
             <div class="qa-field">
-              <label for="{{ explore_ai_form.destination_token.id_for_label }}">Place</label>
+              <label for="{{ explore_ai_form.destination_token.id_for_label }}">{% translate "Place" %}</label>
               {{ explore_ai_form.destination_token }}
             </div>
             <div class="qa-explore-ai__prompts"
                  role="group"
-                 aria-label="Suggested Explore questions">
+                 aria-label="{% translate 'Suggested Explore questions' %}">
               {% for prompt in explore_ai_prompts %}
                 <button class="qa-explore-prompt"
                         type="submit"
@@ -490,7 +518,7 @@
             </div>
             <p id="explanation-loading"
                class="htmx-indicator qa-field__message"
-               role="status">Writing an answer from checked facts…</p>
+               role="status">{% translate "Writing an answer from checked facts…" %}</p>
             <p id="explanation-announcer"
                class="qa-visually-hidden"
                aria-live="polite"></p>

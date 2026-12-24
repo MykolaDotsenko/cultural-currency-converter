@@ -16,8 +16,10 @@ from django.db.models import F
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.utils.cache import add_never_cache_headers
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
+from apps.common.country_text import of_place
 from apps.countries.share_picture import draw_share_picture, picture_response
 from apps.culture.family_sum import (
     FamilySum,
@@ -84,7 +86,12 @@ def trip_in_year(request: HttpRequest) -> HttpResponse:
             context["share_url"] = request.build_absolute_uri(component["url"])
             context["social_preview"] = {
                 "url": request.build_absolute_uri(component["picture_url"]),
-                "alt": f"{component['amount']} taken to {component['there_place']} in {view.trip.year}",
+                "alt": _("%(component)s taken to %(component_2)s in %(year)s")
+                % {
+                    "component": component["amount"],
+                    "component_2": of_place(component["there_place"]),
+                    "year": view.trip.year,
+                },
             }
     # Someone who arrives without a home country is asked for it, not told off.
     elif asked and not request.GET.get("from"):
@@ -134,7 +141,7 @@ def _private(response: HttpResponse) -> HttpResponse:
     """
 
     add_never_cache_headers(response)
-    response["X-Robots-Tag"] = "noindex, nofollow"
+    response["X-Robots-Tag"] = _("noindex, nofollow")
     return response
 
 
@@ -212,7 +219,12 @@ def _shared_page(
                 "picture_url": picture_url,
                 "social_preview": {
                     "url": request.build_absolute_uri(picture_url),
-                    "alt": f"{component['then']} in {component['place']}, {component['year']}",
+                    "alt": _("%(component)s in %(component_2)s, %(component_3)s")
+                    % {
+                        "component": component["then"],
+                        "component_2": component["place"],
+                        "component_3": component["year"],
+                    },
                 },
             },
             status=429 if too_many_reports else 200,
@@ -246,6 +258,6 @@ def report_family_sum(request: HttpRequest) -> HttpResponse:
 
 @require_GET
 def family_sum_picture(request: HttpRequest) -> HttpResponse:
-    family, _ = _shared(request.GET.get("t", ""))
+    family, _token = _shared(request.GET.get("t", ""))
     picture = build_family_sum_picture(family)
     return picture_response(draw_share_picture(picture), "family-sum.jpg", private=True)

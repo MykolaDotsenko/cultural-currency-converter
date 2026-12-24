@@ -1,3 +1,4 @@
+{% load i18n %}
 <form class="qa-quick-phrase"
       method="post"
       action="{% url 'quick_phrase' %}"
@@ -16,14 +17,14 @@
            enterkeyhint="go"
            required
            value="{{ phrase|default:'' }}"
-           placeholder="100 euros in Tokyo"
+           placeholder="{% translate '100 euros in Tokyo' %}"
            aria-describedby="quick-phrase-status{% if phrase_message %} quick-phrase-message{% endif %}"
            {% if phrase_message %}aria-invalid="true"{% endif %}>
     <button class="qa-quick-phrase__voice"
             type="button"
             data-quick-phrase-voice
             aria-pressed="false"
-            aria-label="Speak instead of typing"
+            aria-label="{% translate 'Speak instead of typing' %}"
             hidden>
       <svg viewBox="0 0 24 24"
            width="20"
@@ -34,7 +35,7 @@
         </path>
       </svg>
     </button>
-    <button class="qa-secondary-button" type="submit">Go</button>
+    <button class="qa-secondary-button" type="submit">{% translate "Go" %}</button>
   </div>
   <p class="qa-field__message"
      id="quick-phrase-status"

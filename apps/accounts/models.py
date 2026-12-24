@@ -5,22 +5,24 @@ from uuid import uuid4
 from django.conf import settings
 from django.db import models
 from django.db.models.functions import Lower
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
 
 class PreferredLanguage(models.TextChoices):
-    ENGLISH = "en", "English"
-    FINNISH = "fi", "Finnish"
-    UKRAINIAN = "uk", "Ukrainian"
+    ENGLISH = "en", gettext_lazy("English")
+    FINNISH = "fi", gettext_lazy("Finnish")
+    UKRAINIAN = "uk", gettext_lazy("Ukrainian")
 
 
 class AnswerDetail(models.TextChoices):
-    CONCISE = "concise", "Concise"
-    BALANCED = "balanced", "Balanced"
-    DETAILED = "detailed", "Detailed"
+    CONCISE = "concise", gettext_lazy("Concise")
+    BALANCED = "balanced", gettext_lazy("Balanced")
+    DETAILED = "detailed", gettext_lazy("Detailed")
 
 
 class TravelStyle(models.TextChoices):
-    BALANCED = "balanced", "Balanced"
+    BALANCED = "balanced", gettext_lazy("Balanced")
     BUDGET = "budget", "Budget-conscious"
     COMFORT = "comfort", "Comfort-first"
 
@@ -68,9 +70,10 @@ class VerifiedRecoveryEmail(models.Model):
 
     def __str__(self) -> str:
         # Keep addresses out of admin/log reprs.
-        return (
-            f"User {self.user_id}: recovery email {'verified' if self.is_verified else 'pending'}"
-        )
+        return _("User %(user_id)s: recovery email %(pending)s") % {
+            "user_id": self.user_id,
+            "pending": "verified" if self.is_verified else "pending",
+        }
 
 
 class AccountPreferences(models.Model):
@@ -106,11 +109,18 @@ class AccountPreferences(models.Model):
 
     def __str__(self) -> str:
         home = self.home_currency_id or "unset"
-        return (
-            f"{self.user_id}: recent_history={self.sync_recent_history}, home={home}, "
-            f"language={self.preferred_language}, detail={self.answer_detail}, "
-            f"travel_style={self.travel_style}"
-        )
+        return _(
+            "%(user_id)s: recent_history=%(sync_recent_history)s, home=%(home)s, "
+            "language=%(preferred_language)s, detail=%(answer_detail)s, "
+            "travel_style=%(travel_style)s"
+        ) % {
+            "user_id": self.user_id,
+            "sync_recent_history": self.sync_recent_history,
+            "home": home,
+            "preferred_language": self.preferred_language,
+            "answer_detail": self.answer_detail,
+            "travel_style": self.travel_style,
+        }
 
 
 class PaymentFeeProfile(models.Model):

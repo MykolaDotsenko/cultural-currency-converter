@@ -8,7 +8,9 @@ from urllib.parse import urlencode
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
+from django.utils.translation import gettext as _
 
+from apps.common.country_text import local_name
 from apps.countries.models import City, CountryCurrency
 from apps.countries.scene_presentation import city_scene_component
 from apps.countries.theme_profiles import country_theme_key
@@ -50,7 +52,7 @@ class CityMoneyProfile:
 
     @property
     def scope_label(self) -> str:
-        return f"{self.city_name}, {self.country_name}"
+        return local_name(f"{self.city_name}, {self.country_name}")
 
     @property
     def has_national_fallback(self) -> bool:
@@ -173,11 +175,11 @@ def build_city_money_profile_component(profile: CityMoneyProfile) -> dict[str, o
     payment = None
     if profile.payment is not None:
         rows = (
-            ("Cards", profile.payment.payment_customs),
-            ("Cash", profile.payment.cash_usage),
+            (_("Cards"), profile.payment.payment_customs),
+            (_("Cash"), profile.payment.cash_usage),
             ("ATMs", profile.payment.atm_notes),
-            ("Tipping", profile.payment.tipping),
-            ("Dynamic currency conversion", profile.payment.dcc_warning),
+            (_("Tipping"), profile.payment.tipping),
+            (_("Dynamic currency conversion"), profile.payment.dcc_warning),
         )
         payment = {
             "summary": profile.payment.summary,

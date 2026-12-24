@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
@@ -51,7 +52,7 @@ def configure_saved_scenario_notification(
     except ScenarioNotificationPreferenceError as exc:
         messages.error(request, f"Could not save the reminder: {exc}")
     else:
-        messages.success(request, "Reminder saved.")
+        messages.success(request, _("Reminder saved."))
     return redirect("saved_scenario_detail", scenario_id=scenario.pk)
 
 
@@ -73,7 +74,7 @@ def delete_saved_scenario_notification(
         messages.error(request, f"Could not remove the reminder: {exc}")
     else:
         if deleted:
-            messages.success(request, "Reminder removed.")
+            messages.success(request, _("Reminder removed."))
     return redirect("saved_scenario_detail", scenario_id=scenario.pk)
 
 

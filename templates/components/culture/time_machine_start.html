@@ -1,61 +1,73 @@
+{% load country_names i18n %}
 {% if question %}
   <section class="qa-tm-hero" aria-labelledby="time-machine-title">
     {% if question.scene %}
       {% include "components/country/landmark_cover.html" with scene=question.scene modern_photo=question.modern_photo modifier="tm" sizes="(min-width: 64rem) 34rem, 100vw" %}
     {% endif %}
     <div class="qa-tm-hero__body">
-      <p class="qa-foundation-kicker">Time machine · {% if question.date %}trip of the day, {{ question.date }}{% else %}can you guess?{% endif %}</p>
-      <h1 id="time-machine-title">{{ question.country_name }} <span class="qa-tm-year">{{ question.year }}</span></h1>
-      <p class="qa-tm-question">
-        You have <strong>{{ question.amount }}</strong> in your pocket. What is that in today’s money?
+      <p class="qa-foundation-kicker">
+        {% translate "Time machine ·" %}
+        {% if question.date %}
+          {% blocktranslate trimmed with date=question.date %}
+            trip of the day, {{ date }}
+          {% endblocktranslate %}
+        {% else %}
+          {% translate "can you guess?" %}
+        {% endif %}
       </p>
-      <ul class="qa-tm-options" aria-label="Your guess">
+      <h1 id="time-machine-title">{{ question.country_name|local_name }} <span class="qa-tm-year">{{ question.year }}</span></h1>
+      <p class="qa-tm-question">
+        {% translate "You have" %} <strong>{{ question.amount }}</strong> {% translate "in your pocket. What is that in today’s money?" %}
+      </p>
+      <ul class="qa-tm-options" aria-label="{% translate 'Your guess' %}">
         {% for option in question.options %}
           <li><a class="qa-secondary-button" href="{{ option.url }}">{{ option.text }}</a></li>
         {% endfor %}
       </ul>
       <p class="qa-tm-links">
-        <a href="{{ question.url }}">Just show me</a>
-        <a href="{% url 'time_machine' %}?surprise=1" rel="nofollow">Surprise me instead</a>
+        <a href="{{ question.url }}">{% translate "Just show me" %}</a>
+        <a href="{% url 'time_machine' %}?surprise=1"
+           rel="nofollow">{% translate "Surprise me instead" %}</a>
       </p>
     </div>
   </section>
 {% else %}
   <section class="qa-foundation-intro" aria-labelledby="time-machine-title">
-    <p class="qa-foundation-kicker">Time machine</p>
-    <h1 id="time-machine-title">That trip needs a small fix.</h1>
+    <p class="qa-foundation-kicker">{% translate "Time machine" %}</p>
+    <h1 id="time-machine-title">{% translate "That trip needs a small fix." %}</h1>
   </section>
 {% endif %}
 <section class="qa-tool-panel" aria-labelledby="time-machine-form-title">
-  <h2 id="time-machine-form-title" class="qa-tm-heading">Choose your own year</h2>
-  <p class="qa-tm-hint">Not sure where to go? Try the year you were born.</p>
+  <h2 id="time-machine-form-title" class="qa-tm-heading">{% translate "Choose your own year" %}</h2>
+  <p class="qa-tm-hint">{% translate "Not sure where to go? Try the year you were born." %}</p>
   {% include "components/culture/time_machine_form.html" %}
 </section>
-<ul class="qa-tm-cards" aria-label="Make it personal">
+<ul class="qa-tm-cards" aria-label="{% translate 'Make it personal' %}">
   <li>
     <a class="qa-tm-card qa-tm-card--link" href="{% url 'family_sum' %}">
-      <strong class="qa-tm-card__sum">Is there a sum your family remembers?</strong>
-      <span>A first pay, a wedding gift, the first rent. See what it buys today and keep it.</span>
+      <strong class="qa-tm-card__sum">{% translate "Is there a sum your family remembers?" %}</strong>
+      <span>{% translate "A first pay, a wedding gift, the first rent. See what it buys today and keep it." %}</span>
     </a>
   </li>
   <li>
     <a class="qa-tm-card qa-tm-card--link" href="{% url 'trip_in_year' %}">
-      <strong class="qa-tm-card__sum">Take your next trip in another year</strong>
-      <span>Your own budget, the same country, 1985.</span>
+      <strong class="qa-tm-card__sum">{% translate "Take your next trip in another year" %}</strong>
+      <span>{% translate "Your own budget, the same country, 1985." %}</span>
     </a>
   </li>
 </ul>
 {% if featured_stops %}
   <section aria-labelledby="time-machine-stops-title">
-    <h2 id="time-machine-stops-title" class="qa-tm-heading">Years when money itself changed</h2>
+    <h2 id="time-machine-stops-title"
+        class="qa-tm-heading">{% translate "Years when money itself changed" %}</h2>
     <ul class="qa-tm-cards">
       {% for stop in featured_stops %}
         <li>
           <a class="qa-tm-card qa-tm-card--link" href="{{ stop.url }}">
-            <span class="qa-foundation-kicker">{{ stop.place }}</span>
+            <span class="qa-foundation-kicker">{{ stop.place|local_name }}</span>
             <strong class="qa-tm-year">{{ stop.year }}</strong>
             <span>{{ stop.teaser }}</span>
-            <span class="qa-tm-card__sum">{{ stop.then }} <span aria-hidden="true">→</span> about {{ stop.now }} today</span>
+            <span class="qa-tm-card__sum">{{ stop.then }} <span aria-hidden="true">→</span> {% blocktranslate trimmed with now=stop.now %}about {{ now }} today{% endblocktranslate %}</span>
           </a>
         </li>
       {% endfor %}

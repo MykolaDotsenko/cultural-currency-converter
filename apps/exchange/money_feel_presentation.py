@@ -6,7 +6,9 @@ from urllib.parse import urlencode
 
 from django.urls import reverse
 from django.utils.formats import date_format
+from django.utils.translation import gettext as _
 
+from apps.common.country_text import in_place
 from apps.common.number_text import group_thousands
 from apps.countries.scene_presentation import city_scene_component, country_scene_component
 from apps.countries.share_picture import DEFAULT_INK, SharePicture
@@ -41,16 +43,20 @@ def rule_sentence(rule: HeadRule) -> str:
     """The steps as one instruction: "Drop two zeros, then halve it"."""
 
     if not rule.steps:
-        return "Read the number as it is"
-    text = ", then ".join(step.text for step in rule.steps)
+        return _("Read the number as it is")
+    text = _(", then ").join(str(step.text) for step in rule.steps)
     return text[0].upper() + text[1:]
 
 
 def rule_error_text(rule: HeadRule) -> str:
     if rule.error_percent <= 1:
-        return "The answer is within 1% of the rate."
-    side = "high" if rule.error > 0 else "low"
-    return f"The answer comes out up to {rule.error_percent}% too {side}."
+        return _("The answer is within 1% of the rate.")
+    text = (
+        _("The answer comes out up to %(error_percent)s%% too high.")
+        if rule.error > 0
+        else _("The answer comes out up to %(error_percent)s%% too low.")
+    )
+    return text % {"error_percent": rule.error_percent}
 
 
 def _walk_text(rule: HeadRule, amount: Decimal) -> str:
@@ -130,21 +136,31 @@ def _feedback(
     if right:
         verdict = "Yes."
     elif guess.options[choice] > guess.answer:
-        verdict = "Less than that."
+        verdict = _("Less than that.")
     else:
-        verdict = "More than that."
+        verdict = _("More than that.")
     rule = feel.rule if guess.to_home else feel.back_rule
     price = guess.price
     return {
         "right": right,
         "verdict": verdict,
         "answer": (
-            f"{plain_number(guess.amount)} {given} is about "
-            f"{plain_number(guess.options[guess.right])} {asked}."
+            _("%(plain_number)s %(given)s is about %(plain_number_2)s %(asked)s.")
+            % {
+                "plain_number": plain_number(guess.amount),
+                "given": given,
+                "plain_number_2": plain_number(guess.options[guess.right]),
+                "asked": asked,
+            }
         ),
         "how": f"{rule_sentence(rule)}: {_walk_text(rule, guess.amount)}." if rule else "",
         "seen": (
-            f"Prices seen in {there.city.name}: {price_amounts_text(price)} {price.currency_code}."
+            _("Prices seen %(name)s: %(price_amounts_text)s %(currency_code)s.")
+            % {
+                "name": in_place(there.city.name),
+                "price_amounts_text": price_amounts_text(price),
+                "currency_code": price.currency_code,
+            }
             if price
             else ""
         ),
@@ -191,7 +207,7 @@ def build_money_feel_component(
         if given
         else None,
         "finished": bool(total) and len(given) == total,
-        "score": f"{right} of {total}",
+        "score": _("%(right)s of %(total)s") % {"right": right, "total": total},
         "all_right": right == total,
         "url": money_feel_url(home.token, there.token),
         "practice_url": money_feel_url(home.token, there.token, part="#practice"),
@@ -208,14 +224,21 @@ def build_money_feel_picture(component: dict[str, object], country_code: str) ->
     prices = ", ".join(f"{anchor['name']} {anchor['local']}" for anchor in anchors)
     example = rule["example"]
     return SharePicture(
-        kicker=f"Reading prices in {there['name']}",
-        title=f"{rule['sentence']}." if rule["sentence"] else "Three prices to remember",
-        figure=f"{example['local']} is about {example['home']}" if example else anchors[0]["local"],
-        lines=(f"To remember: {prices}.", *((rule["error"],) if rule["error"] else ())),
+        kicker=_("Reading prices %(there)s") % {"there": in_place(there["name"])},
+        title=f"{rule['sentence']}." if rule["sentence"] else _("Three prices to remember"),
+        figure=_("%(example)s is about %(example_2)s")
+        % {"example": example["local"], "example_2": example["home"]}
+        if example
+        else anchors[0]["local"],
+        lines=(
+            _("To remember: %(prices)s.") % {"prices": prices},
+            *((rule["error"],) if rule["error"] else ()),
+        ),
         footnote=(
-            f"A rule for the head, not an exact rate. Based on {rule['rate_date']}. Cultural Currency"
+            _("A rule for the head, not an exact rate. Based on %(rule)s. Cultural Currency")
+            % {"rule": rule["rate_date"]}
             if rule["rate_date"]
-            else "Prices as we saw them. Cultural Currency"
+            else _("Prices as we saw them. Cultural Currency")
         ),
         ink=profile.note_hex if profile else DEFAULT_INK,
         currency_code=there["code"],

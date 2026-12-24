@@ -5,6 +5,7 @@ from urllib.parse import urlencode
 
 from django.urls import reverse
 from django.utils.formats import date_format
+from django.utils.translation import gettext as _
 
 from apps.common.number_text import group_thousands, shorten_rate
 from apps.countries.scene_presentation import place_scene_component
@@ -58,7 +59,7 @@ def _price_line(price: TypicalPriceContext) -> dict[str, str]:
         "price": f"{low}\u2013{high} {price.currency_code}"
         if high
         else f"{low} {price.currency_code}",
-        "scope": price.city or "Whole country",
+        "scope": price.city or _("Whole country"),
         "observed": date_format(price.observed_at, "M Y"),
         "confidence": price.confidence,
         "source_name": price.source_name,
@@ -98,7 +99,7 @@ def _destination_component(
         "rate": shorten_rate(quote.rate),
         "theme": country_theme_key(item.country_code),
         "effective_date": date_format(quote.effective_date, "j M Y"),
-        "provider": ", ".join(key.upper() for key in quote.provider_keys) or "Source not named",
+        "provider": ", ".join(key.upper() for key in quote.provider_keys) or _("Source not named"),
         "same_currency": quote.base_currency == quote.quote_currency,
         "stale": conversion.stale,
         "context_state": item.context.destination_state.value,

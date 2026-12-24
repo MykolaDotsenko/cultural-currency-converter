@@ -11,6 +11,8 @@ from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.cache import patch_vary_headers
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
@@ -27,8 +29,8 @@ class TripCoverForm(forms.ModelForm):
         model = SavedScenario
         fields = ("cover_photo", "title", "cover_shows_amount")
         labels: ClassVar[dict[str, str]] = {
-            "title": "Name of the trip",
-            "cover_shows_amount": "Show my budget on the cover",
+            "title": gettext_lazy("Name of the trip"),
+            "cover_shows_amount": gettext_lazy("Show my budget on the cover"),
         }
         widgets: ClassVar[dict[str, forms.Widget]] = {
             "title": forms.TextInput(
@@ -105,7 +107,7 @@ def _render(
         status=status,
     )
     patch_vary_headers(response, ["HX-Request"])
-    response["X-Robots-Tag"] = "noindex, nofollow"
+    response["X-Robots-Tag"] = _("noindex, nofollow")
     return response
 
 
@@ -122,7 +124,7 @@ def trip_cover(request: HttpRequest, scenario_id: int) -> HttpResponse:
             return _render(
                 request,
                 scenario,
-                status_text="This trip changed in another tab. Here is the latest version.",
+                status_text=_("This trip changed in another tab. Here is the latest version."),
                 status=200 if is_htmx(request) else 409,
             )
         form = TripCoverForm(
@@ -135,7 +137,7 @@ def trip_cover(request: HttpRequest, scenario_id: int) -> HttpResponse:
             update_fields=["cover_photo", "title", "cover_shows_amount", "updated_at"]
         )
     if is_htmx(request):
-        return _render(request, scenario, status_text="Saved. The cover is up to date.")
+        return _render(request, scenario, status_text=_("Saved. The cover is up to date."))
     return redirect("trip_cover", scenario_id=scenario.pk)
 
 

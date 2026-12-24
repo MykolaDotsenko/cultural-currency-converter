@@ -4,8 +4,10 @@ from dataclasses import dataclass
 from datetime import date
 
 from django.utils.formats import date_format
+from django.utils.translation import gettext as _
 
-from apps.common.country_text import country_in_sentence
+from apps.common.country_text import in_place, local_name, of_place
+from apps.common.counts import join_words
 from apps.culture.currency_stories import (
     CurrencyStories,
     currency_stories,
@@ -68,8 +70,10 @@ class StoryComposition:
 
     @property
     def title(self) -> str:
-        names = [f"the {currency.name}" for currency in self.currencies]
-        text = " and ".join(names) or "the money"
+        names = [
+            _("the %(name)s") % {"name": local_name(currency.name)} for currency in self.currencies
+        ]
+        text = join_words(names) or _("the money")
         return text[0].upper() + text[1:]
 
     @property
@@ -218,19 +222,26 @@ def _previous_currency_chapter(
     current_currency_code: str,
 ) -> StoryChapter:
     date_text = _range_text(link.valid_from, link.valid_to)
-    body = f"People in {country_in_sentence(link.country.name)} paid with it{date_text}."
+    body = _("People %(country_in_sentence)s paid with it%(date_text)s.") % {
+        "country_in_sentence": in_place(link.country.name),
+        "date_text": date_text,
+    }
     source_refs: tuple[StorySourceRef, ...] = ()
     if is_valid_provenance_url(link.source):
-        source_refs = (StorySourceRef(label="Source of the date", url=link.source),)
+        source_refs = (StorySourceRef(label=_("Source of the date"), url=link.source),)
 
     return StoryChapter(
         kind=f"{side}_previous_currency",
-        label="Previous currency",
-        title=f"Before the {spoken_name(current_currency_code)}: {link.currency.name}",
+        label=_("Previous currency"),
+        title=_("Before the %(spoken_name)s: %(name)s")
+        % {
+            "spoken_name": local_name(spoken_name(current_currency_code)),
+            "name": local_name(link.currency.name),
+        },
         body=body,
         source_refs=source_refs,
         temporal_scope=_temporal_scope(link.valid_from, link.valid_to),
-        temporal_precision="Canonical currency period",
+        temporal_precision=_("Canonical currency period"),
         causal_support=False,
         target_date=link.valid_to or link.valid_from,
         relevance=95,
@@ -239,22 +250,23 @@ def _previous_currency_chapter(
 
 def _currency_era_chapter(link, *, side: str) -> StoryChapter:
     date_text = _range_text(link.valid_from, link.valid_to)
-    body = (
-        f"The {spoken_name(link.currency.code, link.currency.name)} has been the money of "
-        f"{country_in_sentence(link.country.name)}{date_text}."
-    )
+    body = _("The %(spoken_name)s has been the money of %(country_in_sentence)s%(date_text)s.") % {
+        "spoken_name": local_name(spoken_name(link.currency.code, link.currency.name)),
+        "country_in_sentence": of_place(link.country.name),
+        "date_text": date_text,
+    }
     source_refs: tuple[StorySourceRef, ...] = ()
     if is_valid_provenance_url(link.source):
-        source_refs = (StorySourceRef(label="Source of the date", url=link.source),)
+        source_refs = (StorySourceRef(label=_("Source of the date"), url=link.source),)
 
     return StoryChapter(
         kind=f"{side}_currency_era",
-        label=f"{side.title()} currency era",
+        label=_("%(title)s currency era") % {"title": side.title()},
         title=f"{link.country.name}: {link.currency.name}",
         body=body,
         source_refs=source_refs,
         temporal_scope=_temporal_scope(link.valid_from, link.valid_to),
-        temporal_precision="Canonical currency period",
+        temporal_precision=_("Canonical currency period"),
         causal_support=False,
         target_date=link.valid_from,
         relevance=100,
@@ -264,7 +276,7 @@ def _currency_era_chapter(link, *, side: str) -> StoryChapter:
 def _moment_chapter(moment: StoryMoment) -> StoryChapter:
     return StoryChapter(
         kind="historical_moment",
-        label="Sourced money history",
+        label=_("Sourced money history"),
         title=moment.title,
         body=moment.summary,
         source_refs=(
@@ -305,23 +317,26 @@ def _moment_chapter(moment: StoryMoment) -> StoryChapter:
 def _range_text(start: date | None, end: date | None) -> str:
     if start and end:
         if start == end:
-            return f" on {date_format(start, 'j M Y')}"
-        return f" from {date_format(start, 'j F Y')} until {date_format(end, 'j F Y')}"
+            return _(" on %(date_format)s") % {"date_format": date_format(start, "j M Y")}
+        return _(" from %(date_format)s until %(date_format_2)s") % {
+            "date_format": date_format(start, "j F Y"),
+            "date_format_2": date_format(end, "j F Y"),
+        }
     if start:
-        return f" since {date_format(start, 'j F Y')}"
+        return _(" since %(date_format)s") % {"date_format": date_format(start, "j F Y")}
     if end:
-        return f" until {date_format(end, 'j F Y')}"
+        return _(" until %(date_format)s") % {"date_format": date_format(end, "j F Y")}
     return ""
 
 
 def _precision_label(precision: str) -> str:
     labels = {
-        StoryDatePrecision.EXACT_DAY: "Exact day",
-        StoryDatePrecision.MONTH: "Month precision",
-        StoryDatePrecision.YEAR: "Year precision",
-        StoryDatePrecision.RANGE: "Reviewed range",
-        StoryDatePrecision.ERA: "Reviewed era",
-        StoryDatePrecision.UNKNOWN: "Precision not specified",
+        StoryDatePrecision.EXACT_DAY: _("Exact day"),
+        StoryDatePrecision.MONTH: _("Month precision"),
+        StoryDatePrecision.YEAR: _("Year precision"),
+        StoryDatePrecision.RANGE: _("Reviewed range"),
+        StoryDatePrecision.ERA: _("Reviewed era"),
+        StoryDatePrecision.UNKNOWN: _("Precision not specified"),
     }
     return labels.get(precision, "Precision not specified")
 
@@ -347,7 +362,11 @@ def _temporal_scope(
         end_text = _format_temporal_date(end, precision=precision)
         return start_text if start == end else f"{start_text} – {end_text}"
     if start:
-        return f"{_format_temporal_date(start, precision=precision)} onward"
+        return _("%(format_temporal_date)s onward") % {
+            "format_temporal_date": _format_temporal_date(start, precision=precision)
+        }
     if end:
-        return f"through {_format_temporal_date(end, precision=precision)}"
-    return "undated sourced context"
+        return _("through %(format_temporal_date)s") % {
+            "format_temporal_date": _format_temporal_date(end, precision=precision)
+        }
+    return _("undated sourced context")

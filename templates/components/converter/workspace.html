@@ -1,12 +1,11 @@
-{% load partials %}
+{% load i18n partials %}
 {% partialdef bilateral-workspace %}
   <section class="qa-workspace" aria-labelledby="bilateral-workspace-title">
     <div class="qa-workspace__heading">
-      <p class="qa-foundation-kicker">Convert</p>
-      <h2 id="bilateral-workspace-title">One amount, two local contexts.</h2>
+      <p class="qa-foundation-kicker">{% translate "Convert" %}</p>
+      <h2 id="bilateral-workspace-title">{% translate "One amount, two local contexts." %}</h2>
       <p>
-        Source and destination stay identifiable together while the controls keep one predictable
-        reading and focus order.
+        {% translate "Source and destination stay identifiable together while the controls keep one predictable reading and focus order." %}
       </p>
     </div>
     <form class="qa-workspace__stage"
@@ -47,8 +46,7 @@
       </div>
     </form>
     <p class="qa-workspace__note">
-      Illustrative layout fixture only. PR2E validates composition and reflow; FX behavior remains
-      intentionally deferred to the domain and vertical-slice PRs.
+      {% translate "Illustrative layout fixture only. PR2E validates composition and reflow; FX behavior remains intentionally deferred to the domain and vertical-slice PRs." %}
     </p>
   </section>
 {% endpartialdef bilateral-workspace %}

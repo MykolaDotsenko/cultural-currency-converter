@@ -1,22 +1,23 @@
+{% load country_names i18n %}
 <ul class="qa-picker-options"
     id="{{ side }}-picker-listbox"
     role="listbox"
-    aria-label="{{ side|capfirst }} country and currency options">
+    aria-label="{% blocktranslate trimmed with side=side|capfirst %}{{ side }} country and currency options{% endblocktranslate %}">
   {% for option in options %}
     <li class="qa-picker-option"
         id="{{ option.id }}"
         role="option"
         data-picker-option
         data-country-code="{{ option.country_code }}"
-        data-country-name="{{ option.country_name }}"
+        data-country-name="{{ option.country_name|local_name }}"
         data-currency-code="{{ option.currency_code }}"
-        data-currency-name="{{ option.currency_name }}">
+        data-currency-name="{{ option.currency_name|local_name }}">
       <span>{{ option.label }}</span>
       <span class="qa-picker-option__meta">{{ option.meta }}</span>
     </li>
   {% empty %}
     <li class="qa-picker-results__empty">
-      No supported country or currency matches{% if query %} “{{ query }}”{% endif %}.
+      {% translate "No supported country or currency matches" %}{% if query %} “{{ query }}”{% endif %}.
     </li>
   {% endfor %}
 </ul>

@@ -5,7 +5,9 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from django.urls import reverse
 from django.utils.formats import date_format
+from django.utils.translation import gettext as _
 
+from apps.common.country_text import in_place
 from apps.common.number_text import group_thousands, shorten_rate
 from apps.countries.models import Currency
 from apps.countries.place_photos import chosen_photo
@@ -66,12 +68,16 @@ def _rate_component(pair: CurrencyPair, rate: PairRate) -> dict[str, object]:
     line = f"1 {pair.base.code} = {shorten_rate(rate.rate)} {pair.quote.code}"
     if rate.quote is not None:
         day = date_format(rate.quote.effective_date, "j M Y")
-        when = f"the rate of {day}"
+        when = _("the rate of %(day)s") % {"day": day}
         source = ", ".join(key.upper() for key in rate.quote.provider_keys)
     else:
-        line = f"1 {pair.base.code} was {shorten_rate(_four_figures(rate.rate))} {pair.quote.code}"
-        when = f"the average rate of {rate.year}"
-        source = "yearly averages"
+        line = _("1 %(code)s was %(shorten_rate)s %(code_2)s") % {
+            "code": pair.base.code,
+            "shorten_rate": shorten_rate(_four_figures(rate.rate)),
+            "code_2": pair.quote.code,
+        }
+        when = _("the average rate of %(year)s") % {"year": rate.year}
+        source = _("yearly averages")
     return {
         "result": _money(round_sum(pair.base.code) * rate.rate, pair.quote, exact=exact),
         "line": line,
@@ -136,11 +142,13 @@ def _description(pair: CurrencyPair, rate: dict[str, object] | None) -> str:
     amount = f"{plain_number(round_sum(pair.base.code))} {pair.base.code}"
     there = pair.there.city.name
     if rate is None:
-        return f"What {amount} means in {there}: everyday prices we have checked, with sources."
-    return (
-        f"{amount} is about {rate['result']} at {rate['when']}. "
-        f"See what it buys in {there}, with a source for every price."
-    )
+        return _(
+            "What %(amount)s means %(there)s: everyday prices we have checked, with sources."
+        ) % {"amount": amount, "there": in_place(there)}
+    return _(
+        "%(amount)s is about %(rate)s at %(rate_2)s. See what it buys %(there)s, with a "
+        "source for every price."
+    ) % {"amount": amount, "rate": rate["result"], "rate_2": rate["when"], "there": in_place(there)}
 
 
 def build_pair_picture(pair: CurrencyPair, component: dict[str, object]) -> SharePicture:
@@ -155,15 +163,27 @@ def build_pair_picture(pair: CurrencyPair, component: dict[str, object]) -> Shar
         for group in component["price_groups"]
         for price in group["prices"]
     ][:2]
-    heading = f"What it buys in {component['city']}" if rate else "What things cost there"
+    heading = (
+        _("What it buys in %(component)s") % {"component": component["city"]}
+        if rate
+        else _("What things cost there")
+    )
     photo = chosen_photo(code, pair.there.city.slug)
     return SharePicture(
-        kicker=f"{component['base_name'][:1].upper()}{component['base_name'][1:]} to "
-        f"{component['quote_name']}",
-        title=f"{component['amount']} is about" if rate else f"{component['amount']} in",
+        kicker=_("%(upper)s%(component)s to %(component_2)s")
+        % {
+            "upper": component["base_name"][:1].upper(),
+            "component": component["base_name"][1:],
+            "component_2": component["quote_name"],
+        },
+        title=_("%(component)s is about") % {"component": component["amount"]}
+        if rate
+        else _("%(component)s in") % {"component": component["amount"]},
         figure=str(rate["result"]) if rate else str(component["city"]),
         lines=(heading, *examples) if examples else (),
-        footnote=f"At {rate['when']}. Cultural Currency" if rate else "Cultural Currency",
+        footnote=_("At %(rate)s. Cultural Currency") % {"rate": rate["when"]}
+        if rate
+        else _("Cultural Currency"),
         ink=profile.note_hex if profile else DEFAULT_INK,
         currency_code=pair.quote.code,
         photo=photo.file if photo else None,

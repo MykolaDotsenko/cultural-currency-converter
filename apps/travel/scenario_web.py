@@ -14,9 +14,12 @@ from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
+from apps.common.country_text import local_name
+from apps.common.counts import starts_text
 from apps.common.number_text import group_thousands
 from apps.countries.models import City, Country, Currency
 from apps.culture.presentation import build_destination_context_component
@@ -147,17 +150,21 @@ def _scenario_rate_comparison_component(
 
     comparison = compare_scenario_observations(initial_observation, latest_observation)
     if comparison.direction is ScenarioRateDirection.HIGHER:
-        difference_phrase = (
-            f"{group_thousands(_decimal_input_text(abs(comparison.output_amount_difference)))} "
-            f"{scenario.destination_currency.code} more"
-        )
+        difference_phrase = _("%(group_thousands)s %(code)s more") % {
+            "group_thousands": group_thousands(
+                _decimal_input_text(abs(comparison.output_amount_difference))
+            ),
+            "code": scenario.destination_currency.code,
+        }
     elif comparison.direction is ScenarioRateDirection.LOWER:
-        difference_phrase = (
-            f"{group_thousands(_decimal_input_text(abs(comparison.output_amount_difference)))} "
-            f"{scenario.destination_currency.code} less"
-        )
+        difference_phrase = _("%(group_thousands)s %(code)s less") % {
+            "group_thousands": group_thousands(
+                _decimal_input_text(abs(comparison.output_amount_difference))
+            ),
+            "code": scenario.destination_currency.code,
+        }
     else:
-        difference_phrase = "the same amount"
+        difference_phrase = _("the same amount")
 
     return {
         "difference_phrase": difference_phrase,
@@ -193,13 +200,13 @@ def _scenario_schedule_component(
 
     if schedule.state is TripScheduleState.UPCOMING:
         days = schedule.days_until_start or 0
-        headline = "Starts tomorrow" if days == 1 else f"Starts in {days} days"
+        headline = starts_text(days)
     elif schedule.state is TripScheduleState.ACTIVE:
-        headline = "Your trip is on"
+        headline = _("Your trip is on")
     elif schedule.state is TripScheduleState.STARTED:
-        headline = "Your trip has started"
+        headline = _("Your trip has started")
     else:
-        headline = "This trip has ended"
+        headline = _("This trip has ended")
 
     return {
         "state": schedule.state,
@@ -329,11 +336,11 @@ def _scenario_trip_budget_component(
     day_label = ""
     if summary.day_basis is TripBudgetDayBasis.SCHEDULE:
         if scenario.travel_start_date is not None and as_of < scenario.travel_start_date:
-            day_label = "per day"
+            day_label = _("per day")
         else:
-            day_label = "per day left"
+            day_label = _("per day left")
     elif summary.day_basis is TripBudgetDayBasis.PLAN:
-        day_label = "per day"
+        day_label = _("per day")
 
     return {
         "reference_budget": _format_currency_amount(
@@ -383,7 +390,7 @@ def _scenario_local_context(
         return {
             "state": "empty",
             "component": None,
-            "message": ("Local prices need a trip with a place and a saved exchange rate."),
+            "message": (_("Local prices need a trip with a place and a saved exchange rate.")),
         }
 
     try:
@@ -408,7 +415,9 @@ def _scenario_local_context(
         return {
             "state": "degraded",
             "component": None,
-            "message": ("Try again a little later. Your trip and its saved rate were not changed."),
+            "message": (
+                _("Try again a little later. Your trip and its saved rate were not changed.")
+            ),
         }
 
     trip_holidays = None
@@ -431,7 +440,7 @@ def _scenario_local_context(
             "state": "empty",
             "component": None,
             "message": (
-                "We show prices only when we have checked them, so nothing is listed for now."
+                _("We show prices only when we have checked them, so nothing is listed for now.")
             ),
         }
 
@@ -565,23 +574,23 @@ def _scenario_detail_context(
     notification_specs = (
         (
             ScenarioNotificationType.PRE_TRIP,
-            "Before you leave",
-            "A nudge to check the rate again when your departure is close.",
+            _("Before you leave"),
+            _("A nudge to check the rate again when your departure is close."),
             ScenarioNotificationCadence.ONCE,
             scenario.travel_start_date is not None,
         ),
         (
             ScenarioNotificationType.CONTEXT_FRESHNESS,
-            "When the saved rate gets old",
-            "Before the trip, when the rate you keep needs a new check.",
+            _("When the saved rate gets old"),
+            _("Before the trip, when the rate you keep needs a new check."),
             ScenarioNotificationCadence.WEEKLY,
             scenario.kind in (SavedScenarioKind.TRIP, SavedScenarioKind.BUDGET)
             and scenario.destination_country is not None,
         ),
         (
             ScenarioNotificationType.RATE_ALERT,
-            "When the rate moves",
-            "When it differs from your saved rate by as much as you choose.",
+            _("When the rate moves"),
+            _("When it differs from your saved rate by as much as you choose."),
             ScenarioNotificationCadence.DAILY,
             initial_observation is not None,
         ),
@@ -609,7 +618,7 @@ def _scenario_detail_context(
         )
 
     if scenario.destination_country is None:
-        place_label = "No place chosen"
+        place_label = _("No place chosen")
     elif scenario.destination_city is None:
         place_label = scenario.destination_country.name
     else:
@@ -770,7 +779,7 @@ def save_trip_scenario(request: HttpRequest) -> HttpResponse:
         )
         first_error = next(
             (str(message) for errors in planning_form.errors.values() for message in errors),
-            "The saved trip details are invalid.",
+            _("The saved trip details are invalid."),
         )
         messages.error(request, f"Could not save trip: {first_error}")
         return redirect("converter")
@@ -836,7 +845,7 @@ def save_trip_scenario(request: HttpRequest) -> HttpResponse:
         )
         return redirect("converter")
 
-    messages.success(request, "Trip saved to your account.")
+    messages.success(request, _("Trip saved to your account."))
     return redirect("saved_scenario_detail", scenario_id=scenario.pk)
 
 
@@ -956,7 +965,7 @@ def save_budget_scenario(request: HttpRequest) -> HttpResponse:
         )
         first_error = next(
             (str(message) for errors in planning_form.errors.values() for message in errors),
-            "The saved trip details are invalid.",
+            _("The saved trip details are invalid."),
         )
         messages.error(request, f"Could not save trip timing: {first_error}")
         return redirect("converter")
@@ -1052,7 +1061,7 @@ def save_budget_scenario(request: HttpRequest) -> HttpResponse:
         )
         return redirect("converter")
 
-    messages.success(request, "Budget saved to your account.")
+    messages.success(request, _("Budget saved to your account."))
     return redirect("saved_scenario_detail", scenario_id=scenario.pk)
 
 
@@ -1121,9 +1130,9 @@ def save_shopping_scenario(request: HttpRequest) -> HttpResponse:
         messages.error(request, "Shopping scenario title must be 120 characters or fewer.")
         return redirect("shopping_calculation")
     title = raw_title or (
-        f"{source_country.name} purchase"
+        _("%(name)s purchase") % {"name": local_name(source_country.name)}
         if source_country is not None
-        else f"{source_currency.code} purchase"
+        else _("%(code)s purchase") % {"code": source_currency.code}
     )
 
     try:
@@ -1151,7 +1160,7 @@ def save_shopping_scenario(request: HttpRequest) -> HttpResponse:
         )
         return redirect("shopping_calculation")
 
-    messages.success(request, "Shopping estimate saved to your account.")
+    messages.success(request, _("Shopping estimate saved to your account."))
     return redirect("saved_scenario_detail", scenario_id=scenario.pk)
 
 
@@ -1170,7 +1179,7 @@ def review_shopping_spend(request: HttpRequest, scenario_id: int) -> HttpRespons
         snapshot = load_shopping_context_snapshot_token(token)
     except ShoppingContextTokenError:
         return HttpResponse(
-            "This Shopping estimate has expired or is invalid. Recalculate before reviewing.",
+            _("This Shopping estimate has expired or is invalid. Recalculate before reviewing."),
             status=422,
             content_type="text/plain",
         )
@@ -1180,7 +1189,7 @@ def review_shopping_spend(request: HttpRequest, scenario_id: int) -> HttpRespons
         or snapshot.conversion.quote.base_currency != scenario.destination_currency.code
     ):
         return HttpResponse(
-            "The purchase country and currency must match this saved trip.",
+            _("The purchase country and currency must match this saved trip."),
             status=422,
             content_type="text/plain",
         )
@@ -1192,13 +1201,13 @@ def review_shopping_spend(request: HttpRequest, scenario_id: int) -> HttpRespons
         )
     except ValidationError:
         return HttpResponse(
-            "The proposed spend does not match this trip currency's precision.",
+            _("The proposed spend does not match this trip currency's precision."),
             status=422,
             content_type="text/plain",
         )
     if amount <= 0:
         return HttpResponse(
-            "Only positive, user-confirmed amounts can be recorded.",
+            _("Only positive, user-confirmed amounts can be recorded."),
             status=422,
             content_type="text/plain",
         )
@@ -1287,7 +1296,7 @@ def add_saved_scenario_spend(request: HttpRequest, scenario_id: int) -> HttpResp
         )
         return redirect("saved_scenario_detail", scenario_id=scenario.pk)
 
-    messages.success(request, "Added to your spending.")
+    messages.success(request, _("Added to your spending."))
     return redirect("saved_scenario_detail", scenario_id=scenario.pk)
 
 
@@ -1312,7 +1321,7 @@ def delete_saved_scenario_spend(
         scenario_id_value = scenario.pk
         entry.delete()
         scenario.save(update_fields=("updated_at",))
-    messages.success(request, "Removed from your spending.")
+    messages.success(request, _("Removed from your spending."))
     return redirect("saved_scenario_detail", scenario_id=scenario_id_value)
 
 
@@ -1389,7 +1398,7 @@ def recheck_saved_scenario(request: HttpRequest, scenario_id: int) -> HttpRespon
     else:
         messages.success(
             request,
-            "New rate added. The one you saved stays to compare with.",
+            _("New rate added. The one you saved stays to compare with."),
         )
     return redirect(back, scenario_id=scenario.pk)
 
@@ -1403,5 +1412,5 @@ def delete_saved_scenario(request: HttpRequest, scenario_id: int) -> HttpRespons
         user=request.user,
     )
     scenario.delete()
-    messages.success(request, "Removed from your account.")
+    messages.success(request, _("Removed from your account."))
     return redirect("saved_state")

@@ -10,8 +10,11 @@ from urllib.parse import urlencode
 from django.urls import reverse
 from django.utils.formats import date_format
 from django.utils.text import capfirst
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
-from apps.common.country_text import country_in_sentence
+from apps.common.country_text import country_in_sentence, in_place
+from apps.common.counts import join_words
 from apps.common.number_text import plain_amount
 from apps.countries.models import Country
 from apps.countries.scene_presentation import (
@@ -33,27 +36,30 @@ from apps.exchange.further import (
     goes_furthest,
 )
 from apps.exchange.price_check import ITEMS_BY_KEY, price_ends
-from apps.exchange.usual_day import MoneyRange, join_words
+from apps.exchange.usual_day import MoneyRange
 from apps.exchange.usual_day_presentation import range_text
 
 SHOWN_AT_FIRST = 10
 _LEFT_OUT_TEXT: Mapping[LeftOut, tuple[str, str]] = {
-    LeftOut.NO_PRICE: ("has no checked price for it", "have no checked price for it"),
+    LeftOut.NO_PRICE: (
+        gettext_lazy("has no checked price for it"),
+        gettext_lazy("have no checked price for it"),
+    ),
     LeftOut.OTHER_SOURCE: (
-        "has a price from another kind of source",
-        "have a price from another kind of source",
+        gettext_lazy("has a price from another kind of source"),
+        gettext_lazy("have a price from another kind of source"),
     ),
     LeftOut.OLDER: (
-        "has a price more than a year older than the newest one",
-        "have a price more than a year older than the newest one",
+        gettext_lazy("has a price more than a year older than the newest one"),
+        gettext_lazy("have a price more than a year older than the newest one"),
     ),
     LeftOut.NO_RATE: (
-        "has no exchange rate right now",
-        "have no exchange rate right now",
+        gettext_lazy("has no exchange rate right now"),
+        gettext_lazy("have no exchange rate right now"),
     ),
     LeftOut.NOT_SUGGESTED: (
-        "is in a country at war, and we do not suggest going there",
-        "are in a country at war, and we do not suggest going there",
+        gettext_lazy("is in a country at war, and we do not suggest going there"),
+        gettext_lazy("are in a country at war, and we do not suggest going there"),
     ),
 }
 _BAR_WIDTH = 300
@@ -73,8 +79,12 @@ def _whole(count: int) -> str:
 
 def count_text(low: int, high: int) -> str:
     if low == high:
-        return _whole(low) if low else "None"
-    return f"{_whole(low)}\u2013{_whole(high)}" if low else f"Up to {_whole(high)}"
+        return _whole(low) if low else _("None")
+    return (
+        f"{_whole(low)}\u2013{_whole(high)}"
+        if low
+        else _("Up to %(whole)s") % {"whole": _whole(high)}
+    )
 
 
 def times_text(low: Decimal, high: Decimal) -> str:
@@ -115,7 +125,7 @@ def _row(
     return {
         "token": city.token,
         "name": city.name,
-        "country_name": place.country.name if city.price.city_slug else "Whole country",
+        "country_name": place.country.name if city.price.city_slug else _("Whole country"),
         "theme": country_theme_key(place.country.iso2),
         "url": reverse("city_money_profile", args=(place.country.iso2, place.slug)),
         "is_home": city.token == home.token,
@@ -129,7 +139,7 @@ def _left_out(group: Comparable) -> list[dict[str, object]]:
     rows = []
     for reason, (one, many) in _LEFT_OUT_TEXT.items():
         if names := group.left_out.get(reason, ()):
-            subject = "1 city" if len(names) == 1 else f"{len(names)} cities"
+            subject = "1 city" if len(names) == 1 else _("%(len)s cities") % {"len": len(names)}
             rows.append(
                 {
                     "text": f"{subject} {one if len(names) == 1 else many}",
@@ -171,9 +181,9 @@ def build_where_tabs(current: str, *, home: str = "", item: str = "") -> list[di
     return [
         {"name": name, "url": reverse(f"where_{key}") + extra, "is_current": key == current}
         for key, name, extra in (
-            ("further", "Goes further", query),
-            ("dearer", "Costs more", query),
-            ("cash", "Bring cash", ""),
+            ("further", _("Goes further"), query),
+            ("dearer", _("Costs more"), query),
+            ("cash", _("Bring cash"), ""),
         )
     ]
 
@@ -234,14 +244,22 @@ def build_furthest(
             }
         )
     counts = top.covered(amount)
-    note = f"{money} buys {count_text(*counts).lower()} {_plural(item.key, counts[1])} there."
+    note = _("%(money)s buys %(lower)s %(plural)s there.") % {
+        "money": money,
+        "lower": count_text(*counts).lower(),
+        "plural": _plural(item.key, counts[1]),
+    }
     if at_home is not None and top.token != home.token:
-        note += f" At home in {home.city.name} it buys {count_text(*at_home).lower()}."
+        note += _(" At home %(name)s it buys %(lower)s.") % {
+            "name": in_place(home.city.name),
+            "lower": count_text(*at_home).lower(),
+        }
     return (
         _split(rows)
         | _scene(top.token, cities)
         | {
-            "title": f"Where {money} buys the most {item.many}",
+            "title": _("Where %(money)s buys the most %(many)s")
+            % {"money": money, "many": item.many},
             "place": top.name,
             "note": note,
             "answer_label": item.many,
@@ -281,7 +299,8 @@ def build_dearer(
             _row(row.city, cities, home=home)
             | {
                 "answer": times_text(*row.times),
-                "surprise": f"But {ITEMS_BY_KEY[less].one} costs less than at home."
+                "surprise": _("But %(one)s costs less than at home.")
+                % {"one": ITEMS_BY_KEY[less].one}
                 if less
                 else "",
                 "bar": _bar(
@@ -293,11 +312,12 @@ def build_dearer(
             }
         )
     component = _split(rows) | {
-        "title": f"Where {item.one} costs more than in {home.city.name}",
+        "title": _("Where %(one)s costs more than %(name)s")
+        % {"one": item.one, "name": in_place(home.city.name)},
         "home_name": home.city.name,
         "has_home": base is not None,
         "one": item.one,
-        "answer_label": "home price",
+        "answer_label": _("home price"),
         "at_home": ""
         if base is None
         else range_text(base.cost, home.currency.code, minor_units=home.currency.minor_units),
@@ -307,18 +327,31 @@ def build_dearer(
     if found:
         top = found[0]
         low, high = (f"{value:.1f}".removesuffix(".0") for value in top.times)
-        many = low if low == high else f"{low} to {high}"
+        many = low if low == high else _("%(low)s to %(high)s") % {"low": low, "high": high}
         component |= _scene(top.city.token, cities) | {
             "place": top.city.name,
-            "note": f"{capfirst(item.one)} costs {many} times as much as in {home.city.name}.",
+            "note": _("%(capfirst)s costs %(many)s times as much as %(name)s.")
+            % {"capfirst": capfirst(item.one), "many": many, "name": in_place(home.city.name)},
         }
     return component
 
 
 _CASH_GROUPS = (
-    (CashLevel.OFTEN, "Often needed", "Cards do not work everywhere you will want to pay."),
-    (CashLevel.SOME, "Carry a little", "A card covers most things, but not all."),
-    (CashLevel.RARE, "A card is enough", "Cash is rarely needed, and some places refuse it."),
+    (
+        CashLevel.OFTEN,
+        gettext_lazy("Often needed"),
+        gettext_lazy("Cards do not work everywhere you will want to pay."),
+    ),
+    (
+        CashLevel.SOME,
+        gettext_lazy("Carry a little"),
+        gettext_lazy("A card covers most things, but not all."),
+    ),
+    (
+        CashLevel.RARE,
+        gettext_lazy("A card is enough"),
+        gettext_lazy("Cash is rarely needed, and some places refuse it."),
+    ),
 )
 
 

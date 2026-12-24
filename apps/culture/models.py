@@ -8,7 +8,10 @@ from django.core.validators import MaxLengthValidator, MaxValueValidator, MinVal
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
+from apps.common.country_text import local_name
 from apps.culture.price_quality import (
     TypicalPriceQualityInput,
     TypicalPriceUnit,
@@ -21,40 +24,40 @@ from apps.culture.provenance import ProvenanceUrlError, validate_provenance_url
 
 
 class StoryMomentCategory(models.TextChoices):
-    CURRENCY_INTRODUCTION = "currency_introduction", "Currency introduction"
-    CURRENCY_RETIREMENT = "currency_retirement", "Currency retirement"
-    REDENOMINATION = "redenomination", "Redenomination"
-    MONETARY_UNION = "monetary_union", "Monetary union"
-    CASH_CHANGEOVER = "cash_changeover", "Cash changeover"
-    CENTRAL_BANK = "central_bank", "Central bank"
-    NAME_ORIGIN = "name_origin", "Origin of the name"
-    CULTURAL_MONEY_FACT = "cultural_money_fact", "Cultural money fact"
-    SOURCED_ECONOMIC_CONTEXT = "sourced_economic_context", "Sourced economic context"
+    CURRENCY_INTRODUCTION = "currency_introduction", gettext_lazy("Currency introduction")
+    CURRENCY_RETIREMENT = "currency_retirement", gettext_lazy("Currency retirement")
+    REDENOMINATION = "redenomination", gettext_lazy("Redenomination")
+    MONETARY_UNION = "monetary_union", gettext_lazy("Monetary union")
+    CASH_CHANGEOVER = "cash_changeover", gettext_lazy("Cash changeover")
+    CENTRAL_BANK = "central_bank", gettext_lazy("Central bank")
+    NAME_ORIGIN = "name_origin", gettext_lazy("Origin of the name")
+    CULTURAL_MONEY_FACT = "cultural_money_fact", gettext_lazy("Cultural money fact")
+    SOURCED_ECONOMIC_CONTEXT = "sourced_economic_context", gettext_lazy("Sourced economic context")
 
 
 class StorySourceKind(models.TextChoices):
-    OFFICIAL = "official", "Official public source"
-    INSTITUTION = "institution", "Institution / archive"
-    WIKIDATA = "wikidata", "Wikidata"
-    MANUAL = "manual", "Manual curated source"
+    OFFICIAL = "official", gettext_lazy("Official public source")
+    INSTITUTION = "institution", gettext_lazy("Institution / archive")
+    WIKIDATA = "wikidata", gettext_lazy("Wikidata")
+    MANUAL = "manual", gettext_lazy("Manual curated source")
 
 
 class StoryMomentStatus(models.TextChoices):
-    CANDIDATE = "candidate", "Candidate"
-    NEEDS_REVIEW = "needs_review", "Needs review"
-    APPROVED = "approved", "Approved"
-    PUBLISHED = "published", "Published"
-    RETIRED = "retired", "Retired"
-    REJECTED = "rejected", "Rejected"
+    CANDIDATE = "candidate", gettext_lazy("Candidate")
+    NEEDS_REVIEW = "needs_review", gettext_lazy("Needs review")
+    APPROVED = "approved", gettext_lazy("Approved")
+    PUBLISHED = "published", gettext_lazy("Published")
+    RETIRED = "retired", gettext_lazy("Retired")
+    REJECTED = "rejected", gettext_lazy("Rejected")
 
 
 class StoryDatePrecision(models.TextChoices):
-    EXACT_DAY = "exact_day", "Exact day"
-    MONTH = "month", "Month"
-    YEAR = "year", "Year"
-    RANGE = "range", "Range"
-    ERA = "era", "Era"
-    UNKNOWN = "unknown", "Unknown"
+    EXACT_DAY = "exact_day", gettext_lazy("Exact day")
+    MONTH = "month", gettext_lazy("Month")
+    YEAR = "year", gettext_lazy("Year")
+    RANGE = "range", gettext_lazy("Range")
+    ERA = "era", gettext_lazy("Era")
+    UNKNOWN = "unknown", gettext_lazy("Unknown")
 
 
 class StoryMomentQuerySet(models.QuerySet):
@@ -215,9 +218,9 @@ class StoryMoment(models.Model):
 class CashLevel(models.TextChoices):
     """How much a visitor needs cash, in the words of the reviewed source."""
 
-    OFTEN = "often", "Cash is often needed"
-    SOME = "some", "Carry a little cash"
-    RARE = "rare", "Cash is rarely needed"
+    OFTEN = "often", gettext_lazy("Cash is often needed")
+    SOME = "some", gettext_lazy("Carry a little cash")
+    RARE = "rare", gettext_lazy("Cash is rarely needed")
 
 
 class CulturalProfile(models.Model):
@@ -231,7 +234,9 @@ class CulturalProfile(models.Model):
         max_length=8,
         blank=True,
         choices=CashLevel.choices,
-        help_text="Only what the source says. Leave it empty when the source gives no clear advice.",
+        help_text=gettext_lazy(
+            "Only what the source says. Leave it empty when the source gives no clear advice."
+        ),
     )
     payment_customs = models.TextField(blank=True, validators=[MaxLengthValidator(1200)])
     cash_usage = models.TextField(blank=True, validators=[MaxLengthValidator(1200)])
@@ -276,31 +281,31 @@ class CulturalProfile(models.Model):
             )
 
     def __str__(self) -> str:
-        return f"{self.country.name} payment context"
+        return _("%(name)s payment context") % {"name": local_name(self.country.name)}
 
 
 class TypicalPriceCategory(models.TextChoices):
-    COFFEE = "coffee", "Coffee"
-    CASUAL_MEAL = "casual_meal", "Casual meal"
-    BURGER = "burger", "Big Mac"
-    TRANSIT = "transit", "Transit"
-    GROCERIES = "groceries", "Groceries"
-    MUSEUM = "museum", "Museum"
-    TAXI = "taxi", "Taxi"
-    LODGING = "lodging", "Hotel night"
-    OTHER = "other", "Other"
+    COFFEE = "coffee", gettext_lazy("Coffee")
+    CASUAL_MEAL = "casual_meal", gettext_lazy("Casual meal")
+    BURGER = "burger", gettext_lazy("Big Mac")
+    TRANSIT = "transit", gettext_lazy("Transit")
+    GROCERIES = "groceries", gettext_lazy("Groceries")
+    MUSEUM = "museum", gettext_lazy("Museum")
+    TAXI = "taxi", gettext_lazy("Taxi")
+    LODGING = "lodging", gettext_lazy("Hotel night")
+    OTHER = "other", gettext_lazy("Other")
 
 
 class TypicalPriceConfidence(models.TextChoices):
-    LOW = "low", "Low"
-    MEDIUM = "medium", "Medium"
-    HIGH = "high", "High"
+    LOW = "low", gettext_lazy("Low")
+    MEDIUM = "medium", gettext_lazy("Medium")
+    HIGH = "high", gettext_lazy("High")
 
 
 class TypicalPriceSourceClass(models.TextChoices):
-    AUTHORITATIVE = "authoritative", "Authoritative"
-    CURATED_FACTUAL = "curated_factual", "Curated factual"
-    APPROXIMATE_CONTEXTUAL = "approximate_contextual", "Approximate contextual"
+    AUTHORITATIVE = "authoritative", gettext_lazy("Authoritative")
+    CURATED_FACTUAL = "curated_factual", gettext_lazy("Curated factual")
+    APPROXIMATE_CONTEXTUAL = "approximate_contextual", gettext_lazy("Approximate contextual")
 
 
 class TypicalPrice(models.Model):
@@ -344,7 +349,9 @@ class TypicalPrice(models.Model):
     detail = models.CharField(
         max_length=160,
         blank=True,
-        help_text="Shown under the name: what exactly is priced, such as the season or the distance.",
+        help_text=gettext_lazy(
+            "Shown under the name: what exactly is priced, such as the season or the distance."
+        ),
     )
     notes = models.TextField(blank=True, validators=[MaxLengthValidator(1200)])
     display_order = models.PositiveSmallIntegerField(default=100)
@@ -495,8 +502,10 @@ class TypicalPrice(models.Model):
                 )
                 if candidate_identity == identity:
                     errors.setdefault("__all__", []).append(
-                        "Duplicate typical-price observation for the same canonical scope, "
-                        "category, unit, label and observation date."
+                        _(
+                            "Duplicate typical-price observation for the same canonical scope, "
+                            "category, unit, label and observation date."
+                        )
                     )
                     break
 
@@ -517,33 +526,35 @@ class TypicalPrice(models.Model):
     @property
     def scope_label(self) -> str:
         if self.city_ref_id is not None:
-            return self.city_ref.name
-        return self.city or f"{self.country.name}, whole country"
+            return local_name(self.city_ref.name)
+        return local_name(self.city) or _("%(name)s, whole country") % {
+            "name": local_name(self.country.name)
+        }
 
     def __str__(self) -> str:
         return f"{self.country.iso2} · {self.label}"
 
 
 class EconomicObservationSource(models.TextChoices):
-    WORLD_BANK = "world_bank", "World Bank"
-    EUROSTAT = "eurostat", "Eurostat"
+    WORLD_BANK = "world_bank", gettext_lazy("World Bank")
+    EUROSTAT = "eurostat", gettext_lazy("Eurostat")
 
 
 class EconomicIndicator(models.TextChoices):
-    INFLATION_YOY = "inflation_yoy", "Consumer price inflation, year over year"
-    PRICE_LEVEL_INDEX = "price_level_index", "Comparative price level index"
+    INFLATION_YOY = "inflation_yoy", gettext_lazy("Consumer price inflation, year over year")
+    PRICE_LEVEL_INDEX = "price_level_index", gettext_lazy("Comparative price level index")
 
 
 class EconomicObservationFrequency(models.TextChoices):
-    MONTHLY = "monthly", "Monthly"
-    ANNUAL = "annual", "Annual"
+    MONTHLY = "monthly", gettext_lazy("Monthly")
+    ANNUAL = "annual", gettext_lazy("Annual")
 
 
 class EconomicObservationStatus(models.TextChoices):
-    FINAL = "final", "Final"
-    PRELIMINARY = "preliminary", "Preliminary"
-    ESTIMATE = "estimate", "Estimate"
-    UNKNOWN = "unknown", "Unknown"
+    FINAL = "final", gettext_lazy("Final")
+    PRELIMINARY = "preliminary", gettext_lazy("Preliminary")
+    ESTIMATE = "estimate", gettext_lazy("Estimate")
+    UNKNOWN = "unknown", gettext_lazy("Unknown")
 
 
 class EconomicObservation(models.Model):
@@ -609,19 +620,19 @@ class EconomicObservation(models.Model):
         super().clean()
         errors: dict[str, str] = {}
         if not self.category.strip():
-            errors["category"] = "Economic observation category is required."
+            errors["category"] = _("Economic observation category is required.")
         if not self.unit.strip():
-            errors["unit"] = "Economic observation unit is required."
+            errors["unit"] = _("Economic observation unit is required.")
         if not self.source_dataset.strip():
-            errors["source_dataset"] = "Economic observation dataset is required."
+            errors["source_dataset"] = _("Economic observation dataset is required.")
         if not self.source_name.strip():
-            errors["source_name"] = "Economic observation source name is required."
+            errors["source_name"] = _("Economic observation source name is required.")
         try:
             validate_provenance_url(self.source_url)
         except ProvenanceUrlError as exc:
             errors["source_url"] = str(exc)
         if self.period_start > timezone.localdate():
-            errors["period_start"] = "Economic observation period cannot begin in the future."
+            errors["period_start"] = _("Economic observation period cannot begin in the future.")
         if errors:
             raise ValidationError(errors)
 
@@ -689,12 +700,12 @@ class PublicHolidayObservation(models.Model):
         self.source_name = normalize_price_label(self.source_name)
 
         if not self.name:
-            errors["name"] = "Public holiday name is required."
+            errors["name"] = _("Public holiday name is required.")
         if not self.source_name:
-            errors["source_name"] = "Public holiday source name is required."
+            errors["source_name"] = _("Public holiday source name is required.")
 
         if not isinstance(self.subdivision_codes, list):
-            errors["subdivision_codes"] = "Subdivision codes must be a list."
+            errors["subdivision_codes"] = _("Subdivision codes must be a list.")
         else:
             normalized_subdivisions: list[str] = []
             for value in self.subdivision_codes:
@@ -705,7 +716,7 @@ class PublicHolidayObservation(models.Model):
                     or "-" not in code
                     or not all(part.isascii() and part.isalnum() for part in code.split("-", 1))
                 ):
-                    errors["subdivision_codes"] = (
+                    errors["subdivision_codes"] = _(
                         "Subdivision codes must use compact ISO 3166-2 style values."
                     )
                     break
@@ -713,13 +724,13 @@ class PublicHolidayObservation(models.Model):
             self.subdivision_codes = sorted(set(normalized_subdivisions))
 
         if not isinstance(self.holiday_types, list):
-            errors["holiday_types"] = "Holiday types must be a list."
+            errors["holiday_types"] = _("Holiday types must be a list.")
         else:
             normalized_types: list[str] = []
             for value in self.holiday_types:
                 holiday_type = normalize_price_label(str(value))
                 if not holiday_type or len(holiday_type) > 40:
-                    errors["holiday_types"] = "Holiday types must be short non-empty labels."
+                    errors["holiday_types"] = _("Holiday types must be short non-empty labels.")
                     break
                 normalized_types.append(holiday_type)
             self.holiday_types = sorted(set(normalized_types))
@@ -751,7 +762,9 @@ class FamilySumReport(models.Model):
     reports = models.PositiveIntegerField(default=1, editable=False)
     words_hidden = models.BooleanField(
         default=True,
-        help_text="Hidden words are replaced by a short notice; the sum itself stays visible.",
+        help_text=gettext_lazy(
+            "Hidden words are replaced by a short notice; the sum itself stays visible."
+        ),
     )
     first_reported_at = models.DateTimeField(auto_now_add=True)
     last_reported_at = models.DateTimeField(auto_now=True)
@@ -760,4 +773,4 @@ class FamilySumReport(models.Model):
         ordering = ("-last_reported_at",)
 
     def __str__(self) -> str:
-        return f"Family sum {self.token_digest[:12]}"
+        return _("Family sum %(token_digest)s") % {"token_digest": self.token_digest[:12]}

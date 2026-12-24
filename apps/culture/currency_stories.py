@@ -13,6 +13,7 @@ from enum import StrEnum
 
 from django.urls import reverse
 from django.utils.formats import date_format
+from django.utils.translation import gettext_lazy
 
 from apps.countries.models import CountryCurrency, Currency
 from apps.culture.models import StoryDatePrecision, StoryMoment, StoryMomentCategory
@@ -31,39 +32,39 @@ PART_CATEGORIES: dict[StoryPart, StoryMomentCategory] = {
     StoryPart.BEGINNING: StoryMomentCategory.CURRENCY_INTRODUCTION,
 }
 _PART_LABELS = {
-    StoryPart.SURPRISE: "Worth retelling",
-    StoryPart.ORIGIN: "The name",
-    StoryPart.BEGINNING: "The beginning",
+    StoryPart.SURPRISE: gettext_lazy("Worth retelling"),
+    StoryPart.ORIGIN: gettext_lazy("The name"),
+    StoryPart.BEGINNING: gettext_lazy("The beginning"),
 }
 
 # How people say it in a sentence: "the story of the yen".
 SPOKEN_NAMES: dict[str, str] = {
-    "AED": "UAE dirham",
-    "AUD": "Australian dollar",
+    "AED": gettext_lazy("UAE dirham"),
+    "AUD": gettext_lazy("Australian dollar"),
     "BRL": "real",
-    "CAD": "Canadian dollar",
-    "CHF": "Swiss franc",
+    "CAD": gettext_lazy("Canadian dollar"),
+    "CHF": gettext_lazy("Swiss franc"),
     "CNY": "yuan",
-    "CZK": "Czech koruna",
-    "DKK": "Danish krone",
+    "CZK": gettext_lazy("Czech koruna"),
+    "DKK": gettext_lazy("Danish krone"),
     "EUR": "euro",
     "FIM": "markka",
-    "FRF": "French franc",
+    "FRF": gettext_lazy("French franc"),
     "GBP": "pound",
     "IDR": "rupiah",
-    "INR": "Indian rupee",
+    "INR": gettext_lazy("Indian rupee"),
     "JPY": "yen",
     "KRW": "won",
-    "MXN": "Mexican peso",
-    "NOK": "Norwegian krone",
-    "NZD": "New Zealand dollar",
+    "MXN": gettext_lazy("Mexican peso"),
+    "NOK": gettext_lazy("Norwegian krone"),
+    "NZD": gettext_lazy("New Zealand dollar"),
     "PLN": "złoty",
-    "SEK": "Swedish krona",
-    "SGD": "Singapore dollar",
+    "SEK": gettext_lazy("Swedish krona"),
+    "SGD": gettext_lazy("Singapore dollar"),
     "THB": "baht",
-    "TRY": "Turkish lira",
+    "TRY": gettext_lazy("Turkish lira"),
     "UAH": "hryvnia",
-    "USD": "US dollar",
+    "USD": gettext_lazy("US dollar"),
     "ZAR": "rand",
 }
 

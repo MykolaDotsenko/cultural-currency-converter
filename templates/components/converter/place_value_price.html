@@ -1,13 +1,20 @@
+{% load i18n %}
 <div data-value-side="{{ side }}">
   <p class="qa-place-value__count">
     <span class="qa-visually-hidden">{{ place }}:</span>
     {{ price.equivalent_text }}
   </p>
   <p class="qa-place-value__price">{{ price.label }}</p>
-  <p class="qa-place-value__price">{{ price.price_text }} typical · {{ price.scope }}</p>
+  <p class="qa-place-value__price">
+    {% blocktranslate trimmed with price_text=price.price_text scope=price.scope %}
+      {{ price_text }} typical · {{ scope }}
+    {% endblocktranslate %}
+  </p>
   {% if price.detail %}<p class="qa-place-value__price">{{ price.detail }}</p>{% endif %}
   <p class="qa-place-value__evidence">
-    {{ price.observed }} · {{ price.confidence }} confidence ·
+    {% blocktranslate trimmed with observed=price.observed confidence=price.confidence %}
+      {{ observed }} · {{ confidence }} confidence ·
+    {% endblocktranslate %}
     <a href="{{ price.source_url }}">{{ price.source_name }}</a>
   </p>
 </div>

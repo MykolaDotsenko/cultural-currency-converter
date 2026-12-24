@@ -3,7 +3,9 @@ from __future__ import annotations
 from urllib.parse import urlencode
 
 from django.urls import reverse
+from django.utils.translation import gettext as _
 
+from apps.common.country_text import of_place
 from apps.common.presentation.media_view_models import ImageViewModel
 from apps.countries.scene_presentation import country_scene_component
 from apps.countries.theme_profiles import country_theme_key
@@ -173,25 +175,27 @@ def _collection_action(
     if item.city_slug and country_code:
         return (
             _city_profile_url(country_code=country_code, city_slug=item.city_slug),
-            "Open city guide",
+            _("Open city guide"),
         )
 
     if kind is ExploreCollectionKind.CURRENCY_STORIES and currency_code:
-        return story_url(currency_code), f"The story of the {spoken_name(currency_code)}"
+        return story_url(currency_code), _("The story of the %(spoken_name)s") % {
+            "spoken_name": of_place(spoken_name(currency_code))
+        }
 
     if kind is ExploreCollectionKind.CASH_CARD_BEHAVIOUR and country_code and currency_code:
         return (
             _converter_url(country_code=country_code, currency_code=currency_code),
-            "Convert with this in mind",
+            _("Convert with this in mind"),
         )
 
     if kind is ExploreCollectionKind.SHARED_CURRENCY_COUNTRIES:
-        return "#regional-directory", "Browse countries"
+        return "#regional-directory", _("Browse countries")
 
     if country_code and currency_code:
         return (
             _converter_url(country_code=country_code, currency_code=currency_code),
-            "Convert",
+            _("Convert"),
         )
 
     return "", ""

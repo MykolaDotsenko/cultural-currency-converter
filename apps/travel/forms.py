@@ -5,6 +5,7 @@ from typing import Any
 from uuid import uuid4
 
 from django import forms
+from django.utils.translation import gettext as _
 
 from apps.exchange.forms import parse_amount_text
 
@@ -30,12 +31,12 @@ class SavedScenarioPlanningForm(forms.Form):
         if end is not None and start is None:
             self.add_error(
                 "travel_start_date",
-                "Add a trip start date before setting an end date.",
+                _("Add a trip start date before setting an end date."),
             )
         elif start is not None and end is not None and end < start:
             self.add_error(
                 "travel_end_date",
-                "Trip end date cannot be before the start date.",
+                _("Trip end date cannot be before the start date."),
             )
 
         return cleaned
@@ -70,7 +71,9 @@ class SavedScenarioSpendForm(forms.Form):
     ) -> None:
         super().__init__(*args, **kwargs)
         self.destination_minor_units = destination_minor_units
-        self.fields["amount"].label = f"What you spent, in {destination_currency_code}"
+        self.fields["amount"].label = _("What you spent, in %(destination_currency_code)s") % {
+            "destination_currency_code": destination_currency_code
+        }
         if not self.is_bound:
             self.fields["submission_key"].initial = uuid4()
 
@@ -104,7 +107,7 @@ class SavedScenarioSpendForm(forms.Form):
             return cleaned
 
         if amount <= Decimal("0"):
-            self.add_error("amount", "Enter an amount greater than zero.")
+            self.add_error("amount", _("Enter an amount greater than zero."))
             return cleaned
 
         cleaned["amount_decimal"] = amount

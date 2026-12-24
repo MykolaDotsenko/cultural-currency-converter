@@ -1,27 +1,34 @@
 {% extends "base.html" %}
-{% load vite %}
+{% load country_names i18n vite %}
 {% block title %}
   {% if trip %}
-    {{ trip.start }} in {{ trip.place }}, {{ trip.year }} · Time machine
+    {% blocktranslate trimmed with start=trip.start in_place=trip.place|in_place year=trip.year %}
+      {{ start }} {{ in_place }}, {{ year }} · Time machine
+    {% endblocktranslate %}
   {% elif question and not question.date %}
-    Can you guess? {{ question.amount }} in {{ question.place }}, {{ question.year }} · Time machine
+    {% blocktranslate trimmed with amount=question.amount in_place=question.place|in_place year=question.year %}
+      Can you guess? {{ amount }} {{ in_place }}, {{ year }} · Time machine
+    {% endblocktranslate %}
   {% else %}
-    Money time machine · Cultural Currency Converter
+    {% translate "Money time machine · Cultural Currency Converter" %}
   {% endif %}
 {% endblock %}
 {% block head_meta %}
-  <meta name="description"
-        content="{% if trip %}What {{ trip.start }} meant in {{ trip.place }} in {{ trip.year }}, estimated from official yearly price records.{% else %}Pick a country and a year since 1960 and see what its money was really worth.{% endif %}">
+  <meta name="description" content="{% if trip %}{% blocktranslate trimmed with start=trip.start in_place=trip.place|in_place year=trip.year %}What {{ start }} meant {{ in_place }} in {{ year }}, estimated from official yearly price records.{% endblocktranslate %}{% else %}{% translate 'Pick a country and a year since 1960 and see what its money was really worth.' %}{% endif %}">
   {% if trip %}
-    <meta property="og:title"
-          content="{{ trip.start }} in {{ trip.place }}, {{ trip.year }}">
+    {% blocktranslate trimmed with start=trip.start in_place=trip.place|in_place year=trip.year asvar meta_og_title %}
+      {{ start }} {{ in_place }}, {{ year }}
+    {% endblocktranslate %}
+    <meta property="og:title" content="{{ meta_og_title }}">
     <meta property="og:description"
-          content="About {{ trip.result }} {% if trip.from_now %}then{% else %}today{% endif %}. {{ trip.factor }}">
+          content="{% blocktranslate trimmed with result=trip.result %}About {{ result }}{% endblocktranslate %} {% if trip.from_now %}{% translate 'then' %}{% else %}{% translate 'today' %}{% endif %}. {{ trip.factor }}">
   {% elif question %}
-    <meta property="og:title"
-          content="{{ question.amount }} in {{ question.place }}, {{ question.year }}">
+    {% blocktranslate trimmed with amount=question.amount in_place=question.place|in_place year=question.year asvar meta_og_title %}
+      {{ amount }} {{ in_place }}, {{ year }}
+    {% endblocktranslate %}
+    <meta property="og:title" content="{{ meta_og_title }}">
     <meta property="og:description"
-          content="What is that in today’s money? Take a guess.">
+          content="{% translate 'What is that in today’s money? Take a guess.' %}">
   {% endif %}
   <meta property="og:type" content="website">
   {% include "components/media/social_preview_meta.html" %}
@@ -29,7 +36,11 @@
 {% endblock %}
 {% block content %}
   <p id="time-machine-status" class="qa-visually-hidden" role="status">
-    {% if trip %}{{ trip.country_name }}, {{ trip.year }}: {{ trip.start }} is about {{ trip.result }}.{% endif %}
+    {% if trip %}
+      {% blocktranslate trimmed with country_name=trip.country_name|local_name year=trip.year start=trip.start result=trip.result %}
+        {{ country_name }}, {{ year }}: {{ start }} is about {{ result }}.
+      {% endblocktranslate %}
+    {% endif %}
   </p>
   <div id="time-machine-view" class="qa-tm" data-country-theme="{{ theme }}">
     {% if trip %}

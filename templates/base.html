@@ -1,4 +1,4 @@
-{% load public_pages static vite %}
+{% load i18n public_pages static vite %}
 <!DOCTYPE html>
 <html lang="{% block html_lang %}{{ page_language|default:'en' }}{% endblock %}"
       {% if chosen_theme %} data-theme="{{ chosen_theme }}"{% endif %}>
@@ -21,7 +21,11 @@
     <link rel="apple-touch-icon"
           sizes="192x192"
           href="{% static 'pwa/icon-192.png' %}">
-    <title>{% block title %}Cultural Currency Converter{% endblock %}</title>
+    <title>
+      {% block title %}
+        {% translate "Cultural Currency Converter" %}
+      {% endblock %}
+    </title>
     {% canonical_link %}
     {% block head_meta %}{% endblock %}
     <meta name="htmx-config" content='{"includeIndicatorStyles": false}'>
@@ -36,35 +40,36 @@
         data-account-place-state-url="{% url 'saved_places_status' %}"
         data-account-csrf-token="{{ csrf_token }}"
         data-pwa-service-worker-url="{% url 'service_worker' %}">
-    <a class="qa-skip-link" href="#main-content">Skip to content</a>
+    <a class="qa-skip-link" href="#main-content">{% translate "Skip to content" %}</a>
     <header class="qa-shell__header">
       <div class="qa-shell__frame qa-shell__header-inner">
         <a class="qa-brand"
            href="{% url 'converter' %}"
-           aria-label="Cultural Currency — open converter">
+           aria-label="{% translate 'Cultural Currency — open converter' %}">
           {% include "components/icons/brand_mark.html" %}
-          <span class="qa-brand__wordmark">Cultural Currency</span>
+          <span class="qa-brand__wordmark">{% translate "Cultural Currency" %}</span>
         </a>
-        <nav class="qa-primary-nav" aria-label="Primary navigation">
+        <nav class="qa-primary-nav"
+             aria-label="{% translate 'Primary navigation' %}">
           {% with route=request.resolver_match.url_name %}
             <a class="qa-primary-nav__link"
                href="{% url 'converter' %}"
-               {% if route == 'converter' %}aria-current="page"{% endif %}>Convert</a>
+               {% if route == 'converter' %}aria-current="page"{% endif %}>{% translate "Convert" %}</a>
             <a class="qa-primary-nav__link"
                href="{% url 'destination_mode' %}"
-               {% if route == 'destination_mode' %}aria-current="page"{% endif %}>Plan</a>
+               {% if route == 'destination_mode' %}aria-current="page"{% endif %}>{% translate "Plan" %}</a>
             <a class="qa-primary-nav__link"
                href="{% url 'destination_comparison' %}"
-               {% if route == 'destination_comparison' %}aria-current="page"{% endif %}>Compare</a>
+               {% if route == 'destination_comparison' %}aria-current="page"{% endif %}>{% translate "Compare" %}</a>
             <a class="qa-primary-nav__link"
                href="{% url 'price_check' %}"
-               {% if route == 'price_check' %}aria-current="page"{% endif %}>Check</a>
+               {% if route == 'price_check' %}aria-current="page"{% endif %}>{% translate "Check" %}</a>
             <a class="qa-primary-nav__link"
                href="{% url 'explore' %}"
-               {% if route == 'explore' %}aria-current="page"{% endif %}>Explore</a>
+               {% if route == 'explore' %}aria-current="page"{% endif %}>{% translate "Explore" %}</a>
             <a class="qa-primary-nav__link"
                href="{% url 'saved_state' %}"
-               {% if route == 'saved_state' %}aria-current="page"{% endif %}>Saved</a>
+               {% if route == 'saved_state' %}aria-current="page"{% endif %}>{% translate "Saved" %}</a>
           {% endwith %}
         </nav>
         <div class="qa-header-actions">
@@ -78,14 +83,15 @@
                {% if request.method != 'GET' %}data-language-fixed{% endif %}>{{ language.name }}</a>
           {% endfor %}
           {% if user.is_authenticated %}
-            <a class="qa-header-link" href="{% url 'profile' %}">Account</a>
+            <a class="qa-header-link" href="{% url 'profile' %}">{% translate "Account" %}</a>
             <form method="post" action="{% url 'logout' %}">
               {% csrf_token %}
-              <button class="qa-header-link qa-header-button" type="submit">Sign out</button>
+              <button class="qa-header-link qa-header-button"
+                      type="submit">{% translate "Sign out" %}</button>
             </form>
           {% else %}
             <a class="qa-header-link"
-               href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Sign in</a>
+               href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">{% translate "Sign in" %}</a>
           {% endif %}
         </div>
       </div>
@@ -102,11 +108,12 @@
     </main>
     <footer class="qa-shell__footer">
       <div class="qa-shell__frame qa-shell__footer-inner">
-        <p>Convert money. Understand local value. Discover culture.</p>
+        <p>{% translate "Convert money. Understand local value. Discover culture." %}</p>
         <p>
-          <a class="qa-header-link" href="{% url 'how_it_works' %}">How it works</a>
+          <a class="qa-header-link"
+             href="{% url 'how_it_works' %}">{% translate "How it works" %}</a>
         </p>
-        <p>Reference data is attributed where shown.</p>
+        <p>{% translate "Reference data is attributed where shown." %}</p>
         {% include "components/shell/appearance.html" %}
       </div>
     </footer>

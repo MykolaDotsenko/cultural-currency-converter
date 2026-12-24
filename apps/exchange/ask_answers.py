@@ -10,8 +10,10 @@ from urllib.parse import urlencode
 
 from django.urls import reverse
 from django.utils.formats import date_format
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
-from apps.common.country_text import country_in_sentence
+from apps.common.country_text import of_place, with_article
 from apps.common.number_text import plain_amount
 from apps.countries.travel_notice import holidays_note
 from apps.culture.calendar import PublicHolidayContextItem
@@ -36,9 +38,9 @@ _ABOUT_TIPS = re.compile(r"\b(?:tips?|tipping|service charge|gratuity)\b", re.I)
 _ABOUT_CHANGING = re.compile(r"\b(?:change money|exchange)\b", re.I)
 _ABOUT_EUROS = re.compile(r"\beuros?\b", re.I)
 _CASH_LEADS: Mapping[str, str] = {
-    CashLevel.OFTEN: "Bring cash.",
-    CashLevel.SOME: "Carry a little cash.",
-    CashLevel.RARE: "A card is enough.",
+    CashLevel.OFTEN: gettext_lazy("Bring cash."),
+    CashLevel.SOME: gettext_lazy("Carry a little cash."),
+    CashLevel.RARE: gettext_lazy("A card is enough."),
 }
 
 
@@ -86,7 +88,7 @@ class Place:
 
     @property
     def name(self) -> str:
-        return self.city_name or country_in_sentence(self.country_name)
+        return self.city_name or with_article(self.country_name)
 
     @property
     def guide_url(self) -> str:
@@ -102,19 +104,19 @@ def lacks_place(asked: Asked) -> bool:
 
 
 def question_text(about: About, place: str, *, item: str = "") -> str:
-    thing = ITEMS_BY_KEY[item].one if item in ITEMS_BY_KEY else "a meal"
+    thing = ITEMS_BY_KEY[item].one if item in ITEMS_BY_KEY else _("a meal")
     return {
-        About.CASH: f"Do I need cash in {place}?",
-        About.TIPPING: f"How much do I tip in {place}?",
-        About.MACHINES: f"Where do I get cash in {place}?",
-        About.PRICE: f"What does {thing} cost in {place}?",
-        About.HOLIDAYS: f"When is the next public holiday in {place}?",
-        About.CURRENCY: f"Which money do I need in {place}?",
-        About.DAY: f"What does a day in {place} cost?",
-        About.ENOUGH: f"Is my money enough in {place}?",
-        About.USUAL: f"Is this a usual price in {place}?",
-        About.STORY: f"Where does the money of {place} come from?",
-        About.PAST: f"What was money worth in {place} before?",
+        About.CASH: _("Do I need cash in %(place)s?") % {"place": place},
+        About.TIPPING: _("How much do I tip in %(place)s?") % {"place": place},
+        About.MACHINES: _("Where do I get cash in %(place)s?") % {"place": place},
+        About.PRICE: _("What does %(thing)s cost in %(place)s?") % {"thing": thing, "place": place},
+        About.HOLIDAYS: _("When is the next public holiday in %(place)s?") % {"place": place},
+        About.CURRENCY: _("Which money do I need in %(place)s?") % {"place": place},
+        About.DAY: _("What does a day in %(place)s cost?") % {"place": place},
+        About.ENOUGH: _("Is my money enough in %(place)s?") % {"place": place},
+        About.USUAL: _("Is this a usual price in %(place)s?") % {"place": place},
+        About.STORY: _("Where does the money of %(place)s come from?") % {"place": place},
+        About.PAST: _("What was money worth in %(place)s before?") % {"place": place},
     }[about]
 
 
@@ -299,20 +301,21 @@ def _price(
     lines = [ITEMS_BY_KEY[item].hint, price.detail]
     if not price.city_slug:
         lines.append(
-            f"This price is for all of {country_in_sentence(price.country_name)}, not for one city."
+            _("This price is for all of %(country_in_sentence)s, not for one city.")
+            % {"country_in_sentence": of_place(price.country_name)}
         )
     check = urlencode({"there": city.token, "item": item})
-    links = [Link("Check a price you see", f"{reverse('price_check')}?{check}")]
+    links = [Link(_("Check a price you see"), f"{reverse('price_check')}?{check}")]
     if item in {one.key for one in ORDERED_ITEMS}:
         links.append(
             Link(
-                f"Where {ITEMS_BY_KEY[item].one} costs more",
+                _("Where %(one)s costs more") % {"one": ITEMS_BY_KEY[item].one},
                 where_url(home=city.token, item=item, dearer=True),
             )
         )
     return {
         "lead": f"{price_amounts_text(price)} {price.currency_code}",
-        "note": f"About {own}." if own else "",
+        "note": _("About %(own)s.") % {"own": own} if own else "",
         "lines": tuple(line for line in lines if line),
         "sources": (
             Source(price.source_name, price.source_url, date_format(price.observed_at, "j M Y")),
@@ -330,19 +333,19 @@ def _day_text(holiday: PublicHolidayContextItem) -> str:
 
 def _holidays(context: DestinationContext) -> dict[str, object]:
     if note := holidays_note(context.country_code):
-        return {"lead": "No day off right now", "note": note}
+        return {"lead": _("No day off right now"), "note": note}
     calendar = context.calendar
     if calendar is None:
         return {}
     days = (*calendar.today, *calendar.upcoming)
     first, rest = days[0], days[1:]
-    when = "Today" if calendar.today else _day_text(first)
+    when = _("Today") if calendar.today else _day_text(first)
     return {
         "lead": when,
         "note": f"{first.name}.",
         "lines": (
             *((first.note,) if first.note else ()),
-            "Banks and many shops may be closed. We do not know the hours of a single shop.",
+            _("Banks and many shops may be closed. We do not know the hours of a single shop."),
         ),
         "rows": tuple((_day_text(day), day.name, day.note) for day in rest),
         "sources": tuple(
@@ -367,23 +370,28 @@ def _currency(
     if context.payment:
         said = (context.payment.summary, context.payment.cash_usage)
         lines = [text for text in said if code != "EUR" and _ABOUT_EUROS.search(text)]
-    links = [Link(f"The story of the {name}", story_url(code))]
+    links = [Link(_("The story of the %(name)s") % {"name": name}, story_url(code))]
     rate = units_per_home.get(code)
     note = ""
     if rate and code != home.currency.code:
         # One euro is a fine amount of yen, one yen is not a sum anyone holds.
         amount = Decimal(1) if rate >= 1 else Decimal(100)
         worth = (amount * rate).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-        note = f"{_amount(amount)} {home.currency.code} is about {plain_amount(worth)} {code}."
+        note = _("%(amount)s %(code)s is about %(plain_amount)s %(code_2)s.") % {
+            "amount": _amount(amount),
+            "code": home.currency.code,
+            "plain_amount": plain_amount(worth),
+            "code_2": code,
+        }
         links.insert(
             0,
             Link(
-                f"{home.currency.code} to {code}",
+                _("%(code)s to %(code_2)s") % {"code": home.currency.code, "code_2": code},
                 reverse("currency_pair", args=(home.currency.code.lower(), code.lower())),
             ),
         )
     return {
-        "lead": f"The {name}, {code}",
+        "lead": _("The %(name)s, %(code)s") % {"name": name, "code": code},
         "note": note,
         "lines": tuple(lines),
         "sources": _payment_sources(context) if lines else (),
@@ -438,28 +446,32 @@ class Refusal:
 
 REFUSALS: Mapping[About, Refusal] = {
     About.SAFETY: Refusal(
-        "We do not answer questions about safety.",
-        "Read the travel advice of your own government. It is kept up to date for each country.",
+        gettext_lazy("We do not answer questions about safety."),
+        gettext_lazy(
+            "Read the travel advice of your own government. It is kept up to date for each country."
+        ),
     ),
     About.LAW: Refusal(
-        "We do not answer questions about law, visas or tax.",
-        "Ask the embassy or the customs office of the country. Their word is the one that counts.",
+        gettext_lazy("We do not answer questions about law, visas or tax."),
+        gettext_lazy(
+            "Ask the embassy or the customs office of the country. Their word is the one that counts."
+        ),
     ),
     About.HEALTH: Refusal(
-        "We do not answer questions about health.",
-        "Ask a doctor or a travel clinic before you go.",
+        gettext_lazy("We do not answer questions about health."),
+        gettext_lazy("Ask a doctor or a travel clinic before you go."),
         Link(
-            "World Health Organization: travel and health",
+            gettext_lazy("World Health Organization: travel and health"),
             "https://www.who.int/health-topics/travel-and-health",
         ),
     ),
     About.INVESTMENT: Refusal(
-        "We do not say where a rate will go or when to exchange.",
-        "Nobody can know that. We only show the rate of today and of past days.",
+        gettext_lazy("We do not say where a rate will go or when to exchange."),
+        gettext_lazy("Nobody can know that. We only show the rate of today and of past days."),
     ),
 }
 _EU_CASH_RULES = Link(
-    "European Commission: carrying cash across the EU border",
+    gettext_lazy("European Commission: carrying cash across the EU border"),
     "https://taxation-customs.ec.europa.eu/customs/prohibitions-restrictions/eu-cash-controls_en",
 )
 _IN_THE_EU = frozenset({"CZ", "DE", "DK", "ES", "FI", "FR", "IT", "NL", "PL", "PT", "SE"})

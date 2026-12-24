@@ -6,8 +6,9 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from django.utils.formats import date_format
+from django.utils.translation import gettext as _
 
-from apps.common.country_text import country_in_sentence
+from apps.common.country_text import with_article
 from apps.common.number_text import group_thousands, shorten_rate
 from apps.countries.place_photos import chosen_photo
 from apps.countries.share_picture import DEFAULT_INK, PlacePlate, PlacesPicture, PlateLine
@@ -69,7 +70,7 @@ def _money(value: Decimal, minor_units: int) -> str:
 def _short_name(place: SharedPlace) -> str:
     """The city alone, or the country, the way a person asks about it."""
 
-    return place.name.partition(", ")[0] if place.city_slug else country_in_sentence(place.name)
+    return place.name.partition(", ")[0] if place.city_slug else with_article(place.name)
 
 
 def _full_name(place: SharedPlace) -> str:
@@ -79,7 +80,7 @@ def _full_name(place: SharedPlace) -> str:
 
 
 def _alternatives(names: list[str]) -> str:
-    return f"{', '.join(names[:-1])} or {names[-1]}"
+    return _("%(value)s or %(names)s") % {"value": ", ".join(names[:-1]), "names": names[-1]}
 
 
 def _price_line(
@@ -95,7 +96,7 @@ def _price_line(
             calculate_purchase_equivalent(place.amount, price.low, price.high)
         ),
         price=f"{low}\u2013{high} {place.currency}" if high else f"{low} {place.currency}",
-        scope=price.city or "Whole country",
+        scope=price.city or _("Whole country"),
         observed=date_format(price.observed_at, "M Y"),
         source_name=price.source_name,
         source_url=price.source_url,
@@ -105,16 +106,22 @@ def _price_line(
 def _dates_line(places: tuple[SharedPlace, ...]) -> str:
     exchanged = [place.effective_date for place in places if place.provider_keys]
     if not exchanged:
-        return "The same currency everywhere, so nothing is exchanged"
+        return _("The same currency everywhere, so nothing is exchanged")
     first, last = min(exchanged), max(exchanged)
     if first == last:
-        return f"Rates of {date_format(first, 'j M Y')}"
-    return f"Rates of {date_format(first, 'j M Y')} to {date_format(last, 'j M Y')}"
+        return _("Rates of %(date_format)s") % {"date_format": date_format(first, "j M Y")}
+    return _("Rates of %(date_format)s to %(date_format_2)s") % {
+        "date_format": date_format(first, "j M Y"),
+        "date_format_2": date_format(last, "j M Y"),
+    }
 
 
 def build_places_share_card(snapshot: PlacesShareSnapshot) -> PlacesShareCard:
     amount = f"{_money(snapshot.amount, snapshot.minor_units)} {snapshot.currency}"
-    question = f"{amount} in {_alternatives([_short_name(place) for place in snapshot.places])}?"
+    question = _("%(amount)s in %(places)s?") % {
+        "amount": amount,
+        "places": _alternatives([_short_name(place) for place in snapshot.places]),
+    }
     cards = []
     for index, place in enumerate(snapshot.places):
         same = place.currency == snapshot.currency
@@ -128,7 +135,7 @@ def build_places_share_card(snapshot: PlacesShareSnapshot) -> PlacesShareCard:
                 amount=_money(place.amount, place.minor_units),
                 currency=place.currency,
                 rate_line=(
-                    "The same currency, nothing is exchanged"
+                    _("The same currency, nothing is exchanged")
                     if same
                     else f"1 {snapshot.currency} = {shorten_rate(place.rate)} {place.currency}"
                 ),
@@ -142,7 +149,7 @@ def build_places_share_card(snapshot: PlacesShareSnapshot) -> PlacesShareCard:
     dates = _dates_line(snapshot.places)
     return PlacesShareCard(
         question=question,
-        title=f"{question} · Cultural Currency",
+        title=_("%(question)s · Cultural Currency") % {"question": question},
         description=f"{sums}. {dates}.",
         amount=amount,
         places=tuple(cards),
@@ -174,5 +181,6 @@ def build_places_picture(card: PlacesShareCard) -> PlacesPicture:
     return PlacesPicture(
         title=card.question,
         places=tuple(plates),
-        footnote=f"{card.dates_line}. Counts use typical local prices.",
+        footnote=_("%(dates_line)s. Counts use typical local prices.")
+        % {"dates_line": card.dates_line},
     )

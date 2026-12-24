@@ -1,14 +1,22 @@
 {% extends "base.html" %}
-{% load engraving vite %}
+{% load country_names engraving i18n vite %}
 {% block title %}
-  {% if check %}{{ check.paid }} for {{ check.what }} in {{ check.city }} · Cultural Currency{% else %}Is this a usual price? · Cultural Currency{% endif %}
+  {% if check %}
+    {% blocktranslate trimmed with paid=check.paid what=check.what in_city=check.city|in_place %}
+      {{ paid }} for {{ what }} {{ in_city }} · Cultural Currency
+    {% endblocktranslate %}
+  {% else %}
+    {% translate "Is this a usual price? · Cultural Currency" %}
+  {% endif %}
 {% endblock %}
 {% block head_meta %}
   <meta name="description"
-        content="Enter a price or take a photo of it, and see whether it is usual for that city.">
+        content="{% translate 'Enter a price or take a photo of it, and see whether it is usual for that city.' %}">
   {% if check %}
-    <meta property="og:title"
-          content="{{ check.word }}: {{ check.paid }} for {{ check.what }} in {{ check.city }}">
+    {% blocktranslate trimmed with word=check.word paid=check.paid what=check.what in_city=check.city|in_place asvar meta_og_title %}
+      {{ word }}: {{ paid }} for {{ what }} {{ in_city }}
+    {% endblocktranslate %}
+    <meta property="og:title" content="{{ meta_og_title }}">
     <meta property="og:description" content="{{ check.note }}">
   {% endif %}
   <meta property="og:type" content="website">
@@ -20,7 +28,7 @@
     {% if check %}
       {{ check.word }}. {{ check.note }}
     {% elif needs_item %}
-      Now say what this price is for.
+      {% translate "Now say what this price is for." %}
     {% endif %}
   </p>
   <div id="price-check-view" class="qa-day qa-price-check">
@@ -29,14 +37,22 @@
         <div class="qa-note-plate qa-answer-hero__plate">
           {% engraving check.currency_code "note" %}
           <h1 data-price-standing="{{ check.standing }}">
-            <small>{{ check.paid }} for {{ check.what }} in {{ check.city }}</small>
+            <small>
+              {% blocktranslate trimmed with paid=check.paid what=check.what in_city=check.city|in_place %}
+                {{ paid }} for {{ what }} {{ in_city }}
+              {% endblocktranslate %}
+            </small>
             {{ check.word }}
           </h1>
           <p class="qa-price-check__note">{{ check.note }}</p>
           {% if check.at_home %}
             <p>
-              {{ check.paid }} is about {{ check.at_home }}.
-              {% if check.stale %}The rate is an older saved one, because a newer one could not be read.{% endif %}
+              {% blocktranslate trimmed with paid=check.paid at_home=check.at_home %}
+                {{ paid }} is about {{ at_home }}.
+              {% endblocktranslate %}
+              {% if check.stale %}
+                {% translate "The rate is an older saved one, because a newer one could not be read." %}
+              {% endif %}
             </p>
           {% endif %}
         </div>
@@ -46,26 +62,36 @@
       </header>
       {% if check.scale %}
         <section class="qa-price-check__why" aria-labelledby="price-check-why">
-          <h2 id="price-check-why" class="qa-day__heading">What we compared</h2>
+          <h2 id="price-check-why" class="qa-day__heading">{% translate "What we compared" %}</h2>
           {% include "components/exchange/price_scale.html" with scale=check.scale %}
           <p>
             {{ check.hint }}
             {% if check.is_national %}
-              This price is for the whole of {{ check.country_name }}, because we have no checked price from {{ check.city }} itself.
+              {% blocktranslate trimmed with country_name=check.country_name|of_place city=check.city|of_place %}
+                This price is for the whole of {{ country_name }}, because we have no checked price from {{ city }} itself.
+              {% endblocktranslate %}
             {% endif %}
           </p>
           <p class="qa-field__message">
-            Source: <a href="{{ check.source.url }}">{{ check.source.name }}</a>, seen {{ check.source.observed }}.
-            The place, the size and the hour all change a price, so this does not say whether yours is right.
-            {% if check.rate %}Reference rate of {{ check.rate.date }}, {{ check.rate.source }}.{% endif %}
+            {% translate "Source:" %} <a href="{{ check.source.url }}">{{ check.source.name }}</a>{% blocktranslate trimmed with observed=check.source.observed %}, seen {{ observed }}. The place, the size and the hour all change a price, so this does not say whether yours is right.{% endblocktranslate %}
+            {% if check.rate %}
+              {% blocktranslate trimmed with date=check.rate.date source=check.rate.source %}
+                Reference rate of {{ date }}, {{ source }}.
+              {% endblocktranslate %}
+            {% endif %}
           </p>
         </section>
       {% endif %}
     {% else %}
       <header class="qa-day__intro">
-        <h1>Is this a usual price?</h1>
+        <h1>{% translate "Is this a usual price?" %}</h1>
         <p class="qa-foundation-lede">
-          {% if photo_form %}Take a photo of a price or type it.{% else %}Type a price you see.{% endif %} We put it beside the prices we checked in that city.
+          {% if photo_form %}
+            {% translate "Take a photo of a price or type it." %}
+          {% else %}
+            {% translate "Type a price you see." %}
+          {% endif %}
+          {% translate "We put it beside the prices we checked in that city." %}
         </p>
       </header>
     {% endif %}
@@ -94,7 +120,7 @@
             <div class="qa-inline-alert qa-inline-alert--error"
                  id="price-check-errors"
                  role="alert">
-              <h2>Check your numbers</h2>
+              <h2>{% translate "Check your numbers" %}</h2>
               <ul>
                 {% for field in form %}
                   {% for error in field.errors %}
@@ -114,9 +140,9 @@
                   aria-hidden="true"></button>
           {% if needs_item and read_amounts %}
             <div class="qa-price-check__read">
-              <h2 class="qa-day__heading">Is this the price?</h2>
+              <h2 class="qa-day__heading">{% translate "Is this the price?" %}</h2>
               {% if read_amounts|length > 1 %}
-                <p>The photo shows several amounts. Choose yours or correct it below.</p>
+                <p>{% translate "The photo shows several amounts. Choose yours or correct it below." %}</p>
                 <ul>
                   {% for amount in read_amounts %}
                     <li>
@@ -126,11 +152,21 @@
                   {% endfor %}
                 </ul>
               {% else %}
-                <p>We read {{ read_amounts.0.text }} in your photo. Correct it if that is wrong.</p>
+                <p>
+                  {% blocktranslate trimmed with text=read_amounts.0.text %}
+                    We read {{ text }} in your photo. Correct it if that is wrong.
+                  {% endblocktranslate %}
+                </p>
               {% endif %}
             </div>
           {% else %}
-            <h2 class="qa-day__heading">{% if check %}Another price{% else %}The price you see{% endif %}</h2>
+            <h2 class="qa-day__heading">
+              {% if check %}
+                {% translate "Another price" %}
+              {% else %}
+                {% translate "The price you see" %}
+              {% endif %}
+            </h2>
           {% endif %}
           <div class="qa-price-check__fields">
             <label class="qa-field qa-price-check__amount{% if form.amount.errors %} qa-field--error{% endif %}">
@@ -145,7 +181,7 @@
             {% endfor %}
           </div>
           <fieldset class="qa-price-check__items">
-            <legend class="qa-day__heading">What is it for?</legend>
+            <legend class="qa-day__heading">{% translate "What is it for?" %}</legend>
             <div>
               {% for item in items %}
                 <button id="item-{{ item.key }}"
@@ -154,7 +190,9 @@
                         value="{{ item.key }}"
                         aria-pressed="{{ item.is_chosen|yesno:'true,false' }}">
                   {{ item.name }}
-                  {% if not item.has_price %}<small>no price yet</small>{% endif %}
+                  {% if not item.has_price %}
+                    <small>{% translate "no price yet" %}</small>
+                  {% endif %}
                 </button>
               {% endfor %}
             </div>
@@ -174,14 +212,19 @@
       {% if price_groups %}
         {% if check %}
           <details class="qa-tool-panel">
-            <summary class="qa-tool-panel__toggle">All the prices we checked in {{ city_name }}</summary>
+            <summary class="qa-tool-panel__toggle">
+              {% blocktranslate trimmed %}
+                All the prices we checked in {{ city_name }}
+              {% endblocktranslate %}
+            </summary>
             <div class="qa-day__sources">
               {% include "components/culture/price_list.html" with groups=price_groups %}
             </div>
           </details>
         {% else %}
           <section class="qa-price-check__board" aria-labelledby="price-board-title">
-            <h2 id="price-board-title" class="qa-day__heading">Prices we checked</h2>
+            <h2 id="price-board-title"
+                class="qa-day__heading">{% translate "Prices we checked" %}</h2>
             <div class="qa-day__sources">
               {% include "components/culture/price_list.html" with groups=price_groups %}
             </div>

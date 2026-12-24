@@ -1,0 +1,9681 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-24 09:34+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != "
+"11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % "
+"100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || "
+"(n % 100 >=11 && n % 100 <=14 )) ? 2: 3);\n"
+
+msgid ""
+"At least 8 characters. Not a common password, not only numbers and not close "
+"to your username."
+msgstr ""
+
+msgid "Current password"
+msgstr ""
+
+msgid "Repeat new password"
+msgstr ""
+
+msgid "Letters, digits and @ . + - _ only."
+msgstr ""
+
+msgid "Repeat password"
+msgstr ""
+
+msgid "Verified recovery email"
+msgstr ""
+
+msgid "Recovery email"
+msgstr ""
+
+msgid "Home currency"
+msgstr ""
+
+msgid "No saved default"
+msgstr ""
+
+msgid "AI explanation language"
+msgstr ""
+
+msgid "Answer detail"
+msgstr ""
+
+msgid "Travel emphasis"
+msgstr ""
+
+msgid "Profile name"
+msgstr ""
+
+msgid "e.g. Travel card"
+msgstr ""
+
+msgid "Preset name"
+msgstr ""
+
+msgid "e.g. Weekend city"
+msgstr ""
+
+msgid "English"
+msgstr ""
+
+msgid "Finnish"
+msgstr ""
+
+msgid "Ukrainian"
+msgstr ""
+
+msgid "Concise"
+msgstr ""
+
+msgid "Balanced"
+msgstr ""
+
+msgid "Detailed"
+msgstr ""
+
+#, python-format
+msgid "User %(user_id)s: recovery email %(pending)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(user_id)s: recent_history=%(sync_recent_history)s, home=%(home)s, "
+"language=%(preferred_language)s, detail=%(answer_detail)s, "
+"travel_style=%(travel_style)s"
+msgstr ""
+
+msgid "Too many sign-up attempts. Please try again later."
+msgstr ""
+
+msgid "Sign-up is temporarily unavailable. Please try again later."
+msgstr ""
+
+msgid ""
+"Your account is ready. What you save now is on every device you sign in to."
+msgstr ""
+
+#, python-format
+msgid "%(code)s is now your default home currency."
+msgstr ""
+
+msgid "Saved home currency default was cleared."
+msgstr ""
+
+msgid ""
+"Explanation preferences saved. They affect optional AI presentation only."
+msgstr ""
+
+msgid ""
+"Cross-device recent history is on. Only future successful conversions are "
+"stored."
+msgstr ""
+
+msgid "Cross-device recent history is off. Existing account history was kept."
+msgstr ""
+
+msgid "Budget preset deleted."
+msgstr ""
+
+msgid "Payment fee profile deleted."
+msgstr ""
+
+msgid "Your account and account-owned saved data were deleted."
+msgstr ""
+
+#, python-format
+msgid "%(first)s and %(last)s"
+msgstr ""
+
+#, python-format
+msgid "%(count)s day"
+msgid_plural "%(count)s days"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(count)s such day"
+msgid_plural "%(count)s such days"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Starts tomorrow"
+msgstr ""
+
+#, python-format
+msgid "Starts in %(count)s day"
+msgid_plural "Starts in %(count)s days"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(count)s traveler"
+msgid_plural "%(count)s travelers"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(count)s person"
+msgid_plural "%(count)s people"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(count)s country"
+msgid_plural "%(count)s countries"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(count)s city"
+msgid_plural "%(count)s cities"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(count)s place"
+msgid_plural "%(count)s places"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(count)s price"
+msgid_plural "%(count)s prices"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(count)s local price"
+msgid_plural "%(count)s local prices"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(count)s figure"
+msgid_plural "%(count)s figures"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(count)s source"
+msgid_plural "%(count)s sources"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(count)s checked example"
+msgid_plural "%(count)s checked examples"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgctxt "a number with a fraction"
+msgid "%(count)s times"
+msgstr ""
+
+#, python-format
+msgid "%(count)s time"
+msgid_plural "%(count)s times"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgctxt "a number with a fraction"
+msgid "about %(count)s days"
+msgstr ""
+
+#, python-format
+msgid "about %(count)s day"
+msgid_plural "about %(count)s days"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgctxt "a number with a fraction"
+msgid "about %(count)s months"
+msgstr ""
+
+#, python-format
+msgid "about %(count)s month"
+msgid_plural "about %(count)s months"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgctxt "a number with a fraction"
+msgid "about %(count)s years"
+msgstr ""
+
+#, python-format
+msgid "about %(count)s year"
+msgid_plural "about %(count)s years"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Cards"
+msgstr ""
+
+msgid "Cash"
+msgstr ""
+
+msgid "Tipping"
+msgstr ""
+
+msgid "Dynamic currency conversion"
+msgstr ""
+
+msgid "Worth retelling"
+msgstr ""
+
+msgid "The name"
+msgstr ""
+
+msgid "The beginning"
+msgstr ""
+
+msgid "UAE dirham"
+msgstr ""
+
+msgid "Australian dollar"
+msgstr ""
+
+msgid "Canadian dollar"
+msgstr ""
+
+msgid "Swiss franc"
+msgstr ""
+
+msgid "Czech koruna"
+msgstr ""
+
+msgid "Danish krone"
+msgstr ""
+
+msgid "French franc"
+msgstr ""
+
+msgid "Indian rupee"
+msgstr ""
+
+msgid "Mexican peso"
+msgstr ""
+
+msgid "Norwegian krone"
+msgstr ""
+
+msgid "New Zealand dollar"
+msgstr ""
+
+msgid "Swedish krona"
+msgstr ""
+
+msgid "Singapore dollar"
+msgstr ""
+
+msgid "Turkish lira"
+msgstr ""
+
+msgid "US dollar"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(direct_price_count)s everyday price%(else)s checked in this city, in "
+"%(currency_code)s."
+msgstr ""
+
+msgid "How to pay by card and cash."
+msgstr ""
+
+#, python-format
+msgid "%(name)s currency"
+msgstr ""
+
+#, python-format
+msgid "You pay with it in %(spoken_list)s."
+msgstr ""
+
+msgid "Everyday prices and how to pay in this city."
+msgstr ""
+
+msgid "How to pay in this country."
+msgstr ""
+
+msgid "City money guides"
+msgstr ""
+
+msgid "Cities with their own checked prices."
+msgstr ""
+
+msgid "Currency stories"
+msgstr ""
+
+msgid "Things worth retelling about the money you meet. New ones every day."
+msgstr ""
+
+msgid "Cash and card behaviour"
+msgstr ""
+
+msgid "Where cards work and when to carry cash."
+msgstr ""
+
+msgid "Countries sharing a currency"
+msgstr ""
+
+msgid "One currency, several countries."
+msgstr ""
+
+msgid "Latest checks"
+msgstr ""
+
+msgid "Newest checks first, never by popularity or price."
+msgstr ""
+
+msgid "Other reviewed destinations"
+msgstr ""
+
+msgid "Open city guide"
+msgstr ""
+
+#, python-format
+msgid "The story of the %(spoken_name)s"
+msgstr ""
+
+msgid "Convert with this in mind"
+msgstr ""
+
+msgid "Browse countries"
+msgstr ""
+
+msgid "Convert"
+msgstr ""
+
+msgid "Reviewed destination"
+msgstr ""
+
+msgid "Current"
+msgstr ""
+
+msgid "Historical"
+msgstr ""
+
+msgid "Unknown country code."
+msgstr ""
+
+msgid "Unknown currency code."
+msgstr ""
+
+msgid "Story date cannot be in the future."
+msgstr ""
+
+msgid "Unknown or inactive destination country."
+msgstr ""
+
+msgid "Unknown destination currency."
+msgstr ""
+
+msgid "Country"
+msgstr ""
+
+msgid "Year"
+msgstr ""
+
+msgid "Enter a year."
+msgstr ""
+
+msgid "Enter a year such as 1972."
+msgstr ""
+
+msgid "Amount"
+msgstr ""
+
+msgid "Enter an amount."
+msgstr ""
+
+msgid "This is"
+msgstr ""
+
+msgid "money of that year"
+msgstr ""
+
+msgid "today's money"
+msgstr ""
+
+msgid "Then take it to"
+msgstr ""
+
+msgid "Choose for me"
+msgstr ""
+
+#, python-format
+msgid "For %(name)s, choose a year from %(first)s to %(last)s."
+msgstr ""
+
+msgid "Enter an amount above zero."
+msgstr ""
+
+msgid "Amount, in the money of that year"
+msgstr ""
+
+msgid "Whose money was it?"
+msgstr ""
+
+msgid "What was it for?"
+msgstr ""
+
+msgid "You live in"
+msgstr ""
+
+msgid "Choose your country."
+msgstr ""
+
+msgid "You go to"
+msgstr ""
+
+msgid "Choose a country."
+msgstr ""
+
+msgid "Your budget today"
+msgstr ""
+
+msgid "Enter a year such as 1985."
+msgstr ""
+
+msgid "Choose a country"
+msgstr ""
+
+msgid "Choose two different countries."
+msgstr ""
+
+msgid "Cultural Currency"
+msgstr ""
+
+msgid "Money guide"
+msgstr ""
+
+msgid "How money works in"
+msgstr ""
+
+#, python-format
+msgid "Prices seen by %(date_format)s. %(BRAND)s"
+msgstr ""
+
+msgid "The story behind the money"
+msgstr ""
+
+msgid "The story of the"
+msgstr ""
+
+#, python-format
+msgid "Every story names its source. %(BRAND)s"
+msgstr ""
+
+msgid "Currency introduction"
+msgstr ""
+
+msgid "Currency retirement"
+msgstr ""
+
+msgid "Redenomination"
+msgstr ""
+
+msgid "Monetary union"
+msgstr ""
+
+msgid "Cash changeover"
+msgstr ""
+
+msgid "Central bank"
+msgstr ""
+
+msgid "Origin of the name"
+msgstr ""
+
+msgid "Cultural money fact"
+msgstr ""
+
+msgid "Sourced economic context"
+msgstr ""
+
+msgid "Official public source"
+msgstr ""
+
+msgid "Institution / archive"
+msgstr ""
+
+msgid "Wikidata"
+msgstr ""
+
+msgid "Manual curated source"
+msgstr ""
+
+msgid "Candidate"
+msgstr ""
+
+msgid "Needs review"
+msgstr ""
+
+msgid "Approved"
+msgstr ""
+
+msgid "Published"
+msgstr ""
+
+msgid "Retired"
+msgstr ""
+
+msgid "Rejected"
+msgstr ""
+
+msgid "Exact day"
+msgstr ""
+
+msgid "Month"
+msgstr ""
+
+msgid "Range"
+msgstr ""
+
+msgid "Era"
+msgstr ""
+
+msgid "Unknown"
+msgstr ""
+
+msgid "Cash is often needed"
+msgstr ""
+
+msgid "Carry a little cash"
+msgstr ""
+
+msgid "Cash is rarely needed"
+msgstr ""
+
+msgid ""
+"Only what the source says. Leave it empty when the source gives no clear "
+"advice."
+msgstr ""
+
+#, python-format
+msgid "%(name)s payment context"
+msgstr ""
+
+msgid "Coffee"
+msgstr ""
+
+msgid "Casual meal"
+msgstr ""
+
+msgid "Big Mac"
+msgstr ""
+
+msgid "Transit"
+msgstr ""
+
+msgid "Groceries"
+msgstr ""
+
+msgid "Museum"
+msgstr ""
+
+msgid "Taxi"
+msgstr ""
+
+msgid "Hotel night"
+msgstr ""
+
+msgid "Other"
+msgstr ""
+
+msgid "Low"
+msgstr ""
+
+msgid "Medium"
+msgstr ""
+
+msgid "High"
+msgstr ""
+
+msgid "Authoritative"
+msgstr ""
+
+msgid "Curated factual"
+msgstr ""
+
+msgid "Approximate contextual"
+msgstr ""
+
+msgid ""
+"Shown under the name: what exactly is priced, such as the season or the "
+"distance."
+msgstr ""
+
+msgid ""
+"Duplicate typical-price observation for the same canonical scope, category, "
+"unit, label and observation date."
+msgstr ""
+
+#, python-format
+msgid "%(name)s, whole country"
+msgstr ""
+
+msgid "World Bank"
+msgstr ""
+
+msgid "Eurostat"
+msgstr ""
+
+msgid "Consumer price inflation, year over year"
+msgstr ""
+
+msgid "Comparative price level index"
+msgstr ""
+
+msgid "Monthly"
+msgstr ""
+
+msgid "Annual"
+msgstr ""
+
+msgid "Final"
+msgstr ""
+
+msgid "Preliminary"
+msgstr ""
+
+msgid "Estimate"
+msgstr ""
+
+msgid "Economic observation category is required."
+msgstr ""
+
+msgid "Economic observation unit is required."
+msgstr ""
+
+msgid "Economic observation dataset is required."
+msgstr ""
+
+msgid "Economic observation source name is required."
+msgstr ""
+
+msgid "Economic observation period cannot begin in the future."
+msgstr ""
+
+msgid "Public holiday name is required."
+msgstr ""
+
+msgid "Public holiday source name is required."
+msgstr ""
+
+msgid "Subdivision codes must be a list."
+msgstr ""
+
+msgid "Subdivision codes must use compact ISO 3166-2 style values."
+msgstr ""
+
+msgid "Holiday types must be a list."
+msgstr ""
+
+msgid "Holiday types must be short non-empty labels."
+msgstr ""
+
+msgid ""
+"Hidden words are replaced by a short notice; the sum itself stays visible."
+msgstr ""
+
+#, python-format
+msgid "Family sum %(token_digest)s"
+msgstr ""
+
+msgid "0 for this converted amount"
+msgstr ""
+
+msgid "Less than 1"
+msgstr ""
+
+#, python-format
+msgid "Up to %(count_text)s"
+msgstr ""
+
+#, python-format
+msgid "About %(count_text)s"
+msgstr ""
+
+#, python-format
+msgid "At least %(count_text)s"
+msgstr ""
+
+#, python-format
+msgid "About %(count_text)s\\u2013%(count_text_2)s"
+msgstr ""
+
+msgid "Change in prices over a year"
+msgstr ""
+
+msgid "Consumer prices"
+msgstr ""
+
+msgid "About the same"
+msgstr ""
+
+msgid "Prices of everyday things"
+msgstr ""
+
+msgid "Compared with the United States"
+msgstr ""
+
+msgid "Economic context"
+msgstr ""
+
+msgid ""
+"These are today's prices and payment habits, not those of the date you "
+"picked."
+msgstr ""
+
+msgid "official figure"
+msgstr ""
+
+msgid "checked fact"
+msgstr ""
+
+#, python-format
+msgid "For the whole of %(country_in_sentence)s"
+msgstr ""
+
+#, python-format
+msgid "%(source_quality_text)s, %(confidence)s confidence"
+msgstr ""
+
+msgid "Serving"
+msgstr ""
+
+msgid "Meal"
+msgstr ""
+
+msgid "Ride"
+msgstr ""
+
+msgid "Basket"
+msgstr ""
+
+msgid "Ticket"
+msgstr ""
+
+msgid "Trip"
+msgstr ""
+
+msgid "Night"
+msgstr ""
+
+msgid "Item"
+msgstr ""
+
+msgid "Typical-price unit must match the normalized category unit."
+msgstr ""
+
+msgid "Typical price must be positive."
+msgstr ""
+
+msgid "High price cannot be below low price."
+msgstr ""
+
+msgid "Published city-scoped prices require a canonical City reference."
+msgstr ""
+
+msgid "Typical-price city must belong to the selected country."
+msgstr ""
+
+msgid "Published city-scoped prices require an active canonical City."
+msgstr ""
+
+msgid ""
+"Published typical prices must use the country's current primary currency."
+msgstr ""
+
+msgid "Published typical prices require a source name."
+msgstr ""
+
+msgid ""
+"Published typical prices require an absolute credential-free HTTPS source "
+"URL."
+msgstr ""
+
+msgid "Published typical prices require explicit verification."
+msgstr ""
+
+msgid "Say what is priced: the season, the distance or the kind of ticket."
+msgstr ""
+
+msgid "Typical-price observation date cannot be in the future."
+msgstr ""
+
+msgid "Published typical-price observation is outside the freshness window."
+msgstr ""
+
+#, python-format
+msgid "the %(name)s"
+msgstr ""
+
+msgid "the money"
+msgstr ""
+
+#, python-format
+msgid "People %(country_in_sentence)s paid with it%(date_text)s."
+msgstr ""
+
+msgid "Source of the date"
+msgstr ""
+
+msgid "Previous currency"
+msgstr ""
+
+#, python-format
+msgid "Before the %(spoken_name)s: %(name)s"
+msgstr ""
+
+msgid "Canonical currency period"
+msgstr ""
+
+#, python-format
+msgid ""
+"The %(spoken_name)s has been the money of "
+"%(country_in_sentence)s%(date_text)s."
+msgstr ""
+
+#, python-format
+msgid "%(title)s currency era"
+msgstr ""
+
+msgid "Sourced money history"
+msgstr ""
+
+#, python-format
+msgid " on %(date_format)s"
+msgstr ""
+
+#, python-format
+msgid " from %(date_format)s until %(date_format_2)s"
+msgstr ""
+
+#, python-format
+msgid " since %(date_format)s"
+msgstr ""
+
+#, python-format
+msgid " until %(date_format)s"
+msgstr ""
+
+msgid "Month precision"
+msgstr ""
+
+msgid "Year precision"
+msgstr ""
+
+msgid "Reviewed range"
+msgstr ""
+
+msgid "Reviewed era"
+msgstr ""
+
+msgid "Precision not specified"
+msgstr ""
+
+#, python-format
+msgid "%(format_temporal_date)s onward"
+msgstr ""
+
+#, python-format
+msgid "through %(format_temporal_date)s"
+msgstr ""
+
+msgid "undated sourced context"
+msgstr ""
+
+#, python-format
+msgid "under %(amount)s"
+msgstr ""
+
+msgid "under a tenth of a day"
+msgstr ""
+
+#, python-format
+msgid "about %(f)s%% of a day"
+msgstr ""
+
+#, python-format
+msgid "%(count)s pound"
+msgid_plural "%(count)s pounds"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(count)s shilling"
+msgid_plural "%(count)s shillings"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(count)s penny"
+msgid_plural "%(count)s pence"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "The last year of four extra zeros"
+msgstr ""
+
+msgid "The last year of the old markka"
+msgstr ""
+
+msgid "Prices jump by almost a quarter in one year"
+msgstr ""
+
+msgid "The last full year of shillings"
+msgstr ""
+
+msgid "Four decades before the euro"
+msgstr ""
+
+msgid "The last year of the pound"
+msgstr ""
+
+msgid "Prices are about the same as they were then."
+msgstr ""
+
+#, python-format
+msgid "Prices have gone up about %(f)s%% since then."
+msgstr ""
+
+msgid "Prices are about twice what they were."
+msgstr ""
+
+#, python-format
+msgid "Prices are about %(times)s what they were."
+msgstr ""
+
+#, python-format
+msgid "In %(year)s prices hardly moved."
+msgstr ""
+
+#, python-format
+msgid "In %(year)s prices fell by %(amount)s."
+msgstr ""
+
+#, python-format
+msgid "In %(year)s alone prices rose by %(amount)s"
+msgstr ""
+
+#, python-format
+msgid "%(text)s, the steepest year in this record."
+msgstr ""
+
+#, python-format
+msgid "%(amount)s %(place)s, %(year)s"
+msgstr ""
+
+#, python-format
+msgid "%(amount)s %(place)s in %(year)s: what is that worth today?"
+msgstr ""
+
+#, python-format
+msgid "The same shopping took about %(times)s as much income then."
+msgstr ""
+
+#, python-format
+msgid "The same shopping took about %(f)s%% less income then."
+msgstr ""
+
+msgid "The same shopping took about the same share of income then."
+msgstr ""
+
+#, python-format
+msgid "%(then)s\\u2019s income per person"
+msgstr ""
+
+#, python-format
+msgid "%(then)s of income per person"
+msgstr ""
+
+msgid "You got it."
+msgstr ""
+
+msgid "It was worth more than you thought."
+msgstr ""
+
+msgid "It was worth less than you thought."
+msgstr ""
+
+#, python-format
+msgid "%(place)s has paid in %(plural)s for as long as this record runs."
+msgstr ""
+
+#, python-format
+msgid "People %(place)s have paid with the %(name)s since %(first_year)s."
+msgstr ""
+
+msgid "less than one"
+msgstr ""
+
+#, python-format
+msgid "about %(f)s"
+msgstr ""
+
+msgid "Burger prices rose faster than shop prices overall."
+msgstr ""
+
+msgid "Burger prices rose more slowly than shop prices overall."
+msgstr ""
+
+msgid "Burger prices kept pace with shop prices overall."
+msgstr ""
+
+#, python-format
+msgid "It went about %(times)s as far there as it would today."
+msgstr ""
+
+#, python-format
+msgid "It bought about %(f)s%% more there than it would today."
+msgstr ""
+
+#, python-format
+msgid "It bought about %(f)s%% less there than it would today."
+msgstr ""
+
+msgid "It went about as far there as it would today."
+msgstr ""
+
+#, python-format
+msgid "What was %(exact_text)s worth %(place)s in %(then)s?"
+msgstr ""
+
+#, python-format
+msgid "What is %(exact_text)s from %(then)s worth %(place)s today?"
+msgstr ""
+
+#, python-format
+msgid "%(component)s taken to %(component_2)s in %(year)s"
+msgstr ""
+
+msgid "noindex, nofollow"
+msgstr ""
+
+#, python-format
+msgid "%(component)s in %(component_2)s, %(component_3)s"
+msgstr ""
+
+#, python-format
+msgid "My %(money)s trip, had I gone in %(year)s"
+msgstr ""
+
+#, python-format
+msgid "As much as %(estimate_text)s buys there now."
+msgstr ""
+
+msgid "An estimate from yearly prices and rates. Cultural Currency"
+msgstr ""
+
+msgid "Country money guidance is temporarily unavailable."
+msgstr ""
+
+msgid "The converter and Explore remain available."
+msgstr ""
+
+#, python-format
+msgid "How money works %(country_name)s"
+msgstr ""
+
+msgid "City money context is temporarily unavailable."
+msgstr ""
+
+msgid "The converter and destination planner remain available."
+msgstr ""
+
+#, python-format
+msgid "How money works %(city_name)s"
+msgstr ""
+
+msgid "Explore is temporarily unavailable."
+msgstr ""
+
+msgid "The converter and saved travel-money tools remain available."
+msgstr ""
+
+msgid "Regional navigation is temporarily unavailable."
+msgstr ""
+
+msgid "The reviewed destination list below is still available."
+msgstr ""
+
+msgid "Curated collections are temporarily unavailable."
+msgstr ""
+
+msgid "Regional and destination discovery still use reviewed context."
+msgstr ""
+
+msgid "Reviewed destination context is temporarily unavailable."
+msgstr ""
+
+msgid ""
+"Explore and the converter remain usable without this optional explanation."
+msgstr ""
+
+msgid "This Explore explanation request is not valid."
+msgstr ""
+
+msgid "Choose one reviewed destination and one of the suggested questions."
+msgstr ""
+
+msgid "This reviewed destination is no longer available."
+msgstr ""
+
+msgid ""
+"Refresh Explore and choose a destination that still has reviewed context."
+msgstr ""
+
+msgid "The optional explanation is temporarily unavailable."
+msgstr ""
+
+msgid "The reviewed Explore facts remain unchanged and available."
+msgstr ""
+
+msgid "This story request is not valid."
+msgstr ""
+
+msgid "Run the conversion again, then open Money & culture."
+msgstr ""
+
+msgid "Money & culture is temporarily unavailable."
+msgstr ""
+
+msgid "The conversion remains valid. Try the story again later."
+msgstr ""
+
+msgid "Today's destination context request is not valid."
+msgstr ""
+
+msgid "Run the historical conversion again, then open today's travel context."
+msgstr ""
+
+msgid "Today's destination context is temporarily unavailable."
+msgstr ""
+
+msgid "The historical conversion remains valid. Try this context again later."
+msgstr ""
+
+msgid "Today's destination context is not available."
+msgstr ""
+
+msgid "The historical conversion remains valid."
+msgstr ""
+
+msgid "Bring cash."
+msgstr ""
+
+msgid "Carry a little cash."
+msgstr ""
+
+msgid "A card is enough."
+msgstr ""
+
+#, python-format
+msgid "a meal"
+msgid_plural "%(count)s meals"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "Do I need cash in %(place)s?"
+msgstr ""
+
+#, python-format
+msgid "How much do I tip in %(place)s?"
+msgstr ""
+
+#, python-format
+msgid "Where do I get cash in %(place)s?"
+msgstr ""
+
+#, python-format
+msgid "What does %(thing)s cost in %(place)s?"
+msgstr ""
+
+#, python-format
+msgid "When is the next public holiday in %(place)s?"
+msgstr ""
+
+#, python-format
+msgid "Which money do I need in %(place)s?"
+msgstr ""
+
+#, python-format
+msgid "What does a day in %(place)s cost?"
+msgstr ""
+
+#, python-format
+msgid "Is my money enough in %(place)s?"
+msgstr ""
+
+#, python-format
+msgid "Is this a usual price in %(place)s?"
+msgstr ""
+
+#, python-format
+msgid "Where does the money of %(place)s come from?"
+msgstr ""
+
+#, python-format
+msgid "What was money worth in %(place)s before?"
+msgstr ""
+
+#, python-format
+msgid "This price is for all of %(country_in_sentence)s, not for one city."
+msgstr ""
+
+msgid "Check a price you see"
+msgstr ""
+
+#, python-format
+msgid "Where %(one)s costs more"
+msgstr ""
+
+#, python-format
+msgid "About %(own)s."
+msgstr ""
+
+msgid "No day off right now"
+msgstr ""
+
+msgid "Today"
+msgstr ""
+
+msgid ""
+"Banks and many shops may be closed. We do not know the hours of a single "
+"shop."
+msgstr ""
+
+#, python-format
+msgid "The story of the %(name)s"
+msgstr ""
+
+#, python-format
+msgid "%(amount)s %(code)s is about %(plain_amount)s %(code_2)s."
+msgstr ""
+
+#, python-format
+msgid "%(code)s to %(code_2)s"
+msgstr ""
+
+#, python-format
+msgid "The %(name)s, %(code)s"
+msgstr ""
+
+msgid "We do not answer questions about safety."
+msgstr ""
+
+msgid ""
+"Read the travel advice of your own government. It is kept up to date for "
+"each country."
+msgstr ""
+
+msgid "We do not answer questions about law, visas or tax."
+msgstr ""
+
+msgid ""
+"Ask the embassy or the customs office of the country. Their word is the one "
+"that counts."
+msgstr ""
+
+msgid "We do not answer questions about health."
+msgstr ""
+
+msgid "Ask a doctor or a travel clinic before you go."
+msgstr ""
+
+msgid "World Health Organization: travel and health"
+msgstr ""
+
+msgid "We do not say where a rate will go or when to exchange."
+msgstr ""
+
+msgid "Nobody can know that. We only show the rate of today and of past days."
+msgstr ""
+
+msgid "European Commission: carrying cash across the EU border"
+msgstr ""
+
+msgid "Less than this basket costs"
+msgstr ""
+
+msgid "About what this basket costs"
+msgstr ""
+
+msgid "More than this basket costs"
+msgstr ""
+
+msgid "City price"
+msgstr ""
+
+msgid "Whole country"
+msgstr ""
+
+msgid "Payment-adjusted estimate"
+msgstr ""
+
+msgid "Reference conversion"
+msgstr ""
+
+msgid "Same currency, no exchange needed"
+msgstr ""
+
+msgid "Provider attribution unavailable"
+msgstr ""
+
+msgid "Not enough"
+msgstr ""
+
+msgid "Tight"
+msgstr ""
+
+msgid "Moderate"
+msgstr ""
+
+msgid "Comfortable"
+msgstr ""
+
+msgid "Even the cheap version of this day costs more."
+msgstr ""
+
+msgid "It works in cheaper places, not in dear ones."
+msgstr ""
+
+msgid "This day is paid for in dearer places too."
+msgstr ""
+
+msgid "This day is paid for, and at least half as much is left over."
+msgstr ""
+
+#, python-format
+msgid "%(days)s and %(people)s"
+msgstr ""
+
+#, python-format
+msgid " for %(people)s"
+msgstr ""
+
+#, python-format
+msgid "It does not cover one such day%(who)s."
+msgstr ""
+
+#, python-format
+msgid "It covers more than a year of such days%(who)s."
+msgstr ""
+
+#, python-format
+msgid "It covers %(plural)s or more%(who)s."
+msgstr ""
+
+#, python-format
+msgid "It covers about %(plural)s%(who)s."
+msgstr ""
+
+#, python-format
+msgid "It covers %(plural)s at most%(who)s."
+msgstr ""
+
+#, python-format
+msgid "It covers about %(dear)s to %(such_days)s%(who)s."
+msgstr ""
+
+#, python-format
+msgid "below %(tight)s"
+msgstr ""
+
+#, python-format
+msgid "from %(tight)s"
+msgstr ""
+
+#, python-format
+msgid "above %(moderate)s"
+msgstr ""
+
+#, python-format
+msgid "above %(comfortable)s"
+msgstr ""
+
+#, python-format
+msgid "Rate of %(rate)s. "
+msgstr ""
+
+#, python-format
+msgid "Besides %(aside)s set aside."
+msgstr ""
+
+msgid "Your hotel and flights are not counted."
+msgstr ""
+
+msgid "Is it enough?"
+msgstr ""
+
+#, python-format
+msgid "%(component)s for %(component_2)s in %(component_3)s:"
+msgstr ""
+
+#, python-format
+msgid "A day of %(component)s costs %(component_2)s."
+msgstr ""
+
+#, python-format
+msgid "%(note)sEveryday prices, not a promise. Cultural Currency"
+msgstr ""
+
+#, python-format
+msgid "Source fixed fee in %(code)s"
+msgstr ""
+
+#, python-format
+msgid "Destination fixed fee in %(code)s"
+msgstr ""
+
+msgid "FX markup"
+msgstr ""
+
+msgid "Source fixed fee"
+msgstr ""
+
+msgid "Destination fixed fee"
+msgstr ""
+
+msgid "decimal place"
+msgstr ""
+
+msgid "decimal places"
+msgstr ""
+
+msgid "Fee profile validation failed."
+msgstr ""
+
+msgid "Latest available"
+msgstr ""
+
+msgid "Historical date"
+msgstr ""
+
+msgid "Choose a country or city"
+msgstr ""
+
+msgid "Cities"
+msgstr ""
+
+msgid "Countries"
+msgstr ""
+
+msgid "Your currency"
+msgstr ""
+
+msgid "Where are you going?"
+msgstr ""
+
+msgid "Rate date"
+msgstr ""
+
+msgid "Source country"
+msgstr ""
+
+msgid "Source currency"
+msgstr ""
+
+msgid "Destination country"
+msgstr ""
+
+msgid "Destination currency"
+msgstr ""
+
+msgid "No country context"
+msgstr ""
+
+msgid "Choose a historical date."
+msgstr ""
+
+msgid "Historical date cannot be in the future."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(name)s (%(code)s) is archived and has no current-market interpretation. "
+"Switch Rate date to Historical date to use it."
+msgstr ""
+
+msgid "Choose the destination country again to keep the selected city context."
+msgstr ""
+
+msgid ""
+"The selected city is no longer available for this destination. Choose the "
+"destination again."
+msgstr ""
+
+msgid ""
+"Choose a currency currently associated with this country, or remove the "
+"country context."
+msgstr ""
+
+#, python-format
+msgid "Fixed fee in %(source_currency_code)s"
+msgstr ""
+
+#, python-format
+msgid "Fixed local fee in %(destination_currency_code)s"
+msgstr ""
+
+msgid "Where is the shop?"
+msgstr ""
+
+msgid "Price is in"
+msgstr ""
+
+msgid "Price"
+msgstr ""
+
+msgid "Shipping"
+msgstr ""
+
+msgid "Fees you know about"
+msgstr ""
+
+msgid "Card or bank markup"
+msgstr ""
+
+msgid "Choose a different home currency for a foreign-currency purchase."
+msgstr ""
+
+msgid ""
+"This country uses another currency. Choose its currency, or leave the "
+"country out."
+msgstr ""
+
+msgid "Trip duration"
+msgstr ""
+
+msgid "Travelers"
+msgstr ""
+
+msgid "Hotel room, how many each night"
+msgstr ""
+
+#, python-format
+msgid "%(label)s, how many a day"
+msgstr ""
+
+msgid "Destinations"
+msgstr ""
+
+msgid "Choose each destination only once."
+msgstr ""
+
+#, python-format
+msgid ""
+"Choose between %(MIN_DESTINATIONS)s and %(MAX_DESTINATIONS)s destinations."
+msgstr ""
+
+msgid "One selected destination is no longer available."
+msgstr ""
+
+msgid "Destination A"
+msgstr ""
+
+msgid "Destination B"
+msgstr ""
+
+msgid "Choose a different destination scope."
+msgstr ""
+
+msgid "Custom"
+msgstr ""
+
+msgid "Then & now comparison is unavailable because the amount is invalid."
+msgstr ""
+
+msgid ""
+"Then & now comparison is unavailable because currency precision metadata is "
+"missing."
+msgstr ""
+
+msgid "Selected observation date cannot be in the future."
+msgstr ""
+
+msgid "Requested date cannot be in the future."
+msgstr ""
+
+msgid "Requested date cannot be before the selected observation date."
+msgstr ""
+
+msgid "Choose a custom start date."
+msgstr ""
+
+msgid "Choose a custom end date."
+msgstr ""
+
+msgid "Custom end date cannot precede the start date."
+msgstr ""
+
+msgid "Custom end date cannot be in the future."
+msgstr ""
+
+msgid "Custom range must include the selected observation date."
+msgstr ""
+
+msgid "You think in the money of"
+msgstr ""
+
+msgid "You read prices in"
+msgstr ""
+
+msgid "Choose two different cities."
+msgstr ""
+
+msgid "Enter a number."
+msgstr ""
+
+#, python-format
+msgid "Use %(low)s or more."
+msgstr ""
+
+#, python-format
+msgid "Use %(high)s or fewer."
+msgstr ""
+
+msgid "Use a whole number."
+msgstr ""
+
+msgid "Price it in"
+msgstr ""
+
+msgid "And in"
+msgstr ""
+
+#, python-format
+msgid "Choose up to %(MAX_ALSO)s more cities."
+msgstr ""
+
+msgid "Choose a different city from the one you live in."
+msgstr ""
+
+msgid "Count at least one thing in your day."
+msgstr ""
+
+msgid "Your money"
+msgstr ""
+
+msgid "Currency"
+msgstr ""
+
+msgid "Set aside for a hotel, flights and shopping"
+msgstr ""
+
+msgid "Days"
+msgstr ""
+
+msgid "People"
+msgstr ""
+
+msgid "Enter more than zero."
+msgstr ""
+
+msgid "This is more than all your money."
+msgstr ""
+
+msgid "Count at least one thing in the day."
+msgstr ""
+
+msgid "Your question"
+msgstr ""
+
+msgid "Write a question first."
+msgstr ""
+
+#, python-format
+msgid "Keep it under %(MAX_QUESTION_LENGTH)s characters."
+msgstr ""
+
+msgid "Do I need cash in Kyoto?"
+msgstr ""
+
+msgid "Enter a sum."
+msgstr ""
+
+msgid "The price"
+msgstr ""
+
+msgid "Enter the price."
+msgstr ""
+
+msgid "Where"
+msgstr ""
+
+msgid "How many"
+msgstr ""
+
+msgid "One"
+msgstr ""
+
+msgid "Your own money"
+msgstr ""
+
+msgid "has no checked price for it"
+msgstr ""
+
+msgid "have no checked price for it"
+msgstr ""
+
+msgid "has a price from another kind of source"
+msgstr ""
+
+msgid "have a price from another kind of source"
+msgstr ""
+
+msgid "has a price more than a year older than the newest one"
+msgstr ""
+
+msgid "have a price more than a year older than the newest one"
+msgstr ""
+
+msgid "has no exchange rate right now"
+msgstr ""
+
+msgid "have no exchange rate right now"
+msgstr ""
+
+msgid "is in a country at war, and we do not suggest going there"
+msgstr ""
+
+msgid "are in a country at war, and we do not suggest going there"
+msgstr ""
+
+msgid "None"
+msgstr ""
+
+#, python-format
+msgid "Up to %(whole)s"
+msgstr ""
+
+#, python-format
+msgid "%(len)s cities"
+msgstr ""
+
+msgid "Goes further"
+msgstr ""
+
+msgid "Costs more"
+msgstr ""
+
+msgid "Bring cash"
+msgstr ""
+
+#, python-format
+msgid "%(money)s buys %(lower)s %(plural)s there."
+msgstr ""
+
+#, python-format
+msgid " At home %(name)s it buys %(lower)s."
+msgstr ""
+
+#, python-format
+msgid "Where %(money)s buys the most %(many)s"
+msgstr ""
+
+#, python-format
+msgid "But %(one)s costs less than at home."
+msgstr ""
+
+#, python-format
+msgid "Where %(one)s costs more than %(name)s"
+msgstr ""
+
+msgid "home price"
+msgstr ""
+
+#, python-format
+msgid "%(low)s to %(high)s"
+msgstr ""
+
+#, python-format
+msgid "%(capfirst)s costs %(many)s times as much as %(name)s."
+msgstr ""
+
+msgid "Often needed"
+msgstr ""
+
+msgid "Cards do not work everywhere you will want to pay."
+msgstr ""
+
+msgid "Carry a little"
+msgstr ""
+
+msgid "A card covers most things, but not all."
+msgstr ""
+
+msgid "A card is enough"
+msgstr ""
+
+msgid "Cash is rarely needed, and some places refuse it."
+msgstr ""
+
+msgid "halve it"
+msgstr ""
+
+msgid "double it"
+msgstr ""
+
+msgid "triple it"
+msgstr ""
+
+msgid "take a third"
+msgstr ""
+
+msgid "halve it twice"
+msgstr ""
+
+msgid "double it twice"
+msgstr ""
+
+msgid "add half"
+msgstr ""
+
+msgid "add a tenth"
+msgstr ""
+
+msgid "take away a tenth"
+msgstr ""
+
+msgid "add a quarter"
+msgstr ""
+
+msgid "take away a quarter"
+msgstr ""
+
+msgid "add a fifth"
+msgstr ""
+
+msgid "take away a fifth"
+msgstr ""
+
+msgid "add a third"
+msgstr ""
+
+msgid "take away a third"
+msgstr ""
+
+msgid "take away a sixth"
+msgstr ""
+
+msgid "take away three tenths"
+msgstr ""
+
+msgid "add four tenths"
+msgstr ""
+
+msgid "add a zero"
+msgstr ""
+
+msgid "add two zeros"
+msgstr ""
+
+msgid "add three zeros"
+msgstr ""
+
+msgid "add four zeros"
+msgstr ""
+
+msgid "add five zeros"
+msgstr ""
+
+msgid "add six zeros"
+msgstr ""
+
+msgid "add seven zeros"
+msgstr ""
+
+msgid "drop a zero"
+msgstr ""
+
+msgid "drop two zeros"
+msgstr ""
+
+msgid "drop three zeros"
+msgstr ""
+
+msgid "drop four zeros"
+msgstr ""
+
+msgid "drop five zeros"
+msgstr ""
+
+msgid "drop six zeros"
+msgstr ""
+
+msgid "drop seven zeros"
+msgstr ""
+
+msgid "move the point one place left"
+msgstr ""
+
+msgid "move the point two places left"
+msgstr ""
+
+msgid "move the point three places left"
+msgstr ""
+
+msgid "move the point four places left"
+msgstr ""
+
+msgid "move the point five places left"
+msgstr ""
+
+msgid "move the point six places left"
+msgstr ""
+
+msgid "move the point seven places left"
+msgstr ""
+
+#, python-format
+msgid "about %(unbroken)s"
+msgstr ""
+
+#, python-format
+msgid "%(what)s costs less: %(theirs)s there, %(ours)s %(name)s."
+msgstr ""
+
+#, python-format
+msgid "You pay with the same money there: %(name)s."
+msgstr ""
+
+#, python-format
+msgid "The money there: %(name)s."
+msgstr ""
+
+#, python-format
+msgid "About %(kilometres)s km from %(name)s in a straight line. %(money)s"
+msgstr ""
+
+#, python-format
+msgid "Compare %(name)s and %(name_2)s"
+msgstr ""
+
+#, python-format
+msgid "a coffee"
+msgid_plural "%(count)s coffees"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "This coffee costs"
+msgstr ""
+
+#, python-format
+msgid "a ride"
+msgid_plural "%(count)s rides"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "This ride costs"
+msgstr ""
+
+#, python-format
+msgid "a meal out"
+msgid_plural "%(count)s meals out"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "This meal costs"
+msgstr ""
+
+#, python-format
+msgid "a Big Mac"
+msgid_plural "%(count)s Big Macs"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "This Big Mac costs"
+msgstr ""
+
+#, python-format
+msgid "a bag of groceries"
+msgid_plural "%(count)s bags of groceries"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "This bag of groceries costs"
+msgstr ""
+
+msgid "You want to spend about"
+msgstr ""
+
+msgid "Read the number as it is"
+msgstr ""
+
+msgid ", then "
+msgstr ""
+
+#, python-format
+msgid "The answer is within 1% of the rate."
+msgstr ""
+
+#, python-format
+msgid "The answer comes out up to %(error_percent)s%% too high."
+msgstr ""
+
+#, python-format
+msgid "The answer comes out up to %(error_percent)s%% too low."
+msgstr ""
+
+msgid "Less than that."
+msgstr ""
+
+msgid "More than that."
+msgstr ""
+
+#, python-format
+msgid "%(plain_number)s %(given)s is about %(plain_number_2)s %(asked)s."
+msgstr ""
+
+#, python-format
+msgid "Prices seen %(name)s: %(price_amounts_text)s %(currency_code)s."
+msgstr ""
+
+#, python-format
+msgid "%(right)s of %(total)s"
+msgstr ""
+
+#, python-format
+msgid "Reading prices %(there)s"
+msgstr ""
+
+msgid "Three prices to remember"
+msgstr ""
+
+#, python-format
+msgid "%(example)s is about %(example_2)s"
+msgstr ""
+
+#, python-format
+msgid "To remember: %(prices)s."
+msgstr ""
+
+#, python-format
+msgid ""
+"A rule for the head, not an exact rate. Based on %(rule)s. Cultural Currency"
+msgstr ""
+
+msgid "Prices as we saw them. Cultural Currency"
+msgstr ""
+
+#, python-format
+msgid "the rate of %(day)s"
+msgstr ""
+
+#, python-format
+msgid "1 %(code)s was %(shorten_rate)s %(code_2)s"
+msgstr ""
+
+#, python-format
+msgid "the average rate of %(year)s"
+msgstr ""
+
+msgid "yearly averages"
+msgstr ""
+
+#, python-format
+msgid ""
+"What %(amount)s means %(there)s: everyday prices we have checked, with "
+"sources."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(amount)s is about %(rate)s at %(rate_2)s. See what it buys %(there)s, with "
+"a source for every price."
+msgstr ""
+
+#, python-format
+msgid "What it buys in %(component)s"
+msgstr ""
+
+msgid "What things cost there"
+msgstr ""
+
+#, python-format
+msgid "%(upper)s%(component)s to %(component_2)s"
+msgstr ""
+
+#, python-format
+msgid "%(component)s is about"
+msgstr ""
+
+#, python-format
+msgid "%(component)s in"
+msgstr ""
+
+#, python-format
+msgid "At %(rate)s. Cultural Currency"
+msgstr ""
+
+msgid "Source budget"
+msgstr ""
+
+msgid "Reference destination amount"
+msgstr ""
+
+#, python-format
+msgid "%(value)s or %(names)s"
+msgstr ""
+
+msgid "The same currency everywhere, so nothing is exchanged"
+msgstr ""
+
+#, python-format
+msgid "Rates of %(date_format)s"
+msgstr ""
+
+#, python-format
+msgid "Rates of %(date_format)s to %(date_format_2)s"
+msgstr ""
+
+#, python-format
+msgid "%(amount)s in %(places)s?"
+msgstr ""
+
+msgid "The same currency, nothing is exchanged"
+msgstr ""
+
+#, python-format
+msgid "%(question)s · Cultural Currency"
+msgstr ""
+
+#, python-format
+msgid "%(dates_line)s. Counts use typical local prices."
+msgstr ""
+
+msgid "Choose currency"
+msgstr ""
+
+msgid "Add my card or ATM fees"
+msgstr ""
+
+msgid "Plan a daily budget"
+msgstr ""
+
+msgid "Compare with another place"
+msgstr ""
+
+msgid "Work out an online purchase"
+msgstr ""
+
+msgid "Exact same-currency rate"
+msgstr ""
+
+msgid "Historical exact 1:1"
+msgstr ""
+
+msgid "Exact 1:1"
+msgstr ""
+
+msgid ""
+"The currencies are identical, so no external historical observation is "
+"required."
+msgstr ""
+
+msgid "The currencies are identical, so no external rate request is required."
+msgstr ""
+
+msgid "Frankfurter"
+msgstr ""
+
+#, python-format
+msgid "%(period_label)s historical observation"
+msgstr ""
+
+#, python-format
+msgid ""
+"The selected provider publishes %(lower)s observations. This rate stands for "
+"its published period and is not presented as daily precision."
+msgstr ""
+
+msgid "Previous available observation"
+msgstr ""
+
+msgid "Historical reference"
+msgstr ""
+
+msgid ""
+"The selected date had no accepted exact observation, so the nearest "
+"published observation on or before it was used within the seven-day policy."
+msgstr ""
+
+msgid "Historical reference exchange-rate data for the selected date."
+msgstr ""
+
+msgid "Cached reference"
+msgstr ""
+
+msgid "Reference rate"
+msgstr ""
+
+msgid ""
+"A cached reference quote is being used because a fresh provider response is "
+"temporarily unavailable."
+msgstr ""
+
+msgid ""
+"This is a reference rate. Your bank, card or cash machine may use another "
+"rate or add fees."
+msgstr ""
+
+msgid "Share conversion"
+msgstr ""
+
+msgid "Optional AI explanation"
+msgstr ""
+
+#, python-format
+msgid "%(capitalize)s historical observation"
+msgstr ""
+
+msgid "Observation date"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(input_text)s %(base_currency)s remains %(output_text)s %(quote_currency)s. "
+msgstr ""
+
+#, python-format
+msgid "Historical identity conversion for %(requested_date)s."
+msgstr ""
+
+msgid "No exchange-rate lookup was required."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(input_text)s %(base_currency)s is approximately %(output_text)s "
+"%(quote_currency)s. "
+msgstr ""
+
+#, python-format
+msgid "%(capitalize)s historical observation effective %(effective_date)s."
+msgstr ""
+
+#, python-format
+msgid ""
+"Requested %(requested_date)s; previous available observation "
+"%(effective_date)s."
+msgstr ""
+
+#, python-format
+msgid "Historical observation %(effective_date)s."
+msgstr ""
+
+#, python-format
+msgid "Reference rate effective %(effective_date)s."
+msgstr ""
+
+msgid "Conversion"
+msgstr ""
+
+msgid "coffees"
+msgstr ""
+
+msgid "One cup of coffee, bought ready to drink."
+msgstr ""
+
+msgid "meals"
+msgstr ""
+
+msgid ""
+"A simple meal for one person. Each country counts another meal, named with "
+"its price."
+msgstr ""
+
+msgid "Big Macs"
+msgstr ""
+
+msgid "The burger alone, without fries or a drink."
+msgstr ""
+
+msgid "Bus or metro"
+msgstr ""
+
+msgid "rides"
+msgstr ""
+
+msgid "bags of groceries"
+msgstr ""
+
+msgid ""
+"A litre of milk, a loaf of bread, a kilo of rice and 12 eggs, all together."
+msgstr ""
+
+#, python-format
+msgid "a museum ticket"
+msgid_plural "%(count)s museum tickets"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "museum tickets"
+msgstr ""
+
+#, python-format
+msgid "a taxi ride"
+msgid_plural "%(count)s taxi rides"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "taxi rides"
+msgstr ""
+
+msgid "A ride of 5 km. A longer one costs more."
+msgstr ""
+
+#, python-format
+msgid "a hotel night"
+msgid_plural "%(count)s hotel nights"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "hotel nights"
+msgstr ""
+
+msgid "One room for one night."
+msgstr ""
+
+msgid "Below the usual range"
+msgstr ""
+
+msgid "In the usual range"
+msgstr ""
+
+msgid "Above the usual range"
+msgstr ""
+
+msgid "Prices vary too much here to say"
+msgstr ""
+
+msgid "Less than the price we checked"
+msgstr ""
+
+msgid "About the price we checked"
+msgstr ""
+
+msgid "More than the price we checked"
+msgstr ""
+
+msgid "We have no price for this yet"
+msgstr ""
+
+#, python-format
+msgid "across %(country_in_sentence)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"We have no checked price for %(one)s %(name)s, so we do not guess. You can "
+"still see what other things cost there below."
+msgstr ""
+
+msgid "This one"
+msgstr ""
+
+msgid "Each of these"
+msgstr ""
+
+#, python-format
+msgid "%(this)s is %(gap)s below the bottom of that range."
+msgstr ""
+
+#, python-format
+msgid "%(this)s is %(gap)s above the top of that range."
+msgstr ""
+
+#, python-format
+msgid "%(this)s is inside that range."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(subject)s %(where)s costs anything from %(replace)s. %(this)s is inside "
+"that range, but it is too wide to say more."
+msgstr ""
+
+#, python-format
+msgid "%(this)s costs %(gap)s less."
+msgstr ""
+
+#, python-format
+msgid "%(this)s costs %(gap)s more."
+msgstr ""
+
+#, python-format
+msgid "%(this)s costs about the same."
+msgstr ""
+
+#, python-format
+msgid "%(subject)s %(where)s usually costs %(amounts)s. %(found)s"
+msgstr ""
+
+#, python-format
+msgid "We checked one price %(where)s: %(label)s, %(amounts)s. %(found)s"
+msgstr ""
+
+msgid ""
+"This is an exact 1:1 historical identity conversion; it does not describe "
+"historical purchasing power."
+msgstr ""
+
+msgid ""
+"This is a historical FX reference observation, not a measure of historical "
+"purchasing power."
+msgstr ""
+
+#, python-format
+msgid ""
+"No exchange-rate lookup is needed because both sides use %(base_currency)s; "
+"the amount remains exact 1:1."
+msgstr ""
+
+msgid ""
+"Fresh provider data was unavailable, so this result uses a labelled cached "
+"reference observation."
+msgstr ""
+
+#, python-format
+msgid "Reviewed %(date_format)s · %(source_name)s"
+msgstr ""
+
+#, python-format
+msgid "Paying %(country_in_sentence)s"
+msgstr ""
+
+msgid "At the card terminal"
+msgstr ""
+
+msgid "Public holiday"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(name)s, %(date_range_text)s. Banks, shops and transport may keep other "
+"hours, so check before you go."
+msgstr ""
+
+msgid "Source not named"
+msgstr ""
+
+#, python-format
+msgid ""
+"The %(quote_currency)s amount per %(input_text)s %(base_currency)s is about "
+"%(magnitude)s%% higher in the latest reference rate than in the selected "
+"historical observation."
+msgstr ""
+
+#, python-format
+msgid ""
+"The %(quote_currency)s amount per %(input_text)s %(base_currency)s is about "
+"%(magnitude)s%% lower in the latest reference rate than in the selected "
+"historical observation."
+msgstr ""
+
+#, python-format
+msgid ""
+"The latest and selected historical reference rates produce the same "
+"%(quote_currency)s amount per %(input_text)s %(base_currency)s at this "
+"display precision."
+msgstr ""
+
+msgid "Range start"
+msgstr ""
+
+msgid "Selected observation"
+msgstr ""
+
+msgid "Range end"
+msgstr ""
+
+msgid "No published observations are available in this range."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(len)s published observations from %(date_format)s to %(date_format_2)s. "
+"The observed range was %(rate_text)s to %(rate_text_2)s %(quote_currency)s "
+"per %(base_currency)s."
+msgstr ""
+
+msgid "Same currency"
+msgstr ""
+
+msgid "Both sides use the same currency, so nothing is exchanged."
+msgstr ""
+
+#, python-format
+msgid "%(period)s rate"
+msgstr ""
+
+msgid "Rate of that day"
+msgstr ""
+
+msgid "This is a rate from the past, not today's."
+msgstr ""
+
+msgid "Last rate we had"
+msgstr ""
+
+msgid ""
+"A newer rate could not be read when this was shared, so it may differ from "
+"the rate of that day."
+msgstr ""
+
+msgid "Banks, cards and exchange offices use their own rates and may add fees."
+msgstr ""
+
+#, python-format
+msgid "%(input_text)s \\u2192 %(output_text)s · Cultural Currency"
+msgstr ""
+
+msgid "duties not explicitly entered"
+msgstr ""
+
+msgid "taxes not explicitly entered"
+msgstr ""
+
+msgid "issuer or merchant fees not explicitly entered"
+msgstr ""
+
+msgid "Item price"
+msgstr ""
+
+msgid "Known fees"
+msgstr ""
+
+msgid "Reference home cost"
+msgstr ""
+
+msgid "greater than zero"
+msgstr ""
+
+msgid "Coffees"
+msgstr ""
+
+msgid "Meals out"
+msgstr ""
+
+msgid "meals out"
+msgstr ""
+
+msgid "Bus or metro rides"
+msgstr ""
+
+msgid "Bags of basic groceries"
+msgstr ""
+
+msgid "Short taxi rides"
+msgstr ""
+
+msgid "Museum tickets"
+msgstr ""
+
+#, python-format
+msgid ""
+"In the prices we have, even the dear version of this day %(there)s costs "
+"less than the cheap one %(home)s."
+msgstr ""
+
+#, python-format
+msgid ""
+"In the prices we have, even the cheap version of this day %(there)s costs "
+"more than the dear one %(home)s."
+msgstr ""
+
+msgid ""
+"The two sums meet or overlap, so it depends on where you go in each city."
+msgstr ""
+
+msgid "No exchange rate right now, so each city keeps its own money."
+msgstr ""
+
+#, python-format
+msgid "%(base_currency)s to %(quote_currency)s"
+msgstr ""
+
+#, python-format
+msgid "Rate of %(join_words)s. "
+msgstr ""
+
+msgid "My usual day, there"
+msgstr ""
+
+#, python-format
+msgid "My ordinary day costs %(home)s %(home_2)s. %(there)s:"
+msgstr ""
+
+#, python-format
+msgid "The same day: %(component)s."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(rate_note)sEveryday prices, not a full budget: no hotel, no rent. Cultural "
+"Currency"
+msgstr ""
+
+msgid "This payment-adjusted budget request is no longer valid."
+msgstr ""
+
+msgid "Recalculate the payment estimate, then reopen budget planning."
+msgstr ""
+
+msgid "This budget request is no longer valid."
+msgstr ""
+
+msgid "Run the conversion again, then reopen the budget interpretation."
+msgstr ""
+
+msgid "Budget interpretation is temporarily unavailable."
+msgstr ""
+
+msgid "Your reference conversion remains valid. Try the budget view again."
+msgstr ""
+
+msgid "Currency precision metadata is unavailable."
+msgstr ""
+
+msgid "Run the conversion again after reference data is restored."
+msgstr ""
+
+msgid "Local budget context is temporarily unavailable."
+msgstr ""
+
+msgid ""
+"The signed reference conversion is still valid. Current sourced local-price "
+"context could not be loaded."
+msgstr ""
+
+msgid "These payment assumptions can no longer be applied safely."
+msgstr ""
+
+msgid "Recalculate the payment estimate before continuing to budget."
+msgstr ""
+
+msgid "There is not enough current local-price context yet."
+msgstr ""
+
+msgid ""
+"Budget interpretation needs at least one sourced price anchor at the "
+"selected destination scope."
+msgstr ""
+
+msgid ""
+"Saved budget presets are temporarily unavailable. Enter assumptions manually."
+msgstr ""
+
+msgid "That saved budget preset is no longer available."
+msgstr ""
+
+msgid "Sign in before saving a budget preset."
+msgstr ""
+
+msgid ""
+"This budget interpretation is still valid, but the preset could not be saved."
+msgstr ""
+
+#, python-format
+msgid "Saved budget preset \"%(name)s\"."
+msgstr ""
+
+#, python-format
+msgid "%(side_name)s reference rate is unavailable"
+msgstr ""
+
+msgid ""
+"The comparison needs two trusted current conversions. Nothing has been "
+"inferred for the unavailable side; try again shortly."
+msgstr ""
+
+msgid "These destinations cannot be compared yet"
+msgstr ""
+
+msgid "Budget interpretation"
+msgstr ""
+
+msgid "Destination comparison"
+msgstr ""
+
+msgid "This explanation request is no longer valid."
+msgstr ""
+
+#, python-format
+msgid "Reopen the %(lower)s and choose one of its current grounded questions."
+msgstr ""
+
+msgid "This explanation question is not available."
+msgstr ""
+
+#, python-format
+msgid "Reopen the %(lower)s and choose one of its suggested questions."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(currency_code)s was not yet active on the selected date. Known lifecycle "
+"starts %(boundary)s."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(currency_code)s was already retired on the selected date. Known lifecycle "
+"ends %(boundary)s."
+msgstr ""
+
+#, python-format
+msgid ""
+"The rate source has no %(currency_code)s observations that far back. Known "
+"provider coverage starts %(boundary)s."
+msgstr ""
+
+#, python-format
+msgid ""
+"The rate source has no %(currency_code)s observations that late. Known "
+"provider coverage ends %(boundary)s."
+msgstr ""
+
+msgid "The selected date is outside known historical coverage."
+msgstr ""
+
+msgid "No nearby historical observation is available."
+msgstr ""
+
+msgid ""
+"No published observation falls within the allowed window for this dataset's "
+"observation frequency. Choose another date."
+msgstr ""
+
+msgid "No historical observation is available for this pair and date."
+msgstr ""
+
+msgid ""
+"Try another date or currency pair. Historical provider coverage can differ "
+"from current coverage."
+msgstr ""
+
+msgid "This currency pair is not available."
+msgstr ""
+
+msgid "Choose another supported currency pair and try again."
+msgstr ""
+
+msgid "The rate source returned unusable data."
+msgstr ""
+
+msgid "No conversion was shown. Try again in a moment."
+msgstr ""
+
+msgid "Reference rates are temporarily unavailable."
+msgstr ""
+
+msgid "Your selections are preserved. Try the conversion again shortly."
+msgstr ""
+
+msgid "The conversion could not be completed."
+msgstr ""
+
+msgid "Your selections are preserved. Try again."
+msgstr ""
+
+msgid "Whether a sum is enough for a stay"
+msgstr ""
+
+msgid "Run the conversion again, then choose one of the suggested questions."
+msgstr ""
+
+msgid "Choose one of the suggested questions for this conversion."
+msgstr ""
+
+msgid ""
+"Latest comparison is unavailable because currency metadata is incomplete."
+msgstr ""
+
+msgid ""
+"Then & Now comparison is unavailable because the selected observation is not "
+"present in the loaded series."
+msgstr ""
+
+msgid ""
+"Then & Now comparison is unavailable because the selected reference rate "
+"cannot be represented at display precision."
+msgstr ""
+
+#, python-format
+msgid ""
+"Latest reference comparison is not shown because %(codes)s is archived and "
+"has no current-market interpretation."
+msgstr ""
+
+msgid ""
+"Latest reference comparison is temporarily unavailable. The historical trend "
+"remains valid."
+msgstr ""
+
+msgid ""
+"Then & Now comparison is unavailable because one of the reference rates "
+"cannot be represented at display precision."
+msgstr ""
+
+msgid "Historical trend cannot confirm the selected observation."
+msgstr ""
+
+msgid ""
+"The selected observation falls outside the accepted observation window. The "
+"original single-date conversion remains intact."
+msgstr ""
+
+msgid "Choose a supported historical range."
+msgstr ""
+
+msgid "Historical series is unavailable for this pair."
+msgstr ""
+
+msgid ""
+"Single-date conversion remains available when the selected observation is "
+"supported."
+msgstr ""
+
+msgid "The rate source returned unusable historical series data."
+msgstr ""
+
+msgid "Single-date conversion remains intact. Try the trend again later."
+msgstr ""
+
+msgid "Historical series is unavailable."
+msgstr ""
+
+msgid "Choose a valid historical trend range."
+msgstr ""
+
+msgid "Check the pair, selected observation date and range controls."
+msgstr ""
+
+#, python-format
+msgid "%(surely)s to %(perhaps)s"
+msgstr ""
+
+#, python-format
+msgid "One hundred euros taken to Japan in %(EXAMPLE_YEAR)s"
+msgstr ""
+
+msgid "This payment estimate request is no longer valid."
+msgstr ""
+
+msgid "Run the conversion again, then reopen the payment estimate."
+msgstr ""
+
+msgid "Payment estimates use current reference conversions only."
+msgstr ""
+
+msgid ""
+"Historical FX does not establish historical card, ATM or merchant fees. Run "
+"a current conversion to estimate explicit payment assumptions."
+msgstr ""
+
+msgid "No FX payment estimate is needed for an exact 1:1 conversion."
+msgstr ""
+
+msgid "Choose two different currencies to estimate FX markup or fixed fees."
+msgstr ""
+
+msgid "Payment estimate is temporarily unavailable."
+msgstr ""
+
+msgid ""
+"Your reference conversion remains valid. Try the fee estimate again in a "
+"moment."
+msgstr ""
+
+msgid ""
+"Saved fee profiles are temporarily unavailable. Enter assumptions manually."
+msgstr ""
+
+msgid "That saved fee profile is unavailable for this currency pair."
+msgstr ""
+
+msgid "Sign in before saving a payment fee profile."
+msgstr ""
+
+msgid "This estimate is still valid, but the fee profile could not be saved."
+msgstr ""
+
+#, python-format
+msgid "Saved fee profile \"%(name)s\"."
+msgstr ""
+
+msgid "Import duty, if your country charges it"
+msgstr ""
+
+msgid "Sales tax or VAT the shop has not shown"
+msgstr ""
+
+msgid "Card, bank or shop fees you did not enter"
+msgstr ""
+
+msgid "Check the barcode."
+msgstr ""
+
+msgid "Enter 7–14 barcode digits, not all zeroes. Spaces are ignored."
+msgstr ""
+
+msgid "Product not found in Open Food Facts."
+msgstr ""
+
+msgid ""
+"You can still enter the shelf price manually. Product identity never "
+"controls the Shopping calculation."
+msgstr ""
+
+msgid "Product lookup is temporarily busy."
+msgstr ""
+
+msgid "The Shopping calculator still works with a manually entered price."
+msgstr ""
+
+msgid "Product context is temporarily unavailable."
+msgstr ""
+
+msgid ""
+"Community price lookup is busy. The Shopping calculator is still available."
+msgstr ""
+
+msgid ""
+"Community price observations are unavailable. Enter your own shelf price "
+"below."
+msgstr ""
+
+msgid "Saved product context expired."
+msgstr ""
+
+msgid ""
+"The product label was removed, but your explicit price and Shopping "
+"calculation are unchanged."
+msgstr ""
+
+msgid "Shopping reference rate is temporarily unavailable."
+msgstr ""
+
+msgid ""
+"Your purchase assumptions are still visible below. Try the reference-rate "
+"calculation again in a moment."
+msgstr ""
+
+#, python-format
+msgid "%(name)s saved budget"
+msgstr ""
+
+msgid "Cookie"
+msgstr ""
+
+#, python-format
+msgid "%(format_date)s onward"
+msgstr ""
+
+#, python-format
+msgid "through %(format_date)s"
+msgstr ""
+
+msgid "AI-generated editorial illustration"
+msgstr ""
+
+msgid "Archival sourced evidence"
+msgstr ""
+
+msgid "Sourced heritage object"
+msgstr ""
+
+msgid "Sourced artwork"
+msgstr ""
+
+msgid "Sourced map"
+msgstr ""
+
+msgid "Sourced contemporary photograph"
+msgstr ""
+
+msgid "Exact-date reviewed match"
+msgstr ""
+
+msgid "Month-level reviewed match"
+msgstr ""
+
+msgid "Year-level reviewed match"
+msgstr ""
+
+msgid "Decade-level reviewed match"
+msgstr ""
+
+msgid "Reviewed period match"
+msgstr ""
+
+msgid "Reviewed era match"
+msgstr ""
+
+msgid "Historical date match not specified"
+msgstr ""
+
+msgid "Sourced managed media"
+msgstr ""
+
+msgid "Resized and optimized for web."
+msgstr ""
+
+msgid "Managed copy normalized for web."
+msgstr ""
+
+#, python-format
+msgid "Amount in %(destination_currency_code)s"
+msgstr ""
+
+msgid "Enter an amount greater than zero."
+msgstr ""
+
+#, python-format
+msgid "%(decimal_display_text)s %(code)s added to your spending."
+msgstr ""
+
+msgid "Name of the trip"
+msgstr ""
+
+msgid "Show my budget on the cover"
+msgstr ""
+
+msgid "This trip changed in another tab. Here is the latest version."
+msgstr ""
+
+msgid "Saved. The cover is up to date."
+msgstr ""
+
+msgid "This result is too old to save. Convert again, then save the trip."
+msgstr ""
+
+msgid "These trips could not be read."
+msgstr ""
+
+msgid "This trip could not be read."
+msgstr ""
+
+msgid "The latest rate is not available right now. Your trip is safe."
+msgstr ""
+
+msgid "Sign in to move trips to your account."
+msgstr ""
+
+msgid "It can no longer be read."
+msgstr ""
+
+msgid "Saved trips are not available right now."
+msgstr ""
+
+#, python-format
+msgid "%(name)s trip"
+msgstr ""
+
+#, python-format
+msgid "%(money)s more than when you saved it"
+msgstr ""
+
+#, python-format
+msgid "%(money)s less than when you saved it"
+msgstr ""
+
+msgid "The same as when you saved it"
+msgstr ""
+
+msgid "Dates not set"
+msgstr ""
+
+msgid "You are there now"
+msgstr ""
+
+msgid "Under way"
+msgstr ""
+
+msgid "Finished"
+msgstr ""
+
+msgid "Add a trip start date before setting an end date."
+msgstr ""
+
+msgid "Trip end date cannot be before the start date."
+msgstr ""
+
+#, python-format
+msgid "What you spent, in %(destination_currency_code)s"
+msgstr ""
+
+msgid "Active trip"
+msgstr ""
+
+msgid "Trip started"
+msgstr ""
+
+msgid "Upcoming trip"
+msgstr ""
+
+msgid "Your trip is on."
+msgstr ""
+
+msgid "Your trip has started."
+msgstr ""
+
+msgid "Starts tomorrow."
+msgstr ""
+
+#, python-format
+msgid "Starts in %(days)s days."
+msgstr ""
+
+msgid "Check trip budget"
+msgstr ""
+
+msgid "Before you go"
+msgstr ""
+
+msgid "per day"
+msgstr ""
+
+msgid "per day left"
+msgstr ""
+
+#, python-format
+msgid "%(difference)s %(currency)s more"
+msgstr ""
+
+#, python-format
+msgid "%(difference)s %(currency)s less"
+msgstr ""
+
+msgid "The same amount"
+msgstr ""
+
+msgid "Budget"
+msgstr ""
+
+msgid "Shopping"
+msgstr ""
+
+msgid "Pre-trip reminder"
+msgstr ""
+
+msgid "Context/offline freshness"
+msgstr ""
+
+msgid "Scenario rate alert"
+msgstr ""
+
+msgid "Once when due"
+msgstr ""
+
+msgid "At most daily"
+msgstr ""
+
+msgid "At most weekly"
+msgstr ""
+
+#, python-format
+msgid "%(scenario_id)s: shopping assumptions"
+msgstr ""
+
+msgid "Manual entry"
+msgstr ""
+
+msgid "Initial save"
+msgstr ""
+
+msgid "notification type"
+msgstr ""
+
+msgid "notification cadence"
+msgstr ""
+
+msgid "delivery channel"
+msgstr ""
+
+msgid "Scenario notification preference validation failed."
+msgstr ""
+
+msgid "Reminder saved."
+msgstr ""
+
+msgid "Reminder removed."
+msgstr ""
+
+msgid "private, no-store"
+msgstr ""
+
+msgid ""
+"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action "
+"'none'"
+msgstr ""
+
+msgid "text/html; charset=utf-8"
+msgstr ""
+
+#, python-format
+msgid "attachment; filename=\"%(filename)s\""
+msgstr ""
+
+#, python-format
+msgid "%(title)s units per traveler per day"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "First day"
+msgstr ""
+
+msgid "Last day"
+msgstr ""
+
+msgid "Add the first day too."
+msgstr ""
+
+msgid "The last day is before the first one."
+msgstr ""
+
+msgid "This changed since you opened the page. Here are the latest values."
+msgstr ""
+
+#, python-format
+msgid "%(group_thousands)s %(code)s more"
+msgstr ""
+
+#, python-format
+msgid "%(group_thousands)s %(code)s less"
+msgstr ""
+
+msgid "the same amount"
+msgstr ""
+
+msgid "Your trip is on"
+msgstr ""
+
+msgid "Your trip has started"
+msgstr ""
+
+msgid "This trip has ended"
+msgstr ""
+
+msgid "Local prices need a trip with a place and a saved exchange rate."
+msgstr ""
+
+msgid ""
+"Try again a little later. Your trip and its saved rate were not changed."
+msgstr ""
+
+msgid ""
+"We show prices only when we have checked them, so nothing is listed for now."
+msgstr ""
+
+msgid "Before you leave"
+msgstr ""
+
+msgid "A nudge to check the rate again when your departure is close."
+msgstr ""
+
+msgid "When the saved rate gets old"
+msgstr ""
+
+msgid "Before the trip, when the rate you keep needs a new check."
+msgstr ""
+
+msgid "When the rate moves"
+msgstr ""
+
+msgid "When it differs from your saved rate by as much as you choose."
+msgstr ""
+
+msgid "No place chosen"
+msgstr ""
+
+msgid "The saved trip details are invalid."
+msgstr ""
+
+msgid "Trip saved to your account."
+msgstr ""
+
+msgid "Budget saved to your account."
+msgstr ""
+
+#, python-format
+msgid "%(name)s purchase"
+msgstr ""
+
+#, python-format
+msgid "%(code)s purchase"
+msgstr ""
+
+msgid "Shopping estimate saved to your account."
+msgstr ""
+
+msgid ""
+"This Shopping estimate has expired or is invalid. Recalculate before "
+"reviewing."
+msgstr ""
+
+msgid "The purchase country and currency must match this saved trip."
+msgstr ""
+
+msgid "The proposed spend does not match this trip currency's precision."
+msgstr ""
+
+msgid "Only positive, user-confirmed amounts can be recorded."
+msgstr ""
+
+msgid "Added to your spending."
+msgstr ""
+
+msgid "Removed from your spending."
+msgstr ""
+
+msgid "New rate added. The one you saved stays to compare with."
+msgstr ""
+
+msgid "Removed from your account."
+msgstr ""
+
+msgid "A purchase"
+msgstr ""
+
+msgid "Money for a trip"
+msgstr ""
+
+#, python-format
+msgid "%(scope_label)s · %(kind_label)s · Cultural Currency"
+msgstr ""
+
+#, python-format
+msgid "%(trust_note)s Cultural Currency"
+msgstr ""
+
+msgid "Nothing changed"
+msgstr ""
+
+msgid "One thing changed"
+msgstr ""
+
+msgid "Two things changed"
+msgstr ""
+
+msgid "Three things changed"
+msgstr ""
+
+msgid "Four things changed"
+msgstr ""
+
+#, python-format
+msgid "%(amount)s %(code)s is now"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(amount)s %(code)s more than when you saved it (%(sign)s%(percent)s%%)."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(amount)s %(code)s less than when you saved it (%(sign)s%(percent)s%%)."
+msgstr ""
+
+#, python-format
+msgid "Rate of %(day)s."
+msgstr ""
+
+msgid " Your budget keeps the rate you saved."
+msgstr ""
+
+#, python-format
+msgid "It was %(price)s when you saved the trip."
+msgstr ""
+
+#, python-format
+msgid "%(scope_label)s, seen %(day)s."
+msgstr ""
+
+msgid "the exchange rate"
+msgstr ""
+
+#, python-format
+msgid "the exchange rate (%(percent)s%% higher)"
+msgstr ""
+
+#, python-format
+msgid "the exchange rate (%(percent)s%% lower)"
+msgstr ""
+
+msgid "almost the same exchange rate"
+msgstr ""
+
+msgid "Cash machines"
+msgstr ""
+
+#, python-format
+msgid "Checked %(day)s"
+msgstr ""
+
+#, python-format
+msgid "%(changes)s thing changed"
+msgid_plural "%(changes)s things changed"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "We could not check everything"
+msgstr ""
+
+msgid "One thing to check: the rate"
+msgstr ""
+
+msgid "Nothing has changed"
+msgstr ""
+
+msgid "No changes we know of"
+msgstr ""
+
+msgid "Welcome back"
+msgstr ""
+
+msgid "local prices"
+msgstr ""
+
+msgid "holidays"
+msgstr ""
+
+msgid "payment advice"
+msgstr ""
+
+msgid "money for a day"
+msgstr ""
+
+msgid "whether the money is enough"
+msgstr ""
+
+msgid "the offline copy"
+msgstr ""
+
+msgid "for each person"
+msgstr ""
+
+#, python-format
+msgid "%(days)s day%(else)s"
+msgstr ""
+
+#, python-format
+msgid "%(local)s at the rate of %(day)s"
+msgstr ""
+
+#, python-format
+msgid "on %(date_range_text)s"
+msgstr ""
+
+#, python-format
+msgid "from %(date_range_text)s to %(date_range_text_2)s"
+msgstr ""
+
+#, python-format
+msgid "We have no holiday list for %(there)s for these dates yet."
+msgstr ""
+
+#, python-format
+msgid "No public holidays %(name)s %(dates)s."
+msgstr ""
+
+#, python-format
+msgid "No national holidays %(there)s %(dates)s."
+msgstr ""
+
+msgid " Some regions have holidays of their own."
+msgstr ""
+
+#, python-format
+msgid "All %(stay)s days fall on a holiday. "
+msgstr ""
+
+#, python-format
+msgid "%(len)s of the %(stay)s days fall on a holiday. "
+msgstr ""
+
+#, python-format
+msgid ""
+"%(share_of_stay)sShops, banks and offices may be closed or keep shorter "
+"hours."
+msgstr ""
+
+#, python-format
+msgid "We looked at the first 90 days, %(date_range_text)s."
+msgstr ""
+
+msgid "Shopping scenario"
+msgstr ""
+
+msgid "Travel window active"
+msgstr ""
+
+msgid "Ended yesterday"
+msgstr ""
+
+#, python-format
+msgid "Ended %(days)s day ago"
+msgid_plural "Ended %(days)s days ago"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Trip dates not set"
+msgstr ""
+
+msgid "Sign in to sync saved pairs."
+msgstr ""
+
+msgid "Sign in to read account-saved currencies."
+msgstr ""
+
+msgid "Sign in to save currencies to your account."
+msgstr ""
+
+msgid "Currency saved to your account."
+msgstr ""
+
+#, python-format
+msgid "%(code)s removed from saved currencies."
+msgstr ""
+
+msgid "Saved currencies cleared."
+msgstr ""
+
+msgid "Sign in to read account-saved places."
+msgstr ""
+
+msgid "Sign in to save places to your account."
+msgstr ""
+
+msgid "Place saved to your account."
+msgstr ""
+
+msgid "Saved place removed from your account."
+msgstr ""
+
+msgid "All account-saved places were removed."
+msgstr ""
+
+msgid "Comparison saved to your account."
+msgstr ""
+
+msgid "Saved comparison removed from your account."
+msgstr ""
+
+msgid "Saved pair removed from your account."
+msgstr ""
+
+msgid "All account-saved pairs were removed."
+msgstr ""
+
+msgid "Recent conversion removed from your account."
+msgstr ""
+
+msgid "All account recent history was removed."
+msgstr ""
+
+msgid "Delete account · Cultural Currency Converter"
+msgstr ""
+
+msgid "Privacy"
+msgstr ""
+
+msgid "Delete account"
+msgstr ""
+
+msgid ""
+"This permanently deletes your account with its trips, comparisons, places, "
+"pairs and saved history. What is stored only in this browser stays until you "
+"clear it in Saved."
+msgstr ""
+
+msgid "Delete my account"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Sign in · Cultural Currency Converter"
+msgstr ""
+
+msgid "Account"
+msgstr ""
+
+msgid "Sign in"
+msgstr ""
+
+msgid "Your trips, comparisons and places, on every device you use."
+msgstr ""
+
+msgid "Forgot password?"
+msgstr ""
+
+msgid "New here?"
+msgstr ""
+
+msgid "Create an account"
+msgstr ""
+
+msgid "Change password · Cultural Currency Converter"
+msgstr ""
+
+msgid "Account security"
+msgstr ""
+
+msgid "Change password"
+msgstr ""
+
+msgid "Everything you saved stays as it is."
+msgstr ""
+
+msgid "Save new password"
+msgstr ""
+
+msgid "Return to account"
+msgstr ""
+
+msgid "Password updated · Cultural Currency Converter"
+msgstr ""
+
+msgid "Password updated"
+msgstr ""
+
+msgid ""
+"Your password has been changed. You can continue using your saved plans in "
+"this session."
+msgstr ""
+
+msgid "You can now sign in using your new password."
+msgstr ""
+
+msgid "Set new password · Cultural Currency Converter"
+msgstr ""
+
+msgid "Set a new password"
+msgstr ""
+
+msgid ""
+"Choose a strong new password. Other signed-in sessions will need to sign in "
+"again."
+msgstr ""
+
+msgid ""
+"This password reset link is invalid or expired. You can request another one "
+"if your address is verified."
+msgstr ""
+
+msgid "Request another link"
+msgstr ""
+
+msgid "Reset password · Cultural Currency Converter"
+msgstr ""
+
+msgid "Reset your password"
+msgstr ""
+
+msgid ""
+"Enter your verified recovery email. If an eligible account exists, we will "
+"email a link that expires in 30 minutes."
+msgstr ""
+
+msgid "Send reset link"
+msgstr ""
+
+msgid ""
+"Email password recovery is unavailable. If you are already signed in, you "
+"can change your password from Account."
+msgstr ""
+
+msgid "Return to sign in"
+msgstr ""
+
+msgid "Reset instructions · Cultural Currency Converter"
+msgstr ""
+
+msgid "Check your email"
+msgstr ""
+
+msgid ""
+"If a verified recovery email is associated with an eligible account, a "
+"password reset link may arrive shortly. Check your spam folder too."
+msgstr ""
+
+msgid "Account · Cultural Currency Converter"
+msgstr ""
+
+msgid ""
+"Your defaults, saved presets and privacy choices. Trips, places and "
+"comparisons are in Saved."
+msgstr ""
+
+msgid "Saved &amp; recent"
+msgstr ""
+
+msgid "Converter"
+msgstr ""
+
+msgid "Travel default"
+msgstr ""
+
+msgid ""
+"New forms start in this currency. Saved trips and past results stay as they "
+"are."
+msgstr ""
+
+#, python-format
+msgid "Saved: %(home_currency_code)s."
+msgstr ""
+
+msgid "Not set. We never guess it from your location."
+msgstr ""
+
+msgid "Save home currency"
+msgstr ""
+
+msgid "Recent conversions on every device"
+msgstr ""
+
+msgid ""
+"On. New conversions are saved to your account, up to the latest 50. Earlier "
+"ones from this browser are not uploaded."
+msgstr ""
+
+msgid "Turn off account history"
+msgstr ""
+
+msgid ""
+"Off by default. Conversions stay in this browser. If you turn this on, new "
+"ones are saved to your account and earlier ones stay here."
+msgstr ""
+
+msgid "Turn on account history"
+msgstr ""
+
+msgid "Optional AI"
+msgstr ""
+
+msgid "How AI explains things"
+msgstr ""
+
+msgid ""
+"These change only the wording of optional AI answers, never a rate, a price "
+"or a calculation."
+msgstr ""
+
+msgid "Built-in answers stay in English."
+msgstr ""
+
+msgid "The facts stay the same at every length."
+msgstr ""
+
+msgid ""
+"Budget-conscious leans towards prices, comfort-first towards cash, cards and "
+"ATMs."
+msgstr ""
+
+msgid "Save explanation preferences"
+msgstr ""
+
+msgid "Saved presets"
+msgstr ""
+
+msgid "Payment fee profiles"
+msgstr ""
+
+msgid ""
+"Your own card or bank fees for one currency pair, ready to reuse in a "
+"payment estimate."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(code)s → %(code_2)s · %(fx_markup_percent)s%% markup · "
+"%(source_fixed_fee)s %(code)s + %(destination_fixed_fee)s %(code_2)s"
+msgstr ""
+
+msgid "Delete"
+msgstr ""
+
+msgid ""
+"None yet. Convert an amount, estimate a payment with your fees, then save "
+"them."
+msgstr ""
+
+msgid "Budget presets"
+msgstr ""
+
+msgid ""
+"Trip length, travellers and daily habits you can reuse for any destination."
+msgstr ""
+
+#, python-format
+msgid "%(duration_days)s · %(travelers)s"
+msgstr ""
+
+msgid "per person / day"
+msgstr ""
+
+msgid ""
+"None yet. Convert an amount, interpret it as a trip budget, then save the "
+"preset."
+msgstr ""
+
+msgid "Security"
+msgstr ""
+
+msgid "Verified"
+msgstr ""
+
+msgid "Pending confirmation"
+msgstr ""
+
+msgid "No email is linked to this account."
+msgstr ""
+
+msgid ""
+"A confirmed email lets you reset a forgotten password. Confirm your password "
+"and we will email you a link. It works once, for 30 minutes, while you are "
+"signed in here."
+msgstr ""
+
+msgid "Send verification email"
+msgstr ""
+
+msgid "You cannot add one yet, so keep your password safe."
+msgstr ""
+
+msgid "You stay signed in here, and everything you saved stays as it is."
+msgstr ""
+
+msgid ""
+"This permanently removes the account and everything saved in it. You can "
+"also remove single items in Saved."
+msgstr ""
+
+msgid "Verify recovery email · Cultural Currency Converter"
+msgstr ""
+
+msgid "Verify recovery email"
+msgstr ""
+
+msgid ""
+"Confirm an address for your signed-in account. This does not change your "
+"password or disclose saved trips."
+msgstr ""
+
+msgid "Confirm email address"
+msgstr ""
+
+msgid "Back to account"
+msgstr ""
+
+msgid "Create account · Cultural Currency Converter"
+msgstr ""
+
+msgid "Optional. The converter works without one."
+msgstr ""
+
+msgid "Save a trip budget and see what is left as you spend."
+msgstr ""
+
+msgid "Keep comparisons, places and currencies on every device."
+msgstr ""
+
+msgid "Set your home currency once."
+msgstr ""
+
+msgid "Keep this password safe. We cannot send a reset link by email yet."
+msgstr ""
+
+msgid "Create account"
+msgstr ""
+
+msgid "Already have an account?"
+msgstr ""
+
+msgid "Cultural Currency Converter"
+msgstr ""
+
+msgid "Skip to content"
+msgstr ""
+
+msgid "Cultural Currency — open converter"
+msgstr ""
+
+msgid "Primary navigation"
+msgstr ""
+
+msgid "Plan"
+msgstr ""
+
+msgid "Compare"
+msgstr ""
+
+msgid "Check"
+msgstr ""
+
+msgid "Explore"
+msgstr ""
+
+msgid "Saved"
+msgstr ""
+
+msgid "Sign out"
+msgstr ""
+
+msgid "Convert money. Understand local value. Discover culture."
+msgstr ""
+
+msgid "How it works"
+msgstr ""
+
+msgid "Reference data is attributed where shown."
+msgstr ""
+
+msgid ""
+"Pairs saved in this browser join your account when you sign in. Saved places "
+"and currencies move only if you import them, and recent conversions stay "
+"here."
+msgstr ""
+
+msgid "AI explanation"
+msgstr ""
+
+msgid "Built-in explanation"
+msgstr ""
+
+msgid "What matters most"
+msgstr ""
+
+msgid "Keep in mind"
+msgstr ""
+
+msgid "Where the numbers come from"
+msgstr ""
+
+#, python-format
+msgid "Facts used · %(facts_used)s"
+msgstr ""
+
+msgid "The explanation may use only these facts."
+msgstr ""
+
+msgid "Live AI is unavailable; the result above is unchanged."
+msgstr ""
+
+msgid "Choose the same question again to retry."
+msgstr ""
+
+#, python-format
+msgid ""
+"Return to %(surface_label)s and choose the same question again to retry."
+msgstr ""
+
+msgid "Written earlier for the same question and facts."
+msgstr ""
+
+#, python-format
+msgid "%(daily_budget_per_person)s %(currency_code)s a day"
+msgstr ""
+
+#, python-format
+msgid "A day %(in_destination_name)s"
+msgstr ""
+
+#, python-format
+msgid "Daily basket %(in_destination_name)s"
+msgstr ""
+
+#, python-format
+msgid "%(band_label)s. Your hotel and flights are not counted."
+msgstr ""
+
+msgid "No country-wide prices for this basket yet"
+msgstr ""
+
+msgid "Only part of this basket has checked prices"
+msgstr ""
+
+msgid "You have"
+msgstr ""
+
+msgid "This basket costs"
+msgstr ""
+
+msgid "No price yet"
+msgstr ""
+
+#, python-format
+msgid ""
+"Prices from %(name)s do not stand for the whole country, so they are not "
+"counted here."
+msgstr ""
+
+#, python-format
+msgid "Compare with %(name)s instead"
+msgstr ""
+
+msgid "Prices in this basket"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(scope_label)s · %(observed_at)s · %(source_class)s · %(confidence)s "
+"confidence ·"
+msgstr ""
+
+msgid "How people pay"
+msgstr ""
+
+msgid "Full payment guide"
+msgstr ""
+
+msgid "ATMs"
+msgstr ""
+
+msgid "If a shop offers your own currency"
+msgstr ""
+
+#, python-format
+msgid "Checked %(verified_at)s ·"
+msgstr ""
+
+#, python-format
+msgid "We have no checked payment advice for %(destination_name)s yet."
+msgstr ""
+
+msgid ", the last rate we have"
+msgstr ""
+
+#, python-format
+msgid "How fresh the local facts for %(destination_name)s are"
+msgstr ""
+
+#, python-format
+msgid "Local prices and payment advice as of %(context_as_of)s."
+msgstr ""
+
+msgid ""
+"Local prices and payment advice are not loading right now. The rate above is "
+"still correct."
+msgstr ""
+
+#, python-format
+msgid ""
+"We have no checked prices or payment advice here as of %(context_as_of)s."
+msgstr ""
+
+msgid "Local prices do not apply to this side."
+msgstr ""
+
+#, python-format
+msgid "Continue with %(destination_name)s"
+msgstr ""
+
+msgid "Open conversion"
+msgstr ""
+
+msgid "Build budget"
+msgstr ""
+
+msgid "City money guide"
+msgstr ""
+
+#, python-format
+msgid "%(price)s each · %(scope)s, %(observed)s"
+msgstr ""
+
+#, python-format
+msgid "· %(confidence)s confidence"
+msgstr ""
+
+msgid "Daily budget"
+msgstr ""
+
+msgid "See how far this money goes each day"
+msgstr ""
+
+#, python-format
+msgid ""
+"Choose what one person buys on a usual day %(in_destination_name)s. We add "
+"it up from prices we checked."
+msgstr ""
+
+#, python-format
+msgid "Reference FX value: %(reference_amount)s %(currency_code)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"Planning uses your signed payment assumptions: %(fx_markup_percent)s%% FX "
+"markup · %(source_fixed_fee)s %(source_currency)s source fee · "
+"%(destination_fixed_fee)s %(currency_code)s destination fee. The reference "
+"FX result remains unchanged."
+msgstr ""
+
+msgid "Using saved budget preset"
+msgstr ""
+
+msgid ". The place, the prices and your money stay the same."
+msgstr ""
+
+#, python-format
+msgid "%(basis_label)s · Your basket"
+msgstr ""
+
+#, python-format
+msgid "%(band_label)s. Anything outside it, such as flights, is not counted."
+msgstr ""
+
+msgid "A price is missing"
+msgstr ""
+
+msgid "Your money there"
+msgstr ""
+
+msgid "Your trip"
+msgstr ""
+
+msgid "Prices we have"
+msgstr ""
+
+msgid "Every item you chose has a checked price."
+msgstr ""
+
+#, python-format
+msgid "Missing: %(missing_categories)s"
+msgstr ""
+
+msgid "What the basket is made of"
+msgstr ""
+
+#, python-format
+msgid "%(units)s a day for each person"
+msgstr ""
+
+#, python-format
+msgid "%(daily_text)s %(currency_code)s a day"
+msgstr ""
+
+#, python-format
+msgid "%(total_text)s %(currency_code)s for the trip"
+msgstr ""
+
+#, python-format
+msgid ", seen %(observed_at)s, %(quality)s"
+msgstr ""
+
+msgid "Optional AI · signed budget facts only"
+msgstr ""
+
+msgid "Ask about this budget"
+msgstr ""
+
+msgid "AI explains the numbers above in plain words. It cannot change them."
+msgstr ""
+
+msgid "Suggested budget explanation questions"
+msgstr ""
+
+msgid "Explaining signed budget facts…"
+msgstr ""
+
+msgid "Saved assumptions"
+msgstr ""
+
+msgid ""
+"A preset changes only the days, the people and the numbers below. The place, "
+"the prices and your money stay the same."
+msgstr ""
+
+msgid "How many days you stay."
+msgstr ""
+
+msgid "How many people share this money."
+msgstr ""
+
+msgid "One day for one person"
+msgstr ""
+
+msgid ""
+"Change the numbers to match your days. Leave a field empty and we do not "
+"count it."
+msgstr ""
+
+msgid "1 for a room of your own, 0.5 when two people share."
+msgstr ""
+
+msgid "Save these assumptions as a preset"
+msgstr ""
+
+msgid ""
+"Keeps only the days, the people and the numbers, never the place, the rate "
+"or the prices."
+msgstr ""
+
+msgid "Save budget preset"
+msgstr ""
+
+msgid "Adding it up…"
+msgstr ""
+
+msgid "Add up my day"
+msgstr ""
+
+msgid "Keep this plan"
+msgstr ""
+
+msgid "Save this budget scenario"
+msgstr ""
+
+msgid ""
+"Save the trusted conversion, destination scope, planning basis and your "
+"explicit daily basket assumptions to your account. Nothing is inferred or "
+"uploaded from browser history."
+msgstr ""
+
+msgid "Scenario name"
+msgstr ""
+
+msgid "Optional"
+msgstr ""
+
+#, python-format
+msgid "%(destination_name)s budget"
+msgstr ""
+
+#, python-format
+msgid ""
+"Optional travel dates are planning anchors for the saved scenario. They do "
+"not change the %(duration_days)s-day budget interpretation above."
+msgstr ""
+
+msgid "Trip starts"
+msgstr ""
+
+msgid ""
+"Adds a planning anchor for pre-trip re-checks. It does not trigger reminders "
+"yet."
+msgstr ""
+
+msgid "Trip ends"
+msgstr ""
+
+msgid "Leave blank if only the departure date matters for this scenario."
+msgstr ""
+
+msgid "Save budget"
+msgstr ""
+
+msgid "Save and reopen budgets across devices"
+msgstr ""
+
+msgid ""
+"Account saving is opt-in. Your browser-only favourites and recent history "
+"are not uploaded automatically."
+msgstr ""
+
+msgid "Sign in to save"
+msgstr ""
+
+msgid ""
+"This adds up only what you chose above. It is not a full trip-cost forecast "
+"or financial advice: flights, shopping and anything you left empty are not "
+"counted."
+msgstr ""
+
+#, python-format
+msgid "Prices as known on %(as_of)s."
+msgstr ""
+
+msgid "Currency converter"
+msgstr ""
+
+msgid "Reference data is not ready."
+msgstr ""
+
+msgid ""
+"Load the country and currency reference data before using the converter."
+msgstr ""
+
+msgid "Retry reference rate"
+msgstr ""
+
+msgid "Check these fields"
+msgstr ""
+
+msgid "Use a decimal point or comma."
+msgstr ""
+
+msgid "Source"
+msgstr ""
+
+#, python-format
+msgid ""
+"Change source country or currency. Current source: %(country_name)s, "
+"%(currency_name)s"
+msgstr ""
+
+msgid "Place atmosphere"
+msgstr ""
+
+msgid "Open culture and currency insight"
+msgstr ""
+
+msgid "Culture"
+msgstr ""
+
+msgid "Swap source and destination"
+msgstr ""
+
+msgid "Destination"
+msgstr ""
+
+#, python-format
+msgid ""
+"Change destination country or currency. Current destination: "
+"%(country_name)s, %(currency_name)s"
+msgstr ""
+
+msgid "Required only for Historical date. Future dates are not allowed."
+msgstr ""
+
+msgid "Historical currency suggestions"
+msgstr ""
+
+msgid "Currency era"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(country_name)s used %(suggested_currency_name)s "
+"(%(suggested_currency_code)s) on %(selected_date)s."
+msgstr ""
+
+#, python-format
+msgid ""
+"Your explicit %(selected_currency_code)s selection has not been changed. "
+"Choose the historical currency only if you want this side of the conversion "
+"to use the canonical currency era for that date."
+msgstr ""
+
+#, python-format
+msgid "Use %(suggested_currency_code)s for %(selected_date)s"
+msgstr ""
+
+msgid "Era source &amp; scope"
+msgstr ""
+
+msgid "Updating reference rate…"
+msgstr ""
+
+msgid "Photos"
+msgstr ""
+
+msgid "Previous result — waiting for a successful update."
+msgstr ""
+
+msgid "Conversion context"
+msgstr ""
+
+msgid "Next steps from this conversion"
+msgstr ""
+
+#, python-format
+msgid ""
+"We have no reviewed everyday prices or payment advice for %(country_name)s "
+"yet."
+msgstr ""
+
+#, python-format
+msgid "More about money %(in_country_name)s"
+msgstr ""
+
+msgid "Useful next questions"
+msgstr ""
+
+msgid ""
+"Pick a question about this conversion. The answer uses only the facts shown "
+"here and never changes the rate."
+msgstr ""
+
+msgid "Suggested explanation questions"
+msgstr ""
+
+msgid "Generating optional explanation…"
+msgstr ""
+
+#, python-format
+msgid "The %(name)s"
+msgstr ""
+
+msgid "The money behind the number"
+msgstr ""
+
+msgid "What people there pay with now, and what they used before."
+msgstr ""
+
+msgid "More about this money"
+msgstr ""
+
+msgid "Historical context"
+msgstr ""
+
+msgid "See this rate in the past"
+msgstr ""
+
+msgid ""
+"Inspect a bounded reference-rate series ending at the actual observation "
+"used."
+msgstr ""
+
+msgid "View historical trend"
+msgstr ""
+
+msgid "Today’s travel context"
+msgstr ""
+
+#, python-format
+msgid "See current local context for %(country_name)s"
+msgstr ""
+
+msgid ""
+"Current payment guidance and same-currency price observations are separate "
+"from this historical FX result. They are not historical purchasing power."
+msgstr ""
+
+msgid "See today’s travel context"
+msgstr ""
+
+msgid "Saved to account"
+msgstr ""
+
+msgid "Save to account"
+msgstr ""
+
+msgid "Save pair"
+msgstr ""
+
+msgid "Ready when you are."
+msgstr ""
+
+msgid "Two countries. Two worlds. One conversion experience."
+msgstr ""
+
+msgid "Work it out for your trip"
+msgstr ""
+
+msgid "Card and ATM fees"
+msgstr ""
+
+msgid "See what is left after the fees you know about."
+msgstr ""
+
+msgid "Spread this amount over your days and travellers."
+msgstr ""
+
+msgid "Watch out for"
+msgstr ""
+
+msgid "Next step"
+msgstr ""
+
+msgid "Live AI is unavailable; the conversion itself is unchanged."
+msgstr ""
+
+msgid "Return to the converter and choose the same question again to retry."
+msgstr ""
+
+msgid "Where to look next"
+msgstr ""
+
+msgid "Prices checked:"
+msgstr ""
+
+msgid "Beyond the conversion"
+msgstr ""
+
+msgid "Go further with your money."
+msgstr ""
+
+msgid ""
+"Plan a trip, compare two places, price a purchase or see how people pay "
+"somewhere new."
+msgstr ""
+
+msgid "Open what you saved"
+msgstr ""
+
+msgid "Travel money tools"
+msgstr ""
+
+msgid "Plan a destination"
+msgstr ""
+
+msgid ""
+"Pick a country or city. See your money in its currency and what it buys."
+msgstr ""
+
+msgid "Make a choice"
+msgstr ""
+
+msgid "Compare places"
+msgstr ""
+
+msgid "Take one budget to two places and see what a day costs in each."
+msgstr ""
+
+msgid "Before you buy"
+msgstr ""
+
+msgid "Shop across borders"
+msgstr ""
+
+msgid "See what a foreign price comes to at home, with shipping and card fees."
+msgstr ""
+
+msgid "Understand the place"
+msgstr ""
+
+msgid "Explore local value"
+msgstr ""
+
+msgid "Everyday prices, how people pay and what to tip, country by country."
+msgstr ""
+
+msgid "Payment estimate"
+msgstr ""
+
+msgid "See what fees may take"
+msgstr ""
+
+msgid ""
+"Enter only the fees or exchange markup you know or want to test. Nothing "
+"here guesses what your bank, card, ATM or shop charges."
+msgstr ""
+
+#, python-format
+msgid "Reference: %(reference_amount)s %(destination_currency)s"
+msgstr ""
+
+msgid "Estimated destination value"
+msgstr ""
+
+msgid "Using saved profile"
+msgstr ""
+
+msgid "Reference value"
+msgstr ""
+
+msgid "Difference from reference"
+msgstr ""
+
+msgid "FX markup assumption"
+msgstr ""
+
+msgid "Fixed-fee assumptions"
+msgstr ""
+
+msgid "Calculation details"
+msgstr ""
+
+msgid "Starting source budget"
+msgstr ""
+
+msgid "Effective source amount after explicit fee / markup"
+msgstr ""
+
+msgid "Reference destination value"
+msgstr ""
+
+msgid ""
+"Only the explicit assumptions above are applied. No bank, card, ATM, "
+"merchant or DCC fee is inferred."
+msgstr ""
+
+#, python-format
+msgid "Reference observation %(effective_date)s · %(provider)s."
+msgstr ""
+
+msgid "The underlying reference quote is cached/stale."
+msgstr ""
+
+msgid "Continue planning"
+msgstr ""
+
+msgid "Use this estimate as the budget basis"
+msgstr ""
+
+msgid ""
+"Carry these exact signed fee assumptions into Budget Interpretation. The "
+"trusted reference conversion remains visible separately."
+msgstr ""
+
+msgid "Plan with this estimate"
+msgstr ""
+
+#, python-format
+msgid "Profiles for %(source_currency)s → %(destination_currency)s"
+msgstr ""
+
+msgid ""
+"Applying a profile changes only the explicit assumptions below. The signed "
+"reference conversion is unchanged."
+msgstr ""
+
+msgid ""
+"Percent added to the source-currency cost. Use 0 if unknown or not "
+"applicable."
+msgstr ""
+
+#, python-format
+msgid ""
+"A fixed fee taken from your %(source_currency)s budget before conversion."
+msgstr ""
+
+msgid ""
+"A known local fee, such as an explicit ATM fee, deducted after conversion."
+msgstr ""
+
+msgid "Save these assumptions as a profile"
+msgstr ""
+
+msgid ""
+"Saving stores only this pair and the explicit markup/fixed-fee assumptions."
+msgstr ""
+
+msgid "Save fee profile"
+msgstr ""
+
+msgid "Calculating estimate…"
+msgstr ""
+
+msgid "Calculate estimate"
+msgstr ""
+
+msgid ""
+"This is a scenario estimate, not a bank/card/ATM quote. Actual executable "
+"rates and fees can differ."
+msgstr ""
+
+msgid "Search"
+msgstr ""
+
+#, python-format
+msgid "Choose %(role_label)s country or currency"
+msgstr ""
+
+#, python-format
+msgid "Close %(role_label)s picker"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Search by country, currency name or code"
+msgstr ""
+
+msgid "Start typing, or focus the search field to see options."
+msgstr ""
+
+#, python-format
+msgid "%(side)s country and currency options"
+msgstr ""
+
+msgid "No supported country or currency matches"
+msgstr ""
+
+msgid "What does this money mean there?"
+msgstr ""
+
+msgid "The same trip in another time"
+msgstr ""
+
+#, python-format
+msgid "No reviewed price for %(country_name)s yet."
+msgstr ""
+
+msgid ""
+"Each count comes from separate observed prices. It is a rough guide, not a "
+"price index, a guarantee or a ranking of places."
+msgstr ""
+
+msgid "One ordinary day, here and there"
+msgstr ""
+
+#, python-format
+msgid "%(in_name)s,"
+msgstr ""
+
+#, python-format
+msgid "%(in_name)s."
+msgstr ""
+
+msgid "The same trip, another time"
+msgstr ""
+
+msgid "Count your own day"
+msgstr ""
+
+msgid "Learn to read prices there"
+msgstr ""
+
+#, python-format
+msgid "Take this trip in %(year)s"
+msgstr ""
+
+#, python-format
+msgid "%(price_text)s typical · %(scope)s"
+msgstr ""
+
+#, python-format
+msgid "%(observed)s · %(confidence)s confidence ·"
+msgstr ""
+
+#, python-format
+msgid "Requested date %(requested_date)s"
+msgstr ""
+
+msgid "Source details"
+msgstr ""
+
+msgid "Data class"
+msgstr ""
+
+msgid "Observation frequency"
+msgstr ""
+
+msgid "Exact rate used"
+msgstr ""
+
+msgid "Provider"
+msgstr ""
+
+msgid "Last synced"
+msgstr ""
+
+msgid "Conversion result"
+msgstr ""
+
+msgid "equals"
+msgstr ""
+
+msgid "approximately"
+msgstr ""
+
+msgid "Result summary"
+msgstr ""
+
+msgid "At a glance"
+msgstr ""
+
+msgid "100 euros in Tokyo"
+msgstr ""
+
+msgid "Speak instead of typing"
+msgstr ""
+
+msgid "Go"
+msgstr ""
+
+msgid "Historical trend"
+msgstr ""
+
+msgid "Trend ending at the selected observation on"
+msgstr ""
+
+msgid "Cached series"
+msgstr ""
+
+msgid "Recalculate this selected historical observation"
+msgstr ""
+
+msgid "Revisit this observation"
+msgstr ""
+
+msgid "Take your amount back to the converter."
+msgstr ""
+
+#, python-format
+msgid ""
+"Recalculate %(amount)s %(base_currency)s on the selected observation date, "
+"%(selected_date_label)s. The converter requests its own historical "
+"reference; no rate is copied from this chart."
+msgstr ""
+
+msgid "Recalculate selected date"
+msgstr ""
+
+msgid "Historical trend period"
+msgstr ""
+
+msgid "Start date"
+msgstr ""
+
+msgid "End date"
+msgstr ""
+
+msgid "Apply custom range"
+msgstr ""
+
+msgid "Updating historical trend…"
+msgstr ""
+
+msgid "Reference timeline"
+msgstr ""
+
+msgid "Range anchors"
+msgstr ""
+
+msgid ""
+"Chronological anchors from the published observations loaded for this range."
+msgstr ""
+
+msgid "Reference FX only · no historical purchasing-power inference"
+msgstr ""
+
+#, python-format
+msgid "%(rate)s %(quote_currency)s per %(base_currency)s"
+msgstr ""
+
+#, python-format
+msgid "Source: %(provider_keys)s"
+msgstr ""
+
+msgid "Reviewed historical evidence"
+msgstr ""
+
+msgid "A sourced visual from the selected period"
+msgstr ""
+
+msgid ""
+"This media is selected independently from the FX series. Its temporal and "
+"source provenance are shown with the image; it does not explain or cause the "
+"rate movement."
+msgstr ""
+
+msgid "Visual trend"
+msgstr ""
+
+msgid "Rate movement"
+msgstr ""
+
+#, python-format
+msgid "%(pair)s historical reference-rate line chart"
+msgstr ""
+
+msgid ""
+"Loading visual chart. The data table below contains the same reference-rate "
+"observations."
+msgstr ""
+
+msgid ""
+"The visual chart requires JavaScript. The summary and data table remain "
+"fully available."
+msgstr ""
+
+#, python-format
+msgid "%(date_label)s · %(rate)s %(quote_currency)s per %(base_currency)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(selected_date_label)s. This aggregated series does not expose an exact "
+"point for that date."
+msgstr ""
+
+msgid "Last observation in range"
+msgstr ""
+
+#, python-format
+msgid "%(rate)s on %(date_label)s"
+msgstr ""
+
+msgid "Series grouping"
+msgstr ""
+
+msgid "Observation granularity"
+msgstr ""
+
+msgid "Providers"
+msgstr ""
+
+msgid "Then &amp; now"
+msgstr ""
+
+msgid "Same amount, two reference observations"
+msgstr ""
+
+msgid ""
+"A direct FX reference comparison using the same source amount on both dates."
+msgstr ""
+
+msgid "Reference FX only · not purchasing power"
+msgstr ""
+
+msgid "Selected historical observation"
+msgstr ""
+
+#, python-format
+msgid "Source: %(providers)s"
+msgstr ""
+
+msgid "Latest reference"
+msgstr ""
+
+msgid "Cached latest reference"
+msgstr ""
+
+msgid "View data table"
+msgstr ""
+
+msgid "Historical rate observations"
+msgstr ""
+
+#, python-format
+msgid "%(pair)s reference-rate observations"
+msgstr ""
+
+msgid "Rate"
+msgstr ""
+
+msgid "Observation date:"
+msgstr ""
+
+msgid "Selected"
+msgstr ""
+
+msgid "Rate:"
+msgstr ""
+
+msgid "Source:"
+msgstr ""
+
+msgid ""
+"This is reference exchange-rate history, not an investment return or "
+"historical purchasing-power calculation."
+msgstr ""
+
+msgid "Save &amp; return"
+msgstr ""
+
+msgid "Keep this trip, not just the currency pair."
+msgstr ""
+
+#, python-format
+msgid ""
+"Save this amount and rate for %(destination_name)s, then come back to see "
+"what has changed."
+msgstr ""
+
+msgid "The rate you save stays as it is. We check a new one only when you ask."
+msgstr ""
+
+msgid "Trip name"
+msgstr ""
+
+#, python-format
+msgid "%(destination_name)s trip"
+msgstr ""
+
+msgid "Starts"
+msgstr ""
+
+msgid "Ends"
+msgstr ""
+
+msgid "Save trip"
+msgstr ""
+
+msgid "Save trip on this device"
+msgstr ""
+
+msgid "No account needed. To see it on other devices too,"
+msgstr ""
+
+msgid "sign in and save it there"
+msgstr ""
+
+msgid "Saving on this device needs JavaScript. Signing in works without it."
+msgstr ""
+
+msgid "One amount, two local contexts."
+msgstr ""
+
+msgid ""
+"Source and destination stay identifiable together while the controls keep "
+"one predictable reading and focus order."
+msgstr ""
+
+msgid ""
+"Illustrative layout fixture only. PR2E validates composition and reflow; FX "
+"behavior remains intentionally deferred to the domain and vertical-slice PRs."
+msgstr ""
+
+msgid "Today:"
+msgstr ""
+
+#, python-format
+msgid "Photo: %(author_line)s"
+msgstr ""
+
+msgid "In pictures"
+msgstr ""
+
+#, python-format
+msgid "%(country_name)s, beyond the postcard"
+msgstr ""
+
+#, python-format
+msgid "You will pay in %(currency_name)s · %(currency_code)s"
+msgstr ""
+
+msgid "Prices and paying there"
+msgstr ""
+
+#, python-format
+msgid "Your %(order)s place"
+msgstr ""
+
+msgid "Or pick a country"
+msgstr ""
+
+msgid "Or start with one of these"
+msgstr ""
+
+msgid "Photos:"
+msgstr ""
+
+msgid "Travel warning"
+msgstr ""
+
+#, python-format
+msgid ", updated %(source_updated_on)s."
+msgstr ""
+
+#, python-format
+msgid "Time machine · %(date)s"
+msgstr ""
+
+#, python-format
+msgid "Today’s trip: %(country_name)s, %(year)s"
+msgstr ""
+
+msgid "in your pocket. What is that in today’s money?"
+msgstr ""
+
+msgid "Your guess"
+msgstr ""
+
+msgid "Choose another year"
+msgstr ""
+
+#, python-format
+msgid "What does this amount mean %(in_country_name)s?"
+msgstr ""
+
+msgid "Explore conversion context"
+msgstr ""
+
+msgid "Everyday value"
+msgstr ""
+
+msgid "Payment context"
+msgstr ""
+
+msgid "Money &amp; culture"
+msgstr ""
+
+msgid "Reviewed destination photography"
+msgstr ""
+
+msgid "What this amount roughly buys"
+msgstr ""
+
+msgid "Reviewed local detail"
+msgstr ""
+
+msgid "Prices differ from place to place, so read these as a guide."
+msgstr ""
+
+msgid "We have no checked prices for this place yet."
+msgstr ""
+
+msgid "Payment"
+msgstr ""
+
+#, python-format
+msgid "Paying %(in_country_name)s"
+msgstr ""
+
+msgid "Reviewed payment detail"
+msgstr ""
+
+#, python-format
+msgid "Verified %(verified)s ·"
+msgstr ""
+
+msgid "We have no checked payment advice for this place yet."
+msgstr ""
+
+msgid "Local calendar"
+msgstr ""
+
+msgid "Public holidays that may affect your plans"
+msgstr ""
+
+msgid ""
+"Banks, shops and transport can keep other hours on these days. Check the "
+"place before you go."
+msgstr ""
+
+msgid "How prices are moving"
+msgstr ""
+
+msgid ""
+"Official figures for the whole country. They do not say what this amount "
+"buys today."
+msgstr ""
+
+msgid "How fresh this is"
+msgstr ""
+
+msgid "Put together"
+msgstr ""
+
+msgid "Prices"
+msgstr ""
+
+#, python-format
+msgid "%(price_count)s"
+msgstr ""
+
+msgid "Official figures"
+msgstr ""
+
+#, python-format
+msgid "%(metric_count)s"
+msgstr ""
+
+msgid "none recent"
+msgstr ""
+
+msgid "Holidays"
+msgstr ""
+
+msgid "national holidays listed"
+msgstr ""
+
+msgid "none coming up in our list"
+msgstr ""
+
+msgid "Payment advice"
+msgstr ""
+
+#, python-format
+msgid "checked %(payment_verified)s"
+msgstr ""
+
+msgid "none checked yet"
+msgstr ""
+
+msgid "Your conversion"
+msgstr ""
+
+msgid "These examples never change the exchange rate."
+msgstr ""
+
+msgid "Scope guardrail"
+msgstr ""
+
+msgid "Check the evidence"
+msgstr ""
+
+#, python-format
+msgid "Reviewed facts used · %(facts_used)s"
+msgstr ""
+
+msgid ""
+"Explore AI cannot add destination facts that are absent from this rebuilt "
+"reviewed packet."
+msgstr ""
+
+msgid "Live AI is unavailable; the reviewed Explore facts are unchanged."
+msgstr ""
+
+msgid "Return to Explore and choose the same question again to retry."
+msgstr ""
+
+msgid "Sources"
+msgstr ""
+
+msgid "In today’s shops that buys what costs about"
+msgstr ""
+
+#, python-format
+msgid "People paid in %(money)s. %(money_note)s"
+msgstr ""
+
+#, python-format
+msgid "Out loud, that was %(spelled)s."
+msgstr ""
+
+#, python-format
+msgid ""
+"An estimate of ordinary shop prices up to %(today_year)s, not of wages or "
+"wealth. Prices: World Bank, CC BY 4.0."
+msgstr ""
+
+#, python-format
+msgid ""
+"Photograph: %(photo_caption)s. It is a street of those years, not the "
+"family’s own."
+msgstr ""
+
+#, python-format
+msgid ", seen %(observed)s, %(quality)s"
+msgstr ""
+
+msgid "Stories and dates"
+msgstr ""
+
+msgid ""
+"We have not checked a story about this money yet, so there is none here."
+msgstr ""
+
+#, python-format
+msgid "Read about the %(name)s"
+msgstr ""
+
+msgid "When the money changed"
+msgstr ""
+
+#, python-format
+msgid ". Checked %(verified_label)s"
+msgstr ""
+
+#, python-format
+msgid ". Checked %(checked)s"
+msgstr ""
+
+#, python-format
+msgid "How prices climbed %(in_place)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"What the same shopping cost each year, counted in today’s %(today_money)s."
+msgstr ""
+
+msgid "The strip below the years shows what people paid with."
+msgstr ""
+
+#, python-format
+msgid "Go to %(year)s"
+msgstr ""
+
+msgid "See the numbers by decade"
+msgstr ""
+
+#, python-format
+msgid "What the same shopping cost %(in_place)s, in the money of each year"
+msgstr ""
+
+msgid "The same shopping cost"
+msgstr ""
+
+msgid "Check these details"
+msgstr ""
+
+msgid "Travel there"
+msgstr ""
+
+msgid "Time machine ·"
+msgstr ""
+
+#, python-format
+msgid "trip of the day, %(date)s"
+msgstr ""
+
+msgid "can you guess?"
+msgstr ""
+
+msgid "Just show me"
+msgstr ""
+
+msgid "Surprise me instead"
+msgstr ""
+
+msgid "Time machine"
+msgstr ""
+
+msgid "That trip needs a small fix."
+msgstr ""
+
+msgid "Choose your own year"
+msgstr ""
+
+msgid "Not sure where to go? Try the year you were born."
+msgstr ""
+
+msgid "Make it personal"
+msgstr ""
+
+msgid "Is there a sum your family remembers?"
+msgstr ""
+
+msgid ""
+"A first pay, a wedding gift, the first rent. See what it buys today and keep "
+"it."
+msgstr ""
+
+msgid "Take your next trip in another year"
+msgstr ""
+
+msgid "Your own budget, the same country, 1985."
+msgstr ""
+
+msgid "Years when money itself changed"
+msgstr ""
+
+#, python-format
+msgid "about %(now)s today"
+msgstr ""
+
+#, python-format
+msgid "You guessed %(text)s."
+msgstr ""
+
+msgid "today"
+msgstr ""
+
+#, python-format
+msgid "in %(year)s"
+msgstr ""
+
+msgid "was worth about"
+msgstr ""
+
+msgid "is worth about"
+msgstr ""
+
+msgid "in today’s shops"
+msgstr ""
+
+msgid "Travel to another year"
+msgstr ""
+
+msgid "Change the country, year or amount"
+msgstr ""
+
+msgid "What that money meant"
+msgstr ""
+
+msgid "A feel for prices"
+msgstr ""
+
+#, python-format
+msgid "A Big Mac cost %(then_price)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(then)s bought %(then_count)s. %(now)s today buys %(now_count)s, at "
+"%(now_price)s each."
+msgstr ""
+
+#, python-format
+msgid "%(insight)s Prices from %(then_month)s and %(now_month)s"
+msgstr ""
+
+msgid "; the earlier one is the euro area average"
+msgstr ""
+
+#, python-format
+msgid "%(now)s of shopping cost %(then)s"
+msgstr ""
+
+#, python-format
+msgid "That is ordinary shopping today, at the prices of %(year)s."
+msgstr ""
+
+msgid "For one real price tag,"
+msgstr ""
+
+#, python-format
+msgid "jump to %(first_year)s"
+msgstr ""
+
+msgid ", the first year we have a Big Mac price here."
+msgstr ""
+
+msgid "Against the country’s income"
+msgstr ""
+
+#, python-format
+msgid "%(then)s was %(then_2)s"
+msgstr ""
+
+#, python-format
+msgid "%(now)s today is %(now_2)s. %(insight)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"Income per person was %(per_day_then)s a day in %(year)s and %(per_day_now)s "
+"a day in %(today_year)s. It is the whole economy divided by everyone, not a "
+"wage."
+msgstr ""
+
+#, python-format
+msgid "Across the border: %(country_name)s"
+msgstr ""
+
+#, python-format
+msgid "%(then)s became %(exchanged_then)s"
+msgstr ""
+
+#, python-format
+msgid "That bought what %(worth_today)s buys %(in_place)s now. %(insight)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"Today’s side: %(home_today)s became %(exchanged_today)s in %(today_year)s. "
+"Both use the average rate of the year, without fees."
+msgstr ""
+
+#, python-format
+msgid "No exchange rate for %(year)s"
+msgstr ""
+
+#, python-format
+msgid "Yearly rates for this pair start in %(first_year)s."
+msgstr ""
+
+#, python-format
+msgid "Jump to %(first_year)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"We have no yearly rates for %(place)s, so this trip stays inside the country."
+msgstr ""
+
+msgid "The money itself"
+msgstr ""
+
+#, python-format
+msgid "People paid in %(plural)s"
+msgstr ""
+
+msgid "Would a friend guess it?"
+msgstr ""
+
+msgid "Send the question. The answer stays hidden until they choose."
+msgstr ""
+
+msgid "Share the question"
+msgstr ""
+
+msgid "Copy the link"
+msgstr ""
+
+msgid "See the question"
+msgstr ""
+
+#, python-format
+msgid "Meanwhile, in %(year)s"
+msgstr ""
+
+#, python-format
+msgid "%(amount)s then"
+msgstr ""
+
+#, python-format
+msgid "about %(today)s today"
+msgstr ""
+
+msgid "Surprise me"
+msgstr ""
+
+msgid "Trip of the day"
+msgstr ""
+
+msgid "A sum your family remembers"
+msgstr ""
+
+#, python-format
+msgid "%(country_name)s money guide"
+msgstr ""
+
+#, python-format
+msgid "Convert to %(today_money)s now"
+msgstr ""
+
+msgid "How we worked this out"
+msgstr ""
+
+#, python-format
+msgid ""
+"We compare the average consumer price level of %(year)s with %(today_year)s, "
+"the latest full year on record, so “today” means %(today_year)s. Where a "
+"country changed its money, we use the official fixed rate."
+msgstr ""
+
+msgid ""
+"“Income per person” is everything the country produced that year (GDP) "
+"divided by everyone in it, children included, and by 365 days. It is not a "
+"wage, and it hides the distance between rich and poor."
+msgstr ""
+
+msgid ""
+"The sum is an estimate of ordinary shop prices, not of wages, rent or one "
+"person’s life. What people buy changes too, so the further back you go, the "
+"rougher it gets."
+msgstr ""
+
+msgid "Prices:"
+msgstr ""
+
+msgid ", consumer price index from the IMF, CC BY 4.0"
+msgstr ""
+
+msgid "Yearly exchange rates:"
+msgstr ""
+
+msgid "US Federal Reserve, H.10"
+msgstr ""
+
+msgid ", averaged by us from monthly rates"
+msgstr ""
+
+msgid "Income per person: World Bank"
+msgstr ""
+
+msgid "GDP"
+msgstr ""
+
+msgid "and"
+msgstr ""
+
+msgid "population"
+msgstr ""
+
+msgid ", CC BY 4.0, turned back into local money with the yearly rates above"
+msgstr ""
+
+msgid "Burger prices:"
+msgstr ""
+
+msgid "The Economist Big Mac index"
+msgstr ""
+
+msgid ", CC BY 4.0"
+msgstr ""
+
+msgid "Ask"
+msgstr ""
+
+msgid "The four levels for this stay"
+msgstr ""
+
+#, python-format
+msgid "for %(stay)s %(in_city)s"
+msgstr ""
+
+msgid ", without your hotel"
+msgstr ""
+
+#, python-format
+msgid "We have no checked price for %(missing)s there, so we do not guess."
+msgstr ""
+
+#, python-format
+msgid "A day of %(day)s costs one person %(cost)s."
+msgstr ""
+
+msgid "Nothing else is counted."
+msgstr ""
+
+msgid "Flights, sights and shopping are not counted either."
+msgstr ""
+
+msgid "The rate is an older saved one."
+msgstr ""
+
+msgid "Try another stay"
+msgstr ""
+
+msgid "Change the people or the day"
+msgstr ""
+
+msgid ""
+"The answer is not available right now. Your conversion above has not changed."
+msgstr ""
+
+msgid "Open the full page"
+msgstr ""
+
+#, python-format
+msgid "%(walk)s, so %(local)s is about"
+msgstr ""
+
+#, python-format
+msgid "%(error)s Rate of %(rate_date)s. A quick guide, not an exact sum."
+msgstr ""
+
+#, python-format
+msgid "Nothing to convert: both cities use %(local_code)s."
+msgstr ""
+
+msgid "No easy rule comes close enough today."
+msgstr ""
+
+#, python-format
+msgid "Hold on to the prices below instead. Rate of %(rate_date)s."
+msgstr ""
+
+msgid "No exchange rate right now."
+msgstr ""
+
+msgid "These prices still tell you what is normal there."
+msgstr ""
+
+#, python-format
+msgid "about %(home)s"
+msgstr ""
+
+msgid "Photo of a menu, tag or receipt"
+msgstr ""
+
+msgid "Read the price"
+msgstr ""
+
+#, python-format
+msgid ""
+"This is an estimate for the whole country. We have no checked price from "
+"%(city)s itself."
+msgstr ""
+
+#, python-format
+msgid ", seen %(observed)s."
+msgstr ""
+
+msgid ""
+"This price cannot be compared right now. The amount above has not changed."
+msgstr ""
+
+msgid "Another photo"
+msgstr ""
+
+msgid "From a photo"
+msgstr ""
+
+msgid ""
+"Photos cannot be read right now. Type the price instead: the answer is the "
+"same."
+msgstr ""
+
+#, python-format
+msgid "%(title)s %(detail)s You can type the price instead."
+msgstr ""
+
+msgid ""
+"Google’s AI reads only the amounts. We do not keep the photo. Leave card and "
+"account numbers out of it."
+msgstr ""
+
+msgid "Checked prices"
+msgstr ""
+
+msgid "Checked price"
+msgstr ""
+
+#, python-format
+msgid "Yours, each: %(each)s"
+msgstr ""
+
+#, python-format
+msgid "Yours: %(paid)s"
+msgstr ""
+
+#, python-format
+msgid "One less: %(label)s"
+msgstr ""
+
+#, python-format
+msgid "One more: %(label)s"
+msgstr ""
+
+#, python-format
+msgid "%(local_total)s there"
+msgstr ""
+
+msgid "A week of such days:"
+msgstr ""
+
+msgid "· you live here"
+msgstr ""
+
+#, python-format
+msgid ", about %(own)s"
+msgstr ""
+
+msgid "Lists"
+msgstr ""
+
+msgid "Image provenance"
+msgstr ""
+
+msgid "Evidence"
+msgstr ""
+
+msgid "Temporal match"
+msgstr ""
+
+msgid "Creator"
+msgstr ""
+
+msgid "Rights"
+msgstr ""
+
+msgid "Retrieved"
+msgstr ""
+
+msgid "Open original media record"
+msgstr ""
+
+msgid "Partial"
+msgstr ""
+
+msgid "Unavailable"
+msgstr ""
+
+msgid "Stored / stale"
+msgstr ""
+
+msgid "Not applicable"
+msgstr ""
+
+msgid "No reviewed data"
+msgstr ""
+
+msgid "Share"
+msgstr ""
+
+msgid "Save as a picture"
+msgstr ""
+
+msgid "Theme"
+msgstr ""
+
+msgid "Device"
+msgstr ""
+
+msgid "Light"
+msgstr ""
+
+msgid "Dark"
+msgstr ""
+
+msgid "What does it cost?"
+msgstr ""
+
+msgid "Optional. It sets the currency and shows the place."
+msgstr ""
+
+msgid "In the same currency as the price."
+msgstr ""
+
+msgid "Fees and card markup"
+msgstr ""
+
+#, python-format
+msgid "Card or bank markup, %%"
+msgstr ""
+
+msgid "Use the figure from your own card terms."
+msgstr ""
+
+msgid "See the cost at home"
+msgstr ""
+
+msgid "Current currency reference data is unavailable."
+msgstr ""
+
+msgid ""
+"Shopping mode needs at least two active currencies. The main converter "
+"remains available."
+msgstr ""
+
+msgid "Open converter"
+msgstr ""
+
+msgid "Food product? Add its name by barcode"
+msgstr ""
+
+msgid ""
+"Open Food Facts can add the name, brand and pack size. The price always "
+"stays the one you type."
+msgstr ""
+
+msgid "Barcode"
+msgstr ""
+
+msgid "EAN / UPC / GTIN"
+msgstr ""
+
+msgid "Look up product"
+msgstr ""
+
+msgid "Scan with camera"
+msgstr ""
+
+msgid ""
+"Camera pictures stay on your device. Check the code before you look it up."
+msgstr ""
+
+msgid "Live barcode camera preview"
+msgstr ""
+
+msgid "Stop camera"
+msgstr ""
+
+msgid "Product details"
+msgstr ""
+
+#, python-format
+msgid "Barcode %(barcode)s,"
+msgstr ""
+
+#, python-format
+msgid ", checked %(retrieved_at)s"
+msgstr ""
+
+msgid ""
+"Volunteers fill in Open Food Facts, so details can be missing. The product "
+"name never changes your price or the rate."
+msgstr ""
+
+msgid "See prices other people noted"
+msgstr ""
+
+msgid "Prices other people noted"
+msgstr ""
+
+msgid ", on sale"
+msgstr ""
+
+#, python-format
+msgid "price record #%(proof_id)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(prices)s with a date from %(places)s, each for one unit and with proof on "
+"record. This is not a market average and not today's price in your shop."
+msgstr ""
+
+msgid "The currencies differ, so do not compare the numbers directly."
+msgstr ""
+
+msgid "From Open Prices (ODbL). Your estimate always uses the price you type."
+msgstr ""
+
+msgid "Nobody has noted a price with proof for this product in the past year."
+msgstr ""
+
+#, python-format
+msgid "Bought %(in_purchase_country_name)s"
+msgstr ""
+
+#, python-format
+msgid "Bought in %(purchase_currency)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(purchase_total)s %(purchase_currency)s in total, at the rate of "
+"%(effective_date)s"
+msgstr ""
+
+msgid "with your card markup"
+msgstr ""
+
+msgid "This is an older rate: today's was not available."
+msgstr ""
+
+msgid "How it adds up"
+msgstr ""
+
+msgid "Product"
+msgstr ""
+
+msgid "At the reference rate"
+msgstr ""
+
+#, python-format
+msgid "Card markup, %(fx_markup_percent)s%%"
+msgstr ""
+
+msgid "Cost at home"
+msgstr ""
+
+#, python-format
+msgid "Rate: %(providers)s, %(effective_date)s"
+msgstr ""
+
+msgid "Not included"
+msgstr ""
+
+msgid ""
+"An estimate for orientation, not a quote from a card, bank, shop or customs "
+"office."
+msgstr ""
+
+msgid "Save as"
+msgstr ""
+
+msgid "Optional purchase name"
+msgstr ""
+
+msgid "We keep these numbers and the rate, not shop or card details."
+msgstr ""
+
+msgid "Save Shopping estimate"
+msgstr ""
+
+msgid "Sign in to keep this estimate with its rate and date."
+msgstr ""
+
+msgid "Your saved trip"
+msgstr ""
+
+msgid "Make this estimate useful on your journey."
+msgstr ""
+
+#, python-format
+msgid ""
+"This purchase is in %(purchase_currency)s. You can review its explicit item, "
+"shipping and known-fee total against a matching saved trip. It will"
+msgstr ""
+
+msgid "not"
+msgstr ""
+
+msgid "count as spend until you confirm it."
+msgstr ""
+
+msgid ""
+"No saved country-and-currency-matched budget is available for this purchase. "
+"Create a trip budget for this destination to review spending there."
+msgstr ""
+
+msgid "Saved budget"
+msgstr ""
+
+#, python-format
+msgid "%(purchase_total)s %(purchase_currency)s · candidate, not confirmed"
+msgstr ""
+
+msgid "Review in this trip"
+msgstr ""
+
+msgid "Explore saved trips"
+msgstr ""
+
+msgid ""
+"Only amounts actually paid should be added to confirmed spend. Unpaid "
+"shipping, fees or estimated costs should not be recorded automatically."
+msgstr ""
+
+#, python-format
+msgid "%(title)s · Cultural Currency"
+msgstr ""
+
+msgid "Ask about money in a place · Cultural Currency"
+msgstr ""
+
+msgid ""
+"Ask about cash, tips, prices or holidays in your own words. Every answer has "
+"a source and a date."
+msgstr ""
+
+#, python-format
+msgid "Guide to %(name)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"We have not checked this yet, and we do not guess. Other questions about "
+"%(name)s are below."
+msgstr ""
+
+msgid "We cannot answer this right now."
+msgstr ""
+
+msgid "There is no checked price for this place at the moment."
+msgstr ""
+
+msgid "Which place do you mean?"
+msgstr ""
+
+msgid "If yours is not in the list, we have not checked it yet."
+msgstr ""
+
+msgid "We do not have an answer to that."
+msgstr ""
+
+msgid ""
+"We can tell you about cash, tips, prices, exchange rates and public holidays "
+"in the places we have checked."
+msgstr ""
+
+#, python-format
+msgid "What do you want to know about %(name)s?"
+msgstr ""
+
+msgid "Ask about money in a place."
+msgstr ""
+
+msgid "In your own words. Every answer has a source and a date."
+msgstr ""
+
+msgid "Place"
+msgstr ""
+
+msgid "Show the answer"
+msgstr ""
+
+msgid "Ask next"
+msgstr ""
+
+msgid "Choose a question"
+msgstr ""
+
+msgid "For example"
+msgstr ""
+
+msgid "Your own question"
+msgstr ""
+
+msgid "We do not keep your question."
+msgstr ""
+
+msgid ""
+"If our own rules cannot read it, Google Gemini chooses the topic, so leave "
+"out private details. It never writes the answer."
+msgstr ""
+
+msgid "Daily budget · Cultural Currency Converter"
+msgstr ""
+
+msgid ""
+"Choose what you buy on a usual day and see how far your money goes in "
+"another place."
+msgstr ""
+
+msgid "Build your own day, not an average one."
+msgstr ""
+
+msgid ""
+"Choose the days, the people and what you buy. When we do not have a checked "
+"price, we say so instead of guessing."
+msgstr ""
+
+msgid "Back to converter"
+msgstr ""
+
+#, python-format
+msgid "%(scope_label)s money profile · Cultural Currency Converter"
+msgstr ""
+
+msgid "City money guide · Cultural Currency Converter"
+msgstr ""
+
+msgid "What everyday things cost in"
+msgstr ""
+
+msgid "this city"
+msgstr ""
+
+msgid "and how to pay, each with its date and source."
+msgstr ""
+
+#, python-format
+msgid "How money works %(in_scope_label)s"
+msgstr ""
+
+msgid ""
+"What everyday things cost and how to pay, each with its date and source."
+msgstr ""
+
+msgid "Plan by destination"
+msgstr ""
+
+msgid "Local currency:"
+msgstr ""
+
+msgid ""
+". Everyday prices and how to pay, from checked sources. No live rate and no "
+"ranking."
+msgstr ""
+
+#, python-format
+msgid "As of %(as_of)s. Every fact below shows its own date and source."
+msgstr ""
+
+msgid "City money guide actions"
+msgstr ""
+
+#, python-format
+msgid "Convert for %(city_name)s"
+msgstr ""
+
+msgid "Build a budget"
+msgstr ""
+
+msgid "Compare this city"
+msgstr ""
+
+msgid "Country money guide"
+msgstr ""
+
+msgid "Your guide at a glance"
+msgstr ""
+
+msgid "Go straight to what you need."
+msgstr ""
+
+msgid "Anything we have not checked is marked as missing."
+msgstr ""
+
+msgid "Everyday prices"
+msgstr ""
+
+#, python-format
+msgid "%(direct_price_count)s from this city"
+msgstr ""
+
+#, python-format
+msgid ", %(national_fallback_count)s for the whole country"
+msgstr ""
+
+msgid "Paying locally"
+msgstr ""
+
+msgid "Cards, cash, ATMs and tips"
+msgstr ""
+
+msgid "Not checked yet"
+msgstr ""
+
+msgid "National statistics"
+msgstr ""
+
+msgid "Public holidays"
+msgstr ""
+
+msgid "Budget, compare or save"
+msgstr ""
+
+msgid "What things cost"
+msgstr ""
+
+#, python-format
+msgid "· %(national_fallback_count)s for the whole country"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(national_fallback_count)s for the whole country, none from this city yet"
+msgstr ""
+
+#, python-format
+msgid "· seen %(earliest_price_observed)s"
+msgstr ""
+
+msgid "Try these prices on your own life"
+msgstr ""
+
+msgid "Is my money enough here?"
+msgstr ""
+
+#, python-format
+msgid "Your usual day %(in_city_name)s"
+msgstr ""
+
+msgid "Read these prices in your head"
+msgstr ""
+
+msgid "Where this money goes further"
+msgstr ""
+
+msgid ""
+"Where we have no checked price from the city, we show the price for the "
+"whole country and say so."
+msgstr ""
+
+msgid "How to pay"
+msgstr ""
+
+msgid "Date and source"
+msgstr ""
+
+#, python-format
+msgid "Advice for the whole country, checked %(verified)s"
+msgstr ""
+
+#, python-format
+msgid "Source: %(source_name)s"
+msgstr ""
+
+msgid "We have not checked how people pay in this country yet."
+msgstr ""
+
+msgid "Official country statistics"
+msgstr ""
+
+#, python-format
+msgid "The wider economy of %(country_name)s"
+msgstr ""
+
+msgid "Figures for the whole country, not prices in this city."
+msgstr ""
+
+msgid ""
+"These figures describe the whole country. They are not shop prices or a "
+"bank's exchange rate."
+msgstr ""
+
+#, python-format
+msgid "The next public holidays %(in_city_name)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"Holidays of the country and the region in the next %(window_days)s days."
+msgstr ""
+
+msgid ""
+"Holidays may change opening hours. We do not know whether a particular place "
+"is open, so check with it first."
+msgstr ""
+
+msgid "Public holidays are working days now"
+msgstr ""
+
+msgid "Plan with these prices"
+msgstr ""
+
+msgid ""
+"Convert an amount, build a trip budget or compare this city with another "
+"place."
+msgstr ""
+
+msgid "Trips you save appear in Saved."
+msgstr ""
+
+msgid "Grounded explanation · Cultural Currency Converter"
+msgstr ""
+
+msgid ""
+"A bounded explanation generated only from server-signed travel-money facts."
+msgstr ""
+
+#, python-format
+msgid "%(surface_label)s · optional AI"
+msgstr ""
+
+msgid "Trusted facts first. Explanation second."
+msgstr ""
+
+msgid ""
+"This optional explanation can only use the server-signed structured facts "
+"from the deterministic result. It cannot change rates, prices, basket "
+"totals, coverage or destination scope."
+msgstr ""
+
+#, python-format
+msgid "Back to %(surface_label)s"
+msgstr ""
+
+msgid "Conversion explanation · Cultural Currency Converter"
+msgstr ""
+
+msgid ""
+"Optional plain-language explanation of an existing reference conversion."
+msgstr ""
+
+msgid "Explain this"
+msgstr ""
+
+msgid "Reference conversion, in plain language."
+msgstr ""
+
+msgid ""
+"This optional explanation can only summarize the signed conversion facts "
+"produced by the application. It cannot replace or recalculate the reference "
+"rate."
+msgstr ""
+
+msgid ""
+"Convert a sum and see what it means there: the rate with its date, what it "
+"buys, how people pay and what the same money meant in another year."
+msgstr ""
+
+msgid "See what your money means there."
+msgstr ""
+
+msgid "The rate, what it buys and how people pay, before you travel."
+msgstr ""
+
+#, python-format
+msgid "%(country_name)s money guide · Cultural Currency Converter"
+msgstr ""
+
+msgid "Country money guide · Cultural Currency Converter"
+msgstr ""
+
+msgid "How to pay and what everyday things cost."
+msgstr ""
+
+#, python-format
+msgid ""
+"Money %(in_country_name)s: how to pay, what everyday things cost and public "
+"holidays, each with its source."
+msgstr ""
+
+#, python-format
+msgid "How money works %(in_country_name)s"
+msgstr ""
+
+msgid ""
+"How to pay, what everyday things cost and when shops may close, each with "
+"its source."
+msgstr ""
+
+msgid "Browse reviewed destinations"
+msgstr ""
+
+#, python-format
+msgid "Money %(in_country_name)s"
+msgstr ""
+
+msgid ". How to pay, what everyday things cost and official figures."
+msgstr ""
+
+msgid "Country money next steps"
+msgstr ""
+
+msgid "Convert money"
+msgstr ""
+
+msgid "Plan a budget"
+msgstr ""
+
+msgid "Compare destinations"
+msgstr ""
+
+#, python-format
+msgid "%(national_price_count)s for the whole country"
+msgstr ""
+
+#, python-format
+msgid "%(city_example_count)s from cities"
+msgstr ""
+
+msgid "National calendar"
+msgstr ""
+
+msgid "Back in time"
+msgstr ""
+
+#, python-format
+msgid "What money meant here in %(year)s"
+msgstr ""
+
+msgid "Cards, cash, ATMs &amp; tips"
+msgstr ""
+
+#, python-format
+msgid "Checked %(verified)s ·"
+msgstr ""
+
+msgid "Estimates for the whole country."
+msgstr ""
+
+msgid "A price from one city is not the national average."
+msgstr ""
+
+#, python-format
+msgid "Your usual day %(in_country_name)s"
+msgstr ""
+
+msgid "We have no checked everyday prices here yet."
+msgstr ""
+
+msgid "Reviewed city money guides"
+msgstr ""
+
+#, python-format
+msgid "Money %(in_name)s"
+msgstr ""
+
+msgid "Each city guide shows prices from that city only."
+msgstr ""
+
+msgid ""
+"These are examples with a source, not today's shelf prices and not a cost-of-"
+"living ranking."
+msgstr ""
+
+msgid "Official statistics"
+msgstr ""
+
+msgid "The wider economy"
+msgstr ""
+
+msgid "The next public holidays"
+msgstr ""
+
+#, python-format
+msgid ""
+"Holidays of the whole country in the next %(window_days)s days. Regions and "
+"cities can have their own."
+msgstr ""
+
+msgid ""
+"Holidays may affect bank, shop and transport hours. We do not know whether a "
+"particular place is open, so check with it first."
+msgstr ""
+
+msgid ""
+"Convert an amount, build a trip budget or compare two places. This guide "
+"does not show a live rate."
+msgstr ""
+
+msgid "Plan this country"
+msgstr ""
+
+msgid "Explore other places"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(amount)s in %(quote)s: %(base_name)s to %(quote_name)s · Cultural Currency"
+msgstr ""
+
+#, python-format
+msgid "%(amount)s in %(quote)s and what it buys %(in_city)s"
+msgstr ""
+
+#, python-format
+msgid "%(base_name)s to %(quote_name)s"
+msgstr ""
+
+msgid "is"
+msgstr ""
+
+msgid "was"
+msgstr ""
+
+msgid "about"
+msgstr ""
+
+msgid "Convert below to see the rate of today."
+msgstr ""
+
+#, python-format
+msgid "%(amount)s in %(quote)s"
+msgstr ""
+
+msgid ""
+"We keep no recent rate for this pair here. Convert below to see the rate of "
+"today."
+msgstr ""
+
+msgid "Convert your own sum"
+msgstr ""
+
+#, python-format
+msgid "Your sum in %(base)s"
+msgstr ""
+
+msgid "Convert at today’s rate"
+msgstr ""
+
+#, python-format
+msgid "%(quote)s to %(base)s"
+msgstr ""
+
+#, python-format
+msgid "What %(amount)s buys %(in_city)s"
+msgstr ""
+
+#, python-format
+msgid "What things cost %(in_city)s"
+msgstr ""
+
+msgid ""
+"If you spent all of it on one thing. A rough guide from prices we have "
+"checked."
+msgstr ""
+
+msgid "Everyday prices we have checked, each with its source."
+msgstr ""
+
+#, python-format
+msgid "How people pay %(in_country_name)s"
+msgstr ""
+
+msgid "Common sums"
+msgstr ""
+
+#, python-format
+msgid "%(from)s to %(to)s"
+msgstr ""
+
+#, python-format
+msgid "At %(when)s"
+msgstr ""
+
+msgid ""
+". Banks, cards and exchange offices use their own rates and may add fees."
+msgstr ""
+
+#, python-format
+msgid "Read %(quote)s prices in your head"
+msgstr ""
+
+#, python-format
+msgid "%(walk)s, so %(local)s is about %(home)s. %(error)s"
+msgstr ""
+
+msgid "Practise for a minute"
+msgstr ""
+
+#, python-format
+msgid "The story of the %(quote_name)s"
+msgstr ""
+
+msgid "Read the story"
+msgstr ""
+
+#, python-format
+msgid "%(amount)s in other money"
+msgstr ""
+
+msgid "· Cultural Currency"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(title)s. Where the name comes from, how it began and a fact worth "
+"retelling, each with its source."
+msgstr ""
+
+#, python-format
+msgid "The %(name)s and the places that use it."
+msgstr ""
+
+msgid "This story will not open right now."
+msgstr ""
+
+msgid "Please try again in a moment. Converting money still works."
+msgstr ""
+
+msgid "Used in"
+msgstr ""
+
+msgid "Once used in"
+msgstr ""
+
+msgid "Use this money"
+msgstr ""
+
+#, python-format
+msgid "What %(amount)s meant in %(year)s"
+msgstr ""
+
+#, python-format
+msgid "Convert to %(code)s"
+msgstr ""
+
+#, python-format
+msgid "What 100 %(pair_from)s buys there"
+msgstr ""
+
+msgid "Every currency has a story"
+msgstr ""
+
+msgid "Today’s destination context · Cultural Currency Converter"
+msgstr ""
+
+msgid ""
+"Current destination payment and everyday-value context, kept separate from "
+"historical FX results."
+msgstr ""
+
+msgid "Current context, separate from historical FX."
+msgstr ""
+
+msgid ""
+"These observations describe current destination context. They do not "
+"reconstruct historical purchasing power or historical payment customs."
+msgstr ""
+
+msgid "Compare destinations · Cultural Currency Converter"
+msgstr ""
+
+msgid ""
+"Compare the same travel-money amount across two destinations using trusted "
+"reference FX, sourced local-value anchors and explicit budget assumptions."
+msgstr ""
+
+msgid "Same money. Two places."
+msgstr ""
+
+msgid ""
+"See what one budget becomes in two destinations: the local amount, how it "
+"sits against everyday prices, and how people pay there."
+msgstr ""
+
+msgid "Explore comparison handoff"
+msgstr ""
+
+msgid "From Explore"
+msgstr ""
+
+msgid ""
+"Destination A is already selected. Choose Destination B to complete the "
+"pair; you can still change A before comparing."
+msgstr ""
+
+msgid "Change the amount, places or trip"
+msgstr ""
+
+msgid "Your budget and two places"
+msgstr ""
+
+msgid ""
+"You see both sides. We never pick a winner, and a price we have not checked "
+"is marked as missing."
+msgstr ""
+
+msgid "The same sum goes to both places."
+msgstr ""
+
+msgid "A normal day"
+msgstr ""
+
+msgid ""
+"How many of each one person has in a day. Change them to match your habits."
+msgstr ""
+
+msgid "Each side shows its own rate, date and source."
+msgstr ""
+
+#, python-format
+msgid "%(source_amount)s %(source_currency_code)s, side by side"
+msgstr ""
+
+#, python-format
+msgid "For %(duration_days)s and %(travelers)s"
+msgstr ""
+
+msgid "What all of it would buy"
+msgstr ""
+
+#, python-format
+msgid "No checked price for %(destination_name)s yet."
+msgstr ""
+
+msgid "We have no checked prices for these two places yet."
+msgstr ""
+
+msgid "No winner is calculated."
+msgstr ""
+
+msgid ""
+"Each count uses the whole sum and that place’s own prices, so it is a rough "
+"picture. It is not a cost-of-living index, a purchasing-power-parity measure "
+"or financial advice."
+msgstr ""
+
+msgid "Share as a picture"
+msgstr ""
+
+msgid "Your day in each place"
+msgstr ""
+
+msgid "Shared comparison assumptions"
+msgstr ""
+
+msgid "Counted the same way on both sides, for one person:"
+msgstr ""
+
+msgid "Coverage is partial. Missing prices are marked, not estimated."
+msgstr ""
+
+msgid "Ask about this comparison"
+msgstr ""
+
+msgid ""
+"AI puts the numbers above into plain words. It cannot change them, add a "
+"missing price or pick a place for you."
+msgstr ""
+
+msgid "Suggested comparison explanation questions"
+msgstr ""
+
+msgid "Writing the explanation…"
+msgstr ""
+
+msgid "Keep this comparison"
+msgstr ""
+
+msgid ""
+"We save the amount, places and basket. Rates and prices are checked again "
+"when you open it."
+msgstr ""
+
+msgid "Save comparison"
+msgstr ""
+
+msgid "Sign in to save comparisons"
+msgstr ""
+
+msgid "Plan by destination · Cultural Currency Converter"
+msgstr ""
+
+msgid ""
+"Start with a destination and let Cultural Currency Converter find the local "
+"currency, what the money buys and how to pay."
+msgstr ""
+
+msgid "Plan a trip"
+msgstr ""
+
+msgid "Start with the place."
+msgstr ""
+
+msgid ""
+"Tell us what money you have and where you are going. We find the local "
+"currency for you."
+msgstr ""
+
+msgid ""
+"A new plan from your recent history. We filled in what we could, but not the "
+"old rate or result. Check the amount and currency before you continue."
+msgstr ""
+
+msgid "What does my money mean there?"
+msgstr ""
+
+msgid "A city has its own prices; a country uses national ones."
+msgstr ""
+
+msgid "See what it means"
+msgstr ""
+
+msgid "The list of places is not available right now."
+msgstr ""
+
+msgid "You can still convert money by choosing the currencies yourself."
+msgstr ""
+
+msgid "Your money in local currency"
+msgstr ""
+
+msgid "With the rate, its date and where it came from."
+msgstr ""
+
+msgid "What it buys"
+msgstr ""
+
+msgid "Coffee, a meal and transport, where we have checked prices."
+msgstr ""
+
+msgid "Cards, cash, ATMs and tips for that country."
+msgstr ""
+
+#, python-format
+msgid "Is %(amount)s enough for %(city)s? · Cultural Currency"
+msgstr ""
+
+msgid "Is it enough? · Cultural Currency"
+msgstr ""
+
+msgid ""
+"Enter your money, days and people. Get one plain answer for a real city, "
+"worked out from checked everyday prices."
+msgstr ""
+
+#, python-format
+msgid "%(word)s: %(amount)s for %(stay)s %(in_city)s"
+msgstr ""
+
+#, python-format
+msgid "A day of %(day)s costs %(cost)s."
+msgstr ""
+
+#, python-format
+msgid "%(word)s for %(stay)s %(in_city)s. %(lasts)s"
+msgstr ""
+
+#, python-format
+msgid "%(amount)s for %(stay)s %(in_city)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"We have no checked price for %(missing)s %(in_city)s, so we do not guess. "
+"Take it out of the day to get an answer."
+msgstr ""
+
+#, python-format
+msgid "After %(aside)s set aside. Only the day below is counted."
+msgstr ""
+
+msgid ""
+"Without your hotel, flights, sights and shopping: only the day below is "
+"counted."
+msgstr ""
+
+msgid "The rate is an older saved one, because a newer one could not be read."
+msgstr ""
+
+msgid ""
+"Your money, your days, one plain answer. It comes from everyday prices we "
+"checked, not from AI."
+msgstr ""
+
+msgid "Why this answer"
+msgstr ""
+
+msgid "You have, for each person and day"
+msgstr ""
+
+msgid "This day costs one person"
+msgstr ""
+
+msgid "The part with checked prices"
+msgstr ""
+
+msgid "Check your numbers"
+msgstr ""
+
+#, python-format
+msgid "A double room %(in_city)s:"
+msgstr ""
+
+#, python-format
+msgid "%(text)s a night."
+msgstr ""
+
+msgid "Leave it empty if they are already paid."
+msgstr ""
+
+msgid "One person’s day there"
+msgstr ""
+
+msgid "The day line by line"
+msgstr ""
+
+#, python-format
+msgid "What one person’s day costs %(in_city)s"
+msgstr ""
+
+msgid "The day"
+msgstr ""
+
+msgid "How we work this out"
+msgstr ""
+
+msgid ""
+"Each price has a lower and a higher end. Below the lower end of your day the "
+"money is not enough. Up to the higher end it is tight. Up to one and a half "
+"times the higher end it is moderate, and above that comfortable. The last "
+"limit is our own judgement, not a measurement."
+msgstr ""
+
+msgid ""
+"A taxi ride is 5 km in the daytime. A bag of basic groceries is a litre of "
+"milk, a loaf of bread, a kilo of rice and 12 eggs. This is a rough guide, "
+"not financial advice."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(pair)s: reference rate of %(date)s, %(source)s. Your bank may use another."
+msgstr ""
+
+#, python-format
+msgid "Double room: %(detail)s"
+msgstr ""
+
+msgid "Explore travel money · Cultural Currency Converter"
+msgstr ""
+
+msgid ""
+"Browse countries by region: currency, everyday prices, how to pay and the "
+"story of the money, each fact with its source."
+msgstr ""
+
+msgid "Know the money before you know the place."
+msgstr ""
+
+msgid ""
+"Pick a place to see its currency, everyday prices and how people pay there."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(country_count)s and %(city_count)s, every fact with its source. No "
+"popularity or “cheapest” ranking."
+msgstr ""
+
+msgid "Explore sections"
+msgstr ""
+
+msgid "Regions &amp; cities"
+msgstr ""
+
+msgid "Same amount"
+msgstr ""
+
+msgid "Curated collections"
+msgstr ""
+
+msgid "AI summary"
+msgstr ""
+
+msgid "A city is listed only when it has its own checked prices."
+msgstr ""
+
+msgid "Explore regions"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+#, python-format
+msgid "Cities %(in_country_name)s"
+msgstr ""
+
+msgid "Who took these photographs"
+msgstr ""
+
+msgid "City"
+msgstr ""
+
+msgid "How to pay and what things cost"
+msgstr ""
+
+#, python-format
+msgid "· prices from %(latest_price_observed_at)s"
+msgstr ""
+
+msgid "Open country guide"
+msgstr ""
+
+#, python-format
+msgid ""
+"As of %(explore_as_of)s. A city price is an example from that city, not an "
+"average for the country."
+msgstr ""
+
+msgid "Now go there in another year."
+msgstr ""
+
+#, python-format
+msgid ""
+"Today’s trip: %(country_name)s, %(year)s, with %(amount)s in your pocket. "
+"Guess what it is worth now."
+msgstr ""
+
+msgid "Take today’s trip"
+msgstr ""
+
+msgid "Make it yours"
+msgstr ""
+
+msgid "Start from your own life."
+msgstr ""
+
+msgid "Your money and your days in a real city, with one plain answer."
+msgstr ""
+
+msgid "Is this a usual price?"
+msgstr ""
+
+msgid "A photo of a menu or a tag, beside the prices we checked in that city."
+msgstr ""
+
+msgid "Your usual day, there"
+msgstr ""
+
+msgid "Your coffees, meals and rides, priced at home and in another city."
+msgstr ""
+
+msgid "Read prices in your head"
+msgstr ""
+
+msgid ""
+"One easy rule and five quick guesses, so the phone stays in your pocket."
+msgstr ""
+
+msgid "Your trip in another year"
+msgstr ""
+
+msgid "Take the budget of your next trip to 1985 and see how far it goes."
+msgstr ""
+
+msgid "A first pay or a wedding gift: what it buys today, on a page to keep."
+msgstr ""
+
+msgid "One amount, several places."
+msgstr ""
+
+msgid ""
+"See what one sum becomes in several places, each with its own rate and local "
+"prices."
+msgstr ""
+
+msgid "Compare one amount"
+msgstr ""
+
+msgid "Where money goes further"
+msgstr ""
+
+msgid ""
+"One sum in every city we checked, counted in meals, coffees or taxi rides."
+msgstr ""
+
+msgid "What costs more than at home"
+msgstr ""
+
+msgid "A cheap city can still have a dear coffee. See where."
+msgstr ""
+
+msgid "Where to bring cash"
+msgstr ""
+
+msgid "And where a card is all you need, with a source for each country."
+msgstr ""
+
+msgid "Ways in"
+msgstr ""
+
+msgid "Start with what matters to you."
+msgstr ""
+
+msgid "Short ways in. Every card lists its sources."
+msgstr ""
+
+#, python-format
+msgid "checked %(reviewed_on)s"
+msgstr ""
+
+#, python-format
+msgid "%(evidence)s"
+msgstr ""
+
+msgid "Nothing here yet"
+msgstr ""
+
+msgid "No collections yet."
+msgstr ""
+
+msgid "You can still browse by region above."
+msgstr ""
+
+msgid "Let AI sum up one place."
+msgstr ""
+
+msgid ""
+"Choose a place and a question. The answer uses only the facts we have "
+"checked and never sets a rate or a price."
+msgstr ""
+
+msgid "Explore explanation"
+msgstr ""
+
+msgid "Suggested Explore questions"
+msgstr ""
+
+msgid "Writing an answer from checked facts…"
+msgstr ""
+
+msgid "Explore explanation · Cultural Currency Converter"
+msgstr ""
+
+msgid "Optional grounded explanation of reviewed destination money context."
+msgstr ""
+
+msgid "Explore · optional AI"
+msgstr ""
+
+msgid "Reviewed context, explained narrowly."
+msgstr ""
+
+msgid ""
+"This explanation can only use the reviewed structured facts rebuilt by the "
+"application. It cannot create exchange rates, local prices, payment "
+"guidance, rankings or purchasing-power claims."
+msgstr ""
+
+msgid "Back to Explore"
+msgstr ""
+
+msgid "A sum your family remembers · Cultural Currency"
+msgstr ""
+
+msgid ""
+"A first pay, a wedding gift, the price of a house: see what a sum your "
+"family remembers buys today, and keep it."
+msgstr ""
+
+msgid "See what it buys today and keep it as a page or a picture."
+msgstr ""
+
+msgid ""
+"A first pay, a wedding gift, the rent on the first flat. See what it buys "
+"today and keep it for the family."
+msgstr ""
+
+msgid "An example. Put in your own sum below."
+msgstr ""
+
+msgid "The sum"
+msgstr ""
+
+msgid "See what it buys today"
+msgstr ""
+
+msgid "The story behind it"
+msgstr ""
+
+msgid ""
+"Both lines are optional. They stay in this browser until you choose to share "
+"them."
+msgstr ""
+
+msgid "For example: Grandmother’s first pay"
+msgstr ""
+
+msgid "For example: A month at the weaving mill in Turin"
+msgstr ""
+
+msgid "See what others will see"
+msgstr ""
+
+msgid "Print this page"
+msgstr ""
+
+#, python-format
+msgid "More about money %(in_place)s in %(year)s"
+msgstr ""
+
+#, python-format
+msgid "%(then)s %(in_place)s, %(year)s · Cultural Currency"
+msgstr ""
+
+#, python-format
+msgid "A sum our family remembers: %(then)s, %(year)s"
+msgstr ""
+
+#, python-format
+msgid "That is about what %(now)s buys today."
+msgstr ""
+
+msgid "This is exactly what others will see"
+msgstr ""
+
+msgid ""
+"Anyone with the link can open this page. The words live inside the link, not "
+"with us, so we cannot take a link back once you have sent it."
+msgstr ""
+
+msgid "A sum our family remembers"
+msgstr ""
+
+msgid ""
+"Too many reports came from this connection. Please try again in ten minutes."
+msgstr ""
+
+msgid "Thank you."
+msgstr ""
+
+msgid "The words are hidden while we look at them."
+msgstr ""
+
+msgid ""
+"We have looked at these words before and left them up. Your report is noted."
+msgstr ""
+
+msgid "The words on this page are hidden while we look at them."
+msgstr ""
+
+msgid "Change it"
+msgstr ""
+
+msgid "The link to send:"
+msgstr ""
+
+msgid "open the page"
+msgstr ""
+
+msgid "and copy its address."
+msgstr ""
+
+msgid ""
+"The picture leaves your words out, because it cannot draw all of these "
+"letters. This page shows them."
+msgstr ""
+
+msgid "Try a sum from your family"
+msgstr ""
+
+#, python-format
+msgid "Money %(in_place)s in %(year)s"
+msgstr ""
+
+msgid "Something wrong with these words?"
+msgstr ""
+
+msgid ""
+"If they are abusive or name someone who did not agree, report them. We hide "
+"them at once and keep this link so a person can look at it."
+msgstr ""
+
+msgid "Report the words"
+msgstr ""
+
+msgid "Historical trend · Cultural Currency Converter"
+msgstr ""
+
+msgid ""
+"Inspect a bounded historical reference-rate series with source, grouping and "
+"accessible tabular data."
+msgstr ""
+
+msgid "Historical reference data"
+msgstr ""
+
+msgid "Historical rate trend"
+msgstr ""
+
+msgid ""
+"Inspect published reference-rate observations without turning the converter "
+"into a trading tool."
+msgstr ""
+
+msgid "See what money bought back then"
+msgstr ""
+
+msgid "Explore destinations"
+msgstr ""
+
+msgid "How it works · Cultural Currency"
+msgstr ""
+
+msgid ""
+"Follow 100 euros from Helsinki to Tokyo: the rate, the burgers it buys, how "
+"people pay, and the same trip in 1971."
+msgstr ""
+
+msgid "What does your money mean there?"
+msgstr ""
+
+msgid "Follow 100 euros from Helsinki to Tokyo, and then to 1971."
+msgstr ""
+
+msgid "The same money is a different life somewhere else."
+msgstr ""
+
+#, python-format
+msgid ""
+"Follow one hundred euros from %(home_place)s to %(there_place)s. It takes a "
+"minute."
+msgstr ""
+
+msgid "A converter stops here."
+msgstr ""
+
+msgid "You get a bigger number and still cannot tell whether it is a lot."
+msgstr ""
+
+#, python-format
+msgid "Reference rate of %(rate_date)s"
+msgstr ""
+
+msgid ", the latest we have"
+msgstr ""
+
+msgid ". Banks and cards add their own fees."
+msgstr ""
+
+msgid "You get another number and still cannot tell whether it is a lot."
+msgstr ""
+
+msgid "So we turn it into something you know."
+msgstr ""
+
+msgid ""
+"A Big Mac is the same everywhere, so it shows what the same money really "
+"buys. Each circle is one."
+msgstr ""
+
+#, python-format
+msgid "%(text)s Big Macs"
+msgstr ""
+
+#, python-format
+msgid "%(in_city)s"
+msgstr ""
+
+msgid "Then we tell you how to hand it over."
+msgstr ""
+
+#, python-format
+msgid "Now make the same trip in %(year)s."
+msgstr ""
+
+#, python-format
+msgid "What %(amount)s buys %(in_home_place)s today cost about"
+msgstr ""
+
+#, python-format
+msgid "then. Exchanged %(in_there_place)s, that was about"
+msgstr ""
+
+#, python-format
+msgid ": enough for what %(worth_today)s buys there now."
+msgstr ""
+
+#, python-format
+msgid "See the whole trip in %(year)s"
+msgstr ""
+
+msgid "Your turn."
+msgstr ""
+
+msgid "Convert your own money"
+msgstr ""
+
+msgid "Your money and your days, one plain answer."
+msgstr ""
+
+msgid "Type it or take a photo, and see if it is usual there."
+msgstr ""
+
+msgid "Price your usual day"
+msgstr ""
+
+msgid "Your coffees, lunches and rides in another city."
+msgstr ""
+
+msgid "One rule and five quick guesses."
+msgstr ""
+
+msgid "Keep a family sum"
+msgstr ""
+
+msgid "Grandmother’s first pay, in today’s money."
+msgstr ""
+
+msgid "Explore countries"
+msgstr ""
+
+msgid "Photographs, prices and customs."
+msgstr ""
+
+msgid "Money stories"
+msgstr ""
+
+msgid ""
+"What two currencies are called and why, how they began, and when the money "
+"changed."
+msgstr ""
+
+msgid ""
+"What they are called and why, how they began, and when the money changed."
+msgstr ""
+
+msgid "Where to go next"
+msgstr ""
+
+msgid "Open the time machine"
+msgstr ""
+
+#, python-format
+msgid "Read prices %(in_name)s in your head · Cultural Currency"
+msgstr ""
+
+msgid "A feel for the money · Cultural Currency"
+msgstr ""
+
+msgid ""
+"One easy rule, three prices to remember and five quick guesses, so you can "
+"read foreign prices without your phone."
+msgstr ""
+
+#, python-format
+msgid "How to read prices %(in_name)s"
+msgstr ""
+
+msgid "Three prices to remember."
+msgstr ""
+
+#, python-format
+msgid "You were right %(score)s."
+msgstr ""
+
+#, python-format
+msgid "Read prices %(in_name)s in your head"
+msgstr ""
+
+msgid "A feel for the money"
+msgstr ""
+
+msgid ""
+"One rule, three prices to remember, five quick guesses. It takes about a "
+"minute."
+msgstr ""
+
+msgid "The same money"
+msgstr ""
+
+#, python-format
+msgid "%(code)s to %(code_2)s in your head"
+msgstr ""
+
+#, python-format
+msgid "Guess %(number)s of %(total)s"
+msgstr ""
+
+#, python-format
+msgid "%(prompt)s %(amount)s. About how much is that in %(asked)s?"
+msgstr ""
+
+msgid "All right. You can leave the phone in your pocket."
+msgstr ""
+
+#, python-format
+msgid "Keep this one: %(sentence)s."
+msgstr ""
+
+#, python-format
+msgid "is about %(local)s"
+msgstr ""
+
+msgid "Try again"
+msgstr ""
+
+msgid "Get the rule"
+msgstr ""
+
+msgid "How we chose this"
+msgstr ""
+
+msgid "We take the reference rate"
+msgstr ""
+
+#, python-format
+msgid "of %(rate_date)s (%(rate_source)s)"
+msgstr ""
+
+#, python-format
+msgid ""
+"and look for the easiest steps that land within 5%% of it. The rule is "
+"worked out again each time you open this page. If the rate moves by more "
+"than %(drift)s, a saved copy is out of date."
+msgstr ""
+
+#, python-format
+msgid "The other way round, from %(code)s to %(code_2)s: %(back_sentence)s."
+msgstr ""
+
+msgid ""
+"Your guesses are not saved. The practice prices are round numbers from "
+"inside these ranges:"
+msgstr ""
+
+msgid "Payment estimate · Cultural Currency Converter"
+msgstr ""
+
+msgid ""
+"Scenario estimate showing how explicit FX markup or fixed fees may change a "
+"reference conversion."
+msgstr ""
+
+msgid "Reference value, with your assumptions."
+msgstr ""
+
+msgid ""
+"This calculation starts from a signed reference conversion and applies only "
+"the markup and fixed fees you explicitly enter. It does not infer provider "
+"fees."
+msgstr ""
+
+#, python-format
+msgid "%(paid)s for %(what)s %(in_city)s · Cultural Currency"
+msgstr ""
+
+msgid "Is this a usual price? · Cultural Currency"
+msgstr ""
+
+msgid ""
+"Enter a price or take a photo of it, and see whether it is usual for that "
+"city."
+msgstr ""
+
+#, python-format
+msgid "%(word)s: %(paid)s for %(what)s %(in_city)s"
+msgstr ""
+
+msgid "Now say what this price is for."
+msgstr ""
+
+#, python-format
+msgid "%(paid)s for %(what)s %(in_city)s"
+msgstr ""
+
+#, python-format
+msgid "%(paid)s is about %(at_home)s."
+msgstr ""
+
+msgid "What we compared"
+msgstr ""
+
+#, python-format
+msgid ""
+"This price is for the whole of %(country_name)s, because we have no checked "
+"price from %(city)s itself."
+msgstr ""
+
+#, python-format
+msgid ""
+", seen %(observed)s. The place, the size and the hour all change a price, so "
+"this does not say whether yours is right."
+msgstr ""
+
+#, python-format
+msgid "Reference rate of %(date)s, %(source)s."
+msgstr ""
+
+msgid "Take a photo of a price or type it."
+msgstr ""
+
+msgid "Type a price you see."
+msgstr ""
+
+msgid "We put it beside the prices we checked in that city."
+msgstr ""
+
+msgid "Is this the price?"
+msgstr ""
+
+msgid "The photo shows several amounts. Choose yours or correct it below."
+msgstr ""
+
+#, python-format
+msgid "We read %(text)s in your photo. Correct it if that is wrong."
+msgstr ""
+
+msgid "Another price"
+msgstr ""
+
+msgid "The price you see"
+msgstr ""
+
+msgid "What is it for?"
+msgstr ""
+
+msgid "no price yet"
+msgstr ""
+
+#, python-format
+msgid "All the prices we checked in %(city_name)s"
+msgstr ""
+
+msgid "Prices we checked"
+msgstr ""
+
+msgid "Say it your way · Cultural Currency Converter"
+msgstr ""
+
+msgid "Type or say an amount and a place, or a question about money there."
+msgstr ""
+
+msgid "Quick convert"
+msgstr ""
+
+msgid "Say it your way."
+msgstr ""
+
+msgid "Phrases that work"
+msgstr ""
+
+msgid "5000 yen to euros"
+msgstr ""
+
+msgid "250 kr from Sweden to Poland"
+msgstr ""
+
+msgid "Do I need cash in Japan?"
+msgstr ""
+
+msgid ""
+"We read only what is needed to answer, and we do not keep the phrase. If you "
+"use the microphone, your browser turns speech into text and may send the "
+"sound to its own online service. We never receive it."
+msgstr ""
+
+msgid "Back to the converter"
+msgstr ""
+
+msgid "One amount across destinations · Cultural Currency Converter"
+msgstr ""
+
+msgid ""
+"See what one sum becomes in two to four places: the local amount, what it "
+"buys there and how people pay."
+msgstr ""
+
+msgid "One amount. Several places."
+msgstr ""
+
+msgid "Change the amount or places"
+msgstr ""
+
+msgid "Choose two to four destinations."
+msgstr ""
+
+msgid "The places keep the order of this list. Nothing is ranked."
+msgstr ""
+
+msgid "The same sum goes to every place."
+msgstr ""
+
+msgid "Choose a city for its own prices, or a whole country."
+msgstr ""
+
+msgid "See it in each place"
+msgstr ""
+
+msgid "Each place shows its own rate, date and source."
+msgstr ""
+
+#, python-format
+msgid "What %(source_amount)s %(source_currency_code)s becomes"
+msgstr ""
+
+#, python-format
+msgid "Checked %(payment_verified_at)s ·"
+msgstr ""
+
+#, python-format
+msgid "How fresh the local facts for %(scope_label)s are"
+msgstr ""
+
+msgid ""
+"Local prices and payment advice are not loading right now. The rate is still "
+"correct."
+msgstr ""
+
+msgid "Local prices do not apply here."
+msgstr ""
+
+msgid ""
+"Someone sent you this sum. It keeps the rate of that day and does not change."
+msgstr ""
+
+msgid "The sum as a picture"
+msgstr ""
+
+msgid "Link"
+msgstr ""
+
+msgid "Where the number comes from"
+msgstr ""
+
+msgid "Day asked for"
+msgstr ""
+
+msgid "Rate of"
+msgstr ""
+
+#, python-format
+msgid "%(provider_label)s, read %(fetched_at_label)s"
+msgstr ""
+
+msgid "One sum, several places"
+msgstr ""
+
+msgid ""
+"The answer from the day someone asked. Its rates and prices do not change."
+msgstr ""
+
+msgid "The comparison as a picture"
+msgstr ""
+
+msgid "Compare with today’s rates"
+msgstr ""
+
+msgid ""
+"The link holds the sum, the places, the rates and a few prices. It says "
+"nothing about who sent it."
+msgstr ""
+
+#, python-format
+msgid "What %(amount)s becomes"
+msgstr ""
+
+msgid "There was no checked price to compare here."
+msgstr ""
+
+msgid ", the last rate we had"
+msgstr ""
+
+msgid ""
+"The counts use the whole sum and each place’s own typical prices, so they "
+"are a rough picture, not a ranking. Banks and cards use their own rates and "
+"may add fees."
+msgstr ""
+
+msgid "Shopping estimate · Cultural Currency Converter"
+msgstr ""
+
+msgid ""
+"See what a purchase in another currency costs in your own money, with "
+"shipping, fees and card markup."
+msgstr ""
+
+msgid "Price abroad, cost at home."
+msgstr ""
+
+msgid ""
+"Enter the price you see and any costs you know. We show what it comes to in "
+"your own money."
+msgstr ""
+
+msgid "Change the price or costs"
+msgstr ""
+
+msgid "What the answer includes"
+msgstr ""
+
+msgid "Everything you enter"
+msgstr ""
+
+msgid "The price, shipping and any fees, added up in the shop's currency."
+msgstr ""
+
+msgid "A dated exchange rate"
+msgstr ""
+
+msgid "A reference rate, shown with its date and source."
+msgstr ""
+
+msgid "Unknown costs"
+msgstr ""
+
+msgid ""
+"Duties, taxes and card fees you did not enter are listed, never guessed."
+msgstr ""
+
+#, python-format
+msgid "%(start)s %(in_place)s, %(year)s · Time machine"
+msgstr ""
+
+#, python-format
+msgid "Can you guess? %(amount)s %(in_place)s, %(year)s · Time machine"
+msgstr ""
+
+msgid "Money time machine · Cultural Currency Converter"
+msgstr ""
+
+#, python-format
+msgid ""
+"What %(start)s meant %(in_place)s in %(year)s, estimated from official "
+"yearly price records."
+msgstr ""
+
+msgid ""
+"Pick a country and a year since 1960 and see what its money was really worth."
+msgstr ""
+
+#, python-format
+msgid "%(start)s %(in_place)s, %(year)s"
+msgstr ""
+
+#, python-format
+msgid "About %(result)s"
+msgstr ""
+
+msgid "then"
+msgstr ""
+
+#, python-format
+msgid "%(amount)s %(in_place)s, %(year)s"
+msgstr ""
+
+msgid "What is that in today’s money? Take a guess."
+msgstr ""
+
+#, python-format
+msgid "%(country_name)s, %(year)s: %(start)s is about %(result)s."
+msgstr ""
+
+#, python-format
+msgid "%(amount)s to %(there_place)s in %(year)s · Cultural Currency"
+msgstr ""
+
+msgid "Your trip in another year · Cultural Currency"
+msgstr ""
+
+msgid ""
+"Take the budget of your next trip to the same country in another year and "
+"see how far it would have gone."
+msgstr ""
+
+#, python-format
+msgid "My %(amount)s trip to %(there_place)s, had I gone in %(year)s"
+msgstr ""
+
+#, python-format
+msgid "%(exchanged_then)s then: as much as %(worth_today)s buys there now."
+msgstr ""
+
+#, python-format
+msgid ""
+"In %(year)s, %(amount)s of today became %(exchanged_then)s "
+"%(in_there_place)s, as much as %(worth_today)s buys there now."
+msgstr ""
+
+msgid "A trip"
+msgstr ""
+
+#, python-format
+msgid "to %(there_place)s, had you gone in"
+msgstr ""
+
+#, python-format
+msgid ""
+"There is no exchange rate for %(missing_year)s, so this is the nearest year "
+"that has one."
+msgstr ""
+
+#, python-format
+msgid "Your %(amount)s would have been about"
+msgstr ""
+
+#, python-format
+msgid "That bought what %(worth_today)s buys there now. %(insight)s"
+msgstr ""
+
+msgid "Go in another year"
+msgstr ""
+
+msgid "How the money travelled"
+msgstr ""
+
+msgid "At home"
+msgstr ""
+
+#, python-format
+msgid "about %(home_then)s"
+msgstr ""
+
+#, python-format
+msgid "In %(year)s this bought %(in_home_place)s what %(amount)s buys now."
+msgstr ""
+
+#, python-format
+msgid "People still paid in %(home_money)s."
+msgstr ""
+
+msgid "Across the border"
+msgstr ""
+
+#, python-format
+msgid "about %(exchanged_then)s"
+msgstr ""
+
+#, python-format
+msgid "At the average rate of %(year)s, without fees."
+msgstr ""
+
+msgid "If you went now"
+msgstr ""
+
+#, python-format
+msgid "about %(exchanged_today)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"The same budget at the average rate of %(today_year)s. In %(year)s it bought "
+"what %(worth_today)s buys."
+msgstr ""
+
+#, python-format
+msgid ""
+"We have no yearly exchange rates for %(place)s, so this trip cannot be taken "
+"back in time."
+msgstr ""
+
+msgid ""
+"One question first: which country do you live in? Several countries share "
+"the euro, and prices moved differently in each."
+msgstr ""
+
+msgid "Take the budget of your next trip to the same country in another year."
+msgstr ""
+
+#, python-format
+msgid "See what money was worth inside %(place)s"
+msgstr ""
+
+msgid "Put in your own trip"
+msgstr ""
+
+msgid "Change the trip"
+msgstr ""
+
+msgid "Go there then"
+msgstr ""
+
+#, python-format
+msgid "What this money meant at home in %(year)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"We take your budget back to %(year)s by the change in shop prices at home, "
+"exchange it at the average rate of that year, and then compare prices "
+"%(in_there_place)s between %(year)s and %(today_year)s, the latest full year "
+"on record. It is an estimate of ordinary shop prices, not of fares, hotels "
+"or how well people lived. Your saved trip and its rate are not changed."
+msgstr ""
+
+#, python-format
+msgid "Your usual day %(in_name)s and %(name_2)s · Cultural Currency"
+msgstr ""
+
+msgid "Your usual day, there · Cultural Currency"
+msgstr ""
+
+msgid ""
+"Count your coffees, meals out and rides, and see what the same ordinary day "
+"costs in another city."
+msgstr ""
+
+#, python-format
+msgid "The same ordinary day: %(total)s %(in_name)s, %(total_2)s %(in_name_2)s"
+msgstr ""
+
+#, python-format
+msgid "%(day)s: %(total)s %(in_name)s, %(total_2)s %(in_name_2)s."
+msgstr ""
+
+msgid ""
+"Count what you really buy on an ordinary day. We price the same day in both "
+"cities."
+msgstr ""
+
+msgid "Check your day"
+msgstr ""
+
+msgid "Make it your day"
+msgstr ""
+
+msgid "Price my day"
+msgstr ""
+
+#, python-format
+msgid "Add more cities, up to %(MAX_ALSO)s"
+msgstr ""
+
+msgid "Your day line by line"
+msgstr ""
+
+msgid "Your day, line by line"
+msgstr ""
+
+msgid "What the day is made of"
+msgstr ""
+
+msgid "Your day"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(item)s are left out everywhere: we have no checked price in %(cities)s yet."
+msgstr ""
+
+msgid "The same day in your other cities"
+msgstr ""
+
+msgid "See it line by line"
+msgstr ""
+
+msgid "Save my day to my account"
+msgstr ""
+
+msgid "This browser remembers your day."
+msgstr ""
+
+msgid "Forget it"
+msgstr ""
+
+msgid "Where these prices come from"
+msgstr ""
+
+msgid ""
+"Each sum runs from the lowest to the highest reviewed price. It covers only "
+"what you counted: no hotel, rent or shopping. A taxi ride is 5 km in the "
+"daytime. A bag of basic groceries is a litre of milk, a loaf of bread, a "
+"kilo of rice and 12 eggs."
+msgstr ""
+
+msgid ""
+"These cities share no reviewed price for what you counted. Add something "
+"else or choose another city."
+msgstr ""
+
+msgid "What costs more than at home · Cultural Currency"
+msgstr ""
+
+msgid "Where money goes further · Cultural Currency"
+msgstr ""
+
+msgid ""
+"Cities where one thing costs clearly more than in yours, from prices with a "
+"source and a date."
+msgstr ""
+
+msgid ""
+"One sum in every city we checked, counted in Big Macs, groceries or taxi "
+"rides."
+msgstr ""
+
+#, python-format
+msgid ""
+"Nowhere we checked. %(thing)s %(in_home_name)s costs %(at_home)s, and no "
+"other city is clearly above that."
+msgstr ""
+
+#, python-format
+msgid ""
+"We have no price for %(thing)s %(in_home_name)s that can stand beside the "
+"others. Choose another thing or another city."
+msgstr ""
+
+msgid ""
+"We cannot compare cities right now, because the exchange rates cannot be "
+"read."
+msgstr ""
+
+#, python-format
+msgid ""
+"Every country counts its %(asked_for)s in another way. A Big Mac is the same "
+"everywhere, so we compare that."
+msgstr ""
+
+msgid "What to count"
+msgstr ""
+
+msgid "Show the cities"
+msgstr ""
+
+#, python-format
+msgid "%(thing)s, beside %(home_name)s"
+msgstr ""
+
+#, python-format
+msgid "%(answer_label)s in every place"
+msgstr ""
+
+msgid "The price there"
+msgstr ""
+
+msgid "In that place"
+msgstr ""
+
+#, python-format
+msgid "%(more)s more places"
+msgstr ""
+
+msgid "How this list is made"
+msgstr ""
+
+#, python-format
+msgid ""
+"A city is here when both its lowest and its highest price are at least a "
+"tenth above those %(in_home_name)s. The widest gap comes first."
+msgstr ""
+
+msgid ""
+"Cities stand in the order of their highest price, so the smaller number is "
+"the one to count on."
+msgstr ""
+
+msgid "This is about one thing only. It does not say that a city is"
+msgstr ""
+
+msgid "expensive"
+msgstr ""
+
+msgid "cheap"
+msgstr ""
+
+#, python-format
+msgid "%(compared)s of %(total)s places compared, with prices seen"
+msgstr ""
+
+#, python-format
+msgid "on %(newest)s."
+msgstr ""
+
+#, python-format
+msgid "from %(oldest)s to %(newest)s."
+msgstr ""
+
+#, python-format
+msgid "Reference rates of %(rate_date)s."
+msgstr ""
+
+msgid "Some rates are older saved ones, because newer ones could not be read."
+msgstr ""
+
+msgid "Left out"
+msgstr ""
+
+#, python-format
+msgid "%(sources)s"
+msgstr ""
+
+msgid "Where to bring cash · Cultural Currency"
+msgstr ""
+
+msgid ""
+"Countries where a visitor often needs cash, and countries where a card is "
+"enough, each with its source."
+msgstr ""
+
+#, python-format
+msgid "Often needed in %(names)s."
+msgstr ""
+
+#, python-format
+msgid ", read %(checked)s"
+msgstr ""
+
+msgid "No clear answer"
+msgstr ""
+
+#, python-format
+msgid ""
+"The pages we read for another %(countries)s do not say how much cash you "
+"need, so we do not guess:"
+msgstr ""
+
+msgid ""
+"Offline fallback for Cultural Currency without cached private financial "
+"pages."
+msgstr ""
+
+msgid "Offline · Cultural Currency"
+msgstr ""
+
+msgid "Offline · stored means stored"
+msgstr ""
+
+msgid "You’re offline."
+msgstr ""
+
+msgid ""
+"Cultural Currency cannot refresh reference rates or reviewed destination "
+"context without a connection. Reconnect before treating any previously seen "
+"financial value as current."
+msgstr ""
+
+msgid ""
+"Private account pages and saved-scenario HTML are never cached "
+"automatically. A trip appears below only when you explicitly saved a private "
+"app snapshot on this device."
+msgstr ""
+
+msgid "Trips saved on this device"
+msgstr ""
+
+msgid "Try the connection again"
+msgstr ""
+
+#, python-format
+msgid "Amount confirmed · %(title)s"
+msgstr ""
+
+msgid "Back to trip"
+msgstr ""
+
+msgid ""
+"Not counted yet. Add it to what you have spent on this trip, or only look."
+msgstr ""
+
+msgid "Add to my spending"
+msgstr ""
+
+msgid "Do not add it"
+msgstr ""
+
+#, python-format
+msgid "Is it a usual price %(in_city)s?"
+msgstr ""
+
+msgid "What the price is for"
+msgstr ""
+
+msgid "Say what it is for. This changes nothing in your trip."
+msgstr ""
+
+msgid ""
+"We did not keep your photo. Adding saves only the amount, its currency and "
+"the time."
+msgstr ""
+
+#, python-format
+msgid "Scan a price · %(title)s"
+msgstr ""
+
+msgid "Read the amount in a photo and confirm it for your trip."
+msgstr ""
+
+msgid "Scan a price"
+msgstr ""
+
+msgid ""
+"A menu, a tag, a receipt or a cash machine. Nothing is counted until you say "
+"the amount is right."
+msgstr ""
+
+msgid "Photos cannot be read right now"
+msgstr ""
+
+msgid "Nothing was saved. You can"
+msgstr ""
+
+msgid "add the amount to your trip by hand"
+msgstr ""
+
+#, python-format
+msgid "%(detail)s You can also add the amount to the trip by hand."
+msgstr ""
+
+msgid "Take the photo again"
+msgstr ""
+
+msgid "Correct the amount"
+msgstr ""
+
+msgid "This is right"
+msgstr ""
+
+msgid "Which amount is yours?"
+msgstr ""
+
+msgid "Is this the amount?"
+msgstr ""
+
+msgid "This one was hard to read. Compare it with your photo."
+msgstr ""
+
+#, python-format
+msgid "is not in %(code)s, the money of this trip, so it cannot be added here."
+msgstr ""
+
+msgid "Same currency at home and there, so there is nothing to exchange."
+msgstr ""
+
+#, python-format
+msgid "At the rate of %(saved_on)s, when you saved it."
+msgstr ""
+
+#, python-format
+msgid "Now %(amount)s"
+msgstr ""
+
+#, python-format
+msgid "Rate of %(on)s"
+msgstr ""
+
+msgid ", the last one we have"
+msgstr ""
+
+msgid "Check the rate now"
+msgstr ""
+
+msgid "See local prices"
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "This trip can no longer be opened"
+msgstr ""
+
+msgid ""
+"It was saved by an older version of the app. Convert again to save it anew."
+msgstr ""
+
+msgid "Remove it"
+msgstr ""
+
+msgid "Your trips"
+msgstr ""
+
+msgid "Kept in this browser."
+msgstr ""
+
+msgid "Move trips to your account to open them anywhere."
+msgstr ""
+
+msgid "Kept in this browser only. Clearing site data removes them."
+msgstr ""
+
+msgid "to keep them in an account."
+msgstr ""
+
+msgid "Move to my account"
+msgstr ""
+
+msgid ""
+"No trips yet. Convert an amount for a country you want to visit, then choose "
+"Save trip."
+msgstr ""
+
+msgid "Convert an amount"
+msgstr ""
+
+msgid "Draft, no rate yet"
+msgstr ""
+
+#, python-format
+msgid "Edit · %(title)s"
+msgstr ""
+
+msgid "Rename this purchase"
+msgstr ""
+
+msgid "Name and dates"
+msgstr ""
+
+msgid ""
+"Only you see this. The money, the saved rate and your spending stay as they "
+"are."
+msgstr ""
+
+msgid "Active trip quick actions"
+msgstr ""
+
+msgid "Your trip · quick actions"
+msgstr ""
+
+msgid "Scan"
+msgstr ""
+
+msgid "Notifications · Cultural Currency"
+msgstr ""
+
+msgid "Reminders you turned on for your saved trips."
+msgstr ""
+
+msgid "Notifications"
+msgstr ""
+
+msgid ""
+"Only from reminders you turned on for a saved trip. We never say when to "
+"exchange money."
+msgstr ""
+
+msgid "Your reminders"
+msgstr ""
+
+#, python-format
+msgid "%(unread_count)s unread."
+msgstr ""
+
+msgid "Mark all read"
+msgstr ""
+
+msgid "See what changed"
+msgstr ""
+
+msgid "Open it"
+msgstr ""
+
+msgid "Mark read"
+msgstr ""
+
+msgid "No notifications yet."
+msgstr ""
+
+msgid "Offline app snapshot"
+msgstr ""
+
+msgid "Offline money pack"
+msgstr ""
+
+msgid "Offline destination pack"
+msgstr ""
+
+#, python-format
+msgid "· format v%(schema_version)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"A self-contained snapshot for %(scenario_title)s. It keeps the rate and the "
+"prices as they were when this"
+msgstr ""
+
+msgid "device copy"
+msgstr ""
+
+msgid "file"
+msgstr ""
+
+msgid "was made."
+msgstr ""
+
+msgid "Offline means stored, not live."
+msgstr ""
+
+msgid "This"
+msgstr ""
+
+msgid "offline app snapshot"
+msgstr ""
+
+msgid ""
+"never refreshes itself. The rate below is the one you saved, not the rate of "
+"today."
+msgstr ""
+
+msgid "Before you travel, connect and use Refresh offline copy."
+msgstr ""
+
+msgid "Before you travel, download it again."
+msgstr ""
+
+msgid "Your saved rate"
+msgstr ""
+
+#, python-format
+msgid "Rate %(rate)s"
+msgstr ""
+
+#, python-format
+msgid "Effective %(effective_date)s"
+msgstr ""
+
+#, python-format
+msgid "· provider %(provider_keys)s"
+msgstr ""
+
+msgid "Marked stale when stored ·"
+msgstr ""
+
+#, python-format
+msgid "fetched %(fetched_at)s"
+msgstr ""
+
+msgid "Budget after fees"
+msgstr ""
+
+msgid "Trip budget"
+msgstr ""
+
+#, python-format
+msgid "%(over_reference)s %(destination_currency)s over budget"
+msgstr ""
+
+#, python-format
+msgid "%(remaining)s %(destination_currency)s left"
+msgstr ""
+
+#, python-format
+msgid ""
+"Budget %(reference_budget)s %(destination_currency)s · spent "
+"%(confirmed_spend)s %(destination_currency)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"The budget is what stays after the fees you entered: %(fx_markup_percent)s%% "
+"on the rate, %(source_fixed_fee)s %(source_currency)s at home and "
+"%(destination_fixed_fee)s %(destination_currency)s there."
+msgstr ""
+
+#, python-format
+msgid "About %(remaining_per_day)s %(destination_currency)s a day for %(days)s"
+msgstr ""
+
+msgid "Without the phone"
+msgstr ""
+
+#, python-format
+msgid "%(local_code)s to %(home_code)s in your head"
+msgstr ""
+
+#, python-format
+msgid "%(walk)s, so %(local)s is about %(home)s."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(error)s Worked out from the rate of %(rate_date)s. If the rate has moved "
+"by more than %(drift)s since then, get a new copy."
+msgstr ""
+
+msgid "You pay in the same money as at home."
+msgstr ""
+
+msgid "No easy rule comes close enough, so hold on to these prices."
+msgstr ""
+
+#, python-format
+msgid "%(name)s is about"
+msgstr ""
+
+#, python-format
+msgid ", or %(home)s"
+msgstr ""
+
+msgid "Your dates"
+msgstr ""
+
+msgid "Holidays while you are there"
+msgstr ""
+
+#, python-format
+msgid "Made on %(generated_at)s with the prices known on %(context_as_of)s."
+msgstr ""
+
+#, python-format
+msgid "You travel %(travel_start_date)s"
+msgstr ""
+
+#, python-format
+msgid "· %(duration_days)s"
+msgstr ""
+
+#, python-format
+msgid "· %(travelers)s"
+msgstr ""
+
+#, python-format
+msgid "You planned %(duration_days)s · %(travelers)s"
+msgstr ""
+
+#, python-format
+msgid "Seen %(observed_at)s:"
+msgstr ""
+
+msgid "Money use"
+msgstr ""
+
+msgid "Overview"
+msgstr ""
+
+msgid "Payment customs"
+msgstr ""
+
+msgid "ATM"
+msgstr ""
+
+msgid "DCC"
+msgstr ""
+
+#, python-format
+msgid "Verified %(verified_at)s · source:"
+msgstr ""
+
+msgid "Destination context"
+msgstr ""
+
+msgid "Context was unavailable when this pack was generated"
+msgstr ""
+
+msgid ""
+"The saved FX and trip-budget sections remain usable. No local-price or "
+"payment guidance was guessed to fill the gap."
+msgstr ""
+
+msgid "No reviewed destination context was available"
+msgstr ""
+
+msgid ""
+"The pack keeps this section empty rather than inventing local prices or "
+"money guidance."
+msgstr ""
+
+msgid ""
+"Keep this file private if your saved budget is sensitive. No receipt image, "
+"merchant identity, account/card data or purchase description is included."
+msgstr ""
+
+msgid ""
+"Cultural Currency Converter · Convert money. Understand local value. "
+"Discover culture."
+msgstr ""
+
+msgid "Take it offline"
+msgstr ""
+
+msgid ""
+"Your budget, saved rate and local advice without internet. Nothing is stored "
+"on this device until you choose Save trip for offline."
+msgstr ""
+
+msgid "Save trip for offline"
+msgstr ""
+
+msgid "Remove offline copy"
+msgstr ""
+
+msgid "Checking this device…"
+msgstr ""
+
+msgid "Saving in the app needs JavaScript. The file below works without it."
+msgstr ""
+
+msgid "Replan trip budget · Cultural Currency Converter"
+msgstr ""
+
+msgid "Saved trip · explicit planning revision"
+msgstr ""
+
+msgid "Replan your trip"
+msgstr ""
+
+msgid ""
+"Adjust your traveler count, planned duration and the quantities in your "
+"existing daily budget categories. Blank category fields keep their current "
+"values. The original exchange-rate observation, payment reference budget and "
+"confirmed spending remain unchanged. Travel dates still determine the "
+"remaining-per-day period when present."
+msgstr ""
+
+msgid ""
+"Category quantities are consumption assumptions only, not observed city "
+"prices. This editor cannot add or remove categories."
+msgstr ""
+
+msgid "Save new planning revision"
+msgstr ""
+
+msgid "Planning history"
+msgstr ""
+
+msgid ""
+"Earlier plans remain available for review. This history does not change your "
+"saved FX observations or confirmed spend."
+msgstr ""
+
+#, python-format
+msgid "Revision %(revision)s · %(travelers)s"
+msgstr ""
+
+msgid "· Duration not specified"
+msgstr ""
+
+#, python-format
+msgid "%(category)s · %(units_per_person_per_day)s units per person per day"
+msgstr ""
+
+msgid "Category quantities were not recorded for this earlier revision."
+msgstr ""
+
+msgid "Open trip"
+msgstr ""
+
+msgid "Offline file"
+msgstr ""
+
+#, python-format
+msgid "%(over_reference)s %(code)s over budget"
+msgstr ""
+
+#, python-format
+msgid "%(remaining)s %(code)s left"
+msgstr ""
+
+#, python-format
+msgid "About %(remaining_per_day)s %(code)s %(budget_day_label)s"
+msgstr ""
+
+msgid "Since you saved it"
+msgstr ""
+
+#, python-format
+msgid "%(rate_difference_percent)s%% · rate of %(effective_date)s"
+msgstr ""
+
+msgid "At the rate you saved"
+msgstr ""
+
+#, python-format
+msgid "Rate of %(effective_date)s, not checked since"
+msgstr ""
+
+msgid "Local prices"
+msgstr ""
+
+#, python-format
+msgid "Prices as of %(latest_price_observed_at)s"
+msgstr ""
+
+#, python-format
+msgid "payment advice checked %(payment_verified_at)s"
+msgstr ""
+
+msgid "These are your saved figures. The rate changes only when you check it."
+msgstr ""
+
+#, python-format
+msgid "%(title)s · Saved"
+msgstr ""
+
+msgid ""
+"A saved trip, budget or purchase with the exchange rate of the day you saved "
+"it."
+msgstr ""
+
+msgid "Saved purchase"
+msgstr ""
+
+msgid "Saved trip"
+msgstr ""
+
+msgid "Not recorded yet"
+msgstr ""
+
+msgid "Check the purchase before you add it to this trip."
+msgstr ""
+
+msgid "Review purchase breakdown"
+msgstr ""
+
+msgid "Over budget by"
+msgstr ""
+
+msgid "Left to spend"
+msgstr ""
+
+#, python-format
+msgid "About %(remaining_per_day)s %(code)s %(day_label)s · %(days)s"
+msgstr ""
+
+#, python-format
+msgid "Spent %(confirmed_spend)s of %(reference_budget)s %(code)s"
+msgstr ""
+
+#, python-format
+msgid "At the rate of %(effective_date)s, when you saved it."
+msgstr ""
+
+#, python-format
+msgid "Now %(latest_output)s %(code)s: %(difference_phrase)s."
+msgstr ""
+
+msgid "Add spending"
+msgstr ""
+
+msgid "Scan amount"
+msgstr ""
+
+#, python-format
+msgid "Get a feel for %(place)s before you go"
+msgstr ""
+
+msgid "Estimated cost at home"
+msgstr ""
+
+msgid "From the figures you entered, at the rate of the day you saved them."
+msgstr ""
+
+msgid "Reopen Shopping estimate"
+msgstr ""
+
+msgid "Purchase total"
+msgstr ""
+
+msgid "At the saved rate"
+msgstr ""
+
+msgid "Not included: duties, taxes and bank or shop fees you did not enter."
+msgstr ""
+
+msgid "Spending"
+msgstr ""
+
+#, python-format
+msgid ""
+"Your budget is what is left of %(source_amount)s %(code)s after the fees you "
+"entered."
+msgstr ""
+
+#, python-format
+msgid "Your budget is %(source_amount)s %(code)s at the rate you saved."
+msgstr ""
+
+msgid "A new rate does not change it."
+msgstr ""
+
+#, python-format
+msgid "Review Shopping estimate · %(amount)s %(currency)s"
+msgstr ""
+
+msgid "These amounts come from your Shopping estimate. They are an estimate,"
+msgstr ""
+
+msgid "not proof of payment"
+msgstr ""
+
+msgid "Shipping entered"
+msgstr ""
+
+msgid "Known fees entered"
+msgstr ""
+
+msgid "Proposed purchase total"
+msgstr ""
+
+#, python-format
+msgid ""
+"The %(fx_markup_percent)s%% card markup you entered is charged at home, so "
+"it is not part of this amount."
+msgstr ""
+
+msgid ""
+"Only enter the amount actually paid. Edit the prefilled amount if shipping, "
+"taxes or fees have not been charged. Nothing has been recorded yet."
+msgstr ""
+
+msgid "Add"
+msgstr ""
+
+msgid "Only the amount is kept: no shop, receipt or description."
+msgstr ""
+
+msgid "Your spending"
+msgstr ""
+
+msgid "Added by hand"
+msgstr ""
+
+#, python-format
+msgid "Remove entry: %(amount)s %(code)s"
+msgstr ""
+
+msgid "Nothing spent yet."
+msgstr ""
+
+msgid "Fees included in this budget"
+msgstr ""
+
+msgid "Fixed fee at home"
+msgstr ""
+
+msgid "Fixed fee there"
+msgstr ""
+
+msgid "Before fees"
+msgstr ""
+
+msgid "Exchange rate"
+msgstr ""
+
+msgid ""
+"The rate you saved stays here to compare with. We never say when to exchange."
+msgstr ""
+
+msgid "When you saved it"
+msgstr ""
+
+#, python-format
+msgid "Rate of %(effective_date)s"
+msgstr ""
+
+msgid ", the last one we had"
+msgstr ""
+
+msgid "Your last check"
+msgstr ""
+
+#, python-format
+msgid "For the same %(source_amount)s %(code)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(latest_output)s instead of %(initial_output)s %(code)s "
+"(%(rate_change_percent)s%%)"
+msgstr ""
+
+#, python-format
+msgid "Every rate we kept · %(observation_history_count)s"
+msgstr ""
+
+#, python-format
+msgid "Checked %(recorded_at)s"
+msgstr ""
+
+#, python-format
+msgid "Rate of %(effective_date)s · fetched %(fetched_at)s"
+msgstr ""
+
+#, python-format
+msgid "· source %(provider_keys)s"
+msgstr ""
+
+msgid "· not the newest one at that time"
+msgstr ""
+
+msgid "No rate was saved with this plan."
+msgstr ""
+
+msgid "idle"
+msgstr ""
+
+#, python-format
+msgid "Prices and payment %(in_name)s"
+msgstr ""
+
+msgid ""
+"What everyday things cost and how people pay, with sources. Your saved rate "
+"stays as it is."
+msgstr ""
+
+msgid "Hide"
+msgstr ""
+
+msgid "Show local prices"
+msgstr ""
+
+#, python-format
+msgid ""
+"Examples use your %(amount)s %(currency)s, at the rate of "
+"%(observation_effective_date)s."
+msgstr ""
+
+msgid ""
+"We have no checked prices or payment advice here yet. Your saved figures are "
+"not affected."
+msgstr ""
+
+msgid "Holidays during your trip"
+msgstr ""
+
+msgid "About this purchase"
+msgstr ""
+
+msgid "Your plan"
+msgstr ""
+
+msgid "Edit details"
+msgstr ""
+
+msgid "Start a new estimate"
+msgstr ""
+
+msgid "Replan trip"
+msgstr ""
+
+msgid "Dates"
+msgstr ""
+
+msgid "Not set"
+msgstr ""
+
+msgid "For"
+msgstr ""
+
+#, python-format
+msgid "%(duration_days)s, %(travelers)s"
+msgstr ""
+
+msgid "Each person, each day"
+msgstr ""
+
+msgid ""
+"A shared card shows the money and the place. It never shows your name, "
+"title, dates or spending."
+msgstr ""
+
+msgid "Reminders"
+msgstr ""
+
+msgid "Off until you turn them on."
+msgstr ""
+
+msgid "Open notifications"
+msgstr ""
+
+msgid "On"
+msgstr ""
+
+msgid "Off"
+msgstr ""
+
+msgid "Remind me"
+msgstr ""
+
+#, python-format
+msgid "When it moves by, %%"
+msgstr ""
+
+msgid "How often"
+msgstr ""
+
+msgid "Once"
+msgstr ""
+
+msgid "Your time zone"
+msgstr ""
+
+msgid "For example, Europe/Helsinki."
+msgstr ""
+
+msgid "Save reminder"
+msgstr ""
+
+msgid "Remove reminder"
+msgstr ""
+
+#, python-format
+msgid "Last sent %(last_delivered_at)s."
+msgstr ""
+
+msgid "Add a start date first."
+msgstr ""
+
+msgid "Add dates"
+msgstr ""
+
+msgid "Download a file instead"
+msgstr ""
+
+msgid ""
+"One page to open on any device: money left, the saved rate, checked local "
+"prices and payment advice. It is a copy of today and never updates itself. "
+"It has no receipts, card details or shop names."
+msgstr ""
+
+msgid "Download file"
+msgstr ""
+
+msgid "Removing it also deletes the rates"
+msgstr ""
+
+msgid ", spending"
+msgstr ""
+
+msgid "and reminders kept with it."
+msgstr ""
+
+msgid "Remove this"
+msgstr ""
+
+msgid "purchase"
+msgstr ""
+
+msgid "trip"
+msgstr ""
+
+msgid "Saved & recent · Cultural Currency Converter"
+msgstr ""
+
+msgid ""
+"Review saved travel-money scenarios, currency pairs and recent conversion "
+"history."
+msgstr ""
+
+msgid ""
+"Your trips, comparisons and shortcuts, kept in your account. What you saved "
+"only in this browser stays here until you move it."
+msgstr ""
+
+msgid ""
+"Your trips, recent conversions and shortcuts, kept in this browser, without "
+"an account."
+msgstr ""
+
+msgid "Checking browser storage…"
+msgstr ""
+
+msgid ""
+"Everything saved in your account is here. JavaScript is needed to show what "
+"is kept only in this browser."
+msgstr ""
+
+msgid ""
+"JavaScript is needed to show what you saved in this browser. You can still "
+"convert without it."
+msgstr ""
+
+msgid "Continue your trip"
+msgstr ""
+
+msgid "Pick up where you left off"
+msgstr ""
+
+msgid ""
+"Your current or next trip. The rate stays as you saved it until you check it "
+"again."
+msgstr ""
+
+msgid "Nothing saved yet"
+msgstr ""
+
+msgid ""
+"Keep a trip and see what has changed when you come back: the rate, the days "
+"left, the money left. Places, pairs and conversions you want again will wait "
+"here too."
+msgstr ""
+
+msgid "Look at places"
+msgstr ""
+
+msgid "Other saved plans"
+msgstr ""
+
+msgid "Saved plans"
+msgstr ""
+
+msgid "Each plan keeps its amount, place and the rate of the day you saved it."
+msgstr ""
+
+#, python-format
+msgid "%(duration_days)s · %(travelers)s ·"
+msgstr ""
+
+msgid "Re-checked"
+msgstr ""
+
+#, python-format
+msgid "%(latest_recorded_at)s · rate of %(latest_effective_date)s"
+msgstr ""
+
+msgid "No rate saved"
+msgstr ""
+
+#, python-format
+msgid "Open saved scenario: %(title)s"
+msgstr ""
+
+msgid "Open"
+msgstr ""
+
+#, python-format
+msgid "Re-check reference rate for saved scenario: %(title)s"
+msgstr ""
+
+msgid "Re-check rate"
+msgstr ""
+
+#, python-format
+msgid "Compare destination from saved scenario: %(title)s"
+msgstr ""
+
+#, python-format
+msgid "Remove saved scenario: %(title)s"
+msgstr ""
+
+msgid "Your next trip is shown above. Other plans will appear here."
+msgstr ""
+
+msgid "No saved plans yet. Build a budget for a place, then save it."
+msgstr ""
+
+msgid "Saved comparisons"
+msgstr ""
+
+msgid ""
+"We keep the amount, the two places and your basket. Rates and prices are "
+"checked again when you compare."
+msgstr ""
+
+#, python-format
+msgid "%(source_amount)s %(code)s · %(duration_days)s · %(travelers)s"
+msgstr ""
+
+msgid "Each person, each day:"
+msgstr ""
+
+msgid ""
+"One of these places or currencies is not available right now. Your "
+"comparison is kept."
+msgstr ""
+
+#, python-format
+msgid "Reopen saved comparison: %(left_label)s and %(right_label)s"
+msgstr ""
+
+#, python-format
+msgid "Re-check saved comparison now: %(left_label)s and %(right_label)s"
+msgstr ""
+
+msgid "Compare again"
+msgstr ""
+
+#, python-format
+msgid "Remove saved comparison: %(left_label)s and %(right_label)s"
+msgstr ""
+
+msgid "No saved comparisons yet. Compare two places, then save the result."
+msgstr ""
+
+msgid "Recent conversions"
+msgstr ""
+
+msgid "Your last 50 conversions, kept in your account."
+msgstr ""
+
+msgid "Off. New conversions are not kept in your account."
+msgstr ""
+
+msgid "Change this"
+msgstr ""
+
+msgid "Clear account history"
+msgstr ""
+
+msgid "No country"
+msgstr ""
+
+#, python-format
+msgid "Past rate of %(effective_date)s"
+msgstr ""
+
+#, python-format
+msgid "Repeat conversion: %(input_amount)s %(code)s to %(code_2)s"
+msgstr ""
+
+msgid "Repeat"
+msgstr ""
+
+#, python-format
+msgid "Compare destination: %(name)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"Plan a new destination conversion from %(input_amount)s %(code)s to %(name)s"
+msgstr ""
+
+msgid "Plan again"
+msgstr ""
+
+#, python-format
+msgid "Swap conversion: %(input_amount)s %(code)s to %(code_2)s"
+msgstr ""
+
+msgid "Swap"
+msgstr ""
+
+#, python-format
+msgid "Remove recent conversion: %(input_amount)s %(code)s to %(code_2)s"
+msgstr ""
+
+msgid "Nothing here yet."
+msgstr ""
+
+msgid "Start a conversion"
+msgstr ""
+
+msgid "Recent on this device"
+msgstr ""
+
+msgid "Conversions kept only in this browser."
+msgstr ""
+
+msgid "Clear browser history"
+msgstr ""
+
+msgid "Checking browser-only recent conversions…"
+msgstr ""
+
+msgid "Your last 10, ready to repeat, compare or plan."
+msgstr ""
+
+msgid "Clear recent history"
+msgstr ""
+
+msgid "Checking recent conversions in this browser…"
+msgstr ""
+
+msgid "My places"
+msgstr ""
+
+msgid "Countries and cities you want to come back to."
+msgstr ""
+
+msgid "Clear account places"
+msgstr ""
+
+msgid "Clear saved places"
+msgstr ""
+
+#, python-format
+msgid "Currency: %(currency_code)s"
+msgstr ""
+
+msgid "Not available right now. We keep it saved."
+msgstr ""
+
+msgid "City profile"
+msgstr ""
+
+msgid "Remove saved place:"
+msgstr ""
+
+msgid "No saved places yet. Save a country or city from Explore."
+msgstr ""
+
+msgid "Places still on this device"
+msgstr ""
+
+msgid "They stay here until you move them."
+msgstr ""
+
+msgid "Move places to my account"
+msgstr ""
+
+msgid "Clear browser places"
+msgstr ""
+
+msgid "Checking saved places in this browser…"
+msgstr ""
+
+msgid "Saved pairs"
+msgstr ""
+
+msgid "Two countries and their currencies, ready for a new amount."
+msgstr ""
+
+msgid "Clear account favourites"
+msgstr ""
+
+msgid "Clear saved pairs"
+msgstr ""
+
+#, python-format
+msgid "Saved %(created_at)s"
+msgstr ""
+
+#, python-format
+msgid "Use pair: %(code)s to %(code_2)s"
+msgstr ""
+
+msgid "Use pair"
+msgstr ""
+
+#, python-format
+msgid "Reverse pair: %(code)s to %(code_2)s"
+msgstr ""
+
+msgid "Reverse pair"
+msgstr ""
+
+#, python-format
+msgid "Remove saved pair: %(code)s to %(code_2)s"
+msgstr ""
+
+msgid "No saved pairs yet. Save one after a conversion."
+msgstr ""
+
+msgid "Convert a pair"
+msgstr ""
+
+msgid "Checking saved pairs in this browser…"
+msgstr ""
+
+msgid "Saved currencies"
+msgstr ""
+
+msgid "Start a conversion with a currency you use often."
+msgstr ""
+
+msgid "Clear account currencies"
+msgstr ""
+
+msgid "Clear saved currencies"
+msgstr ""
+
+msgid "Add currency"
+msgstr ""
+
+msgid "Save currency"
+msgstr ""
+
+msgid "Currency only, no amount"
+msgstr ""
+
+#, python-format
+msgid "Use %(code)s as source currency"
+msgstr ""
+
+msgid "Use as source"
+msgstr ""
+
+#, python-format
+msgid "Use %(code)s as destination currency"
+msgstr ""
+
+msgid "Use as destination"
+msgstr ""
+
+#, python-format
+msgid "Remove saved currency: %(code)s"
+msgstr ""
+
+msgid "No saved currencies yet."
+msgstr ""
+
+msgid "Currencies still on this device"
+msgstr ""
+
+msgid "Move currencies to my account"
+msgstr ""
+
+msgid "Clear browser currencies"
+msgstr ""
+
+msgid "Save in this browser"
+msgstr ""
+
+msgid "Checking saved currencies in this browser…"
+msgstr ""
+
+msgid ""
+"What is kept only in this browser is never uploaded on its own. Deleting "
+"your account removes everything saved in it."
+msgstr ""
+
+msgid ""
+"Clearing site data in your browser removes everything here. Signing in "
+"uploads nothing on its own; you choose what to move."
+msgstr ""
+
+#, python-format
+msgid "Before you go to %(place_short)s · Cultural Currency"
+msgstr ""
+
+msgid ""
+"What changed since you saved this trip, and what is left to do before you go."
+msgstr ""
+
+#, python-format
+msgid "Before you go to %(place_short)s"
+msgstr ""
+
+msgid "There is nothing left to prepare. Your figures stay with the trip."
+msgstr ""
+
+#, python-format
+msgid "You saved this trip on %(saved_on)s."
+msgstr ""
+
+msgid "No real change:"
+msgstr ""
+
+msgid "Checked after you saved the trip:"
+msgstr ""
+
+#, python-format
+msgid "%(newly_checked)s, listed below."
+msgstr ""
+
+msgid "You pay with the same money there, so there is no rate to check."
+msgstr ""
+
+msgid "Could not be checked just now:"
+msgstr ""
+
+#, python-format
+msgid "%(missing_text)s. Try again a little later. Your trip is not affected."
+msgstr ""
+
+#, python-format
+msgid "The newest rate you keep is of %(last)s. The one you saved stays."
+msgstr ""
+
+#, python-format
+msgid "About %(sum)s"
+msgstr ""
+
+msgid "a day"
+msgstr ""
+
+msgid "left"
+msgstr ""
+
+#, python-format
+msgid "for %(days)s"
+msgstr ""
+
+#, python-format
+msgid "and %(travelers)s people"
+msgstr ""
+
+#, python-format
+msgid "for everyday things %(in_city)s. %(note)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"A day of %(day)s costs one person %(cost)s. Your hotel, flights and shopping "
+"are not counted."
+msgstr ""
+
+msgid ""
+"Add your dates to see the money for a day and the holidays during your stay."
+msgstr ""
+
+msgid "Paying there"
+msgstr ""
+
+msgid "Read the whole guide"
+msgstr ""
+
+msgid "Open the whole trip"
+msgstr ""
+
+msgid "Saved trip actions"
+msgstr ""
+
+msgid "Cover"
+msgstr ""
+
+msgid "Offline"
+msgstr ""
+
+#, python-format
+msgid "Trip cover · %(cover_title)s"
+msgstr ""
+
+msgid "Choose the photograph and the words on the cover of your trip."
+msgstr ""
+
+msgid "The cover of your trip"
+msgstr ""
+
+#, python-format
+msgid ""
+"Pick the photograph you want to remember %(place)s by. It also appears on "
+"the trip itself."
+msgstr ""
+
+#, python-format
+msgid "Cover: %(cover_title)s. %(title)s."
+msgstr ""
+
+msgid "Photograph"
+msgstr ""
+
+msgid ""
+"The cover shows the place instead, because it cannot draw all of these "
+"letters."
+msgstr ""
+
+msgid "Update the cover"
+msgstr ""
+
+msgid "Print"
+msgstr ""
+
+msgid "Only you can open this page. To change the dates,"
+msgstr ""
+
+msgid "edit the trip"
+msgstr ""
+
+msgid ". Photo:"
+msgstr ""
+
+msgid "Back to the trip"
+msgstr ""

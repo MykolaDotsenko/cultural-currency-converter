@@ -1,3 +1,4 @@
+{% load i18n %}
 {# Reads the amounts in one photo. The page then asks which of them is the price. #}
 <form method="post"
       enctype="multipart/form-data"
@@ -8,18 +9,26 @@
   {% csrf_token %}
   <input type="hidden" name="there" value="{{ form.there.value }}">
   <input type="hidden" name="home" value="{{ form.home.value }}">
-  <h2 class="qa-day__heading">{% if check or needs_item %}Another photo{% else %}From a photo{% endif %}</h2>
+  <h2 class="qa-day__heading">
+    {% if check or needs_item %}
+      {% translate "Another photo" %}
+    {% else %}
+      {% translate "From a photo" %}
+    {% endif %}
+  </h2>
   {% include "components/exchange/photo_pick.html" with upload_form=photo_form %}
   {% if photo_unavailable %}
     <p class="qa-field__message qa-field__message--error" role="alert">
-      Photos cannot be read right now. Type the price instead: the answer is the same.
+      {% translate "Photos cannot be read right now. Type the price instead: the answer is the same." %}
     </p>
   {% elif photo_refusal %}
     <p class="qa-field__message qa-field__message--error" role="alert">
-      {{ photo_refusal.title }} {{ photo_refusal.detail }} You can type the price instead.
+      {% blocktranslate trimmed with title=photo_refusal.title detail=photo_refusal.detail %}
+        {{ title }} {{ detail }} You can type the price instead.
+      {% endblocktranslate %}
     </p>
   {% endif %}
   <p class="qa-field__message">
-    Google’s AI reads only the amounts. We do not keep the photo. Leave card and account numbers out of it.
+    {% translate "Google’s AI reads only the amounts. We do not keep the photo. Leave card and account numbers out of it." %}
   </p>
 </form>

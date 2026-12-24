@@ -1,10 +1,14 @@
 {% extends "base.html" %}
-{% load country_names money travel_notices vite %}
-{% block title %}{{ scenario.title|default:scenario.get_kind_display }} · Saved{% endblock %}
+{% load counts country_names i18n money travel_notices vite %}
+{% block title %}
+  {% blocktranslate trimmed with title=scenario.title|default:scenario.get_kind_display %}
+    {{ title }} · Saved
+  {% endblocktranslate %}
+{% endblock %}
 {% block head_meta %}
   <meta name="robots" content="noindex">
   <meta name="description"
-        content="A saved trip, budget or purchase with the exchange rate of the day you saved it.">
+        content="{% translate 'A saved trip, budget or purchase with the exchange rate of the day you saved it.' %}">
   {% vite_asset "frontend/src/styles/pages/trip.css" %}
 {% endblock %}
 {% block content %}
@@ -12,11 +16,11 @@
            aria-labelledby="saved-scenario-title">
     <p class="qa-foundation-kicker">
       {% if scenario.kind == "shopping" %}
-        Saved purchase
+        {% translate "Saved purchase" %}
       {% elif scenario.kind == "trip" %}
-        Saved trip
+        {% translate "Saved trip" %}
       {% else %}
-        Trip budget
+        {% translate "Trip budget" %}
       {% endif %}
     </p>
     <h1 id="saved-scenario-title">{{ scenario.title|default:scenario.get_kind_display }}</h1>
@@ -32,10 +36,11 @@
     {% if shopping_spend_review %}
       <div class="qa-shopping-review-jump" data-shopping-review-jump>
         <div>
-          <p class="qa-foundation-kicker">Not recorded yet</p>
-          <p>Check the purchase before you add it to this trip.</p>
+          <p class="qa-foundation-kicker">{% translate "Not recorded yet" %}</p>
+          <p>{% translate "Check the purchase before you add it to this trip." %}</p>
         </div>
-        <a class="qa-primary-button" href="#shopping-spend-review">Review purchase breakdown</a>
+        <a class="qa-primary-button"
+           href="#shopping-spend-review">{% translate "Review purchase breakdown" %}</a>
       </div>
     {% endif %}
   </section>
@@ -51,15 +56,15 @@
           {% if trip_schedule %}
             {{ trip_schedule.headline }}
           {% else %}
-            Dates not set
+            {% translate "Dates not set" %}
           {% endif %}
         </p>
         {% if trip_budget %}
           <h2 id="trip-money-pass-title">
             {% if trip_budget.is_over_reference %}
-              Over budget by
+              {% translate "Over budget by" %}
             {% else %}
-              Left to spend
+              {% translate "Left to spend" %}
             {% endif %}
           </h2>
           <p class="qa-trip-money-pass__sum">
@@ -72,8 +77,9 @@
           </p>
           {% if trip_budget.has_remaining_per_day %}
             <p class="qa-trip-money-pass__note">
-              About {{ trip_budget.remaining_per_day|grouped }} {{ scenario.destination_currency.code }}
-              {{ trip_budget.day_label }} · {{ trip_budget.days }} day{{ trip_budget.days|pluralize }}
+              {% blocktranslate trimmed with remaining_per_day=trip_budget.remaining_per_day|grouped code=scenario.destination_currency.code day_label=trip_budget.day_label days=trip_budget.days|days_text %}
+                About {{ remaining_per_day }} {{ code }} {{ day_label }} · {{ days }}
+              {% endblocktranslate %}
             </p>
           {% endif %}
           <div class="qa-trip-money-pass__meter">
@@ -81,27 +87,33 @@
                       value="{{ trip_budget.confirmed_spend }}"
                       max="{{ trip_budget.reference_budget }}"></progress>
             <label for="trip-budget-meter">
-              Spent {{ trip_budget.confirmed_spend|grouped }} of {{ trip_budget.reference_budget|grouped }}
-              {{ scenario.destination_currency.code }}
+              {% blocktranslate trimmed with confirmed_spend=trip_budget.confirmed_spend|grouped reference_budget=trip_budget.reference_budget|grouped code=scenario.destination_currency.code %}
+                Spent {{ confirmed_spend }} of {{ reference_budget }} {{ code }}
+              {% endblocktranslate %}
             </label>
           </div>
         {% else %}
           <h2 id="trip-money-pass-title">
             {{ scenario.source_amount|amount }} {{ scenario.source_currency.code }}
-            {% if initial_observation and not same_currency %}is{% endif %}
+            {% if initial_observation and not same_currency %}
+              {% translate "is" %}
+            {% endif %}
           </h2>
           {% if same_currency %}
-            <p class="qa-trip-money-pass__note">Same currency at home and there, so there is nothing to exchange.</p>
+            <p class="qa-trip-money-pass__note">{% translate "Same currency at home and there, so there is nothing to exchange." %}</p>
           {% elif initial_observation %}
             <p class="qa-trip-money-pass__sum">
               {{ initial_observation.output_amount|amount }}
               {{ scenario.destination_currency.code }}
             </p>
             <p class="qa-trip-money-pass__note">
-              At the rate of {{ initial_observation.effective_date|date:"j M Y" }}, when you saved it.
+              {% blocktranslate trimmed with effective_date=initial_observation.effective_date|date:"j M Y" %}
+                At the rate of {{ effective_date }}, when you saved it.
+              {% endblocktranslate %}
               {% if rate_comparison %}
-                Now {{ rate_comparison.latest_output|grouped }} {{ scenario.destination_currency.code }}:
-                {{ rate_comparison.difference_phrase }}.
+                {% blocktranslate trimmed with latest_output=rate_comparison.latest_output|grouped code=scenario.destination_currency.code difference_phrase=rate_comparison.difference_phrase %}
+                  Now {{ latest_output }} {{ code }}: {{ difference_phrase }}.
+                {% endblocktranslate %}
               {% endif %}
             </p>
           {% endif %}
@@ -109,37 +121,46 @@
       </div>
       <div class="qa-trip-money-pass__actions">
         {% if trip_budget %}
-          <a class="qa-primary-button" href="#scenario-trip-budget-title">Add spending</a>
+          <a class="qa-primary-button"
+             href="#scenario-trip-budget-title">{% translate "Add spending" %}</a>
           {% if camera_extraction_available %}
             <a class="qa-secondary-button"
-               href="{% url 'camera_scan_saved_scenario' scenario.pk %}">Scan amount</a>
+               href="{% url 'camera_scan_saved_scenario' scenario.pk %}">{% translate "Scan amount" %}</a>
           {% endif %}
         {% elif latest_observation and not same_currency %}
           <form method="post" action="{% url 'recheck_saved_scenario' scenario.pk %}">
             {% csrf_token %}
-            <button class="qa-primary-button" type="submit">Check the rate now</button>
+            <button class="qa-primary-button"
+                    type="submit">{% translate "Check the rate now" %}</button>
           </form>
         {% endif %}
-        <a class="qa-secondary-button" href="{{ converter_url }}">Convert</a>
+        <a class="qa-secondary-button" href="{{ converter_url }}">{% translate "Convert" %}</a>
       </div>
     </section>
     {% include "travel/trip_command_index.html" %}
     {% if before_you_go %}
       <nav class="qa-before-you-go" aria-labelledby="before-you-go-title">
-        <h2 id="before-you-go-title">Get a feel for {{ before_you_go.place|in_sentence }} before you go</h2>
+        <h2 id="before-you-go-title">
+          {% blocktranslate trimmed with place=before_you_go.place|of_place %}
+            Get a feel for {{ place }} before you go
+          {% endblocktranslate %}
+        </h2>
         <p class="qa-saved-row__actions">
           {% if before_you_go.feel_url %}
             <a class="qa-secondary-button"
-               href="{{ before_you_go.feel_url }}">Read prices in your head</a>
+               href="{{ before_you_go.feel_url }}">{% translate "Read prices in your head" %}</a>
           {% endif %}
           {% if before_you_go.usual_day_url %}
             <a class="qa-secondary-button"
                data-usual-day-link
-               href="{{ before_you_go.usual_day_url }}">Price your usual day</a>
+               href="{{ before_you_go.usual_day_url }}">{% translate "Price your usual day" %}</a>
           {% endif %}
           {% if before_you_go.year_trip %}
-            <a class="qa-secondary-button"
-               href="{{ before_you_go.year_trip.href }}">Take this trip in {{ before_you_go.year_trip.year }}</a>
+            <a class="qa-secondary-button" href="{{ before_you_go.year_trip.href }}">
+              {% blocktranslate trimmed with year=before_you_go.year_trip.year %}
+                Take this trip in {{ year }}
+              {% endblocktranslate %}
+            </a>
           {% endif %}
         </p>
       </nav>
@@ -148,48 +169,49 @@
   {% if shopping %}
     <section class="qa-trip-money-pass" aria-labelledby="scenario-shopping-title">
       <div class="qa-trip-money-pass__answer">
-        <h2 id="scenario-shopping-title">Estimated cost at home</h2>
+        <h2 id="scenario-shopping-title">{% translate "Estimated cost at home" %}</h2>
         <p class="qa-trip-money-pass__sum">{{ shopping.estimated_home_cost|grouped }} {{ scenario.destination_currency.code }}</p>
         <p class="qa-trip-money-pass__note">
-          From the figures you entered, at the rate of the day you saved them.
+          {% translate "From the figures you entered, at the rate of the day you saved them." %}
         </p>
       </div>
       <div class="qa-trip-money-pass__actions">
-        <a class="qa-primary-button" href="{{ reopen_url }}">Reopen Shopping estimate</a>
+        <a class="qa-primary-button"
+           href="{{ reopen_url }}">{% translate "Reopen Shopping estimate" %}</a>
       </div>
       <dl class="qa-trip-facts qa-trip-money-pass__facts">
         <div>
-          <dt>Item price</dt>
+          <dt>{% translate "Item price" %}</dt>
           <dd>
             {{ shopping.item_price }} {{ scenario.source_currency.code }}
           </dd>
         </div>
         <div>
-          <dt>Shipping</dt>
+          <dt>{% translate "Shipping" %}</dt>
           <dd>
             {{ shopping.shipping }} {{ scenario.source_currency.code }}
           </dd>
         </div>
         <div>
-          <dt>Known fees</dt>
+          <dt>{% translate "Known fees" %}</dt>
           <dd>
             {{ shopping.known_fees }} {{ scenario.source_currency.code }}
           </dd>
         </div>
         <div>
-          <dt>Purchase total</dt>
+          <dt>{% translate "Purchase total" %}</dt>
           <dd>
             {{ shopping.purchase_total }} {{ scenario.source_currency.code }}
           </dd>
         </div>
         <div>
-          <dt>At the saved rate</dt>
+          <dt>{% translate "At the saved rate" %}</dt>
           <dd>
             {{ shopping.reference_home_cost }} {{ scenario.destination_currency.code }}
           </dd>
         </div>
         <div>
-          <dt>Card or bank markup</dt>
+          <dt>{% translate "Card or bank markup" %}</dt>
           <dd>
             {{ shopping.fx_markup_percent }}% · {{ shopping.fx_markup_cost }}
             {{ scenario.destination_currency.code }}
@@ -198,7 +220,7 @@
       </dl>
       {% if shopping.unknown_costs %}
         <p class="qa-trip-money-pass__note qa-trip-money-pass__facts">
-          Not included: duties, taxes and bank or shop fees you did not enter.
+          {% translate "Not included: duties, taxes and bank or shop fees you did not enter." %}
         </p>
       {% endif %}
     </section>
@@ -208,16 +230,18 @@
       <section class="qa-saved-section" aria-labelledby="scenario-trip-budget-title">
         <div class="qa-saved-section__heading">
           <div>
-            <h2 id="scenario-trip-budget-title">Spending</h2>
+            <h2 id="scenario-trip-budget-title">{% translate "Spending" %}</h2>
             <p>
               {% if scenario.budget_basis == "payment_estimate" %}
-                Your budget is what is left of {{ scenario.source_amount|amount }}
-                {{ scenario.source_currency.code }} after the fees you entered.
+                {% blocktranslate trimmed with source_amount=scenario.source_amount|amount code=scenario.source_currency.code %}
+                  Your budget is what is left of {{ source_amount }} {{ code }} after the fees you entered.
+                {% endblocktranslate %}
               {% else %}
-                Your budget is {{ scenario.source_amount|amount }}
-                {{ scenario.source_currency.code }} at the rate you saved.
+                {% blocktranslate trimmed with source_amount=scenario.source_amount|amount code=scenario.source_currency.code %}
+                  Your budget is {{ source_amount }} {{ code }} at the rate you saved.
+                {% endblocktranslate %}
               {% endif %}
-              A new rate does not change it.
+              {% translate "A new rate does not change it." %}
             </p>
           </div>
         </div>
@@ -232,32 +256,35 @@
                    class="qa-continuity-note qa-shopping-review"
                    role="note"
                    data-shopping-spend-review>
-              <strong>Review Shopping estimate · {{ shopping_spend_review.amount }} {{ shopping_spend_review.currency }}</strong>
+              <strong>
+                {% blocktranslate trimmed with amount=shopping_spend_review.amount currency=shopping_spend_review.currency %}
+                  Review Shopping estimate · {{ amount }} {{ currency }}
+                {% endblocktranslate %}
+              </strong>
               <p class="qa-shopping-review__lead">
-                These amounts come from your Shopping estimate.
-                They are an estimate, <strong>not proof of payment</strong>.
+                {% translate "These amounts come from your Shopping estimate. They are an estimate," %} <strong>{% translate "not proof of payment" %}</strong>.
               </p>
               <dl class="qa-shopping-review__breakdown">
                 <div>
-                  <dt>Item price</dt>
+                  <dt>{% translate "Item price" %}</dt>
                   <dd>
                     {{ shopping_spend_review.item_price }} {{ shopping_spend_review.currency }}
                   </dd>
                 </div>
                 <div>
-                  <dt>Shipping entered</dt>
+                  <dt>{% translate "Shipping entered" %}</dt>
                   <dd>
                     {{ shopping_spend_review.shipping }} {{ shopping_spend_review.currency }}
                   </dd>
                 </div>
                 <div>
-                  <dt>Known fees entered</dt>
+                  <dt>{% translate "Known fees entered" %}</dt>
                   <dd>
                     {{ shopping_spend_review.known_fees }} {{ shopping_spend_review.currency }}
                   </dd>
                 </div>
                 <div class="qa-shopping-review__total">
-                  <dt>Proposed purchase total</dt>
+                  <dt>{% translate "Proposed purchase total" %}</dt>
                   <dd>
                     {{ shopping_spend_review.amount }} {{ shopping_spend_review.currency }}
                   </dd>
@@ -265,13 +292,13 @@
               </dl>
               {% if shopping_spend_review.has_fx_markup %}
                 <p class="qa-shopping-review__boundary">
-                  The {{ shopping_spend_review.fx_markup_percent }}% card markup you entered is charged at
-                  home, so it is not part of this amount.
+                  {% blocktranslate trimmed with fx_markup_percent=shopping_spend_review.fx_markup_percent %}
+                    The {{ fx_markup_percent }}% card markup you entered is charged at home, so it is not part of this amount.
+                  {% endblocktranslate %}
                 </p>
               {% endif %}
               <p class="qa-shopping-review__boundary">
-                Only enter the amount actually paid. Edit the prefilled amount if shipping,
-                taxes or fees have not been charged. Nothing has been recorded yet.
+                {% translate "Only enter the amount actually paid. Edit the prefilled amount if shipping, taxes or fees have not been charged. Nothing has been recorded yet." %}
               </p>
             </aside>
           {% endif %}
@@ -280,66 +307,66 @@
                    for="{{ spend_form.amount.id_for_label }}">{{ spend_form.amount.label }}</label>
             <div class="qa-trip-spend__row">
               {{ spend_form.amount }}
-              <button class="qa-primary-button" type="submit">Add</button>
+              <button class="qa-primary-button" type="submit">{% translate "Add" %}</button>
               {% if camera_extraction_available %}
                 <a class="qa-secondary-button"
-                   href="{% url 'camera_scan_saved_scenario' scenario.pk %}">Scan a price</a>
+                   href="{% url 'camera_scan_saved_scenario' scenario.pk %}">{% translate "Scan a price" %}</a>
               {% endif %}
             </div>
             {% if spend_form.amount.errors %}
               <p class="qa-field__message qa-field__message--error"
                  id="spend_amount-error">{{ spend_form.amount.errors.0 }}</p>
             {% else %}
-              <p class="qa-field__message">Only the amount is kept: no shop, receipt or description.</p>
+              <p class="qa-field__message">{% translate "Only the amount is kept: no shop, receipt or description." %}</p>
             {% endif %}
           </div>
         </form>
         {% if spend_entries %}
-          <ul class="qa-trip-entries" aria-label="Your spending">
+          <ul class="qa-trip-entries" aria-label="{% translate 'Your spending' %}">
             {% for entry in spend_entries %}
               <li>
                 <strong>{{ entry.amount|amount }} {{ scenario.destination_currency.code }}</strong>
-                <span class="qa-saved-row__meta">{% if entry.source == "camera" %}From a photo{% else %}Added by hand{% endif %} · {{ entry.recorded_at|date:"j M Y, H:i" }}</span>
+                <span class="qa-saved-row__meta">{% if entry.source == "camera" %}{% translate "From a photo" %}{% else %}{% translate "Added by hand" %}{% endif %} · {{ entry.recorded_at|date:"j M Y, H:i" }}</span>
                 <form method="post"
                       action="{% url 'delete_saved_scenario_spend' scenario.pk entry.pk %}">
                   {% csrf_token %}
                   <button class="qa-saved-row__text-action"
                           type="submit"
-                          aria-label="Remove entry: {{ entry.amount|amount }} {{ scenario.destination_currency.code }}">
-                    Remove
+                          aria-label="{% blocktranslate trimmed with amount=entry.amount|amount code=scenario.destination_currency.code %}Remove entry: {{ amount }} {{ code }}{% endblocktranslate %}">
+                    {% translate "Remove" %}
                   </button>
                 </form>
               </li>
             {% endfor %}
           </ul>
         {% else %}
-          <p class="qa-saved-empty">Nothing spent yet.</p>
+          <p class="qa-saved-empty">{% translate "Nothing spent yet." %}</p>
         {% endif %}
         {% if scenario.budget_basis == "payment_estimate" %}
           <details class="qa-trip-details">
-            <summary>Fees included in this budget</summary>
+            <summary>{% translate "Fees included in this budget" %}</summary>
             <dl class="qa-trip-facts">
               <div>
-                <dt>Card or bank markup</dt>
+                <dt>{% translate "Card or bank markup" %}</dt>
                 <dd>
                   {{ scenario.fx_markup_percent|floatformat:"-2" }}%
                 </dd>
               </div>
               <div>
-                <dt>Fixed fee at home</dt>
+                <dt>{% translate "Fixed fee at home" %}</dt>
                 <dd>
                   {{ scenario.source_fixed_fee|amount }} {{ scenario.source_currency.code }}
                 </dd>
               </div>
               <div>
-                <dt>Fixed fee there</dt>
+                <dt>{% translate "Fixed fee there" %}</dt>
                 <dd>
                   {{ scenario.destination_fixed_fee|amount }}
                   {{ scenario.destination_currency.code }}
                 </dd>
               </div>
               <div>
-                <dt>Before fees</dt>
+                <dt>{% translate "Before fees" %}</dt>
                 <dd>
                   {{ initial_observation.output_amount|amount }}
                   {{ scenario.destination_currency.code }}
@@ -354,47 +381,71 @@
       <section class="qa-saved-section" aria-labelledby="scenario-observation-title">
         <div class="qa-saved-section__heading">
           <div>
-            <h2 id="scenario-observation-title">Exchange rate</h2>
-            <p>The rate you saved stays here to compare with. We never say when to exchange.</p>
+            <h2 id="scenario-observation-title">{% translate "Exchange rate" %}</h2>
+            <p>{% translate "The rate you saved stays here to compare with. We never say when to exchange." %}</p>
           </div>
           {% if trip_budget or shopping or not latest_observation %}
             <form method="post" action="{% url 'recheck_saved_scenario' scenario.pk %}">
               {% csrf_token %}
-              <button class="qa-secondary-button" type="submit">Check the rate now</button>
+              <button class="qa-secondary-button"
+                      type="submit">{% translate "Check the rate now" %}</button>
             </form>
           {% endif %}
         </div>
         {% if initial_observation %}
           <dl class="qa-trip-rates">
             <div>
-              <dt>When you saved it</dt>
+              <dt>{% translate "When you saved it" %}</dt>
               <dd>
                 <strong>1 {{ scenario.source_currency.code }} = {{ initial_observation.rate|short_rate }} {{ scenario.destination_currency.code }}</strong>
-                <span class="qa-saved-row__meta">Rate of {{ initial_observation.effective_date|date:"j M Y" }}{% if initial_observation.stale %}, the last one we had{% endif %}</span>
+                <span class="qa-saved-row__meta">
+                  {% blocktranslate trimmed with effective_date=initial_observation.effective_date|date:"j M Y" %}
+                    Rate of {{ effective_date }}
+                  {% endblocktranslate %}
+                  {% if initial_observation.stale %}
+                    {% translate ", the last one we had" %}
+                  {% endif %}
+                </span>
               </dd>
             </div>
             {% if rate_comparison %}
               <div>
-                <dt>Your last check</dt>
+                <dt>{% translate "Your last check" %}</dt>
                 <dd>
                   <strong>1 {{ scenario.source_currency.code }} = {{ latest_observation.rate|short_rate }} {{ scenario.destination_currency.code }}</strong>
-                  <span class="qa-saved-row__meta">Rate of {{ latest_observation.effective_date|date:"j M Y" }}{% if latest_observation.stale %}, the last one we had{% endif %}</span>
+                  <span class="qa-saved-row__meta">
+                    {% blocktranslate trimmed with effective_date=latest_observation.effective_date|date:"j M Y" %}
+                      Rate of {{ effective_date }}
+                    {% endblocktranslate %}
+                    {% if latest_observation.stale %}
+                      {% translate ", the last one we had" %}
+                    {% endif %}
+                  </span>
                 </dd>
               </div>
               <div>
-                <dt>For the same {{ scenario.source_amount|amount }} {{ scenario.source_currency.code }}</dt>
+                <dt>
+                  {% blocktranslate trimmed with source_amount=scenario.source_amount|amount code=scenario.source_currency.code %}
+                    For the same {{ source_amount }} {{ code }}
+                  {% endblocktranslate %}
+                </dt>
                 <dd>
                   <strong>{{ rate_comparison.difference_phrase|capfirst }}</strong>
                   <span class="qa-saved-row__meta">
-                    {{ rate_comparison.latest_output|grouped }} instead of {{ rate_comparison.initial_output|grouped }}
-                    {{ scenario.destination_currency.code }} ({{ rate_comparison.rate_change_percent }}%)
+                    {% blocktranslate trimmed with latest_output=rate_comparison.latest_output|grouped initial_output=rate_comparison.initial_output|grouped code=scenario.destination_currency.code rate_change_percent=rate_comparison.rate_change_percent %}
+                      {{ latest_output }} instead of {{ initial_output }} {{ code }} ({{ rate_change_percent }}%)
+                    {% endblocktranslate %}
                   </span>
                 </dd>
               </div>
             {% endif %}
           </dl>
           <details class="qa-reference-history">
-            <summary>Every rate we kept · {{ observation_history_count }}</summary>
+            <summary>
+              {% blocktranslate trimmed %}
+                Every rate we kept · {{ observation_history_count }}
+              {% endblocktranslate %}
+            </summary>
             <ol class="qa-reference-history__list">
               {% for observation in observation_history %}
                 <li class="qa-reference-history__item{% if observation.pk == initial_observation.pk %} qa-reference-history__item--initial{% endif %}">
@@ -402,9 +453,11 @@
                   <div class="qa-reference-history__content">
                     <strong>
                       {% if observation.kind == "initial" %}
-                        When you saved it
+                        {% translate "When you saved it" %}
                       {% else %}
-                        Checked {{ observation.recorded_at|date:"j M Y, H:i" }}
+                        {% blocktranslate trimmed with recorded_at=observation.recorded_at|date:"j M Y, H:i" %}
+                          Checked {{ recorded_at }}
+                        {% endblocktranslate %}
                       {% endif %}
                     </strong>
                     <p>
@@ -412,10 +465,17 @@
                       {{ observation.rate|exact_rate }} {{ scenario.destination_currency.code }}
                     </p>
                     <p class="qa-saved-row__meta">
-                      Rate of {{ observation.effective_date|date:"j M Y" }}
-                      · fetched {{ observation.fetched_at|date:"j M Y, H:i" }}
-                      {% if observation.provider_keys %}· source {{ observation.provider_keys|join:", " }}{% endif %}
-                      {% if observation.stale %}· not the newest one at that time{% endif %}
+                      {% blocktranslate trimmed with effective_date=observation.effective_date|date:"j M Y" fetched_at=observation.fetched_at|date:"j M Y, H:i" %}
+                        Rate of {{ effective_date }} · fetched {{ fetched_at }}
+                      {% endblocktranslate %}
+                      {% if observation.provider_keys %}
+                        {% blocktranslate trimmed with provider_keys=observation.provider_keys|join:", " %}
+                          · source {{ provider_keys }}
+                        {% endblocktranslate %}
+                      {% endif %}
+                      {% if observation.stale %}
+                        {% translate "· not the newest one at that time" %}
+                      {% endif %}
                     </p>
                   </div>
                 </li>
@@ -423,24 +483,30 @@
             </ol>
           </details>
         {% else %}
-          <p class="qa-saved-empty">No rate was saved with this plan.</p>
+          <p class="qa-saved-empty">{% translate "No rate was saved with this plan." %}</p>
         {% endif %}
       </section>
     {% endif %}
     {% if scenario.destination_country and scenario.kind != "shopping" %}
       <section class="qa-saved-section"
                aria-labelledby="scenario-local-context-title"
-               data-saved-local-context-state="{% if local_context %}{{ local_context.state }}{% else %}idle{% endif %}">
+               data-saved-local-context-state="{% if local_context %}{{ local_context.state }}{% else %}{% translate 'idle' %}{% endif %}">
         <div class="qa-saved-section__heading">
           <div>
-            <h2 id="scenario-local-context-title">Prices and payment in {{ scenario.destination_country.name|in_sentence }}</h2>
-            <p>What everyday things cost and how people pay, with sources. Your saved rate stays as it is.</p>
+            <h2 id="scenario-local-context-title">
+              {% blocktranslate trimmed with in_name=scenario.destination_country.name|in_place %}
+                Prices and payment {{ in_name }}
+              {% endblocktranslate %}
+            </h2>
+            <p>{% translate "What everyday things cost and how people pay, with sources. Your saved rate stays as it is." %}</p>
           </div>
           <div class="qa-saved-row__actions">
             {% if local_context_requested %}
-              <a class="qa-secondary-button" href="{{ local_context_hide_url }}">Hide</a>
+              <a class="qa-secondary-button"
+                 href="{{ local_context_hide_url }}">{% translate "Hide" %}</a>
             {% else %}
-              <a class="qa-secondary-button" href="{{ local_context_url }}">Show local prices</a>
+              <a class="qa-secondary-button"
+                 href="{{ local_context_url }}">{% translate "Show local prices" %}</a>
             {% endif %}
           </div>
         </div>
@@ -448,20 +514,20 @@
           {% if local_context.state == "available" %}
             {% if local_context.component %}
               <p class="qa-context-freshness-note" role="note">
-                Examples use your {{ local_context.amount|grouped }} {{ local_context.currency }}, at the rate of
-                {{ local_context.observation_effective_date|date:"j M Y" }}.
+                {% blocktranslate trimmed with amount=local_context.amount|grouped currency=local_context.currency observation_effective_date=local_context.observation_effective_date|date:"j M Y" %}
+                  Examples use your {{ amount }} {{ currency }}, at the rate of {{ observation_effective_date }}.
+                {% endblocktranslate %}
               </p>
             {% else %}
               <p class="qa-context-freshness-note" role="note">
-                We have no checked prices or payment advice here yet. Your saved figures are not
-                affected.
+                {% translate "We have no checked prices or payment advice here yet. Your saved figures are not affected." %}
               </p>
             {% endif %}
             {% if local_context.trip_holidays %}
               <section class="qa-trip-holidays"
                        aria-labelledby="saved-trip-holidays-title"
                        data-trip-holidays>
-                <h3 id="saved-trip-holidays-title">Holidays during your trip</h3>
+                <h3 id="saved-trip-holidays-title">{% translate "Holidays during your trip" %}</h3>
                 {% include "components/travel/trip_holidays.html" with holidays=local_context.trip_holidays %}
               </section>
             {% endif %}
@@ -481,65 +547,67 @@
         <div>
           <h2 id="scenario-summary-title">
             {% if scenario.kind == "shopping" %}
-              About this purchase
+              {% translate "About this purchase" %}
             {% else %}
-              Your plan
+              {% translate "Your plan" %}
             {% endif %}
           </h2>
         </div>
         <div class="qa-saved-row__actions">
           <a class="qa-secondary-button"
-             href="{% url 'edit_saved_scenario' scenario.pk %}">Edit details</a>
+             href="{% url 'edit_saved_scenario' scenario.pk %}">{% translate "Edit details" %}</a>
           {% if scenario.kind == "shopping" and not shopping %}
-            <a class="qa-secondary-button" href="{{ reopen_url }}">Start a new estimate</a>
+            <a class="qa-secondary-button"
+               href="{{ reopen_url }}">{% translate "Start a new estimate" %}</a>
           {% endif %}
           {% if scenario.kind == "budget" %}
             <a class="qa-secondary-button"
-               href="{% url 'replan_saved_budget' scenario.pk %}">Replan trip</a>
+               href="{% url 'replan_saved_budget' scenario.pk %}">{% translate "Replan trip" %}</a>
           {% endif %}
           {% if share_url %}
-            <a class="qa-secondary-button" href="{{ share_url }}">Share</a>
+            <a class="qa-secondary-button" href="{{ share_url }}">{% translate "Share" %}</a>
           {% endif %}
         </div>
       </div>
       <dl class="qa-trip-facts">
         <div>
-          <dt>Amount</dt>
+          <dt>{% translate "Amount" %}</dt>
           <dd>
             {{ scenario.source_amount|amount }} {{ scenario.source_currency.code }}
           </dd>
         </div>
         <div>
-          <dt>Place</dt>
+          <dt>{% translate "Place" %}</dt>
           <dd>
             {{ place_label }}
           </dd>
         </div>
         {% if scenario.kind != "shopping" %}
           <div>
-            <dt>Dates</dt>
+            <dt>{% translate "Dates" %}</dt>
             <dd>
               {% if scenario.travel_start_date %}
                 {{ scenario.travel_start_date|date:"j M Y" }}
                 {% if scenario.travel_end_date %}– {{ scenario.travel_end_date|date:"j M Y" }}{% endif %}
               {% else %}
-                Not set
+                {% translate "Not set" %}
               {% endif %}
             </dd>
           </div>
         {% endif %}
         {% if scenario.duration_days %}
           <div>
-            <dt>For</dt>
+            <dt>{% translate "For" %}</dt>
             <dd>
-              {{ scenario.duration_days }} day{{ scenario.duration_days|pluralize }},
-              {{ scenario.travelers }} traveler{{ scenario.travelers|pluralize }}
+              {% blocktranslate trimmed with duration_days=scenario.duration_days|days_text travelers=scenario.travelers|travelers_text %}
+                {{ duration_days }}, {{ travelers }}
+              {% endblocktranslate %}
             </dd>
           </div>
         {% endif %}
         {% if budget_item_rows %}
           <div>
-            <dt>Each person, each day</dt>
+            <dt>{% translate "Each person, each day" %}</dt>
             <dd>
               {% for row in budget_item_rows %}
                 {{ row.label }} × {{ row.item.units_per_person_per_day|floatformat:"-2" }}{% if not forloop.last %} ·{% endif %}
@@ -548,7 +616,7 @@
           </div>
         {% endif %}
         <div>
-          <dt>Saved</dt>
+          <dt>{% translate "Saved" %}</dt>
           <dd>
             {{ scenario.created_at|date:"j M Y, H:i" }}
           </dd>
@@ -556,8 +624,7 @@
       </dl>
       {% if share_url %}
         <p class="qa-saved-row__meta">
-          A shared card shows the money and the place. It never shows your name, title, dates or
-          spending.
+          {% translate "A shared card shows the money and the place. It never shows your name, title, dates or spending." %}
         </p>
       {% endif %}
     </section>
@@ -566,11 +633,11 @@
                aria-labelledby="scenario-notifications-title">
         <div class="qa-saved-section__heading">
           <div>
-            <h2 id="scenario-notifications-title">Reminders</h2>
-            <p>Off until you turn them on.</p>
+            <h2 id="scenario-notifications-title">{% translate "Reminders" %}</h2>
+            <p>{% translate "Off until you turn them on." %}</p>
           </div>
           <a class="qa-saved-row__text-action"
-             href="{% url 'notification_inbox' %}">Open notifications</a>
+             href="{% url 'notification_inbox' %}">{% translate "Open notifications" %}</a>
         </div>
         <div class="qa-trip-reminders">
           {% for row in notification_rows %}
@@ -584,9 +651,9 @@
                   </span>
                   <span class="qa-trip-reminder__state">
                     {% if row.enabled %}
-                      On
+                      {% translate "On" %}
                     {% else %}
-                      Off
+                      {% translate "Off" %}
                     {% endif %}
                   </span>
                 </summary>
@@ -602,12 +669,12 @@
                            name="enabled"
                            value="1"
                            {% if row.enabled %}checked{% endif %}>
-                    Remind me
+                    {% translate "Remind me" %}
                   </label>
                   {% if row.notification_type == "rate_alert" %}
                     <div class="qa-field">
                       <label class="qa-field__label"
-                             for="notification-threshold-{{ row.notification_type }}">When it moves by, %</label>
+                             for="notification-threshold-{{ row.notification_type }}">{% translate "When it moves by, %" %}</label>
                       <input id="notification-threshold-{{ row.notification_type }}"
                              class="qa-native-select"
                              type="number"
@@ -620,21 +687,21 @@
                   {% endif %}
                   <div class="qa-field">
                     <label class="qa-field__label"
-                           for="notification-cadence-{{ row.notification_type }}">How often</label>
+                           for="notification-cadence-{{ row.notification_type }}">{% translate "How often" %}</label>
                     <select id="notification-cadence-{{ row.notification_type }}"
                             class="qa-native-select"
                             name="cadence">
                       <option value="once"
-                              {% if row.cadence == "once" %}selected{% endif %}>Once</option>
+                              {% if row.cadence == "once" %}selected{% endif %}>{% translate "Once" %}</option>
                       <option value="daily"
-                              {% if row.cadence == "daily" %}selected{% endif %}>At most daily</option>
+                              {% if row.cadence == "daily" %}selected{% endif %}>{% translate "At most daily" %}</option>
                       <option value="weekly"
-                              {% if row.cadence == "weekly" %}selected{% endif %}>At most weekly</option>
+                              {% if row.cadence == "weekly" %}selected{% endif %}>{% translate "At most weekly" %}</option>
                     </select>
                   </div>
                   <div class="qa-field">
                     <label class="qa-field__label"
-                           for="notification-timezone-{{ row.notification_type }}">Your time zone</label>
+                           for="notification-timezone-{{ row.notification_type }}">{% translate "Your time zone" %}</label>
                     <input id="notification-timezone-{{ row.notification_type }}"
                            class="qa-native-select"
                            type="text"
@@ -644,18 +711,24 @@
                            spellcheck="false"
                            {% if not row.preference %}data-device-time-zone{% endif %}
                            value="{{ row.timezone }}">
-                    <p class="qa-field__message">For example, Europe/Helsinki.</p>
+                    <p class="qa-field__message">{% translate "For example, Europe/Helsinki." %}</p>
                   </div>
-                  <button class="qa-secondary-button" type="submit">Save reminder</button>
+                  <button class="qa-secondary-button"
+                          type="submit">{% translate "Save reminder" %}</button>
                 </form>
                 {% if row.preference %}
                   <form method="post"
                         action="{% url 'delete_saved_scenario_notification' scenario.pk row.notification_type %}">
                     {% csrf_token %}
-                    <button class="qa-saved-row__text-action" type="submit">Remove reminder</button>
+                    <button class="qa-saved-row__text-action"
+                            type="submit">{% translate "Remove reminder" %}</button>
                   </form>
                   {% if row.preference.last_delivered_at %}
-                    <p class="qa-saved-row__meta">Last sent {{ row.preference.last_delivered_at|date:"j M Y, H:i" }}.</p>
+                    <p class="qa-saved-row__meta">
+                      {% blocktranslate trimmed with last_delivered_at=row.preference.last_delivered_at|date:"j M Y, H:i" %}
+                        Last sent {{ last_delivered_at }}.
+                      {% endblocktranslate %}
+                    </p>
                   {% endif %}
                 {% endif %}
               </details>
@@ -663,10 +736,10 @@
               <div class="qa-trip-reminder qa-trip-reminder--blocked">
                 <span>
                   <strong>{{ row.label }}</strong>
-                  <span class="qa-saved-row__meta">Add a start date first.</span>
+                  <span class="qa-saved-row__meta">{% translate "Add a start date first." %}</span>
                 </span>
                 <a class="qa-saved-row__text-action"
-                   href="{% url 'edit_saved_scenario' scenario.pk %}">Add dates</a>
+                   href="{% url 'edit_saved_scenario' scenario.pk %}">{% translate "Add dates" %}</a>
               </div>
             {% endif %}
           {% endfor %}
@@ -679,29 +752,31 @@
                aria-labelledby="offline-trip-control-title">
         {% include "travel/offline_trip_control.html" with revision=offline_snapshot_revision destination=place_label %}
         <details class="qa-trip-details qa-offline-pack-preview">
-          <summary>Download a file instead</summary>
+          <summary>{% translate "Download a file instead" %}</summary>
           <p>
-            One page to open on any device: money left, the saved rate, checked local prices and
-            payment advice. It is a copy of today and never updates itself. It has no receipts, card
-            details or shop names.
+            {% translate "One page to open on any device: money left, the saved rate, checked local prices and payment advice. It is a copy of today and never updates itself. It has no receipts, card details or shop names." %}
           </p>
           <a class="qa-secondary-button"
-             href="{% url 'download_offline_destination_pack' scenario.pk %}">Download file</a>
+             href="{% url 'download_offline_destination_pack' scenario.pk %}">{% translate "Download file" %}</a>
         </details>
       </section>
     {% endif %}
     <div class="qa-trip-remove">
       <p class="qa-saved-row__meta">
-        Removing it also deletes the rates{% if trip_budget %}, spending{% endif %} and reminders kept with it.
+        {% translate "Removing it also deletes the rates" %}
+        {% if trip_budget %}
+          {% translate ", spending" %}
+        {% endif %}
+        {% translate "and reminders kept with it." %}
       </p>
       <form method="post" action="{% url 'delete_saved_scenario' scenario.pk %}">
         {% csrf_token %}
         <button class="qa-secondary-button qa-destructive-button" type="submit">
-          Remove this
+          {% translate "Remove this" %}
           {% if scenario.kind == "shopping" %}
-            purchase
+            {% translate "purchase" %}
           {% else %}
-            trip
+            {% translate "trip" %}
           {% endif %}
         </button>
       </form>

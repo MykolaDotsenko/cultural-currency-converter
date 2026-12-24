@@ -1,4 +1,4 @@
-{% load partials %}
+{% load country_names i18n partials %}
 {% partialdef amount-field %}
   <div class="qa-field{% if component.error %} qa-field--error{% endif %}">
     <label class="qa-field__label" for="{{ component.id }}">{{ component.label }}</label>
@@ -38,16 +38,16 @@
             aria-labelledby="{{ component.id }}-label {{ component.id }}-country {{ component.id }}-currency{% if component.historical %} {{ component.id }}-status{% endif %}">
       <span class="qa-selector-trigger__copy">
         <span class="qa-selector-trigger__country" id="{{ component.id }}-country">
-          {{ component.country_name }}
+          {{ component.country_name|local_name }}
         </span>
         <span class="qa-selector-trigger__currency"
               id="{{ component.id }}-currency">
-          {{ component.currency_name }} · {{ component.currency_code }}
+          {{ component.currency_name|local_name }} · {{ component.currency_code }}
         </span>
       </span>
       {% if component.historical %}
         <span class="qa-status-badge qa-status-badge--historical"
-              id="{{ component.id }}-status">Historical</span>
+              id="{{ component.id }}-status">{% translate "Historical" %}</span>
       {% endif %}
       <span class="qa-selector-trigger__chevron" aria-hidden="true">
         {% include "components/icons/chevron_down.html" %}
@@ -58,13 +58,13 @@
 {% partialdef swap-button %}
   <button class="qa-swap-button"
           type="button"
-          aria-label="Swap source and destination">
+          aria-label="{% translate 'Swap source and destination' %}">
     {% include "components/icons/swap.html" %}
   </button>
 {% endpartialdef swap-button %}
 {% partialdef convert-button %}
   <button class="qa-primary-button" type="submit">
-    <span>Convert</span>
+    <span>{% translate "Convert" %}</span>
   </button>
 {% endpartialdef convert-button %}
 {% partialdef status-badge %}
@@ -78,22 +78,26 @@
         <span class="qa-rate-meta__date">{{ component.effective_date_label|default:"Effective date" }} {{ component.effective_date }}</span>
       {% endif %}
       {% if component.requested_date %}
-        <span class="qa-rate-meta__date">Requested date {{ component.requested_date }}</span>
+        <span class="qa-rate-meta__date">
+          {% blocktranslate trimmed with requested_date=component.requested_date %}
+            Requested date {{ requested_date }}
+          {% endblocktranslate %}
+        </span>
       {% endif %}
     </p>
     <p class="qa-rate-meta__disclaimer">{{ component.explanation }}</p>
     <details class="qa-source-details">
-      <summary>Source details</summary>
+      <summary>{% translate "Source details" %}</summary>
       <dl class="qa-rate-meta__facts">
         <div>
-          <dt>Data class</dt>
+          <dt>{% translate "Data class" %}</dt>
           <dd>
             {{ component.data_class }}
           </dd>
         </div>
         {% if component.observation_frequency %}
           <div>
-            <dt>Observation frequency</dt>
+            <dt>{% translate "Observation frequency" %}</dt>
             <dd>
               {{ component.observation_frequency }}
             </dd>
@@ -101,21 +105,21 @@
         {% endif %}
         {% if component.exact_rate %}
           <div>
-            <dt>Exact rate used</dt>
+            <dt>{% translate "Exact rate used" %}</dt>
             <dd>
               {{ component.exact_rate }}
             </dd>
           </div>
         {% endif %}
         <div>
-          <dt>Provider</dt>
+          <dt>{% translate "Provider" %}</dt>
           <dd>
             {{ component.provider }}
           </dd>
         </div>
         {% if component.fetched_at %}
           <div>
-            <dt>Last synced</dt>
+            <dt>{% translate "Last synced" %}</dt>
             <dd>
               {{ component.fetched_at }}
             </dd>
@@ -131,7 +135,8 @@
            aria-labelledby="{{ component.id }}-title">
     <span data-conversion-announcement hidden>{{ component.announcement }}</span>
     <div class="qa-result__header">
-      <h2 class="qa-result__title" id="{{ component.id }}-title">Conversion result</h2>
+      <h2 class="qa-result__title"
+          id="{{ component.id }}-title">{% translate "Conversion result" %}</h2>
       {% with component=component.status %}
         {% include "components/converter/primitives.html#status-badge" %}
       {% endwith %}
@@ -143,7 +148,11 @@
           {% if component.exact %}={% else %}≈{% endif %}
         </span>
         <span class="qa-visually-hidden">
-          {% if component.exact %}equals{% else %}approximately{% endif %}
+          {% if component.exact %}
+            {% translate "equals" %}
+          {% else %}
+            {% translate "approximately" %}
+          {% endif %}
         </span>
         <span {% if component.output_amount|length > 8 %}data-sum="very-long"{% elif component.output_amount|length > 5 %}data-sum="long"{% endif %}>{{ component.output_amount }}</span>
         <span class="qa-result__currency">{{ component.output_currency }}</span>
@@ -152,14 +161,14 @@
     {% if component.smart_summary %}
       <div class="qa-context-freshness-note qa-result-summary qa-result-summary--{{ component.smart_summary.kind }}"
            data-summary-kind="{{ component.smart_summary.kind }}"
-           aria-label="Result summary">
-        <p class="qa-foundation-kicker">At a glance</p>
+           aria-label="{% translate 'Result summary' %}">
+        <p class="qa-foundation-kicker">{% translate "At a glance" %}</p>
         <p class="qa-result-summary__text">{{ component.smart_summary.text }}</p>
         {% if component.smart_summary.evidence_label %}
           <p class="qa-result-update-note qa-result-summary__evidence">
             {{ component.smart_summary.evidence_label }}
             {% if component.smart_summary.evidence_url %}
-              · <a href="{{ component.smart_summary.evidence_url }}">Source</a>
+              · <a href="{{ component.smart_summary.evidence_url }}">{% translate "Source" %}</a>
             {% endif %}
           </p>
         {% endif %}

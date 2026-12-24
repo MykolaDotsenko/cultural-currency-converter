@@ -1,4 +1,5 @@
-<nav class="qa-where__tabs" aria-label="Lists">
+{% load i18n %}
+<nav class="qa-where__tabs" aria-label="{% translate 'Lists' %}">
   {% for tab in tabs %}
     <a href="{{ tab.url }}"
        {% if tab.is_current %}aria-current="page"{% endif %}>{{ tab.name }}</a>

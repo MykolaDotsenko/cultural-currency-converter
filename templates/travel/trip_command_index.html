@@ -1,28 +1,32 @@
+{% load i18n %}
 <nav class="qa-trip-jump"
      data-trip-command-index
-     aria-label="Saved trip actions">
+     aria-label="{% translate 'Saved trip actions' %}">
   {% if scenario.destination_country and trip_schedule.state != "ended" %}
     <a data-trip-command-action="check"
-       href="{% url 'trip_check' scenario.pk %}">Before you go</a>
+       href="{% url 'trip_check' scenario.pk %}">{% translate "Before you go" %}</a>
   {% endif %}
   {% if trip_budget %}
-    <a data-trip-command-action="spend" href="#scenario-trip-budget-title">Spending</a>
+    <a data-trip-command-action="spend"
+       href="#scenario-trip-budget-title">{% translate "Spending" %}</a>
   {% endif %}
   {% if not same_currency %}
-    <a data-trip-command-action="rate" href="#scenario-observation-title">Rate</a>
+    <a data-trip-command-action="rate" href="#scenario-observation-title">{% translate "Rate" %}</a>
   {% endif %}
   {% if scenario.destination_country %}
-    <a data-trip-command-action="guide" href="#scenario-local-context-title">Local prices</a>
+    <a data-trip-command-action="guide"
+       href="#scenario-local-context-title">{% translate "Local prices" %}</a>
   {% endif %}
-  <a data-trip-command-action="plan" href="#scenario-summary-title">Plan</a>
+  <a data-trip-command-action="plan" href="#scenario-summary-title">{% translate "Plan" %}</a>
   {% if trip_cover %}
     <a data-trip-command-action="cover"
-       href="{% url 'trip_cover' scenario.pk %}">Cover</a>
+       href="{% url 'trip_cover' scenario.pk %}">{% translate "Cover" %}</a>
   {% endif %}
   {% if notification_rows %}
     <a data-trip-command-action="notifications"
-       href="#scenario-notifications-title">Reminders</a>
+       href="#scenario-notifications-title">{% translate "Reminders" %}</a>
   {% endif %}
-  {% if trip_budget %}<a data-trip-command-action="offline"
-   href="#offline-trip-tools">Offline</a>{% endif %}
+  {% if trip_budget %}
+    <a data-trip-command-action="offline" href="#offline-trip-tools">{% translate "Offline" %}</a>
+  {% endif %}
 </nav>

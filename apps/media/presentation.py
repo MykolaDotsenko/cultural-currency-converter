@@ -6,6 +6,7 @@ from decimal import Decimal
 
 from django.db.models import Q
 from django.utils.formats import date_format
+from django.utils.translation import gettext as _
 
 from apps.common.presentation.media_view_models import ImageViewModel
 from apps.countries.models import Country, Currency
@@ -62,9 +63,9 @@ def _temporal_label(asset: MediaAsset) -> str:
         end_text = format_date(asset.valid_to)
         scope = start_text if start_text == end_text else f"{start_text}–{end_text}"
     elif asset.valid_from:
-        scope = f"{format_date(asset.valid_from)} onward"
+        scope = _("%(format_date)s onward") % {"format_date": format_date(asset.valid_from)}
     else:
-        scope = f"through {format_date(asset.valid_to)}"
+        scope = _("through %(format_date)s") % {"format_date": format_date(asset.valid_to)}
 
     precision = asset.get_date_precision_display()
     return f"{scope} · {precision}"
@@ -72,26 +73,26 @@ def _temporal_label(asset: MediaAsset) -> str:
 
 def _evidence_label(asset: MediaAsset) -> str:
     if asset.generated_by_ai:
-        return "AI-generated editorial illustration"
+        return _("AI-generated editorial illustration")
     labels = {
-        "archival_photo": "Archival sourced evidence",
-        "heritage_object": "Sourced heritage object",
-        "artwork": "Sourced artwork",
-        "map": "Sourced map",
-        "contemporary_photo": "Sourced contemporary photograph",
+        "archival_photo": _("Archival sourced evidence"),
+        "heritage_object": _("Sourced heritage object"),
+        "artwork": _("Sourced artwork"),
+        "map": _("Sourced map"),
+        "contemporary_photo": _("Sourced contemporary photograph"),
     }
     return labels.get(asset.kind, "Sourced managed media")
 
 
 def _temporal_match_label(quality: str) -> str:
     labels = {
-        "exact": "Exact-date reviewed match",
-        "month": "Month-level reviewed match",
-        "year": "Year-level reviewed match",
-        "decade": "Decade-level reviewed match",
-        "range": "Reviewed period match",
-        "era": "Reviewed era match",
-        "unknown": "Historical date match not specified",
+        "exact": _("Exact-date reviewed match"),
+        "month": _("Month-level reviewed match"),
+        "year": _("Year-level reviewed match"),
+        "decade": _("Decade-level reviewed match"),
+        "range": _("Reviewed period match"),
+        "era": _("Reviewed era match"),
+        "unknown": _("Historical date match not specified"),
         "not_requested": "",
     }
     return labels.get(quality, "")
@@ -105,9 +106,9 @@ def _with_selection_provenance(
 ) -> ImageViewModel:
     evidence_label = image.evidence_label
     if authenticity_class == "ai_generated_illustration":
-        evidence_label = "AI-generated editorial illustration"
+        evidence_label = _("AI-generated editorial illustration")
     elif authenticity_class == "sourced_media" and not evidence_label:
-        evidence_label = "Sourced managed media"
+        evidence_label = _("Sourced managed media")
     return replace(
         image,
         evidence_label=evidence_label,
@@ -200,9 +201,9 @@ def _build_media_asset_image_view_model(
             ""
             if asset.generated_by_ai
             else (
-                "Resized and optimized for web."
+                _("Resized and optimized for web.")
                 if asset.derivative_of_id
-                else "Managed copy normalized for web."
+                else _("Managed copy normalized for web.")
             )
         ),
         authenticity_label=asset.ai_label if asset.generated_by_ai else "",

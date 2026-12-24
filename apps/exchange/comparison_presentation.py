@@ -6,6 +6,7 @@ from urllib.parse import urlencode
 from django.conf import settings
 from django.urls import reverse
 from django.utils.formats import date_format
+from django.utils.translation import gettext as _
 
 from apps.common.number_text import group_thousands, shorten_rate
 from apps.countries.scene_presentation import place_scene_component
@@ -58,9 +59,9 @@ def _price_components(context: DestinationContext | None) -> list[dict[str, obje
 def _provider_label(side: DestinationComparisonSide) -> str:
     quote = side.conversion.quote
     if quote.base_currency == quote.quote_currency:
-        return "Same currency, no exchange needed"
-    return (
-        ", ".join(key.upper() for key in quote.provider_keys) or "Provider attribution unavailable"
+        return _("Same currency, no exchange needed")
+    return ", ".join(key.upper() for key in quote.provider_keys) or _(
+        "Provider attribution unavailable"
     )
 
 
@@ -157,7 +158,7 @@ def _side_component(
                     "scope_label": line.scope_label,
                     "scope_kind": line.scope.value,
                     "scope_badge": (
-                        "City price" if line.scope.value == "city" else "Whole country"
+                        _("City price") if line.scope.value == "city" else _("Whole country")
                     ),
                     "scope_is_fallback": bool(
                         side.destination_city_slug and line.scope.value == "national"

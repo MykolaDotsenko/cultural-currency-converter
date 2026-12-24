@@ -1,4 +1,4 @@
-{% load country_names %}
+{% load country_names i18n %}
 {% if story_error %}
   <section class="qa-inline-alert qa-inline-alert--error" role="status">
     <h3>{{ story_error.title }}</h3>
@@ -8,13 +8,13 @@
   <section class="qa-story-surface" aria-labelledby="money-culture-story-title">
     <h2 class="qa-visually-hidden" id="money-culture-story-title">
       {% if on_story_page %}
-        Stories and dates
+        {% translate "Stories and dates" %}
       {% else %}
         {{ story.title }}
       {% endif %}
     </h2>
     {% if story.status == "unavailable" %}
-      <p>We have not checked a story about this money yet, so there is none here.</p>
+      <p>{% translate "We have not checked a story about this money yet, so there is none here." %}</p>
     {% endif %}
     {% if story_media %}
       {% include "components/media/image_frame.html" with image=story_media.image loading="lazy" sizes="(max-width: 72rem) calc(100vw - 2rem), 72rem" %}
@@ -23,8 +23,16 @@
       <section class="qa-story-currency"
                aria-labelledby="story-currency-{{ currency.code }}">
         <div class="qa-story-currency__heading">
-          <h3 id="story-currency-{{ currency.code }}">The {{ currency.name }}</h3>
-          <a href="{{ currency.url }}">Read about the {{ currency.name }}</a>
+          <h3 id="story-currency-{{ currency.code }}">
+            {% blocktranslate trimmed with name=currency.name|local_name %}
+              The {{ name }}
+            {% endblocktranslate %}
+          </h3>
+          <a href="{{ currency.url }}">
+            {% blocktranslate trimmed with name=currency.name|local_name %}
+              Read about the {{ name }}
+            {% endblocktranslate %}
+          </a>
         </div>
         {% if currency.code == told_above %}
           {% include "components/culture/currency_story_parts.html" with stories=currency nested=True rest_only=True %}
@@ -35,7 +43,7 @@
     {% endfor %}
     {% if story_timeline %}
       <section class="qa-story-currency" aria-labelledby="story-timeline-title">
-        <h3 id="story-timeline-title">When the money changed</h3>
+        <h3 id="story-timeline-title">{% translate "When the money changed" %}</h3>
         <ol class="qa-story-timeline">
           {% for item in story_timeline %}
             {% with chapter=item.chapter %}
@@ -49,7 +57,7 @@
                   {% endif %}
                   {% for source in chapter.source_refs %}
                     <p class="qa-money-story__source">
-                      <a href="{{ source.url }}">{{ source.label }}</a>{% if source.verified_label %}. Checked {{ source.verified_label }}{% endif %}
+                      <a href="{{ source.url }}">{{ source.label }}</a>{% if source.verified_label %}{% blocktranslate trimmed with verified_label=source.verified_label %}. Checked {{ verified_label }}{% endblocktranslate %}{% endif %}
                     </p>
                   {% endfor %}
                 </div>

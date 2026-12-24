@@ -13,7 +13,7 @@ from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
 
-from apps.common.country_text import country_in_sentence
+from apps.common.country_text import with_article
 
 DATA_PATH = Path(__file__).resolve().parent / "data" / "money_history.json"
 
@@ -64,7 +64,7 @@ class MoneyCountry:
     def place(self) -> str:
         """The name as it reads inside a sentence."""
 
-        return country_in_sentence(self.name)
+        return with_article(self.name)
 
     @property
     def current_era(self) -> CurrencyEra:

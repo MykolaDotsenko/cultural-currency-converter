@@ -5,8 +5,9 @@ from __future__ import annotations
 from datetime import date, timedelta
 
 from django.utils.formats import date_format
+from django.utils.translation import gettext as _
 
-from apps.common.country_text import country_in_sentence
+from apps.common.country_text import in_place, of_place
 from apps.common.date_text import date_range_text
 from apps.countries.models import City, Country
 from apps.countries.travel_notice import holidays_note
@@ -30,18 +31,27 @@ def has_holiday_list(country: Country, *, first: date, last: date) -> bool:
 
 
 def _nothing_found(country: Country, city: City | None, *, first: date, last: date) -> str:
-    there = country_in_sentence(country.name)
-    dates = f"on {date_range_text(first, month='M')}"
+    dates = _("on %(date_range_text)s") % {"date_range_text": date_range_text(first, month="M")}
     if first != last:
-        dates = f"from {date_range_text(first, month='M')} to {date_range_text(last, month='M')}"
+        dates = _("from %(date_range_text)s to %(date_range_text_2)s") % {
+            "date_range_text": date_range_text(first, month="M"),
+            "date_range_text_2": date_range_text(last, month="M"),
+        }
     if not has_holiday_list(country, first=first, last=last):
-        return f"We have no holiday list for {there} for these dates yet."
-    holidays = "holiday" if first == last else "holidays"
+        return _("We have no holiday list for %(there)s for these dates yet.") % {
+            "there": of_place(country.name)
+        }
     if city is not None:
-        return f"No public {holidays} in {city.name} {dates}."
-    text = f"No national {holidays} in {there} {dates}."
+        return _("No public holidays %(name)s %(dates)s.") % {
+            "name": in_place(city.name),
+            "dates": dates,
+        }
+    text = _("No national holidays %(there)s %(dates)s.") % {
+        "there": in_place(country.name),
+        "dates": dates,
+    }
     if any(code == country.iso2 for code, _city in CITY_HOLIDAY_REGIONS):
-        text += " Some regions have holidays of their own."
+        text += _(" Some regions have holidays of their own.")
     return text
 
 
@@ -58,8 +68,8 @@ def _share_of_stay(found: list[PublicHolidayContextItem], *, first: date, last: 
     if len(days) < 3 or len(days) * 3 < stay:
         return ""
     if len(days) == stay:
-        return f"All {stay} days fall on a holiday. "
-    return f"{len(days)} of the {stay} days fall on a holiday. "
+        return _("All %(stay)s days fall on a holiday. ") % {"stay": stay}
+    return _("%(len)s of the %(stay)s days fall on a holiday. ") % {"len": len(days), "stay": stay}
 
 
 def build_trip_holidays(scenario: SavedScenario, *, as_of: date) -> dict[str, object] | None:
@@ -105,12 +115,12 @@ def build_trip_holidays(scenario: SavedScenario, *, as_of: date) -> dict[str, ob
     ]
     return {
         "facts": {"rows": rows, "sources": fact_sources(rows)} if rows else None,
-        "text": f"{_share_of_stay(found, first=first, last=last)}Shops, banks and offices "
-        "may be closed or keep shorter hours."
+        "text": _("%(share_of_stay)sShops, banks and offices may be closed or keep shorter hours.")
+        % {"share_of_stay": _share_of_stay(found, first=first, last=last)}
         if rows
         else _nothing_found(country, city, first=first, last=reviewed),
-        "truncated": "We looked at the first 90 days, "
-        f"{date_range_text(first, reviewed, month='M')}."
+        "truncated": _("We looked at the first 90 days, %(date_range_text)s.")
+        % {"date_range_text": date_range_text(first, reviewed, month="M")}
         if last > reviewed
         else "",
     }

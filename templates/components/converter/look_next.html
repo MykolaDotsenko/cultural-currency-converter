@@ -1,5 +1,6 @@
+{% load country_names i18n %}
 <section class="qa-look-next" data-look-next aria-labelledby="look-next-title">
-  <h3 id="look-next-title">Where to look next</h3>
+  <h3 id="look-next-title">{% translate "Where to look next" %}</h3>
   <ul class="qa-look-next__places">
     {% for place in look_next %}
       <li class="qa-look-next__place" data-look-next-reason="{{ place.kind }}">
@@ -8,12 +9,12 @@
         {% endif %}
         <div class="qa-look-next__text">
           <h4>
-            {{ place.name }} <span>{{ place.country_name }}</span>
+            {{ place.name|local_name }} <span>{{ place.country_name|local_name }}</span>
           </h4>
           <p>{{ place.reason }}</p>
           {% if place.evidence %}
             <p class="qa-place-value__evidence">
-              Prices checked:
+              {% translate "Prices checked:" %}
               {% for item in place.evidence %}
                 <a href="{{ item.url }}">{{ item.label }}</a>{% if not forloop.last %}; {% endif %}
               {% endfor %}

@@ -1,54 +1,56 @@
+{% load i18n %}
 <section class="qa-money-studio"
          data-money-studio
          aria-labelledby="money-studio-title">
   <div class="qa-money-studio__heading">
     <div>
-      <p class="qa-foundation-kicker">Beyond the conversion</p>
-      <h2 id="money-studio-title">Go further with your money.</h2>
-      <p>Plan a trip, compare two places, price a purchase or see how people pay somewhere new.</p>
+      <p class="qa-foundation-kicker">{% translate "Beyond the conversion" %}</p>
+      <h2 id="money-studio-title">{% translate "Go further with your money." %}</h2>
+      <p>{% translate "Plan a trip, compare two places, price a purchase or see how people pay somewhere new." %}</p>
     </div>
     <a class="qa-money-studio__saved" href="{% url 'saved_state' %}">
-      Open what you saved <span aria-hidden="true">↗</span>
+      {% translate "Open what you saved" %} <span aria-hidden="true">↗</span>
     </a>
   </div>
-  <nav class="qa-money-studio__routes" aria-label="Travel money tools">
+  <nav class="qa-money-studio__routes"
+       aria-label="{% translate 'Travel money tools' %}">
     <a class="qa-money-studio__route qa-money-studio__route--featured"
        data-money-studio-action="destination"
        href="{% url 'destination_mode' %}">
-      <span class="qa-money-studio__number">Before you go</span>
-      <span class="qa-money-studio__title">Plan a destination</span>
+      <span class="qa-money-studio__number">{% translate "Before you go" %}</span>
+      <span class="qa-money-studio__title">{% translate "Plan a destination" %}</span>
       <span class="qa-money-studio__description">
-        Pick a country or city. See your money in its currency and what it buys.
+        {% translate "Pick a country or city. See your money in its currency and what it buys." %}
       </span>
       <span class="qa-money-studio__arrow" aria-hidden="true">↗</span>
     </a>
     <a class="qa-money-studio__route"
        data-money-studio-action="compare"
        href="{% url 'destination_comparison' %}">
-      <span class="qa-money-studio__number">Make a choice</span>
-      <span class="qa-money-studio__title">Compare places</span>
+      <span class="qa-money-studio__number">{% translate "Make a choice" %}</span>
+      <span class="qa-money-studio__title">{% translate "Compare places" %}</span>
       <span class="qa-money-studio__description">
-        Take one budget to two places and see what a day costs in each.
+        {% translate "Take one budget to two places and see what a day costs in each." %}
       </span>
       <span class="qa-money-studio__arrow" aria-hidden="true">↗</span>
     </a>
     <a class="qa-money-studio__route"
        data-money-studio-action="shopping"
        href="{% url 'shopping_calculation' %}">
-      <span class="qa-money-studio__number">Before you buy</span>
-      <span class="qa-money-studio__title">Shop across borders</span>
+      <span class="qa-money-studio__number">{% translate "Before you buy" %}</span>
+      <span class="qa-money-studio__title">{% translate "Shop across borders" %}</span>
       <span class="qa-money-studio__description">
-        See what a foreign price comes to at home, with shipping and card fees.
+        {% translate "See what a foreign price comes to at home, with shipping and card fees." %}
       </span>
       <span class="qa-money-studio__arrow" aria-hidden="true">↗</span>
     </a>
     <a class="qa-money-studio__route"
        data-money-studio-action="explore"
        href="{% url 'explore' %}">
-      <span class="qa-money-studio__number">Understand the place</span>
-      <span class="qa-money-studio__title">Explore local value</span>
+      <span class="qa-money-studio__number">{% translate "Understand the place" %}</span>
+      <span class="qa-money-studio__title">{% translate "Explore local value" %}</span>
       <span class="qa-money-studio__description">
-        Everyday prices, how people pay and what to tip, country by country.
+        {% translate "Everyday prices, how people pay and what to tip, country by country." %}
       </span>
       <span class="qa-money-studio__arrow" aria-hidden="true">↗</span>
     </a>

@@ -1,10 +1,13 @@
+{% load country_names i18n %}
 <li class="qa-where__row{% if row.is_home %} qa-where__row--home{% endif %}"
     data-where-row="{{ row.token }}">
   <h3>
-    <a href="{{ row.url }}">{{ row.name }}</a>
+    <a href="{{ row.url }}">{{ row.name|local_name }}</a>
     <small>
-      {{ row.country_name }}
-      {% if row.is_home %}· you live here{% endif %}
+      {{ row.country_name|local_name }}
+      {% if row.is_home %}
+        {% translate "· you live here" %}
+      {% endif %}
     </small>
   </h3>
   <p class="qa-where__answer">
@@ -23,7 +26,7 @@
     <rect class="qa-where__here" x="{{ row.bar.here.start }}" y="3" width="{{ row.bar.here.width }}" height="6" />
   </svg>
   <p class="qa-where__why">
-    {{ row.local }}{% if row.own %}, about {{ row.own }}{% endif %}
+    {{ row.local }}{% if row.own %}{% blocktranslate trimmed with own=row.own %}, about {{ own }}{% endblocktranslate %}{% endif %}
     {% if row.surprise %}<strong>{{ row.surprise }}</strong>{% endif %}
   </p>
 </li>

@@ -1,22 +1,25 @@
 {% extends "base.html" %}
-{% block title %}Daily budget · Cultural Currency Converter{% endblock %}
+{% load i18n %}
+{% block title %}
+  {% translate "Daily budget · Cultural Currency Converter" %}
+{% endblock %}
 {% block head_meta %}
   <meta name="robots" content="noindex">
   <meta name="description"
-        content="Choose what you buy on a usual day and see how far your money goes in another place.">
+        content="{% translate 'Choose what you buy on a usual day and see how far your money goes in another place.' %}">
 {% endblock %}
 {% block content %}
   <section class="qa-foundation-intro"
            aria-labelledby="budget-interpretation-page-title">
-    <p class="qa-foundation-kicker">Daily budget</p>
-    <h1 id="budget-interpretation-page-title">Build your own day, not an average one.</h1>
+    <p class="qa-foundation-kicker">{% translate "Daily budget" %}</p>
+    <h1 id="budget-interpretation-page-title">{% translate "Build your own day, not an average one." %}</h1>
     <p class="qa-foundation-lede">
-      Choose the days, the people and what you buy. When we do not have a checked price, we say
-      so instead of guessing.
+      {% translate "Choose the days, the people and what you buy. When we do not have a checked price, we say so instead of guessing." %}
     </p>
   </section>
   <div id="budget-interpretation-region">
     {% include "components/converter/budget_interpretation.html" %}
   </div>
-  <p><a class="qa-secondary-button" href="{% url 'converter' %}">Back to converter</a></p>
+  <p><a class="qa-secondary-button"
+   href="{% url 'converter' %}">{% translate "Back to converter" %}</a></p>
 {% endblock %}

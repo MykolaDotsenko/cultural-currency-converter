@@ -12,9 +12,11 @@ from django.http import Http404, HttpRequest, HttpResponse
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_GET
 
-from apps.common.country_text import country_in_sentence
+from apps.common.country_text import with_article
 from apps.countries.models import Currency
 from apps.countries.place_photos import chosen_photo
 from apps.countries.share_picture import (
@@ -33,7 +35,7 @@ from apps.culture.price_list import price_amounts_text
 from apps.culture.services import TypicalPriceContext
 from apps.culture.trip_in_year_presentation import photo_file
 
-_BRAND = "Cultural Currency"
+_BRAND = gettext_lazy("Cultural Currency")
 _YEAR = re.compile(r"[12][0-9]{3}")
 
 
@@ -76,8 +78,8 @@ def _guide(
     shown = tuple(prices)[:3]
     seen = max((price.observed_at for price in shown), default=None)
     return _picture(
-        kicker="Money guide",
-        title="How money works in",
+        kicker=_("Money guide"),
+        title=_("How money works in"),
         figure=place,
         lines=(
             *(
@@ -86,7 +88,10 @@ def _guide(
             ),
         )
         or (f"Currency: {currency_name}",),
-        footnote=f"Prices seen by {date_format(seen, 'j M Y')}. {_BRAND}" if seen else _BRAND,
+        footnote=_("Prices seen by %(date_format)s. %(BRAND)s")
+        % {"date_format": date_format(seen, "j M Y"), "BRAND": _BRAND}
+        if seen
+        else _BRAND,
         currency_code=currency_code,
         country_code=country_code,
         city_slug=city_slug,
@@ -99,7 +104,7 @@ def country_picture(request: HttpRequest, country_code: str) -> HttpResponse:
     if profile is None:
         raise Http404("There is no guide to draw.")
     return _guide(
-        country_in_sentence(profile.country_name),
+        with_article(profile.country_name),
         profile.currency_name,
         profile.prices,
         currency_code=profile.currency_code,
@@ -130,11 +135,11 @@ def currency_picture(request: HttpRequest, currency_code: str) -> HttpResponse:
         raise Http404("There is no story to draw.")
     stories = currency_stories((currency.code,))[currency.code]
     return _picture(
-        kicker="The story behind the money",
-        title="The story of the",
+        kicker=_("The story behind the money"),
+        title=_("The story of the"),
         figure=stories.name,
         lines=(stories.lead.title,) if stories.lead else (),
-        footnote=f"Every story names its source. {_BRAND}",
+        footnote=_("Every story names its source. %(BRAND)s") % {"BRAND": _BRAND},
         currency_code=currency.code,
         country_code=places[0].iso2,
     )

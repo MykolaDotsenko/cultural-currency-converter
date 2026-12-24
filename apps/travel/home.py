@@ -11,6 +11,7 @@ from django.db import DatabaseError
 from django.db.models import Q, Sum
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from apps.common.number_text import group_thousands
 from apps.countries.theme_profiles import country_theme_key
@@ -92,27 +93,27 @@ class ReturningTripHome:
     @property
     def kicker(self) -> str:
         if self.schedule.state is TripScheduleState.ACTIVE:
-            return "Active trip"
+            return _("Active trip")
         if self.schedule.state is TripScheduleState.STARTED:
-            return "Trip started"
-        return "Upcoming trip"
+            return _("Trip started")
+        return _("Upcoming trip")
 
     @property
     def timing_label(self) -> str:
         if self.schedule.state is TripScheduleState.ACTIVE:
-            return "Your trip is on."
+            return _("Your trip is on.")
         if self.schedule.state is TripScheduleState.STARTED:
-            return "Your trip has started."
+            return _("Your trip has started.")
         days = self.schedule.days_until_start or 0
         if days == 1:
-            return "Starts tomorrow."
-        return f"Starts in {days} days."
+            return _("Starts tomorrow.")
+        return _("Starts in %(days)s days.") % {"days": days}
 
     @property
     def primary_action_label(self) -> str:
         if self.schedule.state in {TripScheduleState.ACTIVE, TripScheduleState.STARTED}:
-            return "Check trip budget"
-        return "Before you go"
+            return _("Check trip budget")
+        return _("Before you go")
 
     @property
     def primary_action_url(self) -> str:
@@ -127,8 +128,8 @@ class ReturningTripHome:
     @property
     def budget_day_label(self) -> str:
         if self.schedule.state is TripScheduleState.UPCOMING:
-            return "per day"
-        return "per day left"
+            return _("per day")
+        return _("per day left")
 
     @property
     def latest_price_observed_at(self) -> date | None:
@@ -150,10 +151,16 @@ class ReturningTripHome:
         currency = self.scenario.destination_currency.code
         difference = group_thousands(_decimal_text(abs(comparison.output_amount_difference)))
         if comparison.direction is ScenarioRateDirection.HIGHER:
-            return f"{difference} {currency} more"
+            return _("%(difference)s %(currency)s more") % {
+                "difference": difference,
+                "currency": currency,
+            }
         if comparison.direction is ScenarioRateDirection.LOWER:
-            return f"{difference} {currency} less"
-        return "The same amount"
+            return _("%(difference)s %(currency)s less") % {
+                "difference": difference,
+                "currency": currency,
+            }
+        return _("The same amount")
 
 
 def _decimal_text(value: Decimal) -> str:

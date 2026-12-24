@@ -1,14 +1,14 @@
-{% load country_names engraving partials travel_notices %}
+{% load country_names engraving i18n partials travel_notices %}
 <section id="converter-panel"
          class="qa-workspace qa-current-converter"
          aria-labelledby="current-converter-title">
   <div class="qa-workspace__heading qa-visually-hidden">
-    <h2 id="current-converter-title">Currency converter</h2>
+    <h2 id="current-converter-title">{% translate "Currency converter" %}</h2>
   </div>
   {% if not reference_data_ready %}
     <div class="qa-inline-alert qa-inline-alert--error" role="alert">
-      <h3>Reference data is not ready.</h3>
-      <p>Load the country and currency reference data before using the converter.</p>
+      <h3>{% translate "Reference data is not ready." %}</h3>
+      <p>{% translate "Load the country and currency reference data before using the converter." %}</p>
     </div>
   {% endif %}
   {% if conversion_error %}
@@ -19,7 +19,7 @@
               type="submit"
               form="current-conversion-form"
               name="action"
-              value="retry">Retry reference rate</button>
+              value="retry">{% translate "Retry reference rate" %}</button>
     </div>
   {% endif %}
   {% if error_summary %}
@@ -27,7 +27,7 @@
          id="conversion-error-summary"
          role="alert"
          tabindex="-1">
-      <h3>Check these fields</h3>
+      <h3>{% translate "Check these fields" %}</h3>
       <ul class="qa-error-summary">
         {% for item in error_summary %}
           <li>
@@ -55,7 +55,8 @@
     {{ form.destination_city_slug }}
     <div class="qa-workspace__amount">
       <div class="qa-field{% if form.amount.errors %} qa-field--error{% endif %}">
-        <label class="qa-field__label" for="{{ form.amount.id_for_label }}">Amount</label>
+        <label class="qa-field__label"
+               for="{{ form.amount.id_for_label }}">{% translate "Amount" %}</label>
         <div class="qa-amount-control">
           <input class="qa-amount-control__input"
                  id="{{ form.amount.id_for_label }}"
@@ -78,7 +79,8 @@
             {{ form.amount.errors.0 }}
           </p>
         {% else %}
-          <p class="qa-field__message" id="amount-hint">Use a decimal point or comma.</p>
+          <p class="qa-field__message"
+             id="amount-hint">{% translate "Use a decimal point or comma." %}</p>
         {% endif %}
       </div>
     </div>
@@ -89,13 +91,13 @@
                data-scene-country="{{ source.country_code }}"
                aria-labelledby="current-source-title">
         <div class="qa-country-plate">
-          <p class="qa-workspace__role" id="current-source-title">Source</p>
+          <p class="qa-workspace__role" id="current-source-title">{% translate "Source" %}</p>
           <div class="qa-selection-fallback"
                data-native-selection="source"
                data-has-errors="{% if form.source_country.errors or form.source_currency.errors %}true{% else %}false{% endif %}">
             <div class="qa-field">
               <label class="qa-field__label"
-                     for="{{ form.source_country.id_for_label }}">Source country</label>
+                     for="{{ form.source_country.id_for_label }}">{% translate "Source country" %}</label>
               {{ form.source_country }}
               {% if form.source_country.errors %}
                 <p class="qa-field__message qa-field__message--error"
@@ -104,7 +106,7 @@
             </div>
             <div class="qa-field">
               <label class="qa-field__label" for="{{ form.source_currency.id_for_label }}">
-                Source currency
+                {% translate "Source currency" %}
               </label>
               {{ form.source_currency }}
               {% if form.source_currency.errors %}
@@ -120,11 +122,11 @@
                   data-picker-trigger="source"
                   aria-haspopup="dialog"
                   aria-expanded="false"
-                  aria-label="Change source country or currency. Current source: {{ source.country_name }}, {{ source.currency_name }}{% if source.currency_code %} {{ source.currency_code }}{% endif %}.">
+                  aria-label="{% blocktranslate trimmed with country_name=source.country_name|local_name currency_name=source.currency_name|local_name %}Change source country or currency. Current source: {{ country_name }}, {{ currency_name }}{% endblocktranslate %}{% if source.currency_code %} {{ source.currency_code }}{% endif %}.">
             <span class="qa-selector-trigger__copy">
-              <span class="qa-selector-trigger__country">{{ source.country_name }}</span>
+              <span class="qa-selector-trigger__country">{{ source.country_name|local_name }}</span>
               <span class="qa-selector-trigger__currency">
-                {{ source.currency_name }}{% if source.currency_code %} · {{ source.currency_code }}{% endif %}
+                {{ source.currency_name|local_name }}{% if source.currency_code %} · {{ source.currency_code }}{% endif %}
               </span>
             </span>
             <span class="qa-selector-trigger__chevron" aria-hidden="true">
@@ -136,7 +138,7 @@
               <div class="qa-country-preview__copy"
                    data-country-atmosphere
                    {% if source.scene %}hidden{% endif %}>
-                <span class="qa-country-preview__label">Place atmosphere</span>
+                <span class="qa-country-preview__label">{% translate "Place atmosphere" %}</span>
                 <p>{{ source.atmosphere|capfirst }}</p>
                 {% if source.editorial_cue %}
                   <span>{{ source.editorial_cue|capfirst }}</span>
@@ -149,9 +151,9 @@
                    hx-target="#money-culture-story-slot"
                    hx-swap="innerHTML"
                    hx-sync="#money-culture-story-slot:replace"
-                   aria-label="Open culture and currency insight">
+                   aria-label="{% translate 'Open culture and currency insight' %}">
                   <span aria-hidden="true">?</span>
-                  <span>Culture</span>
+                  <span>{% translate "Culture" %}</span>
                 </a>
               {% endif %}
             </div>
@@ -165,7 +167,7 @@
                 type="submit"
                 name="action"
                 value="swap"
-                aria-label="Swap source and destination">
+                aria-label="{% translate 'Swap source and destination' %}">
           {% include "components/icons/swap.html" %}
         </button>
       </div>
@@ -175,13 +177,14 @@
                data-scene-country="{{ destination.country_code }}"
                aria-labelledby="current-destination-title">
         <div class="qa-country-plate">
-          <p class="qa-workspace__role" id="current-destination-title">Destination</p>
+          <p class="qa-workspace__role"
+             id="current-destination-title">{% translate "Destination" %}</p>
           <div class="qa-selection-fallback"
                data-native-selection="destination"
                data-has-errors="{% if form.destination_country.errors or form.destination_currency.errors %}true{% else %}false{% endif %}">
             <div class="qa-field">
               <label class="qa-field__label"
-                     for="{{ form.destination_country.id_for_label }}">Destination country</label>
+                     for="{{ form.destination_country.id_for_label }}">{% translate "Destination country" %}</label>
               {{ form.destination_country }}
               {% if form.destination_country.errors %}
                 <p class="qa-field__message qa-field__message--error"
@@ -190,7 +193,7 @@
             </div>
             <div class="qa-field">
               <label class="qa-field__label"
-                     for="{{ form.destination_currency.id_for_label }}">Destination currency</label>
+                     for="{{ form.destination_currency.id_for_label }}">{% translate "Destination currency" %}</label>
               {{ form.destination_currency }}
               {% if form.destination_currency.errors %}
                 <p class="qa-field__message qa-field__message--error"
@@ -205,11 +208,11 @@
                   data-picker-trigger="destination"
                   aria-haspopup="dialog"
                   aria-expanded="false"
-                  aria-label="Change destination country or currency. Current destination: {{ destination.country_name }}, {{ destination.currency_name }}{% if destination.currency_code %} {{ destination.currency_code }}{% endif %}.">
+                  aria-label="{% blocktranslate trimmed with country_name=destination.country_name|local_name currency_name=destination.currency_name|local_name %}Change destination country or currency. Current destination: {{ country_name }}, {{ currency_name }}{% endblocktranslate %}{% if destination.currency_code %} {{ destination.currency_code }}{% endif %}.">
             <span class="qa-selector-trigger__copy">
-              <span class="qa-selector-trigger__country">{{ destination.country_name }}</span>
+              <span class="qa-selector-trigger__country">{{ destination.country_name|local_name }}</span>
               <span class="qa-selector-trigger__currency">
-                {{ destination.currency_name }}{% if destination.currency_code %} · {{ destination.currency_code }}{% endif %}
+                {{ destination.currency_name|local_name }}{% if destination.currency_code %} · {{ destination.currency_code }}{% endif %}
               </span>
             </span>
             <span class="qa-selector-trigger__chevron" aria-hidden="true">
@@ -221,7 +224,7 @@
               <div class="qa-country-preview__copy"
                    data-country-atmosphere
                    {% if destination.scene %}hidden{% endif %}>
-                <span class="qa-country-preview__label">Place atmosphere</span>
+                <span class="qa-country-preview__label">{% translate "Place atmosphere" %}</span>
                 <p>{{ destination.atmosphere|capfirst }}</p>
                 {% if destination.editorial_cue %}
                   <span>{{ destination.editorial_cue|capfirst }}</span>
@@ -234,9 +237,9 @@
                    hx-target="#money-culture-story-slot"
                    hx-swap="innerHTML"
                    hx-sync="#money-culture-story-slot:replace"
-                   aria-label="Open culture and currency insight">
+                   aria-label="{% translate 'Open culture and currency insight' %}">
                   <span aria-hidden="true">?</span>
-                  <span>Culture</span>
+                  <span>{% translate "Culture" %}</span>
                 </a>
               {% endif %}
             </div>
@@ -246,7 +249,7 @@
       </section>
     </div>
     <fieldset class="qa-rate-date">
-      <legend class="qa-field__label">Rate date</legend>
+      <legend class="qa-field__label">{% translate "Rate date" %}</legend>
       <div class="qa-rate-date__choices">
         {% for option in form.rate_mode %}
           <label class="qa-rate-date__choice">
@@ -258,34 +261,34 @@
       <div class="qa-field{% if form.requested_date.errors %} qa-field--error{% endif %}"
            data-historical-date-field>
         <label class="qa-field__label"
-               for="{{ form.requested_date.id_for_label }}">Historical date</label>
+               for="{{ form.requested_date.id_for_label }}">{% translate "Historical date" %}</label>
         {{ form.requested_date }}
         {% if form.requested_date.errors %}
           <p class="qa-field__message qa-field__message--error"
              id="requested_date-error">{{ form.requested_date.errors.0 }}</p>
         {% else %}
           <p class="qa-field__message" id="requested-date-hint">
-            Required only for Historical date. Future dates are not allowed.
+            {% translate "Required only for Historical date. Future dates are not allowed." %}
           </p>
         {% endif %}
       </div>
     </fieldset>
     {% if historical_currency_suggestions %}
       <div class="qa-historical-suggestions"
-           aria-label="Historical currency suggestions">
+           aria-label="{% translate 'Historical currency suggestions' %}">
         {% for side, suggestion in historical_currency_suggestions %}
           <aside class="qa-historical-suggestion">
             <div>
-              <p class="qa-foundation-kicker">Currency era</p>
+              <p class="qa-foundation-kicker">{% translate "Currency era" %}</p>
               <p class="qa-historical-suggestion__title">
-                {{ suggestion.country_name }} used {{ suggestion.suggested_currency_name }}
-                ({{ suggestion.suggested_currency_code }}) on
-                {{ suggestion.selected_date|date:"j M Y" }}.
+                {% blocktranslate trimmed with country_name=suggestion.country_name|local_name suggested_currency_name=suggestion.suggested_currency_name|local_name suggested_currency_code=suggestion.suggested_currency_code selected_date=suggestion.selected_date|date:"j M Y" %}
+                  {{ country_name }} used {{ suggested_currency_name }} ({{ suggested_currency_code }}) on {{ selected_date }}.
+                {% endblocktranslate %}
               </p>
               <p class="qa-field__message">
-                Your explicit {{ suggestion.selected_currency_code }} selection has not been changed.
-                Choose the historical currency only if you want this side of the conversion to use the
-                canonical currency era for that date.
+                {% blocktranslate trimmed with selected_currency_code=suggestion.selected_currency_code %}
+                  Your explicit {{ selected_currency_code }} selection has not been changed. Choose the historical currency only if you want this side of the conversion to use the canonical currency era for that date.
+                {% endblocktranslate %}
               </p>
             </div>
             <div class="qa-historical-suggestion__actions">
@@ -293,11 +296,12 @@
                       type="submit"
                       name="historical_currency_action"
                       value="{{ side }}:{{ suggestion.suggested_currency_code }}">
-                Use {{ suggestion.suggested_currency_code }} for
-                {{ suggestion.selected_date|date:"j M Y" }}
+                {% blocktranslate trimmed with suggested_currency_code=suggestion.suggested_currency_code selected_date=suggestion.selected_date|date:"j M Y" %}
+                  Use {{ suggested_currency_code }} for {{ selected_date }}
+                {% endblocktranslate %}
               </button>
               <details class="qa-source-details">
-                <summary>Era source &amp; scope</summary>
+                <summary>{% translate "Era source &amp; scope" %}</summary>
                 <p>{{ suggestion.source }}</p>
               </details>
             </div>
@@ -313,15 +317,15 @@
     <div class="qa-workspace__action">
       <span id="conversion-loading"
             class="qa-loading-indicator htmx-indicator"
-            aria-live="polite">Updating reference rate…</span>
+            aria-live="polite">{% translate "Updating reference rate…" %}</span>
       <button class="qa-primary-button"
               type="submit"
               {% if not reference_data_ready %}disabled{% endif %}>
-        <span>Convert</span>
+        <span>{% translate "Convert" %}</span>
       </button>
     </div>
     <p class="qa-scene-credits">
-      <span>Photos</span>
+      <span>{% translate "Photos" %}</span>
       <a data-scene-credit="source"
          href="{{ source.scene.source_url }}"
          rel="noopener"
@@ -337,28 +341,28 @@
       {% if result_component %}
         <p class="qa-result-update-note"
            data-previous-result-note
-           hidden>Previous result — waiting for a successful update.</p>
+           hidden>{% translate "Previous result — waiting for a successful update." %}</p>
         <div class="qa-note-plate"
              {% if destination.theme %}data-country-theme="{{ destination.theme }}"{% endif %}>
           {% engraving destination.currency_code "note" %}
           <div class="qa-bilateral-result"
                data-bilateral-route
                role="group"
-               aria-label="Conversion context">
+               aria-label="{% translate 'Conversion context' %}">
             <div class="qa-bilateral-result__side qa-bilateral-result__side--source"
                  {% if source.theme %}data-country-theme="{{ source.theme }}"{% endif %}>
-              <span class="qa-bilateral-result__role">Source</span>
+              <span class="qa-bilateral-result__role">{% translate "Source" %}</span>
               <strong class="qa-bilateral-result__place">
-                {% if source.country_code %}{{ source.country_name }}{% else %}Source currency{% endif %}
+                {% if source.country_code %}{{ source.country_name|local_name }}{% else %}{% translate "Source currency" %}{% endif %}
               </strong>
               <span class="qa-bilateral-result__currency">{{ source.currency_code }}</span>
             </div>
             <span class="qa-bilateral-result__connector" aria-hidden="true"></span>
             <div class="qa-bilateral-result__side qa-bilateral-result__side--destination"
                  {% if destination.theme %}data-country-theme="{{ destination.theme }}"{% endif %}>
-              <span class="qa-bilateral-result__role">Destination</span>
+              <span class="qa-bilateral-result__role">{% translate "Destination" %}</span>
               <strong class="qa-bilateral-result__place">
-                {% if destination.country_code %}{{ destination.country_name }}{% else %}Destination currency{% endif %}
+                {% if destination.country_code %}{{ destination.country_name|local_name }}{% else %}{% translate "Destination currency" %}{% endif %}
               </strong>
               <span class="qa-bilateral-result__currency">{{ destination.currency_code }}</span>
             </div>
@@ -374,7 +378,7 @@
         {% if result_component.next_steps %}
           <nav class="qa-next-steps"
                data-conversion-next-steps
-               aria-label="Next steps from this conversion">
+               aria-label="{% translate 'Next steps from this conversion' %}">
             {% for step in result_component.next_steps %}
               <a class="qa-secondary-button"
                  data-decision-kind="{{ step.kind }}"
@@ -386,12 +390,18 @@
           {% if destination_context_component %}
             {% if not everyday_rows and not result_component.paying_tips %}
               <p class="qa-place-value__empty">
-                We have no reviewed everyday prices or payment advice for {{ destination.country_name|in_sentence }} yet.
+                {% blocktranslate trimmed with country_name=destination.country_name|of_place %}
+                  We have no reviewed everyday prices or payment advice for {{ country_name }} yet.
+                {% endblocktranslate %}
               </p>
             {% endif %}
             <details class="qa-progressive-disclosure qa-progressive-disclosure--context"
                      id="local-context-details">
-              <summary>More about money in {{ destination.country_name|in_sentence }}</summary>
+              <summary>
+                {% blocktranslate trimmed with in_country_name=destination.country_name|in_place %}
+                  More about money {{ in_country_name }}
+                {% endblocktranslate %}
+              </summary>
               {% include "components/culture/destination_context.html" with component=destination_context_component %}
             </details>
           {% elif result_component.destination_context_state == "degraded" %}
@@ -405,18 +415,17 @@
         {% if result_component.ai_explanation %}
           <div class="qa-ai-explanation-entry">
             <div>
-              <p class="qa-foundation-kicker">Optional AI</p>
-              <h3>Useful next questions</h3>
+              <p class="qa-foundation-kicker">{% translate "Optional AI" %}</p>
+              <h3>{% translate "Useful next questions" %}</h3>
               <p>
-                Pick a question about this conversion. The answer uses only the facts shown here
-                and never changes the rate.
+                {% translate "Pick a question about this conversion. The answer uses only the facts shown here and never changes the rate." %}
               </p>
             </div>
             <input type="hidden"
                    name="explanation_token"
                    value="{{ result_component.ai_explanation.token }}">
             <div class="qa-result-actions"
-                 aria-label="Suggested explanation questions">
+                 aria-label="{% translate 'Suggested explanation questions' %}">
               {% for prompt in result_component.ai_explanation.prompts %}
                 <button class="qa-secondary-button"
                         type="submit"
@@ -439,7 +448,7 @@
           <div class="qa-ai-explanation-status">
             <span id="explanation-loading"
                   class="qa-loading-indicator htmx-indicator"
-                  aria-hidden="true">Generating optional explanation…</span>
+                  aria-hidden="true">{% translate "Generating optional explanation…" %}</span>
             <p id="explanation-client-status"
                class="qa-field__message"
                tabindex="-1"></p>
@@ -459,7 +468,7 @@
             <button class="qa-secondary-button"
                     type="submit"
                     name="action"
-                    value="retry">Retry reference rate</button>
+                    value="retry">{% translate "Retry reference rate" %}</button>
           </div>
         {% endif %}
         {% if result_component.money_culture_story %}
@@ -467,13 +476,17 @@
                    aria-labelledby="money-culture-entry-title">
             <div class="qa-cultural-portal__copy">
               {% if result_component.currency_story %}
-                <p class="qa-foundation-kicker">The {{ result_component.currency_story.name }}</p>
+                <p class="qa-foundation-kicker">
+                  {% blocktranslate trimmed with name=result_component.currency_story.name|local_name %}
+                    The {{ name }}
+                  {% endblocktranslate %}
+                </p>
                 <h3 id="money-culture-entry-title">{{ result_component.currency_story.lead.title }}</h3>
                 <p>{{ result_component.currency_story.lead.text }}</p>
                 {% include "components/culture/story_sources.html" with sources=result_component.currency_story.lead.sources checked="" %}
               {% else %}
-                <h3 id="money-culture-entry-title">The money behind the number</h3>
-                <p>What people there pay with now, and what they used before.</p>
+                <h3 id="money-culture-entry-title">{% translate "The money behind the number" %}</h3>
+                <p>{% translate "What people there pay with now, and what they used before." %}</p>
               {% endif %}
               {% if result_component.time_machine %}
                 <p>
@@ -486,7 +499,7 @@
                hx-get="{{ result_component.money_culture_story.href }}"
                hx-target="#money-culture-story-slot"
                hx-swap="innerHTML"
-               hx-sync="#money-culture-story-slot:replace">More about this money</a>
+               hx-sync="#money-culture-story-slot:replace">{% translate "More about this money" %}</a>
           </section>
           <div id="money-culture-story-slot"></div>
         {% endif %}
@@ -495,16 +508,16 @@
             <section class="qa-historical-trend-entry"
                      aria-labelledby="historical-trend-entry-title">
               <div>
-                <p class="qa-foundation-kicker">Historical context</p>
-                <h3 id="historical-trend-entry-title">See this rate in the past</h3>
-                <p>Inspect a bounded reference-rate series ending at the actual observation used.</p>
+                <p class="qa-foundation-kicker">{% translate "Historical context" %}</p>
+                <h3 id="historical-trend-entry-title">{% translate "See this rate in the past" %}</h3>
+                <p>{% translate "Inspect a bounded reference-rate series ending at the actual observation used." %}</p>
               </div>
               <a class="qa-secondary-button"
                  href="{% url 'historical_series' %}?base={{ trend.base_currency }}&quote={{ trend.quote_currency }}&selected_date={{ trend.selected_date_iso }}&requested_date={{ trend.requested_date_iso }}&amount={{ trend.amount }}&period=1y"
                  hx-get="{% url 'historical_series' %}?base={{ trend.base_currency }}&quote={{ trend.quote_currency }}&selected_date={{ trend.selected_date_iso }}&requested_date={{ trend.requested_date_iso }}&amount={{ trend.amount }}&period=1y"
                  hx-target="#historical-trend-slot"
                  hx-swap="innerHTML"
-                 hx-sync="#historical-trend-slot:replace">View historical trend</a>
+                 hx-sync="#historical-trend-slot:replace">{% translate "View historical trend" %}</a>
             </section>
             <div id="historical-trend-slot"></div>
           {% endwith %}
@@ -514,13 +527,14 @@
             <section class="qa-current-context-entry"
                      aria-labelledby="current-destination-context-entry-title">
               <div>
-                <p class="qa-foundation-kicker">Today’s travel context</p>
+                <p class="qa-foundation-kicker">{% translate "Today’s travel context" %}</p>
                 <h3 id="current-destination-context-entry-title">
-                  See current local context for {{ current_context.country_name|in_sentence }}
+                  {% blocktranslate trimmed with country_name=current_context.country_name|of_place %}
+                    See current local context for {{ country_name }}
+                  {% endblocktranslate %}
                 </h3>
                 <p>
-                  Current payment guidance and same-currency price observations are separate from
-                  this historical FX result. They are not historical purchasing power.
+                  {% translate "Current payment guidance and same-currency price observations are separate from this historical FX result. They are not historical purchasing power." %}
                 </p>
               </div>
               <a class="qa-secondary-button"
@@ -528,7 +542,7 @@
                  hx-get="{{ current_context.href }}"
                  hx-target="#current-destination-context-slot"
                  hx-swap="innerHTML"
-                 hx-sync="#current-destination-context-slot:replace">See today’s travel context</a>
+                 hx-sync="#current-destination-context-slot:replace">{% translate "See today’s travel context" %}</a>
             </section>
             <div id="current-destination-context-slot"></div>
           {% endwith %}
@@ -544,9 +558,9 @@
                data-source-currency="{{ local.source_currency }}"
                data-destination-currency="{{ local.destination_currency }}"
                data-source-country="{{ local.source_country }}"
-               data-source-country-name="{{ local.source_country_name }}"
+               data-source-country-name="{{ local.source_country_name|local_name }}"
                data-destination-country="{{ local.destination_country }}"
-               data-destination-country-name="{{ local.destination_country_name }}"
+               data-destination-country-name="{{ local.destination_country_name|local_name }}"
                data-rate-mode="{{ local.rate_mode }}"
                data-requested-date="{{ local.requested_date }}"
                data-effective-date="{{ local.effective_date }}"
@@ -561,7 +575,11 @@
                         {% if account_favourite_saved %}disabled{% endif %}>
                   {% include "components/icons/bookmark.html" %}
                   <span data-save-pair-label>
-                    {% if account_favourite_saved %}Saved to account{% else %}Save to account{% endif %}
+                    {% if account_favourite_saved %}
+                      {% translate "Saved to account" %}
+                    {% else %}
+                      {% translate "Save to account" %}
+                    {% endif %}
                   </span>
                 </button>
               {% else %}
@@ -572,14 +590,15 @@
                         aria-pressed="false"
                         hidden>
                   {% include "components/icons/bookmark.html" %}
-                  <span data-save-pair-label>Save pair</span>
+                  <span data-save-pair-label>{% translate "Save pair" %}</span>
                 </button>
               {% endif %}
               {% if result_component.share_conversion %}
                 <a class="qa-secondary-button"
                    href="{{ result_component.share_conversion.href }}">{{ result_component.share_conversion.label }}</a>
               {% endif %}
-              <a class="qa-secondary-button" href="{% url 'saved_state' %}">Saved &amp; recent</a>
+              <a class="qa-secondary-button"
+                 href="{% url 'saved_state' %}">{% translate "Saved &amp; recent" %}</a>
             </div>
             <p class="qa-local-save-control__status"
                data-save-pair-status
@@ -589,8 +608,8 @@
         {% endwith %}
       {% else %}
         <div class="qa-result qa-result--empty">
-          <h2 class="qa-result__title">Ready when you are.</h2>
-          <p>Two countries. Two worlds. One conversion experience.</p>
+          <h2 class="qa-result__title">{% translate "Ready when you are." %}</h2>
+          <p>{% translate "Two countries. Two worlds. One conversion experience." %}</p>
         </div>
       {% endif %}
     </div>
@@ -602,13 +621,13 @@
     <section class="qa-advanced-planning"
              aria-labelledby="advanced-planning-title">
       <div class="qa-advanced-planning__heading">
-        <h2 id="advanced-planning-title">Work it out for your trip</h2>
+        <h2 id="advanced-planning-title">{% translate "Work it out for your trip" %}</h2>
       </div>
       {% if result_component.payment_estimate %}
         <details class="qa-planning-tool">
           <summary>
-            <strong>Card and ATM fees</strong>
-            <span>See what is left after the fees you know about.</span>
+            <strong>{% translate "Card and ATM fees" %}</strong>
+            <span>{% translate "See what is left after the fees you know about." %}</span>
           </summary>
           <div id="payment-estimate-region">
             {% include "components/converter/payment_estimate.html" with payment_estimate=result_component.payment_estimate %}
@@ -618,8 +637,8 @@
       {% if result_component.budget_interpretation %}
         <details class="qa-planning-tool">
           <summary>
-            <strong>Daily budget</strong>
-            <span>Spread this amount over your days and travellers.</span>
+            <strong>{% translate "Daily budget" %}</strong>
+            <span>{% translate "Spread this amount over your days and travellers." %}</span>
           </summary>
           <div id="budget-interpretation-region">
             {% include "components/converter/budget_interpretation.html" with budget_interpretation=result_component.budget_interpretation %}

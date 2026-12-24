@@ -1,27 +1,44 @@
+{% load country_names i18n %}
 {# Under a conversion: one answer, a few stays to try, and the way to the whole page. #}
 <div class="qa-enough-short"
      id="enough-short"
      data-enough-level="{{ enough.level }}">
   {% if enough %}
-    <h4>Is it enough?</h4>
+    <h4>{% translate "Is it enough?" %}</h4>
     <p class="qa-enough-short__answer" role="status">
       <strong>{{ enough.word|default:"No answer yet" }}</strong>
-      for {{ enough.stay }} in {{ enough.city }}{% if not enough.aside %}, without your hotel{% endif %}
+      {% blocktranslate trimmed with stay=enough.stay in_city=enough.city|in_place %}
+        for {{ stay }} {{ in_city }}
+      {% endblocktranslate %}
+      {% if not enough.aside %}
+        {% translate ", without your hotel" %}
+      {% endif %}
     </p>
     <p>
       {% if enough.level %}
         {{ enough.note }} {{ enough.lasts }}
       {% else %}
-        We have no checked price for {{ enough.missing }} there, so we do not guess.
+        {% blocktranslate trimmed with missing=enough.missing %}
+          We have no checked price for {{ missing }} there, so we do not guess.
+        {% endblocktranslate %}
       {% endif %}
     </p>
     <p class="qa-enough-short__basis">
-      A day of {{ enough.day }} costs one person {{ enough.cost }}. {% if enough.aside %}Nothing else is counted.{% else %}Flights, sights and shopping are not counted either.{% endif %}
-      {% if enough.stale %}The rate is an older saved one.{% endif %}
+      {% blocktranslate trimmed with day=enough.day cost=enough.cost %}
+        A day of {{ day }} costs one person {{ cost }}.
+      {% endblocktranslate %}
+      {% if enough.aside %}
+        {% translate "Nothing else is counted." %}
+      {% else %}
+        {% translate "Flights, sights and shopping are not counted either." %}
+      {% endif %}
+      {% if enough.stale %}
+        {% translate "The rate is an older saved one." %}
+      {% endif %}
     </p>
     <div class="qa-enough-short__stays"
          role="group"
-         aria-label="Try another stay">
+         aria-label="{% translate 'Try another stay' %}">
       {% for stay in enough.stays %}
         <a id="enough-stay-{{ stay.days }}"
            href="{{ stay.url }}"
@@ -34,10 +51,11 @@
     </div>
     <a class="qa-place-value__link"
        data-enough-link
-       href="{{ enough.url }}">Change the people or the day</a>
+       href="{{ enough.url }}">{% translate "Change the people or the day" %}</a>
   {% else %}
-    <h4>Is it enough?</h4>
-    <p role="status">The answer is not available right now. Your conversion above has not changed.</p>
-    <a class="qa-place-value__link" href="{% url 'is_it_enough' %}">Open the full page</a>
+    <h4>{% translate "Is it enough?" %}</h4>
+    <p role="status">{% translate "The answer is not available right now. Your conversion above has not changed." %}</p>
+    <a class="qa-place-value__link"
+       href="{% url 'is_it_enough' %}">{% translate "Open the full page" %}</a>
   {% endif %}
 </div>

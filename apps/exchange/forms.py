@@ -6,7 +6,10 @@ from decimal import Decimal, InvalidOperation
 from django import forms
 from django.urls import reverse_lazy
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
+from apps.common.country_text import local_name
 from apps.countries.models import City, Country, CountryCurrency, Currency
 from apps.culture.models import TypicalPriceCategory
 from apps.exchange.ask import MAX_QUESTION_LENGTH
@@ -34,8 +37,8 @@ MAX_CONVERSION_AMOUNT = Decimal("1000000000")
 RATE_MODE_LATEST = "latest"
 RATE_MODE_HISTORICAL = "historical"
 RATE_MODE_CHOICES = (
-    (RATE_MODE_LATEST, "Latest available"),
-    (RATE_MODE_HISTORICAL, "Historical date"),
+    (RATE_MODE_LATEST, gettext_lazy("Latest available")),
+    (RATE_MODE_HISTORICAL, gettext_lazy("Historical date")),
 )
 _AMOUNT_PATTERN = re.compile(r"^\d+(?:[.,]\d+)?$")
 _API_PADDED_DECIMAL_PATTERN = re.compile(r"^\d{1,3}\.\d{2}0$")
@@ -73,7 +76,7 @@ def parse_amount_text(value: str, *, minor_units: int) -> Decimal:
             "This amount is ambiguous. Enter it without thousands separators."
         )
     if len(significant_fraction) > minor_units:
-        unit_label = "decimal place" if minor_units == 1 else "decimal places"
+        unit_label = _("decimal place") if minor_units == 1 else _("decimal places")
         raise forms.ValidationError(f"This currency supports at most {minor_units} {unit_label}.")
 
     try:
@@ -146,11 +149,11 @@ def _destination_reference_choices() -> tuple[
             destination_by_token[token] = (city.country, city, currency)
             city_choices.append((token, f"{city.name}, {city.country.name} · {currency.code}"))
 
-    destination_choices: list[object] = [("", "Choose a country or city")]
+    destination_choices: list[object] = [("", _("Choose a country or city"))]
     if city_choices:
-        destination_choices.append(("Cities", city_choices))
+        destination_choices.append((_("Cities"), city_choices))
     if country_choices:
-        destination_choices.append(("Countries", country_choices))
+        destination_choices.append((_("Countries"), country_choices))
 
     return currency_by_code, destination_by_token, currency_choices, destination_choices
 
@@ -211,9 +214,9 @@ def comparison_destination_handoff_supported(country_code: str, city_slug: str =
 class DestinationModeForm(forms.Form):
     """Destination-first entry point that resolves into the canonical converter."""
 
-    amount = forms.CharField(max_length=64, label="Amount")
-    source_currency = forms.ChoiceField(label="Your currency")
-    destination = forms.ChoiceField(label="Where are you going?")
+    amount = forms.CharField(max_length=64, label=gettext_lazy("Amount"))
+    source_currency = forms.ChoiceField(label=gettext_lazy("Your currency"))
+    destination = forms.ChoiceField(label=gettext_lazy("Where are you going?"))
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -302,18 +305,20 @@ class CurrentConversionForm(forms.Form):
         choices=RATE_MODE_CHOICES,
         initial=RATE_MODE_LATEST,
         widget=forms.RadioSelect,
-        label="Rate date",
+        label=gettext_lazy("Rate date"),
     )
     requested_date = forms.DateField(
         required=False,
-        label="Historical date",
+        label=gettext_lazy("Historical date"),
         widget=forms.DateInput(attrs={"type": "date"}),
     )
-    amount = forms.CharField(max_length=64, label="Amount")
-    source_country = forms.ChoiceField(required=False, label="Source country")
-    source_currency = forms.ChoiceField(label="Source currency")
-    destination_country = forms.ChoiceField(required=False, label="Destination country")
-    destination_currency = forms.ChoiceField(label="Destination currency")
+    amount = forms.CharField(max_length=64, label=gettext_lazy("Amount"))
+    source_country = forms.ChoiceField(required=False, label=gettext_lazy("Source country"))
+    source_currency = forms.ChoiceField(label=gettext_lazy("Source currency"))
+    destination_country = forms.ChoiceField(
+        required=False, label=gettext_lazy("Destination country")
+    )
+    destination_currency = forms.ChoiceField(label=gettext_lazy("Destination currency"))
     destination_city_slug = forms.CharField(
         required=False,
         max_length=140,
@@ -365,7 +370,7 @@ class CurrentConversionForm(forms.Form):
         currency_choices = [
             (currency.code, f"{currency.name} · {currency.code}") for currency in currencies
         ]
-        country_choices = [("", "No country context")] + [
+        country_choices = [("", _("No country context"))] + [
             (country.iso2, f"{country.name} · {country.iso2}") for country in countries
         ]
 
@@ -417,9 +422,9 @@ class CurrentConversionForm(forms.Form):
         requested_date = cleaned.get("requested_date")
         if rate_mode == RATE_MODE_HISTORICAL:
             if requested_date is None:
-                self.add_error("requested_date", "Choose a historical date.")
+                self.add_error("requested_date", _("Choose a historical date."))
             elif requested_date > timezone.localdate():
-                self.add_error("requested_date", "Historical date cannot be in the future.")
+                self.add_error("requested_date", _("Historical date cannot be in the future."))
         else:
             cleaned["requested_date"] = None
 
@@ -446,8 +451,11 @@ class CurrentConversionForm(forms.Form):
                     archived_sides.add(side)
                     self.add_error(
                         f"{side}_currency",
-                        f"{currency.name} ({currency.code}) is archived and has no current-market "
-                        "interpretation. Switch Rate date to Historical date to use it.",
+                        _(
+                            "%(name)s (%(code)s) is archived and has no current-market interpretation. Switch "
+                            "Rate date to Historical date to use it."
+                        )
+                        % {"name": local_name(currency.name), "code": currency.code},
                     )
             for side in ("source", "destination"):
                 if side not in archived_sides:
@@ -473,7 +481,7 @@ class CurrentConversionForm(forms.Form):
             cleaned["destination_city_slug"] = ""
             self.add_error(
                 "destination_country",
-                "Choose the destination country again to keep the selected city context.",
+                _("Choose the destination country again to keep the selected city context."),
             )
             return
 
@@ -487,8 +495,10 @@ class CurrentConversionForm(forms.Form):
             cleaned["destination_city_slug"] = ""
             self.add_error(
                 "destination_country",
-                "The selected city is no longer available for this destination. "
-                "Choose the destination again.",
+                _(
+                    "The selected city is no longer available for this destination. "
+                    "Choose the destination again."
+                ),
             )
 
     def _validate_country_currency(self, side: str, cleaned: dict[str, object]) -> None:
@@ -508,8 +518,10 @@ class CurrentConversionForm(forms.Form):
         if not exists:
             self.add_error(
                 f"{side}_currency",
-                "Choose a currency currently associated with this country, "
-                "or remove the country context.",
+                _(
+                    "Choose a currency currently associated with this country, "
+                    "or remove the country context."
+                ),
             )
 
 
@@ -521,7 +533,7 @@ class PaymentEstimateForm(forms.Form):
         max_digits=5,
         decimal_places=2,
         initial=Decimal("0"),
-        label="FX markup",
+        label=gettext_lazy("FX markup"),
         widget=forms.NumberInput(
             attrs={
                 "class": "qa-text-input",
@@ -569,10 +581,12 @@ class PaymentEstimateForm(forms.Form):
         super().__init__(*args, **kwargs)
         self.source_minor_units = source_minor_units
         self.destination_minor_units = destination_minor_units
-        self.fields["source_fixed_fee"].label = f"Fixed fee in {source_currency_code}"
-        self.fields[
-            "destination_fixed_fee"
-        ].label = f"Fixed local fee in {destination_currency_code}"
+        self.fields["source_fixed_fee"].label = _("Fixed fee in %(source_currency_code)s") % {
+            "source_currency_code": source_currency_code
+        }
+        self.fields["destination_fixed_fee"].label = _(
+            "Fixed local fee in %(destination_currency_code)s"
+        ) % {"destination_currency_code": destination_currency_code}
 
     def add_error(self, field, error):
         super().add_error(field, error)
@@ -621,16 +635,18 @@ class PaymentEstimateForm(forms.Form):
 class ShoppingCalculationForm(forms.Form):
     """Explicit foreign-purchase inputs for the canonical shopping calculation."""
 
-    purchase_country = forms.ChoiceField(required=False, label="Where is the shop?")
-    purchase_currency = forms.ChoiceField(label="Price is in")
-    home_currency = forms.ChoiceField(label="Your currency")
-    item_price = forms.CharField(max_length=64, label="Price")
-    shipping = forms.CharField(required=False, max_length=64, initial="0", label="Shipping")
+    purchase_country = forms.ChoiceField(required=False, label=gettext_lazy("Where is the shop?"))
+    purchase_currency = forms.ChoiceField(label=gettext_lazy("Price is in"))
+    home_currency = forms.ChoiceField(label=gettext_lazy("Your currency"))
+    item_price = forms.CharField(max_length=64, label=gettext_lazy("Price"))
+    shipping = forms.CharField(
+        required=False, max_length=64, initial="0", label=gettext_lazy("Shipping")
+    )
     known_fees = forms.CharField(
         required=False,
         max_length=64,
         initial="0",
-        label="Fees you know about",
+        label=gettext_lazy("Fees you know about"),
     )
     fx_markup_percent = forms.DecimalField(
         required=False,
@@ -639,7 +655,7 @@ class ShoppingCalculationForm(forms.Form):
         max_digits=5,
         decimal_places=2,
         initial=Decimal("0"),
-        label="Card or bank markup",
+        label=gettext_lazy("Card or bank markup"),
         widget=forms.NumberInput(
             attrs={
                 "class": "qa-text-input",
@@ -663,7 +679,7 @@ class ShoppingCalculationForm(forms.Form):
         ]
         self.fields["purchase_currency"].choices = currency_choices
         self.fields["home_currency"].choices = currency_choices
-        self.fields["purchase_country"].choices = [("", "Choose a country")] + [
+        self.fields["purchase_country"].choices = [("", _("Choose a country"))] + [
             (country.iso2, country.name) for country in countries
         ]
 
@@ -722,7 +738,7 @@ class ShoppingCalculationForm(forms.Form):
         if purchase_code and home_code and purchase_code == home_code:
             self.add_error(
                 "home_currency",
-                "Choose a different home currency for a foreign-currency purchase.",
+                _("Choose a different home currency for a foreign-currency purchase."),
             )
 
         country_code = str(cleaned.get("purchase_country") or "").upper()
@@ -735,8 +751,10 @@ class ShoppingCalculationForm(forms.Form):
             if not current_pair:
                 self.add_error(
                     "purchase_currency",
-                    "This country uses another currency. Choose its currency, "
-                    "or leave the country out.",
+                    _(
+                        "This country uses another currency. Choose its currency, "
+                        "or leave the country out."
+                    ),
                 )
 
         if purchase_currency is not None:
@@ -790,7 +808,7 @@ class BudgetInterpretationForm(forms.Form):
         min_value=1,
         max_value=365,
         initial=3,
-        label="Trip duration",
+        label=gettext_lazy("Trip duration"),
         widget=forms.NumberInput(
             attrs={
                 "class": "qa-text-input",
@@ -806,7 +824,7 @@ class BudgetInterpretationForm(forms.Form):
         min_value=1,
         max_value=20,
         initial=1,
-        label="Travelers",
+        label=gettext_lazy("Travelers"),
         widget=forms.NumberInput(
             attrs={
                 "class": "qa-text-input",
@@ -860,9 +878,9 @@ class BudgetInterpretationForm(forms.Form):
                     else None
                 ),
                 label=(
-                    "Hotel room, how many each night"
+                    _("Hotel room, how many each night")
                     if category == TypicalPriceCategory.LODGING
-                    else f"{label}, how many a day"
+                    else _("%(label)s, how many a day") % {"label": label}
                 ),
                 widget=forms.NumberInput(
                     attrs={
@@ -932,20 +950,20 @@ class BudgetInterpretationForm(forms.Form):
 
 
 _COMPARISON_CATEGORY_OPTIONS: tuple[tuple[str, str], ...] = (
-    (TypicalPriceCategory.COFFEE, "Coffee"),
-    (TypicalPriceCategory.CASUAL_MEAL, "Casual meal"),
-    (TypicalPriceCategory.BURGER, "Big Mac"),
-    (TypicalPriceCategory.TRANSIT, "Transit"),
+    (TypicalPriceCategory.COFFEE, gettext_lazy("Coffee")),
+    (TypicalPriceCategory.CASUAL_MEAL, gettext_lazy("Casual meal")),
+    (TypicalPriceCategory.BURGER, gettext_lazy("Big Mac")),
+    (TypicalPriceCategory.TRANSIT, gettext_lazy("Transit")),
 )
 
 
 class SameAmountDestinationsForm(forms.Form):
     """View one explicit source amount across several canonical destination scopes."""
 
-    amount = forms.CharField(max_length=64, label="Amount")
-    source_currency = forms.ChoiceField(label="Your currency")
+    amount = forms.CharField(max_length=64, label=gettext_lazy("Amount"))
+    source_currency = forms.ChoiceField(label=gettext_lazy("Your currency"))
     destinations = forms.MultipleChoiceField(
-        label="Destinations",
+        label=gettext_lazy("Destinations"),
         widget=forms.CheckboxSelectMultiple,
     )
 
@@ -1029,13 +1047,18 @@ class SameAmountDestinationsForm(forms.Form):
         if raw_tokens:
             unique_tokens = tuple(dict.fromkeys(raw_tokens))
             if len(unique_tokens) != len(raw_tokens):
-                self.add_error("destinations", "Choose each destination only once.")
+                self.add_error("destinations", _("Choose each destination only once."))
             if not self.MIN_DESTINATIONS <= len(unique_tokens) <= self.MAX_DESTINATIONS:
                 self.add_error(
                     "destinations",
                     (
-                        f"Choose between {self.MIN_DESTINATIONS} and "
-                        f"{self.MAX_DESTINATIONS} destinations."
+                        _(
+                            "Choose between %(MIN_DESTINATIONS)s and %(MAX_DESTINATIONS)s destinations."
+                        )
+                        % {
+                            "MIN_DESTINATIONS": self.MIN_DESTINATIONS,
+                            "MAX_DESTINATIONS": self.MAX_DESTINATIONS,
+                        }
                     ),
                 )
 
@@ -1044,7 +1067,7 @@ class SameAmountDestinationsForm(forms.Form):
                 destination = self._destination_by_token.get(token)
                 if destination is None:
                     self.add_error(
-                        "destinations", "One selected destination is no longer available."
+                        "destinations", _("One selected destination is no longer available.")
                     )
                     continue
                 country, city, currency = destination
@@ -1070,10 +1093,10 @@ class SameAmountDestinationsForm(forms.Form):
 class DestinationComparisonForm(BudgetInterpretationForm):
     """Compare one explicit source budget across two current destination scopes."""
 
-    amount = forms.CharField(max_length=64, label="Amount")
-    source_currency = forms.ChoiceField(label="Your currency")
-    left_destination = forms.ChoiceField(label="Destination A")
-    right_destination = forms.ChoiceField(label="Destination B")
+    amount = forms.CharField(max_length=64, label=gettext_lazy("Amount"))
+    source_currency = forms.ChoiceField(label=gettext_lazy("Your currency"))
+    left_destination = forms.ChoiceField(label=gettext_lazy("Destination A"))
+    right_destination = forms.ChoiceField(label=gettext_lazy("Destination B"))
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, category_options=_COMPARISON_CATEGORY_OPTIONS, **kwargs)
@@ -1180,7 +1203,7 @@ class DestinationComparisonForm(BudgetInterpretationForm):
         left_token = str(cleaned.get("left_destination") or "")
         right_token = str(cleaned.get("right_destination") or "")
         if left_token and right_token and left_token == right_token:
-            self.add_error("right_destination", "Choose a different destination scope.")
+            self.add_error("right_destination", _("Choose a different destination scope."))
 
         return cleaned
 
@@ -1189,7 +1212,7 @@ SERIES_PERIOD_CHOICES = (
     ("1y", "1Y"),
     ("5y", "5Y"),
     ("10y", "10Y"),
-    ("custom", "Custom"),
+    ("custom", gettext_lazy("Custom")),
 )
 
 
@@ -1236,11 +1259,11 @@ class HistoricalSeriesForm(forms.Form):
                         minor_units=source_currency.minor_units,
                     )
                 except forms.ValidationError:
-                    cleaned["comparison_amount_error"] = (
+                    cleaned["comparison_amount_error"] = _(
                         "Then & now comparison is unavailable because the amount is invalid."
                     )
             else:
-                cleaned["comparison_amount_error"] = (
+                cleaned["comparison_amount_error"] = _(
                     "Then & now comparison is unavailable because currency precision metadata "
                     "is missing."
                 )
@@ -1252,16 +1275,16 @@ class HistoricalSeriesForm(forms.Form):
 
         selected_date = cleaned.get("selected_date")
         if selected_date and selected_date > today:
-            self.add_error("selected_date", "Selected observation date cannot be in the future.")
+            self.add_error("selected_date", _("Selected observation date cannot be in the future."))
 
         requested_date = cleaned.get("requested_date")
         if requested_date:
             if requested_date > today:
-                self.add_error("requested_date", "Requested date cannot be in the future.")
+                self.add_error("requested_date", _("Requested date cannot be in the future."))
             if selected_date and requested_date < selected_date:
                 self.add_error(
                     "requested_date",
-                    "Requested date cannot be before the selected observation date.",
+                    _("Requested date cannot be before the selected observation date."),
                 )
 
         period = cleaned.get("period")
@@ -1273,18 +1296,18 @@ class HistoricalSeriesForm(forms.Form):
             start_date = cleaned.get("start_date")
             end_date = cleaned.get("end_date")
             if start_date is None:
-                self.add_error("start_date", "Choose a custom start date.")
+                self.add_error("start_date", _("Choose a custom start date."))
             if end_date is None:
-                self.add_error("end_date", "Choose a custom end date.")
+                self.add_error("end_date", _("Choose a custom end date."))
             if start_date and end_date:
                 if end_date < start_date:
-                    self.add_error("end_date", "Custom end date cannot precede the start date.")
+                    self.add_error("end_date", _("Custom end date cannot precede the start date."))
                 if end_date > today:
-                    self.add_error("end_date", "Custom end date cannot be in the future.")
+                    self.add_error("end_date", _("Custom end date cannot be in the future."))
                 if selected_date and not start_date <= selected_date <= end_date:
                     self.add_error(
                         "selected_date",
-                        "Custom range must include the selected observation date.",
+                        _("Custom range must include the selected observation date."),
                     )
                 if not self.errors:
                     cleaned["start_date_resolved"] = start_date
@@ -1305,8 +1328,8 @@ class HistoricalSeriesForm(forms.Form):
 class CityPairForm(forms.Form):
     """Where a person lives and which city's prices they want to read."""
 
-    home = forms.ChoiceField(label="You think in the money of")
-    there = forms.ChoiceField(label="You read prices in")
+    home = forms.ChoiceField(label=gettext_lazy("You think in the money of"))
+    there = forms.ChoiceField(label=gettext_lazy("You read prices in"))
 
     def __init__(self, *args, cities: dict[str, PricedCity], **kwargs):
         super().__init__(*args, **kwargs)
@@ -1317,7 +1340,7 @@ class CityPairForm(forms.Form):
     def clean(self):
         cleaned = super().clean()
         if cleaned.get("home") and cleaned.get("home") == cleaned.get("there"):
-            self.add_error("there", "Choose two different cities.")
+            self.add_error("there", _("Choose two different cities."))
         return cleaned
 
 
@@ -1332,10 +1355,10 @@ def _stepper_field(label: str, *, low: int, high: int, required: bool) -> forms.
         min_value=low,
         max_value=high,
         error_messages={
-            "required": "Enter a number.",
-            "min_value": f"Use {low} or more.",
-            "max_value": f"Use {high} or fewer.",
-            "invalid": "Use a whole number.",
+            "required": _("Enter a number."),
+            "min_value": _("Use %(low)s or more.") % {"low": low},
+            "max_value": _("Use %(high)s or fewer.") % {"high": high},
+            "invalid": _("Use a whole number."),
         },
         widget=forms.NumberInput(attrs={"class": "qa-counter__value", "inputmode": "numeric"}),
     )
@@ -1346,10 +1369,10 @@ class UsualDayForm(forms.Form):
 
     MAX_ALSO = MAX_PLACES - 2
 
-    home = forms.ChoiceField(label="You live in")
-    there = forms.ChoiceField(label="Price it in")
+    home = forms.ChoiceField(label=gettext_lazy("You live in"))
+    there = forms.ChoiceField(label=gettext_lazy("Price it in"))
     also = forms.MultipleChoiceField(
-        label="And in", required=False, widget=forms.CheckboxSelectMultiple
+        label=gettext_lazy("And in"), required=False, widget=forms.CheckboxSelectMultiple
     )
 
     def __init__(self, *args, cities: dict[str, PricedCity], **kwargs):
@@ -1370,9 +1393,11 @@ class UsualDayForm(forms.Form):
         cleaned = super().clean()
         places = [cleaned.get("home"), cleaned.get("there"), *cleaned.get("also", ())]
         if len(cleaned.get("also", ())) > self.MAX_ALSO:
-            self.add_error("also", f"Choose up to {self.MAX_ALSO} more cities.")
+            self.add_error(
+                "also", _("Choose up to %(MAX_ALSO)s more cities.") % {"MAX_ALSO": self.MAX_ALSO}
+            )
         if cleaned.get("home") and cleaned.get("home") == cleaned.get("there"):
-            self.add_error("there", "Choose a different city from the one you live in.")
+            self.add_error("there", _("Choose a different city from the one you live in."))
         # A city already in the pair is simply not repeated.
         cleaned["places"] = tuple(dict.fromkeys(place for place in places if place))
         counts = {item.key: cleaned.get(item.key) or 0 for item in DAY_ITEMS}
@@ -1380,18 +1405,20 @@ class UsualDayForm(forms.Form):
             if any(counts.values()):
                 cleaned["day"] = UsualDay(**counts)
             else:
-                self.add_error(None, "Count at least one thing in your day.")
+                self.add_error(None, _("Count at least one thing in your day."))
         return cleaned
 
 
 class EnoughForm(forms.Form):
     """A sum, a stay and one visible day. Every field has a starting answer."""
 
-    amount = forms.CharField(max_length=64, label="Your money")
-    currency = forms.ChoiceField(label="Currency")
-    there = forms.ChoiceField(label="You go to")
+    amount = forms.CharField(max_length=64, label=gettext_lazy("Your money"))
+    currency = forms.ChoiceField(label=gettext_lazy("Currency"))
+    there = forms.ChoiceField(label=gettext_lazy("You go to"))
     aside = forms.CharField(
-        max_length=64, required=False, label="Set aside for a hotel, flights and shopping"
+        max_length=64,
+        required=False,
+        label=gettext_lazy("Set aside for a hotel, flights and shopping"),
     )
 
     def __init__(self, *args, cities: dict[str, PricedCity], **kwargs):
@@ -1410,8 +1437,8 @@ class EnoughForm(forms.Form):
             self.fields[name].widget.attrs.update(
                 {"class": "qa-text-input", "inputmode": "decimal", "autocomplete": "off"}
             )
-        self.fields["days"] = _stepper_field("Days", low=1, high=MAX_DAYS, required=True)
-        self.fields["people"] = _stepper_field("People", low=1, high=MAX_PEOPLE, required=True)
+        self.fields["days"] = _stepper_field(_("Days"), low=1, high=MAX_DAYS, required=True)
+        self.fields["people"] = _stepper_field(_("People"), low=1, high=MAX_PEOPLE, required=True)
         for item in DAY_ITEMS:
             self.fields[item.key] = _count_field(item)
 
@@ -1446,16 +1473,16 @@ class EnoughForm(forms.Form):
             amount = self._money("amount", currency)
             aside = self._money("aside", currency) if cleaned.get("aside") else Decimal(0)
             if amount is not None and not amount:
-                self.add_error("amount", "Enter more than zero.")
+                self.add_error("amount", _("Enter more than zero."))
             elif amount is not None and aside is not None and aside > amount:
-                self.add_error("aside", "This is more than all your money.")
+                self.add_error("aside", _("This is more than all your money."))
             cleaned["amount_decimal"], cleaned["aside_decimal"] = amount, aside
         counts = {item.key: cleaned.get(item.key) or 0 for item in DAY_ITEMS}
         if not any(name in self.errors for name in counts):
             if any(counts.values()):
                 cleaned["day"] = UsualDay(**counts)
             else:
-                self.add_error(None, "Count at least one thing in the day.")
+                self.add_error(None, _("Count at least one thing in the day."))
         return cleaned
 
 
@@ -1464,17 +1491,18 @@ class AskForm(forms.Form):
 
     question = forms.CharField(
         max_length=MAX_QUESTION_LENGTH,
-        label="Your question",
+        label=gettext_lazy("Your question"),
         error_messages={
-            "required": "Write a question first.",
-            "max_length": f"Keep it under {MAX_QUESTION_LENGTH} characters.",
+            "required": gettext_lazy("Write a question first."),
+            "max_length": gettext_lazy("Keep it under %(MAX_QUESTION_LENGTH)s characters.")
+            % {"MAX_QUESTION_LENGTH": MAX_QUESTION_LENGTH},
         },
         widget=forms.TextInput(
             attrs={
                 "class": "qa-text-input",
                 "autocomplete": "off",
                 "enterkeyhint": "go",
-                "placeholder": "Do I need cash in Kyoto?",
+                "placeholder": gettext_lazy("Do I need cash in Kyoto?"),
             }
         ),
     )
@@ -1484,9 +1512,11 @@ class FurtherForm(forms.Form):
     """A home, one named thing and, for the first list, a sum. Everything has a starting answer."""
 
     amount = forms.CharField(
-        max_length=64, label="Your money", error_messages={"required": "Enter a sum."}
+        max_length=64,
+        label=gettext_lazy("Your money"),
+        error_messages={"required": gettext_lazy("Enter a sum.")},
     )
-    home = forms.ChoiceField(label="You live in")
+    home = forms.ChoiceField(label=gettext_lazy("You live in"))
     item = forms.ChoiceField(
         choices=[(item.key, item.name) for item in ORDERED_ITEMS], widget=forms.HiddenInput()
     )
@@ -1511,7 +1541,7 @@ class FurtherForm(forms.Form):
             else:
                 cleaned["sum"] = amount
                 if not amount:
-                    self.add_error("amount", "Enter more than zero.")
+                    self.add_error("amount", _("Enter more than zero."))
         return cleaned
 
 
@@ -1519,17 +1549,20 @@ class PriceCheckForm(forms.Form):
     """One price, its place and what it is for. The price itself has no starting answer."""
 
     amount = forms.CharField(
-        max_length=64, label="The price", error_messages={"required": "Enter the price."}
+        max_length=64,
+        label=gettext_lazy("The price"),
+        error_messages={"required": gettext_lazy("Enter the price.")},
     )
-    there = forms.ChoiceField(label="Where")
+    there = forms.ChoiceField(label=gettext_lazy("Where"))
     count = forms.TypedChoiceField(
-        label="How many",
+        label=gettext_lazy("How many"),
         coerce=int,
         choices=[
-            (count, "One" if count == 1 else str(count)) for count in range(1, MAX_COVERED + 1)
+            (count, gettext_lazy("One") if count == 1 else str(count))
+            for count in range(1, MAX_COVERED + 1)
         ],
     )
-    home = forms.ChoiceField(label="Your own money")
+    home = forms.ChoiceField(label=gettext_lazy("Your own money"))
     # Chosen last, so a price can be entered first and named afterwards.
     item = forms.ChoiceField(
         required=False,
@@ -1581,5 +1614,5 @@ class PriceCheckForm(forms.Form):
             else:
                 cleaned["paid"] = paid
                 if not paid:
-                    self.add_error("amount", "Enter more than zero.")
+                    self.add_error("amount", _("Enter more than zero."))
         return cleaned

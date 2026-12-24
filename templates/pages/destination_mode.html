@@ -1,18 +1,20 @@
 {% extends "base.html" %}
-{% load vite %}
-{% block title %}Plan by destination · Cultural Currency Converter{% endblock %}
+{% load i18n vite %}
+{% block title %}
+  {% translate "Plan by destination · Cultural Currency Converter" %}
+{% endblock %}
 {% block head_meta %}
   <meta name="description"
-        content="Start with a destination and let Cultural Currency Converter find the local currency, what the money buys and how to pay.">
+        content="{% translate 'Start with a destination and let Cultural Currency Converter find the local currency, what the money buys and how to pay.' %}">
   {% vite_asset "frontend/src/styles/pages/plan.css" %}
 {% endblock %}
 {% block content %}
   <section class="qa-foundation-intro qa-destination-mode-intro"
            aria-labelledby="destination-mode-title">
-    <p class="qa-foundation-kicker">Plan a trip</p>
-    <h1 id="destination-mode-title">Start with the place.</h1>
+    <p class="qa-foundation-kicker">{% translate "Plan a trip" %}</p>
+    <h1 id="destination-mode-title">{% translate "Start with the place." %}</h1>
     <p class="qa-foundation-lede">
-      Tell us what money you have and where you are going. We find the local currency for you.
+      {% translate "Tell us what money you have and where you are going. We find the local currency for you." %}
     </p>
   </section>
   <section class="qa-plan" aria-labelledby="destination-mode-form-title">
@@ -20,16 +22,16 @@
       <div class="qa-plan__instrument">
         {% if replanned_from_history %}
           <p class="qa-context-freshness-note">
-            A new plan from your recent history. We filled in what we could, but not the old rate or result. Check the amount and currency before you continue.
+            {% translate "A new plan from your recent history. We filled in what we could, but not the old rate or result. Check the amount and currency before you continue." %}
           </p>
         {% endif %}
-        <h2 id="destination-mode-form-title">What does my money mean there?</h2>
+        <h2 id="destination-mode-form-title">{% translate "What does my money mean there?" %}</h2>
         {% if form.errors %}
           <div class="qa-inline-alert qa-inline-alert--error"
                id="destination-mode-errors"
                role="alert"
                tabindex="-1">
-            <h3>Check these details</h3>
+            <h3>{% translate "Check these details" %}</h3>
             <ul class="qa-error-summary">
               {% for field in form %}
                 {% for error in field.errors %}
@@ -54,7 +56,8 @@
             {% csrf_token %}
             <div class="qa-plan__money">
               <div class="qa-field{% if form.amount.errors %} qa-field--error{% endif %}">
-                <label class="qa-field__label" for="{{ form.amount.id_for_label }}">Amount</label>
+                <label class="qa-field__label"
+                       for="{{ form.amount.id_for_label }}">{% translate "Amount" %}</label>
                 {{ form.amount }}
                 {% if form.amount.errors %}
                   <p class="qa-field__message qa-field__message--error" id="amount-error">
@@ -64,7 +67,7 @@
               </div>
               <div class="qa-field{% if form.source_currency.errors %} qa-field--error{% endif %}">
                 <label class="qa-field__label"
-                       for="{{ form.source_currency.id_for_label }}">Your currency</label>
+                       for="{{ form.source_currency.id_for_label }}">{% translate "Your currency" %}</label>
                 {{ form.source_currency }}
                 {% if form.source_currency.errors %}
                   <p class="qa-field__message qa-field__message--error"
@@ -74,23 +77,25 @@
             </div>
             <div class="qa-field{% if form.destination.errors %} qa-field--error{% endif %}">
               <label class="qa-field__label" for="{{ form.destination.id_for_label }}">
-                Where are you going?
+                {% translate "Where are you going?" %}
               </label>
               {{ form.destination }}
               {% if form.destination.errors %}
                 <p class="qa-field__message qa-field__message--error"
                    id="destination-error">{{ form.destination.errors.0 }}</p>
               {% else %}
-                <p class="qa-field__message">A city has its own prices; a country uses national ones.</p>
+                <p class="qa-field__message">{% translate "A city has its own prices; a country uses national ones." %}</p>
               {% endif %}
             </div>
-            <button class="qa-primary-button" type="submit">See what it means</button>
+            <button class="qa-primary-button"
+                    type="submit">{% translate "See what it means" %}</button>
           </form>
         {% else %}
           <div class="qa-inline-alert" role="status">
-            <h3>The list of places is not available right now.</h3>
-            <p>You can still convert money by choosing the currencies yourself.</p>
-            <a class="qa-secondary-button" href="{% url 'converter' %}">Open converter</a>
+            <h3>{% translate "The list of places is not available right now." %}</h3>
+            <p>{% translate "You can still convert money by choosing the currencies yourself." %}</p>
+            <a class="qa-secondary-button"
+               href="{% url 'converter' %}">{% translate "Open converter" %}</a>
           </div>
         {% endif %}
       </div>
@@ -100,21 +105,21 @@
     </div>
     <dl class="qa-plan__next">
       <div>
-        <dt>Your money in local currency</dt>
+        <dt>{% translate "Your money in local currency" %}</dt>
         <dd>
-          With the rate, its date and where it came from.
+          {% translate "With the rate, its date and where it came from." %}
         </dd>
       </div>
       <div>
-        <dt>What it buys</dt>
+        <dt>{% translate "What it buys" %}</dt>
         <dd>
-          Coffee, a meal and transport, where we have checked prices.
+          {% translate "Coffee, a meal and transport, where we have checked prices." %}
         </dd>
       </div>
       <div>
-        <dt>How to pay</dt>
+        <dt>{% translate "How to pay" %}</dt>
         <dd>
-          Cards, cash, ATMs and tips for that country.
+          {% translate "Cards, cash, ATMs and tips for that country." %}
         </dd>
       </div>
     </dl>

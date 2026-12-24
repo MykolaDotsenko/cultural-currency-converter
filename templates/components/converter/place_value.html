@@ -1,12 +1,12 @@
-{% load country_names %}
+{% load country_names i18n %}
 <section class="qa-place-value"
          data-conversion-place-value
          aria-labelledby="place-value-title">
   <h3 id="place-value-title">
     {% if everyday_rows or enough or usual_day or result_component.paying_tips %}
-      What does this money mean there?
+      {% translate "What does this money mean there?" %}
     {% else %}
-      The same trip in another time
+      {% translate "The same trip in another time" %}
     {% endif %}
   </h3>
   {% if enough %}
@@ -18,12 +18,12 @@
       <div class="qa-place-value__cells qa-place-value__places">
         {% if everyday_has_source %}
           <p>
-            <strong>{{ source.country_name }}</strong>
+            <strong>{{ source.country_name|local_name }}</strong>
             <span>{{ result_component.input_amount }} {{ result_component.input_currency }}</span>
           </p>
         {% endif %}
         <p>
-          <strong>{{ destination.country_name }}</strong>
+          <strong>{{ destination.country_name|local_name }}</strong>
           <span>{{ result_component.output_amount }} {{ result_component.output_currency }}</span>
         </p>
       </div>
@@ -36,7 +36,11 @@
                 {% if row.source %}
                   {% include "components/converter/place_value_price.html" with price=row.source side="source" place=source.country_name %}
                 {% else %}
-                  <p class="qa-place-value__empty">No reviewed price for {{ source.country_name|in_sentence }} yet.</p>
+                  <p class="qa-place-value__empty">
+                    {% blocktranslate trimmed with country_name=source.country_name|of_place %}
+                      No reviewed price for {{ country_name }} yet.
+                    {% endblocktranslate %}
+                  </p>
                 {% endif %}
               {% endif %}
               {% include "components/converter/place_value_price.html" with price=row.destination side="destination" place=destination.country_name %}
@@ -46,8 +50,7 @@
       </ul>
     </div>
     <p class="qa-place-value__note">
-      Each count comes from separate observed prices. It is a rough guide, not a price index, a
-      guarantee or a ranking of places.
+      {% translate "Each count comes from separate observed prices. It is a rough guide, not a price index, a guarantee or a ranking of places." %}
     </p>
   {% endif %}
   {% if result_component.paying_tips %}
@@ -66,27 +69,30 @@
   {% if usual_day or year_trip %}
     <div class="qa-place-value__day">
       {% if usual_day %}
-        <h4>One ordinary day, here and there</h4>
+        <h4>{% translate "One ordinary day, here and there" %}</h4>
         <p>
-          {{ usual_day.day|capfirst }}: <strong>{{ usual_day.home.total }}</strong> in {{ usual_day.home.name }},
-          <strong>{{ usual_day.there.total }}</strong> in {{ usual_day.there.name }}.
+          {{ usual_day.day|capfirst }}: <strong>{{ usual_day.home.total }}</strong> {% blocktranslate trimmed with in_name=usual_day.home.name|in_place %}{{ in_name }},{% endblocktranslate %}
+          <strong>{{ usual_day.there.total }}</strong> {% blocktranslate trimmed with in_name=usual_day.there.name|in_place %}{{ in_name }}.{% endblocktranslate %}
         </p>
       {% elif everyday_rows or result_component.paying_tips %}
-        <h4>The same trip, another time</h4>
+        <h4>{% translate "The same trip, another time" %}</h4>
       {% endif %}
       <p class="qa-place-value__links">
         {% if usual_day %}
           <a class="qa-place-value__link"
              data-usual-day-link
-             href="{{ usual_day.url }}">Count your own day</a>
+             href="{{ usual_day.url }}">{% translate "Count your own day" %}</a>
           {% if usual_day.feel_url %}
             <a class="qa-place-value__link"
-               href="{{ usual_day.feel_url }}">Learn to read prices there</a>
+               href="{{ usual_day.feel_url }}">{% translate "Learn to read prices there" %}</a>
           {% endif %}
         {% endif %}
         {% if year_trip %}
-          <a class="qa-place-value__link"
-             href="{{ year_trip.href }}">Take this trip in {{ year_trip.year }}</a>
+          <a class="qa-place-value__link" href="{{ year_trip.href }}">
+            {% blocktranslate trimmed with year=year_trip.year %}
+              Take this trip in {{ year }}
+            {% endblocktranslate %}
+          </a>
         {% endif %}
       </p>
     </div>

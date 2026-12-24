@@ -12,6 +12,10 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 
+from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
+
+from apps.common.counts import about_days_text, about_months_text, about_years_text
 from apps.common.number_text import group_thousands
 from apps.countries.travel_notice import may_be_suggested
 from apps.culture.money_history import (
@@ -175,8 +179,8 @@ def journey_years(home: str, there: str) -> tuple[int, int] | None:
     history = load_money_history()
     if home == there:
         return None
-    _, home_last = year_range(home)
-    _, there_last = year_range(there)
+    _first, home_last = year_range(home)
+    _first, there_last = year_range(there)
     last = min(home_last, there_last)
     years = [
         year
@@ -269,7 +273,7 @@ def estimate_text(value: Decimal, era: CurrencyEra) -> str:
     amount = rounded(value, minor_units=0 if value >= 20 else era.minor_units)
     if amount == 0:
         smallest = Decimal(1).scaleb(-era.minor_units)
-        return "under " + era.template.format(number_text(smallest))
+        return _("under %(amount)s") % {"amount": era.template.format(number_text(smallest))}
     return era.template.format(number_text(amount))
 
 
@@ -288,15 +292,17 @@ def income_time_text(days: Decimal) -> str:
     """Days of income in the unit a person would use."""
 
     if days < Decimal("0.095"):
-        return "under a tenth of a day"
+        return _("under a tenth of a day")
     if days < Decimal("0.95"):
-        return f"about {rounded(days * 100, digits=2, minor_units=0):f}% of a day"
+        return _("about %(f)s%% of a day") % {
+            "f": f"{rounded(days * 100, digits=2, minor_units=0):f}"
+        }
     if days < 60:
         text = ratio_text(days)
-        return f"about {text} {'day' if text == '1' else 'days'}"
+        return about_days_text(text)
     if days < 730:
-        return f"about {ratio_text(days / 365 * 12)} months"
-    return f"about {ratio_text(days / 365)} years"
+        return about_months_text(ratio_text(days / 365 * 12))
+    return about_years_text(ratio_text(days / 365))
 
 
 def shilling_text(amount: Decimal) -> str:
@@ -305,16 +311,13 @@ def shilling_text(amount: Decimal) -> str:
     pence = int((amount * 240).to_integral_value(rounding=ROUND_HALF_UP))
     pounds, rest = divmod(pence, 240)
     shillings, pence = divmod(rest, 12)
-    parts = [
-        f"{count} {one if count == 1 else many}"
-        for count, one, many in (
-            (pounds, "pound", "pounds"),
-            (shillings, "shilling", "shillings"),
-            (pence, "penny", "pence"),
-        )
-        if count
-    ]
-    return ", ".join(parts)
+    parts = (
+        pounds and ngettext("%(count)s pound", "%(count)s pounds", pounds) % {"count": pounds},
+        shillings
+        and ngettext("%(count)s shilling", "%(count)s shillings", shillings) % {"count": shillings},
+        pence and ngettext("%(count)s penny", "%(count)s pence", pence) % {"count": pence},
+    )
+    return ", ".join(part for part in parts if part)
 
 
 @dataclass(frozen=True, slots=True)

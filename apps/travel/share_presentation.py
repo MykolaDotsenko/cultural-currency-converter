@@ -5,6 +5,7 @@ from datetime import UTC
 from decimal import Decimal
 
 from django.utils.formats import date_format
+from django.utils.translation import gettext as _
 
 from apps.common.number_text import group_thousands, shorten_rate
 from apps.countries.share_picture import DEFAULT_INK, SharePicture
@@ -40,7 +41,9 @@ def _decimal_text(value: Decimal) -> str:
 
 def build_scenario_share_card(snapshot: ScenarioShareSnapshot) -> ScenarioShareCard:
     exact = snapshot.exact
-    kind_label = "A purchase" if snapshot.kind == SavedScenarioKind.SHOPPING else "Money for a trip"
+    kind_label = (
+        _("A purchase") if snapshot.kind == SavedScenarioKind.SHOPPING else _("Money for a trip")
+    )
     input_text = f"{_decimal_text(snapshot.input_amount)} {snapshot.base_currency}"
     output_text = f"{_decimal_text(snapshot.output_amount)} {snapshot.quote_currency}"
     relation_label = "equals" if exact else "approximately"
@@ -50,17 +53,20 @@ def build_scenario_share_card(snapshot: ScenarioShareSnapshot) -> ScenarioShareC
     )
 
     if exact:
-        status_label = "Same currency"
+        status_label = _("Same currency")
         provider_label = ""
-        trust_note = "Both sides use the same currency, so nothing is exchanged."
+        trust_note = _("Both sides use the same currency, so nothing is exchanged.")
     else:
         provider_label = ", ".join(key.upper() for key in snapshot.provider_keys)
-        status_label = "Last rate we had" if snapshot.stale else "Reference rate"
-        trust_note = "Banks, cards and exchange offices use their own rates and may add fees."
+        status_label = _("Last rate we had") if snapshot.stale else _("Reference rate")
+        trust_note = _("Banks, cards and exchange offices use their own rates and may add fees.")
 
     effective_date_label = date_format(snapshot.effective_date, "j M Y")
     fetched_at_label = snapshot.fetched_at.astimezone(UTC).strftime("%d %b %Y, %H:%M UTC")
-    title = f"{snapshot.scope_label} · {kind_label} · Cultural Currency"
+    title = _("%(scope_label)s · %(kind_label)s · Cultural Currency") % {
+        "scope_label": snapshot.scope_label,
+        "kind_label": kind_label,
+    }
     description = (
         f"{snapshot.scope_label}: {input_text} {relation_label} {output_text}. "
         f"{status_label}, {effective_date_label}."
@@ -91,7 +97,7 @@ def build_scenario_share_picture(card: ScenarioShareCard) -> SharePicture:
         title=f"{card.input_text} {'is about' if card.relation_symbol != '=' else 'is'}",
         figure=card.output_text,
         lines=(card.rate_line, f"{card.status_label}, {card.effective_date_label}"),
-        footnote=f"{card.trust_note} Cultural Currency",
+        footnote=_("%(trust_note)s Cultural Currency") % {"trust_note": card.trust_note},
         ink=DEFAULT_INK,
         currency_code=card.output_currency,
     )

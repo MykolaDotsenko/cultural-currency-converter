@@ -9,6 +9,7 @@ from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.utils.cache import patch_vary_headers
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET
 
 from apps.countries.models import Currency
@@ -61,7 +62,7 @@ def _form_data(request: HttpRequest, cities: dict[str, PricedCity]) -> dict[str,
     }
     for item in DAY_ITEMS:
         data[item.key] = query.get(item.key, "0") if counted else str(VISITOR_DAY.counts[item.key])
-    key, _, direction = query.get("step", "").partition(":")
+    key, _colon, direction = query.get("step", "").partition(":")
     limits = EnoughForm.step_limits()
     if direction in {"more", "less"} and key in limits:
         low, high = limits[key]
@@ -184,7 +185,7 @@ def enough_view(request: HttpRequest, *, latest_gateway_factory: LatestGatewayFa
                 if component["level"]:
                     context["social_preview"] = {
                         "url": request.build_absolute_uri(str(component["picture_url"])),
-                        "alt": "Whether a sum is enough for a stay",
+                        "alt": _("Whether a sum is enough for a stay"),
                         "width": 1200,
                         "height": 630,
                     }

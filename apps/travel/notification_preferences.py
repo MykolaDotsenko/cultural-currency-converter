@@ -5,6 +5,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.utils.translation import gettext as _
 
 from apps.travel.models import (
     SavedScenario,
@@ -58,17 +59,17 @@ def upsert_scenario_notification_preference(
     notification_type_value = _choice_value(
         ScenarioNotificationType,
         notification_type,
-        label="notification type",
+        label=_("notification type"),
     )
     cadence_value = _choice_value(
         ScenarioNotificationCadence,
         cadence,
-        label="notification cadence",
+        label=_("notification cadence"),
     )
     channel_value = _choice_value(
         ScenarioNotificationDeliveryChannel,
         delivery_channel,
-        label="delivery channel",
+        label=_("delivery channel"),
     )
     timezone_value = _normalize_timezone(timezone_name)
 
@@ -144,9 +145,9 @@ def delete_scenario_notification_preference(
     notification_type_value = _choice_value(
         ScenarioNotificationType,
         notification_type,
-        label="notification type",
+        label=_("notification type"),
     )
-    deleted, _ = ScenarioNotificationPreference.objects.filter(
+    deleted, _models = ScenarioNotificationPreference.objects.filter(
         scenario_id=scenario_id,
         scenario__user=user,
         notification_type=notification_type_value,
@@ -181,7 +182,7 @@ def _validation_message(exc: ValidationError) -> str:
                 return str(messages[0])
     if exc.messages:
         return str(exc.messages[0])
-    return "Scenario notification preference validation failed."
+    return _("Scenario notification preference validation failed.")
 
 
 def _normalize_rate_threshold(raw_value: Decimal | str) -> Decimal:

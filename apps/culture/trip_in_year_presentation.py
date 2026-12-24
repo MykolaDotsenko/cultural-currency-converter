@@ -6,6 +6,7 @@ from urllib.parse import urlencode
 
 from django.conf import settings
 from django.urls import reverse
+from django.utils.translation import gettext as _
 
 from apps.countries.scene_presentation import country_scene_component
 from apps.countries.share_picture import DEFAULT_INK, SharePicture
@@ -140,14 +141,14 @@ def build_trip_in_year_picture(view: TripInYear) -> SharePicture:
     money = exact_text(trip.amount_now, trip.country.current_era)
     return SharePicture(
         kicker=f"{there.name}, {trip.year}",
-        title=f"My {money} trip, had I gone in {trip.year}",
+        title=_("My %(money)s trip, had I gone in %(year)s") % {"money": money, "year": trip.year},
         figure=estimate_text(journey.exchanged_then, journey.era),
         lines=(
-            f"As much as {estimate_text(journey.exchanged_then_today, there.current_era)} "
-            "buys there now.",
+            _("As much as %(estimate_text)s buys there now.")
+            % {"estimate_text": estimate_text(journey.exchanged_then_today, there.current_era)},
             reach_text(view.reach),
         ),
-        footnote="An estimate from yearly prices and rates. Cultural Currency",
+        footnote=_("An estimate from yearly prices and rates. Cultural Currency"),
         ink=profile.note_hex if profile else DEFAULT_INK,
         currency_code=there.current_era.code,
         photo=photo_file(photo) if photo else None,

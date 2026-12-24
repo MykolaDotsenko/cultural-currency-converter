@@ -1,26 +1,28 @@
 {% extends "base.html" %}
-{% load vite %}
-{% block title %}Shopping estimate · Cultural Currency Converter{% endblock %}
+{% load i18n vite %}
+{% block title %}
+  {% translate "Shopping estimate · Cultural Currency Converter" %}
+{% endblock %}
 {% block head_meta %}
   <meta name="description"
-        content="See what a purchase in another currency costs in your own money, with shipping, fees and card markup.">
+        content="{% translate 'See what a purchase in another currency costs in your own money, with shipping, fees and card markup.' %}">
   {% vite_asset "frontend/src/styles/pages/shopping.css" %}
 {% endblock %}
 {% block content %}
   <section class="qa-foundation-intro qa-shopping-intro"
            aria-labelledby="shopping-title">
-    <p class="qa-foundation-kicker">Shopping</p>
-    <h1 id="shopping-title">Price abroad, cost at home.</h1>
+    <p class="qa-foundation-kicker">{% translate "Shopping" %}</p>
+    <h1 id="shopping-title">{% translate "Price abroad, cost at home." %}</h1>
     {% if not shopping %}
       <p class="qa-foundation-lede">
-        Enter the price you see and any costs you know. We show what it comes to in your own money.
+        {% translate "Enter the price you see and any costs you know. We show what it comes to in your own money." %}
       </p>
     {% endif %}
   </section>
   {% if shopping %}
     {% include "components/shopping/result.html" %}
     <details class="qa-tool-panel qa-shop-again">
-      <summary class="qa-tool-panel__toggle">Change the price or costs</summary>
+      <summary class="qa-tool-panel__toggle">{% translate "Change the price or costs" %}</summary>
       <div class="qa-shop-again__form">
         {% include "components/shopping/form.html" %}
         {% include "components/shopping/product.html" %}
@@ -30,23 +32,24 @@
     <section class="qa-plan" aria-labelledby="shopping-form-title">
       {% include "components/shopping/form.html" %}
       {% include "components/shopping/product.html" %}
-      <dl class="qa-plan__next" aria-label="What the answer includes">
+      <dl class="qa-plan__next"
+          aria-label="{% translate 'What the answer includes' %}">
         <div>
-          <dt>Everything you enter</dt>
+          <dt>{% translate "Everything you enter" %}</dt>
           <dd>
-            The price, shipping and any fees, added up in the shop's currency.
+            {% translate "The price, shipping and any fees, added up in the shop's currency." %}
           </dd>
         </div>
         <div>
-          <dt>A dated exchange rate</dt>
+          <dt>{% translate "A dated exchange rate" %}</dt>
           <dd>
-            A reference rate, shown with its date and source.
+            {% translate "A reference rate, shown with its date and source." %}
           </dd>
         </div>
         <div>
-          <dt>Unknown costs</dt>
+          <dt>{% translate "Unknown costs" %}</dt>
           <dd>
-            Duties, taxes and card fees you did not enter are listed, never guessed.
+            {% translate "Duties, taxes and card fees you did not enter are listed, never guessed." %}
           </dd>
         </div>
       </dl>

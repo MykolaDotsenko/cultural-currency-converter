@@ -1,22 +1,27 @@
 {% extends "base.html" %}
-{% block title %}Historical trend · Cultural Currency Converter{% endblock %}
+{% load i18n %}
+{% block title %}
+  {% translate "Historical trend · Cultural Currency Converter" %}
+{% endblock %}
 {% block head_meta %}
   <meta name="description"
-        content="Inspect a bounded historical reference-rate series with source, grouping and accessible tabular data.">
+        content="{% translate 'Inspect a bounded historical reference-rate series with source, grouping and accessible tabular data.' %}">
 {% endblock %}
 {% block content %}
   <section class="qa-foundation-intro qa-product-intro qa-historical-page__intro"
            aria-labelledby="historical-series-page-title">
-    <p class="qa-foundation-kicker">Historical reference data</p>
-    <h1 id="historical-series-page-title">Historical rate trend</h1>
+    <p class="qa-foundation-kicker">{% translate "Historical reference data" %}</p>
+    <h1 id="historical-series-page-title">{% translate "Historical rate trend" %}</h1>
     <p class="qa-foundation-lede">
-      Inspect published reference-rate observations without turning the converter into a trading tool.
+      {% translate "Inspect published reference-rate observations without turning the converter into a trading tool." %}
     </p>
     <div class="qa-historical-page__actions">
-      <a class="qa-primary-button" href="{% url 'converter' %}">Back to converter</a>
+      <a class="qa-primary-button"
+         href="{% url 'converter' %}">{% translate "Back to converter" %}</a>
       <a class="qa-historical-page__text-action"
-         href="{% url 'time_machine' %}">See what money bought back then</a>
-      <a class="qa-historical-page__text-action" href="{% url 'explore' %}">Explore destinations</a>
+         href="{% url 'time_machine' %}">{% translate "See what money bought back then" %}</a>
+      <a class="qa-historical-page__text-action"
+         href="{% url 'explore' %}">{% translate "Explore destinations" %}</a>
     </div>
   </section>
   {% include "components/converter/rate_series.html" %}

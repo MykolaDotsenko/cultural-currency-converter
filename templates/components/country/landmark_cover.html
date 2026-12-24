@@ -1,3 +1,4 @@
+{% load i18n %}
 <figure class="qa-landmark-cover{% if modifier %} qa-landmark-cover--{{ modifier }}{% endif %}"
         data-landmark-cover{% if lazy %}
         data-landmark-deferred{% endif %}>
@@ -14,10 +15,13 @@
        decoding="async">
   {% if lazy %}</noscript>{% endif %}
   <figcaption class="qa-landmark-cover__caption">
-    <span class="qa-landmark-cover__name">{% if modern_photo %}Today: {% endif %}{{ scene.landmark }}</span>
+    <span class="qa-landmark-cover__name">{% if modern_photo %}{% translate "Today:" %} {% endif %}{{ scene.landmark }}</span>
     {% if not hide_credit %}
-      <a class="qa-landmark-cover__credit"
-         href="{{ scene.source_url }}">Photo: {{ scene.author_line }}</a>
+      <a class="qa-landmark-cover__credit" href="{{ scene.source_url }}">
+        {% blocktranslate trimmed with author_line=scene.author_line %}
+          Photo: {{ author_line }}
+        {% endblocktranslate %}
+      </a>
     {% endif %}
   </figcaption>
 </figure>

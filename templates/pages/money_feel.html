@@ -1,16 +1,24 @@
 {% extends "base.html" %}
-{% load engraving vite %}
+{% load country_names engraving i18n vite %}
 {% block title %}
-  {% if feel %}Read prices in {{ feel.there.name }} in your head · Cultural Currency{% else %}A feel for the money · Cultural Currency{% endif %}
+  {% if feel %}
+    {% blocktranslate trimmed with in_name=feel.there.name|in_place %}
+      Read prices {{ in_name }} in your head · Cultural Currency
+    {% endblocktranslate %}
+  {% else %}
+    {% translate "A feel for the money · Cultural Currency" %}
+  {% endif %}
 {% endblock %}
 {% block head_meta %}
   <meta name="description"
-        content="One easy rule, three prices to remember and five quick guesses, so you can read foreign prices without your phone.">
+        content="{% translate 'One easy rule, three prices to remember and five quick guesses, so you can read foreign prices without your phone.' %}">
   {% if feel %}
-    <meta property="og:title"
-          content="How to read prices in {{ feel.there.name }}">
+    {% blocktranslate trimmed with in_name=feel.there.name|in_place asvar meta_og_title %}
+      How to read prices {{ in_name }}
+    {% endblocktranslate %}
+    <meta property="og:title" content="{{ meta_og_title }}">
     <meta property="og:description"
-          content="{% if feel.rule.sentence %}{{ feel.rule.sentence }}.{% else %}Three prices to remember.{% endif %}">
+          content="{% if feel.rule.sentence %}{{ feel.rule.sentence }}.{% else %}{% translate 'Three prices to remember.' %}{% endif %}">
     {% if feel.feedback %}<meta name="robots" content="noindex">{% endif %}
   {% endif %}
   <meta property="og:type" content="website">
@@ -21,13 +29,25 @@
   <p id="money-feel-status" class="qa-visually-hidden" role="status">
     {% if feel.feedback %}
       {{ feel.feedback.verdict }} {{ feel.feedback.answer }}
-      {% if feel.finished %}You were right {{ feel.score }}.{% endif %}
+      {% if feel.finished %}
+        {% blocktranslate trimmed with score=feel.score %}
+          You were right {{ score }}.
+        {% endblocktranslate %}
+      {% endif %}
     {% endif %}
   </p>
   <div class="qa-feel">
     <header class="qa-feel__intro">
-      <h1>{% if feel %}Read prices in {{ feel.there.name }} in your head{% else %}A feel for the money{% endif %}</h1>
-      <p class="qa-foundation-lede">One rule, three prices to remember, five quick guesses. It takes about a minute.</p>
+      <h1>
+        {% if feel %}
+          {% blocktranslate trimmed with in_name=feel.there.name|in_place %}
+            Read prices {{ in_name }} in your head
+          {% endblocktranslate %}
+        {% else %}
+          {% translate "A feel for the money" %}
+        {% endif %}
+      </h1>
+      <p class="qa-foundation-lede">{% translate "One rule, three prices to remember, five quick guesses. It takes about a minute." %}</p>
     </header>
     {% if not ready %}
       {% url 'explore' as explore_url %}
@@ -43,7 +63,13 @@
           <div class="qa-note-plate qa-head-rule">
             {% engraving feel.there.code "note" %}
             <h2 id="money-feel-rule-title">
-              {% if feel.rule.same_money %}The same money{% else %}{{ feel.there.code }} to {{ feel.home.code }} in your head{% endif %}
+              {% if feel.rule.same_money %}
+                {% translate "The same money" %}
+              {% else %}
+                {% blocktranslate trimmed with code=feel.there.code code_2=feel.home.code %}
+                  {{ code }} to {{ code_2 }} in your head
+                {% endblocktranslate %}
+              {% endif %}
             </h2>
             {% include "components/exchange/head_rule.html" with rule=feel.rule %}
           </div>
@@ -64,8 +90,14 @@
             {% endif %}
             {% if feel.question %}
               <h2 id="money-feel-practice-title">
-                <small>Guess {{ feel.question.number }} of {{ feel.question.total }}</small>
-                {{ feel.question.prompt }} {{ feel.question.amount }}. About how much is that in {{ feel.question.asked }}?
+                <small>
+                  {% blocktranslate trimmed with number=feel.question.number total=feel.question.total %}
+                    Guess {{ number }} of {{ total }}
+                  {% endblocktranslate %}
+                </small>
+                {% blocktranslate trimmed with prompt=feel.question.prompt amount=feel.question.amount asked=feel.question.asked %}
+                  {{ prompt }} {{ amount }}. About how much is that in {{ asked }}?
+                {% endblocktranslate %}
               </h2>
               <ul class="qa-feel__options"
                   hx-target="#practice"
@@ -85,16 +117,26 @@
               </ul>
             {% else %}
               <h2 id="money-feel-practice-title">
-                {% if feel.all_right %}All right. You can leave the phone in your pocket.{% else %}You were right {{ feel.score }}.{% endif %}
+                {% if feel.all_right %}
+                  {% translate "All right. You can leave the phone in your pocket." %}
+                {% else %}
+                  {% blocktranslate trimmed with score=feel.score %}
+                    You were right {{ score }}.
+                  {% endblocktranslate %}
+                {% endif %}
               </h2>
               <p>
-                {% if feel.rule.sentence %}Keep this one: {{ feel.rule.sentence }}.{% endif %}
-                {% for anchor in feel.rule.anchors %}{% if forloop.first %}{{ anchor.name|capfirst }}{% else %}{{ anchor.name }}{% endif %} is about {{ anchor.local }}{% if not forloop.last %}, {% else %}.{% endif %}{% endfor %}
+                {% if feel.rule.sentence %}
+                  {% blocktranslate trimmed with sentence=feel.rule.sentence %}
+                    Keep this one: {{ sentence }}.
+                  {% endblocktranslate %}
+                {% endif %}
+                {% for anchor in feel.rule.anchors %}{% if forloop.first %}{{ anchor.name|capfirst }}{% else %}{{ anchor.name }}{% endif %} {% blocktranslate trimmed with local=anchor.local %}is about {{ local }}{% endblocktranslate %}{% if not forloop.last %}, {% else %}.{% endif %}{% endfor %}
               </p>
               <p class="qa-feel__links">
                 <a class="qa-secondary-button"
                    rel="nofollow"
-                   href="{{ feel.practice_url }}">Try again</a>
+                   href="{{ feel.practice_url }}">{% translate "Try again" %}</a>
               </p>
             {% endif %}
           </section>
@@ -114,18 +156,30 @@
             {% endfor %}
           </label>
         {% endfor %}
-        <button class="qa-primary-button" type="submit">Get the rule</button>
+        <button class="qa-primary-button" type="submit">{% translate "Get the rule" %}</button>
       </form>
       {% if feel %}
         <details class="qa-tool-panel">
-          <summary class="qa-tool-panel__toggle">How we chose this</summary>
+          <summary class="qa-tool-panel__toggle">{% translate "How we chose this" %}</summary>
           <p>
-            We take the reference rate{% if feel.rule.rate_date %} of {{ feel.rule.rate_date }} ({{ feel.rate_source }}){% endif %}
-            and look for the easiest steps that land within 5% of it. The rule is worked out again each time you open
-            this page. If the rate moves by more than {{ feel.rule.drift }}, a saved copy is out of date.
+            {% translate "We take the reference rate" %}
+            {% if feel.rule.rate_date %}
+              {% blocktranslate trimmed with rate_date=feel.rule.rate_date rate_source=feel.rate_source %}
+                of {{ rate_date }} ({{ rate_source }})
+              {% endblocktranslate %}
+            {% endif %}
+            {% blocktranslate trimmed with drift=feel.rule.drift %}
+              and look for the easiest steps that land within 5% of it. The rule is worked out again each time you open this page. If the rate moves by more than {{ drift }}, a saved copy is out of date.
+            {% endblocktranslate %}
           </p>
-          {% if feel.rule.back_sentence %}<p>The other way round, from {{ feel.home.code }} to {{ feel.there.code }}: {{ feel.rule.back_sentence|lower }}.</p>{% endif %}
-          <p>Your guesses are not saved. The practice prices are round numbers from inside these ranges:</p>
+          {% if feel.rule.back_sentence %}
+            <p>
+              {% blocktranslate trimmed with code=feel.home.code code_2=feel.there.code back_sentence=feel.rule.back_sentence|lower %}
+                The other way round, from {{ code }} to {{ code_2 }}: {{ back_sentence }}.
+              {% endblocktranslate %}
+            </p>
+          {% endif %}
+          <p>{% translate "Your guesses are not saved. The practice prices are round numbers from inside these ranges:" %}</p>
           {% include "components/culture/price_list.html" with groups=feel.price_groups %}
         </details>
       {% endif %}

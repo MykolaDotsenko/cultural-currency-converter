@@ -4,6 +4,7 @@ from decimal import Decimal
 from typing import Any
 
 from django import forms
+from django.utils.translation import gettext as _
 
 from apps.exchange.camera import (
     CameraTokenError,
@@ -38,7 +39,9 @@ class CameraCandidateConfirmationForm(forms.Form):
         self.scope = camera_scope_for_scenario(scenario_id)
         self.destination_currency_code = destination_currency_code.upper()
         self.destination_minor_units = destination_minor_units
-        self.fields["amount"].label = f"Amount in {self.destination_currency_code}"
+        self.fields["amount"].label = _("Amount in %(destination_currency_code)s") % {
+            "destination_currency_code": self.destination_currency_code
+        }
 
     def add_error(self, field: str | None, error: Any) -> None:
         super().add_error(field, error)
@@ -83,7 +86,7 @@ class CameraCandidateConfirmationForm(forms.Form):
             return cleaned
 
         if amount <= Decimal("0"):
-            self.add_error("amount", "Enter an amount greater than zero.")
+            self.add_error("amount", _("Enter an amount greater than zero."))
             return cleaned
 
         cleaned["candidate_snapshot"] = snapshot

@@ -6,6 +6,7 @@ from decimal import Decimal
 
 from django.utils import timezone
 
+from apps.common.country_text import local_name
 from apps.countries.models import City, CountryCurrency
 from apps.culture.models import CulturalProfile, TypicalPrice
 from apps.culture.price_quality import MAX_PRICE_KINDS
@@ -39,8 +40,8 @@ class ExploreDestination:
     @property
     def scope_label(self) -> str:
         if self.city_name:
-            return f"{self.city_name}, {self.country_name}"
-        return self.country_name
+            return local_name(f"{self.city_name}, {self.country_name}")
+        return local_name(self.country_name)
 
     @property
     def is_city_scope(self) -> bool:

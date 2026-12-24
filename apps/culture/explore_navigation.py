@@ -4,6 +4,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from django.utils.text import slugify
+from django.utils.translation import gettext as _
 
 from apps.countries.models import Country
 from apps.culture.explore import ExploreDestination
@@ -79,7 +80,7 @@ def build_explore_regions(
         key=lambda value: (countries[value].name.casefold(), value),
     ):
         country = countries[code]
-        region_name = country.region.strip() or "Other reviewed destinations"
+        region_name = country.region.strip() or _("Other reviewed destinations")
         cities = tuple(
             sorted(
                 city_rows.get(code, ()),

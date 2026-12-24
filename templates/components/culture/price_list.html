@@ -1,3 +1,4 @@
+{% load i18n %}
 {% for group in groups %}
   <section class="qa-price-list"
            aria-labelledby="price-list-{{ forloop.counter }}"
@@ -31,11 +32,11 @@
         </div>
       {% endfor %}
     </dl>
-    <ul class="qa-price-list__sources" aria-label="Sources">
+    <ul class="qa-price-list__sources" aria-label="{% translate 'Sources' %}">
       {% for source in group.sources %}
         <li>
           {% if source.covers %}{{ source.covers }}:{% endif %}
-          <a href="{{ source.url }}">{{ source.name }}</a>, seen {{ source.observed }}, {{ source.quality }}
+          <a href="{{ source.url }}">{{ source.name }}</a>{% blocktranslate trimmed with observed=source.observed quality=source.quality %}, seen {{ observed }}, {{ quality }}{% endblocktranslate %}
         </li>
       {% endfor %}
     </ul>

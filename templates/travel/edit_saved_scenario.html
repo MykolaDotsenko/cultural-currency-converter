@@ -1,13 +1,24 @@
 {% extends "base.html" %}
-{% block title %}Edit · {{ scenario.title|default:scenario.get_kind_display }}{% endblock %}
+{% load i18n %}
+{% block title %}
+  {% blocktranslate trimmed with title=scenario.title|default:scenario.get_kind_display %}
+    Edit · {{ title }}
+  {% endblocktranslate %}
+{% endblock %}
 {% block head_meta %}
   <meta name="robots" content="noindex, nofollow">
 {% endblock %}
 {% block content %}
   <section class="qa-account-panel" aria-labelledby="scenario-edit-title">
-    <h1 id="scenario-edit-title">{% if scenario.kind == "shopping" %}Rename this purchase{% else %}Name and dates{% endif %}</h1>
+    <h1 id="scenario-edit-title">
+      {% if scenario.kind == "shopping" %}
+        {% translate "Rename this purchase" %}
+      {% else %}
+        {% translate "Name and dates" %}
+      {% endif %}
+    </h1>
     <p class="qa-account-panel__lede">
-      Only you see this. The money, the saved rate and your spending stay as they are.
+      {% translate "Only you see this. The money, the saved rate and your spending stay as they are." %}
     </p>
     <form class="qa-account-form"
           method="post"
@@ -33,9 +44,9 @@
           {% endif %}
         </div>
       {% endfor %}
-      <button type="submit" class="qa-primary-button">Save</button>
+      <button type="submit" class="qa-primary-button">{% translate "Save" %}</button>
       <a class="qa-secondary-button"
-         href="{% url 'saved_scenario_detail' scenario.pk %}">Cancel</a>
+         href="{% url 'saved_scenario_detail' scenario.pk %}">{% translate "Cancel" %}</a>
     </form>
   </section>
 {% endblock %}

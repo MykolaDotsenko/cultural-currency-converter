@@ -6,8 +6,10 @@ from decimal import Decimal
 from enum import StrEnum
 
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
-from apps.common.country_text import country_in_sentence
+from apps.common.country_text import country_in_sentence, local_name
+from apps.common.counts import join_words
 from apps.countries.models import CountryCurrency
 from apps.countries.travel_notice import may_be_suggested
 from apps.culture.city_profile import build_city_money_profile
@@ -77,8 +79,7 @@ _COLLECTION_ORDER: tuple[ExploreCollectionKind, ...] = (
 
 
 def _spoken_list(names: tuple[str, ...]) -> str:
-    *rest, last = (country_in_sentence(name) for name in names)
-    return f"{', '.join(rest)} and {last}" if rest else last
+    return join_words([country_in_sentence(name) for name in names])
 
 
 def _dedupe_evidence(
@@ -144,9 +145,15 @@ def _city_profile_items(
                 key=f"city:{profile.country_code}:{profile.city_slug}",
                 title=profile.scope_label,
                 summary=(
-                    f"{profile.direct_price_count} everyday "
-                    f"price{'s' if profile.direct_price_count != 1 else ''} checked in this "
-                    f"city, in {profile.currency_code}."
+                    _(
+                        "%(direct_price_count)s everyday price%(else)s checked in this city, in "
+                        "%(currency_code)s."
+                    )
+                    % {
+                        "direct_price_count": profile.direct_price_count,
+                        "else": "s" if profile.direct_price_count != 1 else "",
+                        "currency_code": profile.currency_code,
+                    }
                 ),
                 country_codes=(profile.country_code,),
                 currency_codes=(profile.currency_code,),
@@ -250,7 +257,7 @@ def _payment_items(*, as_of: date, limit: int) -> tuple[ExploreCollectionItem, .
             ExploreCollectionItem(
                 key=f"payment:{profile.country.iso2}",
                 title=profile.country.name,
-                summary=profile.summary.strip() or "How to pay by card and cash.",
+                summary=profile.summary.strip() or _("How to pay by card and cash."),
                 country_codes=(profile.country.iso2,),
                 currency_codes=(link.currency.code,),
                 reviewed_on=profile.verified_at.date(),
@@ -293,7 +300,7 @@ def _shared_currency_items(*, as_of: date, limit: int) -> tuple[ExploreCollectio
         evidence = _dedupe_evidence(
             tuple(
                 ExploreCollectionEvidence(
-                    source_name=f"{link.country.name} currency",
+                    source_name=_("%(name)s currency") % {"name": local_name(link.country.name)},
                     source_url=link.source,
                 )
                 for link in group
@@ -305,7 +312,8 @@ def _shared_currency_items(*, as_of: date, limit: int) -> tuple[ExploreCollectio
             ExploreCollectionItem(
                 key=f"shared-currency:{currency.code}",
                 title=f"{currency.name} · {currency.code}",
-                summary=f"You pay with it in {_spoken_list(country_names)}.",
+                summary=_("You pay with it in %(spoken_list)s.")
+                % {"spoken_list": _spoken_list(country_names)},
                 country_codes=countries,
                 currency_codes=(currency.code,),
                 evidence=evidence,
@@ -381,9 +389,9 @@ def _recent_destination_items(
                 ),
                 title=destination.scope_label,
                 summary=(
-                    "Everyday prices and how to pay in this city."
+                    _("Everyday prices and how to pay in this city.")
                     if destination.is_city_scope
-                    else "How to pay in this country."
+                    else _("How to pay in this country.")
                 ),
                 country_codes=(destination.country_code,),
                 currency_codes=(destination.currency_code,),
@@ -448,28 +456,28 @@ def build_explore_collections(
     metadata = {
         ExploreCollectionKind.CITY_MONEY_PROFILES: (
             "city-money-profiles",
-            "City money guides",
-            "Cities with their own checked prices.",
+            _("City money guides"),
+            _("Cities with their own checked prices."),
         ),
         ExploreCollectionKind.CURRENCY_STORIES: (
             "currency-stories",
-            "Currency stories",
-            "Things worth retelling about the money you meet. New ones every day.",
+            _("Currency stories"),
+            _("Things worth retelling about the money you meet. New ones every day."),
         ),
         ExploreCollectionKind.CASH_CARD_BEHAVIOUR: (
             "cash-card-behaviour",
-            "Cash and card behaviour",
-            "Where cards work and when to carry cash.",
+            _("Cash and card behaviour"),
+            _("Where cards work and when to carry cash."),
         ),
         ExploreCollectionKind.SHARED_CURRENCY_COUNTRIES: (
             "shared-currency-countries",
-            "Countries sharing a currency",
-            "One currency, several countries.",
+            _("Countries sharing a currency"),
+            _("One currency, several countries."),
         ),
         ExploreCollectionKind.RECENTLY_REVIEWED_DESTINATIONS: (
             "recently-reviewed-destinations",
-            "Latest checks",
-            "Newest checks first, never by popularity or price.",
+            _("Latest checks"),
+            _("Newest checks first, never by popularity or price."),
         ),
     }
 

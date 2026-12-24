@@ -5,6 +5,7 @@ from decimal import Decimal
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.utils.translation import gettext as _
 
 from apps.accounts.models import PaymentFeeProfile
 from apps.countries.models import Currency
@@ -106,12 +107,12 @@ def upsert_payment_fee_profile(
     _validate_fee_precision(
         assumptions.source_fixed_fee,
         minor_units=source_currency.minor_units,
-        label=f"Source fixed fee in {source_currency.code}",
+        label=_("Source fixed fee in %(code)s") % {"code": source_currency.code},
     )
     _validate_fee_precision(
         assumptions.destination_fixed_fee,
         minor_units=destination_currency.minor_units,
-        label=f"Destination fixed fee in {destination_currency.code}",
+        label=_("Destination fixed fee in %(code)s") % {"code": destination_currency.code},
     )
 
     user_model = get_user_model()
@@ -149,16 +150,16 @@ def delete_payment_fee_profile(user, *, profile_id: int) -> bool:
     if not user.is_authenticated:
         raise PaymentFeeProfileError("Authentication is required to delete a fee profile.")
 
-    deleted, _ = PaymentFeeProfile.objects.filter(pk=profile_id, user=user).delete()
+    deleted, _models = PaymentFeeProfile.objects.filter(pk=profile_id, user=user).delete()
     return bool(deleted)
 
 
 def _validate_assumptions(assumptions: PaymentEstimateAssumptions) -> None:
     values = (
-        ("FX markup", assumptions.fx_markup_percent, MAX_FX_MARKUP_PERCENT),
-        ("Source fixed fee", assumptions.source_fixed_fee, MAX_PROFILE_FIXED_FEE),
+        (_("FX markup"), assumptions.fx_markup_percent, MAX_FX_MARKUP_PERCENT),
+        (_("Source fixed fee"), assumptions.source_fixed_fee, MAX_PROFILE_FIXED_FEE),
         (
-            "Destination fixed fee",
+            _("Destination fixed fee"),
             assumptions.destination_fixed_fee,
             MAX_PROFILE_FIXED_FEE,
         ),
@@ -173,7 +174,7 @@ def _validate_assumptions(assumptions: PaymentEstimateAssumptions) -> None:
 def _validate_fee_precision(value: Decimal, *, minor_units: int, label: str) -> None:
     quantum = Decimal(1).scaleb(-minor_units)
     if value != value.quantize(quantum):
-        unit_label = "decimal place" if minor_units == 1 else "decimal places"
+        unit_label = _("decimal place") if minor_units == 1 else _("decimal places")
         raise PaymentFeeProfileError(f"{label} supports at most {minor_units} {unit_label}.")
 
 
@@ -184,4 +185,4 @@ def _validation_message(exc: ValidationError) -> str:
                 return str(messages[0])
     if exc.messages:
         return str(exc.messages[0])
-    return "Fee profile validation failed."
+    return _("Fee profile validation failed.")

@@ -1,10 +1,20 @@
+{% load i18n %}
 <dl>
   {% for line in lines %}
     <div>
       <dt>{{ line.category }}</dt>
       <dd>
         <strong>{{ line.count }}</strong>
-        <span>{{ line.price }} each · {{ line.scope }}, {{ line.observed }}{% if line.confidence %} · {{ line.confidence }} confidence{% endif %}</span>
+        <span>
+          {% blocktranslate trimmed with price=line.price scope=line.scope observed=line.observed %}
+            {{ price }} each · {{ scope }}, {{ observed }}
+          {% endblocktranslate %}
+          {% if line.confidence %}
+            {% blocktranslate trimmed with confidence=line.confidence %}
+              · {{ confidence }} confidence
+            {% endblocktranslate %}
+          {% endif %}
+        </span>
         <a href="{{ line.source_url }}" rel="noopener noreferrer">{{ line.source_name }}</a>
       </dd>
     </div>

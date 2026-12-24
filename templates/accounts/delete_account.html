@@ -1,19 +1,21 @@
 {% extends "base.html" %}
-{% block title %}Delete account · Cultural Currency Converter{% endblock %}
+{% load i18n %}
+{% block title %}
+  {% translate "Delete account · Cultural Currency Converter" %}
+{% endblock %}
 {% block content %}
   <section class="qa-account-panel" aria-labelledby="delete-account-title">
-    <p class="qa-foundation-kicker">Privacy</p>
-    <h1 id="delete-account-title">Delete account</h1>
+    <p class="qa-foundation-kicker">{% translate "Privacy" %}</p>
+    <h1 id="delete-account-title">{% translate "Delete account" %}</h1>
     <p class="qa-account-panel__lede">
-      This permanently deletes your account with its trips, comparisons, places, pairs and saved history.
-      What is stored only in this browser stays until you clear it in Saved.
+      {% translate "This permanently deletes your account with its trips, comparisons, places, pairs and saved history. What is stored only in this browser stays until you clear it in Saved." %}
     </p>
     <form class="qa-account-form" method="post">
       {% csrf_token %}
       {% include "components/account/field.html" with field=form.password %}
       <div class="qa-account-actions">
-        <button class="qa-primary-button" type="submit">Delete my account</button>
-        <a class="qa-secondary-button" href="{% url 'profile' %}">Cancel</a>
+        <button class="qa-primary-button" type="submit">{% translate "Delete my account" %}</button>
+        <a class="qa-secondary-button" href="{% url 'profile' %}">{% translate "Cancel" %}</a>
       </div>
     </form>
   </section>

@@ -3,14 +3,17 @@ from __future__ import annotations
 from dataclasses import dataclass
 from decimal import ROUND_HALF_EVEN, Decimal, InvalidOperation, localcontext
 
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
+
 from apps.exchange.domain import ConversionResult
 
 MAX_SHOPPING_COMPONENT = Decimal("1000000000")
 MAX_SHOPPING_FX_MARKUP_PERCENT = Decimal("25")
 SHOPPING_UNKNOWN_COSTS = (
-    "duties not explicitly entered",
-    "taxes not explicitly entered",
-    "issuer or merchant fees not explicitly entered",
+    gettext_lazy("duties not explicitly entered"),
+    gettext_lazy("taxes not explicitly entered"),
+    gettext_lazy("issuer or merchant fees not explicitly entered"),
 )
 
 
@@ -32,10 +35,10 @@ class ShoppingAssumptions:
     fx_markup_percent: Decimal = Decimal("0")
 
     def __post_init__(self) -> None:
-        _validate_component(self.item_price, label="Item price", allow_zero=False)
-        _validate_component(self.shipping, label="Shipping", allow_zero=True)
-        _validate_component(self.known_fees, label="Known fees", allow_zero=True)
-        _validate_component(self.fx_markup_percent, label="FX markup", allow_zero=True)
+        _validate_component(self.item_price, label=_("Item price"), allow_zero=False)
+        _validate_component(self.shipping, label=_("Shipping"), allow_zero=True)
+        _validate_component(self.known_fees, label=_("Known fees"), allow_zero=True)
+        _validate_component(self.fx_markup_percent, label=_("FX markup"), allow_zero=True)
         if self.fx_markup_percent > MAX_SHOPPING_FX_MARKUP_PERCENT:
             raise ShoppingCalculationError(
                 f"FX markup cannot exceed {MAX_SHOPPING_FX_MARKUP_PERCENT}%."
@@ -138,8 +141,8 @@ def shopping_home_costs(
         or not 0 <= home_minor_units <= 6
     ):
         raise ShoppingCalculationError("Home currency minor units must be between 0 and 6.")
-    _validate_component(reference_home_cost, label="Reference home cost", allow_zero=True)
-    _validate_component(fx_markup_percent, label="FX markup", allow_zero=True)
+    _validate_component(reference_home_cost, label=_("Reference home cost"), allow_zero=True)
+    _validate_component(fx_markup_percent, label=_("FX markup"), allow_zero=True)
     if fx_markup_percent > MAX_SHOPPING_FX_MARKUP_PERCENT:
         raise ShoppingCalculationError(
             f"FX markup cannot exceed {MAX_SHOPPING_FX_MARKUP_PERCENT}%."
@@ -175,7 +178,7 @@ def _validate_component(value: Decimal, *, label: str, allow_zero: bool) -> None
     if not isinstance(value, Decimal) or not value.is_finite():
         raise ShoppingCalculationError(f"{label} must be a finite Decimal.")
     if value < 0 or (not allow_zero and value == 0):
-        qualifier = "non-negative" if allow_zero else "greater than zero"
+        qualifier = "non-negative" if allow_zero else _("greater than zero")
         raise ShoppingCalculationError(f"{label} must be {qualifier}.")
     if value > MAX_SHOPPING_COMPONENT:
         raise ShoppingCalculationError(f"{label} must be no greater than {MAX_SHOPPING_COMPONENT}.")

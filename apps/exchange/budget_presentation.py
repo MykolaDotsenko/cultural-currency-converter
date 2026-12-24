@@ -4,6 +4,7 @@ from decimal import Decimal
 
 from django.conf import settings
 from django.utils.formats import date_format
+from django.utils.translation import gettext as _
 
 from apps.common.number_text import group_thousands
 from apps.culture.models import TypicalPriceCategory
@@ -51,9 +52,9 @@ def _decimal_text(value: Decimal) -> str:
 
 def budget_band_label(band: BudgetBand | None) -> str:
     labels = {
-        BudgetBand.BELOW_REFERENCE: "Less than this basket costs",
-        BudgetBand.WITHIN_REFERENCE: "About what this basket costs",
-        BudgetBand.ABOVE_REFERENCE: "More than this basket costs",
+        BudgetBand.BELOW_REFERENCE: _("Less than this basket costs"),
+        BudgetBand.WITHIN_REFERENCE: _("About what this basket costs"),
+        BudgetBand.ABOVE_REFERENCE: _("More than this basket costs"),
     }
     return labels.get(band, "")
 
@@ -106,7 +107,7 @@ def build_budget_component(
                 "quality": source_quality_text(anchor.source_class),
                 "price_text": price_amounts_text(anchor),
                 "is_city_scope": bool(anchor.city_slug),
-                "scope_badge": ("City price" if anchor.city_slug else "Whole country"),
+                "scope_badge": (_("City price") if anchor.city_slug else _("Whole country")),
                 "scope_is_fallback": bool(context.destination_city_slug and not anchor.city_slug),
                 "observed_at": date_format(anchor.observed_at, "j M Y"),
                 "source_class": anchor.source_class.replace("_", " ").capitalize(),
@@ -199,7 +200,7 @@ def build_budget_component(
                     "scope_label": line.scope_label,
                     "scope_kind": line.scope.value,
                     "scope_badge": (
-                        "City price" if line.scope.value == "city" else "Whole country"
+                        _("City price") if line.scope.value == "city" else _("Whole country")
                     ),
                     "scope_is_fallback": bool(
                         interpretation.destination_city_slug and line.scope.value == "national"
@@ -295,7 +296,7 @@ def build_budget_component(
         "payment_handoff_token": payment_handoff_token,
         "basis": budget_basis.value,
         "basis_label": (
-            "Payment-adjusted estimate" if uses_payment_estimate else "Reference conversion"
+            _("Payment-adjusted estimate") if uses_payment_estimate else _("Reference conversion")
         ),
         "form": budget_form,
         "fields": tuple(fields),

@@ -1,17 +1,30 @@
 {% extends "base.html" %}
-{% load country_names engraving travel_notices vite %}
+{% load country_names engraving i18n travel_notices vite %}
 {% block title %}
-  {% if country_profile %}{{ country_profile.country_name }} money guide · Cultural Currency Converter{% else %}Country money guide · Cultural Currency Converter{% endif %}
+  {% if country_profile %}
+    {% blocktranslate trimmed with country_name=country_profile.country_name|local_name %}
+      {{ country_name }} money guide · Cultural Currency Converter
+    {% endblocktranslate %}
+  {% else %}
+    {% translate "Country money guide · Cultural Currency Converter" %}
+  {% endif %}
 {% endblock %}
 {% block head_meta %}
-  <meta name="description"
-        content="{% if country_profile %}Money in {{ country_profile.country_name|in_sentence }}: how to pay, what everyday things cost and public holidays, each with its source.{% else %}How to pay and what everyday things cost.{% endif %}">
+  {% translate "How to pay and what everyday things cost." as meta_description %}
+  {% if country_profile %}
+    {% blocktranslate trimmed with in_country_name=country_profile.country_name|in_place asvar meta_description %}
+      Money {{ in_country_name }}: how to pay, what everyday things cost and public holidays, each with its source.
+    {% endblocktranslate %}
+  {% endif %}
+  <meta name="description" content="{{ meta_description }}">
   {% if country_profile %}
     <meta property="og:type" content="website">
-    <meta property="og:title"
-          content="How money works in {{ country_profile.country_name|in_sentence }}">
+    {% blocktranslate trimmed with in_country_name=country_profile.country_name|in_place asvar meta_og_title %}
+      How money works {{ in_country_name }}
+    {% endblocktranslate %}
+    <meta property="og:title" content="{{ meta_og_title }}">
     <meta property="og:description"
-          content="How to pay, what everyday things cost and when shops may close, each with its source.">
+          content="{% translate 'How to pay, what everyday things cost and when shops may close, each with its source.' %}">
   {% endif %}
   {% include "components/media/social_preview_meta.html" %}
   {% if country_profile %}
@@ -22,10 +35,11 @@
   {% if country_profile_error %}
     <section class="qa-foundation-intro"
              aria-labelledby="country-profile-error-title">
-      <p class="qa-foundation-kicker">Country money guide</p>
+      <p class="qa-foundation-kicker">{% translate "Country money guide" %}</p>
       <h1 id="country-profile-error-title">{{ country_profile_error.title }}</h1>
       <p class="qa-foundation-lede">{{ country_profile_error.detail }}</p>
-      <a class="qa-primary-button" href="{% url 'explore' %}">Browse reviewed destinations</a>
+      <a class="qa-primary-button"
+         href="{% url 'explore' %}">{% translate "Browse reviewed destinations" %}</a>
     </section>
   {% elif country_profile %}
     <section class="qa-foundation-intro qa-country-atmosphere{% if country_profile.scene %} qa-place-hero{% endif %}"
@@ -35,20 +49,28 @@
       {% if country_profile.scene %}
         {% include "components/country/landmark_cover.html" with scene=country_profile.scene modifier="hero" sizes="(min-width: 64rem) 34rem, 100vw" %}
       {% endif %}
-      <p class="qa-foundation-kicker">Country money guide</p>
-      <h1 id="country-profile-title">Money in {{ country_profile.country_name|in_sentence }}</h1>
+      <p class="qa-foundation-kicker">{% translate "Country money guide" %}</p>
+      <h1 id="country-profile-title">
+        {% blocktranslate trimmed with in_country_name=country_profile.country_name|in_place %}
+          Money {{ in_country_name }}
+        {% endblocktranslate %}
+      </h1>
       <p class="qa-foundation-lede">
-        Local currency: <strong>{{ country_profile.currency_name }} · {{ country_profile.currency_code }}</strong>.
-        How to pay, what everyday things cost and official figures.
+        {% translate "Local currency:" %} <strong>{{ country_profile.currency_name|local_name }} · {{ country_profile.currency_code }}</strong>{% translate ". How to pay, what everyday things cost and official figures." %}
       </p>
       <p class="qa-context-freshness-note">
-        As of {{ country_profile.as_of }}. Every fact below shows its own date and source.
+        {% blocktranslate trimmed with as_of=country_profile.as_of %}
+          As of {{ as_of }}. Every fact below shows its own date and source.
+        {% endblocktranslate %}
       </p>
-      <div class="qa-saved-row__actions" aria-label="Country money next steps">
-        <a class="qa-primary-button" href="{{ country_profile.converter_url }}">Convert money</a>
-        <a class="qa-secondary-button" href="{{ country_profile.budget_url }}">Plan a budget</a>
+      <div class="qa-saved-row__actions"
+           aria-label="{% translate 'Country money next steps' %}">
+        <a class="qa-primary-button"
+           href="{{ country_profile.converter_url }}">{% translate "Convert money" %}</a>
         <a class="qa-secondary-button"
-           href="{{ country_profile.compare_url }}">Compare destinations</a>
+           href="{{ country_profile.budget_url }}">{% translate "Plan a budget" %}</a>
+        <a class="qa-secondary-button"
+           href="{{ country_profile.compare_url }}">{% translate "Compare destinations" %}</a>
       </div>
     </section>
     {% travel_notice country_profile.country_code %}
@@ -56,46 +78,56 @@
          data-guide-evidence-map="country"
          aria-labelledby="country-guide-map-title">
       <div class="qa-guide-map__heading">
-        <p class="qa-foundation-kicker">Your guide at a glance</p>
-        <h2 id="country-guide-map-title">Go straight to what you need.</h2>
-        <p>Anything we have not checked is marked as missing.</p>
+        <p class="qa-foundation-kicker">{% translate "Your guide at a glance" %}</p>
+        <h2 id="country-guide-map-title">{% translate "Go straight to what you need." %}</h2>
+        <p>{% translate "Anything we have not checked is marked as missing." %}</p>
       </div>
       <div class="qa-guide-map__links">
         <a class="qa-guide-map__link" href="#country-profile-prices-title">
-          <span class="qa-guide-map__link-title">Everyday prices</span>
-          <span class="qa-guide-map__status">{% if country_profile.national_price_count %}{{ country_profile.national_price_count }} for the whole country{% endif %}{% if country_profile.national_price_count and country_profile.city_example_count %}, {% endif %}{% if country_profile.city_example_count %}{{ country_profile.city_example_count }} from cities{% endif %}{% if not country_profile.national_price_count and not country_profile.city_example_count %}Not checked yet{% endif %}</span>
+          <span class="qa-guide-map__link-title">{% translate "Everyday prices" %}</span>
+          <span class="qa-guide-map__status">{% if country_profile.national_price_count %}{% blocktranslate trimmed with national_price_count=country_profile.national_price_count %}{{ national_price_count }} for the whole country{% endblocktranslate %}{% endif %}{% if country_profile.national_price_count and country_profile.city_example_count %}, {% endif %}{% if country_profile.city_example_count %}{% blocktranslate trimmed with city_example_count=country_profile.city_example_count %}{{ city_example_count }} from cities{% endblocktranslate %}{% endif %}{% if not country_profile.national_price_count and not country_profile.city_example_count %}{% translate "Not checked yet" %}{% endif %}</span>
           <span class="qa-guide-map__arrow" aria-hidden="true">↘</span>
         </a>
         <a class="qa-guide-map__link" href="#country-profile-payment-title">
-          <span class="qa-guide-map__link-title">Paying locally</span>
-          <span class="qa-guide-map__status">{% if country_profile.payment %}Cards, cash, ATMs and tips{% else %}Not checked yet{% endif %}</span>
+          <span class="qa-guide-map__link-title">{% translate "Paying locally" %}</span>
+          <span class="qa-guide-map__status">
+            {% if country_profile.payment %}
+              {% translate "Cards, cash, ATMs and tips" %}
+            {% else %}
+              {% translate "Not checked yet" %}
+            {% endif %}
+          </span>
           <span class="qa-guide-map__arrow" aria-hidden="true">↘</span>
         </a>
         {% if country_profile.economic %}
           <a class="qa-guide-map__link" href="#country-profile-economy-title">
-            <span class="qa-guide-map__link-title">Economic context</span>
-            <span class="qa-guide-map__status">National statistics</span>
+            <span class="qa-guide-map__link-title">{% translate "Economic context" %}</span>
+            <span class="qa-guide-map__status">{% translate "National statistics" %}</span>
             <span class="qa-guide-map__arrow" aria-hidden="true">↘</span>
           </a>
         {% endif %}
         {% if country_profile.calendar %}
           <a class="qa-guide-map__link" href="#country-profile-calendar-title">
-            <span class="qa-guide-map__link-title">Public holidays</span>
-            <span class="qa-guide-map__status">National calendar</span>
+            <span class="qa-guide-map__link-title">{% translate "Public holidays" %}</span>
+            <span class="qa-guide-map__status">{% translate "National calendar" %}</span>
             <span class="qa-guide-map__arrow" aria-hidden="true">↘</span>
           </a>
         {% endif %}
         {% if country_profile.time_machine %}
           <a class="qa-guide-map__link"
              href="{{ country_profile.time_machine.href }}">
-            <span class="qa-guide-map__link-title">Back in time</span>
-            <span class="qa-guide-map__status">What money meant here in {{ country_profile.time_machine.year }}</span>
+            <span class="qa-guide-map__link-title">{% translate "Back in time" %}</span>
+            <span class="qa-guide-map__status">
+              {% blocktranslate trimmed with year=country_profile.time_machine.year %}
+                What money meant here in {{ year }}
+              {% endblocktranslate %}
+            </span>
             <span class="qa-guide-map__arrow" aria-hidden="true">→</span>
           </a>
         {% endif %}
         <a class="qa-guide-map__link" href="#country-profile-next-title">
-          <span class="qa-guide-map__link-title">Continue planning</span>
-          <span class="qa-guide-map__status">Budget, compare or save</span>
+          <span class="qa-guide-map__link-title">{% translate "Continue planning" %}</span>
+          <span class="qa-guide-map__status">{% translate "Budget, compare or save" %}</span>
           <span class="qa-guide-map__arrow" aria-hidden="true">↘</span>
         </a>
       </div>
@@ -111,8 +143,8 @@
                aria-labelledby="country-profile-payment-title">
         <div class="qa-saved-section__heading">
           <div>
-            <p class="qa-foundation-kicker">Paying locally</p>
-            <h2 id="country-profile-payment-title">Cards, cash, ATMs &amp; tips</h2>
+            <p class="qa-foundation-kicker">{% translate "Paying locally" %}</p>
+            <h2 id="country-profile-payment-title">{% translate "Cards, cash, ATMs &amp; tips" %}</h2>
           </div>
         </div>
         {% if country_profile.payment %}
@@ -128,22 +160,32 @@
             {% endfor %}
           </dl>
           <p class="qa-context-source">
-            Checked {{ country_profile.payment.verified }} ·
-            <a href="{{ country_profile.payment.source_url }}">Source: {{ country_profile.payment.source_name }}</a>
+            {% blocktranslate trimmed with verified=country_profile.payment.verified %}
+              Checked {{ verified }} ·
+            {% endblocktranslate %}
+            <a href="{{ country_profile.payment.source_url }}">
+              {% blocktranslate trimmed with source_name=country_profile.payment.source_name %}
+                Source: {{ source_name }}
+              {% endblocktranslate %}
+            </a>
           </p>
         {% else %}
-          <p class="qa-saved-empty">We have not checked how people pay in this country yet.</p>
+          <p class="qa-saved-empty">{% translate "We have not checked how people pay in this country yet." %}</p>
         {% endif %}
       </section>
       <section class="qa-saved-section"
                aria-labelledby="country-profile-prices-title">
         <div class="qa-saved-section__heading">
           <div>
-            <p class="qa-foundation-kicker">Everyday prices</p>
-            <h2 id="country-profile-prices-title">What things cost</h2>
+            <p class="qa-foundation-kicker">{% translate "Everyday prices" %}</p>
+            <h2 id="country-profile-prices-title">{% translate "What things cost" %}</h2>
             <p>
-              {% if country_profile.national_price_count %}Estimates for the whole country.{% endif %}
-              {% if country_profile.city_example_count %}A price from one city is not the national average.{% endif %}
+              {% if country_profile.national_price_count %}
+                {% translate "Estimates for the whole country." %}
+              {% endif %}
+              {% if country_profile.city_example_count %}
+                {% translate "A price from one city is not the national average." %}
+              {% endif %}
             </p>
           </div>
         </div>
@@ -151,33 +193,40 @@
           {% include "components/culture/price_list.html" with groups=country_profile.price_groups %}
           {% if country_profile.city_example_count %}
             <nav class="qa-city-profile__next-actions"
-                 aria-label="Try these prices on your own life">
+                 aria-label="{% translate 'Try these prices on your own life' %}">
               <a class="qa-secondary-button"
-                 href="{% url 'is_it_enough' %}?there={{ country_profile.country_code }}">Is my money enough here?</a>
+                 href="{% url 'is_it_enough' %}?there={{ country_profile.country_code }}">{% translate "Is my money enough here?" %}</a>
               <a class="qa-secondary-button"
-                 href="{% url 'price_check' %}?there={{ country_profile.country_code }}">Check a price you see</a>
+                 href="{% url 'price_check' %}?there={{ country_profile.country_code }}">{% translate "Check a price you see" %}</a>
               <a class="qa-secondary-button"
                  data-usual-day-link
-                 href="{% url 'usual_day' %}?there={{ country_profile.country_code }}">Your usual day in {{ country_profile.country_name|in_sentence }}</a>
+                 href="{% url 'usual_day' %}?there={{ country_profile.country_code }}">
+                {% blocktranslate trimmed with in_country_name=country_profile.country_name|in_place %}
+                  Your usual day {{ in_country_name }}
+                {% endblocktranslate %}
+              </a>
               <a class="qa-secondary-button"
-                 href="{% url 'money_feel' %}?there={{ country_profile.country_code }}">Read these prices in your head</a>
+                 href="{% url 'money_feel' %}?there={{ country_profile.country_code }}">{% translate "Read these prices in your head" %}</a>
             </nav>
           {% endif %}
         {% else %}
-          <p class="qa-saved-empty">We have no checked everyday prices here yet.</p>
+          <p class="qa-saved-empty">{% translate "We have no checked everyday prices here yet." %}</p>
         {% endif %}
         {% if country_profile.reviewed_cities %}
           <nav class="qa-city-profile__next-actions"
-               aria-label="Reviewed city money guides">
+               aria-label="{% translate 'Reviewed city money guides' %}">
             {% for city in country_profile.reviewed_cities %}
-              <a class="qa-saved-row__text-action"
-                 href="{{ city.profile_url }}">Money in {{ city.name }}</a>
+              <a class="qa-saved-row__text-action" href="{{ city.profile_url }}">
+                {% blocktranslate trimmed with in_name=city.name|in_place %}
+                  Money {{ in_name }}
+                {% endblocktranslate %}
+              </a>
             {% endfor %}
           </nav>
-          <p class="qa-context-freshness-note">Each city guide shows prices from that city only.</p>
+          <p class="qa-context-freshness-note">{% translate "Each city guide shows prices from that city only." %}</p>
         {% endif %}
         <p class="qa-context-disclaimer">
-          These are examples with a source, not today's shelf prices and not a cost-of-living ranking.
+          {% translate "These are examples with a source, not today's shelf prices and not a cost-of-living ranking." %}
         </p>
       </section>
       {% if country_profile.currency_stories.lead %}
@@ -186,7 +235,7 @@
                    aria-labelledby="country-profile-story-title">
             <div class="qa-saved-section__heading">
               <div>
-                <p class="qa-foundation-kicker">The money itself</p>
+                <p class="qa-foundation-kicker">{% translate "The money itself" %}</p>
                 <h2 id="country-profile-story-title">{{ stories.lead.title }}</h2>
               </div>
             </div>
@@ -195,7 +244,11 @@
             <p>
               <a class="qa-secondary-button"
                  data-currency-story-link
-                 href="{{ stories.url }}?place={{ country_profile.country_code }}">The story of the {{ stories.name }}</a>
+                 href="{{ stories.url }}?place={{ country_profile.country_code }}">
+                {% blocktranslate trimmed with name=stories.name|of_place %}
+                  The story of the {{ name }}
+                {% endblocktranslate %}
+              </a>
             </p>
           </section>
         {% endwith %}
@@ -205,13 +258,13 @@
                  aria-labelledby="country-profile-economy-title">
           <div class="qa-saved-section__heading">
             <div>
-              <p class="qa-foundation-kicker">Official statistics</p>
-              <h2 id="country-profile-economy-title">The wider economy</h2>
+              <p class="qa-foundation-kicker">{% translate "Official statistics" %}</p>
+              <h2 id="country-profile-economy-title">{% translate "The wider economy" %}</h2>
             </div>
           </div>
           {% include "components/culture/fact_list.html" with facts=country_profile.economic_facts %}
           <p class="qa-context-disclaimer">
-            These figures describe the whole country. They are not shop prices or a bank's exchange rate.
+            {% translate "These figures describe the whole country. They are not shop prices or a bank's exchange rate." %}
           </p>
         </section>
       {% endif %}
@@ -220,17 +273,18 @@
                  aria-labelledby="country-profile-calendar-title">
           <div class="qa-saved-section__heading">
             <div>
-              <p class="qa-foundation-kicker">National calendar</p>
-              <h2 id="country-profile-calendar-title">The next public holidays</h2>
+              <p class="qa-foundation-kicker">{% translate "National calendar" %}</p>
+              <h2 id="country-profile-calendar-title">{% translate "The next public holidays" %}</h2>
               <p>
-                Holidays of the whole country in the next {{ country_profile.calendar.window_days }} days.
-                Regions and cities can have their own.
+                {% blocktranslate trimmed with window_days=country_profile.calendar.window_days %}
+                  Holidays of the whole country in the next {{ window_days }} days. Regions and cities can have their own.
+                {% endblocktranslate %}
               </p>
             </div>
           </div>
           {% include "components/culture/fact_list.html" with facts=country_profile.holiday_facts %}
           <p class="qa-context-disclaimer">
-            Holidays may affect bank, shop and transport hours. We do not know whether a particular place is open, so check with it first.
+            {% translate "Holidays may affect bank, shop and transport hours. We do not know whether a particular place is open, so check with it first." %}
           </p>
         </section>
       {% elif country_profile.holidays_note %}
@@ -238,8 +292,8 @@
                  aria-labelledby="country-profile-calendar-title">
           <div class="qa-saved-section__heading">
             <div>
-              <p class="qa-foundation-kicker">National calendar</p>
-              <h2 id="country-profile-calendar-title">Public holidays are working days now</h2>
+              <p class="qa-foundation-kicker">{% translate "National calendar" %}</p>
+              <h2 id="country-profile-calendar-title">{% translate "Public holidays are working days now" %}</h2>
               <p>{{ country_profile.holidays_note }}</p>
             </div>
           </div>
@@ -248,16 +302,18 @@
       <section class="qa-saved-section" aria-labelledby="country-profile-next-title">
         <div class="qa-saved-section__heading">
           <div>
-            <p class="qa-foundation-kicker">Continue planning</p>
-            <h2 id="country-profile-next-title">Plan with these prices</h2>
+            <p class="qa-foundation-kicker">{% translate "Continue planning" %}</p>
+            <h2 id="country-profile-next-title">{% translate "Plan with these prices" %}</h2>
             <p>
-              Convert an amount, build a trip budget or compare two places. This guide does not show a live rate.
+              {% translate "Convert an amount, build a trip budget or compare two places. This guide does not show a live rate." %}
             </p>
           </div>
         </div>
         <div class="qa-saved-row__actions">
-          <a class="qa-primary-button" href="{{ country_profile.budget_url }}">Plan this country</a>
-          <a class="qa-secondary-button" href="{% url 'explore' %}">Explore other places</a>
+          <a class="qa-primary-button"
+             href="{{ country_profile.budget_url }}">{% translate "Plan this country" %}</a>
+          <a class="qa-secondary-button"
+             href="{% url 'explore' %}">{% translate "Explore other places" %}</a>
         </div>
       </section>
     </div>

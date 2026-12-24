@@ -1,3 +1,4 @@
+{% load i18n %}
 {# One line from zero. The words under it say the same, so the drawing is hidden from screen readers. #}
 <figure class="qa-price-scale">
   <svg viewBox="0 0 {{ scale.width }} 44"
@@ -9,10 +10,18 @@
   </svg>
   <figcaption>
     <span class="qa-price-scale__key qa-price-scale__key--range">
-      {% if scale.is_range %}Checked prices{% else %}Checked price{% endif %}: {{ scale.range_text }}
+      {% if scale.is_range %}{% translate "Checked prices" %}{% else %}{% translate "Checked price" %}{% endif %}: {{ scale.range_text }}
     </span>
     <span class="qa-price-scale__key qa-price-scale__key--price">
-      {% if check.each %}Yours, each: {{ check.each }}{% else %}Yours: {{ check.paid }}{% endif %}
+      {% if check.each %}
+        {% blocktranslate trimmed with each=check.each %}
+          Yours, each: {{ each }}
+        {% endblocktranslate %}
+      {% else %}
+        {% blocktranslate trimmed with paid=check.paid %}
+          Yours: {{ paid }}
+        {% endblocktranslate %}
+      {% endif %}
     </span>
   </figcaption>
 </figure>

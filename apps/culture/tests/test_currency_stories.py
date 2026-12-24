@@ -121,7 +121,7 @@ def test_page_tells_the_story_with_sources_and_ways_on(client, stories):
     body = " ".join(response.content.decode().split())
 
     assert response.status_code == 200
-    assert "<h1>The story of the Canadian dollar</h1>" in body
+    assert "<h1> The story of the Canadian dollar </h1>" in body
     assert "Used in Canada" in body
     assert body.count("data-story-part=") == 3
     assert "https://www.mint.ca/en/blog/2022-07-a-tale-of-two-designs-loonie" in body

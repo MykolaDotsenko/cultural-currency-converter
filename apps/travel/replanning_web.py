@@ -9,6 +9,7 @@ from django import forms
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
@@ -35,7 +36,8 @@ class BudgetReplanningForm(forms.Form):
         for item in budget_items:
             field_name = f"budget_item_{item.pk}"
             self.fields[field_name] = forms.DecimalField(
-                label=f"{item.category.replace('_', ' ').title()} units per traveler per day",
+                label=_("%(title)s units per traveler per day")
+                % {"title": item.category.replace("_", " ").title()},
                 min_value=Decimal("0.01"),
                 max_value=Decimal("100"),
                 decimal_places=2,
@@ -68,7 +70,7 @@ def _render(
         },
         status=status,
     )
-    response["X-Robots-Tag"] = "noindex, nofollow"
+    response["X-Robots-Tag"] = _("noindex, nofollow")
     return response
 
 

@@ -3,6 +3,7 @@ from __future__ import annotations
 from decimal import ROUND_FLOOR, Decimal
 
 from django.utils.formats import date_format
+from django.utils.translation import gettext as _
 
 from apps.common.date_text import date_range_text
 from apps.common.number_text import group_thousands
@@ -28,36 +29,39 @@ def _count_text(value: Decimal) -> str:
 
 def purchase_count_text(value: PurchaseEquivalent) -> str:
     if value.status == "zero":
-        return "0 for this converted amount"
+        return _("0 for this converted amount")
     if value.status == "below_one":
-        return "Less than 1"
+        return _("Less than 1")
     if value.status == "up_to":
-        return f"Up to {_count_text(value.maximum_count)}"
+        return _("Up to %(count_text)s") % {"count_text": _count_text(value.maximum_count)}
     if value.status == "single":
-        return f"About {_count_text(value.maximum_count)}"
+        return _("About %(count_text)s") % {"count_text": _count_text(value.maximum_count)}
     # "174–1047 coffees" reads as noise. The lower end alone is true and easy to picture.
     if value.maximum_count >= value.minimum_count * WIDE_RANGE_RATIO:
-        return f"At least {_count_text(value.minimum_count)}"
-    return f"About {_count_text(value.minimum_count)}–{_count_text(value.maximum_count)}"
+        return _("At least %(count_text)s") % {"count_text": _count_text(value.minimum_count)}
+    return _("About %(count_text)s\u2013%(count_text_2)s") % {
+        "count_text": _count_text(value.minimum_count),
+        "count_text_2": _count_text(value.maximum_count),
+    }
 
 
 def economic_metric_component(metric) -> dict[str, object]:
     if metric.indicator == "inflation_yoy":
         value_text = f"{metric.value.quantize(Decimal('0.1')):+}%".replace("-", "\u2212")
-        label = "Change in prices over a year"
-        interpretation = "Consumer prices"
+        label = _("Change in prices over a year")
+        interpretation = _("Consumer prices")
     elif metric.indicator == "price_level_index":
         difference = (metric.value - 100).quantize(Decimal("1"))
         value_text = (
             f"{abs(difference)}% {'higher' if difference > 0 else 'lower'}"
             if difference
-            else "About the same"
+            else _("About the same")
         )
-        label = "Prices of everyday things"
-        interpretation = "Compared with the United States"
+        label = _("Prices of everyday things")
+        interpretation = _("Compared with the United States")
     else:
         value_text = str(metric.value)
-        label = "Economic context"
+        label = _("Economic context")
         interpretation = metric.benchmark_label
 
     return {
@@ -154,11 +158,11 @@ def build_destination_context_component(
     payment = None
     if context.payment is not None:
         rows = [
-            {"label": "Cards", "text": context.payment.payment_customs},
-            {"label": "Cash", "text": context.payment.cash_usage},
+            {"label": _("Cards"), "text": context.payment.payment_customs},
+            {"label": _("Cash"), "text": context.payment.cash_usage},
             {"label": "ATMs", "text": context.payment.atm_notes},
-            {"label": "Tipping", "text": context.payment.tipping},
-            {"label": "Dynamic currency conversion", "text": context.payment.dcc_warning},
+            {"label": _("Tipping"), "text": context.payment.tipping},
+            {"label": _("Dynamic currency conversion"), "text": context.payment.dcc_warning},
         ]
         payment = {
             "summary": context.payment.summary,
@@ -187,7 +191,7 @@ def build_destination_context_component(
         "holiday_facts": build_holiday_facts(calendar),
         "calendar": calendar,
         "historical_notice": (
-            "These are today's prices and payment habits, not those of the date you picked."
+            _("These are today's prices and payment habits, not those of the date you picked.")
             if historical
             else None
         ),

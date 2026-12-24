@@ -10,6 +10,7 @@ from urllib.parse import urlencode
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
+from django.utils.translation import gettext as _
 
 from apps.countries.models import City, CountryCurrency
 from apps.countries.scene_presentation import country_gallery_components, country_scene_component
@@ -149,11 +150,11 @@ def build_country_money_profile_component(profile: CountryMoneyProfile) -> dict[
     payment = None
     if profile.payment is not None:
         rows = (
-            ("Cards", profile.payment.payment_customs),
-            ("Cash", profile.payment.cash_usage),
+            (_("Cards"), profile.payment.payment_customs),
+            (_("Cash"), profile.payment.cash_usage),
             ("ATMs", profile.payment.atm_notes),
-            ("Tipping", profile.payment.tipping),
-            ("Dynamic currency conversion", profile.payment.dcc_warning),
+            (_("Tipping"), profile.payment.tipping),
+            (_("Dynamic currency conversion"), profile.payment.dcc_warning),
         )
         payment = {
             "summary": profile.payment.summary,

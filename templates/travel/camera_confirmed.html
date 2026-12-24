@@ -1,6 +1,10 @@
 {% extends "base.html" %}
-{% load vite %}
-{% block title %}Amount confirmed · {{ scenario.title|default:scenario.get_kind_display }}{% endblock %}
+{% load country_names i18n vite %}
+{% block title %}
+  {% blocktranslate trimmed with title=scenario.title|default:scenario.get_kind_display %}
+    Amount confirmed · {{ title }}
+  {% endblocktranslate %}
+{% endblock %}
 {% block head_meta %}
   <meta name="robots" content="noindex">
   {% vite_asset "frontend/src/styles/pages/usual-day.css" %}
@@ -8,13 +12,13 @@
 {% endblock %}
 {% block header_context_actions %}
   <a class="qa-header-link"
-     href="{% url 'saved_scenario_detail' scenario.pk %}">Back to trip</a>
+     href="{% url 'saved_scenario_detail' scenario.pk %}">{% translate "Back to trip" %}</a>
 {% endblock %}
 {% block content %}
   <div class="qa-day qa-price-check">
     <header class="qa-day__intro">
       <h1>{{ confirmed_amount_display }} {{ scenario.destination_currency.code }}</h1>
-      <p class="qa-foundation-lede">Not counted yet. Add it to what you have spent on this trip, or only look.</p>
+      <p class="qa-foundation-lede">{% translate "Not counted yet. Add it to what you have spent on this trip, or only look." %}</p>
     </header>
     <form method="post"
           action="{% url 'add_confirmed_camera_spend' scenario.pk %}"
@@ -23,15 +27,19 @@
       <input type="hidden"
              name="confirmed_camera_token"
              value="{{ confirmed_camera_token }}">
-      <button class="qa-primary-button" type="submit">Add to my spending</button>
+      <button class="qa-primary-button" type="submit">{% translate "Add to my spending" %}</button>
       <a class="qa-secondary-button"
-         href="{% url 'saved_scenario_detail' scenario.pk %}">Do not add it</a>
+         href="{% url 'saved_scenario_detail' scenario.pk %}">{% translate "Do not add it" %}</a>
     </form>
     {% if usual_price %}
       <section class="qa-day__form" aria-labelledby="usual-price-title">
-        <h2 id="usual-price-title"
-            class="qa-day__heading">Is it a usual price in {{ usual_price.city }}?</h2>
-        <nav class="qa-price-check__items" aria-label="What the price is for">
+        <h2 id="usual-price-title" class="qa-day__heading">
+          {% blocktranslate trimmed with in_city=usual_price.city|in_place %}
+            Is it a usual price {{ in_city }}?
+          {% endblocktranslate %}
+        </h2>
+        <nav class="qa-price-check__items"
+             aria-label="{% translate 'What the price is for' %}">
           <div>
             {% for item in usual_price.choices %}
               <a href="{{ item.url }}"
@@ -43,12 +51,12 @@
           </div>
         </nav>
         <div id="price-check-short">
-          <p>Say what it is for. This changes nothing in your trip.</p>
+          <p>{% translate "Say what it is for. This changes nothing in your trip." %}</p>
         </div>
       </section>
     {% endif %}
     <p class="qa-field__message">
-      We did not keep your photo. Adding saves only the amount, its currency and the time.
+      {% translate "We did not keep your photo. Adding saves only the amount, its currency and the time." %}
     </p>
   </div>
 {% endblock %}

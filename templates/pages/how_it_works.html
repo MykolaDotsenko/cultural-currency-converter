@@ -1,21 +1,28 @@
 {% extends "base.html" %}
-{% load vite %}
-{% block title %}How it works · Cultural Currency{% endblock %}
+{% load country_names i18n vite %}
+{% block title %}
+  {% translate "How it works · Cultural Currency" %}
+{% endblock %}
 {% block head_meta %}
   <meta name="description"
-        content="Follow 100 euros from Helsinki to Tokyo: the rate, the burgers it buys, how people pay, and the same trip in 1971.">
+        content="{% translate 'Follow 100 euros from Helsinki to Tokyo: the rate, the burgers it buys, how people pay, and the same trip in 1971.' %}">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="What does your money mean there?">
+  <meta property="og:title"
+        content="{% translate 'What does your money mean there?' %}">
   <meta property="og:description"
-        content="Follow 100 euros from Helsinki to Tokyo, and then to 1971.">
+        content="{% translate 'Follow 100 euros from Helsinki to Tokyo, and then to 1971.' %}">
   {% include "components/media/social_preview_meta.html" %}
   {% vite_asset "frontend/src/styles/pages/how-it-works.css" %}
 {% endblock %}
 {% block content %}
   <div class="qa-tour">
     <header class="qa-tour__hero">
-      <h1>The same money is a different life somewhere else.</h1>
-      <p class="qa-foundation-lede">Follow one hundred euros from {{ home_place }} to {{ there_place }}. It takes a minute.</p>
+      <h1>{% translate "The same money is a different life somewhere else." %}</h1>
+      <p class="qa-foundation-lede">
+        {% blocktranslate trimmed %}
+          Follow one hundred euros from {{ home_place }} to {{ there_place }}. It takes a minute.
+        {% endblocktranslate %}
+      </p>
     </header>
     <section class="qa-tour__crossing" aria-labelledby="tour-rate-title">
       <div class="qa-tour__places">
@@ -42,18 +49,25 @@
       {% endif %}
       {% if home_scene and there_scene %}
         <p class="qa-tour__source">
-          Photos: <a href="{{ home_scene.source_url }}">{{ home_scene.author_line }}</a>;
+          {% translate "Photos:" %} <a href="{{ home_scene.source_url }}">{{ home_scene.author_line }}</a>;
           <a href="{{ there_scene.source_url }}">{{ there_scene.author_line }}</a>
         </p>
       {% endif %}
       <div class="qa-tour__words">
-        <h2 id="tour-rate-title">A converter stops here.</h2>
+        <h2 id="tour-rate-title">{% translate "A converter stops here." %}</h2>
         <p>
           {% if money %}
-            You get a bigger number and still cannot tell whether it is a lot.
-            <span class="qa-tour__source">Reference rate of {{ money.rate_date|date:"j F Y" }}{% if money.stale %}, the latest we have{% endif %}. Banks and cards add their own fees.</span>
+            {% translate "You get a bigger number and still cannot tell whether it is a lot." %}
+            <span class="qa-tour__source">
+              {% blocktranslate trimmed with rate_date=money.rate_date|date:"j F Y" %}
+                Reference rate of {{ rate_date }}
+              {% endblocktranslate %}
+              {% if money.stale %}
+                {% translate ", the latest we have" %}
+              {% endif %}
+            {% translate ". Banks and cards add their own fees." %}</span>
           {% else %}
-            You get another number and still cannot tell whether it is a lot.
+            {% translate "You get another number and still cannot tell whether it is a lot." %}
           {% endif %}
         </p>
       </div>
@@ -61,13 +75,20 @@
     {% if money.meals %}
       <section class="qa-tour__meals" aria-labelledby="tour-meals-title">
         <div class="qa-tour__words">
-          <h2 id="tour-meals-title">So we turn it into something you know.</h2>
-          <p>A Big Mac is the same everywhere, so it shows what the same money really buys. Each circle is one.</p>
+          <h2 id="tour-meals-title">{% translate "So we turn it into something you know." %}</h2>
+          <p>{% translate "A Big Mac is the same everywhere, so it shows what the same money really buys. Each circle is one." %}</p>
         </div>
         {% for place in money.meals %}
           <div class="qa-tour__table">
             <p>
-              <strong>{{ place.text }} Big Macs</strong> in {{ place.city }}
+              <strong>
+                {% blocktranslate trimmed with text=place.text %}
+                  {{ text }} Big Macs
+                {% endblocktranslate %}
+              </strong>
+              {% blocktranslate trimmed with in_city=place.city|in_place %}
+                {{ in_city }}
+              {% endblocktranslate %}
             </p>
             <ul class="qa-tour__plates" aria-hidden="true">
               {% for plate in place.plates %}
@@ -89,7 +110,7 @@
     {% if money.payment %}
       <section class="qa-tour__paying" aria-labelledby="tour-paying-title">
         <div class="qa-tour__words">
-          <h2 id="tour-paying-title">Then we tell you how to hand it over.</h2>
+          <h2 id="tour-paying-title">{% translate "Then we tell you how to hand it over." %}</h2>
         </div>
         <div class="qa-tour__advice">
           {% if money.payment.cash_usage %}<p>{{ money.payment.cash_usage }}</p>{% endif %}
@@ -109,48 +130,55 @@
             <p class="qa-tour__counter" aria-hidden="true"></p>
           </div>
           <div class="qa-tour__words">
-            <h2 id="tour-past-title">Now make the same trip in {{ trip.year }}.</h2>
+            <h2 id="tour-past-title">
+              {% blocktranslate trimmed with year=trip.year %}
+                Now make the same trip in {{ year }}.
+              {% endblocktranslate %}
+            </h2>
             <p>
-              What {{ trip.amount }} buys in {{ trip.home_place }} today cost about <strong>{{ trip.home_then }}</strong> then.
-              Exchanged in {{ trip.there_place }}, that was about <strong>{{ trip.exchanged_then }}</strong>:
-              enough for what {{ trip.worth_today }} buys there now.
+              {% blocktranslate trimmed with amount=trip.amount in_home_place=trip.home_place|in_place %}What {{ amount }} buys {{ in_home_place }} today cost about{% endblocktranslate %} <strong>{{ trip.home_then }}</strong> {% blocktranslate trimmed with in_there_place=trip.there_place|in_place %}then. Exchanged {{ in_there_place }}, that was about{% endblocktranslate %} <strong>{{ trip.exchanged_then }}</strong>{% blocktranslate trimmed with worth_today=trip.worth_today %}: enough for what {{ worth_today }} buys there now.{% endblocktranslate %}
             </p>
             <p>
-              <a href="{{ trip.url }}">See the whole trip in {{ trip.year }}</a>
+              <a href="{{ trip.url }}">
+                {% blocktranslate trimmed with year=trip.year %}
+                  See the whole trip in {{ year }}
+                {% endblocktranslate %}
+              </a>
             </p>
           </div>
         </div>
       </section>
     {% endif %}
     <section class="qa-tour__next" aria-labelledby="tour-next-title">
-      <h2 id="tour-next-title">Your turn.</h2>
+      <h2 id="tour-next-title">{% translate "Your turn." %}</h2>
       <p>
-        <a class="qa-primary-button" href="{% url 'converter' %}">Convert your own money</a>
+        <a class="qa-primary-button"
+           href="{% url 'converter' %}">{% translate "Convert your own money" %}</a>
       </p>
       <ul>
         <li>
-          <a href="{% url 'is_it_enough' %}">Is it enough?</a>
-          <span>Your money and your days, one plain answer.</span>
+          <a href="{% url 'is_it_enough' %}">{% translate "Is it enough?" %}</a>
+          <span>{% translate "Your money and your days, one plain answer." %}</span>
         </li>
         <li>
-          <a href="{% url 'price_check' %}">Check a price you see</a>
-          <span>Type it or take a photo, and see if it is usual there.</span>
+          <a href="{% url 'price_check' %}">{% translate "Check a price you see" %}</a>
+          <span>{% translate "Type it or take a photo, and see if it is usual there." %}</span>
         </li>
         <li>
-          <a href="{% url 'usual_day' %}">Price your usual day</a>
-          <span>Your coffees, lunches and rides in another city.</span>
+          <a href="{% url 'usual_day' %}">{% translate "Price your usual day" %}</a>
+          <span>{% translate "Your coffees, lunches and rides in another city." %}</span>
         </li>
         <li>
-          <a href="{% url 'money_feel' %}">Read prices in your head</a>
-          <span>One rule and five quick guesses.</span>
+          <a href="{% url 'money_feel' %}">{% translate "Read prices in your head" %}</a>
+          <span>{% translate "One rule and five quick guesses." %}</span>
         </li>
         <li>
-          <a href="{% url 'family_sum' %}">Keep a family sum</a>
-          <span>Grandmother’s first pay, in today’s money.</span>
+          <a href="{% url 'family_sum' %}">{% translate "Keep a family sum" %}</a>
+          <span>{% translate "Grandmother’s first pay, in today’s money." %}</span>
         </li>
         <li>
-          <a href="{% url 'explore' %}">Explore countries</a>
-          <span>Photographs, prices and customs.</span>
+          <a href="{% url 'explore' %}">{% translate "Explore countries" %}</a>
+          <span>{% translate "Photographs, prices and customs." %}</span>
         </li>
       </ul>
     </section>

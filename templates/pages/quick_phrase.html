@@ -1,17 +1,18 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% block title %}
-  Say it your way · Cultural Currency Converter
+  {% translate "Say it your way · Cultural Currency Converter" %}
 {% endblock %}
 {% block head_meta %}
   <meta name="robots" content="noindex">
   <meta name="description"
-        content="Type or say an amount and a place, or a question about money there.">
+        content="{% translate 'Type or say an amount and a place, or a question about money there.' %}">
 {% endblock %}
 {% block content %}
   <section class="qa-foundation-intro qa-quick-phrase-page"
            aria-labelledby="quick-phrase-title">
-    <p class="qa-foundation-kicker">Quick convert</p>
-    <h1 id="quick-phrase-title">Say it your way.</h1>
+    <p class="qa-foundation-kicker">{% translate "Quick convert" %}</p>
+    <h1 id="quick-phrase-title">{% translate "Say it your way." %}</h1>
     {% if phrase_message %}
       <div class="qa-inline-alert"
            id="quick-phrase-message"
@@ -33,20 +34,18 @@
     {% endif %}
     {% include "components/converter/quick_phrase.html" with phrase_label="An amount and a place, or a question" %}
     <div class="qa-quick-phrase__examples">
-      <h2>Phrases that work</h2>
+      <h2>{% translate "Phrases that work" %}</h2>
       <ul>
-        <li>100 euros in Tokyo</li>
-        <li>5000 yen to euros</li>
-        <li>250 kr from Sweden to Poland</li>
-        <li>Do I need cash in Japan?</li>
+        <li>{% translate "100 euros in Tokyo" %}</li>
+        <li>{% translate "5000 yen to euros" %}</li>
+        <li>{% translate "250 kr from Sweden to Poland" %}</li>
+        <li>{% translate "Do I need cash in Japan?" %}</li>
       </ul>
       <p class="qa-field__message">
-        We read only what is needed to answer, and we do not keep the phrase. If you use
-        the microphone, your browser turns speech into text and may send the sound to its own online
-        service. We never receive it.
+        {% translate "We read only what is needed to answer, and we do not keep the phrase. If you use the microphone, your browser turns speech into text and may send the sound to its own online service. We never receive it." %}
       </p>
       <p>
-        <a href="{% url 'converter' %}">Back to the converter</a>
+        <a href="{% url 'converter' %}">{% translate "Back to the converter" %}</a>
       </p>
     </div>
   </section>

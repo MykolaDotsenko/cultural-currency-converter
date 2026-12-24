@@ -1,21 +1,20 @@
 {% extends "base.html" %}
-{% block title %}Replan trip budget · Cultural Currency Converter{% endblock %}
+{% load counts i18n %}
+{% block title %}
+  {% translate "Replan trip budget · Cultural Currency Converter" %}
+{% endblock %}
 {% block head_meta %}
   <meta name="robots" content="noindex, nofollow">
 {% endblock %}
 {% block content %}
   <section class="qa-account-panel" aria-labelledby="replan-title">
-    <p class="qa-foundation-kicker">Saved trip · explicit planning revision</p>
-    <h1 id="replan-title">Replan your trip</h1>
+    <p class="qa-foundation-kicker">{% translate "Saved trip · explicit planning revision" %}</p>
+    <h1 id="replan-title">{% translate "Replan your trip" %}</h1>
     <p class="qa-account-panel__lede">
-      Adjust your traveler count, planned duration and the quantities in your existing
-      daily budget categories. Blank category fields keep their current values.
-      The original exchange-rate observation, payment reference budget and confirmed spending remain unchanged.
-      Travel dates still determine the remaining-per-day period when present.
+      {% translate "Adjust your traveler count, planned duration and the quantities in your existing daily budget categories. Blank category fields keep their current values. The original exchange-rate observation, payment reference budget and confirmed spending remain unchanged. Travel dates still determine the remaining-per-day period when present." %}
     </p>
     <p class="qa-foundation-lede">
-      Category quantities are consumption assumptions only, not observed city prices.
-      This editor cannot add or remove categories.
+      {% translate "Category quantities are consumption assumptions only, not observed city prices. This editor cannot add or remove categories." %}
     </p>
     <form class="qa-account-form"
           method="post"
@@ -42,36 +41,48 @@
           {% endif %}
         </div>
       {% endfor %}
-      <button type="submit" class="qa-primary-button">Save new planning revision</button>
+      <button type="submit"
+              class="qa-primary-button">{% translate "Save new planning revision" %}</button>
       <a class="qa-secondary-button"
-         href="{% url 'saved_scenario_detail' scenario.pk %}">Cancel</a>
+         href="{% url 'saved_scenario_detail' scenario.pk %}">{% translate "Cancel" %}</a>
     </form>
   </section>
   {% if revisions %}
     <section class="qa-account-panel" aria-labelledby="planning-history-title">
-      <h2 id="planning-history-title">Planning history</h2>
+      <h2 id="planning-history-title">{% translate "Planning history" %}</h2>
       <p>
-        Earlier plans remain available for review. This history does not change your
-        saved FX observations or confirmed spend.
+        {% translate "Earlier plans remain available for review. This history does not change your saved FX observations or confirmed spend." %}
       </p>
       <ol>
         {% for item in revisions %}
           <li>
-            <span>Revision {{ item.revision }} · {{ item.travelers }} traveler{{ item.travelers|pluralize }}</span>
+            <span>
+              {% blocktranslate trimmed with revision=item.revision travelers=item.travelers|travelers_text %}
+                Revision {{ revision }} · {{ travelers }}
+              {% endblocktranslate %}
+            </span>
             {% if item.duration_days %}
-              <span>· {{ item.duration_days }} day{{ item.duration_days|pluralize }}</span>
+              <span>
+                {% blocktranslate trimmed with duration_days=item.duration_days|days_text %}
+                  · {{ duration_days }}
+                {% endblocktranslate %}
+              </span>
             {% else %}
-              <span>· Duration not specified</span>
+              <span>{% translate "· Duration not specified" %}</span>
             {% endif %}
             <span>· {{ item.recorded_at|date:"j M Y, H:i" }}</span>
             {% if item.category_snapshot %}
               <ul>
                 {% for category in item.category_snapshot %}
-                  <li>{{ category.category|title }} · {{ category.units_per_person_per_day }} units per person per day</li>
+                  <li>
+                    {% blocktranslate trimmed with category=category.category|title units_per_person_per_day=category.units_per_person_per_day %}
+                      {{ category }} · {{ units_per_person_per_day }} units per person per day
+                    {% endblocktranslate %}
+                  </li>
                 {% endfor %}
               </ul>
             {% else %}
-              <p>Category quantities were not recorded for this earlier revision.</p>
+              <p>{% translate "Category quantities were not recorded for this earlier revision." %}</p>
             {% endif %}
           </li>
         {% endfor %}

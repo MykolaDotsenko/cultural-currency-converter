@@ -1,29 +1,30 @@
 {% extends "base.html" %}
-{% load country_names vite %}
-{% block title %}Compare destinations · Cultural Currency Converter{% endblock %}
+{% load counts country_names i18n vite %}
+{% block title %}
+  {% translate "Compare destinations · Cultural Currency Converter" %}
+{% endblock %}
 {% block head_meta %}
   <meta name="description"
-        content="Compare the same travel-money amount across two destinations using trusted reference FX, sourced local-value anchors and explicit budget assumptions.">
+        content="{% translate 'Compare the same travel-money amount across two destinations using trusted reference FX, sourced local-value anchors and explicit budget assumptions.' %}">
   {% vite_asset "frontend/src/styles/pages/compare.css" %}
 {% endblock %}
 {% block content %}
   <section class="qa-foundation-intro qa-destination-comparison-intro"
            aria-labelledby="destination-comparison-title">
-    <p class="qa-foundation-kicker">Destination comparison</p>
-    <h1 id="destination-comparison-title">Same money. Two places.</h1>
+    <p class="qa-foundation-kicker">{% translate "Destination comparison" %}</p>
+    <h1 id="destination-comparison-title">{% translate "Same money. Two places." %}</h1>
     {% if not comparison %}
       <p class="qa-foundation-lede">
-        See what one budget becomes in two destinations: the local amount, how it sits against
-        everyday prices, and how people pay there.
+        {% translate "See what one budget becomes in two destinations: the local amount, how it sits against everyday prices, and how people pay there." %}
       </p>
     {% endif %}
   </section>
   {% if request.GET.left_destination and not comparison %}
-    <aside class="qa-continuity-note" aria-label="Explore comparison handoff">
-      <strong>From Explore</strong>
+    <aside class="qa-continuity-note"
+           aria-label="{% translate 'Explore comparison handoff' %}">
+      <strong>{% translate "From Explore" %}</strong>
       <span>
-        Destination A is already selected. Choose Destination B to complete the pair; you can still
-        change A before comparing.
+        {% translate "Destination A is already selected. Choose Destination B to complete the pair; you can still change A before comparing." %}
       </span>
     </aside>
   {% endif %}
@@ -32,17 +33,17 @@
     <details class="qa-tool-panel qa-destination-comparison__instrument"
              {% if not comparison %}open{% endif %}>
       <summary class="qa-tool-panel__toggle"
-               {% if not comparison %}hidden{% endif %}>Change the amount, places or trip</summary>
+               {% if not comparison %}hidden{% endif %}>{% translate "Change the amount, places or trip" %}</summary>
       <div class="qa-destination-comparison__heading">
-        <h2 id="destination-comparison-form-title">Your budget and two places</h2>
-        <p>You see both sides. We never pick a winner, and a price we have not checked is marked as missing.</p>
+        <h2 id="destination-comparison-form-title">{% translate "Your budget and two places" %}</h2>
+        <p>{% translate "You see both sides. We never pick a winner, and a price we have not checked is marked as missing." %}</p>
       </div>
       {% if form.errors %}
         <div class="qa-inline-alert qa-inline-alert--error"
              id="destination-comparison-errors"
              role="alert"
              tabindex="-1">
-          <h3>Check these details</h3>
+          <h3>{% translate "Check these details" %}</h3>
           <ul class="qa-error-summary">
             {% for field in form %}
               {% for error in field.errors %}
@@ -102,7 +103,7 @@
                 <span class="qa-field__message qa-field__message--error"
                       id="amount-error">{{ form.amount.errors.0 }}</span>
               {% else %}
-                <span class="qa-field__message">The same sum goes to both places.</span>
+                <span class="qa-field__message">{% translate "The same sum goes to both places." %}</span>
               {% endif %}
             </label>
             <label class="qa-field{% if form.source_currency.errors %} qa-field--error{% endif %}">
@@ -122,7 +123,7 @@
                 <span class="qa-field__message qa-field__message--error"
                       id="duration_days-error">{{ form.duration_days.errors.0 }}</span>
               {% endif %}
-              <span class="qa-field__message" id="duration_days-hint">Days</span>
+              <span class="qa-field__message" id="duration_days-hint">{% translate "Days" %}</span>
             </label>
             <label class="qa-field{% if form.travelers.errors %} qa-field--error{% endif %}">
               <span class="qa-field__label">{{ form.travelers.label }}</span>
@@ -131,13 +132,13 @@
                 <span class="qa-field__message qa-field__message--error"
                       id="travelers-error">{{ form.travelers.errors.0 }}</span>
               {% endif %}
-              <span class="qa-field__message" id="travelers-hint">People</span>
+              <span class="qa-field__message" id="travelers-hint">{% translate "People" %}</span>
             </label>
           </div>
           <fieldset class="qa-destination-comparison__basket">
-            <legend class="qa-field__label">A normal day</legend>
+            <legend class="qa-field__label">{% translate "A normal day" %}</legend>
             <p class="qa-field__message" id="comparison-day-hint">
-              How many of each one person has in a day. Change them to match your habits.
+              {% translate "How many of each one person has in a day. Change them to match your habits." %}
             </p>
             <div class="qa-destination-comparison__basket-grid">
               {% for field in comparison_category_fields %}
@@ -153,8 +154,9 @@
             </div>
           </fieldset>
           <div class="qa-destination-comparison__action">
-            <button class="qa-primary-button" type="submit">Compare destinations</button>
-            <p>Each side shows its own rate, date and source.</p>
+            <button class="qa-primary-button"
+                    type="submit">{% translate "Compare destinations" %}</button>
+            <p>{% translate "Each side shows its own rate, date and source." %}</p>
           </div>
         </form>
       {% else %}
@@ -168,11 +170,14 @@
              aria-labelledby="destination-comparison-results-title">
       <div class="qa-destination-comparison__results-heading">
         <h2 id="destination-comparison-results-title">
-          {{ comparison.source_amount }} {{ comparison.source_currency_code }}, side by side
+          {% blocktranslate trimmed with source_amount=comparison.source_amount source_currency_code=comparison.source_currency_code %}
+            {{ source_amount }} {{ source_currency_code }}, side by side
+          {% endblocktranslate %}
         </h2>
         <p>
-          For {{ comparison.duration_days }} day{{ comparison.duration_days|pluralize }}
-          and {{ comparison.travelers }} traveler{{ comparison.travelers|pluralize }}
+          {% blocktranslate trimmed with duration_days=comparison.duration_days|days_text travelers=comparison.travelers|travelers_text %}
+            For {{ duration_days }} and {{ travelers }}
+          {% endblocktranslate %}
         </p>
       </div>
       <div class="qa-destination-comparison__places">
@@ -182,15 +187,15 @@
       <section class="qa-place-value"
                data-compare-everyday
                aria-labelledby="compare-everyday-title">
-        <h3 id="compare-everyday-title">What all of it would buy</h3>
+        <h3 id="compare-everyday-title">{% translate "What all of it would buy" %}</h3>
         {% if comparison.everyday_rows %}
           <div class="qa-place-value__cells qa-place-value__places">
             <p>
-              <strong>{{ comparison.left.destination_name }}</strong>
+              <strong>{{ comparison.left.destination_name|local_name }}</strong>
               <span>{{ comparison.left.converted_amount }} {{ comparison.left.currency_code }}</span>
             </p>
             <p>
-              <strong>{{ comparison.right.destination_name }}</strong>
+              <strong>{{ comparison.right.destination_name|local_name }}</strong>
               <span>{{ comparison.right.converted_amount }} {{ comparison.right.currency_code }}</span>
             </p>
           </div>
@@ -203,14 +208,18 @@
                     {% include "components/converter/place_value_price.html" with price=row.left side="left" place=comparison.left.destination_name %}
                   {% else %}
                     <p class="qa-place-value__empty">
-                      No checked price for {{ comparison.left.destination_name|in_sentence }} yet.
+                      {% blocktranslate trimmed with destination_name=comparison.left.destination_name|of_place %}
+                        No checked price for {{ destination_name }} yet.
+                      {% endblocktranslate %}
                     </p>
                   {% endif %}
                   {% if row.right %}
                     {% include "components/converter/place_value_price.html" with price=row.right side="right" place=comparison.right.destination_name %}
                   {% else %}
                     <p class="qa-place-value__empty">
-                      No checked price for {{ comparison.right.destination_name|in_sentence }} yet.
+                      {% blocktranslate trimmed with destination_name=comparison.right.destination_name|of_place %}
+                        No checked price for {{ destination_name }} yet.
+                      {% endblocktranslate %}
                     </p>
                   {% endif %}
                 </div>
@@ -218,29 +227,30 @@
             {% endfor %}
           </ul>
         {% else %}
-          <p class="qa-place-value__empty">We have no checked prices for these two places yet.</p>
+          <p class="qa-place-value__empty">{% translate "We have no checked prices for these two places yet." %}</p>
         {% endif %}
         <p class="qa-place-value__note">
-          <strong>No winner is calculated.</strong>
-          Each count uses the whole sum and that place’s own prices, so it is a rough picture. It is
-          not a cost-of-living index, a purchasing-power-parity measure or financial advice.
+          <strong>{% translate "No winner is calculated." %}</strong>
+          {% translate "Each count uses the whole sum and that place’s own prices, so it is a rough picture. It is not a cost-of-living index, a purchasing-power-parity measure or financial advice." %}
         </p>
         {% if places_share_url %}
           <p class="qa-places-share-entry">
-            <a class="qa-secondary-button" href="{{ places_share_url }}">Share as a picture</a>
+            <a class="qa-secondary-button"
+               href="{{ places_share_url }}">{% translate "Share as a picture" %}</a>
           </p>
         {% endif %}
       </section>
       <div class="qa-destination-comparison__day">
-        <h3>Your day in each place</h3>
-        <p aria-label="Shared comparison assumptions" role="note">
-          Counted the same way on both sides, for one person:
+        <h3>{% translate "Your day in each place" %}</h3>
+        <p aria-label="{% translate 'Shared comparison assumptions' %}"
+           role="note">
+          {% translate "Counted the same way on both sides, for one person:" %}
           {% for item in comparison.selected_categories %}
             <span>{{ item.label }} × {{ item.units }}{% if not forloop.last %},{% endif %}</span>
           {% endfor %}
         </p>
         {% if not comparison.coverage_complete %}
-          <p>Coverage is partial. Missing prices are marked, not estimated.</p>
+          <p>{% translate "Coverage is partial. Missing prices are marked, not estimated." %}</p>
         {% endif %}
       </div>
       <div class="qa-destination-comparison__grid">
@@ -250,15 +260,14 @@
       {% if comparison.ai_explanation %}
         <section class="qa-ai-explanation-entry" aria-labelledby="comparison-ai-title">
           <div>
-            <p class="qa-foundation-kicker">Optional AI</p>
-            <h3 id="comparison-ai-title">Ask about this comparison</h3>
+            <p class="qa-foundation-kicker">{% translate "Optional AI" %}</p>
+            <h3 id="comparison-ai-title">{% translate "Ask about this comparison" %}</h3>
             <p>
-              AI puts the numbers above into plain words. It cannot change them, add a missing price
-              or pick a place for you.
+              {% translate "AI puts the numbers above into plain words. It cannot change them, add a missing price or pick a place for you." %}
             </p>
           </div>
           <div class="qa-result-actions"
-               aria-label="Suggested comparison explanation questions">
+               aria-label="{% translate 'Suggested comparison explanation questions' %}">
             {% for prompt in comparison.ai_explanation.prompts %}
               <form method="post"
                     action="{% url 'comparison_explanation' %}"
@@ -286,7 +295,7 @@
           <div class="qa-ai-explanation-status">
             <span id="comparison-explanation-loading"
                   class="qa-loading-indicator htmx-indicator"
-                  aria-hidden="true">Writing the explanation…</span>
+                  aria-hidden="true">{% translate "Writing the explanation…" %}</span>
             <p id="comparison-explanation-client-status"
                class="qa-field__message"
                tabindex="-1"></p>
@@ -307,10 +316,9 @@
       {% endif %}
       <div class="qa-destination-comparison__save">
         <div>
-          <h3>Keep this comparison</h3>
+          <h3>{% translate "Keep this comparison" %}</h3>
           <p>
-            We save the amount, places and basket. Rates and prices are checked again when you
-            open it.
+            {% translate "We save the amount, places and basket. Rates and prices are checked again when you open it." %}
           </p>
         </div>
         {% if user.is_authenticated %}
@@ -319,12 +327,13 @@
             <input type="hidden"
                    name="comparison_save_token"
                    value="{{ comparison_save_token }}">
-            <button class="qa-secondary-button" type="submit">Save comparison</button>
+            <button class="qa-secondary-button"
+                    type="submit">{% translate "Save comparison" %}</button>
           </form>
         {% else %}
           <a class="qa-secondary-button"
              href="{% url 'login' %}?next={{ comparison_reopen_url|urlencode }}">
-            Sign in to save comparisons
+            {% translate "Sign in to save comparisons" %}
           </a>
         {% endif %}
       </div>

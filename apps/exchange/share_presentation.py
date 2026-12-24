@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from django.utils.formats import date_format
+from django.utils.translation import gettext as _
 
 from apps.common.number_text import group_thousands, shorten_rate
 from apps.countries.share_picture import DEFAULT_INK, SharePicture
@@ -53,34 +54,39 @@ def build_conversion_share_card(snapshot: ConversionShareSnapshot) -> Conversion
     )
 
     if exact:
-        status_label = "Same currency"
+        status_label = _("Same currency")
         provider_label = ""
-        trust_note = "Both sides use the same currency, so nothing is exchanged."
+        trust_note = _("Both sides use the same currency, so nothing is exchanged.")
     else:
         provider_label = ", ".join(key.upper() for key in snapshot.provider_keys)
         if snapshot.historical:
             if periodic:
                 period = snapshot.observation_granularity.value.capitalize()
-                status_label = f"{period} rate"
+                status_label = _("%(period)s rate") % {"period": period}
             else:
-                status_label = "Rate of that day"
-            trust_note = "This is a rate from the past, not today's."
+                status_label = _("Rate of that day")
+            trust_note = _("This is a rate from the past, not today's.")
         elif snapshot.stale:
-            status_label = "Last rate we had"
-            trust_note = (
+            status_label = _("Last rate we had")
+            trust_note = _(
                 "A newer rate could not be read when this was shared, so it may differ from the "
                 "rate of that day."
             )
         else:
-            status_label = "Reference rate"
-            trust_note = "Banks, cards and exchange offices use their own rates and may add fees."
+            status_label = _("Reference rate")
+            trust_note = _(
+                "Banks, cards and exchange offices use their own rates and may add fees."
+            )
 
     effective_date_label = date_format(snapshot.effective_date, "j M Y")
     requested_date_label = (
         date_format(snapshot.requested_date, "j M Y") if snapshot.requested_date is not None else ""
     )
     fetched_at_label = snapshot.fetched_at.strftime("%d %b %Y, %H:%M UTC")
-    title = f"{input_text} → {output_text} · Cultural Currency"
+    title = _("%(input_text)s \u2192 %(output_text)s · Cultural Currency") % {
+        "input_text": input_text,
+        "output_text": output_text,
+    }
     description = (
         f"{input_text} {relation_label} {output_text}. {status_label}, {effective_date_label}."
     )
@@ -105,7 +111,7 @@ def build_conversion_share_card(snapshot: ConversionShareSnapshot) -> Conversion
 
 def build_conversion_share_picture(card: ConversionShareCard) -> SharePicture:
     return SharePicture(
-        kicker="Cultural Currency",
+        kicker=_("Cultural Currency"),
         title=f"{card.input_text} {'is about' if card.relation_symbol != '=' else 'is'}",
         figure=card.output_text,
         lines=(card.rate_line, f"{card.status_label}, {card.effective_date_label}"),

@@ -1,4 +1,4 @@
-{% load static %}
+{% load i18n static %}
 <!DOCTYPE html>
 <html lang="en">
   <head>
@@ -13,8 +13,8 @@
           media="(prefers-color-scheme: dark)">
     <meta name="robots" content="noindex,nofollow">
     <meta name="description"
-          content="Offline fallback for Cultural Currency without cached private financial pages.">
-    <title>Offline · Cultural Currency</title>
+          content="{% translate 'Offline fallback for Cultural Currency without cached private financial pages.' %}">
+    <title>{% translate "Offline · Cultural Currency" %}</title>
     <style>
       :root {
         color-scheme: light dark;
@@ -126,24 +126,22 @@
   </head>
   <body>
     <main>
-      <p class="kicker">Offline · stored means stored</p>
-      <h1>You’re offline.</h1>
+      <p class="kicker">{% translate "Offline · stored means stored" %}</p>
+      <h1>{% translate "You’re offline." %}</h1>
       <p>
-        Cultural Currency cannot refresh reference rates or reviewed destination context without a
-        connection. Reconnect before treating any previously seen financial value as current.
+        {% translate "Cultural Currency cannot refresh reference rates or reviewed destination context without a connection. Reconnect before treating any previously seen financial value as current." %}
       </p>
       <p class="trust">
-        Private account pages and saved-scenario HTML are never cached automatically. A trip appears
-        below only when you explicitly saved a private app snapshot on this device.
+        {% translate "Private account pages and saved-scenario HTML are never cached automatically. A trip appears below only when you explicitly saved a private app snapshot on this device." %}
       </p>
       <section class="offline-trips"
                data-offline-trip-list
                aria-labelledby="offline-trip-list-title"
                hidden>
-        <h2 id="offline-trip-list-title">Trips saved on this device</h2>
+        <h2 id="offline-trip-list-title">{% translate "Trips saved on this device" %}</h2>
         <div class="offline-trip-list" data-offline-trip-items></div>
       </section>
-      <a href="/">Try the connection again</a>
+      <a href="/">{% translate "Try the connection again" %}</a>
     </main>
     <script src="{% static 'pwa/offline-shell.js' %}" defer></script>
   </body>

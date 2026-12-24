@@ -1,3 +1,4 @@
+{% load i18n %}
 {# One line to ask in. "where" is the place it is asked from, used when the question names none. #}
 <form class="qa-quick-phrase" action="{% url 'ask' %}" method="post">
   {% csrf_token %}
@@ -15,7 +16,7 @@
            placeholder="{{ placeholder|default:'Do I need cash in Kyoto?' }}"
            value="{{ form.question.value|default_if_none:'' }}"
            {% if form.question.errors %}aria-invalid="true" aria-describedby="ask-error"{% endif %}>
-    <button class="qa-secondary-button" type="submit">Ask</button>
+    <button class="qa-secondary-button" type="submit">{% translate "Ask" %}</button>
   </div>
   {% if form.question.errors %}
     <p id="ask-error" class="qa-field__message" role="alert">{{ form.question.errors.0 }}</p>

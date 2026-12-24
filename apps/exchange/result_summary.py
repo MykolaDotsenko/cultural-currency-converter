@@ -4,8 +4,9 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from django.utils.formats import date_format
+from django.utils.translation import gettext as _
 
-from apps.common.country_text import country_in_sentence
+from apps.common.country_text import in_place
 from apps.common.date_text import date_range_text
 from apps.exchange.domain import ConversionResult
 from apps.exchange.money_context import MoneyContext, MoneyContextState
@@ -47,27 +48,36 @@ def build_smart_result_summary(conversion: ConversionResult) -> SmartResultSumma
         return SmartResultSummary(
             kind=SmartResultSummaryKind.HISTORICAL,
             text=(
-                "This is an exact 1:1 historical identity conversion; "
-                "it does not describe historical purchasing power."
+                _(
+                    "This is an exact 1:1 historical identity conversion; "
+                    "it does not describe historical purchasing power."
+                )
                 if same_currency
-                else "This is a historical FX reference observation, not a measure of historical "
-                "purchasing power."
+                else _(
+                    "This is a historical FX reference observation, not a measure of historical "
+                    "purchasing power."
+                )
             ),
         )
     if same_currency:
         return SmartResultSummary(
             kind=SmartResultSummaryKind.IDENTITY,
             text=(
-                f"No exchange-rate lookup is needed because both sides use "
-                f"{conversion.quote.base_currency}; the amount remains exact 1:1."
+                _(
+                    "No exchange-rate lookup is needed because both sides use %(base_currency)s; the "
+                    "amount remains exact 1:1."
+                )
+                % {"base_currency": conversion.quote.base_currency}
             ),
         )
     if conversion.stale:
         return SmartResultSummary(
             kind=SmartResultSummaryKind.CACHED,
             text=(
-                "Fresh provider data was unavailable, so this result uses a labelled cached "
-                "reference observation."
+                _(
+                    "Fresh provider data was unavailable, so this result uses a labelled cached "
+                    "reference observation."
+                )
             ),
         )
     return None
@@ -97,13 +107,17 @@ def build_paying_tips(
 
     payment = destination.payment
     if payment is not None:
-        reviewed = f"Reviewed {date_format(payment.verified_at, 'j M Y')} · {payment.source_name}"
+        reviewed = _("Reviewed %(date_format)s · %(source_name)s") % {
+            "date_format": date_format(payment.verified_at, "j M Y"),
+            "source_name": payment.source_name,
+        }
         summary = payment.summary.strip() or payment.payment_customs.strip()
         if summary:
             tips.append(
                 PayingTip(
                     kind="payment",
-                    title=f"Paying in {country_in_sentence(destination.country_name)}",
+                    title=_("Paying %(country_in_sentence)s")
+                    % {"country_in_sentence": in_place(destination.country_name)},
                     text=summary,
                     evidence_label=reviewed,
                     evidence_url=payment.source_url,
@@ -117,7 +131,7 @@ def build_paying_tips(
             tips.append(
                 PayingTip(
                     kind="card-terminal",
-                    title="At the card terminal",
+                    title=_("At the card terminal"),
                     text=payment.dcc_warning.strip(),
                     evidence_label=reviewed,
                     evidence_url=payment.source_url,
@@ -132,10 +146,18 @@ def build_paying_tips(
             tips.append(
                 PayingTip(
                     kind="holiday",
-                    title="Public holiday",
+                    title=_("Public holiday"),
                     text=(
-                        f"{holiday.name}, {date_range_text(holiday.date, holiday.end_date, month='M')}. "
-                        "Banks, shops and transport may keep other hours, so check before you go."
+                        _(
+                            "%(name)s, %(date_range_text)s. Banks, shops and transport may keep other hours, so "
+                            "check before you go."
+                        )
+                        % {
+                            "name": holiday.name,
+                            "date_range_text": date_range_text(
+                                holiday.date, holiday.end_date, month="M"
+                            ),
+                        }
                     ),
                     evidence_label=holiday.source_name,
                     evidence_url=holiday.source_url,

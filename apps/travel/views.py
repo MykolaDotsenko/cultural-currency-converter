@@ -13,10 +13,13 @@ from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from apps.accounts.preferences import recent_history_enabled
+from apps.common.counts import starts_text
 from apps.countries.models import CountryCurrency, Currency
 from apps.countries.scene_presentation import landmark_of_the_day
 from apps.culture.models import TypicalPrice, TypicalPriceCategory
@@ -177,7 +180,7 @@ def _recent_rows(user) -> list[dict[str, object]]:
 
 def _scenario_lifecycle(scenario: SavedScenario, *, as_of) -> tuple[TripSchedule | None, str, int]:
     if scenario.kind == SavedScenarioKind.SHOPPING:
-        return None, "Shopping scenario", 3
+        return None, _("Shopping scenario"), 3
 
     schedule = evaluate_trip_schedule(
         start_date=scenario.travel_start_date,
@@ -185,18 +188,23 @@ def _scenario_lifecycle(scenario: SavedScenario, *, as_of) -> tuple[TripSchedule
         as_of=as_of,
     )
     if schedule.state is TripScheduleState.ACTIVE:
-        return schedule, "Travel window active", 0
+        return schedule, _("Travel window active"), 0
     if schedule.state is TripScheduleState.STARTED:
-        return schedule, "Trip started", 1
+        return schedule, _("Trip started"), 1
     if schedule.state is TripScheduleState.UPCOMING:
         days = schedule.days_until_start or 0
-        label = "Starts tomorrow" if days == 1 else f"Starts in {days} days"
+        label = starts_text(days)
         return schedule, label, 2
     if schedule.state is TripScheduleState.ENDED:
         days = schedule.days_since_end or 0
-        label = "Ended yesterday" if days == 1 else f"Ended {days} days ago"
+        label = (
+            _("Ended yesterday")
+            if days == 1
+            else ngettext("Ended %(days)s day ago", "Ended %(days)s days ago", days)
+            % {"days": days}
+        )
         return schedule, label, 4
-    return schedule, "Trip dates not set", 3
+    return schedule, _("Trip dates not set"), 3
 
 
 def _scenario_rows(user) -> list[dict[str, object]]:
@@ -515,7 +523,7 @@ def sync_favourites(request: HttpRequest) -> JsonResponse:
             {
                 "error": {
                     "code": "authentication_required",
-                    "message": "Sign in to sync saved pairs.",
+                    "message": _("Sign in to sync saved pairs."),
                 }
             },
             status=401,
@@ -571,7 +579,7 @@ def saved_currencies_status(request: HttpRequest) -> JsonResponse:
             {
                 "error": {
                     "code": "authentication_required",
-                    "message": "Sign in to read account-saved currencies.",
+                    "message": _("Sign in to read account-saved currencies."),
                 }
             },
             status=401,
@@ -591,7 +599,7 @@ def sync_saved_currencies(request: HttpRequest) -> JsonResponse:
             {
                 "error": {
                     "code": "authentication_required",
-                    "message": "Sign in to save currencies to your account.",
+                    "message": _("Sign in to save currencies to your account."),
                 }
             },
             status=401,
@@ -639,7 +647,7 @@ def save_currency(request: HttpRequest) -> HttpResponse:
         messages.error(request, "This currency could not be saved safely.")
     else:
         if result.created_count:
-            messages.success(request, "Currency saved to your account.")
+            messages.success(request, _("Currency saved to your account."))
         else:
             messages.info(request, "This currency is already saved to your account.")
     return redirect("saved_state")
@@ -651,7 +659,7 @@ def delete_saved_currency(request: HttpRequest, currency_id: int) -> HttpRespons
     saved = get_object_or_404(SavedCurrency, pk=currency_id, user=request.user)
     code = saved.currency.code
     saved.delete()
-    messages.success(request, f"{code} removed from saved currencies.")
+    messages.success(request, _("%(code)s removed from saved currencies.") % {"code": code})
     return redirect("saved_state")
 
 
@@ -659,7 +667,7 @@ def delete_saved_currency(request: HttpRequest, currency_id: int) -> HttpRespons
 @require_POST
 def clear_saved_currencies(request: HttpRequest) -> HttpResponse:
     SavedCurrency.objects.filter(user=request.user).delete()
-    messages.success(request, "Saved currencies cleared.")
+    messages.success(request, _("Saved currencies cleared."))
     return redirect("saved_state")
 
 
@@ -678,7 +686,7 @@ def saved_places_status(request: HttpRequest) -> JsonResponse:
             {
                 "error": {
                     "code": "authentication_required",
-                    "message": "Sign in to read account-saved places.",
+                    "message": _("Sign in to read account-saved places."),
                 }
             },
             status=401,
@@ -700,7 +708,7 @@ def sync_saved_places(request: HttpRequest) -> JsonResponse:
             {
                 "error": {
                     "code": "authentication_required",
-                    "message": "Sign in to save places to your account.",
+                    "message": _("Sign in to save places to your account."),
                 }
             },
             status=401,
@@ -758,7 +766,7 @@ def save_place(request: HttpRequest) -> HttpResponse:
         )
     else:
         if result.created_count:
-            messages.success(request, "Place saved to your account.")
+            messages.success(request, _("Place saved to your account."))
         else:
             messages.info(request, "This place is already saved to your account.")
     return redirect("explore")
@@ -769,16 +777,16 @@ def save_place(request: HttpRequest) -> HttpResponse:
 def delete_saved_place(request: HttpRequest, place_id: int) -> HttpResponse:
     place = get_object_or_404(SavedPlace, pk=place_id, user=request.user)
     place.delete()
-    messages.success(request, "Saved place removed from your account.")
+    messages.success(request, _("Saved place removed from your account."))
     return redirect("saved_state")
 
 
 @login_required
 @require_POST
 def clear_saved_places(request: HttpRequest) -> HttpResponse:
-    deleted, _ = SavedPlace.objects.filter(user=request.user).delete()
+    deleted, _models = SavedPlace.objects.filter(user=request.user).delete()
     if deleted:
-        messages.success(request, "All account-saved places were removed.")
+        messages.success(request, _("All account-saved places were removed."))
     else:
         messages.info(request, "There were no account-saved places to remove.")
     return redirect("saved_state")
@@ -799,7 +807,7 @@ def save_comparison(request: HttpRequest) -> HttpResponse:
         return redirect("destination_comparison")
 
     if result.created:
-        messages.success(request, "Comparison saved to your account.")
+        messages.success(request, _("Comparison saved to your account."))
     else:
         messages.info(request, "This comparison is already saved to your account.")
     return redirect("saved_state")
@@ -814,7 +822,7 @@ def delete_saved_comparison(request: HttpRequest, comparison_id: int) -> HttpRes
         user=request.user,
     )
     comparison.delete()
-    messages.success(request, "Saved comparison removed from your account.")
+    messages.success(request, _("Saved comparison removed from your account."))
     return redirect("saved_state")
 
 
@@ -827,16 +835,16 @@ def delete_favourite(request: HttpRequest, favourite_id: int) -> HttpResponse:
         user=request.user,
     )
     favourite.delete()
-    messages.success(request, "Saved pair removed from your account.")
+    messages.success(request, _("Saved pair removed from your account."))
     return redirect("saved_state")
 
 
 @login_required
 @require_POST
 def clear_favourites(request: HttpRequest) -> HttpResponse:
-    deleted, _ = FavouritePair.objects.filter(user=request.user).delete()
+    deleted, _models = FavouritePair.objects.filter(user=request.user).delete()
     if deleted:
-        messages.success(request, "All account-saved pairs were removed.")
+        messages.success(request, _("All account-saved pairs were removed."))
     else:
         messages.info(request, "There were no account-saved pairs to remove.")
     return redirect("saved_state")
@@ -851,16 +859,16 @@ def delete_recent_conversion(request: HttpRequest, recent_id: int) -> HttpRespon
         user=request.user,
     )
     recent.delete()
-    messages.success(request, "Recent conversion removed from your account.")
+    messages.success(request, _("Recent conversion removed from your account."))
     return redirect("saved_state")
 
 
 @login_required
 @require_POST
 def clear_recent_conversions(request: HttpRequest) -> HttpResponse:
-    deleted, _ = RecentConversion.objects.filter(user=request.user).delete()
+    deleted, _models = RecentConversion.objects.filter(user=request.user).delete()
     if deleted:
-        messages.success(request, "All account recent history was removed.")
+        messages.success(request, _("All account recent history was removed."))
     else:
         messages.info(request, "There was no account recent history to remove.")
     return redirect("saved_state")

@@ -1,13 +1,19 @@
-{% load engraving %}
+{% load country_names engraving i18n %}
 <article class="qa-day-place" data-country-theme="{{ place.theme }}">
   {% if place.scene %}
     {% include "components/country/landmark_cover.html" with scene=place.scene modifier="day" sizes="(min-width: 48rem) 36rem, 100vw" %}
   {% endif %}
   <div class="qa-note-plate qa-day-place__plate">
     {% engraving place.currency_code "note" %}
-    <h2>{{ heading }} {{ place.name }}</h2>
+    <h2>{{ heading }} {{ place.name|local_name }}</h2>
     <p class="qa-day-place__total">{{ place.total }}</p>
-    {% if place.local_total %}<p class="qa-day-place__local">{{ place.local_total }} there</p>{% endif %}
-    <p class="qa-day-place__local">A week of such days: <span class="qa-day-place__week">{{ place.week }}</span></p>
+    {% if place.local_total %}
+      <p class="qa-day-place__local">
+        {% blocktranslate trimmed with local_total=place.local_total %}
+          {{ local_total }} there
+        {% endblocktranslate %}
+      </p>
+    {% endif %}
+    <p class="qa-day-place__local">{% translate "A week of such days:" %} <span class="qa-day-place__week">{{ place.week }}</span></p>
   </div>
 </article>
