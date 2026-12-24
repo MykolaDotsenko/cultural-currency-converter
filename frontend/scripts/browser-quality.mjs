@@ -1459,6 +1459,8 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
 
   await assertAxe(page, "current-converter/historical-current-context");
 
+  await assertOldMoney();
+
   const latestPost = waitForPost();
   await page.locator("#id_rate_mode_0").check();
   await latestPost;
@@ -4098,6 +4100,29 @@ async function assertNoForgottenEnglish(page, label) {
     return sentences;
   });
   assert(found.length === 0, `${label}: English text on a Ukrainian page: ${found.join(" | ")}`);
+}
+
+/** Euros in 1976: the page says why there is no rate and one press uses the money of that day. */
+async function assertOldMoney() {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    const page = await context.newPage();
+    await page.goto(
+      `${BASE_URL}/?convert=1&amount=100&source_country=FI&source_currency=EUR&destination_country=AU&destination_currency=AUD&rate_mode=historical&requested_date=1976-12-25`,
+    );
+    const problem = page.locator("#converter-panel > [role='alert']");
+    await problem.getByText("EUR began on 1 Jan 1999.").waitFor();
+    await assertAxe(page, "current-converter/no-euro-yet");
+    await assertNoHorizontalOverflow(page, "current-converter/no-euro-yet");
+    await problem.getByRole("button", { name: "Convert 100 FIM to AUD" }).click();
+    await page.locator("#current-conversion-result", { hasText: "FIM" }).waitFor();
+    assert(
+      (await problem.count()) === 0,
+      "current-converter: the old money was chosen, but the problem stayed",
+    );
+  } finally {
+    await context.close();
+  }
 }
 
 async function assertUkrainianConverterFlow(page) {

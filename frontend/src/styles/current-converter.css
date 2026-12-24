@@ -42,6 +42,10 @@
   margin-block-end: 0;
 }
 
+.qa-inline-alert > .qa-secondary-button {
+  margin-block: var(--qa-space-3);
+}
+
 .qa-inline-alert h3 + p {
   margin-block-start: var(--qa-space-2);
 }

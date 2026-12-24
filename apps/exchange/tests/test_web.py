@@ -506,7 +506,7 @@ def test_historical_htmx_conversion_preserves_requested_and_observation_dates(
     assert gateway.calls[0][2] == date(1998, 6, 15)
     assert b"Finland used Finnish markka" in response.content
     assert b"Use FIM" in response.content
-    assert b"explicit EUR selection has not been changed" in response.content
+    assert b"This result uses EUR." in response.content
 
 
 @pytest.mark.django_db
@@ -603,9 +603,9 @@ def test_retired_currency_is_out_of_coverage_before_provider_call(client, refere
         )
 
     assert response.status_code == 422
-    assert b"outside known historical coverage" in response.content
-    assert b"FIM was already retired" in response.content
-    assert b"Use EUR" in response.content
+    assert b"There was no FIM on that day." in response.content
+    assert b"FIM was in use until 31 Dec 2001." in response.content
+    assert b"Retry reference rate" not in response.content
     factory.assert_not_called()
 
 
@@ -624,7 +624,7 @@ def test_provider_coverage_start_blocks_request_before_provider_call(client, ref
         )
 
     assert response.status_code == 422
-    assert b"They start on 1 Jan 2000" in response.content
+    assert b"Our EUR rates start on 1 Jan 2000." in response.content
     factory.assert_not_called()
 
 

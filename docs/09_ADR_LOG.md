@@ -562,6 +562,27 @@ The product owner asked for the whole product in Ukrainian.
 
 **Revisit when:** a decision truly needs to follow people, and then only with consent.
 
+## ADR-041 — Old rates: one service, month-end rates behind the daily ones, honest limits
+
+**Status:** accepted, 25 December 2026.
+
+**Context:** somebody converted euros into Australian dollars for 25 December 1976 and read only that there was no rate. The euro began in 1999. The page knew Finland's markka, but offered it far below, and knew no old money for Germany, Italy, Spain, Portugal or the Netherlands. A proposal asked for our own archive with several new sources.
+
+**What we checked:** Frankfurter already joins 133 sources, among them the Federal Reserve, the Bundesbank, the Reserve Bank of New Zealand and the BIS. For 24 December 1976 it has 1 FIM = 0.24352 AUD from two of them, and the way through the US dollar gives the same number.
+
+**Decision:**
+
+- No archive and no second integration. The daily mix stays first. When it does not go back far enough, the month-end rate of the BIS comes from the same service and the page calls it monthly.
+- The BIS restates old money in today's units. A pair may use it only from the first month end after the present unit began (`apps/exchange/old_rates.py`). A currency without an opened source for that day stays out.
+- The release carries the first day of each currency and of its daily rates, so the page explains a gap without asking the service.
+- The number never changes its money silently. One button names the sum, the old money and the target, and appears only when a rate is expected. The time machine is offered when the year is in it.
+
+**What this costs:** the markka has no rate before 17 July 1972, and the baht, the dirham and the Singapore and New Zealand dollars get no monthly rates yet. The dates in the release age until `sync_fx_currency_coverage` runs, which matters little because they lie in the past.
+
+**Rejected:** a year's average shown as the rate of a day; money of 1965 restated in a currency that did not exist.
+
+**Revisit when:** people ask for days the service does not have, and a source with clear terms has them.
+
 ## Adding/changing a decision
 
 Create or update an ADR when a change affects a durable project-wide choice.

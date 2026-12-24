@@ -438,7 +438,8 @@ def build_result_component(
                     else result.quote.effective_date.isoformat()
                 ),
             }
-            if historical and not same_currency
+            # The chart draws daily rates; an old monthly one has none around it.
+            if historical and not same_currency and not periodic_historical
             else None
         ),
         "status": (
@@ -600,7 +601,7 @@ def build_converter_context(
     form: CurrentConversionForm,
     *,
     result: ConversionResult | None = None,
-    conversion_error: dict[str, str] | None = None,
+    conversion_error: dict[str, object] | None = None,
     validation_attempted: bool = False,
     conversion_active: bool = False,
     preserve_previous_result: bool = False,

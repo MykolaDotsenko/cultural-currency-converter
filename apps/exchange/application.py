@@ -83,7 +83,7 @@ LatestGatewayFactory = Callable[[], LatestQuoteGateway]
 HistoricalGatewayFactory = Callable[[], HistoricalQuoteGateway]
 
 
-def _historical_currency_metadata(currency: Currency) -> HistoricalCurrencyMetadata:
+def historical_currency_metadata(currency: Currency) -> HistoricalCurrencyMetadata:
     return HistoricalCurrencyMetadata(
         code=currency.code,
         active_from=currency.active_from,
@@ -148,8 +148,8 @@ def run_converter_submission(
                 quote_minor_units=destination_currency.minor_units,
                 requested_date=command.requested_date,
                 gateway=historical_gateway_factory,
-                base_metadata=_historical_currency_metadata(source_currency),
-                quote_metadata=_historical_currency_metadata(destination_currency),
+                base_metadata=historical_currency_metadata(source_currency),
+                quote_metadata=historical_currency_metadata(destination_currency),
                 current_date=request_local_date,
             )
         else:

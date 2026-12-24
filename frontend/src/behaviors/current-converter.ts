@@ -68,7 +68,11 @@ function enhanceAutoRefresh(form: HTMLFormElement): void {
     }
 
     const side = /^(source|destination)_(?:country|currency)$/.exec(target.name)?.[1];
-    if (side) syncCountryScene(form, side);
+    if (side) {
+      syncCountryScene(form, side);
+      // The note names the pair it was written for. The next answer brings a new one.
+      form.querySelector("[data-rates-since]")?.remove();
+    }
 
     if (target.name === "rate_mode") {
       syncHistoricalDateField(form);

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cultural Currency Converter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 22:08+0000\n"
+"POT-Creation-Date: 2026-12-24 23:43+0000\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1065,6 +1065,10 @@ msgstr "Скільки були варті %(exact_text)s %(place)s у %(then)s 
 #, python-format
 msgid "What is %(exact_text)s from %(then)s worth %(place)s today?"
 msgstr "Скільки сьогодні %(place)s варті %(exact_text)s з %(then)s року?"
+
+#, python-format
+msgid "What was %(sum)s worth %(place)s in %(year)s?"
+msgstr "Скільки були варті %(sum)s %(place)s у %(year)s році?"
 
 #, python-format
 msgid "%(component)s taken to %(component_2)s in %(year)s"
@@ -3238,36 +3242,27 @@ msgid "Reopen the %(lower)s and choose one of its suggested questions."
 msgstr "Відкрийте ще раз %(lower)s і виберіть одне із запропонованих запитань."
 
 #, python-format
-msgid ""
-"%(currency_code)s was not yet active on the selected date. Known lifecycle "
-"starts %(boundary)s."
-msgstr ""
-"На вибрану дату валюта %(currency_code)s ще не була в обігу. Відомий початок "
-"обігу: %(boundary)s."
+msgid "There was no %(currency_code)s on that day."
+msgstr "Того дня валюти %(currency_code)s не було."
+
+msgid "There is no rate for that day."
+msgstr "За цей день немає курсу."
 
 #, python-format
-msgid ""
-"%(currency_code)s was already retired on the selected date. Known lifecycle "
-"ends %(boundary)s."
-msgstr ""
-"На вибрану дату валюта %(currency_code)s уже вийшла з обігу. Відомий кінець "
-"обігу: %(boundary)s."
+msgid "%(currency_code)s began on %(boundary)s."
+msgstr "Валюта %(currency_code)s з’явилася %(boundary)s."
 
 #, python-format
-msgid ""
-"There are no %(currency_code)s rates that far back. They start on "
-"%(boundary)s."
-msgstr ""
-"Таких давніх курсів %(currency_code)s немає. Вони починаються з %(boundary)s."
+msgid "%(currency_code)s was in use until %(boundary)s."
+msgstr "Валюта %(currency_code)s була в обігу до %(boundary)s."
 
 #, python-format
-msgid ""
-"There are no %(currency_code)s rates that late. They end on %(boundary)s."
-msgstr ""
-"Таких пізніх курсів %(currency_code)s немає. Вони закінчуються %(boundary)s."
+msgid "Our %(currency_code)s rates start on %(boundary)s."
+msgstr "Наші курси %(currency_code)s починаються %(boundary)s."
 
-msgid "The selected date is outside known historical coverage."
-msgstr "Для вибраної дати немає історичних даних."
+#, python-format
+msgid "Our %(currency_code)s rates end on %(boundary)s."
+msgstr "Наші курси %(currency_code)s закінчуються %(boundary)s."
 
 msgid "No rate was published near that date."
 msgstr "Поруч із цією датою курсів не публікували."
@@ -3384,6 +3379,14 @@ msgstr "Сто євро, взяті до Японії у %(EXAMPLE_YEAR)s роц
 #, python-format
 msgid "How to read prices %(place)s"
 msgstr "Як читати ціни %(place)s"
+
+#, python-format
+msgid "%(source)s and %(destination)s: rates since %(day)s."
+msgstr "%(source)s і %(destination)s: курси від %(day)s."
+
+#, python-format
+msgid "Convert %(amount)s %(source)s to %(destination)s"
+msgstr "Конвертувати %(amount)s %(source)s у %(destination)s"
 
 msgid "This payment estimate request is no longer valid."
 msgstr "Цей запит на оцінку оплати вже не діє."
@@ -5365,6 +5368,14 @@ msgstr "Список країн ще не готовий."
 msgid "Please come back in a few minutes."
 msgstr "Поверніться, будь ласка, за кілька хвилин."
 
+#, python-format
+msgid ""
+"%(country_name)s used %(suggested_currency_name)s "
+"(%(suggested_currency_code)s) on %(selected_date)s."
+msgstr ""
+"%(country_name)s, %(selected_date)s. Тодішня валюта: "
+"%(suggested_currency_name)s (%(suggested_currency_code)s)."
+
 msgid "Retry reference rate"
 msgstr "Оновити курс"
 
@@ -5417,20 +5428,11 @@ msgstr "Валюта того часу"
 
 #, python-format
 msgid ""
-"%(country_name)s used %(suggested_currency_name)s "
-"(%(suggested_currency_code)s) on %(selected_date)s."
+"This result uses %(selected_currency_code)s. Switch to see the money people "
+"paid with that day."
 msgstr ""
-"%(country_name)s, %(selected_date)s. Тодішня валюта: "
-"%(suggested_currency_name)s (%(suggested_currency_code)s)."
-
-#, python-format
-msgid ""
-"Your explicit %(selected_currency_code)s selection has not been changed. "
-"Choose the historical currency only if you want this side of the conversion "
-"to use the canonical currency era for that date."
-msgstr ""
-"Ваш вибір, %(selected_currency_code)s, не змінився. Виберіть тодішню валюту, "
-"лише якщо хочете рахувати в грошах, які були в обігу на ту дату."
+"Тут пораховано в %(selected_currency_code)s. Можна перейти на гроші, якими "
+"платили того дня."
 
 #, python-format
 msgid "Use %(suggested_currency_code)s for %(selected_date)s"

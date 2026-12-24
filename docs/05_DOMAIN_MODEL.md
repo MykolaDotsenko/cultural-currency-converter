@@ -49,6 +49,8 @@ A normalized quote/result should carry enough information to explain its financi
 
 Money and rate arithmetic uses `Decimal`.
 
+A currency has two separate beginnings: the first day of the money itself (`active_from`) and the first day of its daily rates (`coverage_from`). Seven euro countries in the catalogue have their old money until 31 December 2001. Month-end rates may stand behind daily ones under the limits of [ADR-041](09_ADR_LOG.md).
+
 ## Historical series
 
 A time series represents normalized FX observations for a pair and interval.

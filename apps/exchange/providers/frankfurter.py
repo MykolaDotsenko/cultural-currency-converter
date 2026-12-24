@@ -40,6 +40,7 @@ MAX_SERIES_RESPONSE_BYTES = 2 * 1024 * 1024
 RETRYABLE_HTTP_STATUSES = frozenset({408, 500, 502, 503, 504})
 logger = logging.getLogger("cultural_currency.exchange")
 _NON_DAILY_PROVIDER_GRANULARITY = {
+    "bis": ObservationGranularity.MONTHLY,
     "hmrc": ObservationGranularity.MONTHLY,
     "ust": ObservationGranularity.QUARTERLY,
 }
