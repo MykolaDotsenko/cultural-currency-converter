@@ -4163,7 +4163,10 @@ async function assertPriceCheckFlow(page, consoleErrors) {
 async function assertAskFlow(page) {
   const title = page.locator(".qa-ask h1");
   const field = page.locator("#ask-question");
+  // Leaving while a photograph still loads makes Firefox report a truncated image.
+  const photographsLoaded = () => page.waitForLoadState("networkidle");
   const ask = async (question) => {
+    await photographsLoaded();
     await field.fill(question);
     await Promise.all([page.waitForLoadState("load"), field.press("Enter")]);
   };
@@ -4185,6 +4188,7 @@ async function assertAskFlow(page) {
   await title.getByText("Which place do you mean?").waitFor();
   await assertAxe(page, "ask/place");
   await page.locator("#ask-place").selectOption("JP:tokyo");
+  await photographsLoaded();
   await page.getByRole("button", { name: "Show the answer" }).click();
   await title.getByText("Do I need cash in Tokyo?").waitFor();
 
