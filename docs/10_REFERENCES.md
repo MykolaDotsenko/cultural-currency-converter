@@ -42,7 +42,8 @@ Verify time-sensitive framework/provider details against current official docume
 - World Bank consumer price index, packaged: https://github.com/datasets/cpi
 - World Bank GDP and population, packaged: https://github.com/datasets/gdp and https://github.com/datasets/population
 - Federal Reserve H.10 rates, packaged: https://github.com/datasets/exchange-rates
-- The Economist Big Mac index data: https://github.com/TheEconomist/big-mac-data
+- The Economist Big Mac index data, for the time machine and today's Big Mac prices: https://github.com/TheEconomist/big-mac-data
+- Everyday prices from statistical offices: each file and its address in `apps/culture/data/everyday_prices.json`, fares in `apps/culture/data/everyday_reviewed.json`
 - Europeana: https://www.europeana.eu/
 
 ## AI

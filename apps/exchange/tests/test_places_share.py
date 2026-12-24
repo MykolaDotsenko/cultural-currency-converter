@@ -63,8 +63,8 @@ def _price(category: str, low: str, high: str | None, amount: Decimal, **fields)
             "observed_at": date(2026, 10, 1),
             "source_class": "crowdsourced",
             "confidence": "medium",
-            "source_name": "Numbeo · Warsaw",
-            "source_url": "https://www.numbeo.com/cost-of-living/in/Warsaw",
+            "source_name": "Example Statistics · Warsaw",
+            "source_url": "https://example.com/warsaw",
             "equivalent": calculate_purchase_equivalent(amount, lowest, highest),
             **fields,
         }
@@ -273,7 +273,7 @@ def test_opening_the_page_or_picture_asks_no_provider(client, db, monkeypatch) -
     text = html.unescape(" ".join(page.content.decode().split()))
     assert "600 EUR in Warsaw or Denmark?" in text
     assert "1 EUR = 4.27 PLN" in text
-    assert "Numbeo · Warsaw" in text
+    assert "Example Statistics · Warsaw" in text
     assert 'property="og:image" content="http://testserver/share/places/card.jpg' in text
     with Image.open(BytesIO(picture.content)) as image:
         assert (image.format, image.size) == ("JPEG", (1200, 630))

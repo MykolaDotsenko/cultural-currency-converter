@@ -9,6 +9,7 @@ from django.utils.formats import date_format
 from apps.common.country_text import country_in_sentence
 from apps.common.date_text import date_range_text
 from apps.countries.models import City, Country
+from apps.countries.travel_notice import holidays_note
 from apps.culture.calendar import PublicHolidayContextItem, build_calendar_context
 from apps.culture.fact_list import fact_sources
 from apps.culture.holiday_regions import CITY_HOLIDAY_REGIONS, holiday_region
@@ -74,6 +75,8 @@ def build_trip_holidays(scenario: SavedScenario, *, as_of: date) -> dict[str, ob
     last = scenario.travel_end_date or scenario.travel_start_date
     if last < first:
         return None
+    if note := holidays_note(country.iso2):
+        return {"facts": None, "text": note, "truncated": ""}
     reviewed = min(last, first + _LONGEST_REVIEW)
     calendar = build_calendar_context(
         country=country,

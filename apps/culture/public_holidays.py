@@ -15,6 +15,7 @@ from pathlib import Path
 from django.db import transaction
 
 from apps.countries.models import Country
+from apps.countries.travel_notice import holidays_note
 from apps.culture.models import PublicHolidayObservation
 
 DATA_FILE = Path(__file__).resolve().parent / "data" / "public_holidays.json"
@@ -184,5 +185,5 @@ def missing_holiday_years(countries: Iterable[Country], *, today: date) -> tuple
         f"{country.iso2} {year}"
         for country in sorted(countries, key=lambda item: item.iso2)
         for year in sorted(years)
-        if (country.iso2, year) not in listed
+        if (country.iso2, year) not in listed and not holidays_note(country.iso2)
     )

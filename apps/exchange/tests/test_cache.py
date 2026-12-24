@@ -1,4 +1,5 @@
 import logging
+from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 
@@ -1065,3 +1066,46 @@ def test_rate_series_semantically_wrong_fresh_cache_is_ignored():
     assert result == requested
     assert stale is False
     assert provider.calls == 1
+
+
+class ManyProvider(FakeProvider):
+    """Answers for several currencies and remembers what it was asked."""
+
+    asked: list[str] | None = None
+
+    def latest_quotes(self, base, quotes, policy):
+        self.asked = list(quotes)
+        if self.error:
+            raise self.error
+        return self.result
+
+
+def test_only_rates_that_are_not_fresh_are_asked_for_and_then_kept():
+    fresh = make_quote(fetched_at=NOW - timedelta(hours=1))
+    cache.set(latest_cache_key("EUR", "JPY", DEFAULT_SOURCE_POLICY), serialize_quote(fresh), 100)
+    usd = replace(make_quote(fetched_at=NOW), quote_currency="USD")
+    provider = ManyProvider({"USD": usd})
+    gateway = LatestQuoteGateway(provider)
+
+    found = gateway.get_many("EUR", ["JPY", "USD", "THB"], DEFAULT_SOURCE_POLICY, now=NOW)
+
+    assert provider.asked == ["USD", "THB"]
+    assert found == {"JPY": (fresh, False), "USD": (usd, False)}
+    # The converter reads the same entry, so both pages show one rate.
+    assert gateway.get("EUR", "USD", DEFAULT_SOURCE_POLICY, now=NOW) == (usd, False)
+    assert provider.calls == 0
+
+
+def test_older_rates_stand_in_when_many_cannot_be_read():
+    old = make_quote(fetched_at=NOW - timedelta(days=2))
+    cache.set(latest_cache_key("EUR", "JPY", DEFAULT_SOURCE_POLICY), serialize_quote(old), 100)
+    gateway = LatestQuoteGateway(ManyProvider(error=FxProviderUnavailable("down")))
+
+    found = gateway.get_many("EUR", ["JPY", "USD"], DEFAULT_SOURCE_POLICY, now=NOW)
+
+    assert found == {"JPY": (old, True)}
+
+
+def test_a_rate_for_another_pair_is_not_kept():
+    gateway = LatestQuoteGateway(ManyProvider({"USD": make_quote(fetched_at=NOW)}))
+    assert gateway.get_many("EUR", ["USD"], DEFAULT_SOURCE_POLICY, now=NOW) == {}

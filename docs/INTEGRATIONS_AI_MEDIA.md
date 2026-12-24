@@ -19,6 +19,8 @@ Do not spread provider-specific payload shapes through views, templates or domai
 
 Frankfurter is the current runtime FX provider.
 
+A page that needs rates for many cities asks once, with a list of currencies (`latest_quotes`), and only for the rates that are not fresh in the cache. A currency missing from the answer is left out and named on the page; one malformed row refuses the whole answer.
+
 The exchange layer owns bounded timeout/retry behaviour, normalization, attribution, requested/effective-date semantics, historical coverage and cache/stale behaviour.
 
 A successful HTTP response is not sufficient; validate semantic payloads before use or caching.
@@ -40,22 +42,24 @@ The normalized `EconomicObservation` contract stores country scope, indicator/ca
 Current selection rules are deliberately semantic rather than “newest number wins”:
 
 - Eurostat HICP is preferred for recent year-over-year inflation where available; World Bank CPI inflation is the global fallback.
-- the price level is the World Bank index of what households buy, with the United States as 100. It covers all 30 countries on one basis and is shown as "31% lower, compared with the United States". The United States itself has no such line.
+- the price level is the World Bank index of what households buy, with the United States as 100. It covers all 31 countries on one basis and is shown as "31% lower, compared with the United States". The United States itself has no such line.
 - bounded freshness windows suppress old macro rows instead of presenting them as current context. A yearly figure ages from the end of its year. In December 2026 the United States has no inflation figure that is recent enough.
 
 These indicators are broad statistical context only. They must not replace reviewed merchant-price observations, executable payment quotes, FX truth, cost-of-living rankings or historical purchasing-power evidence.
 
 ## Museum, taxi and hotel prices
 
-`apps/culture/data/visitor_prices.json` holds 51 prices read from official pages on 23 December 2026 and 39 named gaps, together one entry for each of the 30 countries and three kinds. Nothing is fetched at run time. `load_visitor_prices` works out the taxi fares from the tariffs, checks every row by the same rules as other prices and never replaces a row that an editor changed.
+`apps/culture/data/visitor_prices.json` holds 51 prices read from official pages on 23 December 2026 and 42 named gaps, together one entry for each of the 31 countries and three kinds. Nothing is fetched at run time. `load_visitor_prices` works out the taxi fares from the tariffs, checks every row by the same rules as other prices and never replaces a row that an editor changed.
 
 - A page of a city, a ministry, a statistics office or the museum itself makes an "official figure". The price list of one taxi company is a "checked fact" and names the company.
 - A site that refuses automated reading is not worked around. Its city stays a gap with the reason, and `report_city_coverage` prints it.
-- Hotel figures are averages of a statistics office and state their month or season. Most offices publish only the number of nights, not the price, so 21 countries have a gap. Booking sites are not a source.
+- Hotel figures are averages of a statistics office and state their month or season. Most offices publish only the number of nights, not the price, so 22 countries have a gap. Booking sites are not a source.
 
 ## Public holiday context
 
-The holidays of all 30 countries come with the release as `apps/culture/data/public_holidays.json`, at present for 2026 and 2027. `scripts/build_public_holidays.py` writes the file from the open `holidays` package (MIT licence), which is needed only for that step. No page and no scheduled task asks an outside service ([ADR-032](09_ADR_LOG.md#adr-032--public-holidays-come-with-the-release)).
+The holidays of 30 countries come with the release as `apps/culture/data/public_holidays.json`, at present for 2026 and 2027. `scripts/build_public_holidays.py` writes the file from the open `holidays` package (MIT licence), which is needed only for that step. No page and no scheduled task asks an outside service ([ADR-032](09_ADR_LOG.md#adr-032--public-holidays-come-with-the-release)).
+
+Ukraine is left out on purpose. Under martial law its holidays are ordinary working days, so the pages say that instead of naming days off. The sentence is in `apps/countries/travel_notice.py`. When martial law ends, empty the sentence and add `UA` to the build script.
 
 `sync_public_holidays` checks the whole file before it writes, makes the stored rows match it and leaves rows that an editor added from another source. It then fails with the names of countries that have no list for this year or, from October, for the next one.
 
@@ -245,6 +249,8 @@ Explore now adds a second trusted packet shape without weakening that rule. The 
 
 Under ADR-030 the application gives a budget one of four levels (not enough, tight, moderate, comfortable). AI receives that level as a fact and may only repeat it for the same basket.
 
+The question page (`/ask/`) accepts free text under ADR-030. Fixed rules read it first and need no model. Only when they find no topic, and only while runtime AI is on, the text goes to Gemini as data, with a schema of closed lists: one topic, one reviewed place, one thing. An unknown value is dropped, the choice cannot replace what the rules read, and the answer is always built by code from reviewed facts. The call shares the explanation limit per person. When it fails or the limit is reached, the page shows what can be asked. The page says that Google Gemini may read the question. Before a release, run `python manage.py evaluate_ask --live`.
+
 A model failure, timeout or validation failure must leave the deterministic result and sourced context intact.
 
 Runtime interaction reliability is also part of the contract: the browser keeps the trusted conversion visible while an explanation is loading, newer prompt requests replace older in-flight requests, deterministic fallback stays usable after provider timeout, and transport failures are announced without clearing the conversion. Browser/release-quality CI covers this flow with `AI_RUNTIME_TEST_FIXTURE_ENABLED=true` only under `APP_ENV=test`; configuration rejects that fixture in production and no live Gemini request is required for browser CI.
@@ -253,7 +259,7 @@ The configured provider/model is an implementation choice and may change after q
 
 ## Multimodal inputs
 
-Camera amount extraction and explicit confirmed-spend handoff are available for saved budget scenarios. Voice is limited to dictating one conversion phrase into the quick-convert field.
+The price check (`/price-check/`) reads a photo for anyone, signed in or not, under the same limit per person, and stores nothing. Camera amount extraction and explicit confirmed-spend handoff are available for saved budget scenarios. Voice is limited to dictating one conversion phrase into the quick-convert field.
 
 The Camera boundary is intentionally stricter than ordinary destination context:
 
@@ -415,7 +421,7 @@ Use the canonical application services and existing view models instead.
 | Reviewed card/cash/ATM/tipping/DCC guidance | Convert context, City Profile, saved-scenario explicit context refresh | Put the relevant *reviewed* tip next to a payment decision; dates and country scope must remain visible |
 | Open Food Facts | Shopping optional barcode lookup and product identity; read-only API v1 | Optional scanner and clearer identity-first UI; not a source of shelf prices |
 | Open Prices | Explicit opt-in Shopping historical evidence and read-only API v1 | Make proof/location/date/discount evidence easier to interpret; never auto-fill Shopping's current item price |
-| Gemini structured text and Camera | Optional Convert/Explore/Budget/Compare explanations; opt-in saved-trip Camera | Use bounded, signed, verified fact packets for insight placement; no AI-authored rate/price/fee or automatic spend |
+| Gemini structured text and Camera | Optional Convert/Explore/Budget/Compare explanations; opt-in Camera in saved trips and the price check | Use bounded, signed, verified fact packets for insight placement; no AI-authored rate/price/fee or automatic spend |
 | Wikimedia Commons / Europeana / reviewed media | Approved and published destination/historical imagery | Expand editorial coverage only with source, licence, crop and publication review; absent media is valid |
 | In-app scenario notifications | Account-owned saved scenario preferences and inbox | Operational scheduler and measured delivery; a created preference is not itself a delivered message |
 | Explicit offline/PWA snapshot | Saved Trip offline section and generic offline app shell | Keep exact stored-as-of/stale semantics; never cache private navigation HTML automatically |

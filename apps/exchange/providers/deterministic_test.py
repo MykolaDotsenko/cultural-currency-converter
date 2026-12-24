@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 
@@ -22,6 +23,27 @@ _REFERENCE_PER_EUR = {
     "JPY": Decimal("174.5"),
     "NOK": Decimal("11.8"),
     "USD": Decimal("1.08"),
+    "AED": Decimal("3.97"),
+    "AUD": Decimal("1.65"),
+    "BRL": Decimal("6.05"),
+    "CAD": Decimal("1.54"),
+    "CHF": Decimal("0.93"),
+    "CNY": Decimal("7.2"),
+    "CZK": Decimal("24.5"),
+    "DKK": Decimal("7.46"),
+    "GBP": Decimal("0.84"),
+    "IDR": Decimal("19700"),
+    "INR": Decimal("99"),
+    "KRW": Decimal("1430"),
+    "MXN": Decimal("21.4"),
+    "NZD": Decimal("1.99"),
+    "PLN": Decimal("4.4"),
+    "SEK": Decimal("11.2"),
+    "SGD": Decimal("1.39"),
+    "THB": Decimal("36.4"),
+    "TRY": Decimal("55"),
+    "UAH": Decimal("48.2"),
+    "ZAR": Decimal("19"),
     "FIM": Decimal("5.94573"),
 }
 _PROVIDER_KEY = "browser-quality-fixture"
@@ -70,6 +92,11 @@ class DeterministicTestFxProvider:
             historical=False,
             observation_granularity=ObservationGranularity.DAILY,
         )
+
+    def latest_quotes(
+        self, base: str, quotes: Sequence[str], policy: FxSourcePolicy
+    ) -> dict[str, RateQuote]:
+        return {quote: self.latest_quote(base, quote, policy) for quote in quotes}
 
     def historical_quote(
         self,

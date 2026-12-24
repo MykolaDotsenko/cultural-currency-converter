@@ -48,12 +48,14 @@ COUNTRIES = {
     "SG": ("SGP", "Singapore"),
     "TH": ("THA", "Thailand"),
     "TR": ("TUR", None),
+    "UA": ("UKR", None),
     "US": ("USA", None),
     "ZA": ("ZAF", "South Africa"),
 }
 EURO_COUNTRIES = ("DE", "ES", "FI", "FR", "IT", "NL", "PT")
 # The Czech koruna began in February 1993; the index before it describes Czechoslovak money.
-FIRST_YEAR = {"CZ": 1993}
+# The hryvnia replaced the karbovanets in September 1996, so 1997 is its first full year.
+FIRST_YEAR = {"CZ": 1993, "UA": 1997}
 # China ran an official and a market rate side by side until 1 January 1994, so the official one
 # would misstate both exchanged sums and income in yuan before that year.
 FIRST_RATE_YEAR = {"CN": 1994}

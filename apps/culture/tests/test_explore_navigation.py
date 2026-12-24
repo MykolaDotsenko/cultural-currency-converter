@@ -80,6 +80,7 @@ def test_regional_explore_groups_only_reviewed_destination_scopes(seeded_explore
         "Spain",
         "Sweden",
         "Switzerland",
+        "Ukraine",
         "United Kingdom",
     }
 

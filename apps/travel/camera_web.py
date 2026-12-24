@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable
 from decimal import Decimal
 
 from django.contrib import messages
@@ -9,35 +8,28 @@ from django.contrib.auth.decorators import login_required
 from django.db import DatabaseError
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
-from apps.exchange.ai_quota import AIQuotaSurface, consume_ai_quota
 from apps.exchange.camera import (
-    MAX_CAMERA_UPLOAD_BYTES,
-    CameraImageError,
-    CameraNoAmountFound,
     make_camera_candidate_token,
     make_confirmed_camera_amount_token,
 )
-from apps.exchange.camera_service import (
-    CameraExtractionService,
-    CameraFeatureDisabled,
-    CameraProviderUnavailable,
-    build_camera_extraction_service,
-)
+from apps.exchange.camera_service import build_camera_extraction_service
+from apps.exchange.city_prices import place_prices, priced_cities, resolve_city_token
+from apps.exchange.price_check import CHECK_ITEMS
+from apps.exchange.price_check_presentation import price_check_url
+from apps.exchange.web.photo_scan import CameraServiceFactory, CameraUploadForm, scan_photo
 from apps.travel.camera_forms import (
     CameraCandidateConfirmationForm,
     CameraConfirmedSpendForm,
-    CameraUploadForm,
 )
 from apps.travel.camera_scope import camera_scope_for_scenario
 from apps.travel.camera_spend import CameraSpendHandoffError, record_confirmed_camera_spend
 from apps.travel.models import SavedScenario, SavedScenarioKind
 
 logger = logging.getLogger("cultural_currency.travel")
-
-CameraServiceFactory = Callable[[], CameraExtractionService]
 
 
 def _decimal_display_text(value: Decimal) -> str:
@@ -50,6 +42,7 @@ def _decimal_display_text(value: Decimal) -> str:
 def _owned_budget_scenario(request: HttpRequest, scenario_id: int) -> SavedScenario:
     scenario = get_object_or_404(
         SavedScenario.objects.select_related(
+            "source_currency",
             "destination_currency",
             "destination_country",
             "destination_city",
@@ -107,36 +100,20 @@ def camera_scan_saved_scenario(
 
     upload_form = CameraUploadForm(request.POST, request.FILES)
     context["upload_form"] = upload_form
-    if not upload_form.is_valid():
-        return render(request, "travel/camera_scan.html", context, status=422)
-
-    upload = upload_form.cleaned_data["image"]
-    raw = upload.read(MAX_CAMERA_UPLOAD_BYTES + 1)
-    content_type = str(getattr(upload, "content_type", "") or "")
-
-    refusal = consume_ai_quota(request, AIQuotaSurface.CAMERA)
-    if refusal is not None:
-        context["quota_refusal"] = refusal
-        response = render(request, "travel/camera_scan.html", context, status=refusal.status)
-        response["Retry-After"] = str(refusal.retry_after)
+    scan = scan_photo(
+        request,
+        upload_form,
+        expected_currency=scenario.destination_currency.code,
+        service_factory=service_factory or build_camera_extraction_service,
+    )
+    delivery = scan.delivery
+    if delivery is None:
+        context["quota_refusal"] = scan.refusal
+        context["provider_unavailable"] = scan.unavailable
+        response = render(request, "travel/camera_scan.html", context, status=scan.status)
+        if scan.refusal is not None:
+            response["Retry-After"] = str(scan.refusal.retry_after)
         return response
-
-    factory = service_factory or build_camera_extraction_service
-    try:
-        delivery = factory().scan(
-            raw,
-            content_type=content_type,
-            expected_currency=scenario.destination_currency.code,
-        )
-    except CameraImageError as exc:
-        upload_form.add_error("image", str(exc))
-        return render(request, "travel/camera_scan.html", context, status=422)
-    except CameraNoAmountFound as exc:
-        upload_form.add_error("image", str(exc))
-        return render(request, "travel/camera_scan.html", context, status=422)
-    except (CameraFeatureDisabled, CameraProviderUnavailable):
-        context["provider_unavailable"] = True
-        return render(request, "travel/camera_scan.html", context, status=503)
 
     scope = camera_scope_for_scenario(scenario.pk)
     candidate_rows: list[dict[str, object]] = []
@@ -202,7 +179,39 @@ def _confirm_candidate(
         amount=amount,
         currency_code=scenario.destination_currency.code,
     )
+    context["usual_price"] = _usual_price(scenario, amount)
     return render(request, "travel/camera_confirmed.html", context)
+
+
+def _usual_price(scenario: SavedScenario, amount: Decimal) -> dict[str, object] | None:
+    """Links that put the confirmed amount beside checked prices where the trip goes."""
+
+    as_of = timezone.localdate()
+    cities = priced_cities(as_of=as_of)
+    country, trip_city = scenario.destination_country, scenario.destination_city
+    if country is None:
+        return None
+    token = resolve_city_token(cities, f"{country.iso2}:{trip_city.slug if trip_city else ''}")
+    city = cities.get(token)
+    if city is None or city.currency.code != scenario.destination_currency.code:
+        return None
+    prices = place_prices(city, as_of=as_of)
+    return {
+        "city": city.city.name,
+        "choices": [
+            {
+                "name": item.name,
+                "url": price_check_url(
+                    amount=amount,
+                    there=city.token,
+                    item=item.key,
+                    home=scenario.source_currency.code,
+                ),
+            }
+            for item in CHECK_ITEMS
+            if item.category in prices
+        ],
+    }
 
 
 @login_required

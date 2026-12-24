@@ -75,7 +75,7 @@ def test_deterministic_test_provider_rejects_unknown_currency():
     provider = DeterministicTestFxProvider()
 
     with pytest.raises(FxProviderUnsupportedPair):
-        provider.latest_quote("EUR", "CAD", FxSourcePolicy())
+        provider.latest_quote("EUR", "XXX", FxSourcePolicy())
 
 
 def test_deterministic_test_provider_supports_comparison_fixture_currency():

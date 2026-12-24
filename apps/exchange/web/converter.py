@@ -17,6 +17,7 @@ from apps.accounts.preferences import home_currency_code
 from apps.countries.models import City, CountryCurrency, Currency
 from apps.culture.media import select_destination_media
 from apps.culture.presentation import build_destination_context_component
+from apps.culture.price_quality import MAX_PRICE_KINDS
 from apps.culture.services import build_destination_context
 from apps.culture.trip_in_year_presentation import trip_in_year_link
 from apps.exchange.application import ConverterSubmissionCommand, run_converter_submission
@@ -30,6 +31,7 @@ from apps.exchange.domain import (
 from apps.exchange.everyday_value import build_everyday_rows
 from apps.exchange.fee_profiles import fee_profiles_for_pair
 from apps.exchange.forms import RATE_MODE_HISTORICAL, CurrentConversionForm
+from apps.exchange.pair_page import round_sum
 from apps.exchange.presentation import build_converter_context
 from apps.exchange.providers.base import (
     FxProviderError,
@@ -59,7 +61,6 @@ def country_for_currency(currency_code: str, *, preferred: str = "") -> str:
 
 def _loaded_pair_initial(query) -> dict[str, str]:
     initial = _default_initial()
-    initial["amount"] = ""
 
     for side in ("source", "destination"):
         currency_code = str(query.get(f"{side}_currency") or "").upper().strip()
@@ -79,6 +80,9 @@ def _loaded_pair_initial(query) -> dict[str, str]:
             currency__code=currency_code,
         )
         initial[f"{side}_country"] = country_code if associated.exists() else ""
+
+    # A link names a place, not a sum. An empty field would turn the first press into an error.
+    initial["amount"] = format(round_sum(initial["source_currency"]), "f")
 
     destination_country = initial.get("destination_country", "")
     city_slug = str(query.get("destination_city_slug") or "").strip().lower()
@@ -386,7 +390,7 @@ def converter_view(
                         converted_amount=result.input_amount,
                         quote_currency=result.quote.base_currency,
                         as_of=money_context.as_of,
-                        price_limit=8,
+                        price_limit=MAX_PRICE_KINDS,
                     )
                     if source_context is not None and source_context.prices:
                         source_prices = build_destination_context_component(

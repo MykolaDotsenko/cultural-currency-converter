@@ -23,6 +23,7 @@ from apps.exchange.quick_phrase import (
     build_phrase_vocabulary,
     interpret_quick_phrase,
 )
+from apps.exchange.web.ask import LatestGatewayFactory, question_address
 from apps.exchange.web.converter import country_for_currency
 
 logger = logging.getLogger("cultural_currency.exchange")
@@ -74,8 +75,10 @@ def _conversion_url(phrase: str, *, home_currency: str) -> str:
 
 
 @require_http_methods(["GET", "POST"])
-def quick_phrase_view(request: HttpRequest) -> HttpResponse:
-    """Accept a typed or dictated phrase and hand it to the canonical converter.
+def quick_phrase_view(
+    request: HttpRequest, *, latest_gateway_factory: LatestGatewayFactory
+) -> HttpResponse:
+    """Accept a typed or dictated phrase and hand it to the converter, or to a page that answers it.
 
     The phrase arrives by POST and is neither stored nor logged; only the structured result reaches
     the address bar.
@@ -90,7 +93,9 @@ def quick_phrase_view(request: HttpRequest) -> HttpResponse:
         try:
             if len(phrase) > MAX_PHRASE_LENGTH:
                 raise QuickPhraseUnclear("Keep it short, such as 100 euros in Tokyo.")
-            url = _conversion_url(phrase, home_currency=_home_currency(request))
+            url = question_address(
+                request, phrase, gateway_factory=latest_gateway_factory
+            ) or _conversion_url(phrase, home_currency=_home_currency(request))
         except QuickPhraseUnclear as exc:
             phrase = phrase[:MAX_PHRASE_LENGTH]
             message, choices, status = exc.message, exc.choices, 422

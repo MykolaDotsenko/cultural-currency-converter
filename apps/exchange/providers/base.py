@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
 from datetime import date
 from typing import Protocol
 
@@ -36,6 +37,10 @@ class FxProviderInvalidPayload(FxProviderError):
 
 class FxProvider(Protocol):
     def latest_quote(self, base: str, quote: str, policy: FxSourcePolicy) -> RateQuote: ...
+
+    def latest_quotes(
+        self, base: str, quotes: Sequence[str], policy: FxSourcePolicy
+    ) -> dict[str, RateQuote]: ...
 
     def historical_quote(
         self,

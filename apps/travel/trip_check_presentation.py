@@ -16,7 +16,7 @@ from apps.countries.theme_profiles import country_theme_key
 from apps.culture.models import CulturalProfile
 from apps.culture.price_list import build_price_groups
 from apps.culture.provenance import is_valid_provenance_url
-from apps.exchange.city_prices import city_for_country, current_city_prices, priced_cities
+from apps.exchange.city_prices import city_for_country, place_prices, priced_cities
 from apps.exchange.enough import VISITOR_DAY, is_it_enough
 from apps.exchange.enough_presentation import (
     LEVEL_NOTES,
@@ -76,12 +76,13 @@ def _enough(scenario: SavedScenario, day: DayMoney | None, *, as_of: date) -> Co
     )
     if city is None or city.currency.code != there.code:
         return None
+    prices = place_prices(city, as_of=as_of)
     answer = is_it_enough(
         day.total,
         days=day.days,
         people=day.travelers,
         day=VISITOR_DAY,
-        prices=current_city_prices(city, as_of=as_of),
+        prices=prices,
     )
     if answer.level is None:
         return None
@@ -310,6 +311,7 @@ def build_trip_check(
     return {
         "scenario": scenario,
         "theme": country_theme_key(country.iso2),
+        "country_code": country.iso2,
         "currency": there.code,
         "place": place,
         "place_short": (

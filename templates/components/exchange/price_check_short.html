@@ -1,0 +1,28 @@
+{# Under a confirmed amount: where it stands, without leaving the page. #}
+<div class="qa-price-short" id="price-check-short">
+  {% if check %}
+    <p role="status" data-price-standing="{{ check.standing }}">
+      <strong class="qa-price-short__word">{{ check.word }}</strong>
+      {{ check.note }}
+    </p>
+    {% if check.scale %}
+      {% include "components/exchange/price_scale.html" with scale=check.scale %}
+    {% endif %}
+    {% if check.is_national %}
+      <p class="qa-field__message">
+        This is an estimate for the whole country. We have no checked price from {{ check.city }} itself.
+      </p>
+    {% endif %}
+    {% if check.source %}
+      <p class="qa-field__message">
+        {{ check.hint }}
+        <a href="{{ check.source.url }}">{{ check.source.name }}</a>, seen {{ check.source.observed }}.
+      </p>
+    {% endif %}
+    <p>
+      <a class="qa-place-value__link" href="{{ check.url }}">Open the full page</a>
+    </p>
+  {% else %}
+    <p role="status">This price cannot be compared right now. The amount above has not changed.</p>
+  {% endif %}
+</div>

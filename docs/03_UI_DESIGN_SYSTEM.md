@@ -71,7 +71,7 @@ The same photographs identify a place elsewhere: country cards in Explore, the c
 
 ### Country index
 
-With 30 countries the Explore directory is long, so it opens with a plain index: one row per region, every country a direct link to its guide. The region name jumps to its photo cards further down. It is ordinary HTML, works without JavaScript and names no country as better or cheaper. A card offers Convert and Compare next to the city whose prices were checked; the country itself keeps only its guide and Save.
+With 31 countries the Explore directory is long, so it opens with a plain index: one row per region, every country a direct link to its guide. The region name jumps to its photo cards further down. It is ordinary HTML, works without JavaScript and names no country as better or cheaper. A card offers Convert and Compare next to the city whose prices were checked; the country itself keeps only its guide and Save.
 
 On a phone the index keeps only the region names, because the cards follow right below. The cards stand two in a row there and three or four on a wide screen; when a region would end in a gap, its first country takes the free space. A card is a photograph, a name and one row per city. The whole photograph opens the guide, saving is one round mark with its full name for screen readers, and photo credits are listed once under the directory.
 
@@ -81,7 +81,7 @@ Plan, Compare and Shopping show the chosen place while the form is still being f
 
 ### Price list
 
-Country and city guides show everyday prices as one list, like a menu: the item on the left, the amount in the display face on the right. The place is the heading ("In Istanbul", "Across Türkiye, an estimate"), so a city price and a national estimate never share a list. Source, date, quality and confidence stand once below the list; when a list has several sources, each names the prices it covers. Empty decimals are dropped, real ones stay.
+Country and city guides show everyday prices as one list, like a menu: the item on the left, the amount in the display face on the right. The place is the heading ("In Istanbul", "For the whole of Türkiye"), so a city price and a price for the whole country never share a list. Source, date, quality and confidence stand once below the list; when a list has several sources, each names the prices it covers. Empty decimals are dropped, real ones stay.
 
 The same list carries every other short fact, so there are no price cards. On a conversion result the amount on the right becomes the answer ("About 104–209") and the price moves under the item. Official figures and public holidays use it with a quiet note under the name, and shopping uses it for prices other people noted, each with its own dated record.
 
@@ -91,7 +91,7 @@ A country guide continues below its map with four more photographs (ADR-029): on
 
 The bilateral workspace may show two different country atmospheres at once, but both sides must still feel like one **Quiet Atlas Premium** product.
 
-The first curated country-theme release is now represented by explicit presentation profiles for the 30 countries in the country-media index. Each profile owns a stable theme key, restrained palette, documented atmosphere, motion tone and editorial cues. Countries outside that curated set keep a deterministic generic Atlas atmosphere rather than receiving invented country-specific styling. Theme profiles are presentation-only: they never establish payment behaviour, cultural facts, prices or financial meaning.
+The first curated country-theme release is now represented by explicit presentation profiles for the 31 countries in the country-media index. Each profile owns a stable theme key, restrained palette, documented atmosphere, motion tone and editorial cues. Countries outside that curated set keep a deterministic generic Atlas atmosphere rather than receiving invented country-specific styling. Theme profiles are presentation-only: they never establish payment behaviour, cultural facts, prices or financial meaning.
 
 ## Photography art direction
 
@@ -267,7 +267,7 @@ The serif is self-hosted and preloaded. Its fallback has matching metrics, so th
 - A country keeps its tone: on paper it is a tint, at night the same tone is lightened for lines and words and deepened for fields (`[data-country-theme]` in `shell.css`).
 - Photographs, the engraved plate and words on them do not change. Something that must stay dark in both themes uses `--qa-plate`.
 - Paper is always light, forced colours still win, and offline pages follow the device.
-- A new colour written directly in a component is a mistake unless it lies on a photograph or a plate. Contrast is tested for both themes and for all 30 countries in `apps/common/tests/test_appearance.py`; the browser check repeats its contrast test in the dark theme on every page.
+- A new colour written directly in a component is a mistake unless it lies on a photograph or a plate. Contrast is tested for both themes and for all 31 countries in `apps/common/tests/test_appearance.py`; the browser check repeats its contrast test in the dark theme on every page.
 
 ### Engraved marks
 
@@ -297,7 +297,7 @@ Every state must be named in text, not colour alone. The state panel must explai
 ## Global navigation contract
 
 Every full-page Quiet Atlas surface uses the same server-rendered primary navigation:
-**Convert, Plan, Compare, Explore, Saved**. The brand mark and wordmark link to
+**Convert, Plan, Compare, Check, Explore, Saved**. The brand mark and wordmark link to
 the canonical converter. Account sign-in/profile/sign-out actions remain independent
 of the primary navigation. A page may add a genuinely contextual action (for example,
 **Back to trip** from Camera), but it must not reproduce primary navigation links.

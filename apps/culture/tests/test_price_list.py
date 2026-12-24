@@ -23,8 +23,8 @@ def _price(**changes) -> TypicalPriceContext:
         observed_at=date(2026, 12, 23),
         source_class="approximate_contextual",
         confidence="medium",
-        source_name="Numbeo",
-        source_url="https://www.numbeo.com/cost-of-living/in/Istanbul",
+        source_name="Example Statistics",
+        source_url="https://example.com/istanbul",
         equivalent=PurchaseEquivalent(Decimal(0), Decimal(0), "zero"),
         city_slug="istanbul",
     )
@@ -55,7 +55,7 @@ def test_a_city_and_its_country_never_share_a_list():
     city, country = build_price_groups([_price(), _price(city="", city_slug="")])
 
     assert (city["title"], city["is_national"]) == ("In Istanbul", False)
-    assert (country["title"], country["is_national"]) == ("Across Türkiye, an estimate", True)
+    assert (country["title"], country["is_national"]) == ("For the whole of Türkiye", True)
 
 
 def test_one_source_is_named_once_and_several_say_what_they_cover():

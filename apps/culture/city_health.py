@@ -20,7 +20,7 @@ CITY_COVERAGE_CORE_CATEGORIES: tuple[str, ...] = (
     "groceries",
 )
 # Reported beside the core, without points: official sources do not exist for every city.
-CITY_COVERAGE_VISITOR_CATEGORIES: tuple[str, ...] = ("museum", "taxi", "lodging")
+CITY_COVERAGE_VISITOR_CATEGORIES: tuple[str, ...] = ("burger", "museum", "taxi", "lodging")
 _CATEGORY_ORDER: tuple[str, ...] = (
     *CITY_COVERAGE_CORE_CATEGORIES,
     *CITY_COVERAGE_VISITOR_CATEGORIES,

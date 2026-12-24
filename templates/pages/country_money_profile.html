@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load country_names engraving vite %}
+{% load country_names engraving travel_notices vite %}
 {% block title %}
   {% if country_profile %}{{ country_profile.country_name }} money guide · Cultural Currency Converter{% else %}Country money guide · Cultural Currency Converter{% endif %}
 {% endblock %}
@@ -51,6 +51,7 @@
            href="{{ country_profile.compare_url }}">Compare destinations</a>
       </div>
     </section>
+    {% travel_notice country_profile.country_code %}
     <nav class="qa-guide-map"
          data-guide-evidence-map="country"
          aria-labelledby="country-guide-map-title">
@@ -99,6 +100,9 @@
         </a>
       </div>
     </nav>
+    {% with name=country_profile.country_name|in_sentence %}
+      {% include "components/exchange/ask_form.html" with where=country_profile.country_code label="Ask about "|add:name placeholder="How much do I tip here?" %}
+    {% endwith %}
     {% if country_profile.photos %}
       {% include "components/country/photo_gallery.html" with photos=country_profile.photos country_name=country_profile.country_name %}
     {% endif %}
@@ -150,6 +154,8 @@
                  aria-label="Try these prices on your own life">
               <a class="qa-secondary-button"
                  href="{% url 'is_it_enough' %}?there={{ country_profile.country_code }}">Is my money enough here?</a>
+              <a class="qa-secondary-button"
+                 href="{% url 'price_check' %}?there={{ country_profile.country_code }}">Check a price you see</a>
               <a class="qa-secondary-button"
                  data-usual-day-link
                  href="{% url 'usual_day' %}?there={{ country_profile.country_code }}">Your usual day in {{ country_profile.country_name|in_sentence }}</a>
@@ -226,6 +232,17 @@
           <p class="qa-context-disclaimer">
             Holidays may affect bank, shop and transport hours. We do not know whether a particular place is open, so check with it first.
           </p>
+        </section>
+      {% elif country_profile.holidays_note %}
+        <section class="qa-saved-section"
+                 aria-labelledby="country-profile-calendar-title">
+          <div class="qa-saved-section__heading">
+            <div>
+              <p class="qa-foundation-kicker">National calendar</p>
+              <h2 id="country-profile-calendar-title">Public holidays are working days now</h2>
+              <p>{{ country_profile.holidays_note }}</p>
+            </div>
+          </div>
         </section>
       {% endif %}
       <section class="qa-saved-section" aria-labelledby="country-profile-next-title">

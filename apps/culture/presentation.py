@@ -10,15 +10,12 @@ from apps.common.presentation.media_view_models import ImageViewModel
 from apps.culture.calendar import CalendarContext, PublicHolidayContextItem
 from apps.culture.fact_list import build_economic_facts, build_holiday_facts
 from apps.culture.price_list import build_price_groups
+from apps.culture.price_quality import WIDE_RANGE_RATIO
 from apps.culture.services import DestinationContext, PurchaseEquivalent
 
 
 def _money_text(value: Decimal, *, minor_units: int) -> str:
     return f"{value:.{minor_units}f}"
-
-
-# From this spread on, both ends together say less than the lower end alone.
-_WIDE_RANGE_RATIO = 3
 
 
 def _whole_count(value: Decimal) -> int:
@@ -39,7 +36,7 @@ def purchase_count_text(value: PurchaseEquivalent) -> str:
     if value.status == "single":
         return f"About {_count_text(value.maximum_count)}"
     # "174–1047 coffees" reads as noise. The lower end alone is true and easy to picture.
-    if value.maximum_count >= value.minimum_count * _WIDE_RANGE_RATIO:
+    if value.maximum_count >= value.minimum_count * WIDE_RANGE_RATIO:
         return f"At least {_count_text(value.minimum_count)}"
     return f"About {_count_text(value.minimum_count)}–{_count_text(value.maximum_count)}"
 

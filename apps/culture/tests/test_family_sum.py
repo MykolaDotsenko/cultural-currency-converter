@@ -127,8 +127,10 @@ def test_a_broken_link_is_not_found(client, token):
 
 def test_a_changed_link_is_refused(client, shared):
     token = _token(shared)
+    # One link in a thousand already ends in the letters a fixed replacement would write.
+    changed = token[:-2] + ("B" if token[-2] == "A" else "A") + token[-1]
 
-    assert client.get(reverse("shared_family_sum"), {"t": token[:-2] + "AA"}).status_code == 404
+    assert client.get(reverse("shared_family_sum"), {"t": changed}).status_code == 404
 
 
 def test_the_longest_words_still_make_a_link_that_opens():

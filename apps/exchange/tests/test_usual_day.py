@@ -28,13 +28,22 @@ _PRICES = {
     "helsinki": {
         "coffee": (3, 5),
         "casual_meal": (14, 25),
+        # The same sums, so that a day with a burger costs what it did with a meal.
+        "burger": (14, 25),
         "transit": (3, 4),
         "groceries": (6, 14),
     },
-    "tokyo": {"coffee": (300, 900), "casual_meal": (800, 2000), "transit": (180, 320)},
+    "tokyo": {
+        "coffee": (300, 900),
+        "casual_meal": (800, 2000),
+        "burger": (800, 2000),
+        "transit": (180, 320),
+    },
     "warsaw": {
         "coffee": (12, 20),
         "casual_meal": (35, 60),
+        # The same sums, so that a day with a burger costs what it did with a meal.
+        "burger": (35, 60),
         "transit": (4, 5),
         "groceries": (20, 40),
     },
@@ -45,6 +54,13 @@ _RATES = {"JPY": Decimal("174.5"), "PLN": Decimal("4.25")}
 class Gateway:
     def __init__(self, failing: str = "") -> None:
         self.failing = failing
+
+    def get_many(self, base, quotes, policy, *, now):
+        return {
+            quote: self.get(base, quote, policy, now=now)
+            for quote in quotes
+            if quote != self.failing
+        }
 
     def get(self, base, quote, policy, *, now):
         if quote == self.failing:

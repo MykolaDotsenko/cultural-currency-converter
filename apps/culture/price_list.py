@@ -70,7 +70,7 @@ def build_price_groups(
             {
                 "is_national": is_national,
                 "title": (
-                    f"Across {country_in_sentence(first.country_name)}, an estimate"
+                    f"For the whole of {country_in_sentence(first.country_name)}"
                     if is_national
                     else f"In {first.city}"
                 ),

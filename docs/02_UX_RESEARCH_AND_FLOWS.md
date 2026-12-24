@@ -165,13 +165,15 @@ The first Smart result summary slice is now shipped as a deterministic part of t
 
 Explore now reuses the same trust boundary for destination-level AI: there is no empty chatbot and no arbitrary prompt. The user selects one reviewed destination plus a bounded intent such as overview, cash/card or price evidence. The server revalidates that destination against current Explore state, rebuilds trusted DestinationContext and sends only structured fact IDs/values to the existing validated explanation stack. Provider failure falls back deterministically and does not weaken discovery truth.
 
+A person can also type a question in their own words (`/ask/`). It is still not a chatbot: the words only choose a topic and a place, the answer is the one we have already checked, and nothing is remembered. The page always shows examples and, after an answer, the next questions that have one.
+
 Budget Interpretation and Destination Comparison now follow a stricter post-result pattern. After the deterministic calculation finishes, the server creates one bounded structured fact packet per suggested question and signs the entire packet plus its capability. The browser sends only that signed packet to the explanation endpoint; it cannot edit the intent, rate, converted amount, basket totals, coverage or destination scopes. Budget and comparison explanations therefore remain optional interpretation layers over an unchanged deterministic result, with no additional FX request and no destination ranking. AI may repeat the level the application worked out for a basket, never give one of its own.
 
 AI answers must remain downstream of trusted structured data. The interface should make it easy to dismiss or ignore AI without weakening the core conversion experience.
 
 ### Where to look next
 
-The suggestions close the result, after the practical steps and the story of the money, so they never compete with the answer. A reason must make sense to somebody already going somewhere: a cheaper coffee counts only within 2500 km, because Rome is no advice on the way to Sydney. Both prices, their dates and their sources stand in the card. Home, the chosen country and a second city of the same country are never suggested.
+The suggestions close the result, after the practical steps and the story of the money, so they never compete with the answer. A reason must make sense to somebody already going somewhere: a cheaper burger counts only within 2500 km, because Rome is no advice on the way to Sydney. Both prices, their dates and their sources stand in the card. Home, the chosen country and a second city of the same country are never suggested.
 
 ### Arriving from a search or a link
 
@@ -342,7 +344,7 @@ After the user confirms or corrects an extracted amount:
 
 1. the page shows the confirmed destination-currency amount;
 2. no spend is written yet;
-3. **Add to trip budget** performs a separate CSRF-protected POST;
+3. **Add to my spending** performs a separate CSRF-protected POST;
 4. the server reloads and verifies the short-lived scenario-scoped signed confirmation token;
 5. the signed token—not an editable amount field—is the authoritative handoff value;
 6. the existing idempotent saved-scenario spend service records only amount, source and timestamp;
@@ -412,9 +414,17 @@ The Camera flow for saved budget scenarios is explicit end to end:
 - an explicit detected currency that conflicts with the saved scenario currency cannot cross the confirmation boundary;
 - the user can correct the amount before confirmation;
 - confirmation creates a short-lived signed amount/currency/scope token with a unique confirmation id and still performs no spend write;
-- **Add to trip budget** is a second explicit action that re-verifies the token and persists through the same idempotent Trip Budget Remaining contract used by manual spend;
+- **Add to my spending** is a second explicit action that re-verifies the token and persists through the same idempotent Trip Budget Remaining contract used by manual spend;
 - replaying one confirmation cannot double-count spend, while a separately confirmed identical amount remains a separate user action.
 
+
+### Is this a usual price?
+
+**Check** in the menu opens one screen: a frame that takes a photo, a price field and seven things a price can be for. The thing is the button: naming it gives the answer, so there is no separate step to confirm. After a photo the form comes first and asks "Is this the price?"; other amounts in the photo are one tap each. The answer opens at the top with the range drawn on one line under it, and another thing, city or number needs no new photo. Choosing a photo sends it by itself; it is made smaller on the device first, because people use this on a connection abroad. Without scripts the same photo form has a button. When photos cannot be read, the page says so and the typed price gives the same answer.
+
+### Where money goes further
+
+**Explore** leads to three lists under one row of tabs, and a city guide leads to the first. The answer is already on the page: the first visit shows about sixteen Big Macs' worth of the home currency in every place, and only the home city is worth changing. A tap on a thing or another home answers in place and keeps the scroll position. Another currency starts from its own round sum, because 100 euros is not 100 yen. Each row holds the count, a bar over the same bar for home, and the price in both currencies. Ten places are shown, the rest open in place. An empty list is an answer too: "Nowhere we checked."
 
 ### A cover for a saved trip
 

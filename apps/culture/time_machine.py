@@ -13,6 +13,7 @@ from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 
 from apps.common.number_text import group_thousands
+from apps.countries.travel_notice import may_be_suggested
 from apps.culture.money_history import (
     MONEY_COUNTRIES,
     BurgerPrice,
@@ -333,7 +334,7 @@ def _pick(seed: object, purpose: str, size: int) -> int:
 def daily_trip(day: date) -> DailyTrip:
     """The same trip for everyone on one day, and another country the next day."""
 
-    countries = tuple(MONEY_COUNTRIES.values())
+    countries = tuple(item for item in MONEY_COUNTRIES.values() if may_be_suggested(item.iso2))
     country = countries[day.toordinal() % len(countries)]
     first, _last = year_range(country.iso2)
     first = _DAILY_FIRST_YEAR.get(country.iso2, first)

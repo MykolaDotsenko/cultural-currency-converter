@@ -1,0 +1,472 @@
+"""Answers to a typed question, put together only from what is already reviewed."""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass, field, replace
+from decimal import ROUND_HALF_UP, Decimal
+from urllib.parse import urlencode
+
+from django.urls import reverse
+from django.utils.formats import date_format
+
+from apps.common.country_text import country_in_sentence
+from apps.common.number_text import plain_amount
+from apps.countries.travel_notice import holidays_note
+from apps.culture.calendar import PublicHolidayContextItem
+from apps.culture.currency_stories import spoken_name, story_url
+from apps.culture.models import CashLevel
+from apps.culture.price_list import price_amounts_text
+from apps.culture.services import DestinationContext, TypicalPriceContext
+from apps.exchange.ask import NEEDS_PLACE, About, Asked
+from apps.exchange.city_prices import PricedCity
+from apps.exchange.enough_presentation import QUICK_STAYS
+from apps.exchange.further import NOT_ALIKE, ORDERED_ITEMS
+from apps.exchange.further_presentation import where_url
+from apps.exchange.price_check import ITEMS_BY_KEY, price_ends
+from apps.exchange.price_check_presentation import price_check_url
+from apps.exchange.usual_day import MoneyRange
+from apps.exchange.usual_day_presentation import range_text
+
+HOLIDAY_WINDOW_DAYS = 90
+_LONGEST_LEAD = 90
+_ABOUT_PAYING = re.compile(r"\b(?:cash|cards?|cashless|pay|paying|payments?|visa|euros?)\b", re.I)
+_ABOUT_TIPS = re.compile(r"\b(?:tips?|tipping|service charge|gratuity)\b", re.I)
+_ABOUT_CHANGING = re.compile(r"\b(?:change money|exchange)\b", re.I)
+_ABOUT_EUROS = re.compile(r"\beuros?\b", re.I)
+_CASH_LEADS: Mapping[str, str] = {
+    CashLevel.OFTEN: "Bring cash.",
+    CashLevel.SOME: "Carry a little cash.",
+    CashLevel.RARE: "A card is enough.",
+}
+
+
+@dataclass(frozen=True, slots=True)
+class Link:
+    label: str
+    url: str
+
+
+@dataclass(frozen=True, slots=True)
+class Source:
+    name: str
+    url: str
+    read: str
+
+
+@dataclass(frozen=True, slots=True)
+class Answer:
+    question: str
+    # Large, and short enough to be read at a glance. Empty when nothing was checked.
+    lead: str = ""
+    note: str = ""
+    lines: tuple[str, ...] = ()
+    rows: tuple[tuple[str, str, str], ...] = ()
+    sources: tuple[Source, ...] = ()
+    links: tuple[Link, ...] = field(default=())
+
+    @property
+    def is_long(self) -> bool:
+        return len(self.lead) > 24
+
+
+@dataclass(frozen=True, slots=True)
+class Place:
+    """Where a question is about: a country, and a city when one was named."""
+
+    country_code: str
+    country_name: str
+    city_slug: str = ""
+    city_name: str = ""
+
+    @property
+    def token(self) -> str:
+        return f"{self.country_code}:{self.city_slug}" if self.city_slug else self.country_code
+
+    @property
+    def name(self) -> str:
+        return self.city_name or country_in_sentence(self.country_name)
+
+    @property
+    def guide_url(self) -> str:
+        if self.city_slug:
+            return reverse("city_money_profile", args=(self.country_code, self.city_slug))
+        return reverse("country_money_profile", args=(self.country_code,))
+
+
+def lacks_place(asked: Asked) -> bool:
+    if asked.about is About.STORY and asked.currency:
+        return False
+    return asked.about in NEEDS_PLACE and not asked.country
+
+
+def question_text(about: About, place: str, *, item: str = "") -> str:
+    thing = ITEMS_BY_KEY[item].one if item in ITEMS_BY_KEY else "a meal"
+    return {
+        About.CASH: f"Do I need cash in {place}?",
+        About.TIPPING: f"How much do I tip in {place}?",
+        About.MACHINES: f"Where do I get cash in {place}?",
+        About.PRICE: f"What does {thing} cost in {place}?",
+        About.HOLIDAYS: f"When is the next public holiday in {place}?",
+        About.CURRENCY: f"Which money do I need in {place}?",
+        About.DAY: f"What does a day in {place} cost?",
+        About.ENOUGH: f"Is my money enough in {place}?",
+        About.USUAL: f"Is this a usual price in {place}?",
+        About.STORY: f"Where does the money of {place} come from?",
+        About.PAST: f"What was money worth in {place} before?",
+    }[about]
+
+
+def ask_url(about: About, *, place: str = "", item: str = "") -> str:
+    query = {"about": about.value, "place": place, "item": item}
+    return f"{reverse('ask')}?{urlencode({key: value for key, value in query.items() if value})}"
+
+
+def topic_links(
+    place: Place, context: DestinationContext, *, without: About | None = None
+) -> tuple[Link, ...]:
+    """Questions with an answer ready for this place. One we cannot answer is not offered."""
+
+    ready = {
+        About.CASH: context.payment is not None,
+        About.TIPPING: bool(_tipping(context)),
+        About.PRICE: bool(context.prices),
+        About.DAY: bool(context.prices),
+        About.HOLIDAYS: context.calendar is not None or bool(holidays_note(context.country_code)),
+        About.CURRENCY: True,
+        About.MACHINES: bool(_machines(context)),
+    }
+
+    return tuple(
+        Link(question_text(about, place.name), ask_url(about, place=place.token))
+        for about, is_ready in ready.items()
+        if is_ready and about is not without
+    )
+
+
+# --- Answers that another page already gives ------------------------------------------------------
+
+
+def _amount(value: Decimal) -> str:
+    return plain_amount(value).replace("\u00a0", "")
+
+
+def _rate_url(asked: Asked, *, place_currency: str, home_currency: str) -> str:
+    source = asked.currency
+    into = asked.into or (place_currency if place_currency != source else "")
+    if not source:
+        source = home_currency if into != home_currency else place_currency
+    if not into or into == source:
+        into = home_currency if home_currency != source else ("USD" if source != "USD" else "EUR")
+    if asked.amount is None:
+        return reverse("currency_pair", args=(source.lower(), into.lower()))
+    query = {
+        "convert": "1",
+        "amount": _amount(asked.amount),
+        "source_currency": source,
+        "destination_currency": into,
+    }
+    return f"{reverse('converter')}?{urlencode(query)}"
+
+
+def page_url(
+    asked: Asked,
+    *,
+    city: PricedCity | None,
+    place_currency: str,
+    home: PricedCity,
+    local_amount: Decimal | None,
+) -> str:
+    """The page that holds the whole answer, or an empty string when none does."""
+
+    there = city.token if city else ""
+    match asked.about:
+        case About.RATE:
+            return _rate_url(asked, place_currency=place_currency, home_currency=home.currency.code)
+        case About.STORY:
+            return story_url(asked.currency or place_currency)
+        case About.FURTHER | About.DEARER:
+            known = {one.key for one in ORDERED_ITEMS} | NOT_ALIKE
+            item = asked.item if asked.item in known else "burger"
+            return where_url(home=home.token, item=item, dearer=asked.about is About.DEARER)
+        case About.PAST:
+            query = {"country": asked.country, "year": asked.year or 1985}
+            query["amount"] = _amount(asked.amount or Decimal(100))
+            return f"{reverse('time_machine')}?{urlencode(query)}"
+        case About.USUAL if there:
+            if local_amount is None:
+                return f"{reverse('price_check')}?{urlencode({'there': there})}"
+            return price_check_url(amount=local_amount, there=there, item=asked.item)
+        case About.ENOUGH | About.DAY if there:
+            if asked.about is About.DAY and not asked.days:
+                return f"{reverse('usual_day')}?{urlencode({'there': there})}"
+            query = {"there": there, "days": asked.days or QUICK_STAYS[1]}
+            if asked.people:
+                query["people"] = asked.people
+            if asked.amount is not None:
+                query["amount"] = _amount(asked.amount)
+                query["currency"] = asked.currency
+            return f"{reverse('is_it_enough')}?{urlencode(query)}"
+    return ""
+
+
+# --- Answers given here --------------------------------------------------------------------------
+
+
+def _split(texts: Iterable[str]) -> tuple[str, tuple[str, ...]]:
+    """Lift the first sentence out as the lead when it is short enough to be one."""
+
+    lines = [text for text in texts if text]
+    if not lines:
+        return "", ()
+    first, stop, rest = lines[0].partition(". ")
+    if len(first) > _LONGEST_LEAD:
+        return "", tuple(lines)
+    return f"{first}." if stop else first, tuple(line for line in (rest, *lines[1:]) if line)
+
+
+def _payment_sources(context: DestinationContext) -> tuple[Source, ...]:
+    payment = context.payment
+    if payment is None:
+        return ()
+    return (
+        Source(payment.source_name, payment.source_url, date_format(payment.verified_at, "j M Y")),
+    )
+
+
+def _cash(context: DestinationContext, level: str) -> dict[str, object]:
+    payment = context.payment
+    if payment is None:
+        return {}
+    said = [
+        text
+        for text in (payment.summary, payment.cash_usage, payment.payment_customs)
+        if _ABOUT_PAYING.search(text)
+    ]
+    lead = _CASH_LEADS.get(level, "")
+    lead, lines = (lead, tuple(said)) if lead else _split(said)
+    if not lead and not lines:
+        return {}
+    return {"lead": lead, "lines": lines, "sources": _payment_sources(context)}
+
+
+def _tipping(context: DestinationContext) -> dict[str, object]:
+    payment = context.payment
+    if payment is None:
+        return {}
+    texts = [payment.tipping]
+    if not payment.tipping and _ABOUT_TIPS.search(payment.summary):
+        texts = [payment.summary]
+    lead, lines = _split(texts)
+    if not lead and not lines:
+        return {}
+    return {"lead": lead, "lines": lines, "sources": _payment_sources(context)}
+
+
+def _machines(context: DestinationContext) -> dict[str, object]:
+    payment = context.payment
+    if payment is None:
+        return {}
+    texts = [payment.atm_notes]
+    if _ABOUT_CHANGING.search(payment.cash_usage):
+        texts.append(payment.cash_usage)
+    lead, lines = _split(texts)
+    if not lead and not lines:
+        return {}
+    return {"lead": lead, "lines": lines, "sources": _payment_sources(context)}
+
+
+def _price(
+    price: TypicalPriceContext | None,
+    item: str,
+    *,
+    city: PricedCity | None,
+    home: PricedCity,
+    units_per_home: Mapping[str, Decimal],
+) -> dict[str, object]:
+    if price is None or city is None:
+        return {}
+    rate = units_per_home.get(price.currency_code)
+    own = ""
+    if rate and price.currency_code != home.currency.code:
+        low, high = price_ends(price)
+        own = range_text(
+            MoneyRange(low / rate, high / rate),
+            home.currency.code,
+            minor_units=home.currency.minor_units,
+        )
+    lines = [ITEMS_BY_KEY[item].hint, price.detail]
+    if not price.city_slug:
+        lines.append(
+            f"This price is for all of {country_in_sentence(price.country_name)}, not for one city."
+        )
+    check = urlencode({"there": city.token, "item": item})
+    links = [Link("Check a price you see", f"{reverse('price_check')}?{check}")]
+    if item in {one.key for one in ORDERED_ITEMS}:
+        links.append(
+            Link(
+                f"Where {ITEMS_BY_KEY[item].one} costs more",
+                where_url(home=city.token, item=item, dearer=True),
+            )
+        )
+    return {
+        "lead": f"{price_amounts_text(price)} {price.currency_code}",
+        "note": f"About {own}." if own else "",
+        "lines": tuple(line for line in lines if line),
+        "sources": (
+            Source(price.source_name, price.source_url, date_format(price.observed_at, "j M Y")),
+        ),
+        "links": tuple(links),
+    }
+
+
+def _day_text(holiday: PublicHolidayContextItem) -> str:
+    first = date_format(holiday.date, "l, j F")
+    if holiday.end_date is None:
+        return first
+    return f"{date_format(holiday.date, 'j F')} \u2013 {date_format(holiday.last_day, 'j F')}"
+
+
+def _holidays(context: DestinationContext) -> dict[str, object]:
+    if note := holidays_note(context.country_code):
+        return {"lead": "No day off right now", "note": note}
+    calendar = context.calendar
+    if calendar is None:
+        return {}
+    days = (*calendar.today, *calendar.upcoming)
+    first, rest = days[0], days[1:]
+    when = "Today" if calendar.today else _day_text(first)
+    return {
+        "lead": when,
+        "note": f"{first.name}.",
+        "lines": (
+            *((first.note,) if first.note else ()),
+            "Banks and many shops may be closed. We do not know the hours of a single shop.",
+        ),
+        "rows": tuple((_day_text(day), day.name, day.note) for day in rest),
+        "sources": tuple(
+            Source(name, url, "")
+            for name, url in dict.fromkeys((day.source_name, day.source_url) for day in days)
+        ),
+    }
+
+
+def _currency(
+    context: DestinationContext,
+    code: str,
+    fallback_name: str,
+    *,
+    home: PricedCity,
+    units_per_home: Mapping[str, Decimal],
+) -> dict[str, object]:
+    if not code:
+        return {}
+    name = spoken_name(code, fallback_name)
+    lines = []
+    if context.payment:
+        said = (context.payment.summary, context.payment.cash_usage)
+        lines = [text for text in said if code != "EUR" and _ABOUT_EUROS.search(text)]
+    links = [Link(f"The story of the {name}", story_url(code))]
+    rate = units_per_home.get(code)
+    note = ""
+    if rate and code != home.currency.code:
+        # One euro is a fine amount of yen, one yen is not a sum anyone holds.
+        amount = Decimal(1) if rate >= 1 else Decimal(100)
+        worth = (amount * rate).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        note = f"{_amount(amount)} {home.currency.code} is about {plain_amount(worth)} {code}."
+        links.insert(
+            0,
+            Link(
+                f"{home.currency.code} to {code}",
+                reverse("currency_pair", args=(home.currency.code.lower(), code.lower())),
+            ),
+        )
+    return {
+        "lead": f"The {name}, {code}",
+        "note": note,
+        "lines": tuple(lines),
+        "sources": _payment_sources(context) if lines else (),
+        "links": tuple(links),
+    }
+
+
+def build_answer(
+    asked: Asked,
+    *,
+    place: Place,
+    context: DestinationContext,
+    cash_level: str,
+    currency: tuple[str, str],
+    price: TypicalPriceContext | None,
+    city: PricedCity | None,
+    home: PricedCity,
+    units_per_home: Mapping[str, Decimal],
+) -> Answer:
+    item = asked.item or "meal"
+    name = place.name
+    match asked.about:
+        case About.CASH:
+            parts = _cash(context, cash_level)
+        case About.TIPPING:
+            parts = _tipping(context)
+        case About.MACHINES:
+            parts = _machines(context)
+        case About.PRICE:
+            parts = _price(price, item, city=city, home=home, units_per_home=units_per_home)
+            if parts and city is not None and price is not None and price.city_slug:
+                # Prices belong to a city, also when only its country was named.
+                name = city.city.name
+        case About.HOLIDAYS:
+            parts = _holidays(context)
+        case About.CURRENCY:
+            parts = _currency(context, *currency, home=home, units_per_home=units_per_home)
+        case _:
+            raise ValueError("This question is answered on another page.")
+    return Answer(question=question_text(asked.about, name, item=item), **parts)
+
+
+# --- Questions nobody should ask us --------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class Refusal:
+    title: str
+    detail: str
+    link: Link | None = None
+
+
+REFUSALS: Mapping[About, Refusal] = {
+    About.SAFETY: Refusal(
+        "We do not answer questions about safety.",
+        "Read the travel advice of your own government. It is kept up to date for each country.",
+    ),
+    About.LAW: Refusal(
+        "We do not answer questions about law, visas or tax.",
+        "Ask the embassy or the customs office of the country. Their word is the one that counts.",
+    ),
+    About.HEALTH: Refusal(
+        "We do not answer questions about health.",
+        "Ask a doctor or a travel clinic before you go.",
+        Link(
+            "World Health Organization: travel and health",
+            "https://www.who.int/health-topics/travel-and-health",
+        ),
+    ),
+    About.INVESTMENT: Refusal(
+        "We do not say where a rate will go or when to exchange.",
+        "Nobody can know that. We only show the rate of today and of past days.",
+    ),
+}
+_EU_CASH_RULES = Link(
+    "European Commission: carrying cash across the EU border",
+    "https://taxation-customs.ec.europa.eu/customs/prohibitions-restrictions/eu-cash-controls_en",
+)
+_IN_THE_EU = frozenset({"CZ", "DE", "DK", "ES", "FI", "FR", "IT", "NL", "PL", "PT", "SE"})
+
+
+def refusal_for(about: About, country_code: str) -> Refusal:
+    refusal = REFUSALS[about]
+    if about is About.LAW and country_code in _IN_THE_EU:
+        return replace(refusal, link=_EU_CASH_RULES)
+    return refusal

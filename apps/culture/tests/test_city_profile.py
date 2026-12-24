@@ -45,22 +45,25 @@ def test_city_money_profile_reuses_canonical_context_and_current_currency(seeded
     profile = build_city_money_profile(
         country_code="jp",
         city_slug="TOKYO",
-        as_of=date(2026, 10, 1),
+        as_of=date(2026, 12, 24),
     )
 
     assert profile is not None
     assert profile.scope_label == "Tokyo, Japan"
     assert profile.currency_code == "JPY"
     assert profile.currency_name == "Japanese yen"
-    assert profile.direct_price_count == 4
-    assert profile.national_fallback_count == 0
-    assert profile.earliest_price_observed_at == date(2026, 9, 21)
-    assert profile.latest_price_observed_at == date(2026, 10, 1)
+    assert profile.direct_price_count == 6
+    assert profile.national_fallback_count == 1
+    assert profile.earliest_price_observed_at == date(2026, 7, 1)
+    assert profile.latest_price_observed_at == date(2026, 12, 23)
     assert {price.category for price in profile.prices} == {
         TypicalPriceCategory.COFFEE,
         TypicalPriceCategory.CASUAL_MEAL,
         TypicalPriceCategory.TRANSIT,
         TypicalPriceCategory.GROCERIES,
+        TypicalPriceCategory.BURGER,
+        TypicalPriceCategory.MUSEUM,
+        TypicalPriceCategory.TAXI,
     }
     assert all(price.currency_code == "JPY" for price in profile.prices)
     assert profile.payment is not None
@@ -86,7 +89,7 @@ def test_city_money_profile_keeps_national_fallback_explicit(seeded_city_context
         currency=jpy,
         source_name="National reviewed source",
         source_url="https://example.org/japan-groceries",
-        observed_at=date(2026, 10, 1),
+        observed_at=date(2026, 12, 24),
         verified_at=timezone.now(),
         source_class=TypicalPriceSourceClass.APPROXIMATE_CONTEXTUAL,
         confidence=TypicalPriceConfidence.MEDIUM,
@@ -97,20 +100,22 @@ def test_city_money_profile_keeps_national_fallback_explicit(seeded_city_context
     profile = build_city_money_profile(
         country_code="JP",
         city_slug="tokyo",
-        as_of=date(2026, 10, 1),
+        as_of=date(2026, 12, 24),
     )
 
     assert profile is not None
-    assert profile.direct_price_count == 3
-    assert profile.national_fallback_count == 1
-    fallback = next(price for price in profile.prices if not price.city_slug)
-    assert fallback.category == TypicalPriceCategory.GROCERIES
-    assert fallback.scope_label == "Japan · national estimate"
+    assert profile.direct_price_count == 5
+    assert profile.national_fallback_count == 2
+    fallback = next(
+        price for price in profile.prices if price.category == TypicalPriceCategory.GROCERIES
+    )
+    assert fallback.city_slug == ""
+    assert fallback.scope_label == "Japan, whole country"
 
     component = build_city_money_profile_component(profile)
     assert component["theme"] == "jp"
     fallback_component = next(price for price in component["prices"] if not price["is_city_scope"])
-    assert fallback_component["scope"] == "Japan · national estimate"
+    assert fallback_component["scope"] == "Japan, whole country"
     assert component["has_national_fallback"] is True
 
 
@@ -122,7 +127,7 @@ def test_city_money_profile_requires_direct_city_evidence(seeded_city_context):
     profile = build_city_money_profile(
         country_code="JP",
         city_slug="kyoto",
-        as_of=date(2026, 10, 1),
+        as_of=date(2026, 12, 24),
     )
 
     assert profile is None
@@ -133,7 +138,7 @@ def test_city_profile_action_handoffs_preserve_canonical_scope(seeded_city_conte
     profile = build_city_money_profile(
         country_code="JP",
         city_slug="tokyo",
-        as_of=date(2026, 10, 1),
+        as_of=date(2026, 12, 24),
     )
     assert profile is not None
 

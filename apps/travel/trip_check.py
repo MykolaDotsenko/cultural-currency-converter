@@ -9,6 +9,7 @@ from decimal import Decimal
 
 from apps.countries.models import City, Country
 from apps.culture.models import TypicalPrice
+from apps.culture.price_quality import MAX_PRICE_KINDS
 from apps.culture.services import (
     TypicalPriceContext,
     current_reviewed_prices,
@@ -101,7 +102,7 @@ def review_prices(
         currency_code=currency_code,
         converted_amount=Decimal(0),
         as_of=as_of,
-        limit=8,
+        limit=MAX_PRICE_KINDS,
     )
     # The newest row wins, because later ones overwrite earlier ones here.
     known: dict[tuple[str, str, str], TypicalPrice] = {

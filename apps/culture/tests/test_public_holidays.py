@@ -61,8 +61,9 @@ def test_calendar_covers_every_country_and_region_that_the_product_knows():
     countries = set(Country.objects.filter(is_active=True).values_list("iso2", flat=True))
     cities = set(City.objects.filter(is_active=True).values_list("country__iso2", "slug"))
 
-    assert len(countries) == 30
-    assert {code for code, _year in calendar.days} == countries
+    assert len(countries) == 31
+    # During martial law Ukraine has no days off, and the product says so instead of listing them.
+    assert {code for code, _year in calendar.days} == countries - {"UA"}
     assert CITY_HOLIDAY_REGIONS.keys() <= cities
     listed_regions = {
         region for rows in calendar.days.values() for item in rows for region in item.regions

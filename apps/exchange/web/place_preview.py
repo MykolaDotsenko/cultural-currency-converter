@@ -28,6 +28,7 @@ def describe_place(token: str, places: Mapping[str, tuple[Country, City | None, 
     slug = city.slug if city is not None else ""
     return {
         "token": token,
+        "country_code": country.iso2,
         "name": city.name if city is not None else country.name,
         "country_name": country.name if city is not None else "",
         "currency_name": currency.name,

@@ -126,5 +126,9 @@ Every file here is a derivative of a Wikimedia Commons photograph: cropped to 4:
 | ZA | The Cape of Good Hope | Diego Delso | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Cabo_de_Buena_Esparanza%2C_Sud%C3%A1frica%2C_2018-07-23%2C_DD_84.jpg) |
 | ZA | The Gautrain at sunset | Ossewa | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Gautrain_passing_Modderfontein.jpg) |
 | ZA | A braai | Ossewa | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Mutton_and_chicken_braai.jpg) |
+| UA | The roofs of Lviv | Jorge Láscar | CC BY 2.0 | [original](https://commons.wikimedia.org/wiki/File:Northern_side_of_the_Rinok_square_as_seen_from_the_town_hall_%288673863443%29.jpg) |
+| UA | Hoverla, Carpathian Mountains | Nata Mostova | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:%D0%93%D0%BE%D0%B2%D0%B5%D1%80%D0%BB%D0%B0_%D1%82%D0%B0_%D0%A7%D0%BE%D1%80%D0%BD%D0%BE%D0%B3%D0%BE%D1%80%D0%B0.jpg) |
+| UA | An evening tram in Lviv | Jorge Láscar | CC BY 2.0 | [original](https://commons.wikimedia.org/wiki/File:Rynok_Square_in_Lviv_%288674959430%29.jpg) |
+| UA | Varenyky | EugeneNabokov | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:%D0%92%D0%B0%D1%80%D0%B5%D0%BD%D0%B8%D0%BA%D0%B8_%D0%B7_%D1%81%D0%B8%D1%80%D0%BE%D0%BC.jpg) |
 
 To add a photograph: check the licence on the source page, crop to 4:3, add both sizes, a row in the catalogue and a row here. Tests check that all of them agree and that every country keeps at least five photographs with its landmark.

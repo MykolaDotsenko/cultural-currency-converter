@@ -1,0 +1,665 @@
+{
+ "cities": [
+  {
+   "country": "AE",
+   "slug": "dubai",
+   "name": "Dubai"
+  },
+  {
+   "country": "AU",
+   "slug": "sydney",
+   "name": "Sydney"
+  },
+  {
+   "country": "BR",
+   "slug": "sao-paulo",
+   "name": "São Paulo"
+  },
+  {
+   "country": "CA",
+   "slug": "toronto",
+   "name": "Toronto"
+  },
+  {
+   "country": "CH",
+   "slug": "zurich",
+   "name": "Zurich"
+  },
+  {
+   "country": "CN",
+   "slug": "shanghai",
+   "name": "Shanghai"
+  },
+  {
+   "country": "CZ",
+   "slug": "prague",
+   "name": "Prague"
+  },
+  {
+   "country": "DE",
+   "slug": "berlin",
+   "name": "Berlin"
+  },
+  {
+   "country": "DK",
+   "slug": "copenhagen",
+   "name": "Copenhagen"
+  },
+  {
+   "country": "ES",
+   "slug": "madrid",
+   "name": "Madrid"
+  },
+  {
+   "country": "FI",
+   "slug": "helsinki",
+   "name": "Helsinki"
+  },
+  {
+   "country": "FI",
+   "slug": "turku",
+   "name": "Turku"
+  },
+  {
+   "country": "FR",
+   "slug": "paris",
+   "name": "Paris"
+  },
+  {
+   "country": "GB",
+   "slug": "london",
+   "name": "London"
+  },
+  {
+   "country": "ID",
+   "slug": "jakarta",
+   "name": "Jakarta"
+  },
+  {
+   "country": "IN",
+   "slug": "delhi",
+   "name": "Delhi"
+  },
+  {
+   "country": "IT",
+   "slug": "rome",
+   "name": "Rome"
+  },
+  {
+   "country": "JP",
+   "slug": "tokyo",
+   "name": "Tokyo"
+  },
+  {
+   "country": "KR",
+   "slug": "seoul",
+   "name": "Seoul"
+  },
+  {
+   "country": "MX",
+   "slug": "mexico-city",
+   "name": "Mexico City"
+  },
+  {
+   "country": "NL",
+   "slug": "amsterdam",
+   "name": "Amsterdam"
+  },
+  {
+   "country": "NO",
+   "slug": "oslo",
+   "name": "Oslo"
+  },
+  {
+   "country": "NZ",
+   "slug": "auckland",
+   "name": "Auckland"
+  },
+  {
+   "country": "PL",
+   "slug": "warsaw",
+   "name": "Warsaw"
+  },
+  {
+   "country": "PT",
+   "slug": "lisbon",
+   "name": "Lisbon"
+  },
+  {
+   "country": "SE",
+   "slug": "stockholm",
+   "name": "Stockholm"
+  },
+  {
+   "country": "SG",
+   "slug": "singapore",
+   "name": "Singapore"
+  },
+  {
+   "country": "TH",
+   "slug": "bangkok",
+   "name": "Bangkok"
+  },
+  {
+   "country": "TR",
+   "slug": "istanbul",
+   "name": "Istanbul"
+  },
+  {
+   "country": "UA",
+   "slug": "kyiv",
+   "name": "Kyiv"
+  },
+  {
+   "country": "US",
+   "slug": "new-york",
+   "name": "New York"
+  },
+  {
+   "country": "ZA",
+   "slug": "cape-town",
+   "name": "Cape Town"
+  }
+ ],
+ "fares": [
+  {
+   "country": "FI",
+   "city": "helsinki",
+   "label": "HSL adult AB single ticket",
+   "amount_low": "3.30",
+   "amount_high": "3.50",
+   "checked": "2026-10-01",
+   "source_name": "HSL",
+   "source_url": "https://www.hsl.fi/en/tickets-and-fares/single-tickets/single-ticket-prices-in-the-hsl-area",
+   "notes": "Adult AB single-ticket price observed 2026-10-01: €3.30 in the HSL app, card or ticket machine and €3.50 with contactless payment."
+  },
+  {
+   "country": "FI",
+   "city": "turku",
+   "label": "Föli adult single ticket",
+   "amount_low": "3.15",
+   "checked": "2026-10-01",
+   "source_name": "Föli",
+   "source_url": "https://www.foli.fi/en/tickets",
+   "notes": "Standard adult single-ticket price observed 2026-10-01. Cash purchase has a separate higher fare and is intentionally not blended into this anchor."
+  },
+  {
+   "country": "SE",
+   "city": "stockholm",
+   "label": "SL adult single journey ticket",
+   "amount_low": "43.00",
+   "checked": "2026-10-01",
+   "source_name": "SL",
+   "source_url": "https://sl.se/en/fares-and-tickets/visitor-tickets/single-journey-tickets",
+   "notes": "Adult 75-minute single-journey ticket price observed 2026-10-01."
+  },
+  {
+   "country": "DK",
+   "city": "copenhagen",
+   "label": "DOT adult 2-zone single ticket",
+   "amount_low": "24.00",
+   "checked": "2026-10-01",
+   "source_name": "Public Transport Denmark (DOT)",
+   "source_url": "https://www.publictransport.dk/en/tickets",
+   "notes": "Adult single tickets start at DKK 24 for 2 zones; official fare page reviewed 2026-10-01."
+  },
+  {
+   "country": "NO",
+   "city": "oslo",
+   "label": "Ruter adult Zone 1 single ticket",
+   "amount_low": "46.00",
+   "checked": "2026-10-01",
+   "source_name": "Ruter",
+   "source_url": "https://ruter.no/en/about-our-tickets/ticket-prices/how-prices-are-set",
+   "notes": "Adult Zone 1 single-ticket fare effective from 2026-01-25 and reviewed 2026-10-01."
+  },
+  {
+   "country": "DE",
+   "city": "berlin",
+   "label": "BVG adult AB single ticket",
+   "amount_low": "4.00",
+   "checked": "2026-10-01",
+   "source_name": "BVG",
+   "source_url": "https://www.bvg.de/en/subscriptions-and-tickets/all-tickets/single-tickets/single-ticket",
+   "notes": "Adult Berlin AB single-ticket fare observed 2026-10-01."
+  },
+  {
+   "country": "SG",
+   "city": "singapore",
+   "label": "Adult MRT/LRT card fare",
+   "amount_low": "1.28",
+   "amount_high": "2.57",
+   "checked": "2026-10-01",
+   "source_name": "Public Transport Council Singapore",
+   "source_url": "https://www.ptc.gov.sg/fares/public-transport-fares-and-passes/",
+   "notes": "Adult card fare range across the published distance bands for MRT/LRT; official fare table reviewed 2026-10-01."
+  },
+  {
+   "country": "CA",
+   "city": "toronto",
+   "label": "TTC adult single fare",
+   "amount_low": "3.30",
+   "amount_high": "3.35",
+   "checked": "2026-10-01",
+   "source_name": "Toronto Transit Commission (TTC)",
+   "source_url": "https://www.ttc.ca/Fares-and-passes",
+   "notes": "Adult fare reviewed 2026-10-01: CAD 3.30 with PRESTO/contactless and CAD 3.35 with cash or one-ride PRESTO ticket."
+  },
+  {
+   "country": "NZ",
+   "city": "auckland",
+   "label": "Auckland adult 1-zone bus/train fare",
+   "amount_low": "3.00",
+   "checked": "2026-10-01",
+   "source_name": "Auckland Transport",
+   "source_url": "https://at.govt.nz/bus-train-ferry/fares-and-discounts/public-transport-fare-changes",
+   "notes": "Adult AT HOP/contactless 1-zone bus/train fare effective 2026-02-01 and reviewed 2026-10-01."
+  },
+  {
+   "country": "CH",
+   "city": "zurich",
+   "label": "ZVV adult 2nd-class 1–2-zone single ticket",
+   "amount_low": "4.70",
+   "checked": "2026-10-10",
+   "source_name": "Zürcher Verkehrsverbund (ZVV)",
+   "source_url": "https://www.zvv.ch/en/travelcards-and-tickets/tickets/single-tickets.html",
+   "notes": "Official ZVV adult second-class 1–2-zone, one-hour single ticket; Zurich zone 110 counts as two zones. Reviewed 2026-10-10. Other zones, classes and discounts differ."
+  },
+  {
+   "country": "PL",
+   "city": "warsaw",
+   "label": "Warsaw adult 75-minute Zone 1 ticket",
+   "amount_low": "4.40",
+   "checked": "2026-10-10",
+   "source_name": "City of Warsaw — Warszawa 19115",
+   "source_url": "https://warszawa19115.pl/-/bilety-kr%C3%B3tkookresowe-w-komunikacji-miejskiej",
+   "notes": "Standard adult 75-minute ticket for Zone 1, not Zones 1+2; source tariff updated 2025-11-20 and checked 2026-10-10. Discounted and longer-distance tickets differ."
+  },
+  {
+   "country": "FR",
+   "city": "paris",
+   "label": "Metro-Train-RER single ticket",
+   "amount_low": "2.55",
+   "amount_high": "2.60",
+   "checked": "2026-12-22",
+   "source_name": "RATP",
+   "source_url": "https://www.ratp.fr/en/titres-et-tarifs/ticket-metro-train-rer",
+   "notes": "Full-fare single ticket reviewed 2026-12-22: €2.55 through 31 December 2026 and €2.60 from 1 January 2027. Airport journeys and reduced fares differ."
+  },
+  {
+   "country": "CZ",
+   "city": "prague",
+   "label": "Prague 30-minute ticket",
+   "amount_low": "36",
+   "amount_high": "39",
+   "checked": "2026-12-24",
+   "source_name": "Prague Integrated Transport (PID)",
+   "source_url": "https://pid.cz/en/tickets-and-fare/",
+   "notes": "Full fare: 36 CZK in the PID Lítačka app and 39 CZK on paper. A 90-minute ticket costs 46 or 50 CZK. The page is published under CC BY 4.0."
+  },
+  {
+   "country": "ES",
+   "city": "madrid",
+   "label": "Madrid single ticket",
+   "amount_low": "1.50",
+   "checked": "2026-12-24",
+   "detail": "The lowest fare; longer metro trips cost more",
+   "source_name": "Consorcio Regional de Transportes de Madrid",
+   "source_url": "https://www.crtm.es/billetes-y-tarifas/billetes-y-abonos",
+   "notes": "The page gives single tickets from 1.50 EUR. Its terms allow reuse when the source and the date are named."
+  },
+  {
+   "country": "MX",
+   "city": "mexico-city",
+   "label": "Mexico City Metro ride",
+   "amount_low": "5",
+   "checked": "2026-12-24",
+   "source_name": "INEGI, average consumer prices",
+   "source_url": "https://www.inegi.org.mx/app/preciospromedio/?bs=18A",
+   "notes": "Observed fare on lines 3, 8 and A in November 2026. Buses and suburban trains have other fares."
+  }
+ ],
+ "gaps": [
+  {
+   "country": "AE",
+   "categories": [
+    "coffee",
+    "casual_meal",
+    "groceries"
+   ],
+   "reason": "No open table of average prices was found, and the city's own pages keep all rights."
+  },
+  {
+   "country": "AE",
+   "categories": [
+    "transit"
+   ],
+   "reason": "The Dubai operator keeps all rights."
+  },
+  {
+   "country": "AU",
+   "categories": [
+    "coffee",
+    "casual_meal",
+    "groceries"
+   ],
+   "reason": "The Australian Bureau of Statistics stopped its average prices in 2011."
+  },
+  {
+   "country": "AU",
+   "categories": [
+    "transit"
+   ],
+   "reason": "No fare page with terms that allow reuse was read."
+  },
+  {
+   "country": "BR",
+   "categories": [
+    "coffee",
+    "casual_meal",
+    "groceries"
+   ],
+   "reason": "No official average prices could be read under terms that allow reuse."
+  },
+  {
+   "country": "BR",
+   "categories": [
+    "transit"
+   ],
+   "reason": "No fare page with terms that allow reuse was read."
+  },
+  {
+   "country": "CA",
+   "categories": [
+    "coffee",
+    "casual_meal"
+   ],
+   "reason": "The Canadian table covers shop goods, not cafés or restaurants."
+  },
+  {
+   "country": "CH",
+   "categories": [
+    "groceries"
+   ],
+   "reason": "The Swiss table has no bread and no rice."
+  },
+  {
+   "country": "CN",
+   "categories": [
+    "coffee",
+    "casual_meal",
+    "groceries"
+   ],
+   "reason": "No official average prices could be read under terms that allow reuse."
+  },
+  {
+   "country": "CN",
+   "categories": [
+    "transit"
+   ],
+   "reason": "No fare page with terms that allow reuse was read."
+  },
+  {
+   "country": "CZ",
+   "categories": [
+    "coffee",
+    "casual_meal"
+   ],
+   "reason": "The Czech table covers shop goods, not cafés or restaurants."
+  },
+  {
+   "country": "DE",
+   "categories": [
+    "coffee",
+    "casual_meal",
+    "groceries"
+   ],
+   "reason": "Its statistical office publishes price indices, not average prices in money."
+  },
+  {
+   "country": "DK",
+   "categories": [
+    "coffee",
+    "casual_meal",
+    "groceries"
+   ],
+   "reason": "Statistics Denmark's data service closed the connection; its average prices could not be read."
+  },
+  {
+   "country": "ES",
+   "categories": [
+    "coffee",
+    "casual_meal",
+    "groceries"
+   ],
+   "reason": "No open table of average prices in money was found."
+  },
+  {
+   "country": "FI",
+   "categories": [
+    "coffee",
+    "casual_meal",
+    "groceries"
+   ],
+   "reason": "Its statistical office publishes price indices, not average prices in money."
+  },
+  {
+   "country": "FR",
+   "categories": [
+    "coffee",
+    "casual_meal",
+    "groceries"
+   ],
+   "reason": "INSEE publishes average prices in money only for a few goods, such as a baguette."
+  },
+  {
+   "country": "GB",
+   "categories": [
+    "transit"
+   ],
+   "reason": "Transport for London does not let its pages be read automatically."
+  },
+  {
+   "country": "ID",
+   "categories": [
+    "coffee",
+    "casual_meal",
+    "groceries"
+   ],
+   "reason": "The food price service of Bank Indonesia keeps all rights."
+  },
+  {
+   "country": "ID",
+   "categories": [
+    "transit"
+   ],
+   "reason": "No fare page with terms that allow reuse was read."
+  },
+  {
+   "country": "IN",
+   "categories": [
+    "coffee",
+    "casual_meal",
+    "groceries"
+   ],
+   "reason": "No official average prices could be read under terms that allow reuse."
+  },
+  {
+   "country": "IN",
+   "categories": [
+    "transit"
+   ],
+   "reason": "No fare page with terms that allow reuse was read."
+  },
+  {
+   "country": "IT",
+   "categories": [
+    "coffee",
+    "casual_meal",
+    "groceries"
+   ],
+   "reason": "The ministry's price observatory closed the connection. It lists espresso and pizza by province; check by hand."
+  },
+  {
+   "country": "IT",
+   "categories": [
+    "transit"
+   ],
+   "reason": "The Rome operator's site sent the request to a bot check."
+  },
+  {
+   "country": "KR",
+   "categories": [
+    "coffee",
+    "casual_meal",
+    "groceries"
+   ],
+   "reason": "No official average prices could be read under terms that allow reuse."
+  },
+  {
+   "country": "KR",
+   "categories": [
+    "transit"
+   ],
+   "reason": "The Seoul fare page is not free for commercial use."
+  },
+  {
+   "country": "MX",
+   "categories": [
+    "coffee"
+   ],
+   "reason": "The Mexican table has no cup of coffee in a café."
+  },
+  {
+   "country": "NL",
+   "categories": [
+    "coffee",
+    "casual_meal",
+    "groceries"
+   ],
+   "reason": "Statistics Netherlands stopped its table of average prices in 2018."
+  },
+  {
+   "country": "NL",
+   "categories": [
+    "transit"
+   ],
+   "reason": "The Amsterdam operator's site refused the request."
+  },
+  {
+   "country": "NO",
+   "categories": [
+    "coffee",
+    "casual_meal",
+    "groceries"
+   ],
+   "reason": "Its statistical office publishes price indices, not average prices in money."
+  },
+  {
+   "country": "PL",
+   "categories": [
+    "coffee",
+    "casual_meal",
+    "groceries"
+   ],
+   "reason": "The table of average prices by Statistics Poland ends in 2019."
+  },
+  {
+   "country": "PT",
+   "categories": [
+    "coffee",
+    "casual_meal",
+    "groceries"
+   ],
+   "reason": "No open table of average prices in money was found."
+  },
+  {
+   "country": "PT",
+   "categories": [
+    "transit"
+   ],
+   "reason": "The Lisbon operator is said to forbid commercial use; check by hand."
+  },
+  {
+   "country": "SE",
+   "categories": [
+    "coffee",
+    "casual_meal",
+    "groceries"
+   ],
+   "reason": "Its statistical office publishes price indices, not average prices in money."
+  },
+  {
+   "country": "TH",
+   "categories": [
+    "coffee",
+    "casual_meal",
+    "groceries"
+   ],
+   "reason": "No official average prices could be read under terms that allow reuse."
+  },
+  {
+   "country": "TH",
+   "categories": [
+    "transit"
+   ],
+   "reason": "No fare page with terms that allow reuse was read."
+  },
+  {
+   "country": "TR",
+   "categories": [
+    "coffee",
+    "casual_meal",
+    "groceries"
+   ],
+   "reason": "TurkStat stopped publishing average prices in 2022."
+  },
+  {
+   "country": "TR",
+   "categories": [
+    "transit"
+   ],
+   "reason": "No fare page with terms that allow reuse was read."
+  },
+  {
+   "country": "UA",
+   "categories": [
+    "coffee",
+    "casual_meal"
+   ],
+   "reason": "The Ukrainian table covers shop goods, not cafés or restaurants."
+  },
+  {
+   "country": "US",
+   "categories": [
+    "coffee",
+    "casual_meal",
+    "groceries"
+   ],
+   "reason": "The Bureau of Labor Statistics publishes average food prices, but its data service had no requests left for the day. It has no coffee or meal."
+  },
+  {
+   "country": "US",
+   "categories": [
+    "transit"
+   ],
+   "reason": "The New York operator forbids commercial use of its pages."
+  },
+  {
+   "country": "ZA",
+   "categories": [
+    "coffee",
+    "casual_meal",
+    "groceries"
+   ],
+   "reason": "No official average prices could be read under terms that allow reuse."
+  },
+  {
+   "country": "ZA",
+   "categories": [
+    "transit"
+   ],
+   "reason": "No fare page with terms that allow reuse was read."
+  }
+ ]
+}

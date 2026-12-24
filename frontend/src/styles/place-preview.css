@@ -7,6 +7,10 @@
   grid-template-rows: minmax(0, 1fr) auto;
 }
 
+.qa-place-preview > .qa-inline-alert {
+  margin: var(--qa-space-4);
+}
+
 .qa-landmark-cover--preview {
   min-block-size: clamp(12rem, 30vw, 19rem);
 }

@@ -9,6 +9,7 @@ from apps.culture.city_health import (
     CITY_COVERAGE_CORE_CATEGORIES,
     build_city_coverage_health,
 )
+from apps.culture.everyday_prices import everyday_price_gaps
 from apps.culture.visitor_prices import visitor_price_gaps
 
 
@@ -83,7 +84,7 @@ class Command(BaseCommand):
                 )
             return
 
-        gaps = visitor_price_gaps()
+        gaps = (*everyday_price_gaps(), *visitor_price_gaps())
         for report in reports:
             self.stdout.write(
                 f"{report.country_code}/{report.city_slug} · {report.city_name} · "

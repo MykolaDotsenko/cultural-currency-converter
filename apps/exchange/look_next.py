@@ -13,6 +13,7 @@ from decimal import Decimal
 from enum import StrEnum
 
 from apps.countries.city_positions import distance_km
+from apps.countries.travel_notice import may_be_suggested
 from apps.culture.models import TypicalPriceCategory
 from apps.culture.services import TypicalPriceContext
 from apps.exchange.usual_day import MoneyRange
@@ -22,12 +23,8 @@ NEAR_KM = 2500
 # Prices are samples. "Costs less" needs both ends of the range to be lower by at least a fifth.
 CLEARLY_LOWER = Decimal("0.8")
 
-# What a traveller pays for every day, the purchase that is felt first in front.
-_COMPARED = (
-    TypicalPriceCategory.CASUAL_MEAL,
-    TypicalPriceCategory.COFFEE,
-    TypicalPriceCategory.TRANSIT,
-)
+# The same thing in every country, so that a lower price really means a lower price.
+_COMPARED = (TypicalPriceCategory.BURGER, TypicalPriceCategory.GROCERIES)
 
 
 class Reason(StrEnum):
@@ -112,7 +109,12 @@ def suggest_places(
         return (km := distance(option)) is not None and km <= NEAR_KM
 
     left = sorted(
-        (item for item in options if item.country_code not in {here.country_code, home_country}),
+        (
+            item
+            for item in options
+            if item.country_code not in {here.country_code, home_country}
+            and may_be_suggested(item.country_code)
+        ),
         key=order,
     )
     chosen: list[Suggestion] = []

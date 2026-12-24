@@ -11,6 +11,7 @@ from django.views.decorators.http import require_POST
 from apps.accounts.ai_preferences import explanation_preferences
 from apps.accounts.forms import BudgetPresetNameForm
 from apps.countries.models import Currency
+from apps.culture.price_quality import MAX_PRICE_KINDS
 from apps.exchange.budget import (
     BudgetAssumptions,
     BudgetBasis,
@@ -127,7 +128,7 @@ def budget_interpretation_view(request: HttpRequest) -> HttpResponse:
             destination_country_code=snapshot.destination_country_code,
             destination_city_slug=snapshot.destination_city_slug,
             as_of=snapshot.as_of,
-            price_limit=8,
+            price_limit=MAX_PRICE_KINDS,
         )
 
         if money_context.destination_state is MoneyContextState.DEGRADED:
@@ -234,6 +235,7 @@ def budget_interpretation_view(request: HttpRequest) -> HttpResponse:
                             "travelers",
                             "units_coffee",
                             "units_casual_meal",
+                            "units_burger",
                             "units_transit",
                             "units_groceries",
                             "units_museum",

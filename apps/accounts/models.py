@@ -231,6 +231,7 @@ class BudgetPresetItem(models.Model):
                     category__in=(
                         "coffee",
                         "casual_meal",
+                        "burger",
                         "transit",
                         "groceries",
                         "museum",

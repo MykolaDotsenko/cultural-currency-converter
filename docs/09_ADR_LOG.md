@@ -216,7 +216,7 @@ Historical and currency-only conversions do not silently receive current destina
 
 User-selected Camera media is processed only after explicit action, normalized in memory and not persisted by the application. Before any external multimodal call, the image is decoded, size/pixel bounded, orientation-normalized, metadata-stripped and re-encoded. Provider output is restricted to a project-owned monetary candidate schema.
 
-An extracted value is not financial truth. Explicit currency conflicts are blocked and the user must confirm or correct the amount before a short-lived scope-bound confirmation token is created. This token contains no source image, merchant text, receipt body or banking identifier. Camera extraction itself does not write `SavedScenarioSpendEntry`; persistence is a separate explicit **Add to trip budget** handoff through the existing idempotent spend service, using the token's signed confirmation id as the submission key.
+An extracted value is not financial truth. Explicit currency conflicts are blocked and the user must confirm or correct the amount before a short-lived scope-bound confirmation token is created. This token contains no source image, merchant text, receipt body or banking identifier. Camera extraction itself does not write `SavedScenarioSpendEntry`; persistence is a separate explicit **Add to my spending** step through the existing idempotent spend service, using the token's signed confirmation id as the submission key.
 
 **Why:** receipts, ATM screens and screenshots may contain sensitive information, while OCR/multimodal extraction is probabilistic. Ephemeral processing plus confirmation keeps sensitive media out of durable state and prevents model output from becoming silent financial input.
 
@@ -389,9 +389,9 @@ People come with "Is this enough?", "Is this price normal?" and "Where does it g
 
 **Why the earlier reasoning no longer wins:** the ban protected against guessed answers when little was reviewed. All 30 countries now have reviewed price examples, and an answer that names its evidence and its gaps is more honest than a page that leaves people to guess.
 
-**Risk:** 1.5 is a judgement, not a measured limit. Examples are few, and many come from crowdsourced sources. Test the wording with real people before wide release.
+**Risk:** 1.5 is a judgement, not a measured limit. Examples are few. Test the wording with real people before wide release.
 
-**In force:** the answer about enough shipped first, in `apps/exchange/enough.py`, together with the matching changes in the product documents and the AI instructions. The other three answers are allowed but not built; until each ships, its pages keep the earlier rules.
+**In force:** the answer about enough shipped first, in `apps/exchange/enough.py`, together with the matching changes in the product documents and the AI instructions. The answer about a usual price followed in `apps/exchange/price_check.py`. A range too wide to say anything about a price inside it still answers for a price outside it, and a place with only one checked price compares with that price instead of calling it a range. The answer about where a sum goes further followed in `apps/exchange/further.py`: one thing at a time, the same kind of source, prices within twelve months, and every city left out named with its reason. The own question followed in `apps/exchange/ask.py`: fixed rules read a typed question first, and a model is asked only what they left open. It chooses one topic, one place and one thing from closed lists, cannot replace what the rules read, and never writes a word of the answer. The question itself is not stored, logged or put in an address.
 
 ## ADR-031 — A family's words travel in the link, not in the database
 
@@ -426,6 +426,46 @@ The OECD price level is gone for a similar reason. It covered fewer countries an
 **Rejected:** the package as a dependency of the application, because its rules would change what people see without a review.
 
 **Revisit when:** more than one short-notice holiday a year has to be added by hand.
+
+## ADR-033 — A country at war is covered, and never suggested
+
+**Status:** active
+
+Ukrainians, their families abroad and people who work there need the hryvnia, Kyiv prices and the history of their money as much as anyone. At the same time most of the country is under official advice against all travel. A page that offers Kyiv as a cheap city break would be wrong and could put somebody in danger.
+
+**Decision:** `apps/countries/travel_notice.py` names such countries, with a dated official source.
+
+- The country keeps everything: rate, prices, payment advice, story, time machine, photographs, questions in one's own words.
+- The warning stands before the prices on every page about the country: guides, plan, conversion result, answers, "Is it enough?", saved trip and the check before it.
+- The product does not bring the country up by itself. It is left out of the places to look at next, the trip of the day, the discovery collections and the order of cities where money goes further. That last page names the city it left out and says why. A person who lives there can still compare other cities with home.
+- Under martial law public holidays are working days, so the product says that and lists no days off.
+
+**What this costs:** someone reads the official advice again before each release and updates the date. The warning quotes one government; a person is asked to read their own.
+
+**Rejected:** leaving the country out, which would fail the people who live there; a small note at the bottom, which is read after the decision.
+
+**Revisit when:** the official advice changes, or a second country needs a notice.
+
+## ADR-034 — Everyday prices come only from open official data
+
+**Status:** accepted by the product owner on 24 December 2026
+
+115 of 181 prices came from Numbeo. Its terms ask companies for a paid licence and forbid reading its pages by script. The product could not be sold or launched with them.
+
+**Decision:** an everyday price ships only when its source allows commercial reuse in writing. The licence is read before the first value is taken.
+
+- **Averages of statistical offices** for coffee, a meal and groceries: the United Kingdom, Japan, Canada, Singapore, Czechia, Switzerland, New Zealand, Mexico and Ukraine.
+- **Fares of the operator** or of the statistical office.
+- **The Big Mac prices of The Economist** (CC BY 4.0) for all 31 countries, as their own kind of price and never called a meal. They are the only everyday price here that means the same thing everywhere, so rankings, suggestions and the starting day rest on them.
+- A price without a city is the average of the whole country and always says so.
+- What is missing stays missing, with a written reason in the data and in `report_city_coverage`.
+- Migration `culture.0013` removes the old rows from every filled database.
+
+**What this costs:** fewer prices. Coffee has a price in 5 countries, a meal in 6, groceries in 8. "Is it enough?" keeps the rule of ADR-030, no level when any part of the day has no price, so its first answer works only in Tokyo, Auckland and Singapore. Elsewhere it names what is missing. A burger says little about local food, and the Big Mac prices are updated about twice a year.
+
+**Rejected:** a paid licence, for now, because of its price; asking for permission, because the answer is uncertain; guessing a meal from a burger, because it would be an invented number.
+
+**Revisit when:** another office opens its averages, or there are enough notes from travellers (P-01).
 
 ## Adding/changing a decision
 

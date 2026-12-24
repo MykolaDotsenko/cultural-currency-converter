@@ -50,6 +50,7 @@ _COMPARISON_REOPEN_FIELDS = (
     "travelers",
     "units_coffee",
     "units_casual_meal",
+    "units_burger",
     "units_transit",
 )
 

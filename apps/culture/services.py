@@ -252,7 +252,7 @@ class TypicalPriceContext:
 
     @property
     def scope_label(self) -> str:
-        return self.city or f"{self.country_name} · national estimate"
+        return self.city or f"{self.country_name}, whole country"
 
 
 @dataclass(frozen=True, slots=True)

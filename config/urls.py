@@ -47,6 +47,7 @@ from apps.exchange.api_v1 import (
 from apps.exchange.api_v1_prices import api_v1_public_price_observations
 from apps.exchange.api_v1_shopping import api_v1_shopping_estimate
 from apps.exchange.views import (
+    ask,
     budget_explanation,
     budget_interpretation,
     comparison_explanation,
@@ -65,6 +66,8 @@ from apps.exchange.views import (
     payment_estimate,
     picker_options,
     place_preview,
+    price_check,
+    price_check_photo,
     quick_phrase,
     same_amount_destinations,
     save_usual_day,
@@ -75,6 +78,9 @@ from apps.exchange.views import (
     shopping_calculation,
     usual_day,
     usual_day_picture,
+    where_cash,
+    where_dearer,
+    where_further,
 )
 from apps.travel.camera_web import add_confirmed_camera_spend, camera_scan_saved_scenario
 from apps.travel.cover_web import trip_cover, trip_cover_picture
@@ -169,6 +175,12 @@ urlpatterns = [
     path("money-feel/picture.jpg", money_feel_picture, name="money_feel_picture"),
     path("enough/", is_it_enough, name="is_it_enough"),
     path("enough/picture.jpg", is_it_enough_picture, name="is_it_enough_picture"),
+    path("ask/", ask, name="ask"),
+    path("where/further/", where_further, name="where_further"),
+    path("where/more/", where_dearer, name="where_dearer"),
+    path("where/cash/", where_cash, name="where_cash"),
+    path("price-check/", price_check, name="price_check"),
+    path("price-check/photo/", price_check_photo, name="price_check_photo"),
     path("my-day/", usual_day, name="usual_day"),
     path("my-day/picture.jpg", usual_day_picture, name="usual_day_picture"),
     path("my-day/save/", save_usual_day, name="save_usual_day"),

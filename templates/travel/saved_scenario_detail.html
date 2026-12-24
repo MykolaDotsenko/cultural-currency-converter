@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load country_names money vite %}
+{% load country_names money travel_notices vite %}
 {% block title %}{{ scenario.title|default:scenario.get_kind_display }} · Saved{% endblock %}
 {% block head_meta %}
   <meta name="robots" content="noindex">
@@ -40,6 +40,7 @@
     {% endif %}
   </section>
   {% if scenario.kind != "shopping" %}
+    {% travel_notice scenario.destination_country.iso2 %}
     <section class="qa-trip-money-pass{% if trip_cover %} qa-trip-money-pass--cover{% endif %}"
              aria-labelledby="trip-money-pass-title">
       {% if trip_cover %}

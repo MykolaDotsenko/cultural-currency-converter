@@ -428,7 +428,7 @@ class SavedComparisonBudgetItem(models.Model):
                 name="saved_cmp_units_range",
             ),
             models.CheckConstraint(
-                condition=Q(category__in=("coffee", "casual_meal", "transit")),
+                condition=Q(category__in=("coffee", "casual_meal", "burger", "transit")),
                 name="saved_cmp_category_allowed",
             ),
         ]

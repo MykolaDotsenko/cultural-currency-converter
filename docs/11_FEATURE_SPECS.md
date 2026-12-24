@@ -25,19 +25,15 @@ Scores (0–100) are the review's judgement of how much a feature adds to distin
 | ID | Feature | Score | Effect on uniqueness | Needs first |
 | --- | --- | --- | --- | --- |
 | T-01 | Launch on a persistent database | 100 | none, but nothing counts without it | owner access to Render |
-| T-04 | Camera: is this price usual here? | 93 | raises | nothing |
-| T-06 | More cities | 90 | supports | sources, photographs |
+| T-06 | More cities | 90 | supports | open prices per city, photographs |
 | T-07 | Push and email reminders | 89 | keeps up | T-01, scheduler |
-| T-09 | "Where 100 goes further" collections | 87 | raises | nothing |
 | T-11 | Ukrainian and other languages | 84 | keeps up | Cyrillic typeface |
-| T-12 | Ask your own question | 82 | keeps up | nothing |
-| T-13 | Ukraine and the hryvnia | 81 | raises slightly | five photographs, sources |
 | T-17 | Privacy-conscious measurement | 75 | none | T-01 |
 | T-18 | Sign in with Google or Apple | 70 | none | T-01, provider accounts |
 | T-19 | Travel Pro | 68 | none | T-17, T-18 |
 | T-23 | Partner links | 45 | none | T-19 |
 
-Suggested order: T-01 → T-04 → T-09, T-17 → T-07 → T-06, T-13 → T-11, T-12 → the rest.
+Suggested order: T-01 → T-17 → T-07 → T-06 → T-11 → the rest.
 
 ---
 
@@ -51,29 +47,15 @@ Suggested order: T-01 → T-04 → T-09, T-17 → T-07 → T-06, T-13 → T-11, 
 
 **Done when:** a test trip survives a restart and a second release; initial migrations do not repeat; backup and restore are proven; the deployed revision equals `master`.
 
-## T-04 — Camera: is this price usual here?
-
-**Outcome:** a photo of a menu gives "Lunch here usually costs 900–1500 yen. This one is above that."
-
-**Today:** the camera reads an amount, the person confirms it, and it converts or joins the trip's spending. It opens only from a saved budget and compares the price with nothing.
-
-**Build:**
-
-- After the amount is confirmed, the person picks what it is: coffee, meal, ride, groceries, museum, taxi or a night's stay. A suggestion may be preselected, never applied silently.
-- Compare with the published row for the city, or the country with that label. Answer: below, within or above the usual range, with the range, its place, source and date.
-- An entry from the city guide and the main menu, not only from a saved trip.
-
-**Boundaries:** no "overpriced", "scam" or "tourist price". No comparison when the range is too wide to help (the rule behind "At least" today) or the row is out of date. The image stays temporary (ADR-020) and the AI limit applies.
-
-**Done when:** a wrong category can be changed without a new photo; every branch, including "we have no price for this", has a test; the AI provider being down still leaves manual entry with the same comparison.
-
 ## T-06 — More cities
 
 **Outcome:** Kyoto and Osaka as well as Tokyo.
 
-**Today:** 31 cities for 30 countries, so nearly every country has one.
+**Today:** 32 cities for 31 countries, so nearly every country has one.
 
-**Build:** at least two more cities in each of the ten countries with the strongest demand (from T-17, or the owner's list before that). Each city needs prices in every category, a reviewed photograph and a source per price. `report_city_coverage` is the check.
+**Prices:** only sources that allow commercial reuse ([ADR-034](09_ADR_LOG.md)). The Japanese table already holds Kyoto and Osaka. Most other countries have only a price for the whole country, so a second city there would show the same prices as the first.
+
+**Build:** at least two more cities in each of the ten countries with the strongest demand (from T-17, or the owner's list before that). Each city needs at least one price of its own, a reviewed photograph and a source per price. `report_city_coverage` is the check.
 
 **Done when:** a city page never opens empty; city and national figures stay apart; comparing two cities of one country works.
 
@@ -89,18 +71,6 @@ Suggested order: T-01 → T-04 → T-09, T-17 → T-07 → T-06, T-13 → T-11, 
 
 **Done when:** a real scheduled run delivered one message; retries do not duplicate; a lock-screen text shows no amounts unless the person allowed it.
 
-## T-09 — "Where 100 goes further" collections
-
-**Outcome:** a reason to open the application without a trip.
-
-**Today:** Explore has neutral collections: city guides, currency stories, card and cash, shared currencies, latest checks.
-
-**Build:** "Where 100 buys the most lunches", "Costs more than you may expect", "Bring cash". The first two order places by one named item at a time, for one amount, with dates. The third needs a reviewed cash/card level on `CulturalProfile`, because today it is only prose.
-
-**Boundaries:** ADR-030. Never one overall "cheapest country" list. Compare only rows of the same category, unit and source class observed within twelve months of each other.
-
-**Done when:** each row shows why it is there; a place without a comparable price is left out and counted.
-
 ## T-11 — Ukrainian and other languages
 
 **Outcome:** the whole product in the reader's language.
@@ -112,30 +82,6 @@ Suggested order: T-01 → T-04 → T-09, T-17 → T-07 → T-06, T-13 → T-11, 
 **Watch:** ADR-028 asks for a new look at the serif when a language it does not cover arrives; check Newsreader for Cyrillic before starting. Ukrainian text is often longer, so every page needs the 320 px check again.
 
 **Done when:** no mixed-language sentence on main journeys; plural forms are tested; a check fails on missing translations.
-
-## T-12 — Ask your own question
-
-**Outcome:** "Do I need cash in Kyoto?" typed freely, answered from checked facts.
-
-**Today:** the person picks from questions the server defines.
-
-**Build:** a short text field that maps to an existing intent and place. If a match exists, the current grounded answer is shown. If not, the page says what it can answer. The typed text is data for choosing an intent and never becomes an instruction to the model.
-
-**Boundaries:** ADR-030 allows only this much. Same limits per person, same required fact IDs, no conversation history. Questions about safety, law, health or investment get a plain refusal and, where one exists, an official link.
-
-**Done when:** an evaluation set of at least 100 questions, including attempts to misuse the field, passes before release; with AI off, keyword matching still finds the common intents.
-
-## T-13 — Ukraine and the hryvnia
-
-**Outcome:** Ukraine is a country in the product like any other.
-
-**Today:** neither the country nor UAH is supported.
-
-**Build:** country and currency records, landmark and four more photographs, Kyiv prices, payment advice from the National Bank of Ukraine and other official sources, the story of the hryvnia, the time machine from the first full year of the hryvnia.
-
-**Check first:** that the rate provider serves UAH (`report_fx_reference_coverage`), how old a rate can be, and the price index for recent years. The guide links dated official travel advice and does not present the country as an ordinary holiday destination during the war.
-
-**Done when:** `check_reference_catalog` covers it; every page that lists countries includes it; a missing rate is stated plainly.
 
 ## T-17 — Privacy-conscious measurement
 
@@ -179,12 +125,12 @@ Most tasks above bring the product up to the market. Six ideas joined the plan o
 
 | ID | Idea | Score | Closest found elsewhere | Needs first |
 | --- | --- | --- | --- | --- |
-| P-01 | Traveller price notes | 94 | Fair Price uses traveller reports with an AI estimate | T-01, T-04 |
+| P-01 | Traveller price notes | 94 | Fair Price uses traveller reports with an AI estimate | T-01 |
 | P-03 | Price in working time | 86 | published studies, mostly from 2015–2018 | wage source |
 
 "Found" means the search results of 23 December 2026, not a full market study. Figures in the example sentences are illustrative unless a task says otherwise.
 
-Order: P-01 after T-04; P-03 when a wage source is approved.
+Order: P-01 after T-01; P-03 when a wage source is approved.
 
 ### P-01 — Traveller price notes
 
@@ -192,7 +138,7 @@ Order: P-01 after T-04; P-03 when a wage source is approved.
 
 **Build:**
 
-- After a camera or manual price check (T-04), one optional question: "Add this price for other travellers?" Off by default, asked each time.
+- After a price check (`/price-check/`), one optional question: "Add this price for other travellers?" Off by default, asked each time.
 - A note keeps the city, the category, the amount and the month. No photo, shop name, exact time, account or device is shown or exported.
 - Notes appear only as a range, after at least ten notes from different people within twelve months, with the count and the period.
 - The range is a separate row under the published price. It never overwrites `TypicalPrice` and never enters a verdict until its own quality rule is approved.
@@ -203,7 +149,7 @@ Order: P-01 after T-04; P-03 when a wage source is approved.
 
 ### P-03 — Price in working time
 
-**Outcome:** "A coffee takes 9 minutes of work in Helsinki and 21 in Lisbon."
+**Outcome:** "A Big Mac takes 15 minutes of work in one country and an hour in another."
 
 **Build:** reviewed price ÷ hourly pay, for home and destination side by side, and a line for past years once wages of equal quality exist.
 

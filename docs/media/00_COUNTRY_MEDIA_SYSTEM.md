@@ -16,7 +16,7 @@ Generated visual work should make the product feel:
 
 ## Source files
 
-- [Country index](01_COUNTRY_INDEX.md) — all 30 countries, codes, currencies and prompt-file links.
+- [Country index](01_COUNTRY_INDEX.md) — all 31 countries, codes, currencies and prompt-file links.
 - `countries/<iso2>-<country>.md` — canonical prompts and generation log for one country.
 - [Country visual folder guide](../../static/images/country-media/README.md) — repository-tracked visual outputs; filesystem presence is not runtime publication.
 

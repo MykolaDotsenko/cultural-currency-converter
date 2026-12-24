@@ -895,3 +895,44 @@ def test_historical_pinned_quote_builds_date_provider_and_attribution_query():
     assert request.get_header("Accept") == "application/json"
     assert request.get_header("User-agent") == "cultural-currency-converter/0.1"
     assert result.provider_keys == ("hmrc",)
+
+
+def test_many_rates_come_from_one_request():
+    payload = (
+        b'[{"date":"2026-12-23","base":"EUR","quote":"AED","rate":3.9268},'
+        b'{"date":"2026-12-22","base":"EUR","quote":"JPY","rate":172.97,'
+        b'"providers":[{"key":"ECB"},{"key":"BCC","excluded":true}]}]'
+    )
+    with patch(
+        "apps.exchange.providers.frankfurter.urlopen", return_value=FakeResponse(payload)
+    ) as mocked:
+        found = FrankfurterProvider().latest_quotes(
+            "EUR", ["JPY", "AED", "THB"], DEFAULT_SOURCE_POLICY
+        )
+
+    assert mocked.call_count == 1
+    assert "/rates?base=EUR&quotes=AED%2CJPY%2CTHB&" in mocked.call_args.args[0].full_url
+    # A currency the source did not return is simply absent, never guessed.
+    assert set(found) == {"AED", "JPY"}
+    assert found["JPY"].rate == Decimal("172.97")
+    assert found["JPY"].provider_keys == ("ecb",)
+    assert found["AED"].requested_date is None
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        b'{"date":"2026-12-23"}',
+        b"[1]",
+        b'[{"date":"2026-12-23","base":"EUR","quote":"USD","rate":1.07}]',
+        b'[{"date":"2026-12-23","base":"USD","quote":"JPY","rate":150}]',
+        b'[{"date":"2026-12-23","base":"EUR","quote":"JPY","rate":1},'
+        b'{"date":"2026-12-23","base":"EUR","quote":"JPY","rate":2}]',
+    ],
+)
+def test_many_rates_with_a_wrong_row_are_all_refused(payload):
+    with (
+        patch("apps.exchange.providers.frankfurter.urlopen", return_value=FakeResponse(payload)),
+        pytest.raises(FxProviderInvalidPayload),
+    ):
+        FrankfurterProvider().latest_quotes("EUR", ["JPY"], DEFAULT_SOURCE_POLICY)

@@ -53,7 +53,8 @@ def test_load_saved_pair_restores_context_without_conversion(
 
     assert response.status_code == 200
     form = response.context["form"]
-    assert form.initial["amount"] == ""
+    # The first press of Convert must work, so the field is never empty.
+    assert form.initial["amount"] == "100"
     assert form.initial["source_country"] == "FI"
     assert form.initial["source_currency"] == "EUR"
     assert form.initial["destination_country"] == "JP"

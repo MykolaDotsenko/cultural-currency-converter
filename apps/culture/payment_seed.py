@@ -22,6 +22,8 @@ class _PaymentSpec:
     summary: str
     source_name: str
     source_url: str
+    # Set only where the reviewed page itself says how much a visitor needs cash.
+    cash_level: str = ""
     payment_customs: str = ""
     cash_usage: str = ""
     tipping: str = ""
@@ -59,6 +61,7 @@ _PAYMENT_PROFILES: tuple[_PaymentSpec, ...] = (
     ),
     _PaymentSpec(
         country_code="FI",
+        cash_level="rare",
         summary="Cards and mobile payments work almost everywhere in Finland; cash is rarely needed.",
         payment_customs="Visa and Mastercard are the most widely accepted cards.",
         cash_usage=(
@@ -73,6 +76,7 @@ _PAYMENT_PROFILES: tuple[_PaymentSpec, ...] = (
     ),
     _PaymentSpec(
         country_code="SE",
+        cash_level="rare",
         summary=(
             "Sweden is among the most cashless countries, and many places take only card or mobile "
             "payment."
@@ -93,6 +97,7 @@ _PAYMENT_PROFILES: tuple[_PaymentSpec, ...] = (
     ),
     _PaymentSpec(
         country_code="NO",
+        cash_level="rare",
         summary="Cards and phone payments are accepted nearly everywhere in Norway.",
         payment_customs=(
             "American Express and Diners Club are accepted less often. Some grocery shops and post "
@@ -111,6 +116,7 @@ _PAYMENT_PROFILES: tuple[_PaymentSpec, ...] = (
     ),
     _PaymentSpec(
         country_code="DK",
+        cash_level="rare",
         summary="Denmark is largely cashless and cards are widely accepted.",
         payment_customs=(
             "Some smaller shops do not take foreign cards. A card surcharge is possible, but you "
@@ -127,6 +133,7 @@ _PAYMENT_PROFILES: tuple[_PaymentSpec, ...] = (
     ),
     _PaymentSpec(
         country_code="DE",
+        cash_level="often",
         summary="Keep some cash in Germany: some small shops and cafés do not take cards.",
         payment_customs=(
             "Some card terminals reject foreign or prepaid cards, so ask before you order when a "
@@ -162,6 +169,7 @@ _PAYMENT_PROFILES: tuple[_PaymentSpec, ...] = (
     ),
     _PaymentSpec(
         country_code="CA",
+        cash_level="some",
         summary=(
             "Plan for a tip on top of the menu price in Canada: 15–20% of the pre-tax bill is usual "
             "in restaurants."
@@ -181,6 +189,7 @@ _PAYMENT_PROFILES: tuple[_PaymentSpec, ...] = (
     ),
     _PaymentSpec(
         country_code="US",
+        cash_level="some",
         summary=(
             "Cards work almost everywhere in the United States, and restaurant prices do not "
             "include the tip: 15–20% is usual for a sit-down meal."
@@ -206,6 +215,7 @@ _PAYMENT_PROFILES: tuple[_PaymentSpec, ...] = (
     ),
     _PaymentSpec(
         country_code="GB",
+        cash_level="rare",
         summary="Contactless cards and phone payments are widely used in the United Kingdom.",
         payment_customs=(
             "Visa and Mastercard are the most accepted. Some places set a minimum card spend, and "
@@ -256,6 +266,7 @@ _PAYMENT_PROFILES: tuple[_PaymentSpec, ...] = (
     ),
     _PaymentSpec(
         country_code="NZ",
+        cash_level="rare",
         summary="Many New Zealanders hardly carry cash and pay for everything with a bank card.",
         payment_customs="You will hear bank card payments called EFTPOS.",
         tipping=(
@@ -271,6 +282,7 @@ _PAYMENT_PROFILES: tuple[_PaymentSpec, ...] = (
     ),
     _PaymentSpec(
         country_code="PL",
+        cash_level="some",
         summary="Most shops in Poland take cards, but smaller towns may be cash only.",
         cash_usage="Take some cash when you leave the larger cities.",
         atm_notes="The cash-machine network is dense.",
@@ -327,6 +339,7 @@ _PAYMENT_PROFILES: tuple[_PaymentSpec, ...] = (
     ),
     _PaymentSpec(
         country_code="NL",
+        cash_level="some",
         summary=(
             "Nearly every store in the Netherlands takes debit cards. "
             "Credit cards are less widely accepted."
@@ -347,6 +360,7 @@ _PAYMENT_PROFILES: tuple[_PaymentSpec, ...] = (
     ),
     _PaymentSpec(
         country_code="CZ",
+        cash_level="some",
         summary=(
             "Czechia uses the koruna, not the euro. Cards are widely accepted in Prague, while "
             "some smaller places want cash."
@@ -370,6 +384,7 @@ _PAYMENT_PROFILES: tuple[_PaymentSpec, ...] = (
     ),
     _PaymentSpec(
         country_code="TR",
+        cash_level="some",
         summary=(
             "Visa and Mastercard are widely accepted in Türkiye, but shops in small villages may "
             "take only cash."
@@ -390,6 +405,7 @@ _PAYMENT_PROFILES: tuple[_PaymentSpec, ...] = (
     ),
     _PaymentSpec(
         country_code="KR",
+        cash_level="some",
         summary=(
             "Larger shops, hotels and department stores in Korea take international cards. "
             "Traditional markets and street sellers often want cash."
@@ -409,6 +425,7 @@ _PAYMENT_PROFILES: tuple[_PaymentSpec, ...] = (
     ),
     _PaymentSpec(
         country_code="TH",
+        cash_level="often",
         summary="Cash still matters in Thailand, and almost all shops accept only baht.",
         payment_customs="Tourists most often report that a card was not accepted.",
         atm_notes=(
@@ -426,6 +443,7 @@ _PAYMENT_PROFILES: tuple[_PaymentSpec, ...] = (
     ),
     _PaymentSpec(
         country_code="AE",
+        cash_level="some",
         summary="Most businesses in Dubai take cards and phones. A little cash is still useful.",
         payment_customs="Taxis take cards or dirhams, not US dollars.",
         tipping=(
@@ -491,6 +509,7 @@ _PAYMENT_PROFILES: tuple[_PaymentSpec, ...] = (
     ),
     _PaymentSpec(
         country_code="ID",
+        cash_level="often",
         summary=(
             "Hotels, large restaurants and large stores in Indonesia take cards. Elsewhere, "
             "plan to pay cash."
@@ -507,6 +526,7 @@ _PAYMENT_PROFILES: tuple[_PaymentSpec, ...] = (
     ),
     _PaymentSpec(
         country_code="MX",
+        cash_level="often",
         summary=("In Mexico City, carry a card and only the cash you need for the day."),
         cash_usage="Cash is preferred for small purchases, especially outside the big cities.",
         tipping=(
@@ -544,6 +564,7 @@ _PAYMENT_PROFILES: tuple[_PaymentSpec, ...] = (
     ),
     _PaymentSpec(
         country_code="ZA",
+        cash_level="some",
         summary=(
             "Major credit cards are accepted across South Africa. Carry some cash for roadside "
             "stalls and villages."
@@ -559,6 +580,25 @@ _PAYMENT_PROFILES: tuple[_PaymentSpec, ...] = (
         supporting_sources=(
             "ATM safety: https://www.capetown.travel/travelwise/safety-in-cape-town/",
         ),
+        verified_at=_VERIFIED_DEC_23,
+    ),
+    _PaymentSpec(
+        country_code="UA",
+        cash_level="some",
+        summary=(
+            "Bank cards are widely used in Ukrainian cities, but keep enough hryvnia in cash: "
+            "during power cuts card terminals may not work."
+        ),
+        cash_usage=(
+            "US dollars and euros are the easiest to exchange. Use an official exchange booth and "
+            "keep the receipt: you need it to change money back when you leave."
+        ),
+        atm_notes=(
+            "Cash machines may be empty or stop during a power cut, and some bank cards may not be "
+            "accepted. Do not let your card out of your sight, because card copying is common."
+        ),
+        source_name="UK Foreign, Commonwealth & Development Office",
+        source_url="https://www.gov.uk/foreign-travel-advice/ukraine/safety-and-security",
         verified_at=_VERIFIED_DEC_23,
     ),
 )
@@ -584,6 +624,7 @@ def seed_reviewed_payment_profiles() -> tuple[int, int]:
             existing += 1
 
         profile.summary = spec.summary
+        profile.cash_level = spec.cash_level
         profile.payment_customs = spec.payment_customs
         profile.cash_usage = spec.cash_usage
         profile.tipping = spec.tipping

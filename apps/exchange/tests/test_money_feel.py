@@ -92,7 +92,7 @@ def test_the_page_gives_a_rule_three_anchors_and_a_first_guess(page):  # noqa: F
 
 def test_guesses_travel_in_the_address_and_end_with_a_plain_score(page):  # noqa: F811
     answers = ""
-    for _ in range(4):
+    for _ in range(5):
         response, text = page("money_feel", home="FI:helsinki", there="JP:tokyo", answers=answers)
         question = response.context["feel"]["question"]
         assert len(question["options"]) == 3
@@ -102,7 +102,7 @@ def test_guesses_travel_in_the_address_and_end_with_a_plain_score(page):  # noqa
     feel = response.context["feel"]
     assert feel["finished"]
     assert feel["question"] is None
-    assert feel["score"].endswith("of 4")
+    assert feel["score"].endswith("of 5")
     assert "noindex" in text
 
 

@@ -9,6 +9,7 @@ from django.utils import timezone
 
 from apps.common.country_text import country_in_sentence
 from apps.countries.models import CountryCurrency
+from apps.countries.travel_notice import may_be_suggested
 from apps.culture.city_profile import build_city_money_profile
 from apps.culture.currency_stories import PART_CATEGORIES, StoryPart
 from apps.culture.explore import (
@@ -17,6 +18,7 @@ from apps.culture.explore import (
     build_explore_destinations,
 )
 from apps.culture.models import CulturalProfile, StoryMoment
+from apps.culture.price_quality import MAX_PRICE_KINDS
 from apps.culture.provenance import is_valid_provenance_url
 from apps.culture.services import build_destination_context
 
@@ -112,7 +114,7 @@ def _city_profile_items(
 ) -> tuple[ExploreCollectionItem, ...]:
     items: list[ExploreCollectionItem] = []
     for destination in destinations:
-        if not destination.is_city_scope:
+        if not destination.is_city_scope or not may_be_suggested(destination.country_code):
             continue
         profile = build_city_money_profile(
             country_code=destination.country_code,
@@ -230,6 +232,8 @@ def _payment_items(*, as_of: date, limit: int) -> tuple[ExploreCollectionItem, .
     for profile in profiles:
         if not is_valid_provenance_url(profile.source_url):
             continue
+        if not may_be_suggested(profile.country.iso2):
+            continue
         if not any(
             value.strip()
             for value in (
@@ -323,7 +327,7 @@ def _destination_evidence(
         converted_amount=Decimal("1"),
         quote_currency=destination.currency_code,
         as_of=as_of,
-        price_limit=8,
+        price_limit=MAX_PRICE_KINDS,
     )
     if context is None:
         return ()
@@ -360,6 +364,8 @@ def _recent_destination_items(
 ) -> tuple[ExploreCollectionItem, ...]:
     items: list[ExploreCollectionItem] = []
     for destination in destinations:
+        if not may_be_suggested(destination.country_code):
+            continue
         evidence = _destination_evidence(destination, as_of=as_of)
         if not evidence:
             continue

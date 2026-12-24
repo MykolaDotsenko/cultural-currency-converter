@@ -212,6 +212,14 @@ class StoryMoment(models.Model):
         return f"{self.title} [{self.category}]"
 
 
+class CashLevel(models.TextChoices):
+    """How much a visitor needs cash, in the words of the reviewed source."""
+
+    OFTEN = "often", "Cash is often needed"
+    SOME = "some", "Carry a little cash"
+    RARE = "rare", "Cash is rarely needed"
+
+
 class CulturalProfile(models.Model):
     country = models.OneToOneField(
         "countries.Country",
@@ -219,6 +227,12 @@ class CulturalProfile(models.Model):
         related_name="cultural_profile",
     )
     summary = models.TextField(blank=True, validators=[MaxLengthValidator(1200)])
+    cash_level = models.CharField(
+        max_length=8,
+        blank=True,
+        choices=CashLevel.choices,
+        help_text="Only what the source says. Leave it empty when the source gives no clear advice.",
+    )
     payment_customs = models.TextField(blank=True, validators=[MaxLengthValidator(1200)])
     cash_usage = models.TextField(blank=True, validators=[MaxLengthValidator(1200)])
     tipping = models.TextField(blank=True, validators=[MaxLengthValidator(1200)])
@@ -268,6 +282,7 @@ class CulturalProfile(models.Model):
 class TypicalPriceCategory(models.TextChoices):
     COFFEE = "coffee", "Coffee"
     CASUAL_MEAL = "casual_meal", "Casual meal"
+    BURGER = "burger", "Big Mac"
     TRANSIT = "transit", "Transit"
     GROCERIES = "groceries", "Groceries"
     MUSEUM = "museum", "Museum"
@@ -360,6 +375,7 @@ class TypicalPrice(models.Model):
                     | Q(category=TypicalPriceCategory.MUSEUM, unit=TypicalPriceUnit.TICKET)
                     | Q(category=TypicalPriceCategory.TAXI, unit=TypicalPriceUnit.TRIP)
                     | Q(category=TypicalPriceCategory.LODGING, unit=TypicalPriceUnit.NIGHT)
+                    | Q(category=TypicalPriceCategory.BURGER, unit=TypicalPriceUnit.ITEM)
                     | Q(category=TypicalPriceCategory.OTHER, unit=TypicalPriceUnit.ITEM)
                 ),
                 name="typical_price_category_unit",
@@ -502,7 +518,7 @@ class TypicalPrice(models.Model):
     def scope_label(self) -> str:
         if self.city_ref_id is not None:
             return self.city_ref.name
-        return self.city or f"{self.country.name} · national estimate"
+        return self.city or f"{self.country.name}, whole country"
 
     def __str__(self) -> str:
         return f"{self.country.iso2} · {self.label}"

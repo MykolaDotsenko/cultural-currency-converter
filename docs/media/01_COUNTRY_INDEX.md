@@ -1,6 +1,6 @@
 # Curated Country Media Index
 
-The first premium country-media release covers **30 countries**.
+The first premium country-media release covers **31 countries**.
 
 All 30 are supported in the product, each with at least five licensed photographs (ADR-029). The status below tracks only the separate P01–P06 editorial prompt pack.
 
@@ -38,6 +38,7 @@ Read [Country Media Production System](00_COUNTRY_MEDIA_SYSTEM.md) before genera
 | 28 | Mexico | `MX` | `MXN` | [prompt pack](countries/mx-mexico.md) | planned |
 | 29 | Brazil | `BR` | `BRL` | [prompt pack](countries/br-brazil.md) | planned |
 | 30 | South Africa | `ZA` | `ZAR` | [prompt pack](countries/za-south-africa.md) | planned |
+| 31 | Ukraine | `UA` | `UAH` | [prompt pack](countries/ua-ukraine.md) | planned |
 
 ## Status vocabulary
 

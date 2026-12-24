@@ -14,12 +14,14 @@ from django.utils.formats import date_format
 from apps.countries.models import City, CountryCurrency
 from apps.countries.scene_presentation import country_gallery_components, country_scene_component
 from apps.countries.theme_profiles import country_theme_key
+from apps.countries.travel_notice import holidays_note
 from apps.culture.calendar import CalendarContext
 from apps.culture.currency_stories import CurrencyStories, currency_stories
 from apps.culture.economic import EconomicContext
 from apps.culture.fact_list import build_economic_facts, build_holiday_facts
 from apps.culture.presentation import economic_metric_component, holiday_calendar_component
 from apps.culture.price_list import build_price_groups
+from apps.culture.price_quality import MAX_PRICE_KINDS
 from apps.culture.services import PaymentContext, TypicalPriceContext, build_destination_context
 from apps.culture.time_machine_presentation import country_time_link
 
@@ -62,7 +64,7 @@ def build_country_money_profile(
         converted_amount=Decimal("0"),
         quote_currency=link.currency.code,
         as_of=selected_date,
-        price_limit=8,
+        price_limit=MAX_PRICE_KINDS,
         holiday_days=90,
     )
     if context is None or not context.has_content:
@@ -206,6 +208,7 @@ def build_country_money_profile_component(profile: CountryMoneyProfile) -> dict[
         "economic_facts": build_economic_facts(economic),
         "calendar": calendar,
         "holiday_facts": build_holiday_facts(calendar),
+        "holidays_note": holidays_note(profile.country_code),
         "converter_url": f"{reverse('converter')}?{urlencode(converter_params)}",
         "budget_url": f"{reverse('destination_mode')}?{urlencode({'destination': destination})}",
         "compare_url": (

@@ -1151,7 +1151,7 @@ h3 {
 @media (max-width: 30rem) {
   .qa-brand__wordmark {
     min-width: 0;
-    overflow-wrap: anywhere;
+    overflow-wrap: normal;
     white-space: normal;
   }
 

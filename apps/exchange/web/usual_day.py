@@ -28,7 +28,7 @@ from apps.exchange.city_prices import (
     PricedCity,
     city_for_country,
     city_for_currency,
-    current_city_prices,
+    place_prices,
     priced_cities,
     resolve_city_token,
 )
@@ -146,7 +146,7 @@ def _day_place(city: PricedCity, *, as_of: date, units_per_home: Decimal | None)
         country_name=city.city.country.name,
         currency_code=city.currency.code,
         minor_units=city.currency.minor_units,
-        prices=current_city_prices(city, as_of=as_of),
+        prices=place_prices(city, as_of=as_of),
         units_per_home=units_per_home,
     )
 

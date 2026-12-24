@@ -9,6 +9,7 @@ from apps.exchange.services import (
     get_rate_series,
     quote_conversion,
 )
+from apps.exchange.web.ask import ask_view
 from apps.exchange.web.budget import budget_interpretation_view
 from apps.exchange.web.comparison import destination_comparison_view
 from apps.exchange.web.contextual_explanation import (
@@ -19,6 +20,7 @@ from apps.exchange.web.converter import converter_view
 from apps.exchange.web.destination import destination_mode_view
 from apps.exchange.web.enough import enough_picture_view, enough_view
 from apps.exchange.web.explanation import conversion_explanation_view
+from apps.exchange.web.further import cash_view, further_view
 from apps.exchange.web.gateways import (
     build_historical_quote_gateway,
     build_historical_series_gateway,
@@ -35,6 +37,7 @@ from apps.exchange.web.places_share import (
     places_share_card_picture_view,
     places_share_card_view,
 )
+from apps.exchange.web.price_check import price_check_photo_view, price_check_view
 from apps.exchange.web.quick_phrase import quick_phrase_view
 from apps.exchange.web.same_amount import same_amount_destinations_view
 from apps.exchange.web.share import (
@@ -64,7 +67,7 @@ def converter(request: HttpRequest) -> HttpResponse:
 
 
 def quick_phrase(request: HttpRequest) -> HttpResponse:
-    return quick_phrase_view(request)
+    return quick_phrase_view(request, latest_gateway_factory=build_latest_quote_gateway)
 
 
 def place_preview(request: HttpRequest) -> HttpResponse:
@@ -95,6 +98,30 @@ def is_it_enough(request: HttpRequest) -> HttpResponse:
 
 def is_it_enough_picture(request: HttpRequest) -> HttpResponse:
     return enough_picture_view(request, latest_gateway_factory=build_latest_quote_gateway)
+
+
+def ask(request: HttpRequest) -> HttpResponse:
+    return ask_view(request, latest_gateway_factory=build_latest_quote_gateway)
+
+
+def where_further(request: HttpRequest) -> HttpResponse:
+    return further_view(request, latest_gateway_factory=build_latest_quote_gateway)
+
+
+def where_dearer(request: HttpRequest) -> HttpResponse:
+    return further_view(request, latest_gateway_factory=build_latest_quote_gateway, dearer=True)
+
+
+def where_cash(request: HttpRequest) -> HttpResponse:
+    return cash_view(request)
+
+
+def price_check(request: HttpRequest) -> HttpResponse:
+    return price_check_view(request, latest_gateway_factory=build_latest_quote_gateway)
+
+
+def price_check_photo(request: HttpRequest) -> HttpResponse:
+    return price_check_photo_view(request)
 
 
 def usual_day(request: HttpRequest) -> HttpResponse:

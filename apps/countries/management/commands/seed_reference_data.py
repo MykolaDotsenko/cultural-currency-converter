@@ -31,6 +31,7 @@ _UK_POUND_SOURCE = "https://www.bankofengland.co.uk/banknotes/current-banknotes"
 _SWISS_FRANC_SOURCE = "https://www.snb.ch/en/the-snb/mandates-goals/cash"
 _AUSTRALIAN_DOLLAR_SOURCE = "https://banknotes.rba.gov.au/"
 _POLISH_ZLOTY_SOURCE = "https://nbp.pl/statystyka-i-sprawozdawczosc/kursy/tabela-c/"
+_UKRAINIAN_HRYVNIA_SOURCE = "https://bank.gov.ua/en/uah/obig-banknote"
 _EURO_AREA_SOURCE = "https://economy-finance.ec.europa.eu/euro/eu-countries-and-euro_en"
 _CZECH_KORUNA_SOURCE = "https://www.cnb.cz/en/banknotes-and-coins/coins/index.html"
 _TURKISH_LIRA_SOURCE = (
@@ -88,6 +89,7 @@ class Command(BaseCommand):
             "MX": ("MEX", "Mexico", "Americas", "North America"),
             "BR": ("BRA", "Brazil", "Americas", "South America"),
             "ZA": ("ZAF", "South Africa", "Africa", "Southern Africa"),
+            "UA": ("UKR", "Ukraine", "Europe", "Eastern Europe"),
         }
         currencies = {
             "EUR": ("Euro", "€", 2, True, None, None),
@@ -114,6 +116,7 @@ class Command(BaseCommand):
             "MXN": ("Mexican peso", "MX$", 2, True, None, None),
             "BRL": ("Brazilian real", "R$", 2, True, None, None),
             "ZAR": ("South African rand", "R", 2, True, None, None),
+            "UAH": ("Ukrainian hryvnia", "₴", 2, True, None, None),
             "FIM": ("Finnish markka", "mk", 2, False, None, date(2001, 12, 31)),
             "FRF": ("French franc", "F", 2, False, None, date(2001, 12, 31)),
         }
@@ -219,6 +222,7 @@ class Command(BaseCommand):
             ("MX", "MXN", True, None, None, "current_primary", _MEXICAN_PESO_SOURCE),
             ("BR", "BRL", True, None, None, "current_primary", _BRAZILIAN_REAL_SOURCE),
             ("ZA", "ZAR", True, None, None, "current_primary", _SOUTH_AFRICAN_RAND_SOURCE),
+            ("UA", "UAH", True, None, None, "current_primary", _UKRAINIAN_HRYVNIA_SOURCE),
         ]
         for iso2, code, primary, valid_from, valid_to, role, source in relationships:
             CountryCurrency.objects.update_or_create(

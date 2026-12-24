@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load engraving vite %}
+{% load engraving travel_notices vite %}
 {% block title %}
   {% if enough %}Is {{ enough.amount }} enough for {{ enough.city }}? · Cultural Currency{% else %}Is it enough? · Cultural Currency{% endif %}
 {% endblock %}
@@ -79,6 +79,7 @@
               </dd>
             </div>
           </dl>
+          {% travel_notice enough.country_code %}
           {% if enough.scale %}
             {% include "components/exchange/enough_scale.html" with scale=enough.scale %}
           {% endif %}
@@ -159,7 +160,7 @@
         </div>
         <button class="qa-primary-button" type="submit">Is it enough?</button>
       </form>
-      {% if enough %}
+      {% if enough.lines %}
         <section class="qa-day__result" aria-label="The day line by line">
           <table class="qa-day__lines">
             <caption class="qa-visually-hidden">What one person’s day costs in {{ enough.city }}</caption>

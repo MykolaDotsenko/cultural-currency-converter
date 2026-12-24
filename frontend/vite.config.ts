@@ -41,6 +41,11 @@ const howItWorksStyles = fileURLToPath(
 const tripCoverStyles = fileURLToPath(
   new URL("./src/styles/pages/trip-cover.css", import.meta.url),
 );
+const priceCheckStyles = fileURLToPath(
+  new URL("./src/styles/pages/price-check.css", import.meta.url),
+);
+const askStyles = fileURLToPath(new URL("./src/styles/pages/ask.css", import.meta.url));
+const whereStyles = fileURLToPath(new URL("./src/styles/pages/where.css", import.meta.url));
 const tripCheckStyles = fileURLToPath(
   new URL("./src/styles/pages/trip-check.css", import.meta.url),
 );
@@ -73,6 +78,9 @@ export default defineConfig(({ command }) => ({
         "page-how-it-works": howItWorksStyles,
         "page-money-feel": moneyFeelStyles,
         "page-plan": planStyles,
+        "page-price-check": priceCheckStyles,
+        "page-ask": askStyles,
+        "page-where": whereStyles,
         "page-same-amount": sameAmountStyles,
         "page-share-places": sharePlacesStyles,
         "page-shopping": shoppingStyles,

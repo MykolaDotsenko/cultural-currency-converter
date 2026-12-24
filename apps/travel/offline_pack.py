@@ -11,6 +11,7 @@ from django.db import DatabaseError
 from django.utils import timezone
 from django.utils.formats import date_format
 
+from apps.culture.price_quality import MAX_PRICE_KINDS
 from apps.culture.services import DestinationContext
 from apps.culture.services import build_destination_context as build_destination_context_default
 from apps.exchange.money_feel import build_money_feel
@@ -159,7 +160,7 @@ def build_offline_destination_pack(
             converted_amount=latest.output_amount,
             quote_currency=scenario.destination_currency.code,
             as_of=selected_date,
-            price_limit=8,
+            price_limit=MAX_PRICE_KINDS,
             city_slug=scenario.destination_city.slug
             if scenario.destination_city is not None
             else "",

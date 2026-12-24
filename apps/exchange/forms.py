@@ -9,6 +9,7 @@ from django.utils import timezone
 
 from apps.countries.models import City, Country, CountryCurrency, Currency
 from apps.culture.models import TypicalPriceCategory
+from apps.exchange.ask import MAX_QUESTION_LENGTH
 from apps.exchange.budget import (
     BudgetAssumptions,
     BudgetBasis,
@@ -18,7 +19,9 @@ from apps.exchange.budget import (
 from apps.exchange.city_prices import PricedCity
 from apps.exchange.domain import RateSeriesRangeError, normalize_currency_code
 from apps.exchange.enough import MAX_DAYS, MAX_PEOPLE
+from apps.exchange.further import ORDERED_ITEMS
 from apps.exchange.payment_estimate import MAX_FX_MARKUP_PERCENT
+from apps.exchange.price_check import CHECK_ITEMS, MAX_COVERED
 from apps.exchange.quick_phrase import PhraseCurrency, PhrasePlace
 from apps.exchange.shopping import (
     MAX_SHOPPING_FX_MARKUP_PERCENT,
@@ -779,7 +782,7 @@ _BUDGET_DEFAULT_UNITS: dict[str, Decimal] = {
     "other": Decimal("1"),
 }
 # Offered but not counted until the person asks: most days have no taxi, and a room is shared.
-_BUDGET_OPT_IN = frozenset({"museum", "taxi", "lodging"})
+_BUDGET_OPT_IN = frozenset({"burger", "museum", "taxi", "lodging"})
 
 
 class BudgetInterpretationForm(forms.Form):
@@ -931,6 +934,7 @@ class BudgetInterpretationForm(forms.Form):
 _COMPARISON_CATEGORY_OPTIONS: tuple[tuple[str, str], ...] = (
     (TypicalPriceCategory.COFFEE, "Coffee"),
     (TypicalPriceCategory.CASUAL_MEAL, "Casual meal"),
+    (TypicalPriceCategory.BURGER, "Big Mac"),
     (TypicalPriceCategory.TRANSIT, "Transit"),
 )
 
@@ -1452,4 +1456,130 @@ class EnoughForm(forms.Form):
                 cleaned["day"] = UsualDay(**counts)
             else:
                 self.add_error(None, "Count at least one thing in the day.")
+        return cleaned
+
+
+class AskForm(forms.Form):
+    """One question in the person's own words. Its text is read once and kept nowhere."""
+
+    question = forms.CharField(
+        max_length=MAX_QUESTION_LENGTH,
+        label="Your question",
+        error_messages={
+            "required": "Write a question first.",
+            "max_length": f"Keep it under {MAX_QUESTION_LENGTH} characters.",
+        },
+        widget=forms.TextInput(
+            attrs={
+                "class": "qa-text-input",
+                "autocomplete": "off",
+                "enterkeyhint": "go",
+                "placeholder": "Do I need cash in Kyoto?",
+            }
+        ),
+    )
+
+
+class FurtherForm(forms.Form):
+    """A home, one named thing and, for the first list, a sum. Everything has a starting answer."""
+
+    amount = forms.CharField(
+        max_length=64, label="Your money", error_messages={"required": "Enter a sum."}
+    )
+    home = forms.ChoiceField(label="You live in")
+    item = forms.ChoiceField(
+        choices=[(item.key, item.name) for item in ORDERED_ITEMS], widget=forms.HiddenInput()
+    )
+
+    def __init__(self, *args, cities: dict[str, PricedCity], **kwargs):
+        super().__init__(*args, **kwargs)
+        self._cities = cities
+        self.fields["home"].choices = [(token, city.label) for token, city in cities.items()]
+        self.fields["home"].widget.attrs["class"] = "qa-native-select"
+        self.fields["amount"].widget.attrs.update(
+            {"class": "qa-text-input", "inputmode": "decimal", "autocomplete": "off"}
+        )
+
+    def clean(self):
+        cleaned = super().clean()
+        city = self._cities.get(str(cleaned.get("home") or ""))
+        if city is not None and "amount" in cleaned:
+            try:
+                amount = parse_amount_text(cleaned["amount"], minor_units=city.currency.minor_units)
+            except forms.ValidationError as exc:
+                self.add_error("amount", exc)
+            else:
+                cleaned["sum"] = amount
+                if not amount:
+                    self.add_error("amount", "Enter more than zero.")
+        return cleaned
+
+
+class PriceCheckForm(forms.Form):
+    """One price, its place and what it is for. The price itself has no starting answer."""
+
+    amount = forms.CharField(
+        max_length=64, label="The price", error_messages={"required": "Enter the price."}
+    )
+    there = forms.ChoiceField(label="Where")
+    count = forms.TypedChoiceField(
+        label="How many",
+        coerce=int,
+        choices=[
+            (count, "One" if count == 1 else str(count)) for count in range(1, MAX_COVERED + 1)
+        ],
+    )
+    home = forms.ChoiceField(label="Your own money")
+    # Chosen last, so a price can be entered first and named afterwards.
+    item = forms.ChoiceField(
+        required=False,
+        choices=[(item.key, item.name) for item in CHECK_ITEMS],
+        widget=forms.HiddenInput(),
+    )
+
+    def __init__(self, *args, cities: dict[str, PricedCity], **kwargs):
+        super().__init__(*args, **kwargs)
+        self._cities = cities
+        self.home_currencies = {
+            currency.code: currency
+            for currency in Currency.objects.filter(is_active=True).order_by("code")
+        }
+        self.fields["home"].choices = [
+            (code, f"{currency.name} \u00b7 {code}")
+            for code, currency in self.home_currencies.items()
+        ]
+        self.fields["there"].choices = [(token, city.label) for token, city in cities.items()]
+        for name in ("there", "home", "count"):
+            # A choice is answered at once and in place; a typed price waits for its button.
+            self.fields[name].widget.attrs.update(
+                {
+                    "class": "qa-native-select",
+                    "hx-get": reverse_lazy("price_check"),
+                    "hx-trigger": "change",
+                    "hx-include": "closest form",
+                    "hx-swap": "outerHTML show:none",
+                    "hx-sync": "closest form:replace",
+                }
+            )
+        self.fields["amount"].widget.attrs.update(
+            {
+                "class": "qa-text-input",
+                "inputmode": "decimal",
+                "autocomplete": "off",
+                "enterkeyhint": "done",
+            }
+        )
+
+    def clean(self):
+        cleaned = super().clean()
+        city = self._cities.get(str(cleaned.get("there") or ""))
+        if city is not None and "amount" in cleaned:
+            try:
+                paid = parse_amount_text(cleaned["amount"], minor_units=city.currency.minor_units)
+            except forms.ValidationError as exc:
+                self.add_error("amount", exc)
+            else:
+                cleaned["paid"] = paid
+                if not paid:
+                    self.add_error("amount", "Enter more than zero.")
         return cleaned

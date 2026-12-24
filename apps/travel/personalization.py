@@ -27,6 +27,7 @@ _PLACE_KEYS = {"countryCode", "citySlug"}
 _COMPARISON_CATEGORIES = {
     TypicalPriceCategory.COFFEE,
     TypicalPriceCategory.CASUAL_MEAL,
+    TypicalPriceCategory.BURGER,
     TypicalPriceCategory.TRANSIT,
 }
 

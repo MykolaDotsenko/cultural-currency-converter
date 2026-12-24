@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load country_names engraving vite %}
+{% load country_names engraving travel_notices vite %}
 {% block title %}
   {% if city_profile %}{{ city_profile.scope_label }} money profile · Cultural Currency Converter{% else %}City money guide · Cultural Currency Converter{% endif %}
 {% endblock %}
@@ -60,6 +60,7 @@
         </div>
       </div>
     </section>
+    {% travel_notice city_profile.country_code %}
     <nav class="qa-guide-map"
          data-guide-evidence-map="city"
          aria-labelledby="city-guide-map-title">
@@ -100,6 +101,9 @@
         </a>
       </div>
     </nav>
+    {% with where=city_profile.country_code|add:":"|add:city_profile.city_slug %}
+      {% include "components/exchange/ask_form.html" with label="Ask about "|add:city_profile.city_name placeholder="How much do I tip here?" %}
+    {% endwith %}
     <section class="qa-saved-state qa-city-profile qa-place-guide"
              aria-labelledby="city-profile-evidence-title">
       <div class="qa-saved-section">
@@ -108,30 +112,38 @@
             <p class="qa-foundation-kicker">Everyday prices</p>
             <h2 id="city-profile-evidence-title">What things cost</h2>
             <p>
-              {{ city_profile.direct_price_count }} price{{ city_profile.direct_price_count|pluralize }} from this city
-              {% if city_profile.national_fallback_count %}
-                · {{ city_profile.national_fallback_count }} for the whole country
+              {% if city_profile.direct_price_count %}
+                {{ city_profile.direct_price_count }} price{{ city_profile.direct_price_count|pluralize }} from this city
+                {% if city_profile.national_fallback_count %}
+                  · {{ city_profile.national_fallback_count }} for the whole country
+                {% endif %}
+              {% else %}
+                {{ city_profile.national_fallback_count }} price{{ city_profile.national_fallback_count|pluralize }} for the whole country, none from this city yet
               {% endif %}
               · seen {{ city_profile.earliest_price_observed }}{% if city_profile.latest_price_observed != city_profile.earliest_price_observed %}–{{ city_profile.latest_price_observed }}{% endif %}.
             </p>
           </div>
         </div>
         {% include "components/culture/price_list.html" with groups=city_profile.price_groups %}
-        {% if city_profile.direct_price_count %}
+        {% if city_profile.price_groups %}
           <nav class="qa-city-profile__next-actions"
                aria-label="Try these prices on your own life">
             <a class="qa-secondary-button"
                href="{% url 'is_it_enough' %}?there={{ city_profile.country_code }}:{{ city_profile.city_slug }}">Is my money enough here?</a>
             <a class="qa-secondary-button"
+               href="{% url 'price_check' %}?there={{ city_profile.country_code }}:{{ city_profile.city_slug }}">Check a price you see</a>
+            <a class="qa-secondary-button"
                data-usual-day-link
                href="{% url 'usual_day' %}?there={{ city_profile.country_code }}:{{ city_profile.city_slug }}">Your usual day in {{ city_profile.city_name }}</a>
             <a class="qa-secondary-button"
                href="{% url 'money_feel' %}?there={{ city_profile.country_code }}:{{ city_profile.city_slug }}">Read these prices in your head</a>
+            <a class="qa-secondary-button"
+               href="{% url 'where_further' %}?home={{ city_profile.country_code }}:{{ city_profile.city_slug }}">Where this money goes further</a>
           </nav>
         {% endif %}
         {% if city_profile.has_national_fallback %}
           <p class="qa-context-freshness-note">
-            Where we have no checked price from the city, we show the national estimate and say so.
+            Where we have no checked price from the city, we show the price for the whole country and say so.
           </p>
         {% endif %}
       </div>
@@ -193,6 +205,17 @@
           </div>
           {% include "components/culture/fact_list.html" with facts=city_profile.holiday_facts %}
           <p class="qa-context-disclaimer">Holidays may change opening hours. We do not know whether a particular place is open, so check with it first.</p>
+        </section>
+      {% elif city_profile.holidays_note %}
+        <section class="qa-saved-section"
+                 aria-labelledby="city-profile-calendar-title">
+          <div class="qa-saved-section__heading">
+            <div>
+              <p class="qa-foundation-kicker">Local calendar</p>
+              <h2 id="city-profile-calendar-title">Public holidays are working days now</h2>
+              <p>{{ city_profile.holidays_note }}</p>
+            </div>
+          </div>
         </section>
       {% endif %}
       <div class="qa-saved-section" aria-labelledby="city-profile-next-title">
