@@ -206,34 +206,41 @@ def japan(raw: Path) -> list[Row]:
     import xlrd  # type: ignore[import-untyped]
 
     sheet = xlrd.open_workbook(raw / "jp.xls").sheet_by_index(0)
-    names = [str(name) for name in sheet.row_values(11)]
-    column = next(at for at, name in enumerate(names) if name.startswith("Ku-area of"))
-    found = {
-        int(row[7]): Decimal(str(row[column]))
-        for row in (sheet.row_values(at) for at in range(12, sheet.nrows))
-        if isinstance(row[7], float) and isinstance(row[column], float)
-    }
-    common: dict[str, Any] = {"city": "tokyo", "observed": month_end(2026, 11), "step": WHOLE}
-    return [
-        price(
-            "JP", "coffee", "Coffee in a self-service or a classic café",
-            found[2165], found[2162], detail="Average price of one cup in central Tokyo", **common,
-        ),
-        price(
-            "JP", "casual_meal", "Ramen to a fried pork set meal", found[2102], found[2142],
-            detail="Average prices of the two dishes in central Tokyo", **common,
-        ),
-        basket(
-            "JP",
-            {
-                "milk": (found[1303], Decimal(1)),
-                "bread": (found[1021], Decimal(1)),
-                "rice": (found[1002], Decimal(5)),
-                "eggs": (found[1341], Decimal(10)),
-            },
-            **common,
-        ),
-    ]  # fmt: skip
+    names = [str(name).strip() for name in sheet.row_values(11)]
+    rows: list[Row] = []
+    for city, heading, place in (
+        ("tokyo", "Ku-area of", "central Tokyo"),
+        ("kyoto", "Kyoto", "Kyoto"),
+        ("osaka", "Osaka", "Osaka"),
+    ):
+        column = names.index(heading)
+        found = {
+            int(row[7]): Decimal(str(row[column]))
+            for row in (sheet.row_values(at) for at in range(12, sheet.nrows))
+            if isinstance(row[7], float) and isinstance(row[column], float)
+        }
+        common: dict[str, Any] = {"city": city, "observed": month_end(2026, 11), "step": WHOLE}
+        rows += [
+            price(
+                "JP", "coffee", "Coffee in a self-service or a classic café",
+                found[2165], found[2162], detail=f"Average price of one cup in {place}", **common,
+            ),
+            price(
+                "JP", "casual_meal", "Ramen to a fried pork set meal", found[2102], found[2142],
+                detail=f"Average prices of the two dishes in {place}", **common,
+            ),
+            basket(
+                "JP",
+                {
+                    "milk": (found[1303], Decimal(1)),
+                    "bread": (found[1021], Decimal(1)),
+                    "rice": (found[1002], Decimal(5)),
+                    "eggs": (found[1341], Decimal(10)),
+                },
+                **common,
+            ),
+        ]  # fmt: skip
+    return rows
 
 
 def canada(raw: Path) -> list[Row]:

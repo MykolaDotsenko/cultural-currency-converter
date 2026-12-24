@@ -7,6 +7,7 @@ from decimal import Decimal
 from django.utils import timezone
 
 from apps.common.country_text import local_name
+from apps.countries.main_city import main_city_slug
 from apps.countries.models import City, CountryCurrency
 from apps.culture.models import CulturalProfile, TypicalPrice
 from apps.culture.price_quality import MAX_PRICE_KINDS
@@ -19,7 +20,7 @@ from apps.culture.services import (
 
 # Every reviewed scope must stay reachable. Keep this above the curated country/city count:
 # a lower cap silently drops the last countries of the alphabet.
-EXPLORE_DESTINATION_LIMIT = 60
+EXPLORE_DESTINATION_LIMIT = 120
 
 
 @dataclass(frozen=True, slots=True)
@@ -187,6 +188,7 @@ def build_explore_destinations(
         )
     }
 
+    # The country itself, then its main city, then the others by name.
     candidates: list[tuple[str, int, str, CountryCurrency, City | None]] = []
     for link in current_links:
         if link.country_id in national_country_ids or link.country_id in valid_profile_country_ids:
@@ -207,7 +209,7 @@ def build_explore_destinations(
         candidates.append(
             (
                 link.country.name.casefold(),
-                1,
+                1 if city.slug == main_city_slug(link.country.iso2) else 2,
                 city.name.casefold(),
                 link,
                 city,

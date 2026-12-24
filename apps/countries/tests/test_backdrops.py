@@ -89,7 +89,7 @@ def test_city_landmarks_name_a_real_city_of_that_country():
 
 
 @pytest.mark.parametrize(
-    ("country", "city"), [("JP", "osaka"), ("CH", "geneva"), ("PL", "lodz"), ("FR", "")]
+    ("country", "city"), [("JP", "nara"), ("CH", "geneva"), ("PL", "lodz"), ("FR", "")]
 )
 def test_a_city_never_borrows_a_photograph_from_elsewhere(country, city):
     assert city_scene_component(country, city) is None

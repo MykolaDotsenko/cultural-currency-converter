@@ -284,6 +284,17 @@ msgctxt "of a place"
 msgid "Kyiv"
 msgstr "Києва"
 
+msgid "Kyoto"
+msgstr "Кіото"
+
+msgctxt "in a place"
+msgid "Kyoto"
+msgstr "у Кіото"
+
+msgctxt "of a place"
+msgid "Kyoto"
+msgstr "Кіото"
+
 msgid "Lisbon"
 msgstr "Лісабон"
 
@@ -382,6 +393,17 @@ msgstr "у Норвегії"
 msgctxt "of a place"
 msgid "Norway"
 msgstr "Норвегії"
+
+msgid "Osaka"
+msgstr "Осака"
+
+msgctxt "in a place"
+msgid "Osaka"
+msgstr "в Осаці"
+
+msgctxt "of a place"
+msgid "Osaka"
+msgstr "Осаки"
 
 msgid "Oslo"
 msgstr "Осло"
@@ -1176,6 +1198,12 @@ msgstr "Від рамену до комплексного обіду зі сма
 msgid "Average prices of the two dishes in central Tokyo"
 msgstr "Середні ціни двох страв у центрі Токіо"
 
+msgid "Average prices of the two dishes in Kyoto"
+msgstr "Середні ціни двох страв у Кіото"
+
+msgid "Average prices of the two dishes in Osaka"
+msgstr "Середні ціни двох страв в Осаці"
+
 msgid "Takeaway lunch"
 msgstr "Обід із собою"
 
@@ -1193,6 +1221,12 @@ msgstr "Кава в кав’ярні самообслуговування аб�
 
 msgid "Average price of one cup in central Tokyo"
 msgstr "Середня ціна однієї чашки в центрі Токіо"
+
+msgid "Average price of one cup in Kyoto"
+msgstr "Середня ціна однієї чашки в Кіото"
+
+msgid "Average price of one cup in Osaka"
+msgstr "Середня ціна однієї чашки в Осаці"
 
 msgid "Coffee, takeaway or in a café"
 msgstr "Кава із собою або в кав’ярні"
@@ -1288,6 +1322,12 @@ msgstr "Kunsthaus Zürich"
 msgid "Adult ticket for the collection"
 msgstr "Квиток для дорослих на огляд колекції"
 
+msgid "Kyoto National Museum"
+msgstr "Національний музей Кіото"
+
+msgid "Adult ticket for the main collection. Special exhibitions cost more"
+msgstr "Дорослий квиток на основну колекцію. Спеціальні виставки дорожчі"
+
 msgid "Louvre Museum"
 msgstr "Лувр"
 
@@ -1337,6 +1377,12 @@ msgstr "Квиток для дорослих лише до цього музею
 msgid "Ny Carlsberg Glyptotek"
 msgstr "Нова гліптотека Карлсберга"
 
+msgid "Osaka Museum of History"
+msgstr "Музей історії Осаки"
+
+msgid "Adult ticket for the main collection"
+msgstr "Квиток для дорослих на огляд основної колекції"
+
 msgid "Rijksmuseum"
 msgstr "Рейксмузеум"
 
@@ -1354,9 +1400,6 @@ msgstr "Квиток для дорослих; у вівторок безкошт
 
 msgid "Tokyo National Museum"
 msgstr "Токійський національний музей"
-
-msgid "Adult ticket for the main collection"
-msgstr "Квиток для дорослих на огляд основної колекції"
 
 msgid "Vasa Museum"
 msgstr "Музей «Васа»"
@@ -1482,6 +1525,12 @@ msgstr "Разовий квиток Föli для дорослих"
 msgid "HSL adult AB single ticket"
 msgstr "Разовий квиток HSL для дорослих, зони AB"
 
+msgid "Kyoto City Subway ticket"
+msgstr "Квиток метро Кіото"
+
+msgid "Adult, from up to 3 km to over 15 km"
+msgstr "Дорослий, від поїздки до 3 км до поїздки понад 15 км"
+
 msgid "Madrid single ticket"
 msgstr "Разовий квиток у Мадриді"
 
@@ -1493,6 +1542,12 @@ msgstr "Разовий квиток на метро, поїзд і RER"
 
 msgid "Mexico City Metro ride"
 msgstr "Поїздка на метро Мехіко"
+
+msgid "Osaka Metro ticket"
+msgstr "Квиток Osaka Metro"
+
+msgid "Adult, from up to 3 km to over 19 km"
+msgstr "Дорослий, від поїздки до 3 км до поїздки понад 19 км"
 
 msgid "Prague 30-minute ticket"
 msgstr "Празький квиток на 30 хвилин"
@@ -3984,6 +4039,15 @@ msgid ""
 msgstr ""
 "Порожня брукована вулиця з дерев’яними будинками й паперовими парасольками в "
 "Хігашіямі"
+
+msgid "Osaka Castle"
+msgstr "Замок Осаки"
+
+msgid ""
+"A white castle tower with green roofs above a moss-covered stone wall and a "
+"moat"
+msgstr ""
+"Біла вежа замку із зеленими дахами над порослим мохом кам’яним муром і ровом"
 
 msgid "Trains at Ochanomizu, Tokyo"
 msgstr "Поїзди в Очаномідзу, Токіо"

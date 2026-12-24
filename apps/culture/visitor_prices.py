@@ -93,23 +93,23 @@ def load_visitor_prices() -> tuple[int, int]:
     """Make the stored rows match the file. Rows from other files and editors are left alone."""
 
     data = _read()
-    observed_at = date.fromisoformat(data["retrieved"])
-    verified_at = datetime.combine(observed_at, datetime.min.time(), tzinfo=UTC)
+    retrieved = date.fromisoformat(data["retrieved"])
     cities = {
         (city.country.iso2, city.slug): city
         for city in City.objects.filter(is_active=True).select_related("country")
     }
     currencies = {
         link.country_id: link.currency
-        for link in CountryCurrency.objects.current(observed_at)
-        .primary()
-        .select_related("currency")
+        for link in CountryCurrency.objects.current(retrieved).primary().select_related("currency")
     }
     created = existing = 0
     for row in data["prices"]:
         city = cities.get((row["country"], row["city"]))
         if city is None or city.country_id not in currencies:
             continue
+        # A city added later was read on its own day.
+        observed_at = date.fromisoformat(row.get("checked", data["retrieved"]))
+        verified_at = datetime.combine(observed_at, datetime.min.time(), tzinfo=UTC)
         currency = currencies[city.country_id]
         category = TypicalPriceCategory(row["category"])
         low, high = _amounts(row, minor_units=currency.minor_units)

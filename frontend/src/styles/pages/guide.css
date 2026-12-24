@@ -89,6 +89,17 @@
   }
 }
 
+/* In two columns a fifth picture takes the whole last row. */
+@media (max-width: 28rem), (min-width: 40rem) and (max-width: 63.99rem) {
+  .qa-country-gallery__grid > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .qa-country-gallery__grid > li:last-child:nth-child(odd) .qa-country-photo__frame {
+    aspect-ratio: 16 / 9;
+  }
+}
+
 /* One large picture leads, one wide picture answers it, two small ones close the page spread. */
 @media (min-width: 64rem) {
   .qa-country-gallery__grid {
@@ -108,11 +119,12 @@
     aspect-ratio: auto;
   }
 
-  .qa-country-gallery__grid > li:nth-child(2) {
+  /* Of five pictures the second stays small, so four of them fill the page beside the first. */
+  .qa-country-gallery__grid > li:nth-child(2):not(:nth-last-child(4)) {
     grid-column: 2 / -1;
   }
 
-  .qa-country-gallery__grid > li:nth-child(2) .qa-country-photo__frame {
+  .qa-country-gallery__grid > li:nth-child(2):not(:nth-last-child(4)) .qa-country-photo__frame {
     aspect-ratio: 16 / 9;
   }
 }

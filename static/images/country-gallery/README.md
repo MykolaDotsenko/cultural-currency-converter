@@ -12,6 +12,7 @@ Every file here is a derivative of a Wikimedia Commons photograph: cropped to 4:
 | FI | Karelian pasties | Apinanaivot | CC0 | [original](https://commons.wikimedia.org/wiki/File:Karjalanpiirakka_in_a_supermarket.jpg) |
 | JP | Shibuya Crossing, Tokyo | Benh LIEU SONG | CC BY-SA 2.0 | [original](https://commons.wikimedia.org/wiki/File:Tokyo_Shibuya_Scramble_Crossing_2018-10-09.jpg) |
 | JP | Higashiyama, Kyoto | Basile Morin | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Pedestrian_road_with_pavements_and_paper_umbrellas%2C_Higashiyama-ku%2C_Kyoto%2C_Japan%2C_early_morning.jpg) |
+| JP | Osaka Castle | Otto Domes | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Osaka_Castle_Japan.jpg) |
 | JP | Trains at Ochanomizu, Tokyo | Kabelleger / David Gubler | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Tokyo_Metro_and_JR_East_at_Ochanomizu%2C_Tokyo.jpg) |
 | JP | Ramen in Utsunomiya | nagi usano | CC BY 4.0 | [original](https://commons.wikimedia.org/wiki/File:%E5%AE%87%E9%83%BD%E5%AE%AE_%E5%AE%87%E5%91%B3%E5%AE%B6_%2855139022710%29.jpg) |
 | US | Lower Manhattan, New York | King of Hearts | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Lower_Manhattan_from_Brooklyn_May_2015_panorama.jpg) |

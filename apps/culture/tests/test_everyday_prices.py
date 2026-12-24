@@ -70,7 +70,7 @@ def test_every_price_names_its_source_and_licence(places):
 
 def test_each_basket_can_be_worked_out_again():
     baskets = [row for row in STATISTICS["prices"] if row["category"] == "groceries"]
-    assert len(baskets) == 8
+    assert len(baskets) == 10
     for row in baskets:
         total = sum(
             Decimal(part["price"]) / Decimal(part["holds"]) * BASKET[thing]
@@ -84,6 +84,8 @@ def test_each_basket_can_be_worked_out_again():
 def test_prices_stand_where_they_were_observed(places):
     assert _price("GB", "coffee").amount_high == Decimal("3.49")
     assert _price("JP", "casual_meal", "tokyo").amount_low == Decimal(624)
+    assert _price("JP", "casual_meal", "kyoto").amount_low == Decimal(804)
+    assert _price("JP", "coffee", "osaka").amount_low == Decimal(345)
     assert _price("UA", "transit", "kyiv").amount_low == Decimal(30)
     assert _price("CZ", "transit", "prague").amount_high == Decimal(39)
     # A country average never pretends to come from its city.

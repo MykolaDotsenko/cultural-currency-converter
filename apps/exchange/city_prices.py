@@ -10,6 +10,7 @@ from decimal import Decimal
 from django.db.models import Prefetch, Q
 
 from apps.common.country_text import local_name
+from apps.countries.main_city import main_city_slug
 from apps.countries.models import City, CountryCurrency, Currency
 from apps.culture.models import TypicalPrice
 from apps.culture.price_quality import MAX_PRICE_KINDS, PRICE_CONTEXT_MAX_AGE
@@ -71,9 +72,12 @@ def priced_cities(*, as_of: date) -> dict[str, PricedCity]:
 
 
 def city_for_country(cities: dict[str, PricedCity], country_code: str) -> str:
-    """The first priced city of a country, so a country chosen elsewhere can open these pages."""
+    """The main priced city of a country, so a country chosen elsewhere can open these pages."""
 
     prefix = f"{country_code.strip().upper()}:"
+    main = prefix + main_city_slug(country_code)
+    if main in cities:
+        return main
     return next((token for token in cities if token.startswith(prefix)), "")
 
 
