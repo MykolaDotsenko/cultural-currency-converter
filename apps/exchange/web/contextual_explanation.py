@@ -23,6 +23,8 @@ from apps.exchange.ai.packet_tokens import (
 )
 from apps.exchange.ai_quota import AIQuotaSurface, consume_ai_quota
 from apps.exchange.web.common import is_htmx
+from apps.measurement.counting import note
+from apps.measurement.models import Event
 
 ServiceFactory = Callable[[], Any]
 
@@ -121,6 +123,7 @@ def _contextual_explanation_view(
                 )
                 for fact_id in insight.supporting_fact_ids
             }
+            note(request, Event.AI_ANSWER)
             explanation = {
                 "result": delivery.result,
                 "cache_status": delivery.cache_status,

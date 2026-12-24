@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% load i18n l10n vite %}
+{% block title %}
+  {% translate "Is the site useful? · Cultural Currency Converter" %}
+{% endblock %}
+{% block head_meta %}
+  <meta name="robots" content="noindex, nofollow">
+  {% vite_asset "frontend/src/styles/pages/measurement.css" %}
+{% endblock %}
+{% block content %}
+  <div class="qa-measure">
+    <header>
+      <h1>{% translate "Is the site useful?" %}</h1>
+      <p class="qa-foundation-lede">
+        {{ report.start|date:"j E" }} – {{ report.end|date:"j E Y" }}.
+        {% translate "These are counts of actions, not of people." %}
+      </p>
+      <nav aria-label="{% translate 'Period' %}">
+        <ul class="qa-measure__periods">
+          {% for period in periods %}
+            <li>
+              <a href="?days={{ period }}"
+                 {% if period == days %}aria-current="page"{% endif %}>
+                {% blocktranslate trimmed count number=period %}
+                  {{ number }} day
+                {% plural %}
+                  {{ number }} days
+                {% endblocktranslate %}
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      </nav>
+      {% if not enabled %}
+        <p class="qa-measure__note">
+          {% translate "Counting is off. Set PRODUCT_MEASUREMENT_ENABLED to true to start it." %}
+        </p>
+      {% endif %}
+    </header>
+    {% if report.empty %}
+      <p>{% translate "Nothing has been counted in this period yet." %}</p>
+    {% else %}
+      <section aria-labelledby="measure-figures-title">
+        <h2 id="measure-figures-title" class="sr-only">{% translate "Three questions" %}</h2>
+        <dl class="qa-measure__figures">
+          {% for figure in figures %}
+            <div>
+              <dt>{{ figure.title }}</dt>
+              <dd>
+                {% if figure.ratio.per_hundred is None %}
+                  <strong class="qa-measure__few">{% translate "Too few yet" %}</strong>
+                {% else %}
+                  <strong>{{ figure.ratio.per_hundred }}</strong>
+                {% endif %}
+                <span>{{ figure.meaning }}</span>
+                <small>
+                  {% blocktranslate trimmed with part=figure.ratio.part whole=figure.ratio.whole %}
+                    {{ part }} for {{ whole }}
+                  {% endblocktranslate %}
+                </small>
+              </dd>
+            </div>
+          {% endfor %}
+        </dl>
+        <p class="qa-measure__note">
+          {% blocktranslate trimmed %}
+            We show a share only from {{ enough }} upwards. One person can visit or save several times, so a figure can pass 100.
+          {% endblocktranslate %}
+        </p>
+      </section>
+      <section aria-labelledby="measure-visits-title">
+        <h2 id="measure-visits-title">{% translate "Visits each day" %}</h2>
+        <figure class="qa-measure__chart">
+          <figcaption>
+            {% blocktranslate trimmed %}
+              The busiest day had {{ most }}.
+            {% endblocktranslate %}
+          </figcaption>
+          {% localize off %}
+            <svg viewBox="0 0 {{ chart_width }} {{ chart_height }}"
+                 preserveAspectRatio="none"
+                 role="img"
+                 aria-labelledby="measure-visits-title">
+              {% for bar in bars %}
+                <g>
+                <title>{% localize on %}{{ bar.day|date:"j E" }}: {{ bar.total }}{% endlocalize %}</title>
+                <rect class="qa-measure__hit" x="{{ bar.x }}" y="0" width="{{ column_width }}" height="{{ chart_height }}" />
+                <rect class="qa-measure__bar" x="{{ bar.x }}" y="{{ bar.y }}" width="{{ bar_width }}" height="{{ bar.height }}" />
+                </g>
+              {% endfor %}
+            </svg>
+          {% endlocalize %}
+          <div class="qa-measure__axis" aria-hidden="true">
+            <span>{{ report.start|date:"j E" }}</span>
+            <span>{{ report.end|date:"j E" }}</span>
+          </div>
+        </figure>
+        <details class="qa-measure__days">
+          <summary>{% translate "The same numbers in a table" %}</summary>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{% translate "Day" %}</th>
+                <th scope="col">{% translate "Visits" %}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for bar in bars %}
+                <tr>
+                  <th scope="row">{{ bar.day|date:"j E" }}</th>
+                  <td>{{ bar.total }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </details>
+      </section>
+      <section aria-labelledby="measure-all-title">
+        <h2 id="measure-all-title">{% translate "Everything we count" %}</h2>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{% translate "Action" %}</th>
+              <th scope="col">{% translate "Now" %}</th>
+              <th scope="col">{% translate "Period before" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+              <tr>
+                <th scope="row">{{ row.label }}</th>
+                <td>{{ row.total }}</td>
+                <td>{{ row.before }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+    {% endif %}
+  </div>
+{% endblock %}

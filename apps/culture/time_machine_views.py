@@ -21,6 +21,8 @@ from apps.culture.time_machine_presentation import (
     friend_question_component,
     trip_url,
 )
+from apps.measurement.counting import note
+from apps.measurement.models import Event
 
 
 @require_GET
@@ -46,6 +48,7 @@ def time_machine(request: HttpRequest) -> HttpResponse:
                 context["question"] = question
                 context["featured_stops"] = featured_stop_components()
             else:
+                note(request, Event.THEN_AND_NOW)
                 context["trip"] = build_trip_component(
                     trip, to=data["to"], guess=_guess(request.GET.get("guess", ""))
                 )

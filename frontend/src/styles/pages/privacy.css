@@ -1,0 +1,75 @@
+/* Loaded only by /privacy/. */
+.qa-privacy {
+  display: grid;
+  max-inline-size: 44rem;
+  gap: clamp(2.5rem, 7vw, 4rem);
+  padding-block-end: clamp(2rem, 6vw, 4rem);
+}
+
+.qa-privacy > * {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--qa-space-4);
+}
+
+.qa-shell .qa-privacy :is(h1, h2, p, ul, dl, dd) {
+  margin: 0;
+}
+
+.qa-shell .qa-privacy h1 {
+  font-size: clamp(2.4rem, 6.5vw, 4.4rem);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.qa-shell .qa-privacy h2 {
+  font-size: clamp(1.6rem, 3.4vw, 2.2rem);
+  line-height: 1.15;
+}
+
+.qa-shell .qa-privacy :is(section p, li, dd) {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.qa-privacy ul {
+  display: grid;
+  gap: var(--qa-space-3);
+  padding-inline-start: 1.2em;
+  list-style: disc;
+}
+
+.qa-privacy li::marker {
+  color: var(--color-brand);
+}
+
+.qa-privacy .qa-privacy__events {
+  gap: var(--qa-space-1) var(--qa-space-8);
+}
+
+.qa-privacy__choice {
+  display: grid;
+  justify-items: start;
+  gap: var(--qa-space-3);
+}
+
+.qa-privacy__cookies > div {
+  display: grid;
+  gap: 0 var(--qa-space-6);
+  padding-block: var(--qa-space-3);
+  border-block-start: 1px solid var(--color-border-subtle);
+}
+
+.qa-privacy__cookies dt {
+  font-weight: 650;
+}
+
+@media (min-width: 40rem) {
+  .qa-privacy .qa-privacy__events {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .qa-privacy__cookies > div {
+    grid-template-columns: 10rem minmax(0, 1fr);
+  }
+}

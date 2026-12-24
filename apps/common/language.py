@@ -14,6 +14,8 @@ from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 from django.utils.cache import patch_vary_headers
 from django.utils.translation import get_language
 
+from apps.common.navigation import from_inside, opens_page
+
 LANGUAGE_COOKIE = "language"
 _ONE_YEAR = 60 * 60 * 24 * 365
 _DEFAULT = settings.LANGUAGE_CODE
@@ -73,14 +75,13 @@ class RememberLanguageMiddleware:
         self.get_response = get_response
 
     def __call__(self, request: HttpRequest) -> HttpResponse:
-        # Only opening a page counts. Pictures, fragments and forms follow the page around them.
-        if request.method != "GET" or request.headers.get("Sec-Fetch-Dest") != "document":
+        if not opens_page(request):
             return self.get_response(request)
         remembered = request.COOKIES.get(LANGUAGE_COOKIE, "")
-        inside = request.headers.get("Sec-Fetch-Site") == "same-origin"
+        inside = from_inside(request)
         if request.path == "/" and not request.GET and not inside and remembered in _PREFIXED:
             response: HttpResponse = HttpResponseRedirect(address_in("/", remembered))
-            patch_vary_headers(response, ["Cookie", "Sec-Fetch-Site"])
+            patch_vary_headers(response, ["Cookie", "Sec-Fetch-Site", "Referer"])
             response["Cache-Control"] = "private, no-store"
             return response
 

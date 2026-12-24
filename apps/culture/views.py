@@ -54,6 +54,8 @@ from apps.culture.services import build_destination_context
 from apps.culture.story import compose_story
 from apps.culture.time_machine_presentation import daily_trip_component
 from apps.exchange.ai_quota import AIQuotaSurface, consume_ai_quota
+from apps.measurement.counting import note
+from apps.measurement.models import Event
 from apps.media.models import MediaRole
 from apps.media.presentation import (
     select_media_for_display,
@@ -92,6 +94,7 @@ def country_money_profile(request: HttpRequest, country_code: str) -> HttpRespon
         )
     if profile is None:
         raise Http404("Reviewed country money context is not available.")
+    note(request, Event.GUIDE)
     return render(
         request,
         "pages/country_money_profile.html",
@@ -183,6 +186,7 @@ def city_money_profile(
             },
         )
 
+    note(request, Event.GUIDE)
     return render(
         request,
         "pages/city_money_profile.html",

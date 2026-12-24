@@ -1,0 +1,141 @@
+/* Loaded only by /measurement/, the owner's page. */
+.qa-measure {
+  display: grid;
+  gap: clamp(2.5rem, 6vw, 4rem);
+}
+
+.qa-measure > * {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--qa-space-4);
+}
+
+.qa-shell .qa-measure :is(h1, h2, p, ul, dl, dd, figure) {
+  margin: 0;
+}
+
+.qa-shell .qa-measure h2 {
+  font-size: var(--text-heading-2);
+}
+
+.qa-measure__periods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qa-space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.qa-measure__periods a {
+  display: inline-flex;
+  min-block-size: 2.75rem;
+  align-items: center;
+  padding-inline: var(--qa-space-4);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-pill);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.qa-measure__periods a[aria-current] {
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-inverse);
+}
+
+.qa-measure__note,
+.qa-measure figcaption,
+.qa-measure__axis,
+.qa-measure small {
+  color: var(--color-muted);
+  font-size: var(--text-body-sm);
+}
+
+.qa-measure__figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: var(--qa-space-6);
+}
+
+.qa-measure__figures > div {
+  padding-block-start: var(--qa-space-4);
+  border-block-start: 2px solid var(--color-brand);
+}
+
+.qa-measure__figures dt {
+  font-weight: 650;
+}
+
+.qa-measure__figures dd {
+  display: grid;
+  gap: var(--qa-space-1);
+}
+
+.qa-measure__figures strong {
+  font-family: var(--font-display);
+  font-size: clamp(2.8rem, 7vw, 4.2rem);
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.qa-measure__figures .qa-measure__few {
+  font-size: 1.75rem;
+  line-height: 2.2;
+}
+
+.qa-measure__chart {
+  display: grid;
+  gap: var(--qa-space-2);
+}
+
+.qa-measure__chart svg {
+  display: block;
+  inline-size: 100%;
+  block-size: clamp(9rem, 24vw, 16rem);
+  border-block-end: 1px solid var(--color-border-control);
+}
+
+.qa-measure__hit {
+  fill: transparent;
+}
+
+.qa-measure__bar {
+  fill: var(--color-brand);
+}
+
+.qa-measure g:hover .qa-measure__bar {
+  fill: var(--color-brand-hover);
+}
+
+.qa-measure__axis {
+  display: flex;
+  justify-content: space-between;
+}
+
+.qa-measure__days summary {
+  min-block-size: 2.75rem;
+  align-content: center;
+  cursor: pointer;
+}
+
+.qa-measure table {
+  inline-size: 100%;
+  max-inline-size: 44rem;
+  border-collapse: collapse;
+}
+
+.qa-measure :is(th, td) {
+  padding: var(--qa-space-3) var(--qa-space-3) var(--qa-space-3) 0;
+  border-block-end: 1px solid var(--color-border-subtle);
+  text-align: start;
+  vertical-align: baseline;
+}
+
+.qa-measure tbody th {
+  font-weight: 400;
+}
+
+.qa-measure :is(td, th:not(:first-child)) {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}

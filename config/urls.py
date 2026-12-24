@@ -84,6 +84,7 @@ from apps.exchange.views import (
     where_further,
     where_working_time,
 )
+from apps.measurement.views import measurement, privacy, set_counting
 from apps.travel.camera_web import add_confirmed_camera_spend, camera_scan_saved_scenario
 from apps.travel.cover_web import trip_cover, trip_cover_picture
 from apps.travel.device_trip_web import (
@@ -197,6 +198,9 @@ urlpatterns += i18n_patterns(
         name="same_amount_destinations",
     ),
     path("how-it-works/", how_it_works, name="how_it_works"),
+    path("privacy/", privacy, name="privacy"),
+    path("privacy/counting/", set_counting, name="set_counting"),
+    path("measurement/", measurement, name="measurement"),
     path("money-feel/", money_feel, name="money_feel"),
     path("money-feel/picture.jpg", money_feel_picture, name="money_feel_picture"),
     path("enough/", is_it_enough, name="is_it_enough"),

@@ -44,6 +44,8 @@ from apps.culture.trip_in_year_presentation import (
     build_trip_in_year_picture,
 )
 from apps.exchange.api_quota import client_address
+from apps.measurement.counting import note
+from apps.measurement.models import Event
 
 logger = logging.getLogger("cultural_currency.security")
 
@@ -81,6 +83,8 @@ def trip_in_year(request: HttpRequest) -> HttpResponse:
         if view is None:
             context["unavailable"] = _without_rates(form.cleaned_data)
         else:
+            if asked:
+                note(request, Event.THEN_AND_NOW)
             component = build_trip_in_year_component(view)
             context["trip"] = component
             context["share_url"] = request.build_absolute_uri(component["url"])
@@ -127,6 +131,8 @@ def family_sum(request: HttpRequest) -> HttpResponse:
     context: dict[str, Any] = {"form": form, "example": not asked}
     status = 200
     if form.is_valid():
+        if asked:
+            note(request, Event.THEN_AND_NOW)
         context["family"] = build_family_sum_component(_family(form.cleaned_data))
         context["words_form"] = FamilyWordsForm(initial=form.data)
     else:

@@ -21,6 +21,10 @@ const sharePlacesStyles = fileURLToPath(
   new URL("./src/styles/pages/share-places.css", import.meta.url),
 );
 const shoppingStyles = fileURLToPath(new URL("./src/styles/pages/shopping.css", import.meta.url));
+const privacyStyles = fileURLToPath(new URL("./src/styles/pages/privacy.css", import.meta.url));
+const measurementStyles = fileURLToPath(
+  new URL("./src/styles/pages/measurement.css", import.meta.url),
+);
 const enoughStyles = fileURLToPath(new URL("./src/styles/pages/enough.css", import.meta.url));
 const usualDayStyles = fileURLToPath(new URL("./src/styles/pages/usual-day.css", import.meta.url));
 const moneyFeelStyles = fileURLToPath(
@@ -83,6 +87,8 @@ export default defineConfig(({ command }) => ({
         "page-enough": enoughStyles,
         "page-guide": guideStyles,
         "page-how-it-works": howItWorksStyles,
+        "page-measurement": measurementStyles,
+        "page-privacy": privacyStyles,
         "page-money-feel": moneyFeelStyles,
         "page-plan": planStyles,
         "page-price-check": priceCheckStyles,

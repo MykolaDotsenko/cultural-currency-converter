@@ -55,7 +55,7 @@ The address `…onrender.com` works, but an own domain is worth buying before th
 1. **Friends, 10–20 people.** Ask what they think the site does after five seconds. Fix the first screen if they say only "a converter".
 2. **Ukrainian communities abroad.** A smaller, warmer audience, and few similar tools speak the language.
 3. **People who like history and data.** One finding with its source, such as "What 100 markkaa bought in 1963", and the link below it.
-4. **Product Hunt and Hacker News**, once the site no longer sleeps and measurement (T-17) works.
+4. **Product Hunt and Hacker News**, once the site no longer sleeps and measurement is on.
 5. **Guides and bloggers**, one page at a time: the city they write about.
 
 Read the rules of a community before posting. Say that you made the product.
@@ -80,4 +80,4 @@ Read the rules of a community before posting. Say that you made the product.
 
 ## What to measure
 
-After T-17: how many first visitors finish a conversion or a trip in time, how many open a second page, how many share a card, and how many come back within a month. Until then, count only what Search Console shows.
+With [measurement](01_PRODUCT_SPEC.md#product-measurement) on: how many first conversions, answers about another year and shared pictures come for every 100 visits, and how many saved plans are opened again. We count actions, so we cannot say how many people return. Search Console shows what they searched for.

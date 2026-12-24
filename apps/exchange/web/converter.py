@@ -46,6 +46,7 @@ from apps.exchange.web.common import is_history_restore, is_htmx
 from apps.exchange.web.enough import result_enough
 from apps.exchange.web.look_next import result_look_next
 from apps.exchange.web.usual_day import result_day
+from apps.measurement.counting import note_conversion
 from apps.travel.home import build_returning_trip_home
 
 logger = logging.getLogger("cultural_currency.exchange")
@@ -490,6 +491,8 @@ def converter_view(
 
     if request.method == "POST" and not is_htmx(request) and result is not None:
         return redirect(_canonical_conversion_url(form))
+    if result is not None:
+        note_conversion(request)
 
     preserve_previous_result = (
         is_htmx(request)
