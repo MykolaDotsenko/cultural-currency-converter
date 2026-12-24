@@ -36,7 +36,7 @@ from apps.culture.price_list import price_amounts_text
 from apps.culture.services import TypicalPriceContext
 from apps.culture.trip_in_year_presentation import photo_file
 
-_BRAND = gettext_lazy("Cultural Currency")
+_BRAND = gettext_lazy("Cultural Currency Converter")
 _YEAR = re.compile(r"[12][0-9]{3}")
 
 

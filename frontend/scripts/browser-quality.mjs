@@ -410,7 +410,7 @@ async function assertKeyboardFocus(page, surfaceName) {
     // One native keyboard order for every Quiet Atlas shell, independent of
     // the visual mobile reflow. The wordmark is an accessible home link.
     for (const expectedText of [
-      "Cultural Currency",
+      "Cultural Currency Converter",
       "Convert",
       "Plan",
       "Compare",

@@ -272,7 +272,8 @@ def build_enough_picture(component: dict[str, object]) -> SharePicture:
             % {"component": component["day"], "component_2": component["cost"]},
             covers,
         ),
-        footnote=_("%(note)sEveryday prices, not a promise. Cultural Currency") % {"note": note},
+        footnote=_("%(note)sEveryday prices, not a promise. Cultural Currency Converter")
+        % {"note": note},
         ink=profile.note_hex if profile else DEFAULT_INK,
         currency_code=str(component["currency_code"]),
     )

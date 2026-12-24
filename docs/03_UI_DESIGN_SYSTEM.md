@@ -231,7 +231,9 @@ A shared comparison (`draw_places_picture`) gives every place an equal column: i
 
 ## Brand mark
 
-Three linked Cs stand on a shallow bridge: currency, culture, connection. The letters use the brand green, the bridge the metal accent. In the header the mark stands before the wordmark and is decorative; the link is named by the words. The installed app uses one C on the bridge, because three are unreadable at icon size. The mark is drawn in code (`templates/components/icons/brand_mark.html`), so it stays sharp and follows forced colours. Do not stretch it, recolour it per country or use it as a pattern.
+A coin that is the letter C and a clock, standing on a shallow bridge. One hand points out through the opening of the letter, to another place; the other points up, to another time. That is the slogan in one sign: there and then. The ring uses the brand green, the hands and the bridge the metal accent.
+
+The same mark serves the header, the browser tab, the installed app and the picture of a shared link. It is drawn in code (`templates/components/icons/brand_mark.html`), so it stays sharp and follows forced colours. `scripts/build_brand_images.py` makes the files from the same shape. In the header the mark is decorative; the link is named by the words. Do not stretch it, recolour it per country or use it as a pattern.
 
 ## Responsive design
 

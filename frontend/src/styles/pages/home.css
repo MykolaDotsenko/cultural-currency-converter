@@ -1,0 +1,162 @@
+/* Loaded only by the converter page. */
+
+.qa-shell .qa-home-hero.qa-product-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--qa-space-4) clamp(2rem, 5vw, 4rem);
+  align-items: end;
+  max-inline-size: none;
+}
+
+.qa-shell .qa-home-hero h1 {
+  font-size: clamp(2.15rem, 4.1vw, 3.25rem);
+}
+
+/* The two words of the promise wear the two colours of the mark: a place and a year. */
+.qa-home-hero h1 em {
+  color: var(--color-brand);
+  font-style: normal;
+}
+
+.qa-home-hero h1 em + em {
+  color: var(--qa-accent-metal);
+}
+
+.qa-shell .qa-home-hero .qa-quick-phrase {
+  max-inline-size: 34rem;
+  margin-block-start: var(--qa-space-4);
+}
+
+.qa-then-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  overflow: hidden;
+  padding: var(--qa-space-3) min(var(--qa-space-4), 5%);
+  padding-inline-start: calc(min(5.25rem, 28%) + min(var(--qa-space-4), 5%));
+  border: 1px solid var(--qa-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.qa-then-card__photo {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: min(5.25rem, 28%);
+  block-size: 100%;
+  object-fit: cover;
+  /* Different cameras and decades, one set of prints. */
+  filter: sepia(0.18) saturate(0.85);
+}
+
+.qa-then-card__copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+  gap: var(--qa-space-1);
+}
+
+.qa-shell .qa-then-card .qa-foundation-kicker {
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.qa-then-card__title {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-variant-numeric: lining-nums;
+  font-weight: 450;
+  line-height: 1.15;
+}
+
+.qa-then-card__question {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.qa-then-card:hover .qa-then-card__title {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+@media (min-width: 60rem) {
+  .qa-shell .qa-home-hero.qa-product-intro {
+    grid-template-columns: minmax(0, 1fr) min(25rem, 40%);
+    align-items: stretch;
+  }
+
+  .qa-then-card {
+    min-block-size: 11rem;
+    padding: var(--qa-space-4) min(var(--qa-space-5), 6%);
+    padding-inline-start: calc(min(46%, 11.5rem, 200px) + min(var(--qa-space-5), 6%));
+  }
+
+  .qa-then-card__photo {
+    inline-size: min(46%, 11.5rem, 200px);
+  }
+
+  .qa-then-card__copy {
+    gap: var(--qa-space-2);
+  }
+
+  .qa-then-card__title {
+    font-size: 1.6rem;
+  }
+}
+
+.qa-shell .qa-birth-year {
+  display: grid;
+  overflow: hidden;
+  margin-block-start: var(--qa-space-6);
+  padding: 0;
+}
+
+.qa-shell .qa-birth-year__copy {
+  align-self: center;
+  padding: clamp(1.25rem, 4vw, 2.75rem);
+}
+
+.qa-birth-year__form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  gap: var(--qa-space-3);
+  align-items: end;
+  margin-block-start: var(--qa-space-4);
+}
+
+.qa-landmark-cover--birth {
+  min-block-size: clamp(11rem, 26vw, 20rem);
+}
+
+.qa-landmark-cover--birth .qa-landmark-cover__image {
+  position: absolute;
+  inset: 0;
+}
+
+.qa-landmark-cover--birth .qa-landmark-cover__credit {
+  font-size: 0.68rem;
+}
+
+@media (min-width: 48rem) {
+  .qa-shell .qa-birth-year {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .qa-birth-year > .qa-landmark-cover {
+    order: 1;
+  }
+}
+
+.qa-shell .qa-birth-year__copy .qa-foundation-kicker {
+  margin-block-end: var(--qa-space-2);
+}
+
+.qa-shell .qa-birth-year__copy h2 + p {
+  margin-block-start: var(--qa-space-3);
+}

@@ -1,20 +1,33 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n public_pages vite %}
 {% block title %}
-  {% translate "Cultural Currency Converter" %}
+  {% translate "Cultural Currency Converter: what money buys, there and then" %}
 {% endblock %}
 {% block head_meta %}
   <meta name="description"
-        content="{% translate 'Convert a sum and see what it means there: the rate with its date, what it buys, how people pay and what the same money meant in another year.' %}">
+        content="{% translate 'Convert a sum and see what it buys in another country: everyday prices, cards and tips. Then see what the same money meant in years back to 1960.' %}">
+  <meta property="og:title"
+        content="{% translate 'Your money, there and then.' %}">
+  {% site_details %}
+  {% vite_asset "frontend/src/styles/pages/home.css" %}
 {% endblock %}
 {% block content %}
-  <section class="qa-foundation-intro qa-product-intro"
+  <section class="qa-foundation-intro qa-product-intro qa-home-hero"
            aria-labelledby="converter-page-title">
-    <h1 id="converter-page-title">{% translate "See what your money means there." %}</h1>
-    <p class="qa-foundation-lede">{% translate "The rate, what it buys and how people pay, before you travel." %}</p>
-    {% if not returning_trip_home %}
-      {% include "components/converter/quick_phrase.html" %}
-    {% endif %}
+    <div class="qa-home-hero__words">
+      <h1 id="converter-page-title">
+        {% blocktranslate trimmed %}
+          Your money, <em>there</em> and <em>then</em>.
+        {% endblocktranslate %}
+      </h1>
+      <p class="qa-foundation-lede">
+        {% translate "See what a sum buys in another country today, and what it meant in another year." %}
+      </p>
+      {% if not returning_trip_home %}
+        {% include "components/converter/quick_phrase.html" %}
+      {% endif %}
+    </div>
+    {% include "components/culture/then_postcard.html" %}
   </section>
   {% if returning_trip_home %}
     {% if returning_trip_home.schedule.state == "active" or returning_trip_home.schedule.state == "started" %}

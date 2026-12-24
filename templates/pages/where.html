@@ -3,12 +3,12 @@
 {% block title %}
   {% if where %}
     {% blocktranslate trimmed with title=where.title %}
-      {{ title }} · Cultural Currency
+      {{ title }} · Cultural Currency Converter
     {% endblocktranslate %}
   {% elif dearer %}
-    {% translate "What costs more than at home · Cultural Currency" %}
+    {% translate "What costs more than at home · Cultural Currency Converter" %}
   {% else %}
-    {% translate "Where money goes further · Cultural Currency" %}
+    {% translate "Where money goes further · Cultural Currency Converter" %}
   {% endif %}
 {% endblock %}
 {% block head_meta %}

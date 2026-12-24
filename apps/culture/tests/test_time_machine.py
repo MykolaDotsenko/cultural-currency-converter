@@ -157,6 +157,21 @@ def test_the_home_page_asks_the_same_question_as_the_time_machine(client):
 
 
 @pytest.mark.django_db
+def test_a_country_and_a_year_are_enough_to_travel(client):
+    start = client.get("/").context["birth_year"]["form"]
+    assert start["country"].value() == "FI"
+
+    page = client.get(reverse("time_machine"), {"country": "JP", "year": "1985"})
+    assert page.status_code == 200
+    assert page.context["trip"]["year"] == 1985
+
+    for year in ("1700", "", "soon"):
+        page = client.get(reverse("time_machine"), {"country": "JP", "year": year})
+        assert page.status_code == 400
+        assert page.context["form"].errors["year"]
+
+
+@pytest.mark.django_db
 def test_income_puts_the_sum_against_the_whole_economy(visit):
     _response, text = visit(country="FI", year=1972, amount="100")
     assert "100 markkaa was about 2.8 days of income per person" in text

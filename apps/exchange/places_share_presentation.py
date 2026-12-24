@@ -153,7 +153,7 @@ def build_places_share_card(snapshot: PlacesShareSnapshot) -> PlacesShareCard:
     dates = _dates_line(snapshot.places)
     return PlacesShareCard(
         question=question,
-        title=_("%(question)s · Cultural Currency") % {"question": question},
+        title=_("%(question)s · Cultural Currency Converter") % {"question": question},
         description=f"{sums}. {dates}.",
         amount=amount,
         places=tuple(cards),

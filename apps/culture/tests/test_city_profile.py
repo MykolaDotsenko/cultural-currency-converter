@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from io import StringIO
@@ -207,6 +208,10 @@ def test_city_money_profile_uses_managed_social_preview_metadata(client, seeded_
 
     assert response.status_code == 200
     assert b'property="og:image"' in response.content
+    trail = response.content.decode().split('<script type="application/ld+json">')[1]
+    steps = json.loads(trail.split("</script>")[0])["itemListElement"]
+    assert [step["position"] for step in steps] == [1, 2, 3]
+    assert steps[-1]["item"].endswith(response.request["PATH_INFO"])
     assert b"http://testserver/media/tokyo-social.webp" in response.content
     assert b'name="twitter:card" content="summary_large_image"' in response.content
 

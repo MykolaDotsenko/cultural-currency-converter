@@ -25,7 +25,7 @@ def web_app_manifest(request: HttpRequest) -> HttpResponse:
     payload = {
         "id": "/",
         "name": "Cultural Currency Converter",
-        "short_name": "Cultural Currency",
+        "short_name": "Cultural Currency Converter",
         "description": "Reference currency conversion with reviewed local money context.",
         "start_url": reverse("converter"),
         "scope": "/",

@@ -1161,6 +1161,7 @@ select.qa-native-select {
   .qa-brand__wordmark {
     min-width: 0;
     font-size: 1.12rem;
+    line-height: 1.12;
     overflow-wrap: normal;
     white-space: normal;
   }
@@ -2721,57 +2722,6 @@ details.qa-tool-panel:not([open]) {
       border-color var(--qa-duration-fast) var(--qa-ease-enter),
       color var(--qa-duration-fast) var(--qa-ease-enter);
   }
-}
-
-.qa-daily-trip {
-  display: grid;
-  overflow: hidden;
-  margin-block-start: var(--qa-space-6);
-  padding: 0;
-}
-
-.qa-daily-trip__copy {
-  align-self: center;
-  padding: clamp(1.25rem, 4vw, 2.75rem);
-}
-
-.qa-landmark-cover--daily {
-  min-block-size: clamp(11rem, 26vw, 19rem);
-}
-
-.qa-landmark-cover--daily .qa-landmark-cover__image {
-  position: absolute;
-  inset: 0;
-}
-
-.qa-landmark-cover--daily .qa-landmark-cover__credit {
-  font-size: 0.68rem;
-}
-
-@media (min-width: 48rem) {
-  .qa-daily-trip:has(> .qa-landmark-cover) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .qa-daily-trip > .qa-landmark-cover {
-    order: 1;
-  }
-}
-
-.qa-daily-trip__options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--qa-space-2) var(--qa-space-3);
-  align-items: center;
-  margin: var(--qa-space-4) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.qa-daily-trip__options a {
-  display: inline-block;
-  min-block-size: 2.75rem;
-  align-content: center;
 }
 
 /* A small label needs air before the large heading it introduces. */

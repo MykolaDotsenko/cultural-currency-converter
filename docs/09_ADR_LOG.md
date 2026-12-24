@@ -518,6 +518,23 @@ The product owner asked for the whole product in Ukrainian.
 
 **What the reader must know:** Japan and Korea give the hours of everyone who works full time, not of employees alone. Mexico and Korea report hours worked, not usual hours. Take-home pay is lower than pay before tax, so real people work longer. An average hides low and high pay. The page says all of this.
 
+## ADR-038 — The brand leads with place and time
+
+**Status:** accepted, 24 December 2026. The owner asked for a new first screen, mark, slogan and positioning, and fixed the full name.
+
+**Context:** the first screen promised only "there". The time machine, which we found nowhere else, stood below the converter. A price check, once our strongest claim, is offered by others for more countries. The header had three linked Cs, the app icon had one, and three letters became a smudge in a browser tab.
+
+**Decision:** the slogan is "Your money, there and then." / "Ваші гроші там і тоді." The first screen shows one postcard from the past beside the words. The mark is one C that is also a coin and a clock, on the bridge the app icon already had. The name is always written in full.
+
+- The trip of the day now visits only countries and years for which we hold a photograph of that time. Fewer countries take turns, and every turn shows the past instead of a modern view.
+- The card below the converter asks about the year a person was born. A country and a year are enough; the sum is then a usual one of that year.
+
+**Rejected marks:** two nested Cs, which read as a copyright sign; a plain clock in a ring, which looks like a timer; a globe with hands, too fine for a tab.
+
+**Rejected:** a full-screen photograph with a slogan before the converter. It looks grand once and is in the way every time after.
+
+**Revisit when:** measurements show that people miss the converter, or a name check by a lawyer finds a conflict. We searched the web only.
+
 ## Adding/changing a decision
 
 Create or update an ADR when a change affects a durable project-wide choice.

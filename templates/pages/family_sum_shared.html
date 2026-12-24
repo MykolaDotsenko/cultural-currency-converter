@@ -2,7 +2,7 @@
 {% load country_names i18n vite %}
 {% block title %}
   {% blocktranslate trimmed with then=family.then in_place=family.place|in_place year=family.year %}
-    {{ then }} {{ in_place }}, {{ year }} · Cultural Currency
+    {{ then }} {{ in_place }}, {{ year }} · Cultural Currency Converter
   {% endblocktranslate %}
 {% endblock %}
 {% block head_meta %}

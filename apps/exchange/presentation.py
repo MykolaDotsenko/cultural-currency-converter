@@ -21,7 +21,11 @@ from apps.countries.scene_presentation import (
 )
 from apps.countries.theme_profiles import country_theme_key, country_theme_profile
 from apps.culture.currency_stories import CurrencyStories, currency_stories
-from apps.culture.time_machine_presentation import conversion_time_link, daily_trip_component
+from apps.culture.time_machine_presentation import (
+    birth_year_component,
+    conversion_time_link,
+    daily_trip_component,
+)
 from apps.exchange.ai.intents import available_explanation_intents
 from apps.exchange.budget_presentation import build_budget_component
 from apps.exchange.budget_snapshot import build_budget_context_snapshot_token
@@ -591,10 +595,14 @@ def build_converter_context(
     money_context: MoneyContext | None = None,
     planning_context: MoneyContext | None = None,
 ) -> dict[str, object]:
+    daily_trip = daily_trip_component(timezone.localdate())
     return {
         "form": form,
         "country_scenes": build_country_scene_map(),
-        "daily_trip": daily_trip_component(timezone.localdate()),
+        "daily_trip": daily_trip,
+        "birth_year": birth_year_component(
+            _selected_value(form, "source_country"), seen=str(daily_trip["country_code"])
+        ),
         "studio_scenes": landmarks_of_the_day(timezone.localdate(), 4),
         "source": _selection_context(form, "source"),
         "destination": _selection_context(form, "destination"),

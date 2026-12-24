@@ -12,8 +12,9 @@
     <meta name="theme-color"
           content="{% if chosen_theme == 'light' %}#f5f2eb{% else %}#111513{% endif %}"
           media="(prefers-color-scheme: dark)">
-    <meta name="application-name" content="Cultural Currency">
+    <meta name="application-name" content="Cultural Currency Converter">
     <link rel="manifest" href="{% url 'web_app_manifest' %}">
+    <link rel="icon" type="image/svg+xml" href="{% static 'pwa/icon.svg' %}">
     <link rel="icon"
           type="image/png"
           sizes="192x192"
@@ -21,13 +22,15 @@
     <link rel="apple-touch-icon"
           sizes="192x192"
           href="{% static 'pwa/icon-192.png' %}">
-    <title>
-      {% block title %}
-        {% translate "Cultural Currency Converter" %}
-      {% endblock %}
-    </title>
-    {% canonical_link %}
-    {% block head_meta %}{% endblock %}
+    {% link_preview %}
+      <title>
+        {% block title %}
+          {% translate "Cultural Currency Converter" %}
+        {% endblock %}
+      </title>
+      {% canonical_link %}
+      {% block head_meta %}{% endblock %}
+    {% endlink_preview %}
     <meta name="htmx-config" content='{"includeIndicatorStyles": false}'>
     {% vite_asset "frontend/src/app.ts" %}
   </head>
@@ -45,9 +48,9 @@
       <div class="qa-shell__frame qa-shell__header-inner">
         <a class="qa-brand"
            href="{% url 'converter' %}"
-           aria-label="{% translate 'Cultural Currency — open converter' %}">
+           aria-label="{% translate 'Cultural Currency Converter — open converter' %}">
           {% include "components/icons/brand_mark.html" %}
-          <span class="qa-brand__wordmark">{% translate "Cultural Currency" %}</span>
+          <span class="qa-brand__wordmark">{% translate "Cultural Currency Converter" %}</span>
         </a>
         <nav class="qa-primary-nav"
              aria-label="{% translate 'Primary navigation' %}">
@@ -108,7 +111,7 @@
     </main>
     <footer class="qa-shell__footer">
       <div class="qa-shell__frame qa-shell__footer-inner">
-        <p>{% translate "Convert money. Understand local value. Discover culture." %}</p>
+        <p>{% translate "Your money, there and then." %}</p>
         <p>
           <a class="qa-header-link"
              href="{% url 'how_it_works' %}">{% translate "How it works" %}</a>

@@ -16,7 +16,7 @@ _CARD = SharePicture(
     title="Grandmother\u2019s first pay: 80 000 lire",
     figure="\u20ac1030",
     lines=("is about what it buys in today\u2019s shops.",),
-    footnote="An estimate. Cultural Currency",
+    footnote="An estimate. Cultural Currency Converter",
     ink="#3d2418",
     currency_code="EUR",
 )

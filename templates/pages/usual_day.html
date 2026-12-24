@@ -3,10 +3,10 @@
 {% block title %}
   {% if usual_day %}
     {% blocktranslate trimmed with in_name=usual_day.home.name|in_place name_2=usual_day.there.name|local_name %}
-      Your usual day {{ in_name }} and {{ name_2 }} · Cultural Currency
+      Your usual day {{ in_name }} and {{ name_2 }} · Cultural Currency Converter
     {% endblocktranslate %}
   {% else %}
-    {% translate "Your usual day, there · Cultural Currency" %}
+    {% translate "Your usual day, there · Cultural Currency Converter" %}
   {% endif %}
 {% endblock %}
 {% block head_meta %}

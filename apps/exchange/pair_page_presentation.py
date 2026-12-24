@@ -186,9 +186,9 @@ def build_pair_picture(pair: CurrencyPair, component: dict[str, object]) -> Shar
         else _("%(component)s in") % {"component": component["amount"]},
         figure=str(rate["result"]) if rate else str(component["city"]),
         lines=(heading, *examples) if examples else (),
-        footnote=_("At %(rate)s. Cultural Currency") % {"rate": rate["when"]}
+        footnote=_("At %(rate)s. Cultural Currency Converter") % {"rate": rate["when"]}
         if rate
-        else _("Cultural Currency"),
+        else _("Cultural Currency Converter"),
         ink=profile.note_hex if profile else DEFAULT_INK,
         currency_code=pair.quote.code,
         photo=photo.file if photo else None,

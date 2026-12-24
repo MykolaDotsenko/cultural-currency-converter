@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% load country_names engraving i18n travel_notices vite %}
+{% load country_names engraving i18n public_pages travel_notices vite %}
 {% block title %}
   {% if country_profile %}
-    {% blocktranslate trimmed with country_name=country_profile.country_name|local_name %}
-      {{ country_name }} money guide · Cultural Currency Converter
+    {% blocktranslate trimmed with in_country=country_profile.country_name|in_place %}
+      Money {{ in_country }}: prices and how to pay · Cultural Currency Converter
     {% endblocktranslate %}
   {% else %}
     {% translate "Country money guide · Cultural Currency Converter" %}
@@ -28,6 +28,10 @@
   {% endif %}
   {% include "components/media/social_preview_meta.html" %}
   {% if country_profile %}
+    {% url 'explore' as explore_url %}
+    {% url 'country_money_profile' country_code=country_profile.country_code as country_url %}
+    {% translate "Explore" as explore_name %}
+    {% page_trail explore_name explore_url country_profile.country_name|local_name country_url %}
     {% vite_asset "frontend/src/styles/pages/guide.css" %}
   {% endif %}
 {% endblock %}

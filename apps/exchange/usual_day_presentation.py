@@ -190,7 +190,7 @@ def build_usual_day_picture(component: dict[str, object]) -> SharePicture:
             *((there["local_total"],) if there["local_total"] else ()),
         ),
         footnote=_(
-            "%(rate_note)sEveryday prices, not a full budget: no hotel, no rent. Cultural Currency"
+            "%(rate_note)sEveryday prices, not a full budget: no hotel, no rent. Cultural Currency Converter"
         )
         % {"rate_note": rate_note},
         ink=profile.note_hex if profile else DEFAULT_INK,

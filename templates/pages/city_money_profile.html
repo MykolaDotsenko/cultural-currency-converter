@@ -1,17 +1,22 @@
 {% extends "base.html" %}
-{% load counts country_names engraving i18n travel_notices vite %}
+{% load country_names counts engraving i18n public_pages travel_notices vite %}
 {% block title %}
   {% if city_profile %}
-    {% blocktranslate trimmed with scope_label=city_profile.scope_label|local_name %}
-      {{ scope_label }} money profile · Cultural Currency Converter
+    {% blocktranslate trimmed with in_city=city_profile.city_name|in_place %}
+      Prices {{ in_city }} and how to pay · Cultural Currency Converter
     {% endblocktranslate %}
   {% else %}
     {% translate "City money guide · Cultural Currency Converter" %}
   {% endif %}
 {% endblock %}
 {% block head_meta %}
-  <meta name="description"
-        content="{% translate 'What everyday things cost in' %} {% if city_profile %}{{ city_profile.scope_label|local_name }}{% else %}{% translate 'this city' %}{% endif %} {% translate 'and how to pay, each with its date and source.' %}">
+  {% translate "What everyday things cost and how to pay, each with its date and source." as meta_description %}
+  {% if city_profile %}
+    {% blocktranslate trimmed with in_city=city_profile.city_name|in_place asvar meta_description %}
+      What everyday things cost {{ in_city }}, and how people pay there. Every price has its date and source.
+    {% endblocktranslate %}
+  {% endif %}
+  <meta name="description" content="{{ meta_description }}">
   {% if city_profile %}
     <meta property="og:type" content="website">
     {% blocktranslate trimmed with in_scope_label=city_profile.city_name|in_place asvar meta_og_title %}
@@ -23,6 +28,11 @@
   {% endif %}
   {% include "components/media/social_preview_meta.html" %}
   {% if city_profile %}
+    {% url 'explore' as explore_url %}
+    {% url 'country_money_profile' country_code=city_profile.country_code as country_url %}
+    {% url 'city_money_profile' country_code=city_profile.country_code city_slug=city_profile.city_slug as city_url %}
+    {% translate "Explore" as explore_name %}
+    {% page_trail explore_name explore_url city_profile.country_name|local_name country_url city_profile.city_name|local_name city_url %}
     {% vite_asset "frontend/src/styles/pages/guide.css" %}
   {% endif %}
 {% endblock %}

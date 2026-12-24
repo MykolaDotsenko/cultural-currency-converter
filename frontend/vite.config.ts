@@ -50,6 +50,7 @@ const accountEntryStyles = fileURLToPath(
 const notificationStyles = fileURLToPath(
   new URL("./src/styles/pages/notifications.css", import.meta.url),
 );
+const homeStyles = fileURLToPath(new URL("./src/styles/pages/home.css", import.meta.url));
 const askStyles = fileURLToPath(new URL("./src/styles/pages/ask.css", import.meta.url));
 const exploreStyles = fileURLToPath(new URL("./src/styles/pages/explore.css", import.meta.url));
 const whereStyles = fileURLToPath(new URL("./src/styles/pages/where.css", import.meta.url));
@@ -82,6 +83,7 @@ export default defineConfig(({ command }) => ({
         "page-currency-story": currencyStoryStyles,
         "page-enough": enoughStyles,
         "page-guide": guideStyles,
+        "page-home": homeStyles,
         "page-how-it-works": howItWorksStyles,
         "page-money-feel": moneyFeelStyles,
         "page-plan": planStyles,

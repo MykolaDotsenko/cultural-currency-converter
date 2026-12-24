@@ -3,10 +3,10 @@
 {% block title %}
   {% if check %}
     {% blocktranslate trimmed with paid=check.paid what=check.what in_city=check.city|in_place %}
-      {{ paid }} for {{ what }} {{ in_city }} · Cultural Currency
+      {{ paid }} for {{ what }} {{ in_city }} · Cultural Currency Converter
     {% endblocktranslate %}
   {% else %}
-    {% translate "Is this a usual price? · Cultural Currency" %}
+    {% translate "Is this a usual price? · Cultural Currency Converter" %}
   {% endif %}
 {% endblock %}
 {% block head_meta %}

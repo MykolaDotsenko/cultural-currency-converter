@@ -85,7 +85,8 @@ def _loaded_pair_initial(query) -> dict[str, str]:
         initial[f"{side}_country"] = country_code if associated.exists() else ""
 
     # A link names a place, not a sum. An empty field would turn the first press into an error.
-    initial["amount"] = format(round_sum(initial["source_currency"]), "f")
+    if source_currency := initial.get("source_currency"):
+        initial["amount"] = format(round_sum(source_currency), "f")
 
     destination_country = initial.get("destination_country", "")
     city_slug = str(query.get("destination_city_slug") or "").strip().lower()

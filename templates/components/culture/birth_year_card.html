@@ -1,0 +1,26 @@
+{% load i18n %}
+<section class="qa-tool-panel qa-birth-year"
+         aria-labelledby="birth-year-title">
+  {% if birth_year.scene %}
+    {% include "components/country/landmark_cover.html" with scene=birth_year.scene modifier="birth" lazy=True sizes="(min-width: 48rem) 35rem, 100vw" %}
+  {% endif %}
+  <div class="qa-birth-year__copy">
+    <p class="qa-foundation-kicker">{% translate "Time machine" %}</p>
+    <h2 id="birth-year-title">{% translate "What was money worth the year you were born?" %}</h2>
+    <p>{% translate "Pick a country and a year. See what its money is worth today and how far it went." %}</p>
+    <form method="get"
+          action="{% url 'time_machine' %}"
+          class="qa-birth-year__form">
+      <label class="qa-field">
+        <span class="qa-field__label">{{ birth_year.form.country.label }}</span>
+        {{ birth_year.form.country }}
+      </label>
+      <label class="qa-field">
+        <span class="qa-field__label">{{ birth_year.form.year.label }}</span>
+        {{ birth_year.form.year }}
+      </label>
+      <button class="qa-primary-button"
+              type="submit">{% translate "Go back" context "in time" %}</button>
+    </form>
+  </div>
+</section>

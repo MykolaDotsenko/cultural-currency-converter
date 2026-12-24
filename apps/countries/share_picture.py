@@ -464,7 +464,7 @@ def draw_cover_poster(cover: CoverPoster) -> bytes:
                 fill=_SOFT,
             )
     credit_size, rows = _fitted(cover.photo_caption, "text", 450, width, (22, 20, 18), 1)
-    for index, row in enumerate(("Cultural Currency", *reversed(rows))):
+    for index, row in enumerate(("Cultural Currency Converter", *reversed(rows))):
         _write(
             draw,
             (_MARGIN, POSTER_HEIGHT - 52 - index * 28),
@@ -634,7 +634,7 @@ def draw_places_picture(card: PlacesPicture) -> bytes:
     for edge in (_PLACES_PHOTO_HEIGHT, HEIGHT - _PLACES_FOOT_HEIGHT):
         draw.line((0, edge, WIDTH, edge), fill=_GOLD, width=2)
 
-    brand = "Cultural Currency"
+    brand = "Cultural Currency Converter"
     room = WIDTH - 80 - _length(brand, "text", 20, 650) - 40
     foot_size, foot = _fitted(_spelled(card.footnote), "text", 450, room, (20, 19, 18, 17), 1)
     base = HEIGHT - 19
