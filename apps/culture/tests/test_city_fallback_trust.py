@@ -22,7 +22,7 @@ from apps.culture.presentation import build_destination_context_component
 from apps.culture.price_quality import PRICE_CONTEXT_MAX_AGE
 from apps.culture.services import build_destination_context
 
-AS_OF = date(2026, 10, 1)
+AS_OF = date(2026, 12, 24)
 
 
 @pytest.fixture
@@ -50,11 +50,11 @@ def test_national_only_evidence_never_becomes_a_city_price_claim(seeded_context)
     assert context.city_name == "Kyoto"
     assert context.prices
     assert all(price.city_slug == "" for price in context.prices)
-    assert all(price.scope_label == "Japan · national estimate" for price in context.prices)
+    assert all(price.scope_label == "Japan, whole country" for price in context.prices)
 
     component = build_destination_context_component(context, historical=False)
     assert component["prices"]
-    assert all(price["scope"] == "Japan · national estimate" for price in component["prices"])
+    assert all(price["scope"] == "Japan, whole country" for price in component["prices"])
 
     assert build_city_money_profile(country_code="JP", city_slug="kyoto", as_of=AS_OF) is None
 
@@ -102,7 +102,7 @@ def test_wrong_currency_city_anchor_is_excluded_from_context_and_health(seeded_c
         city_slug="tokyo",
     )
     assert len(report) == 1
-    assert report[0].fresh_categories == CITY_COVERAGE_CORE_CATEGORIES
+    assert set(CITY_COVERAGE_CORE_CATEGORIES) <= set(report[0].fresh_categories)
     assert TypicalPriceCategory.OTHER not in report[0].fresh_categories
     assert report[0].coverage_score == 100
 
@@ -111,8 +111,8 @@ def test_wrong_currency_city_anchor_is_excluded_from_context_and_health(seeded_c
 def test_stale_only_city_price_context_fails_closed(seeded_context):
     singapore = City.objects.get(country__iso2="SG", slug="singapore")
     stale_date = AS_OF - PRICE_CONTEXT_MAX_AGE - timedelta(days=1)
-    updated = TypicalPrice.objects.filter(city_ref=singapore).update(observed_at=stale_date)
-    assert updated == 6
+    updated = TypicalPrice.objects.filter(country=singapore.country).update(observed_at=stale_date)
+    assert updated == 7
 
     context = build_destination_context(
         country_code="SG",
@@ -141,7 +141,11 @@ def test_stale_only_city_price_context_fails_closed(seeded_context):
     )
     assert len(report) == 1
     assert report[0].fresh_categories == ()
-    assert report[0].stale_categories == (*CITY_COVERAGE_CORE_CATEGORIES, "taxi", "lodging")
+    assert report[0].stale_categories == (
+        *CITY_COVERAGE_CORE_CATEGORIES,
+        "taxi",
+        "lodging",
+    )
     assert report[0].national_fallback_categories == ()
     assert report[0].coverage_score == 0
 

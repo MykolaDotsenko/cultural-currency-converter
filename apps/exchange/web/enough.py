@@ -17,7 +17,7 @@ from apps.exchange.cache import LatestQuoteGateway
 from apps.exchange.city_prices import (
     PricedCity,
     city_for_country,
-    current_city_prices,
+    place_prices,
     priced_cities,
     resolve_city_token,
 )
@@ -89,7 +89,7 @@ def result_enough(
     home = Currency.objects.filter(code=result.quote.base_currency).first()
     if city is None or home is None or city.currency.code != result.quote.quote_currency:
         return None
-    prices = current_city_prices(city, as_of=as_of)
+    prices = place_prices(city, as_of=as_of)
 
     def answer(days: int) -> EnoughAnswer:
         return is_it_enough(
@@ -137,7 +137,7 @@ def _component(
     except (FxProviderError, ConversionRepresentationError) as exc:
         logger.warning("enough_rate_unavailable", extra={"error_code": exc.__class__.__name__})
         return None
-    prices = current_city_prices(city, as_of=as_of)
+    prices = place_prices(city, as_of=as_of)
     return build_enough_component(
         is_it_enough(
             conversion.output_amount,

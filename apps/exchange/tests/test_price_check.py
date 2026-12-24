@@ -184,7 +184,7 @@ def test_a_national_price_is_labelled_as_one(page):  # noqa: F811
     row.save()
     response, text = page("price_check", there="JP", amount="500", home="EUR", item="museum")
     assert response.context["check"]["is_national"]
-    assert "This is an estimate for the whole of Japan" in text
+    assert "This price is for the whole of Japan" in text
 
 
 def test_an_old_price_is_not_used(page):  # noqa: F811

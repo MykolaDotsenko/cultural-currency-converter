@@ -23,7 +23,7 @@ from apps.exchange.cache import LatestQuoteGateway
 from apps.exchange.city_prices import (
     FAMILIAR_CITIES,
     PricedCity,
-    current_city_prices,
+    place_prices,
     priced_cities,
 )
 from apps.exchange.web.city_rates import rates_from_home
@@ -33,7 +33,8 @@ logger = logging.getLogger("cultural_currency.exchange")
 LatestGatewayFactory = Callable[[], LatestQuoteGateway]
 
 _AMOUNT = Decimal(100)
-_MEAL = "casual_meal"
+# Every country counts another lunch, but everywhere sells the same burger.
+_MEAL = "burger"
 # The page counts down to this year, so its stylesheet names it too.
 EXAMPLE_YEAR = 1971
 # More plates than this stop being countable at a glance.
@@ -78,8 +79,8 @@ def _money_there(*, as_of: date, gateway_factory: LatestGatewayFactory) -> dict[
         "rate_date": rates.quotes[0].effective_date,
         "stale": rates.stale,
     }
-    at_home = current_city_prices(home, as_of=as_of).get(_MEAL)
-    over_there = current_city_prices(there, as_of=as_of).get(_MEAL)
+    at_home = place_prices(home, as_of=as_of).get(_MEAL)
+    over_there = place_prices(there, as_of=as_of).get(_MEAL)
     if at_home is not None and over_there is not None:
         found["meals"] = [_meals(at_home, _AMOUNT, home), _meals(over_there, local, there)]
     context = build_destination_context(

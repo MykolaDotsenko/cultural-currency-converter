@@ -8,6 +8,7 @@ from django.utils import timezone
 
 from apps.countries.models import City, CountryCurrency
 from apps.culture.models import CulturalProfile, TypicalPrice
+from apps.culture.price_quality import MAX_PRICE_KINDS
 from apps.culture.provenance import is_valid_provenance_url
 from apps.culture.services import (
     PRICE_CONTEXT_MAX_AGE,
@@ -224,7 +225,7 @@ def build_explore_destinations(
             converted_amount=Decimal("1"),
             quote_currency=link.currency.code,
             as_of=selected_date,
-            price_limit=8,
+            price_limit=MAX_PRICE_KINDS,
         )
         if context is None:
             continue

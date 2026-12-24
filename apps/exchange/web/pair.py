@@ -14,7 +14,7 @@ from django.views.decorators.http import require_GET
 from apps.countries.share_picture import draw_share_picture, picture_response
 from apps.culture.currency_stories import currency_stories
 from apps.exchange.cache import LatestQuoteGateway
-from apps.exchange.city_prices import current_city_prices, priced_cities
+from apps.exchange.city_prices import place_prices, priced_cities
 from apps.exchange.domain import DEFAULT_SOURCE_POLICY
 from apps.exchange.money_feel import build_money_feel
 from apps.exchange.pair_page import (
@@ -54,7 +54,7 @@ def _page(
     if pair is None:
         raise Http404("There is no page for these currencies.")
     rate = _rate(pair, today=today, gateway_factory=gateway_factory)
-    prices = current_city_prices(
+    prices = place_prices(
         pair.there,
         as_of=today,
         converted_amount=round_sum(pair.base.code) * rate.rate if rate else Decimal(0),

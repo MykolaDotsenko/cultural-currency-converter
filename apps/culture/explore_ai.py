@@ -254,7 +254,7 @@ def build_explore_explanation_packet(
             if price.city_slug:
                 evidence_scope = f"city evidence for {price.city}"
             else:
-                evidence_scope = f"a national estimate for {price.country_name}"
+                evidence_scope = f"a price for the whole country, {price.country_name}"
                 national_fallback_present = True
             amount = format(price.amount_low, "f")
             if price.amount_high is not None:
@@ -273,7 +273,7 @@ def build_explore_explanation_packet(
                 GroundedFact(
                     id="national_fallback",
                     statement=(
-                        "At least one displayed price anchor is explicitly a national estimate, "
+                        "At least one displayed price anchor is for the whole country, "
                         "not city-specific evidence."
                     ),
                 )

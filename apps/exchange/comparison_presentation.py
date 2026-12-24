@@ -157,7 +157,7 @@ def _side_component(
                     "scope_label": line.scope_label,
                     "scope_kind": line.scope.value,
                     "scope_badge": (
-                        "City price" if line.scope.value == "city" else "National estimate"
+                        "City price" if line.scope.value == "city" else "Whole country"
                     ),
                     "scope_is_fallback": bool(
                         side.destination_city_slug and line.scope.value == "national"

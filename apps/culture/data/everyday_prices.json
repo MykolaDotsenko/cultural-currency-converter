@@ -1,0 +1,815 @@
+{
+ "retrieved": "2026-12-24",
+ "files": {
+  "avgprice.csv": {
+   "url": "https://github.com/ONSdigital/cpi-items-actions",
+   "sha256": "6e7fe4397a1e9047f1976f9a5bf935ae73320128c45085f10334e9962d942779"
+  },
+  "metadata.csv": {
+   "url": "https://github.com/ONSdigital/cpi-items-actions",
+   "sha256": "acf33b59a7445bb8b73e8cdf4cd0cff81514d8e81b84d593f0196cdbaa23a025"
+  },
+  "jp.xls": {
+   "url": "https://www.e-stat.go.jp/en/stat-search/file-download?statInfId=000040545258&fileKind=4",
+   "sha256": "152151d8c192a3c05d7e9a8036131e8f89430818b5536e3e733d7626247c89d5"
+  },
+  "ca.json": {
+   "url": "https://www150.statcan.gc.ca/t1/wds/rest/getDataFromCubePidCoordAndLatestNPeriods",
+   "sha256": "bb263afa8c11b6b44346ff43f93c53c7d20876be5c0c17f0c6a53f74fac43209"
+  },
+  "sg.json": {
+   "url": "https://data.gov.sg/api/action/datastore_search?resource_id=d_e9ef18f5c10191a1798c49b7ae88d37f&limit=200",
+   "sha256": "3683c17bd67837d9590fd8fd89249ac82cce5473813ec46046750c53adcfb868"
+  },
+  "ua.json": {
+   "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_PRICE_CHANGE_CONSUMER_GOODS_SERVICE/~/AVG_CONS_PRCS._Z.UA80000000000093317.*.M?lastNObservations=1",
+   "sha256": "b2b46a51308b4656a61bd1bf2d2725590bb79048372c98c4a856ab89ffdcf66e"
+  },
+  "mx.csv": {
+   "url": "https://www.inegi.org.mx/app/preciospromedio/?bs=18A",
+   "sha256": "4ef51f0e12b99de44fcc69fe8f23b0fdf7f1054bbcc381da67079368470d7614"
+  },
+  "cz.csv": {
+   "url": "https://data.csu.gov.cz/api/dotaz/v1/data/vybery/CEN0101NT01?format=CSV",
+   "sha256": "258f9eaa5359b5f4bb7d54b7756e3d37801c5e7516c3dbce72499049cf04c567"
+  },
+  "ch.xlsx": {
+   "url": "https://dam-api.bfs.admin.ch/hub/api/dam/assets/37071026/master",
+   "sha256": "322b1d8e74ae26ee4b1e13bc4ad9f22496d254f8c1ccd5d5ebf245ac217c8752"
+  },
+  "nz.csv": {
+   "url": "https://www.stats.govt.nz/information-releases/selected-price-indexes-november-2026/",
+   "sha256": "2c4dc32dfc26a5d308d6984366e2cb62ff8c5441fc666ba71bab854d6f803bd2"
+  },
+  "bigmac.csv": {
+   "url": "https://raw.githubusercontent.com/TheEconomist/big-mac-data/master/source-data/big-mac-source-data-v2.csv",
+   "sha256": "8d7f1b6019ffdc9c705ab4530d416ae5106863aa2b5dc15c1f0820680a82c322"
+  }
+ },
+ "prices": [
+  {
+   "country": "GB",
+   "city": "",
+   "category": "coffee",
+   "label": "Coffee, takeaway or in a café",
+   "detail": "Average price of a takeaway hot drink and of a café coffee",
+   "amount_low": "3.12",
+   "observed_at": "2026-11-30",
+   "source_name": "Office for National Statistics",
+   "source_url": "https://www.ons.gov.uk/economy/inflationandpriceindices/articles/shoppingpricescomparisontool/latest",
+   "licence": "Open Government Licence v3.0",
+   "amount_high": "3.49"
+  },
+  {
+   "country": "GB",
+   "city": "",
+   "category": "casual_meal",
+   "label": "Main course in a pub or restaurant",
+   "detail": "Average price of a main course, without a drink",
+   "amount_low": "13.92",
+   "observed_at": "2026-11-30",
+   "source_name": "Office for National Statistics",
+   "source_url": "https://www.ons.gov.uk/economy/inflationandpriceindices/articles/shoppingpricescomparisontool/latest",
+   "licence": "Open Government Licence v3.0",
+   "amount_high": "17.24"
+  },
+  {
+   "country": "GB",
+   "city": "",
+   "category": "groceries",
+   "label": "Bag of basic groceries",
+   "detail": "1 litre of milk, 500 g of bread, 1 kg of rice and 12 eggs",
+   "amount_low": "8.34",
+   "observed_at": "2026-11-30",
+   "source_name": "Office for National Statistics",
+   "source_url": "https://www.ons.gov.uk/economy/inflationandpriceindices/articles/shoppingpricescomparisontool/latest",
+   "licence": "Open Government Licence v3.0",
+   "parts": {
+    "milk": {
+     "price": "1.16",
+     "holds": "1.136"
+    },
+    "bread": {
+     "price": "1.34",
+     "holds": "0.8"
+    },
+    "rice": {
+     "price": "1.87",
+     "holds": "0.75"
+    },
+    "eggs": {
+     "price": "3.99",
+     "holds": "12"
+    }
+   }
+  },
+  {
+   "country": "JP",
+   "city": "tokyo",
+   "category": "coffee",
+   "label": "Coffee in a self-service or a classic café",
+   "detail": "Average price of one cup in central Tokyo",
+   "amount_low": "314",
+   "observed_at": "2026-11-30",
+   "source_name": "Statistics Bureau of Japan, Retail Price Survey",
+   "source_url": "https://www.e-stat.go.jp/en/stat-search/file-download?statInfId=000040545258&fileKind=4",
+   "licence": "Government of Japan Standard Terms of Use 2.0 (compatible with CC BY 4.0)",
+   "amount_high": "611"
+  },
+  {
+   "country": "JP",
+   "city": "tokyo",
+   "category": "casual_meal",
+   "label": "Ramen to a fried pork set meal",
+   "detail": "Average prices of the two dishes in central Tokyo",
+   "amount_low": "624",
+   "observed_at": "2026-11-30",
+   "source_name": "Statistics Bureau of Japan, Retail Price Survey",
+   "source_url": "https://www.e-stat.go.jp/en/stat-search/file-download?statInfId=000040545258&fileKind=4",
+   "licence": "Government of Japan Standard Terms of Use 2.0 (compatible with CC BY 4.0)",
+   "amount_high": "1540"
+  },
+  {
+   "country": "JP",
+   "city": "tokyo",
+   "category": "groceries",
+   "label": "Bag of basic groceries",
+   "detail": "1 litre of milk, 500 g of bread, 1 kg of rice and 12 eggs",
+   "amount_low": "1620",
+   "observed_at": "2026-11-30",
+   "source_name": "Statistics Bureau of Japan, Retail Price Survey",
+   "source_url": "https://www.e-stat.go.jp/en/stat-search/file-download?statInfId=000040545258&fileKind=4",
+   "licence": "Government of Japan Standard Terms of Use 2.0 (compatible with CC BY 4.0)",
+   "parts": {
+    "milk": {
+     "price": "260.0",
+     "holds": "1"
+    },
+    "bread": {
+     "price": "574.0",
+     "holds": "1"
+    },
+    "rice": {
+     "price": "3421.0",
+     "holds": "5"
+    },
+    "eggs": {
+     "price": "324.0",
+     "holds": "10"
+    }
+   }
+  },
+  {
+   "country": "CA",
+   "city": "",
+   "category": "groceries",
+   "label": "Bag of basic groceries",
+   "detail": "1 litre of milk, 500 g of bread, 1 kg of rice and 12 eggs",
+   "amount_low": "15.40",
+   "observed_at": "2026-10-31",
+   "source_name": "Statistics Canada",
+   "source_url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810024501",
+   "licence": "Statistics Canada Open Licence",
+   "parts": {
+    "milk": {
+     "price": "3.17",
+     "holds": "1"
+    },
+    "bread": {
+     "price": "3.62",
+     "holds": "0.675"
+    },
+    "rice": {
+     "price": "9.54",
+     "holds": "2"
+    },
+    "eggs": {
+     "price": "4.78",
+     "holds": "12"
+    }
+   }
+  },
+  {
+   "country": "SG",
+   "city": "singapore",
+   "category": "coffee",
+   "label": "Coffee at a food stall",
+   "detail": "Average price of a cup without milk and with condensed milk",
+   "amount_low": "1.29",
+   "observed_at": "2026-11-30",
+   "source_name": "Singapore Department of Statistics",
+   "source_url": "https://data.gov.sg/datasets/d_e9ef18f5c10191a1798c49b7ae88d37f/view",
+   "licence": "Singapore Open Data Licence v1.0",
+   "amount_high": "1.46"
+  },
+  {
+   "country": "SG",
+   "city": "singapore",
+   "category": "casual_meal",
+   "label": "Meal at a food stall",
+   "detail": "Average prices from rice with meat and vegetables to prawn noodles",
+   "amount_low": "3.82",
+   "observed_at": "2026-11-30",
+   "source_name": "Singapore Department of Statistics",
+   "source_url": "https://data.gov.sg/datasets/d_e9ef18f5c10191a1798c49b7ae88d37f/view",
+   "licence": "Singapore Open Data Licence v1.0",
+   "amount_high": "4.90"
+  },
+  {
+   "country": "SG",
+   "city": "singapore",
+   "category": "groceries",
+   "label": "Bag of basic groceries",
+   "detail": "1 litre of milk, 500 g of bread, 1 kg of rice and 12 eggs",
+   "amount_low": "14.17",
+   "observed_at": "2026-11-30",
+   "source_name": "Singapore Department of Statistics",
+   "source_url": "https://data.gov.sg/datasets/d_e9ef18f5c10191a1798c49b7ae88d37f/view",
+   "licence": "Singapore Open Data Licence v1.0",
+   "parts": {
+    "milk": {
+     "price": "3.71",
+     "holds": "1"
+    },
+    "bread": {
+     "price": "2.86",
+     "holds": "0.4"
+    },
+    "rice": {
+     "price": "14.58",
+     "holds": "5"
+    },
+    "eggs": {
+     "price": "3.31",
+     "holds": "10"
+    }
+   }
+  },
+  {
+   "country": "UA",
+   "city": "kyiv",
+   "category": "groceries",
+   "label": "Bag of basic groceries",
+   "detail": "1 litre of milk, 500 g of bread, 1 kg of rice and 12 eggs",
+   "amount_low": "232.59",
+   "observed_at": "2026-11-30",
+   "source_name": "State Statistics Service of Ukraine",
+   "source_url": "https://stat.gov.ua/en/datasets/changes-prices-tariffs-consumer-goods-services",
+   "licence": "CC BY 4.0",
+   "parts": {
+    "milk": {
+     "price": "58.91",
+     "holds": "0.971"
+    },
+    "bread": {
+     "price": "37.19",
+     "holds": "0.5"
+    },
+    "rice": {
+     "price": "61.37",
+     "holds": "1"
+    },
+    "eggs": {
+     "price": "61.13",
+     "holds": "10"
+    }
+   }
+  },
+  {
+   "country": "UA",
+   "city": "kyiv",
+   "category": "transit",
+   "label": "Ride on city transport",
+   "detail": "Average fare in Kyiv",
+   "amount_low": "30.00",
+   "observed_at": "2026-11-30",
+   "source_name": "State Statistics Service of Ukraine",
+   "source_url": "https://stat.gov.ua/en/datasets/changes-prices-tariffs-consumer-goods-services",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "country": "MX",
+   "city": "mexico-city",
+   "category": "casual_meal",
+   "label": "Lunch at a fonda, taco or torta place",
+   "detail": "One order with a drink; the middle half of 44 places",
+   "amount_low": "90",
+   "observed_at": "2026-11-30",
+   "source_name": "INEGI, average consumer prices",
+   "source_url": "https://www.inegi.org.mx/app/preciospromedio/?bs=18A",
+   "licence": "INEGI free-use terms (commercial use allowed, source named)",
+   "amount_high": "144"
+  },
+  {
+   "country": "MX",
+   "city": "mexico-city",
+   "category": "groceries",
+   "label": "Bag of basic groceries",
+   "detail": "1 litre of milk, 500 g of bread, 1 kg of rice and 12 eggs",
+   "amount_low": "142",
+   "observed_at": "2026-11-30",
+   "source_name": "INEGI, average consumer prices",
+   "source_url": "https://www.inegi.org.mx/app/preciospromedio/?bs=18A",
+   "licence": "INEGI free-use terms (commercial use allowed, source named)",
+   "parts": {
+    "milk": {
+     "price": "31.75",
+     "holds": "1"
+    },
+    "bread": {
+     "price": "84.275",
+     "holds": "1"
+    },
+    "rice": {
+     "price": "35",
+     "holds": "1"
+    },
+    "eggs": {
+     "price": "2.75",
+     "holds": "1"
+    }
+   }
+  },
+  {
+   "country": "CZ",
+   "city": "",
+   "category": "groceries",
+   "label": "Bag of basic groceries",
+   "detail": "1 litre of milk, 500 g of bread, 1 kg of rice and 12 eggs",
+   "amount_low": "133",
+   "observed_at": "2026-11-30",
+   "source_name": "Czech Statistical Office",
+   "source_url": "https://data.csu.gov.cz/api/dotaz/v1/data/vybery/CEN0101NT01?format=CSV",
+   "licence": "CC BY 4.0; the basket is derived from the published averages",
+   "parts": {
+    "milk": {
+     "price": "22.0",
+     "holds": "1"
+    },
+    "bread": {
+     "price": "46.39",
+     "holds": "1"
+    },
+    "rice": {
+     "price": "36.51",
+     "holds": "1"
+    },
+    "eggs": {
+     "price": "42.92",
+     "holds": "10"
+    }
+   }
+  },
+  {
+   "country": "CH",
+   "city": "",
+   "category": "coffee",
+   "label": "Espresso in a café",
+   "detail": "Average price of one cup",
+   "amount_low": "4.59",
+   "observed_at": "2026-11-30",
+   "source_name": "Swiss Federal Statistical Office",
+   "source_url": "https://dam-api.bfs.admin.ch/hub/api/dam/assets/37071026/master",
+   "licence": "OPEN-BY: open use, source named"
+  },
+  {
+   "country": "CH",
+   "city": "",
+   "category": "casual_meal",
+   "label": "Dish of the day in a restaurant",
+   "detail": "Average price, without a drink",
+   "amount_low": "24.75",
+   "observed_at": "2026-11-30",
+   "source_name": "Swiss Federal Statistical Office",
+   "source_url": "https://dam-api.bfs.admin.ch/hub/api/dam/assets/37071026/master",
+   "licence": "OPEN-BY: open use, source named"
+  },
+  {
+   "country": "NZ",
+   "city": "",
+   "category": "coffee",
+   "label": "Takeaway coffee",
+   "detail": "Average price of one cup",
+   "amount_low": "5.26",
+   "observed_at": "2026-11-30",
+   "source_name": "Stats NZ",
+   "source_url": "https://www.stats.govt.nz/information-releases/selected-price-indexes-november-2026/",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "country": "NZ",
+   "city": "",
+   "category": "casual_meal",
+   "label": "Takeaway lunch",
+   "detail": "Average prices of a hot filled roll and of fish and chips",
+   "amount_low": "10.03",
+   "observed_at": "2026-11-30",
+   "source_name": "Stats NZ",
+   "source_url": "https://www.stats.govt.nz/information-releases/selected-price-indexes-november-2026/",
+   "licence": "CC BY 4.0",
+   "amount_high": "11.40"
+  },
+  {
+   "country": "NZ",
+   "city": "",
+   "category": "groceries",
+   "label": "Bag of basic groceries",
+   "detail": "1 litre of milk, 500 g of bread, 1 kg of rice and 12 eggs",
+   "amount_low": "16.30",
+   "observed_at": "2026-11-30",
+   "source_name": "Stats NZ",
+   "source_url": "https://www.stats.govt.nz/information-releases/selected-price-indexes-november-2026/",
+   "licence": "CC BY 4.0",
+   "parts": {
+    "milk": {
+     "price": "4.99",
+     "holds": "2"
+    },
+    "bread": {
+     "price": "2.39",
+     "holds": "0.6"
+    },
+    "rice": {
+     "price": "3.32",
+     "holds": "1"
+    },
+    "eggs": {
+     "price": "8.49",
+     "holds": "12"
+    }
+   }
+  },
+  {
+   "country": "AE",
+   "city": "",
+   "category": "burger",
+   "label": "Big Mac",
+   "detail": "",
+   "amount_low": "19.00",
+   "observed_at": "2026-07-01",
+   "source_name": "The Economist, Big Mac index",
+   "source_url": "https://github.com/TheEconomist/big-mac-data",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "country": "AU",
+   "city": "",
+   "category": "burger",
+   "label": "Big Mac",
+   "detail": "",
+   "amount_low": "8.50",
+   "observed_at": "2026-07-01",
+   "source_name": "The Economist, Big Mac index",
+   "source_url": "https://github.com/TheEconomist/big-mac-data",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "country": "BR",
+   "city": "",
+   "category": "burger",
+   "label": "Big Mac",
+   "detail": "",
+   "amount_low": "23.90",
+   "observed_at": "2026-07-01",
+   "source_name": "The Economist, Big Mac index",
+   "source_url": "https://github.com/TheEconomist/big-mac-data",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "country": "CA",
+   "city": "",
+   "category": "burger",
+   "label": "Big Mac",
+   "detail": "",
+   "amount_low": "8.17",
+   "observed_at": "2026-07-01",
+   "source_name": "The Economist, Big Mac index",
+   "source_url": "https://github.com/TheEconomist/big-mac-data",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "country": "CH",
+   "city": "",
+   "category": "burger",
+   "label": "Big Mac",
+   "detail": "",
+   "amount_low": "7.30",
+   "observed_at": "2026-07-01",
+   "source_name": "The Economist, Big Mac index",
+   "source_url": "https://github.com/TheEconomist/big-mac-data",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "country": "CN",
+   "city": "",
+   "category": "burger",
+   "label": "Big Mac",
+   "detail": "",
+   "amount_low": "26.50",
+   "observed_at": "2026-07-01",
+   "source_name": "The Economist, Big Mac index",
+   "source_url": "https://github.com/TheEconomist/big-mac-data",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "country": "CZ",
+   "city": "",
+   "category": "burger",
+   "label": "Big Mac",
+   "detail": "",
+   "amount_low": "115.00",
+   "observed_at": "2026-07-01",
+   "source_name": "The Economist, Big Mac index",
+   "source_url": "https://github.com/TheEconomist/big-mac-data",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "country": "DE",
+   "city": "",
+   "category": "burger",
+   "label": "Big Mac",
+   "detail": "",
+   "amount_low": "6.99",
+   "observed_at": "2026-07-01",
+   "source_name": "The Economist, Big Mac index",
+   "source_url": "https://github.com/TheEconomist/big-mac-data",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "country": "DK",
+   "city": "",
+   "category": "burger",
+   "label": "Big Mac",
+   "detail": "",
+   "amount_low": "46.00",
+   "observed_at": "2026-07-01",
+   "source_name": "The Economist, Big Mac index",
+   "source_url": "https://github.com/TheEconomist/big-mac-data",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "country": "ES",
+   "city": "",
+   "category": "burger",
+   "label": "Big Mac",
+   "detail": "",
+   "amount_low": "5.90",
+   "observed_at": "2026-07-01",
+   "source_name": "The Economist, Big Mac index",
+   "source_url": "https://github.com/TheEconomist/big-mac-data",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "country": "FI",
+   "city": "",
+   "category": "burger",
+   "label": "Big Mac",
+   "detail": "",
+   "amount_low": "6.35",
+   "observed_at": "2026-07-01",
+   "source_name": "The Economist, Big Mac index",
+   "source_url": "https://github.com/TheEconomist/big-mac-data",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "country": "FR",
+   "city": "",
+   "category": "burger",
+   "label": "Big Mac",
+   "detail": "",
+   "amount_low": "5.60",
+   "observed_at": "2026-07-01",
+   "source_name": "The Economist, Big Mac index",
+   "source_url": "https://github.com/TheEconomist/big-mac-data",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "country": "GB",
+   "city": "",
+   "category": "burger",
+   "label": "Big Mac",
+   "detail": "",
+   "amount_low": "5.49",
+   "observed_at": "2026-07-01",
+   "source_name": "The Economist, Big Mac index",
+   "source_url": "https://github.com/TheEconomist/big-mac-data",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "country": "ID",
+   "city": "",
+   "category": "burger",
+   "label": "Big Mac",
+   "detail": "",
+   "amount_low": "43000.00",
+   "observed_at": "2026-07-01",
+   "source_name": "The Economist, Big Mac index",
+   "source_url": "https://github.com/TheEconomist/big-mac-data",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "country": "IN",
+   "city": "",
+   "category": "burger",
+   "label": "Chicken Maharaja Mac",
+   "detail": "",
+   "amount_low": "236.25",
+   "observed_at": "2026-07-01",
+   "source_name": "The Economist, Big Mac index",
+   "source_url": "https://github.com/TheEconomist/big-mac-data",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "country": "IT",
+   "city": "",
+   "category": "burger",
+   "label": "Big Mac",
+   "detail": "",
+   "amount_low": "6.56",
+   "observed_at": "2026-07-01",
+   "source_name": "The Economist, Big Mac index",
+   "source_url": "https://github.com/TheEconomist/big-mac-data",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "country": "JP",
+   "city": "",
+   "category": "burger",
+   "label": "Big Mac",
+   "detail": "",
+   "amount_low": "500.00",
+   "observed_at": "2026-07-01",
+   "source_name": "The Economist, Big Mac index",
+   "source_url": "https://github.com/TheEconomist/big-mac-data",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "country": "KR",
+   "city": "",
+   "category": "burger",
+   "label": "Big Mac",
+   "detail": "",
+   "amount_low": "5700.00",
+   "observed_at": "2026-07-01",
+   "source_name": "The Economist, Big Mac index",
+   "source_url": "https://github.com/TheEconomist/big-mac-data",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "country": "MX",
+   "city": "",
+   "category": "burger",
+   "label": "Big Mac",
+   "detail": "",
+   "amount_low": "109.00",
+   "observed_at": "2026-07-01",
+   "source_name": "The Economist, Big Mac index",
+   "source_url": "https://github.com/TheEconomist/big-mac-data",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "country": "NL",
+   "city": "",
+   "category": "burger",
+   "label": "Big Mac",
+   "detail": "",
+   "amount_low": "6.26",
+   "observed_at": "2026-07-01",
+   "source_name": "The Economist, Big Mac index",
+   "source_url": "https://github.com/TheEconomist/big-mac-data",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "country": "NO",
+   "city": "",
+   "category": "burger",
+   "label": "Big Mac",
+   "detail": "",
+   "amount_low": "78.00",
+   "observed_at": "2026-07-01",
+   "source_name": "The Economist, Big Mac index",
+   "source_url": "https://github.com/TheEconomist/big-mac-data",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "country": "NZ",
+   "city": "",
+   "category": "burger",
+   "label": "Big Mac",
+   "detail": "",
+   "amount_low": "8.80",
+   "observed_at": "2026-07-01",
+   "source_name": "The Economist, Big Mac index",
+   "source_url": "https://github.com/TheEconomist/big-mac-data",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "country": "PL",
+   "city": "",
+   "category": "burger",
+   "label": "Big Mac",
+   "detail": "",
+   "amount_low": "23.50",
+   "observed_at": "2026-07-01",
+   "source_name": "The Economist, Big Mac index",
+   "source_url": "https://github.com/TheEconomist/big-mac-data",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "country": "PT",
+   "city": "",
+   "category": "burger",
+   "label": "Big Mac",
+   "detail": "",
+   "amount_low": "5.65",
+   "observed_at": "2026-07-01",
+   "source_name": "The Economist, Big Mac index",
+   "source_url": "https://github.com/TheEconomist/big-mac-data",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "country": "SE",
+   "city": "",
+   "category": "burger",
+   "label": "Big Mac",
+   "detail": "",
+   "amount_low": "69.00",
+   "observed_at": "2026-07-01",
+   "source_name": "The Economist, Big Mac index",
+   "source_url": "https://github.com/TheEconomist/big-mac-data",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "country": "SG",
+   "city": "",
+   "category": "burger",
+   "label": "Big Mac",
+   "detail": "",
+   "amount_low": "7.45",
+   "observed_at": "2026-07-01",
+   "source_name": "The Economist, Big Mac index",
+   "source_url": "https://github.com/TheEconomist/big-mac-data",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "country": "TH",
+   "city": "",
+   "category": "burger",
+   "label": "Big Mac",
+   "detail": "",
+   "amount_low": "135.00",
+   "observed_at": "2026-07-01",
+   "source_name": "The Economist, Big Mac index",
+   "source_url": "https://github.com/TheEconomist/big-mac-data",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "country": "TR",
+   "city": "",
+   "category": "burger",
+   "label": "Big Mac",
+   "detail": "",
+   "amount_low": "325.00",
+   "observed_at": "2026-07-01",
+   "source_name": "The Economist, Big Mac index",
+   "source_url": "https://github.com/TheEconomist/big-mac-data",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "country": "UA",
+   "city": "",
+   "category": "burger",
+   "label": "Big Mac",
+   "detail": "",
+   "amount_low": "149.00",
+   "observed_at": "2026-07-01",
+   "source_name": "The Economist, Big Mac index",
+   "source_url": "https://github.com/TheEconomist/big-mac-data",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "country": "US",
+   "city": "",
+   "category": "burger",
+   "label": "Big Mac",
+   "detail": "",
+   "amount_low": "6.22",
+   "observed_at": "2026-07-01",
+   "source_name": "The Economist, Big Mac index",
+   "source_url": "https://github.com/TheEconomist/big-mac-data",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "country": "ZA",
+   "city": "",
+   "category": "burger",
+   "label": "Big Mac",
+   "detail": "",
+   "amount_low": "56.90",
+   "observed_at": "2026-07-01",
+   "source_name": "The Economist, Big Mac index",
+   "source_url": "https://github.com/TheEconomist/big-mac-data",
+   "licence": "CC BY 4.0"
+  }
+ ]
+}

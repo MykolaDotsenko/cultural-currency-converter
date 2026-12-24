@@ -307,7 +307,7 @@ def test_city_budget_uses_matching_city_first_and_allows_explicit_national_fallb
     assert result.state is BudgetInterpretationState.COMPLETE
     assert [line.scope for line in result.lines] == [BudgetScope.CITY, BudgetScope.NATIONAL]
     assert result.lines[0].city_slug == "tokyo"
-    assert result.lines[1].scope_label == "Japan · national estimate"
+    assert result.lines[1].scope_label == "Japan, whole country"
 
 
 def test_payment_estimate_basis_uses_explicit_payment_scenario_not_reference_amount():

@@ -22,7 +22,7 @@ from apps.culture.services import DestinationContext, TypicalPriceContext
 from apps.exchange.ask import NEEDS_PLACE, About, Asked
 from apps.exchange.city_prices import PricedCity
 from apps.exchange.enough_presentation import QUICK_STAYS
-from apps.exchange.further import ORDERED_ITEMS
+from apps.exchange.further import NOT_ALIKE, ORDERED_ITEMS
 from apps.exchange.further_presentation import where_url
 from apps.exchange.price_check import ITEMS_BY_KEY, price_ends
 from apps.exchange.price_check_presentation import price_check_url
@@ -187,7 +187,8 @@ def page_url(
         case About.STORY:
             return story_url(asked.currency or place_currency)
         case About.FURTHER | About.DEARER:
-            item = asked.item if asked.item in {one.key for one in ORDERED_ITEMS} else "meal"
+            known = {one.key for one in ORDERED_ITEMS} | NOT_ALIKE
+            item = asked.item if asked.item in known else "burger"
             return where_url(home=home.token, item=item, dearer=asked.about is About.DEARER)
         case About.PAST:
             query = {"country": asked.country, "year": asked.year or 1985}
@@ -297,7 +298,9 @@ def _price(
         )
     lines = [ITEMS_BY_KEY[item].hint, price.detail]
     if not price.city_slug:
-        lines.append(f"This is an estimate for all of {country_in_sentence(price.country_name)}.")
+        lines.append(
+            f"This price is for all of {country_in_sentence(price.country_name)}, not for one city."
+        )
     check = urlencode({"there": city.token, "item": item})
     links = [Link("Check a price you see", f"{reverse('price_check')}?{check}")]
     if item in {one.key for one in ORDERED_ITEMS}:

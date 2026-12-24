@@ -282,6 +282,7 @@ class CulturalProfile(models.Model):
 class TypicalPriceCategory(models.TextChoices):
     COFFEE = "coffee", "Coffee"
     CASUAL_MEAL = "casual_meal", "Casual meal"
+    BURGER = "burger", "Big Mac"
     TRANSIT = "transit", "Transit"
     GROCERIES = "groceries", "Groceries"
     MUSEUM = "museum", "Museum"
@@ -374,6 +375,7 @@ class TypicalPrice(models.Model):
                     | Q(category=TypicalPriceCategory.MUSEUM, unit=TypicalPriceUnit.TICKET)
                     | Q(category=TypicalPriceCategory.TAXI, unit=TypicalPriceUnit.TRIP)
                     | Q(category=TypicalPriceCategory.LODGING, unit=TypicalPriceUnit.NIGHT)
+                    | Q(category=TypicalPriceCategory.BURGER, unit=TypicalPriceUnit.ITEM)
                     | Q(category=TypicalPriceCategory.OTHER, unit=TypicalPriceUnit.ITEM)
                 ),
                 name="typical_price_category_unit",
@@ -516,7 +518,7 @@ class TypicalPrice(models.Model):
     def scope_label(self) -> str:
         if self.city_ref_id is not None:
             return self.city_ref.name
-        return self.city or f"{self.country.name} · national estimate"
+        return self.city or f"{self.country.name}, whole country"
 
     def __str__(self) -> str:
         return f"{self.country.iso2} · {self.label}"

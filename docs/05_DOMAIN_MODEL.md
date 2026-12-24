@@ -135,13 +135,13 @@ It also gives the whole days the money covers at the high and at the low end. A 
 
 ## UsualDay
 
-`apps/exchange/usual_day.py` holds six counts (coffees, meals out, rides, bags of groceries, short taxi rides, museum tickets; 0–9 each, the last two start at 0) and prices them from current `TypicalPrice` rows in two or more cities. A line counts only when every compared city has a reviewed price for it, so totals always cover the same things. Totals stay ranges. Without an exchange rate the local total remains and no comparison is made. One day is called cheaper only when its high end stays at least a tenth below the other's low end, always 'in the prices we have'; anything closer counts as an overlap. The day is input, not a fact: it lives in the address and in the browser, which remembers only a day the person changed there and never one that arrived in a link, and becomes a `BudgetPreset` only when a signed-in person saves it.
+`apps/exchange/usual_day.py` holds seven counts (coffees, meals out, Big Macs, rides, bags of groceries, short taxi rides, museum tickets; 0–9 each; a new day starts with two coffees, one Big Mac and two rides) and prices them from current `TypicalPrice` rows in two or more cities. A line counts only when every compared city has a reviewed price for it, so totals always cover the same things. Totals stay ranges. Without an exchange rate the local total remains and no comparison is made. One day is called cheaper only when its high end stays at least a tenth below the other's low end, always 'in the prices we have'; anything closer counts as an overlap. The day is input, not a fact: it lives in the address and in the browser, which remembers only a day the person changed there and never one that arrived in a link, and becomes a `BudgetPreset` only when a signed-in person saves it.
 
 ## LookNext
 
 `apps/exchange/look_next.py` suggests at most two cities after a current conversion, in this order:
 
-1. **Lower price.** The first of meal out, coffee, ride for which a city within 2500 km has both ends of its reviewed range at least a fifth below the chosen city's. Only the two currencies of the conversion are compared, because their rate is already known. No other rate is requested.
+1. **Lower price.** The first of Big Mac, bag of groceries for which a city within 2500 km has both ends of its reviewed range at least a fifth below the chosen city's. Only the two currencies of the conversion are compared, because their rate is already known. No other rate is requested.
 2. **Near.** The nearest remaining city within 2500 km in a straight line, from the city centres in `apps/countries/city_positions.py`.
 3. **Same money.** The nearest remaining city with the destination's currency, only while a place is free.
 
@@ -230,7 +230,7 @@ Important meaning includes:
 - city/national scope;
 - canonical `City` relationship for published city-scoped observations;
 - legacy city display text retained only for migration/unpublished compatibility;
-- normalized category/unit semantics (`coffee→serving`, `casual_meal→meal`, `transit→ride`, `groceries→basket`, `museum→ticket`, `taxi→trip`, `lodging→night`, `other→item`);
+- normalized category/unit semantics (`coffee→serving`, `casual_meal→meal`, `burger→item`, `transit→ride`, `groceries→basket`, `museum→ticket`, `taxi→trip`, `lodging→night`, `other→item`);
 - positive ordered range/value;
 - the country's current primary currency for published current-context data;
 - observation date within the shared freshness policy;
@@ -246,6 +246,8 @@ A conversion result shows the first three prices. Guides and the budget form rea
 When the same item was observed twice, the newer observation is the current one and the older one stays only as history, for example for the check before a trip.
 
 A typical price is an example, not a universal price for a country. Published city observations must satisfy the reusable city-price quality contract; stale or otherwise invalid records are not promoted into current destination context.
+
+Everyday prices come with the release, in two files read by `apps/culture/everyday_prices.py`. `everyday_prices.json` is built by `scripts/build_everyday_prices.py` from open data of nine statistical offices and the Big Mac prices of The Economist; each row keeps its licence, its month and, for a basket, the four averages it was worked out from. `everyday_reviewed.json` holds what a person keeps by hand: the cities, the official fares and a reason for every missing price. A row without a city is the average of the whole country. The loader makes stored rows match the files and never touches rows of other sources.
 
 City coverage health is a derived maintenance view, not a persisted domain entity. For each active canonical city it reports the current primary currency, currently usable fresh city categories, stale city categories, fresh national fallback categories and provenance gaps. `total_supported_categories` means categories currently usable by runtime city context (fresh city evidence plus fresh national fallback). The diagnostic `coverage_score` uses only the four core maintenance categories and must never be exposed as affordability, value, cost-of-living or destination quality.
 

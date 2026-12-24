@@ -72,7 +72,7 @@
   cursor: pointer;
 }
 
-.qa-where__items button:hover {
+.qa-where__items button:not([aria-pressed="true"]):hover {
   border-color: var(--color-brand);
   color: var(--color-brand);
 }

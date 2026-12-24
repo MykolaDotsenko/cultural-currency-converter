@@ -23,7 +23,7 @@ def test_the_page_tells_its_story_without_prices_or_a_rate(client, db):
     text = _text(response)
     assert response.status_code == 200
     assert "A converter stops here." in text
-    assert "So we turn it into lunches." not in text
+    assert "So we turn it into something you know." not in text
     assert f"Now make the same trip in {EXAMPLE_YEAR}." in text
     assert "62 markkaa" in text
     assert f"Ginza, Tokyo, {EXAMPLE_YEAR}" in text
@@ -42,7 +42,7 @@ def test_every_page_leads_here(client, db):
     assert f'href="{reverse("how_it_works")}"' in _text(client.get(reverse("explore")))
 
 
-def test_todays_rate_becomes_whole_meals_in_both_cities(page):  # noqa: F811
+def test_todays_rate_becomes_whole_burgers_in_both_cities(page):  # noqa: F811
     response, text = page("how_it_works")
 
     helsinki, tokyo = response.context["money"]["meals"]
@@ -51,5 +51,5 @@ def test_todays_rate_becomes_whole_meals_in_both_cities(page):  # noqa: F811
     assert tokyo["surely"] <= tokyo["perhaps"]
     assert tokyo["surely"] > helsinki["surely"] > 0
     assert len(tokyo["plates"]) == min(tokyo["perhaps"], 24)
-    assert "So we turn it into lunches." in text
+    assert "So we turn it into something you know." in text
     assert tokyo["source_name"] in text

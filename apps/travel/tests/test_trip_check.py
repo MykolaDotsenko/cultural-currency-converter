@@ -16,7 +16,7 @@ from apps.countries.models import City, Country, CountryCurrency, Currency
 from apps.culture.holiday_regions import CITY_HOLIDAY_REGIONS
 from apps.culture.models import CulturalProfile, PublicHolidayObservation, TypicalPrice
 from apps.culture.services import select_typical_prices
-from apps.exchange.city_prices import current_city_prices, priced_cities, prices_by_city
+from apps.exchange.city_prices import place_prices, priced_cities, prices_by_city
 from apps.exchange.providers.base import FxProviderUnavailable
 from apps.travel import trip_check_presentation
 from apps.travel.models import (
@@ -432,7 +432,7 @@ def test_a_newer_price_replaces_the_older_one_everywhere(places):
     city = cities["JP:tokyo"]
 
     assert [price.amount_low for price in chosen] == [Decimal("900")]
-    assert current_city_prices(city, as_of=TODAY)["casual_meal"].amount_low == Decimal("900")
+    assert place_prices(city, as_of=TODAY)["casual_meal"].amount_low == Decimal("900")
     many = prices_by_city([city], as_of=TODAY)
     assert many["JP:tokyo"]["casual_meal"].amount_low == Decimal("900")
 

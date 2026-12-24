@@ -1,0 +1,499 @@
+"""Build the everyday prices that come with the release from open official statistics.
+
+The script never downloads anything. A maintainer reads the terms of each source, fetches the files
+named in ``RAW_FILES`` into one folder, reviews them, then runs::
+
+    python scripts/build_everyday_prices.py --raw folder --retrieved 2026-12-24
+
+``openpyxl`` and ``xlrd`` are needed for the Swiss and the Japanese workbook. The application itself
+does not use them. Every source allows commercial reuse when it is named; ``LICENCES`` says how.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import statistics
+import sys
+from calendar import monthrange
+from collections.abc import Callable
+from datetime import date
+from decimal import ROUND_HALF_UP, Decimal
+from pathlib import Path
+from typing import Any
+
+OUTPUT = Path(__file__).resolve().parent.parent / "apps/culture/data/everyday_prices.json"
+
+RAW_FILES = {
+    "avgprice.csv": "https://github.com/ONSdigital/cpi-items-actions",
+    "metadata.csv": "https://github.com/ONSdigital/cpi-items-actions",
+    "jp.xls": "https://www.e-stat.go.jp/en/stat-search/file-download?statInfId=000040545258&fileKind=4",
+    "ca.json": "https://www150.statcan.gc.ca/t1/wds/rest/getDataFromCubePidCoordAndLatestNPeriods",
+    "sg.json": (
+        "https://data.gov.sg/api/action/datastore_search"
+        "?resource_id=d_e9ef18f5c10191a1798c49b7ae88d37f&limit=200"
+    ),
+    "ua.json": (
+        "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/"
+        "SSSU/DF_PRICE_CHANGE_CONSUMER_GOODS_SERVICE/~/AVG_CONS_PRCS._Z.UA80000000000093317.*.M"
+        "?lastNObservations=1"
+    ),
+    "mx.csv": "https://www.inegi.org.mx/app/preciospromedio/?bs=18A",
+    "cz.csv": "https://data.csu.gov.cz/api/dotaz/v1/data/vybery/CEN0101NT01?format=CSV",
+    "ch.xlsx": "https://dam-api.bfs.admin.ch/hub/api/dam/assets/37071026/master",
+    "nz.csv": "https://www.stats.govt.nz/information-releases/selected-price-indexes-november-2026/",
+    "bigmac.csv": (
+        "https://raw.githubusercontent.com/TheEconomist/big-mac-data/master/source-data/"
+        "big-mac-source-data-v2.csv"
+    ),
+}
+SOURCES = {
+    "GB": (
+        "Office for National Statistics",
+        "https://www.ons.gov.uk/economy/inflationandpriceindices/articles/"
+        "shoppingpricescomparisontool/latest",
+    ),
+    "JP": ("Statistics Bureau of Japan, Retail Price Survey", RAW_FILES["jp.xls"]),
+    "CA": (
+        "Statistics Canada",
+        "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810024501",
+    ),
+    "SG": (
+        "Singapore Department of Statistics",
+        "https://data.gov.sg/datasets/d_e9ef18f5c10191a1798c49b7ae88d37f/view",
+    ),
+    "UA": (
+        "State Statistics Service of Ukraine",
+        "https://stat.gov.ua/en/datasets/changes-prices-tariffs-consumer-goods-services",
+    ),
+    "MX": ("INEGI, average consumer prices", RAW_FILES["mx.csv"]),
+    "CZ": ("Czech Statistical Office", RAW_FILES["cz.csv"]),
+    "CH": ("Swiss Federal Statistical Office", RAW_FILES["ch.xlsx"]),
+    "NZ": ("Stats NZ", RAW_FILES["nz.csv"]),
+    "BURGER": ("The Economist, Big Mac index", "https://github.com/TheEconomist/big-mac-data"),
+}
+LICENCES = {
+    "GB": "Open Government Licence v3.0",
+    "JP": "Government of Japan Standard Terms of Use 2.0 (compatible with CC BY 4.0)",
+    "CA": "Statistics Canada Open Licence",
+    "SG": "Singapore Open Data Licence v1.0",
+    "UA": "CC BY 4.0",
+    "MX": "INEGI free-use terms (commercial use allowed, source named)",
+    "CZ": "CC BY 4.0; the basket is derived from the published averages",
+    "CH": "OPEN-BY: open use, source named",
+    "NZ": "CC BY 4.0",
+    "BURGER": "CC BY 4.0",
+}
+BURGER_COUNTRIES = {
+    "JPN": "JP", "FIN": "FI", "SWE": "SE", "DNK": "DK", "NOR": "NO", "DEU": "DE", "FRA": "FR",
+    "NLD": "NL", "ITA": "IT", "ESP": "ES", "PRT": "PT", "CHE": "CH", "GBR": "GB", "POL": "PL",
+    "CZE": "CZ", "UKR": "UA", "TUR": "TR", "USA": "US", "CAN": "CA", "MEX": "MX", "BRA": "BR",
+    "AUS": "AU", "NZL": "NZ", "SGP": "SG", "KOR": "KR", "THA": "TH", "CHN": "CN", "IND": "IN",
+    "IDN": "ID", "ARE": "AE", "ZAF": "ZA",
+}  # fmt: skip
+CENT, WHOLE = Decimal("0.01"), Decimal(1)
+# What one bag holds, in litres, kilograms and pieces.
+BASKET = {"milk": Decimal(1), "bread": Decimal("0.5"), "rice": Decimal(1), "eggs": Decimal(12)}
+BASKET_DETAIL = "1 litre of milk, 500 g of bread, 1 kg of rice and 12 eggs"
+Row = dict[str, Any]
+
+
+def month_end(year: int, month: int) -> str:
+    return date(year, month, monthrange(year, month)[1]).isoformat()
+
+
+def rounded(value: Decimal, step: Decimal = CENT) -> str:
+    return format(value.quantize(step, rounding=ROUND_HALF_UP), "f")
+
+
+def price(
+    source: str,
+    category: str,
+    label: str,
+    low: Decimal,
+    high: Decimal | None = None,
+    *,
+    observed: str,
+    detail: str,
+    city: str = "",
+    step: Decimal = CENT,
+    **more: Any,
+) -> Row:
+    name, url = SOURCES[source]
+    row = {
+        "country": more.pop("country", source),
+        "city": city,
+        "category": category,
+        "label": label,
+        "detail": detail,
+        "amount_low": rounded(low, step),
+        "observed_at": observed,
+        "source_name": name,
+        "source_url": url,
+        "licence": LICENCES[source],
+    } | more
+    if high is not None and rounded(high, step) != row["amount_low"]:
+        row["amount_high"] = rounded(high, step)
+    return row
+
+
+def basket(source: str, packs: dict[str, tuple[Decimal, Decimal]], **more: Any) -> Row:
+    """Price one bag from averages. A pack is its price and how much of the thing it holds."""
+
+    if packs.keys() != BASKET.keys():
+        raise ValueError(f"{source}: the basket needs {', '.join(BASKET)}.")
+    total = sum((cost / held * BASKET[thing] for thing, (cost, held) in packs.items()), Decimal(0))
+    return price(
+        source,
+        "groceries",
+        "Bag of basic groceries",
+        total,
+        detail=BASKET_DETAIL,
+        parts={
+            thing: {"price": str(cost), "holds": str(held)} for thing, (cost, held) in packs.items()
+        },
+        **more,
+    )
+
+
+def table(path: Path, encoding: str = "utf-8-sig") -> list[list[str]]:
+    with path.open(encoding=encoding, newline="") as file:
+        return list(csv.reader(file))
+
+
+def united_kingdom(raw: Path) -> list[Row]:
+    rows = table(raw / "avgprice.csv")
+    year, month, _day = map(int, rows[0][-1].split("-"))
+    found = {row[0]: Decimal(row[-1]) for row in rows[1:] if row[-1]}
+    sizes = {row[1]: row[10] for row in table(raw / "metadata.csv")}
+    expected = {
+        "Milk - cow's (semi-skimmed, fresh)": "1136 ml",
+        "Bread - sliced white": "800 g",
+        "Rice - basmati or jasmine": "750 g",
+        "Eggs - free-range": "12 pack",
+    }
+    if any(sizes[name] != size for name, size in expected.items()):
+        raise ValueError("GB: a pack changed its size.")
+    milk, bread, rice, eggs = (found[name] for name in expected)
+    observed = month_end(year, month)
+    return [
+        price(
+            "GB", "coffee", "Coffee, takeaway or in a café",
+            found["Hot drink (takeaway)"], found["Restaurant coffee"],
+            observed=observed, detail="Average price of a takeaway hot drink and of a café coffee",
+        ),
+        price(
+            "GB", "casual_meal", "Main course in a pub or restaurant",
+            found["Pub meal - main course"], found["Restaurant meal - main course"],
+            observed=observed, detail="Average price of a main course, without a drink",
+        ),
+        basket(
+            "GB",
+            {
+                "milk": (milk, Decimal("1.136")),
+                "bread": (bread, Decimal("0.8")),
+                "rice": (rice, Decimal("0.75")),
+                "eggs": (eggs, Decimal(12)),
+            },
+            observed=observed,
+        ),
+    ]  # fmt: skip
+
+
+def japan(raw: Path) -> list[Row]:
+    import xlrd  # type: ignore[import-untyped]
+
+    sheet = xlrd.open_workbook(raw / "jp.xls").sheet_by_index(0)
+    names = [str(name) for name in sheet.row_values(11)]
+    column = next(at for at, name in enumerate(names) if name.startswith("Ku-area of"))
+    found = {
+        int(row[7]): Decimal(str(row[column]))
+        for row in (sheet.row_values(at) for at in range(12, sheet.nrows))
+        if isinstance(row[7], float) and isinstance(row[column], float)
+    }
+    common: dict[str, Any] = {"city": "tokyo", "observed": month_end(2026, 11), "step": WHOLE}
+    return [
+        price(
+            "JP", "coffee", "Coffee in a self-service or a classic café",
+            found[2165], found[2162], detail="Average price of one cup in central Tokyo", **common,
+        ),
+        price(
+            "JP", "casual_meal", "Ramen to a fried pork set meal", found[2102], found[2142],
+            detail="Average prices of the two dishes in central Tokyo", **common,
+        ),
+        basket(
+            "JP",
+            {
+                "milk": (found[1303], Decimal(1)),
+                "bread": (found[1021], Decimal(1)),
+                "rice": (found[1002], Decimal(5)),
+                "eggs": (found[1341], Decimal(10)),
+            },
+            **common,
+        ),
+    ]  # fmt: skip
+
+
+def canada(raw: Path) -> list[Row]:
+    members = {"13": "milk", "20": "eggs", "56": "bread", "94": "rice"}
+    found, periods = {}, set()
+    for answer in json.loads((raw / "ca.json").read_text()):
+        point = answer["object"]["vectorDataPoint"][-1]
+        area, member = answer["object"]["coordinate"].split(".")[:2]
+        if area != "11":
+            raise ValueError("CA: expected the average for Canada.")
+        found[members[member]] = Decimal(str(point["value"]))
+        periods.add(point["refPer"])
+    (period,) = periods
+    year, month, _day = map(int, period.split("-"))
+    holds = {"milk": "1", "bread": "0.675", "rice": "2", "eggs": "12"}
+    return [
+        basket(
+            "CA",
+            {thing: (found[thing], Decimal(held)) for thing, held in holds.items()},
+            observed=month_end(year, month),
+        )
+    ]
+
+
+def singapore(raw: Path) -> list[Row]:
+    records = json.loads((raw / "sg.json").read_text())["result"]["records"]
+    found = {
+        row["DataSeries"].strip(): Decimal(row["2026Nov"])
+        for row in records
+        if row["2026Nov"] != "na"
+    }
+    common = {"city": "singapore", "observed": month_end(2026, 11)}
+    return [
+        price(
+            "SG", "coffee", "Coffee at a food stall",
+            found["Coffee/Tea Without Milk (Per Cup)"],
+            found["Coffee/Tea With Condensed Milk (Per Cup)"],
+            detail="Average price of a cup without milk and with condensed milk", **common,
+        ),
+        price(
+            "SG", "casual_meal", "Meal at a food stall",
+            found["Economical Rice (1 Meat & 2 Vegetables) (Per Plate)"],
+            found["Prawn Noodles (Per Bowl)"],
+            detail="Average prices from rice with meat and vegetables to prawn noodles", **common,
+        ),
+        basket(
+            "SG",
+            {
+                "milk": (found["Fresh Milk (Per Litre)"], Decimal(1)),
+                "bread": (found["Wholemeal Bread (Per 400 Gram)"], Decimal("0.4")),
+                "rice": (found["Premium Thai Rice (Per 5 Kilogram)"], Decimal(5)),
+                "eggs": (found["Hen Eggs (Per 10)"], Decimal(10)),
+            },
+            **common,
+        ),
+    ]  # fmt: skip
+
+
+def ukraine(raw: Path) -> list[Row]:
+    data = json.loads((raw / "ua.json").read_text(encoding="utf-8"))["data"]
+    structure = data["structures"][0] if "structures" in data else data["structure"]
+    dimensions = structure["dimensions"]["series"]
+    at = next(i for i, one in enumerate(dimensions) if one["id"] == "GOODS_SERVICES_TYPE")
+    goods = [one["id"] for one in dimensions[at]["values"]]
+    periods = [
+        one.get("value") or one["id"] for one in structure["dimensions"]["observation"][0]["values"]
+    ]
+    found = {}
+    for key, series in data["dataSets"][0]["series"].items():
+        when, values = max(series["observations"].items(), key=lambda pair: periods[int(pair[0])])
+        found[goods[int(key.split(":")[at])]] = (periods[int(when)], Decimal(values[0] or 0))
+    # Milk is published by weight; a litre weighs about 1.03 kg.
+    wanted = {
+        "milk": ("01_1_4_1_59", "0.971"),
+        "bread": ("01_1_1_2_6", "0.5"),
+        "rice": ("01_1_1_1_1", "1"),
+        "eggs": ("01_1_4_7_73", "10"),
+    }
+    (period,) = {found[code][0] for code, _held in wanted.values()}
+    year, month = period.split("-M")
+    common = {"city": "kyiv", "observed": month_end(int(year), int(month))}
+    return [
+        basket(
+            "UA",
+            {thing: (found[code][1], Decimal(held)) for thing, (code, held) in wanted.items()},
+            **common,
+        ),
+        price(
+            "UA", "transit", "Ride on city transport", found["07_3_2_281"][1],
+            detail="Average fare in Kyiv", **common,
+        ),
+    ]  # fmt: skip
+
+
+def mexico(raw: Path) -> list[Row]:
+    rows = [row for row in table(raw / "mx.csv", "latin-1")[7:] if len(row) > 15]
+    if {row[3] for row in rows} != {"01"}:
+        raise ValueError("MX: expected only the metropolitan area of Mexico City.")
+
+    def seen(kind: str, unit: str) -> list[Decimal]:
+        return [Decimal(row[13]) for row in rows if row[10] == kind and row[15].strip() == unit]
+
+    meals = seen("Loncherías, fondas, torterías y taquerías", "ORDEN")
+    first, _middle, third = statistics.quantiles(meals, n=4, method="inclusive")
+    eggs = []
+    for row in rows:
+        if row[10] == "Huevo" and row[15].strip() in {"PAQ", "DOCENA"}:
+            pieces = [
+                int(word)
+                for word in row[12].replace("C/", " ").replace("PZAS", " ").split()
+                if word.isdigit()
+            ]
+            eggs.append(Decimal(row[13]) / pieces[-1])
+    common = {"city": "mexico-city", "observed": month_end(int(rows[0][0]), int(rows[0][1]))}
+    return [
+        price(
+            "MX", "casual_meal", "Lunch at a fonda, taco or torta place",
+            Decimal(str(first)), Decimal(str(third)), step=WHOLE,
+            detail=f"One order with a drink; the middle half of {len(meals)} places", **common,
+        ),
+        basket(
+            "MX",
+            {
+                "milk": (statistics.median(seen("Leche pasteurizada y fresca", "LT")), Decimal(1)),
+                "bread": (statistics.median(seen("Pan de caja", "KG")), Decimal(1)),
+                "rice": (statistics.median(seen("Arroz", "KG")), Decimal(1)),
+                "eggs": (rounded_money(statistics.median(eggs)), Decimal(1)),
+            },
+            step=WHOLE, **common,
+        ),
+    ]  # fmt: skip
+
+
+def rounded_money(value: Decimal) -> Decimal:
+    return value.quantize(CENT, rounding=ROUND_HALF_UP)
+
+
+def czechia(raw: Path) -> list[Row]:
+    rows = table(raw / "cz.csv")[1:]
+    if {row[3] for row in rows if row[4]} < {"listopad 2026"}:
+        raise ValueError("CZ: November 2026 is missing.")
+    found = {row[2]: Decimal(row[4]) for row in rows if row[3] == "listopad 2026" and row[4]}
+    return [
+        basket(
+            "CZ",
+            {
+                "milk": (found["Mléko polotučné pasterované [1 l]"], Decimal(1)),
+                "bread": (found["Chléb konzumní kmínový [1 kg]"], Decimal(1)),
+                "rice": (found["Rýže loupaná dlouhozrnná [1 kg]"], Decimal(1)),
+                "eggs": (found["Vejce slepičí čerstvá [10 ks]"], Decimal(10)),
+            },
+            observed=month_end(2026, 11),
+            step=WHOLE,
+        )
+    ]
+
+
+def switzerland(raw: Path) -> list[Row]:
+    import openpyxl  # type: ignore[import-untyped]
+
+    sheet = openpyxl.load_workbook(raw / "ch.xlsx", data_only=True).worksheets[0]
+    rows = list(sheet.iter_rows(values_only=True))
+    found = {str(row[0]).strip(): row[3] for row in rows if row[0] and len(row) > 3}
+    period = next(row[0] for row in rows if hasattr(row[0], "year"))
+    observed = month_end(period.year, period.month)
+    return [
+        price(
+            "CH", "coffee", "Espresso in a café", Decimal(str(found["Espresso"])),
+            observed=observed, detail="Average price of one cup",
+        ),
+        price(
+            "CH", "casual_meal", "Dish of the day in a restaurant",
+            Decimal(str(found["Tagesteller"])),
+            observed=observed, detail="Average price, without a drink",
+        ),
+    ]  # fmt: skip
+
+
+def new_zealand(raw: Path) -> list[Row]:
+    found = {
+        row[7]: Decimal(row[2])
+        for row in table(raw / "nz.csv")
+        if row[1] == "2026.11" and "Selected Monthly Weighted Average Prices" in row[6]
+    }
+    observed = month_end(2026, 11)
+    return [
+        price(
+            "NZ", "coffee", "Takeaway coffee", found["Coffee, takeway, each"],
+            observed=observed, detail="Average price of one cup",
+        ),
+        price(
+            "NZ", "casual_meal", "Takeaway lunch",
+            found["Bread rolls, filled, hot, each"],
+            found["Fish and chips, One fish/chips"],
+            observed=observed, detail="Average prices of a hot filled roll and of fish and chips",
+        ),
+        basket(
+            "NZ",
+            {
+                "milk": (found["Milk - standard homogenised, 2 litres"], Decimal(2)),
+                "bread": (found["Bread - white sliced loaf, 600g"], Decimal("0.6")),
+                "rice": (found["Rice - long grain, white (supermarket only), 1kg"], Decimal(1)),
+                "eggs": (found["Eggs, dozen"], Decimal(12)),
+            },
+            observed=observed,
+        ),
+    ]  # fmt: skip
+
+
+def burgers(raw: Path) -> list[Row]:
+    newest: dict[str, tuple[str, Decimal]] = {}
+    with (raw / "bigmac.csv").open(encoding="utf-8", newline="") as file:
+        for row in csv.DictReader(file):
+            code = BURGER_COUNTRIES.get(row["iso_a3"])
+            if code and row["date"] > newest.get(code, ("",))[0]:
+                newest[code] = row["date"], Decimal(row["local_price"])
+    if newest.keys() != set(BURGER_COUNTRIES.values()):
+        raise ValueError("A country has no burger price.")
+    return [
+        price(
+            "BURGER", "burger",
+            # India sells no beef Big Mac; the index uses its chicken burger instead.
+            "Chicken Maharaja Mac" if code == "IN" else "Big Mac",
+            amount, observed=observed, country=code,
+            detail="",
+        )
+        for code, (observed, amount) in sorted(newest.items())
+    ]  # fmt: skip
+
+
+BUILDERS: tuple[Callable[[Path], list[Row]], ...] = (
+    united_kingdom, japan, canada, singapore, ukraine, mexico, czechia, switzerland, new_zealand,
+    burgers,
+)  # fmt: skip
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--raw", type=Path, required=True)
+    parser.add_argument("--retrieved", type=date.fromisoformat, required=True)
+    options = parser.parse_args()
+
+    rows = [row for build in BUILDERS for row in build(options.raw)]
+    if any(date.fromisoformat(row["observed_at"]) > options.retrieved for row in rows):
+        raise ValueError("A price is newer than the day it was fetched.")
+    payload = {
+        "retrieved": options.retrieved.isoformat(),
+        "files": {
+            name: {
+                "url": url,
+                "sha256": hashlib.sha256((options.raw / name).read_bytes()).hexdigest(),
+            }
+            for name, url in RAW_FILES.items()
+        },
+        "prices": rows,
+    }
+    OUTPUT.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"{len(rows)} prices written to {OUTPUT}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

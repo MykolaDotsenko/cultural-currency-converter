@@ -8,6 +8,7 @@ from urllib.parse import urlencode
 
 from django.urls import reverse
 from django.utils.formats import date_format
+from django.utils.text import capfirst
 
 from apps.common.number_text import group_thousands
 from apps.countries.scene_presentation import place_scene_component
@@ -35,7 +36,7 @@ def _price_text(pair: PricePair, here: PricedCity) -> str:
     else:
         rough = range_text(pair.here_amount, code, minor_units=there.currency_minor_units)
         ours = f"about {_unbroken(rough)}"
-    what = _ONE_OF[pair.category].capitalize()
+    what = capfirst(_ONE_OF[pair.category])
     return f"{what} costs less: {theirs} there, {ours} in {here.city.name}."
 
 
@@ -68,7 +69,7 @@ def build_look_next_component(
         evidence = (
             [
                 {
-                    "label": f"{price.city}, {date_format(price.observed_at, 'j M Y')}",
+                    "label": f"{price.scope_label}, {date_format(price.observed_at, 'j M Y')}",
                     "url": price.source_url,
                 }
                 for price in (item.price.there, item.price.here)

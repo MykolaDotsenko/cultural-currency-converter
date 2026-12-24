@@ -106,7 +106,7 @@ def build_budget_component(
                 "quality": source_quality_text(anchor.source_class),
                 "price_text": price_amounts_text(anchor),
                 "is_city_scope": bool(anchor.city_slug),
-                "scope_badge": ("City price" if anchor.city_slug else "National estimate"),
+                "scope_badge": ("City price" if anchor.city_slug else "Whole country"),
                 "scope_is_fallback": bool(context.destination_city_slug and not anchor.city_slug),
                 "observed_at": date_format(anchor.observed_at, "j M Y"),
                 "source_class": anchor.source_class.replace("_", " ").capitalize(),
@@ -199,7 +199,7 @@ def build_budget_component(
                     "scope_label": line.scope_label,
                     "scope_kind": line.scope.value,
                     "scope_badge": (
-                        "City price" if line.scope.value == "city" else "National estimate"
+                        "City price" if line.scope.value == "city" else "Whole country"
                     ),
                     "scope_is_fallback": bool(
                         interpretation.destination_city_slug and line.scope.value == "national"

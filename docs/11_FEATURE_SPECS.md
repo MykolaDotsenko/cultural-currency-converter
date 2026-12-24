@@ -25,7 +25,7 @@ Scores (0–100) are the review's judgement of how much a feature adds to distin
 | ID | Feature | Score | Effect on uniqueness | Needs first |
 | --- | --- | --- | --- | --- |
 | T-01 | Launch on a persistent database | 100 | none, but nothing counts without it | owner access to Render |
-| T-06 | More cities | 90 | supports | a price source with a suitable licence, photographs |
+| T-06 | More cities | 90 | supports | open prices per city, photographs |
 | T-07 | Push and email reminders | 89 | keeps up | T-01, scheduler |
 | T-11 | Ukrainian and other languages | 84 | keeps up | Cyrillic typeface |
 | T-17 | Privacy-conscious measurement | 75 | none | T-01 |
@@ -53,9 +53,9 @@ Suggested order: T-01 → T-17 → T-07 → T-06 → T-11 → the rest.
 
 **Today:** 32 cities for 31 countries, so nearly every country has one.
 
-**Blocked:** the everyday prices need a source we are allowed to use. See [the licence of everyday prices](RELEASE_RUNBOOK.md#the-licence-of-everyday-prices-before-any-public-or-commercial-launch).
+**Prices:** only sources that allow commercial reuse ([ADR-034](09_ADR_LOG.md)). The Japanese table already holds Kyoto and Osaka. Most other countries have only a price for the whole country, so a second city there would show the same prices as the first.
 
-**Build:** at least two more cities in each of the ten countries with the strongest demand (from T-17, or the owner's list before that). Each city needs prices in every category, a reviewed photograph and a source per price. `report_city_coverage` is the check.
+**Build:** at least two more cities in each of the ten countries with the strongest demand (from T-17, or the owner's list before that). Each city needs at least one price of its own, a reviewed photograph and a source per price. `report_city_coverage` is the check.
 
 **Done when:** a city page never opens empty; city and national figures stay apart; comparing two cities of one country works.
 
@@ -149,7 +149,7 @@ Order: P-01 after T-01; P-03 when a wage source is approved.
 
 ### P-03 — Price in working time
 
-**Outcome:** "A coffee takes 9 minutes of work in Helsinki and 21 in Lisbon."
+**Outcome:** "A Big Mac takes 15 minutes of work in one country and an hour in another."
 
 **Build:** reviewed price ÷ hourly pay, for home and destination side by side, and a line for past years once wages of equal quality exist.
 

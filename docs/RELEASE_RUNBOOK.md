@@ -413,83 +413,44 @@ python manage.py report_city_coverage --country CH --city zurich \
 `--strict` requires **4/4 fresh direct core categories by default**, and
 fails with a nonzero exit code for any scoped city below that threshold or
 with a provenance gap. `--min-direct-core` permits an explicitly weaker
-operator threshold (1–4), for example reviewing the intentionally partial
-Zürich/Warsaw transport anchors. The default existing report and JSON format
+operator threshold (1–4), for example reviewing cities that have only their
+fare. The default existing report and JSON format
 are unchanged. This cannot validate whether source tariffs change tomorrow,
 and is not a deployment/startup prerequisite until city coverage targets and
 freshness ownership are agreed. An unreviewed missing source must not be
 invented to satisfy the gate.
 
-## Reviewed partial city anchor wave (PR-15)
+## Reviewed payment guidance
 
-Following the reviewed GBP/CHF/AUD/PLN currency-reference wave, a third
-**explicit initial data seed** adds Zurich (CH/CHF) and Warsaw (PL/PLN).
-Only one officially sourced adult transit ticket price is present for each:
-ZVV CHF 4.70, one-hour 1–2 zone second-class fare (Zurich zone 110 counts
-as two zones), and Warsaw PLN 4.40, Zone 1 75-minute fare. Both were
-reviewed 2026-10-10. The source URLs and tariff scope are stored on each
-price row. Seeding is idempotent and uses canonical TypicalPrice quality
-checks; no live provider dependency is added to page loads.
+`seed_reference_data` covers 31 countries, each with its currency and one city (Finland has
+two). `seed_destination_context` adds payment guidance for them. Both commands are idempotent
+and never replace a payment profile that was reviewed later than the seeded one.
 
-**These are explicitly partial city profiles** (one of four core price
-categories; city maintenance coverage score 25/100). Do not infer coffee,
-restaurant, grocery prices or an overall cost-of-living ranking. No London
-bus fare was seeded because TfL has announced a change for 2026-11-01 and
-the present TypicalPrice model has no explicit validity-end date. Refresh
-these operator tariffs after publication of later prices, and do not
-auto-refresh the hosted demo until durable data topology is verified.
+The guidance was read **through indexed search excerpts of official pages, not the full
+pages**, so open each stored source link once before importing these rows into a persistent
+database. The Paris fare from RATP needs the same check. Tipping stays empty where no official
+page supported it.
 
-## Paris anchors and reviewed payment guidance
+## Everyday prices twice a year
 
-`seed_reference_data` now includes France with its franc and euro eras, and
-`seed_destination_context` adds Paris (all four core categories) plus payment
-guidance for thirteen countries. Both commands are idempotent and never replace a
-payment profile that was reviewed later than the seeded one. The payment and
-Paris sources were read on 2026-12-22 **through indexed search excerpts, not the
-full pages**; an operator should open each stored source link once before
-importing these rows into a persistent database.
+Coffee, meals, groceries, city fares and Big Macs live in two files under `apps/culture/data/`
+([ADR-034](09_ADR_LOG.md)). Updating a filled database removes the prices of Numbeo by itself
+(migration `culture.0013`); then run `seed_destination_context` to load the new ones.
 
-The Paris prices from Numbeo were confirmed on the full page on 2026-12-23; the
-Paris fare from RATP still needs that check.
+To refresh them:
 
-City price wave 5 adds New York, London and Sydney (all four core categories) and
-completes Zurich and Warsaw, which had only their official fare. These Numbeo
-pages were read **directly** on 2026-12-23. The New York, London and Sydney fares
-are crowdsourced, not official, because the operators' pages could not be read
-automatically; replace them with the operator tariff after a manual check. The
-United States payment guidance was read through indexed search excerpts, like the
-other profiles.
+1. Read the terms of each source again. Take nothing from a source that forbids commercial
+   reuse or automatic reading, and nothing whose terms are unclear.
+2. Download the files named in `RAW_FILES` of `scripts/build_everyday_prices.py` into one folder. The
+   script never downloads anything. Months and file numbers in it are written by hand: update
+   them. The Mexican file is saved with the export button of its page.
+3. Run the script and read the changed numbers. It stops when a pack changed its size.
+4. Check the fares in `everyday_reviewed.json` by hand and set their `checked` date.
+5. Try the sources that were unreachable, listed as gaps: the United States (its data service
+   had no requests left), Denmark and Italy (connection closed).
+6. Run `seed_destination_context`, then `report_city_coverage`. Every missing price must have a reason.
 
-City price wave 6 and the seeds for Italy, Spain, Portugal, the Netherlands, Czechia,
-Türkiye, South Korea, Thailand, the United Arab Emirates, China, India, Indonesia,
-Mexico, Brazil and South Africa complete the 30 countries of the curated index. Each
-gets its currency, one city with four everyday prices and payment guidance. The
-Numbeo pages were read **directly** on 2026-12-23, and their transit prices are
-crowdsourced, not official tariffs. The payment guidance was read through indexed
-excerpts of official pages, so open each stored source link once before importing
-these rows into a persistent database. Tipping stays empty where no official page
-supported it.
-
-## The licence of everyday prices, before any public or commercial launch
-
-**Open. The owner has to decide.** On 24 December 2026 we read the
-[terms of use of Numbeo](https://www.numbeo.com/common/terms_of_use.jsp). They allow free
-personal use, websites included, with a link back. A company needs a paid data licence.
-Collecting data automatically is forbidden without written permission.
-
-Of the 181 prices in a fresh installation, 115 come from Numbeo: coffee, a simple meal and
-groceries in 32 of 33 cities, and 19 fares. Pages were read by script for several of the
-price waves above, before anybody had checked the terms. The answers to "Is it enough?", the usual day,
-the price check and the ranking of cities all rest on these prices.
-
-Until this is settled:
-
-- do not read Numbeo by script, and do not add or refresh prices from it;
-- do not sell anything that shows these prices.
-
-Ways to settle it: written permission from Numbeo, its data licence, or other sources such as
-the average prices that some statistics offices publish. Some kinds of price would then be
-missing in some cities, and the pages already say so when that happens.
+Do not read Numbeo by script and do not take prices from it.
 
 ## Museum, taxi and hotel prices once a year
 

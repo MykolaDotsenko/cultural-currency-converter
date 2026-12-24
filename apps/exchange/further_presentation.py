@@ -9,6 +9,7 @@ from urllib.parse import urlencode
 
 from django.urls import reverse
 from django.utils.formats import date_format
+from django.utils.text import capfirst
 
 from apps.common.country_text import country_in_sentence
 from apps.common.number_text import plain_amount
@@ -114,7 +115,7 @@ def _row(
     return {
         "token": city.token,
         "name": city.name,
-        "country_name": place.country.name,
+        "country_name": place.country.name if city.price.city_slug else "Whole country",
         "theme": country_theme_key(place.country.iso2),
         "url": reverse("city_money_profile", args=(place.country.iso2, place.slug)),
         "is_home": city.token == home.token,
@@ -145,15 +146,13 @@ def _sources(group: Comparable) -> list[dict[str, str]]:
     return [{"name": name, "url": url} for name, url in seen.items()]
 
 
-def _about(
-    group: Comparable, quotes: Iterable[RateQuote], *, stale: bool, total: int
-) -> dict[str, object]:
+def _about(group: Comparable, quotes: Iterable[RateQuote], *, stale: bool) -> dict[str, object]:
     quotes = tuple(quotes)
     item = group.item
     return {
         "hint": item.hint,
         "compared": len(group.cities),
-        "total": total,
+        "total": len(group.cities) + sum(map(len, group.left_out.values())),
         "left_out": _left_out(group),
         "sources": _sources(group),
         "oldest": date_format(group.oldest, "j M Y") if group.oldest else "",
@@ -246,7 +245,7 @@ def build_furthest(
             "place": top.name,
             "note": note,
             "answer_label": item.many,
-            "about": _about(group, quotes, stale=stale, total=len(cities)),
+            "about": _about(group, quotes, stale=stale),
             "has_home": base is not None,
             "home_name": home.city.name,
             "url": where_url(home=home.token, item=item.key, amount=amount),
@@ -302,7 +301,7 @@ def build_dearer(
         "at_home": ""
         if base is None
         else range_text(base.cost, home.currency.code, minor_units=home.currency.minor_units),
-        "about": _about(group, quotes, stale=stale, total=len(cities)),
+        "about": _about(group, quotes, stale=stale),
         "url": where_url(home=home.token, item=key, dearer=True),
     }
     if found:
@@ -311,7 +310,7 @@ def build_dearer(
         many = low if low == high else f"{low} to {high}"
         component |= _scene(top.city.token, cities) | {
             "place": top.city.name,
-            "note": f"{item.one.capitalize()} costs {many} times as much as in {home.city.name}.",
+            "note": f"{capfirst(item.one)} costs {many} times as much as in {home.city.name}.",
         }
     return component
 

@@ -173,7 +173,7 @@ AI answers must remain downstream of trusted structured data. The interface shou
 
 ### Where to look next
 
-The suggestions close the result, after the practical steps and the story of the money, so they never compete with the answer. A reason must make sense to somebody already going somewhere: a cheaper coffee counts only within 2500 km, because Rome is no advice on the way to Sydney. Both prices, their dates and their sources stand in the card. Home, the chosen country and a second city of the same country are never suggested.
+The suggestions close the result, after the practical steps and the story of the money, so they never compete with the answer. A reason must make sense to somebody already going somewhere: a cheaper burger counts only within 2500 km, because Rome is no advice on the way to Sydney. Both prices, their dates and their sources stand in the card. Home, the chosen country and a second city of the same country are never suggested.
 
 ### Arriving from a search or a link
 
@@ -424,7 +424,7 @@ The Camera flow for saved budget scenarios is explicit end to end:
 
 ### Where money goes further
 
-**Explore** leads to three lists under one row of tabs, and a city guide leads to the first. The answer is already on the page: the first visit shows about four meals' worth of the home currency in every city, and only the home city is worth changing. A tap on a thing or another home answers in place and keeps the scroll position. Another currency starts from its own round sum, because 100 euros is not 100 yen. Each row holds the count, a bar over the same bar for home, and the price in both currencies. Ten cities are shown, the rest open in place. An empty list is an answer too: "Nowhere we checked."
+**Explore** leads to three lists under one row of tabs, and a city guide leads to the first. The answer is already on the page: the first visit shows about sixteen Big Macs' worth of the home currency in every place, and only the home city is worth changing. A tap on a thing or another home answers in place and keeps the scroll position. Another currency starts from its own round sum, because 100 euros is not 100 yen. Each row holds the count, a bar over the same bar for home, and the price in both currencies. Ten places are shown, the rest open in place. An empty list is an answer too: "Nowhere we checked."
 
 ### A cover for a saved trip
 

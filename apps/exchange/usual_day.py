@@ -38,7 +38,9 @@ class DayItem:
 # The second word is a value of `TypicalPriceCategory`; a test keeps the two in step.
 DAY_ITEMS = (
     DayItem("coffee", "coffee", "Coffees", "a coffee", "coffees", 2),
-    DayItem("lunch", "casual_meal", "Meals out", "a meal out", "meals out", 1),
+    DayItem("lunch", "casual_meal", "Meals out", "a meal out", "meals out", 0),
+    # The one meal that is the same everywhere, so it can stand in a comparison of any two places.
+    DayItem("burger", "burger", "Big Macs", "a Big Mac", "Big Macs", 1),
     DayItem("rides", "transit", "Bus or metro rides", "a ride", "rides", 2),
     DayItem(
         "groceries",
@@ -68,6 +70,7 @@ def join_words(parts: Sequence[str]) -> str:
 class UsualDay:
     coffee: int = 0
     lunch: int = 0
+    burger: int = 0
     rides: int = 0
     groceries: int = 0
     taxi: int = 0

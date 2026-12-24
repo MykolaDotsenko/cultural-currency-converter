@@ -215,7 +215,7 @@ def test_same_amount_post_preserves_selection_order_and_independent_fx_semantics
     assert b"Use clearly identified ATMs and review disclosed fees." in body
     assert b"Follow reviewed local tipping customs." in body
     assert b"Local prices and payment advice as of" in body
-    assert b"National estimate" in body
+    assert b"Whole country" in body
     assert b"high confidence" in body
     # The point of the page: what the sum buys, not only what it becomes.
     assert re.search(rb"<strong>(About|At least|Up to) [0-9]", body)

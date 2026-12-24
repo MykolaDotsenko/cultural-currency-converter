@@ -782,7 +782,7 @@ _BUDGET_DEFAULT_UNITS: dict[str, Decimal] = {
     "other": Decimal("1"),
 }
 # Offered but not counted until the person asks: most days have no taxi, and a room is shared.
-_BUDGET_OPT_IN = frozenset({"museum", "taxi", "lodging"})
+_BUDGET_OPT_IN = frozenset({"burger", "museum", "taxi", "lodging"})
 
 
 class BudgetInterpretationForm(forms.Form):
@@ -934,6 +934,7 @@ class BudgetInterpretationForm(forms.Form):
 _COMPARISON_CATEGORY_OPTIONS: tuple[tuple[str, str], ...] = (
     (TypicalPriceCategory.COFFEE, "Coffee"),
     (TypicalPriceCategory.CASUAL_MEAL, "Casual meal"),
+    (TypicalPriceCategory.BURGER, "Big Mac"),
     (TypicalPriceCategory.TRANSIT, "Transit"),
 )
 

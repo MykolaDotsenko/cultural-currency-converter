@@ -81,7 +81,7 @@ Plan, Compare and Shopping show the chosen place while the form is still being f
 
 ### Price list
 
-Country and city guides show everyday prices as one list, like a menu: the item on the left, the amount in the display face on the right. The place is the heading ("In Istanbul", "Across Türkiye, an estimate"), so a city price and a national estimate never share a list. Source, date, quality and confidence stand once below the list; when a list has several sources, each names the prices it covers. Empty decimals are dropped, real ones stay.
+Country and city guides show everyday prices as one list, like a menu: the item on the left, the amount in the display face on the right. The place is the heading ("In Istanbul", "For the whole of Türkiye"), so a city price and a price for the whole country never share a list. Source, date, quality and confidence stand once below the list; when a list has several sources, each names the prices it covers. Empty decimals are dropped, real ones stay.
 
 The same list carries every other short fact, so there are no price cards. On a conversion result the amount on the right becomes the answer ("About 104–209") and the price moves under the item. Official figures and public holidays use it with a quiet note under the name, and shopping uses it for prices other people noted, each with its own dated record.
 

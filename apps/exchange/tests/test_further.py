@@ -104,6 +104,26 @@ def test_dearer_needs_both_ends_a_tenth_above_home():
     assert dearer_than_home(group, "missing") == ()
 
 
+def test_one_price_for_a_whole_country_is_one_line_and_home_keeps_it():
+    national = replace(_price("burger", "6", "6"), city="", city_slug="", country_name="Finland")
+    group = comparable_prices(
+        ITEMS_BY_KEY["burger"],
+        names={"FI:helsinki": "Helsinki", "FI:turku": "Turku"},
+        prices={"FI:helsinki": {"burger": national}, "FI:turku": {"burger": national}},
+        units_per_home={national.currency_code: Decimal(1)},
+        home="FI:turku",
+    )
+
+    assert [(city.token, city.name) for city in group.cities] == [("FI:turku", "Finland")]
+
+
+def test_a_question_about_coffee_is_answered_with_the_same_thing_everywhere(page):  # noqa: F811
+    response, text = page("where_further", item="coffee")
+
+    assert response.context["where"]["answer_label"] == "Big Macs"
+    assert "Every country counts its coffees in another way." in text
+
+
 def test_the_surprise_is_another_thing_that_is_clearly_cheaper():
     coffee = _group({"home": ("2", "4"), "there": ("1", "2")}, item=ITEMS_BY_KEY["coffee"])
     close = _group({"home": ("2", "4"), "there": ("2", "3")}, item=ITEMS_BY_KEY["taxi"])
@@ -114,10 +134,10 @@ def test_the_surprise_is_another_thing_that_is_clearly_cheaper():
 
 @pytest.mark.parametrize(
     ("high", "expected"),
-    [("25", 100), ("2200", 10_000), ("1000", 5000), ("0.1", 1), ("60", 200)],
+    [("6.35", 100), ("500", 10_000), ("325", 5000), ("0.1", 2), ("16", 200)],
 )
-def test_the_first_sum_is_round_and_near_four_meals(high, expected):
-    assert starting_sum(_price("casual_meal", "0.1", high)) == expected
+def test_the_first_sum_is_round_and_near_sixteen_burgers(high, expected):
+    assert starting_sum(_price("burger", "0.1", high)) == expected
 
 
 def test_counts_and_times_read_as_people_say_them():
@@ -136,11 +156,12 @@ def test_the_first_list_needs_no_typing(page):  # noqa: F811
 
     assert response.status_code == 200
     where = response.context["where"]
-    # A meal is 800 to 2000 yen in Tokyo, about 5 to 11 euros, and 14 to 25 euros at home.
-    assert where["title"] == "Where 100 EUR buys the most meals"
+    # In these made-up prices a burger is 800 to 2000 yen in Tokyo, about 5 to 11 euros, and 14 to 25 euros at home.
+    assert where["title"] == "Where 500 EUR buys the most Big Macs"
     assert where["place"] == "Tokyo"
     assert (
-        where["note"] == "100 EUR buys 8\u201321 meals there. At home in Helsinki it buys 4\u20137."
+        where["note"]
+        == "500 EUR buys 43\u2013109 Big Macs there. At home in Helsinki it buys 20\u201335."
     )
     assert "does not say that a city is cheap" in text
     assert "https://example.com/prices" in text
@@ -148,11 +169,11 @@ def test_the_first_list_needs_no_typing(page):  # noqa: F811
 
 
 def test_another_money_starts_from_its_own_round_sum(page):  # noqa: F811
-    query = {"home": "JP:tokyo", "amount": "100", "item": "meal"}
+    query = {"home": "JP:tokyo", "amount": "100", "item": "burger"}
     changed, _ = page("where_further", **query, was="FI:helsinki")
     kept, _ = page("where_further", **query)
 
-    assert changed.context["form"]["amount"].value() == "10000"
+    assert changed.context["form"]["amount"].value() == "20000"
     assert kept.context["form"]["amount"].value() == "100"
     assert "None" in [row["answer"] for row in kept.context["where"]["rows"]]
 
@@ -167,20 +188,24 @@ def test_a_city_without_a_rate_is_left_out_and_named(page):  # noqa: F811
 
 def test_costs_more_names_the_gap_and_the_surprise(page):  # noqa: F811
     page("where_dearer")
-    # Coffee in Tokyo becomes dear while its meals stay cheaper than in Helsinki.
-    TypicalPrice.objects.filter(country__iso2="JP", category="coffee").update(
-        amount_low=1400, amount_high=2100
+    # Burgers in Tokyo become dear while its groceries stay cheaper than in Helsinki.
+    burger = TypicalPrice.objects.get(country__iso2="JP", category="burger")
+    burger.pk, burger.category, burger.unit = None, "groceries", "basket"
+    burger.amount_low, burger.amount_high = Decimal(500), Decimal(1000)
+    burger.save()
+    TypicalPrice.objects.filter(country__iso2="JP", category="burger").update(
+        amount_low=4000, amount_high=6000
     )
-    response, text = page("where_dearer", home="FI:helsinki", item="coffee")
+    response, text = page("where_dearer", home="FI:helsinki", item="burger")
 
     row = next(row for row in response.context["where"]["rows"] if row["name"] == "Tokyo")
-    assert row["answer"] == "2.4\u20132.7\u00d7"
-    assert row["surprise"] == "But a meal costs less than at home."
+    assert row["answer"] == "1.4\u20131.6\u00d7"
+    assert row["surprise"] == "But a bag of groceries costs less than at home."
     assert "Your money" not in text
 
 
 def test_nowhere_dearer_is_an_answer_too(page):  # noqa: F811
-    response, text = page("where_dearer", home="FI:helsinki", item="meal")
+    response, text = page("where_dearer", home="FI:helsinki", item="burger")
     assert response.context["where"]["rows"] == []
     assert "Nowhere we checked." in text
 

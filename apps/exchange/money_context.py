@@ -23,7 +23,7 @@ from apps.exchange.payment_estimate import (
 logger = logging.getLogger("cultural_currency.exchange")
 
 # A result names a few familiar prices. Guides and budgets show every kind there is.
-HEADLINE_PRICES = 3
+HEADLINE_PRICES = 5
 
 
 def _normalize_country_code(value: str) -> str:

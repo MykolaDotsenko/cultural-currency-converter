@@ -17,9 +17,13 @@ from apps.culture.services import TypicalPriceContext
 from apps.exchange.price_check import ITEMS_BY_KEY, CheckItem, price_ends
 from apps.exchange.usual_day import CLEAR_GAP, MoneyRange
 
-# Things defined in the same way in every city. Rides, museums and hotels are not: a ticket covers
-# another distance, a museum is another museum, and an average night is counted in another way.
-ORDERED_ITEMS = tuple(ITEMS_BY_KEY[key] for key in ("meal", "coffee", "groceries", "taxi"))
+# Things defined in the same way in every city. Meals and coffees are not: one office asks a pub,
+# another a food stall. A ride covers another distance, a museum is another museum, and an average
+# night is counted in another way.
+ORDERED_ITEMS = tuple(ITEMS_BY_KEY[key] for key in ("burger", "groceries", "taxi"))
+# People ask about these too. The page then compares Big Macs and says why.
+NOT_ALIKE = frozenset({"meal", "coffee"})
+_BURGERS_IN_A_ROUND_SUM = 16
 COMPARABLE_WITHIN = timedelta(days=365)
 
 
@@ -65,19 +69,27 @@ def comparable_prices(
     prices: Mapping[str, Mapping[str, TypicalPriceContext]],
     units_per_home: Mapping[str, Decimal],
     not_suggested: Collection[str] = (),
+    home: str = "",
 ) -> Comparable:
     """Keep the prices that can stand side by side, and say why the others cannot."""
 
     left_out: dict[LeftOut, list[str]] = {reason: [] for reason in LeftOut}
     found: dict[str, TypicalPriceContext] = {}
-    for token, name in names.items():
+    countries: set[str] = set()
+    # Home first, so that a price of its whole country is shown at home and not in another city.
+    for token in sorted(names, key=lambda token: token != home):
+        name = names[token]
         if token in not_suggested:
             left_out[LeftOut.NOT_SUGGESTED].append(name)
             continue
         price = prices.get(token, {}).get(item.category)
         if price is None or price_ends(price)[0] <= 0:
             left_out[LeftOut.NO_PRICE].append(name)
-        else:
+        elif price.city_slug:
+            found[token] = price
+        elif price.country_name not in countries:
+            # One price for a whole country is one line, however many of its cities we know.
+            countries.add(price.country_name)
             found[token] = price
 
     # The kind of source that covers the most cities; the name only settles a tie.
@@ -88,7 +100,8 @@ def comparable_prices(
 
     cities = []
     for token, price in found.items():
-        name, units = names[token], units_per_home.get(price.currency_code)
+        name = names[token] if price.city_slug else price.country_name
+        units = units_per_home.get(price.currency_code)
         if price.source_class != source_class:
             left_out[LeftOut.OTHER_SOURCE].append(name)
         elif newest is not None and price.observed_at < newest - COMPARABLE_WITHIN:
@@ -107,12 +120,12 @@ def comparable_prices(
     )
 
 
-def starting_sum(meal: TypicalPriceContext | None) -> Decimal | None:
-    """A round sum near four meals at home: 100 in euros, 10 000 in yen, 5000 in lira."""
+def starting_sum(burger: TypicalPriceContext | None) -> Decimal | None:
+    """A round sum near sixteen burgers at home: 100 in euros, 10 000 in yen, 5000 in lira."""
 
-    if meal is None:
+    if burger is None:
         return None
-    target = price_ends(meal)[1] * 4
+    target = price_ends(burger)[1] * _BURGERS_IN_A_ROUND_SUM
     if target <= 0:
         return None
     step = Decimal(1).scaleb(target.adjusted())

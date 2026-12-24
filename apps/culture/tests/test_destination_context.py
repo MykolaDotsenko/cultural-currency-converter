@@ -290,8 +290,8 @@ def test_city_scoped_context_prefers_city_and_falls_back_only_to_national(japan_
     ]
     assert [item.scope_label for item in context.prices] == [
         "Tokyo",
-        "Japan · national estimate",
-        "Japan · national estimate",
+        "Japan, whole country",
+        "Japan, whole country",
     ]
     assert all(item.label != "Osaka meal" for item in context.prices)
 

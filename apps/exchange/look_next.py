@@ -23,12 +23,8 @@ NEAR_KM = 2500
 # Prices are samples. "Costs less" needs both ends of the range to be lower by at least a fifth.
 CLEARLY_LOWER = Decimal("0.8")
 
-# What a traveller pays for every day, the purchase that is felt first in front.
-_COMPARED = (
-    TypicalPriceCategory.CASUAL_MEAL,
-    TypicalPriceCategory.COFFEE,
-    TypicalPriceCategory.TRANSIT,
-)
+# The same thing in every country, so that a lower price really means a lower price.
+_COMPARED = (TypicalPriceCategory.BURGER, TypicalPriceCategory.GROCERIES)
 
 
 class Reason(StrEnum):

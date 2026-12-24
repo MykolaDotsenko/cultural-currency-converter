@@ -95,7 +95,7 @@ def _price_line(
             calculate_purchase_equivalent(place.amount, price.low, price.high)
         ),
         price=f"{low}\u2013{high} {place.currency}" if high else f"{low} {place.currency}",
-        scope=price.city or "National estimate",
+        scope=price.city or "Whole country",
         observed=date_format(price.observed_at, "M Y"),
         source_name=price.source_name,
         source_url=price.source_url,

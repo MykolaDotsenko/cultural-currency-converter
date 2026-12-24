@@ -5,7 +5,7 @@
 {% endblock %}
 {% block head_meta %}
   <meta name="description"
-        content="{% if dearer %}Cities where one thing costs clearly more than in yours, from prices with a source and a date.{% else %}One sum in every city we checked, counted in meals, coffees, groceries or taxi rides.{% endif %}">
+        content="{% if dearer %}Cities where one thing costs clearly more than in yours, from prices with a source and a date.{% else %}One sum in every city we checked, counted in Big Macs, groceries or taxi rides.{% endif %}">
   {% if where %}
     <meta property="og:title" content="{{ where.title }}">
     {% if where.note %}
@@ -62,6 +62,11 @@
           <p class="qa-foundation-lede">We cannot compare cities right now, because the exchange rates cannot be read.</p>
         {% endif %}
       </header>
+    {% endif %}
+    {% if asked_for %}
+      <p class="qa-where__instead">
+        Every country counts its {{ asked_for }} in another way. A Big Mac is the same everywhere, so we compare that.
+      </p>
     {% endif %}
     {% if not ready %}
       {% url 'explore' as explore_url %}
@@ -134,11 +139,11 @@
             {% if dearer %}
               {{ where.one|capfirst }}, beside {{ where.home_name }}
             {% else %}
-              {{ where.answer_label|capfirst }} in every city
+              {{ where.answer_label|capfirst }} in every place
             {% endif %}
           </h2>
           <p class="qa-where__key">
-            <span class="qa-where__key-here">{% if dearer %}The price there{% else %}In that city{% endif %}</span>
+            <span class="qa-where__key-here">{% if dearer %}The price there{% else %}In that place{% endif %}</span>
             {% if where.has_home %}
               <span class="qa-where__key-home">At home{% if where.at_home %}, {{ where.at_home }}{% endif %}</span>
             {% endif %}
@@ -150,7 +155,7 @@
           </ol>
           {% if where.more %}
             <details class="qa-where__more">
-              <summary class="qa-tool-panel__toggle">{{ where.more|length }} more cities</summary>
+              <summary class="qa-tool-panel__toggle">{{ where.more|length }} more places</summary>
               <ol class="qa-where__rows" start="{{ where.rows|length|add:1 }}">
                 {% for row in where.more %}
                   {% include "components/exchange/where_row.html" with answer_label=where.answer_label %}
@@ -173,7 +178,7 @@
             This is about one thing only. It does not say that a city is {% if dearer %}expensive{% else %}cheap{% endif %}.
           </p>
           <p>
-            {{ where.about.compared }} of {{ where.about.total }} cities compared, with prices seen
+            {{ where.about.compared }} of {{ where.about.total }} places compared, with prices seen
             {% if where.about.oldest == where.about.newest %}
               on {{ where.about.newest }}.
             {% else %}

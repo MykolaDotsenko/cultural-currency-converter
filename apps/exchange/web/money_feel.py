@@ -10,7 +10,7 @@ from django.views.decorators.http import require_GET
 
 from apps.countries.share_picture import draw_share_picture, picture_response
 from apps.exchange.cache import LatestQuoteGateway
-from apps.exchange.city_prices import PricedCity, current_city_prices, priced_cities
+from apps.exchange.city_prices import PricedCity, place_prices, priced_cities
 from apps.exchange.forms import CityPairForm
 from apps.exchange.money_feel import build_money_feel
 from apps.exchange.money_feel_presentation import (
@@ -42,7 +42,7 @@ def _component(
         home.currency, () if same_money else (there.currency,), gateway=gateway_factory()
     )
     feel = build_money_feel(
-        current_city_prices(there, as_of=as_of),
+        place_prices(there, as_of=as_of),
         units_per_home=rates.units_per_home.get(there.currency.code),
         home_minor_units=home.currency.minor_units,
         local_minor_units=there.currency.minor_units,

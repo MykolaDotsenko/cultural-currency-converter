@@ -18,6 +18,7 @@ from apps.culture.economic import EconomicContext
 from apps.culture.fact_list import build_economic_facts, build_holiday_facts
 from apps.culture.presentation import economic_metric_component, holiday_calendar_component
 from apps.culture.price_list import build_price_groups
+from apps.culture.price_quality import MAX_PRICE_KINDS
 from apps.culture.services import (
     PaymentContext,
     TypicalPriceContext,
@@ -94,14 +95,15 @@ def build_city_money_profile(
         converted_amount=Decimal("1"),
         quote_currency=link.currency.code,
         as_of=selected_date,
-        price_limit=8,
+        price_limit=MAX_PRICE_KINDS,
         holiday_days=90,
     )
     if context is None:
         return None
 
     direct_prices = tuple(price for price in context.prices if price.city_slug == city.slug)
-    if not direct_prices:
+    has_own_photo = city_scene_component(city.country.iso2, city.slug) is not None
+    if not context.prices or not (direct_prices or has_own_photo):
         # National context alone must never manufacture a city profile.
         return None
 

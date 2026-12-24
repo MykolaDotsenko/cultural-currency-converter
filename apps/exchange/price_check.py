@@ -53,7 +53,12 @@ class CheckItem:
 # The second word is a value of `TypicalPriceCategory`; a test keeps the two in step.
 CHECK_ITEMS = (
     CheckItem(
-        "coffee", "coffee", "Coffee", "a coffee", "coffees", "One cup of coffee in a caf\u00e9."
+        "coffee",
+        "coffee",
+        "Coffee",
+        "a coffee",
+        "coffees",
+        "One cup of coffee, bought ready to drink.",
     ),
     CheckItem(
         "meal",
@@ -61,7 +66,15 @@ CHECK_ITEMS = (
         "Meal",
         "a meal",
         "meals",
-        "A meal for one person in an inexpensive restaurant.",
+        "A simple meal for one person. Each country counts another meal, named with its price.",
+    ),
+    CheckItem(
+        "burger",
+        "burger",
+        "Big Mac",
+        "a Big Mac",
+        "Big Macs",
+        "The burger alone, without fries or a drink.",
     ),
     CheckItem("ride", "transit", "Bus or metro", "a ride", "rides", ""),
     CheckItem(

@@ -41,7 +41,7 @@ class SharedPrice:
     low: Decimal
     high: Decimal | None
     observed_at: date
-    # Empty when the price is a national estimate.
+    # Empty when the price is for the whole country.
     city: str
     source_name: str
     source_url: str

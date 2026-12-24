@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 
-from django.db.models import Prefetch
+from django.db.models import Prefetch, Q
 
 from apps.countries.models import City, CountryCurrency, Currency
 from apps.culture.models import TypicalPrice
@@ -36,18 +36,20 @@ class PricedCity:
 
 
 def priced_cities(*, as_of: date) -> dict[str, PricedCity]:
-    """Every active city with at least one current price in its country's own money."""
+    """Every active city with a current price of its own or of its whole country."""
 
     with_prices = TypicalPrice.objects.filter(
         is_published=True,
         verified_at__isnull=False,
         observed_at__gte=as_of - PRICE_CONTEXT_MAX_AGE,
         observed_at__lte=as_of,
-        city_ref__isnull=False,
     )
     cities = (
         City.objects.filter(
-            is_active=True, country__is_active=True, pk__in=with_prices.values("city_ref")
+            Q(pk__in=with_prices.filter(city_ref__isnull=False).values("city_ref"))
+            | Q(country__in=with_prices.filter(city_ref__isnull=True, city="").values("country")),
+            is_active=True,
+            country__is_active=True,
         )
         .select_related("country")
         .prefetch_related(
@@ -105,31 +107,26 @@ def place_prices(
     return {price.category: price for price in prices}
 
 
-def current_city_prices(
-    city: PricedCity, *, as_of: date, converted_amount: Decimal = Decimal(0)
-) -> dict[str, TypicalPriceContext]:
-    """One current price per kind of purchase, observed in this city itself."""
-
-    prices = place_prices(city, as_of=as_of, converted_amount=converted_amount)
-    return {kind: price for kind, price in prices.items() if price.city_slug == city.city.slug}
-
-
 def prices_by_city(
     cities: Iterable[PricedCity], *, as_of: date
 ) -> dict[str, dict[str, TypicalPriceContext]]:
-    """The same prices as `current_city_prices`, for many cities in one read."""
+    """The same prices as `place_prices`, for many cities in one read."""
 
-    wanted = {city.city.pk: city for city in cities}
-    found: dict[str, dict[str, TypicalPriceContext]] = {city.token: {} for city in wanted.values()}
-    rows = current_reviewed_prices(as_of=as_of).filter(city_ref__in=wanted)
+    wanted = tuple(cities)
+    own: dict[int, dict[str, TypicalPriceContext]] = {city.city.pk: {} for city in wanted}
+    national: dict[int, dict[str, TypicalPriceContext]] = {
+        city.city.country_id: {} for city in wanted
+    }
+    currencies = {city.city.country_id: city.currency.pk for city in wanted}
+    rows = current_reviewed_prices(as_of=as_of).filter(
+        Q(city_ref__in=own) | Q(city_ref__isnull=True, city="", country__in=national)
+    )
     for row in rows.order_by("display_order", "label", "-observed_at", "pk"):
-        city = wanted[row.city_ref_id]
-        prices = found[city.token]
+        prices = national[row.country_id] if row.city_ref_id is None else own[row.city_ref_id]
         if (
-            row.country_id == city.city.country_id
-            and row.currency_id == city.currency.pk
+            row.currency_id == currencies.get(row.country_id)
             and row.category not in prices
             and has_usable_source(row)
         ):
             prices[row.category] = typical_price_context(row, converted_amount=Decimal(0))
-    return found
+    return {city.token: national[city.city.country_id] | own[city.city.pk] for city in wanted}

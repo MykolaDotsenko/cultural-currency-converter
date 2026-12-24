@@ -49,9 +49,9 @@ LatestGatewayFactory = Callable[[], LatestQuoteGateway]
 
 # One of each kind, so a reader sees at once what can be asked.
 EXAMPLES = (
-    ("Do I need cash in Tokyo?", About.CASH, "JP:tokyo", ""),
+    ("Do I need cash in Berlin?", About.CASH, "DE:berlin", ""),
     ("How much do I tip in New York?", About.TIPPING, "US:new-york", ""),
-    ("What does a coffee cost in Rome?", About.PRICE, "IT:rome", "coffee"),
+    ("What does a coffee cost in Tokyo?", About.PRICE, "JP:tokyo", "coffee"),
     ("When is the next public holiday in Spain?", About.HOLIDAYS, "ES", ""),
 )
 
@@ -153,8 +153,10 @@ def _answer(
     city = world.city(asked)
     price = None
     if asked.about is About.PRICE and city is not None:
-        category = ITEMS_BY_KEY[asked.item or "meal"].category
-        price = place_prices(city, as_of=world.as_of).get(category)
+        prices = place_prices(city, as_of=world.as_of)
+        if not asked.item and ITEMS_BY_KEY["meal"].category not in prices:
+            asked = replace(asked, item="burger")
+        price = prices.get(ITEMS_BY_KEY[asked.item or "meal"].category)
     rates: Mapping[str, Decimal] = {}
     if city is not None and asked.about in {About.PRICE, About.CURRENCY}:
         rates = rates_from_home(

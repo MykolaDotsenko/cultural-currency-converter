@@ -8,6 +8,7 @@ from urllib.parse import urlencode
 
 from django.urls import reverse
 from django.utils.formats import date_format
+from django.utils.text import capfirst
 
 from apps.common.country_text import country_in_sentence
 from apps.common.number_text import plain_amount
@@ -74,7 +75,7 @@ def _note(check: PriceCheck, city: PricedCity) -> str:
     amounts = f"{price_amounts_text(price)} {price.currency_code}"
     this = "This one" if check.count == 1 else "Each of these"
     gap = _local(check.gap, city.currency)
-    subject = item.one.capitalize()
+    subject = capfirst(item.one)
     match check.standing:
         case PriceStanding.BELOW:
             found = f"{this} is {gap} below the bottom of that range."

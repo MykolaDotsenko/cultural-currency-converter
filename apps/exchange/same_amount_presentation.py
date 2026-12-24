@@ -58,7 +58,7 @@ def _price_line(price: TypicalPriceContext) -> dict[str, str]:
         "price": f"{low}\u2013{high} {price.currency_code}"
         if high
         else f"{low} {price.currency_code}",
-        "scope": price.city or "National estimate",
+        "scope": price.city or "Whole country",
         "observed": date_format(price.observed_at, "M Y"),
         "confidence": price.confidence,
         "source_name": price.source_name,

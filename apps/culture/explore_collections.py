@@ -18,6 +18,7 @@ from apps.culture.explore import (
     build_explore_destinations,
 )
 from apps.culture.models import CulturalProfile, StoryMoment
+from apps.culture.price_quality import MAX_PRICE_KINDS
 from apps.culture.provenance import is_valid_provenance_url
 from apps.culture.services import build_destination_context
 
@@ -326,7 +327,7 @@ def _destination_evidence(
         converted_amount=Decimal("1"),
         quote_currency=destination.currency_code,
         as_of=as_of,
-        price_limit=8,
+        price_limit=MAX_PRICE_KINDS,
     )
     if context is None:
         return ()

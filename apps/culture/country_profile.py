@@ -21,6 +21,7 @@ from apps.culture.economic import EconomicContext
 from apps.culture.fact_list import build_economic_facts, build_holiday_facts
 from apps.culture.presentation import economic_metric_component, holiday_calendar_component
 from apps.culture.price_list import build_price_groups
+from apps.culture.price_quality import MAX_PRICE_KINDS
 from apps.culture.services import PaymentContext, TypicalPriceContext, build_destination_context
 from apps.culture.time_machine_presentation import country_time_link
 
@@ -63,7 +64,7 @@ def build_country_money_profile(
         converted_amount=Decimal("0"),
         quote_currency=link.currency.code,
         as_of=selected_date,
-        price_limit=8,
+        price_limit=MAX_PRICE_KINDS,
         holiday_days=90,
     )
     if context is None or not context.has_content:

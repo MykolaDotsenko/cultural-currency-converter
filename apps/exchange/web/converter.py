@@ -17,6 +17,7 @@ from apps.accounts.preferences import home_currency_code
 from apps.countries.models import City, CountryCurrency, Currency
 from apps.culture.media import select_destination_media
 from apps.culture.presentation import build_destination_context_component
+from apps.culture.price_quality import MAX_PRICE_KINDS
 from apps.culture.services import build_destination_context
 from apps.culture.trip_in_year_presentation import trip_in_year_link
 from apps.exchange.application import ConverterSubmissionCommand, run_converter_submission
@@ -389,7 +390,7 @@ def converter_view(
                         converted_amount=result.input_amount,
                         quote_currency=result.quote.base_currency,
                         as_of=money_context.as_of,
-                        price_limit=8,
+                        price_limit=MAX_PRICE_KINDS,
                     )
                     if source_context is not None and source_context.prices:
                         source_prices = build_destination_context_component(

@@ -20,6 +20,7 @@ _ANCHORS = (
     (TypicalPriceCategory.COFFEE, "a coffee", "This coffee costs"),
     (TypicalPriceCategory.TRANSIT, "a ride", "This ride costs"),
     (TypicalPriceCategory.CASUAL_MEAL, "a meal out", "This meal costs"),
+    (TypicalPriceCategory.BURGER, "a Big Mac", "This Big Mac costs"),
     (TypicalPriceCategory.GROCERIES, "a bag of groceries", "This bag of groceries costs"),
 )
 ANCHOR_COUNT = 3

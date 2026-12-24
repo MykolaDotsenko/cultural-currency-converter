@@ -20,7 +20,7 @@ from apps.exchange.city_prices import (
     resolve_city_token,
 )
 from apps.exchange.forms import FurtherForm
-from apps.exchange.further import ORDERED_ITEMS, comparable_prices, starting_sum
+from apps.exchange.further import NOT_ALIKE, ORDERED_ITEMS, comparable_prices, starting_sum
 from apps.exchange.further_presentation import (
     build_cash_groups,
     build_dearer,
@@ -29,6 +29,7 @@ from apps.exchange.further_presentation import (
     build_where_tabs,
 )
 from apps.exchange.pair_page import round_sum
+from apps.exchange.price_check import ITEMS_BY_KEY
 from apps.exchange.web.city_rates import rates_from_home
 from apps.exchange.web.common import is_htmx
 from apps.exchange.web.usual_day import starting_home
@@ -50,10 +51,11 @@ def _form_data(
         before = cities.get(query.get("was", ""))
         currency = cities[home].currency.code
         if "amount" not in query or (before is not None and before.currency.code != currency):
-            amount = format(
-                starting_sum(prices[home].get("casual_meal")) or round_sum(currency), "f"
-            )
-    return {"home": home, "amount": amount, "item": query.get("item") or ORDERED_ITEMS[0].key}
+            amount = format(starting_sum(prices[home].get("burger")) or round_sum(currency), "f")
+    item = query.get("item", "")
+    if not item or item in NOT_ALIKE:
+        item = ORDERED_ITEMS[0].key
+    return {"home": home, "amount": amount, "item": item}
 
 
 @require_GET
@@ -83,6 +85,8 @@ def further_view(
         if (token := str(form["home"].value() or "")) in cities
         else "",
     }
+    if (asked := request.GET.get("item", "")) in NOT_ALIKE:
+        context["asked_for"] = ITEMS_BY_KEY[asked].many
     status, canonical = 200, ""
     if form.is_valid():
         cleaned = form.cleaned_data
@@ -106,6 +110,7 @@ def further_view(
                 prices=prices,
                 units_per_home=rates.units_per_home,
                 not_suggested=not_suggested,
+                home=cleaned["home"],
             )
             for item in ORDERED_ITEMS
             if dearer or item.key == cleaned["item"]

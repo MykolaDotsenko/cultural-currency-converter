@@ -380,8 +380,8 @@ def test_explore_ai_packet_uses_only_reviewed_city_and_fallback_facts(
     assert "Tokyo transit anchor" in facts["price_1"]
     assert "city evidence for Tokyo" in facts["price_1"]
     assert "National coffee anchor" in facts["price_2"]
-    assert "a national estimate for Japan" in facts["price_2"]
-    assert "national estimate" in facts["national_fallback"]
+    assert "a price for the whole country, Japan" in facts["price_2"]
+    assert "for the whole country" in facts["national_fallback"]
     assert "rankings or affordability claims" in facts["trust_boundary"]
 
 

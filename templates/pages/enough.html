@@ -160,7 +160,7 @@
         </div>
         <button class="qa-primary-button" type="submit">Is it enough?</button>
       </form>
-      {% if enough %}
+      {% if enough.lines %}
         <section class="qa-day__result" aria-label="The day line by line">
           <table class="qa-day__lines">
             <caption class="qa-visually-hidden">What one person’s day costs in {{ enough.city }}</caption>

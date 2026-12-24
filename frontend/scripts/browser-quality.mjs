@@ -39,14 +39,14 @@ const SURFACES = [
   { name: "currency-story", path: "/currency/CAD/" },
   { name: "currency-pair", path: "/convert/eur/jpy/" },
   { name: "time-machine", path: "/time-machine/?country=FI&year=1972&amount=100" },
-  { name: "usual-day", path: "/my-day/?home=FI:helsinki&there=JP:tokyo&coffee=2&lunch=1&rides=2" },
+  { name: "usual-day", path: "/my-day/?home=GB:london&there=JP:tokyo&coffee=2&lunch=1&rides=2" },
   {
     name: "enough",
     path: "/enough/?amount=600&currency=EUR&there=JP:tokyo&days=4&people=2",
   },
   { name: "price-check", path: "/price-check/?there=JP:tokyo&home=EUR" },
-  { name: "where-further", path: "/where/further/?home=FI:helsinki&amount=100&item=meal" },
-  { name: "where-dearer", path: "/where/more/?home=IT:rome&item=coffee" },
+  { name: "where-further", path: "/where/further/?home=FI:helsinki&amount=100&item=burger" },
+  { name: "where-dearer", path: "/where/more/?home=IT:rome&item=burger" },
   { name: "where-cash", path: "/where/cash/" },
   { name: "ask", path: "/ask/?about=holidays&place=GB:london" },
   { name: "money-feel", path: "/money-feel/?home=FI:helsinki&there=JP:tokyo" },
@@ -3849,7 +3849,7 @@ async function assertTimeMachineFlow(page, consoleErrors) {
 }
 
 async function assertHowItWorksScroll(page) {
-  await page.getByRole("heading", { name: "So we turn it into lunches." }).waitFor();
+  await page.getByRole("heading", { name: "So we turn it into something you know." }).waitFor();
   const counter = page.locator(".qa-tour__counter");
   const old = page.locator(".qa-landmark-cover--tour-year").last();
   // Without scroll-driven motion both photographs stand side by side and nothing counts.
@@ -4088,7 +4088,7 @@ async function assertAskFlow(page) {
 async function assertWhereFlow(page, consoleErrors) {
   const title = page.locator("#where-view h1");
   const rows = page.locator("[data-where-row]");
-  await title.getByText("Where 100 EUR buys the most meals").waitFor();
+  await title.getByText("Where 100 EUR buys the most Big Macs").waitFor();
   const cities = await rows.count();
   assert(cities > 20, `where-further: only ${cities} cities are compared`);
 
@@ -4099,9 +4099,14 @@ async function assertWhereFlow(page, consoleErrors) {
   await assertAxe(page, "where-further/all");
 
   // Another thing answers in place, and another money starts from its own round sum.
-  await page.locator("#where-item-coffee").click();
-  await title.getByText("the most coffees").waitFor();
-  assert(page.url().includes("item=coffee"), "where-further: the address does not hold the list");
+  await page.locator("#where-item-groceries").click();
+  await title.getByText("the most bags of groceries").waitFor();
+  assert(
+    page.url().includes("item=groceries"),
+    "where-further: the address does not hold the list",
+  );
+  // The new form listens a moment after it appears, sooner than anybody can use it.
+  await waitForSettledPage(page);
   await page.locator("[name=home]").selectOption("JP:tokyo");
   await title.getByText("10\u00a0000 JPY").waitFor();
   await waitForSettledPage(page);
@@ -4138,7 +4143,7 @@ async function assertUsualDayFlow(page, consoleErrors) {
   await page.getByText("Forgotten.", { exact: false }).waitFor();
 
   // A mistake is named in place of the old answer. The browser reports the 422 as an error.
-  await page.locator("[name=there]").selectOption("FI:helsinki");
+  await page.locator("[name=there]").selectOption("GB:london");
   await page.locator("#usual-day-errors").waitFor();
   assert((await title.count()) === 0, "usual-day: an old answer stayed beside a mistake");
   await assertAxe(page, "usual-day/error");
@@ -4153,7 +4158,7 @@ async function assertUsualDayFlow(page, consoleErrors) {
   // The day belongs to the person, so another city opens with it.
   // That second opening cuts off the photograph of the first one, which Firefox may report.
   const reopened = consoleErrors.length;
-  await page.goto(`${BASE_URL}/my-day/?there=GB`, { waitUntil: "load" });
+  await page.goto(`${BASE_URL}/my-day/?there=NZ`, { waitUntil: "load" });
   await page.waitForURL(/coffee=3/);
   await title.getByText("3 coffees").waitFor();
   await forgetInterruptedPhotographs(page, consoleErrors, reopened);
@@ -4471,7 +4476,7 @@ async function assertPriceLists(page, label) {
   assert((await lists.count()) > 0, `${label}: missing everyday price list`);
   for (const list of await lists.all()) {
     assert(
-      /^(In |Across .*estimate)/.test(await list.getByRole("heading").innerText()),
+      /^(In |For the whole of )/.test(await list.getByRole("heading").innerText()),
       `${label}: every price list must say which place it describes`,
     );
     assert((await list.locator("dt").count()) > 0, `${label}: an empty price list was shown`);

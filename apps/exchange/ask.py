@@ -292,9 +292,10 @@ _ITEMS: Mapping[str, re.Pattern[str]] = {
     ),
     "coffee": _word(r"coffees?|espresso|cappuccino|latte|flat white|cafes?"),
     "groceries": _word(r"grocer(?:y|ies)|supermarkets?|milk|bread|eggs"),
+    "burger": _word(r"big macs?|bigmacs?|mcdonald'?s|burgers?"),
     "meal": _word(
         r"meals?|lunch(?:es)?|dinners?|breakfast|eat|eating|restaurants?|food|ramen|sushi|pizza"
-        r"|pasta|noodles|burgers?|street food|kebab|curry"
+        r"|pasta|noodles|street food|kebab|curry"
     ),
 }
 

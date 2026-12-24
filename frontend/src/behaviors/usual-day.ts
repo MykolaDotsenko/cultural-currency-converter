@@ -1,6 +1,6 @@
 /** Remembers one ordinary day in this browser: a few counts and the home city, never a price. */
 export const USUAL_DAY_KEY = "cultural-currency:usual-day:v1";
-const COUNTS = ["coffee", "lunch", "rides", "groceries", "taxi", "museum"] as const;
+const COUNTS = ["coffee", "lunch", "burger", "rides", "groceries", "taxi", "museum"] as const;
 const CITY = /^[A-Z]{2}:[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export type StoredDay = { home: string } & Record<(typeof COUNTS)[number], number>;

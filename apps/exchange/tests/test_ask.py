@@ -232,7 +232,7 @@ def test_what_was_not_checked_is_said_and_never_offered(client, world):
 
 
 def test_old_prices_give_no_answer(client, world):
-    TypicalPrice.objects.filter(country__iso2="JP", category="casual_meal").delete()
+    TypicalPrice.objects.filter(country__iso2="JP", category__in=("casual_meal", "burger")).delete()
     response = client.get(reverse("ask"), {"about": "price", "place": "JP:tokyo"})
     assert response.context["answer"].lead == ""
 

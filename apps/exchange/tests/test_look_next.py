@@ -11,10 +11,10 @@ from django.utils import timezone
 
 from apps.countries.city_positions import distance_km
 from apps.countries.models import City, Country, CountryCurrency, Currency
-from apps.culture import city_seed
+from apps.culture.everyday_prices import everyday_cities
 from apps.culture.models import TypicalPrice
 from apps.culture.services import PurchaseEquivalent, TypicalPriceContext
-from apps.exchange.city_prices import current_city_prices, priced_cities, prices_by_city
+from apps.exchange.city_prices import place_prices, priced_cities, prices_by_city
 from apps.exchange.look_next import NEAR_KM, PlaceOption, Reason, suggest_places
 from apps.exchange.tests.test_usual_day import _assets, page, priced_places  # noqa: F401
 
@@ -45,9 +45,9 @@ def _place(token: str, currency: str, **prices: tuple[str, str | None]) -> Place
     )
 
 
-COPENHAGEN = _place("DK:copenhagen", "DKK", casual_meal=("90", "300"), coffee=("30", "60"))
-BERLIN = _place("DE:berlin", "EUR", casual_meal=("10", "30"), coffee=("2.5", "5"))
-STOCKHOLM = _place("SE:stockholm", "SEK", casual_meal=("1", "2"))
+COPENHAGEN = _place("DK:copenhagen", "DKK", burger=("90", "300"), groceries=("30", "60"))
+BERLIN = _place("DE:berlin", "EUR", burger=("10", "30"), groceries=("2.5", "5"))
+STOCKHOLM = _place("SE:stockholm", "SEK", burger=("1", "2"))
 
 
 def _suggest(here, *options, home_country="FI", home_currency="EUR", rate="8"):
@@ -64,8 +64,8 @@ def test_a_lower_price_comes_first_and_the_nearest_other_place_second():
     first, second = _suggest(COPENHAGEN, STOCKHOLM, BERLIN)
 
     assert (first.place, first.reason) == (BERLIN, Reason.LOWER_PRICE)
-    # The meal overlaps too much, so the coffee is the honest reason.
-    assert first.price is not None and first.price.category == "coffee"
+    # The burger overlaps too much, so the groceries are the honest reason.
+    assert first.price is not None and first.price.category == "groceries"
     assert (first.price.here_amount.low, first.price.here_amount.high) == (
         Decimal("3.75"),
         Decimal("7.5"),
@@ -88,14 +88,14 @@ def test_a_price_in_money_without_a_known_rate_is_never_called_lower():
     [("3", "6", True), ("3.01", "6", False), ("3", "6.01", False), ("3", None, True)],
 )
 def test_both_ends_of_a_price_must_be_lower_by_a_fifth(low, high, is_lower):
-    (only,) = _suggest(COPENHAGEN, _place("DE:berlin", "EUR", coffee=(low, high)))
+    (only,) = _suggest(COPENHAGEN, _place("DE:berlin", "EUR", groceries=(low, high)))
 
     assert (only.reason is Reason.LOWER_PRICE) is is_lower
 
 
 def test_a_cheaper_place_on_the_other_side_of_the_world_is_no_advice():
-    sydney = _place("AU:sydney", "AUD", coffee=("4.5", "8"))
-    rome = _place("IT:rome", "EUR", coffee=("1.2", "2.5"))
+    sydney = _place("AU:sydney", "AUD", groceries=("4.5", "8"))
+    rome = _place("IT:rome", "EUR", groceries=("1.2", "2.5"))
 
     assert distance_km(sydney.token, rome.token) > NEAR_KM
     assert _suggest(sydney, rome, rate="1.7") == ()
@@ -136,8 +136,7 @@ def test_the_same_money_fills_a_free_seat_even_without_a_position():
 
 
 def test_every_city_with_prices_has_a_position():
-    waves = [value for name, value in vars(city_seed).items() if name.endswith("_CITIES")]
-    tokens = {f"{city.country_code}:{city.slug}" for wave in waves for city in wave}
+    tokens = set(everyday_cities())
 
     assert len(tokens) > 20
     assert {token for token in tokens if distance_km(token, "FR:paris") is None} == set()
@@ -162,9 +161,7 @@ def test_many_cities_read_the_same_prices_as_one(priced_places, django_assert_nu
 
     with django_assert_num_queries(1):
         together = prices_by_city(cities.values(), as_of=today)
-    assert together == {
-        token: current_city_prices(city, as_of=today) for token, city in cities.items()
-    }
+    assert together == {token: place_prices(city, as_of=today) for token, city in cities.items()}
     assert together["FI:helsinki"]["coffee"].amount_low == 3
 
 
@@ -220,14 +217,14 @@ def test_a_lower_price_is_shown_with_both_sums_and_both_sources(page, _with_stoc
     euro = Currency.objects.get(code="EUR")
     CountryCurrency.objects.filter(country__iso2="SE").update(currency=euro)
     prices = TypicalPrice.objects.filter(city_ref__slug="stockholm")
-    prices.exclude(category="coffee").delete()
+    prices.exclude(category="burger").delete()
     prices.update(currency=euro, amount_low="1.50", amount_high="2.50")
 
     _response, text = _convert(page)
     plain = text.replace("\u2060", "").replace("\u00a0", " ")
 
     assert 'data-look-next-reason="lower-price"' in text
-    assert "A coffee costs less: 1.50\u20132.50 EUR there, 3\u20135 EUR in Helsinki." in plain
+    assert "A Big Mac costs less: 1.50\u20132.50 EUR there, 14\u201325 EUR in Helsinki." in plain
     block = text.partition("data-look-next ")[2].partition("</section>")[0]
     assert block.count('href="https://example.com/prices"') == 2
 

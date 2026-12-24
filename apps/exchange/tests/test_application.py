@@ -9,7 +9,7 @@ from apps.countries.models import Country, CountryCurrency, Currency
 from apps.culture.services import DestinationContext
 from apps.exchange.application import ConverterSubmissionCommand, run_converter_submission
 from apps.exchange.domain import DEFAULT_SOURCE_POLICY, RateQuote
-from apps.exchange.money_context import MoneyContextState
+from apps.exchange.money_context import HEADLINE_PRICES, MoneyContextState
 from apps.exchange.providers.base import FxProviderInvalidPayload, FxProviderUnavailable
 
 
@@ -158,7 +158,7 @@ def test_current_submission_coordinates_quote_and_destination_context(reference_
         converted_amount=Decimal("17450"),
         quote_currency="JPY",
         as_of=date(2026, 9, 22),
-        price_limit=3,
+        price_limit=HEADLINE_PRICES,
         city_slug="",
     )
 
@@ -203,7 +203,7 @@ def test_current_submission_passes_city_scope_into_money_context(reference_data)
         converted_amount=Decimal("17450"),
         quote_currency="JPY",
         as_of=date(2026, 9, 22),
-        price_limit=3,
+        price_limit=HEADLINE_PRICES,
         city_slug="tokyo",
     )
 
