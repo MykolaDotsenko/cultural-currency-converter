@@ -1,4 +1,4 @@
-/* Loaded only by the converter page. */
+/* The first screen of the converter. It is shared, so that this page asks for one file less. */
 
 .qa-shell .qa-home-hero.qa-product-intro {
   display: grid;
@@ -128,6 +128,11 @@
   gap: var(--qa-space-3);
   align-items: end;
   margin-block-start: var(--qa-space-4);
+}
+
+/* As tall as the two fields beside it. */
+.qa-birth-year__form .qa-secondary-button {
+  min-block-size: 3.25rem;
 }
 
 .qa-landmark-cover--birth {

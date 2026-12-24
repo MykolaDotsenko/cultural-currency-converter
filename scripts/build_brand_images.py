@@ -28,17 +28,9 @@ INK, PAPER, GOLD = "#173f36", "#f7f1e3", "#e2c88f"
 SCALE = 4
 # The mark fills this share of the tile, so a round launcher mask never cuts it.
 MARK_SHARE = 0.68
+
+
 # A tab shows sixteen pixels: the mark is larger there and the corners are cut by us.
-TAB_ICON = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="{INK}"/>
-  <g transform="translate(7 6) scale(.78)" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path stroke="{PAPER}" stroke-width="6" d="M48.9 12.9A22 22 0 1 0 48.9 41.1"/>
-    <path stroke="{GOLD}" stroke-width="5" d="M32 14V27H50M8 59Q32 50 56 59"/>
-  </g>
-</svg>
-"""
-
-
 def _stroke(draw: ImageDraw.ImageDraw, points: list[tuple[float, float]], width: float, ink: str):
     """Discs along the line give round ends and joins that Pillow lines do not have."""
 
@@ -173,7 +165,6 @@ def main() -> None:
         corner = (size - mark.width) // 2
         tile.paste(mark, (corner, corner), mark)
         tile.save(folder / f"icon-{size}.png", optimize=True)
-    (folder / "icon.svg").write_text(TAB_ICON, encoding="utf-8")
 
 
 if __name__ == "__main__":

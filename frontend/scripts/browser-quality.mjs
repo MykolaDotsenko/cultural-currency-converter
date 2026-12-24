@@ -432,20 +432,21 @@ async function assertKeyboardFocus(page, surfaceName) {
     }
 
     if (surfaceName === "current-converter") {
-      // The optional phrase shortcut sits visually above the amount, so it is focused first.
+      // The phrase shortcut and the postcard from the past sit above the amount, so they come first.
       // Its microphone exists only where the browser offers speech recognition.
       const shortcut = page.locator("[data-quick-phrase]");
       const stops = [
         shortcut.locator("#quick-phrase-input"),
         shortcut.locator("[data-quick-phrase-voice]"),
         shortcut.locator("[type='submit']"),
+        page.locator(".qa-then-card"),
       ];
       for (const stop of stops) {
         if (!(await stop.isVisible())) continue;
         await page.keyboard.press("Tab");
         assert(
           await stop.evaluate((element) => element === document.activeElement),
-          "current-converter: quick phrase controls were not focused in visual order",
+          "current-converter: the controls above the amount were not focused in visual order",
         );
       }
     }
