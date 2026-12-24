@@ -746,6 +746,13 @@ msgctxt "of a place"
 msgid "Euro"
 msgstr "євро"
 
+msgid "Finnish markka"
+msgstr "фінська марка"
+
+msgctxt "of a place"
+msgid "Finnish markka"
+msgstr "фінської марки"
+
 msgid "French franc"
 msgstr "французький франк"
 
@@ -1078,17 +1085,56 @@ msgstr "злотого"
 msgid "Oceania"
 msgstr "Океанія"
 
+msgid "Australia and New Zealand"
+msgstr "Австралія та Нова Зеландія"
+
 msgid "Americas"
 msgstr "Америка"
+
+msgid "South America"
+msgstr "Південна Америка"
+
+msgid "North America"
+msgstr "Північна Америка"
 
 msgid "Asia"
 msgstr "Азія"
 
+msgid "Eastern Asia"
+msgstr "Східна Азія"
+
 msgid "Europe"
 msgstr "Європа"
 
+msgid "Central Europe"
+msgstr "Центральна Європа"
+
+msgid "Northern Europe"
+msgstr "Північна Європа"
+
+msgid "Western Europe"
+msgstr "Західна Європа"
+
+msgid "Southern Asia"
+msgstr "Південна Азія"
+
+msgid "South-Eastern Asia"
+msgstr "Південно-Східна Азія"
+
+msgid "Southern Europe"
+msgstr "Південна Європа"
+
+msgid "Eastern Europe"
+msgstr "Східна Європа"
+
 msgid "Africa"
 msgstr "Африка"
+
+msgid "Southern Africa"
+msgstr "Південь Африки"
+
+msgid "Western Asia"
+msgstr "Західна Азія"
 
 msgid "Big Mac"
 msgstr "Біг Мак"

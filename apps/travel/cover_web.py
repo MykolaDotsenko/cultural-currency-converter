@@ -16,6 +16,7 @@ from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
+from apps.common.data_text import local_text
 from apps.countries.place_photos import PlacePhoto, chosen_photo, place_photos
 from apps.countries.share_picture import draw_cover_poster, picture_response
 from apps.countries.theme_profiles import country_theme_key
@@ -41,7 +42,7 @@ class TripCoverForm(forms.ModelForm):
     def __init__(self, *args, photos: tuple[PlacePhoto, ...], **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["cover_photo"] = forms.ChoiceField(
-            choices=[(photo.key, photo.title) for photo in photos]
+            choices=[(photo.key, local_text(photo.title)) for photo in photos]
         )
 
 

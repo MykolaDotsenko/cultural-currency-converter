@@ -8,7 +8,12 @@ from django.utils.translation import gettext as _
 
 from apps.common.number_text import group_thousands
 from apps.culture.models import TypicalPriceCategory
-from apps.culture.price_list import confidence_text, price_amounts_text, source_quality_text
+from apps.culture.price_list import (
+    category_name,
+    confidence_text,
+    price_amounts_text,
+    source_quality_text,
+)
 from apps.exchange.ai.contextual import (
     BUDGET_AI_CAPABILITY,
     BudgetExplanationIntent,
@@ -191,7 +196,7 @@ def build_budget_component(
             "duration_days": interpretation.duration_days,
             "travelers": interpretation.travelers,
             "missing_categories": tuple(
-                category.replace("_", " ").title() for category in interpretation.missing_categories
+                category_name(category) for category in interpretation.missing_categories
             ),
             "lines": tuple(
                 {

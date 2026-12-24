@@ -14,12 +14,14 @@ from dataclasses import dataclass, field
 from django.utils.translation import gettext as _
 
 from apps.common.country_text import local_name
+from apps.exchange.ukrainian_words import in_english, is_cyrillic
 
 MAX_PHRASE_LENGTH = 120
 
 _AMOUNT = "#"
 _NUMBER_PATTERN = re.compile(r"-?\d(?:[\d .,\u00a0\u202f]*\d)?")
-_WORD_PATTERN = re.compile(r"[a-z]+|#")
+# Cyrillic words that were not understood stay words, so the answer can name them.
+_WORD_PATTERN = re.compile(r"[a-zа-яґєії']+|#")  # noqa: RUF001
 # Words that carry no choice. Any other unknown word stops the conversion instead of being ignored,
 # otherwise "100 pesos to yen" would quietly become euros.
 _FILLER_TEXT = """
@@ -104,7 +106,8 @@ class _Mention:
 
 def _fold(text: str) -> str:
     decomposed = unicodedata.normalize("NFKD", text.lower().replace("ł", "l"))
-    return "".join(char for char in decomposed if not unicodedata.combining(char))
+    bare = "".join(char for char in decomposed if not unicodedata.combining(char))
+    return bare if not is_cyrillic(text) else text.lower()
 
 
 def _words(text: str) -> tuple[str, ...]:
@@ -208,7 +211,7 @@ def interpret_quick_phrase(
 ) -> QuickConversion:
     """Return one unambiguous conversion, or raise ``QuickPhraseUnclear`` with the next question."""
 
-    text = _fold(phrase.strip())
+    text = _fold(in_english(phrase.strip()))
     numbers = list(_NUMBER_PATTERN.finditer(text))
     if not numbers:
         raise QuickPhraseUnclear(_("How much? Add an amount, such as 100 euros in Tokyo."))
@@ -256,7 +259,9 @@ def interpret_quick_phrase(
         if hint is not None and hint.currency_code in mention.codes:
             return hint.currency_code
         raise QuickPhraseUnclear(
-            _("Which %(end)s do you mean?") % {"end": words[mention.end - 1]},
+            _("Which money do you mean?")
+            if is_cyrillic(phrase)
+            else _("Which %(end)s do you mean?") % {"end": words[mention.end - 1]},
             tuple(
                 PhraseChoice(
                     label=local_name(vocabulary.currencies[code].name),

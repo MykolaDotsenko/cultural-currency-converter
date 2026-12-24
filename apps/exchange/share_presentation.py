@@ -5,11 +5,13 @@ from decimal import Decimal
 
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _
+from django.utils.translation import pgettext
 
 from apps.common.dates import moment_text
 from apps.common.number_text import group_thousands, shorten_rate
 from apps.countries.share_picture import DEFAULT_INK, SharePicture
 from apps.exchange.domain import ObservationGranularity
+from apps.exchange.period_text import period_text
 from apps.exchange.share_snapshot import ConversionShareSnapshot
 
 
@@ -48,7 +50,7 @@ def build_conversion_share_card(snapshot: ConversionShareSnapshot) -> Conversion
     input_text = f"{_decimal_text(snapshot.input_amount)} {snapshot.base_currency}"
     output_amount = _decimal_text(snapshot.output_amount)
     output_text = f"{output_amount} {snapshot.quote_currency}"
-    relation_label = "equals" if exact else "approximately"
+    relation_label = pgettext("sum", "equals") if exact else pgettext("sum", "approximately")
     relation_symbol = "=" if exact else "≈"
     rate_line = (
         f"1 {snapshot.base_currency} = {shorten_rate(snapshot.rate)} {snapshot.quote_currency}"
@@ -62,7 +64,7 @@ def build_conversion_share_card(snapshot: ConversionShareSnapshot) -> Conversion
         provider_label = ", ".join(key.upper() for key in snapshot.provider_keys)
         if snapshot.historical:
             if periodic:
-                period = snapshot.observation_granularity.value.capitalize()
+                period = period_text(snapshot.observation_granularity)
                 status_label = _("%(period)s rate") % {"period": period}
             else:
                 status_label = _("Rate of that day")

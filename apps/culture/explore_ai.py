@@ -6,6 +6,7 @@ from decimal import Decimal
 from enum import StrEnum
 
 from django.conf import settings
+from django.utils.translation import gettext_lazy
 
 from apps.culture.explore import (
     EXPLORE_DESTINATION_LIMIT,
@@ -75,7 +76,7 @@ class ExploreExplanationIntentSpec:
 _SPECS = {
     ExploreExplanationIntent.OVERVIEW: ExploreExplanationIntentSpec(
         intent=ExploreExplanationIntent.OVERVIEW,
-        label="What should I notice here?",
+        label=gettext_lazy("What should I notice here?"),
         question="What should I notice about this reviewed destination money context?",
         focus_instruction=(
             "Summarize the most useful reviewed money-context facts without ranking, "
@@ -84,7 +85,7 @@ _SPECS = {
     ),
     ExploreExplanationIntent.CASH_CARD: ExploreExplanationIntentSpec(
         intent=ExploreExplanationIntent.CASH_CARD,
-        label="What about cash and cards?",
+        label=gettext_lazy("What about cash and cards?"),
         question="What does the reviewed context say about cash and card use here?",
         focus_instruction=(
             "Explain only supplied payment, cash, ATM and card-related facts. If reviewed payment "
@@ -93,7 +94,7 @@ _SPECS = {
     ),
     ExploreExplanationIntent.PRICE_EVIDENCE: ExploreExplanationIntentSpec(
         intent=ExploreExplanationIntent.PRICE_EVIDENCE,
-        label="How should I read these prices?",
+        label=gettext_lazy("How should I read these prices?"),
         question="How should I read the reviewed local price evidence for this destination?",
         focus_instruction=(
             "Explain the supplied price anchors, observation dates and city-versus-national scope. "
@@ -384,7 +385,7 @@ def build_explore_fallback_result(
         watch_out_for=_fact_insight(facts, watch_id),
         next_step=_fact_insight(facts, "provenance_scope"),
         generated=False,
-        source_label="Built-in reviewed-context explanation",
+        source_label=gettext_lazy("Built-in reviewed-context explanation"),
         fallback_reason=reason,
     )
 

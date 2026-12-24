@@ -44,14 +44,14 @@ def _names() -> Iterator[tuple[str, str]]:
     for name in sorted(places):
         yield from (("", name), (IN_PLACE, name), (OF_PLACE, name))
     money = {
-        *Currency.objects.filter(is_active=True).values_list("name", flat=True),
+        *Currency.objects.values_list("name", flat=True),
         *SPOKEN_NAMES.values(),
         *(era.name for country in MONEY_COUNTRIES.values() for era in country.eras),
     }
     for name in sorted(money):
         yield from (("", name), (OF_PLACE, name))
-    for region in Country.objects.filter(is_active=True).values_list("region", flat=True):
-        yield "", region
+    for areas in Country.objects.filter(is_active=True).values_list("region", "subregion"):
+        yield from (("", area) for area in areas)
 
 
 def _texts() -> Iterator[str]:

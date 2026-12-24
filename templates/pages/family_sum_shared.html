@@ -47,7 +47,7 @@
     </header>
     {% include "components/culture/family_keepsake.html" %}
     <div class="qa-story-page__actions">
-      {% include "components/share_actions.html" with share_title="A sum our family remembers" share_text=family.then picture_name="family-sum.jpg" %}
+      {% include "components/share_actions.html" with share_title=_("A sum our family remembers") share_text=family.then picture_name="family-sum.jpg" %}
       <button class="qa-secondary-button"
               type="button"
               data-print-page

@@ -12,7 +12,11 @@ from django.utils.translation import gettext_lazy, pgettext_lazy
 
 from apps.common.country_text import in_place, of_place
 from apps.common.number_text import group_thousands
-from apps.culture.models import TypicalPriceConfidence, TypicalPriceSourceClass
+from apps.culture.models import (
+    TypicalPriceCategory,
+    TypicalPriceConfidence,
+    TypicalPriceSourceClass,
+)
 from apps.culture.services import PurchaseEquivalent, TypicalPriceContext
 
 _SOURCE_CLASS_TEXT = {
@@ -25,6 +29,14 @@ _CONFIDENCE_TEXT = {
     TypicalPriceConfidence.MEDIUM: pgettext_lazy("confidence", "Medium"),
     TypicalPriceConfidence.HIGH: pgettext_lazy("confidence", "High"),
 }
+
+
+def category_name(category: str) -> str:
+    """What a kind of price is called."""
+
+    if category in TypicalPriceCategory.values:
+        return str(TypicalPriceCategory(category).label)
+    return category.replace("_", " ").capitalize()
 
 
 def confidence_text(confidence: str) -> str:

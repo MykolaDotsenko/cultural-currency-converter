@@ -23,6 +23,7 @@ from apps.common.counts import starts_text
 from apps.common.number_text import group_thousands
 from apps.countries.models import City, Country, Currency
 from apps.culture.presentation import build_destination_context_component
+from apps.culture.price_list import category_name
 from apps.culture.services import build_destination_context
 from apps.culture.trip_in_year_presentation import trip_in_year_link
 from apps.exchange.budget import BudgetAssumptions
@@ -512,7 +513,7 @@ def _scenario_detail_context(
     budget_item_rows = tuple(
         {
             "item": item,
-            "label": item.category.replace("_", " ").capitalize(),
+            "label": category_name(item.category),
         }
         for item in scenario.budget_items.all()
     )
@@ -620,9 +621,11 @@ def _scenario_detail_context(
     if scenario.destination_country is None:
         place_label = _("No place chosen")
     elif scenario.destination_city is None:
-        place_label = scenario.destination_country.name
+        place_label = local_name(scenario.destination_country.name)
     else:
-        place_label = f"{scenario.destination_city.name}, {scenario.destination_country.name}"
+        place_label = local_name(
+            f"{scenario.destination_city.name}, {scenario.destination_country.name}"
+        )
 
     return {
         "scenario": scenario,

@@ -54,7 +54,7 @@
       </section>
     {% empty %}
       {% url 'explore' as explore_url %}
-      {% include "components/product_state.html" with state="empty" label="Nothing here yet" title="No country has been checked for this yet." detail="We show a country only when its source says how much cash a visitor needs." action_href=explore_url action_label="Go to Explore" %}
+      {% include "components/product_state.html" with state="empty" label=_("Nothing here yet") title=_("No country has been checked for this yet.") detail=_("We show a country only when its source says how much cash a visitor needs.") action_href=explore_url action_label=_("Go to Explore") %}
     {% endfor %}
     {% if unclear %}
       <section class="qa-where__about" aria-labelledby="cash-unclear">

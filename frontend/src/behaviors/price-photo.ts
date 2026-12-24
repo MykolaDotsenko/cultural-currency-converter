@@ -1,4 +1,4 @@
-import { t } from "../messages";
+import { t } from "../messages.ts";
 
 /** Choosing a photo is enough: it is made smaller on this device and sent to be read. */
 const LONGEST_EDGE = 2048;

@@ -8,6 +8,7 @@ from django.utils.translation import gettext as _
 
 from apps.common.presentation.media_view_models import ImageViewModel
 from apps.exchange.domain import RateSeriesResult, ThenNowComparison
+from apps.exchange.period_text import grouping_text, period_text
 
 
 def _rate_text(value) -> str:
@@ -252,8 +253,8 @@ def build_rate_series_component(
         "start_date_iso": series.start_date.isoformat(),
         "end_date": series.end_date,
         "end_date_iso": series.end_date.isoformat(),
-        "grouping": series.grouping.value.capitalize(),
-        "observation_granularity": series.observation_granularity.value.capitalize(),
+        "grouping": grouping_text(series.grouping),
+        "observation_granularity": period_text(series.observation_granularity),
         "stale": result.stale,
         "points": points,
         "point_count": len(points),

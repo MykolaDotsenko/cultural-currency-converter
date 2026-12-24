@@ -22,6 +22,7 @@ from apps.exchange.ask_places import (
     SHARED_CURRENCY_NAMES,
     SYMBOLS,
 )
+from apps.exchange.ukrainian_words import in_english
 
 MAX_QUESTION_LENGTH = 200
 _MAX_DAYS = 365
@@ -457,7 +458,7 @@ def read_question(
 ) -> Asked:
     """Understand a question. ``place`` is where it was asked, used when it names no other."""
 
-    raw = question[:MAX_QUESTION_LENGTH]
+    raw = in_english(question[:MAX_QUESTION_LENGTH])
     text = plain_text(raw)
     country, city = _find_place(raw, text)
     named = bool(country)

@@ -8,6 +8,7 @@ from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 
 from apps.common.country_text import in_place, local_name
+from apps.common.data_text import local_text
 from apps.common.number_text import group_thousands, shorten_rate
 from apps.countries.models import Currency
 from apps.countries.place_photos import chosen_photo
@@ -191,5 +192,5 @@ def build_pair_picture(pair: CurrencyPair, component: dict[str, object]) -> Shar
         ink=profile.note_hex if profile else DEFAULT_INK,
         currency_code=pair.quote.code,
         photo=photo.file if photo else None,
-        photo_caption=f"{photo.title}. {photo.author_line}" if photo else "",
+        photo_caption=f"{local_text(photo.title)}. {photo.author_line}" if photo else "",
     )

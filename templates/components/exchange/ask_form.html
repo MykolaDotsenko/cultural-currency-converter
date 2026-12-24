@@ -3,7 +3,7 @@
 <form class="qa-quick-phrase" action="{% url 'ask' %}" method="post">
   {% csrf_token %}
   {% if where %}<input type="hidden" name="place" value="{{ where }}">{% endif %}
-  <label class="qa-field__label" for="ask-question">{{ label|default:"Your question" }}</label>
+  <label class="qa-field__label" for="ask-question">{{ label|default:_("Your question") }}</label>
   <div class="qa-quick-phrase__row">
     <input id="ask-question"
            class="qa-quick-phrase__input"
@@ -13,7 +13,7 @@
            required
            autocomplete="off"
            enterkeyhint="go"
-           placeholder="{{ placeholder|default:'Do I need cash in Kyoto?' }}"
+           placeholder="{{ placeholder|default:_('Do I need cash in Kyoto?') }}"
            value="{{ form.question.value|default_if_none:'' }}"
            {% if form.question.errors %}aria-invalid="true" aria-describedby="ask-error"{% endif %}>
     <button class="qa-secondary-button" type="submit">{% translate "Ask" %}</button>

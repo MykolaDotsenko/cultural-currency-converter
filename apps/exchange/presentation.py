@@ -10,7 +10,6 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _
-from django.utils.translation import pgettext_lazy
 
 from apps.common.data_text import local_text
 from apps.common.dates import moment_text
@@ -29,23 +28,12 @@ from apps.exchange.forms import (
     comparison_destination_handoff_supported,
 )
 from apps.exchange.money_context import MoneyContext
+from apps.exchange.period_text import period_text
 from apps.exchange.result_summary import build_paying_tips, build_smart_result_summary
 from apps.exchange.share_snapshot import build_conversion_share_token
 from apps.exchange.trusted_snapshot import build_trusted_conversion_snapshot_token
 
 logger = logging.getLogger("cultural_currency.culture")
-
-
-_PERIOD_TEXT = {
-    ObservationGranularity.DAILY: pgettext_lazy("observation", "Daily"),
-    ObservationGranularity.MONTHLY: pgettext_lazy("observation", "Monthly"),
-    ObservationGranularity.QUARTERLY: pgettext_lazy("observation", "Quarterly"),
-    ObservationGranularity.UNKNOWN: pgettext_lazy("observation", "Undated"),
-}
-
-
-def _period_text(granularity: ObservationGranularity) -> str:
-    return str(_PERIOD_TEXT[granularity])
 
 
 def _decimal_text(value: Decimal) -> str:
@@ -184,7 +172,7 @@ def build_result_component(
             provider = f"{provider} · {provider_keys}"
         if historical:
             if periodic_historical:
-                period_label = _period_text(result.quote.observation_granularity)
+                period_label = period_text(result.quote.observation_granularity)
                 data_class = _("%(period_label)s historical observation") % {
                     "period_label": period_label
                 }
@@ -436,7 +424,7 @@ def build_result_component(
                     "kind": "historical-period",
                     "label": (
                         _("%(capitalize)s historical observation")
-                        % {"capitalize": _period_text(result.quote.observation_granularity)}
+                        % {"capitalize": period_text(result.quote.observation_granularity)}
                     ),
                 }
                 if periodic_historical
@@ -471,7 +459,7 @@ def build_result_component(
             "effective_date": effective_date,
             "effective_date_label": _("Observation date") if historical else _("Rate date"),
             "observation_frequency": (
-                _period_text(result.quote.observation_granularity) if periodic_historical else None
+                period_text(result.quote.observation_granularity) if periodic_historical else None
             ),
             "provider": provider,
             "fetched_at": fetched_at,
@@ -515,7 +503,7 @@ def build_result_component(
                     (
                         _("%(capitalize)s historical observation effective %(effective_date)s.")
                         % {
-                            "capitalize": _period_text(result.quote.observation_granularity),
+                            "capitalize": period_text(result.quote.observation_granularity),
                             "effective_date": effective_date,
                         }
                     )

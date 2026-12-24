@@ -300,7 +300,7 @@ def test_a_photo_only_offers_amounts_to_confirm(photo, page):  # noqa: F811
 def test_a_photo_in_other_money_is_not_compared(photo):
     response, text = photo(_found(("30", "USD")))
     assert response.status_code == 422
-    assert "The photo shows no price in JPY, the money of Tokyo." in text
+    assert "The photo shows no price in JPY, the money in Tokyo." in text
 
 
 @pytest.mark.parametrize(

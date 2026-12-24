@@ -6,6 +6,8 @@ from dataclasses import dataclass
 from django.utils.text import slugify
 from django.utils.translation import gettext as _
 
+from apps.common.country_text import local_order, spelled_order
+from apps.common.data_text import local_text
 from apps.countries.models import Country
 from apps.culture.explore import ExploreDestination
 
@@ -77,21 +79,21 @@ def build_explore_regions(
     grouped: dict[str, list[ExploreCountryNode]] = {}
     for code in sorted(
         currency_by_country,
-        key=lambda value: (countries[value].name.casefold(), value),
+        key=lambda value: (local_order(countries[value].name), value),
     ):
         country = countries[code]
         region_name = country.region.strip() or _("Other reviewed destinations")
         cities = tuple(
             sorted(
                 city_rows.get(code, ()),
-                key=lambda city: (city.name.casefold(), city.slug),
+                key=lambda city: (local_order(city.name), city.slug),
             )
         )
         grouped.setdefault(region_name, []).append(
             ExploreCountryNode(
                 country_code=code,
                 country_name=country.name,
-                subregion=country.subregion.strip(),
+                subregion=local_text(country.subregion.strip()),
                 currency_code=currency_by_country[code],
                 has_country_scope=code in country_scopes,
                 cities=cities,
@@ -101,11 +103,11 @@ def build_explore_regions(
     regions = [
         ExploreRegionNode(
             slug=slugify(region_name) or "other-reviewed-destinations",
-            name=region_name,
+            name=local_text(region_name),
             countries=tuple(
                 sorted(
                     country_nodes,
-                    key=lambda item: (item.country_name.casefold(), item.country_code),
+                    key=lambda item: (local_order(item.country_name), item.country_code),
                 )
             ),
         )
@@ -113,8 +115,8 @@ def build_explore_regions(
     ]
     regions.sort(
         key=lambda region: (
-            region.name == "Other reviewed destinations",
-            region.name.casefold(),
+            region.name == _("Other reviewed destinations"),
+            spelled_order(region.name),
         )
     )
     return tuple(regions)

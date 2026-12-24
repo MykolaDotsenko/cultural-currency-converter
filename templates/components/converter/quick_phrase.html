@@ -5,7 +5,7 @@
       data-quick-phrase>
   {% csrf_token %}
   <label class="qa-field__label"
-         for="quick-phrase-input">{{ phrase_label|default:"Say it your way, or ask" }}</label>
+         for="quick-phrase-input">{% if phrase_label %}{{ phrase_label }}{% else %}{% translate "Say it your way, or ask" %}{% endif %}</label>
   <div class="qa-quick-phrase__row">
     <input class="qa-quick-phrase__input"
            id="quick-phrase-input"

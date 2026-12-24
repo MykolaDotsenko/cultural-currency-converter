@@ -7,6 +7,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
 from apps.accounts.models import AnswerDetail, PreferredLanguage, TravelStyle
+from apps.common.country_text import local_name
 from apps.countries.models import Currency
 
 User = get_user_model()
@@ -119,7 +120,8 @@ class HomeCurrencyPreferenceForm(forms.Form):
         currencies = list(Currency.objects.filter(is_active=True).order_by("code"))
         self._currency_by_code = {currency.code: currency for currency in currencies}
         self.fields["home_currency"].choices = [("", _("No saved default"))] + [
-            (currency.code, f"{currency.name} · {currency.code}") for currency in currencies
+            (currency.code, f"{local_name(currency.name)} · {currency.code}")
+            for currency in currencies
         ]
         self.fields["home_currency"].widget.attrs["class"] = "qa-native-select"
         if not self.is_bound and current_code in self._currency_by_code:

@@ -159,7 +159,7 @@
         </li>
       </ol>
       {% with card=trip %}
-        {% include "components/share_actions.html" with share_title="My trip in another year" share_text=card.exchanged_then picture_url=card.picture_url picture_name="my-trip.jpg" %}
+        {% include "components/share_actions.html" with share_title=_("My trip in another year") share_text=card.exchanged_then picture_url=card.picture_url picture_name="my-trip.jpg" %}
       {% endwith %}
     {% else %}
       <header class="qa-story-page__intro">

@@ -20,7 +20,6 @@ from apps.common.country_text import with_article
 from apps.common.data_text import local_text
 from apps.countries.models import Currency
 from apps.countries.place_photos import chosen_photo
-from apps.countries.scene_presentation import author_line
 from apps.countries.share_picture import (
     DEFAULT_INK,
     SharePicture,
@@ -63,7 +62,7 @@ def _picture(
         ink=profile.note_hex if profile else DEFAULT_INK,
         currency_code=currency_code,
         photo=photo.file if photo else None,
-        photo_caption=f"{local_text(photo.title)}. {author_line(photo)}" if photo else "",
+        photo_caption=f"{local_text(photo.title)}. {photo.author_line}" if photo else "",
     )
     return picture_response(draw_share_picture(card), "money-guide.jpg")
 
@@ -161,7 +160,7 @@ def landmark_picture(request: HttpRequest, country_code: str) -> HttpResponse:
         photo = chosen_photo(code)
         if photo is None:
             raise Http404("There is no photograph of this country.")
-        file, caption = photo.file, f"{local_text(photo.title)}. {author_line(photo)}"
+        file, caption = photo.file, f"{local_text(photo.title)}. {photo.author_line}"
     return picture_response(draw_landmark_picture(file, caption), "landmark.jpg")
 
 

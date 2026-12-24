@@ -75,7 +75,7 @@
     <p class="qa-rate-meta__rate">
       {{ component.rate_line }}
       {% if component.effective_date %}
-        <span class="qa-rate-meta__date">{{ component.effective_date_label|default:"Effective date" }} {{ component.effective_date }}</span>
+        <span class="qa-rate-meta__date">{{ component.effective_date_label|default:_("Effective date") }} {{ component.effective_date }}</span>
       {% endif %}
       {% if component.requested_date %}
         <span class="qa-rate-meta__date">

@@ -49,7 +49,8 @@ def purchase_count_text(value: PurchaseEquivalent) -> str:
 
 def economic_metric_component(metric) -> dict[str, object]:
     if metric.indicator == "inflation_yoy":
-        value_text = f"{metric.value.quantize(Decimal('0.1')):+}%".replace("-", "\u2212")
+        sign = "+" if metric.value >= 0 else "\u2212"
+        value_text = f"{sign}{group_thousands(str(abs(metric.value.quantize(Decimal('0.1')))))}%"
         label = _("Change in prices over a year")
         interpretation = _("Consumer prices")
     elif metric.indicator == "price_level_index":

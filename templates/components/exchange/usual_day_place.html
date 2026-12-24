@@ -5,7 +5,17 @@
   {% endif %}
   <div class="qa-note-plate qa-day-place__plate">
     {% engraving place.currency_code "note" %}
-    <h2>{{ heading }} {{ place.name|local_name }}</h2>
+    <h2>
+      {% if is_home %}
+        {% blocktranslate trimmed with in_name=place.name|in_place %}
+          At home {{ in_name }}
+        {% endblocktranslate %}
+      {% else %}
+        {% blocktranslate trimmed with in_name=place.name|in_place %}
+          The same day {{ in_name }}
+        {% endblocktranslate %}
+      {% endif %}
+    </h2>
     <p class="qa-day-place__total">{{ place.total }}</p>
     {% if place.local_total %}
       <p class="qa-day-place__local">

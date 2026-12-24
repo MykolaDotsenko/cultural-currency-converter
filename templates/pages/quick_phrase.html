@@ -32,7 +32,8 @@
         {% endif %}
       </div>
     {% endif %}
-    {% include "components/converter/quick_phrase.html" with phrase_label="An amount and a place, or a question" %}
+    {% translate "An amount and a place, or a question" as phrase_label %}
+    {% include "components/converter/quick_phrase.html" with phrase_label=phrase_label %}
     <div class="qa-quick-phrase__examples">
       <h2>{% translate "Phrases that work" %}</h2>
       <ul>

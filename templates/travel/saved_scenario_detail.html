@@ -535,9 +535,9 @@
               {% include "components/culture/destination_context.html" with component=local_context.component hide_heading=True %}
             {% endif %}
           {% elif local_context.state == "degraded" %}
-            {% include "components/product_state.html" with state="unavailable" label="Not available now" title="Local prices are temporarily unavailable." detail=local_context.message %}
+            {% include "components/product_state.html" with state="unavailable" label=_("Not available now") title=_("Local prices are temporarily unavailable.") detail=local_context.message %}
           {% else %}
-            {% include "components/product_state.html" with state="empty" label="Nothing here yet" title="We have no checked prices for this place yet." detail=local_context.message %}
+            {% include "components/product_state.html" with state="empty" label=_("Nothing here yet") title=_("We have no checked prices for this place yet.") detail=local_context.message %}
           {% endif %}
         {% endif %}
       </section>

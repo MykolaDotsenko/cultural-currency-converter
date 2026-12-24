@@ -13,6 +13,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from apps.common.country_text import local_name
 from apps.common.number_text import group_thousands
 from apps.countries.theme_profiles import country_theme_key
 from apps.culture.services import DestinationContext, build_destination_context
@@ -83,11 +84,11 @@ class ReturningTripHome:
     @property
     def destination_label(self) -> str:
         if self.scenario.destination_city is not None:
-            return (
+            return local_name(
                 f"{self.scenario.destination_city.name}, {self.scenario.destination_country.name}"
             )
         if self.scenario.destination_country is not None:
-            return self.scenario.destination_country.name
+            return local_name(self.scenario.destination_country.name)
         return self.scenario.destination_currency.code
 
     @property

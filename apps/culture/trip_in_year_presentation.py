@@ -8,6 +8,7 @@ from django.conf import settings
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
+from apps.common.country_text import local_name
 from apps.common.data_text import local_text
 from apps.countries.scene_presentation import country_scene_component
 from apps.countries.share_picture import DEFAULT_INK, SharePicture
@@ -141,7 +142,7 @@ def build_trip_in_year_picture(view: TripInYear) -> SharePicture:
     photo = period_photo(there.iso2, trip.year)
     money = exact_text(trip.amount_now, trip.country.current_era)
     return SharePicture(
-        kicker=f"{there.name}, {trip.year}",
+        kicker=f"{local_name(there.name)}, {trip.year}",
         title=_("My %(money)s trip, had I gone in %(year)s") % {"money": money, "year": trip.year},
         figure=estimate_text(journey.exchanged_then, journey.era),
         lines=(

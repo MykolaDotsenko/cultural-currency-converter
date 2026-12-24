@@ -12,7 +12,7 @@ from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy, ngettext
 
-from apps.common.country_text import with_article
+from apps.common.country_text import local_name, with_article
 from apps.common.counts import join_words, local_prices_text, starts_text
 from apps.common.data_text import local_text
 from apps.common.number_text import group_thousands
@@ -171,7 +171,7 @@ def _price_changes(prices: PriceReview) -> list[Component]:
                 )
             },
             "meta": _("%(scope_label)s, seen %(day)s.")
-            % {"scope_label": item.now.scope_label, "day": _day(item.now.observed_at)},
+            % {"scope_label": local_name(item.now.scope_label), "day": _day(item.now.observed_at)},
             "source_name": item.now.source_name,
             "source_url": item.now.source_url,
         }

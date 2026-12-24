@@ -13,6 +13,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET
 
+from apps.common.country_text import local_name, local_order, of_place
 from apps.countries.models import Currency
 from apps.countries.scene_presentation import country_scene_component
 from apps.countries.theme_profiles import country_theme_key
@@ -57,8 +58,13 @@ def currency_story(request: HttpRequest, currency_code: str) -> HttpResponse:
         "places": places,
         "in_use": currency.is_active,
         "others": [
-            {"code": other, "name": name, "url": story_url(other), "current": other == code}
-            for other, name in sorted(SPOKEN_NAMES.items(), key=lambda item: item[1].casefold())
+            {
+                "code": other,
+                "name": local_name(name),
+                "url": story_url(other),
+                "current": other == code,
+            }
+            for other, name in sorted(SPOKEN_NAMES.items(), key=lambda item: local_order(item[1]))
         ],
     }
     if place is not None:
@@ -88,6 +94,6 @@ def currency_story(request: HttpRequest, currency_code: str) -> HttpResponse:
             "url": request.build_absolute_uri(
                 reverse("currency_picture", kwargs={"currency_code": code})
             ),
-            "alt": _("The story of the %(name)s") % {"name": stories.name},
+            "alt": _("The story of the %(name)s") % {"name": of_place(stories.name)},
         }
     return render(request, "pages/currency_story.html", context)

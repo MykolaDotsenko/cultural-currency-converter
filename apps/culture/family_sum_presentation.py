@@ -6,6 +6,7 @@ from urllib.parse import urlencode
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
+from apps.common.country_text import local_name
 from apps.common.data_text import local_text
 from apps.countries.scene_presentation import country_scene_component
 from apps.countries.share_picture import DEFAULT_INK, SharePicture, can_draw
@@ -69,7 +70,7 @@ def build_family_sum_picture(family: FamilySum) -> SharePicture:
     whose = words.whose if drawable else ""
     story = words.story if drawable else ""
     return SharePicture(
-        kicker=f"{country.name}, {trip.year}",
+        kicker=f"{local_name(country.name)}, {trip.year}",
         title=f"{whose}: {then}"
         if whose
         else _("A sum our family remembers: %(then)s") % {"then": then},

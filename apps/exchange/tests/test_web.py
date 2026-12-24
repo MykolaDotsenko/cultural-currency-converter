@@ -624,7 +624,7 @@ def test_provider_coverage_start_blocks_request_before_provider_call(client, ref
         )
 
     assert response.status_code == 422
-    assert b"Known provider coverage starts 01 Jan 2000" in response.content
+    assert b"Known provider coverage starts 1 Jan 2000" in response.content
     factory.assert_not_called()
 
 

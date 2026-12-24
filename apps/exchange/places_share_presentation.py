@@ -9,6 +9,7 @@ from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 
 from apps.common.country_text import country_in_sentence, local_name
+from apps.common.data_text import local_text
 from apps.common.number_text import group_thousands, shorten_rate
 from apps.countries.place_photos import chosen_photo
 from apps.countries.share_picture import DEFAULT_INK, PlacePlate, PlacesPicture, PlateLine
@@ -176,7 +177,9 @@ def build_places_picture(card: PlacesShareCard) -> PlacesPicture:
                 ink=profile.note_hex if profile else DEFAULT_INK,
                 currency_code=place.currency,
                 photo=photo.file if photo else None,
-                photo_caption=f"{photo.title}. {credit}{photo.author_line}" if photo else "",
+                photo_caption=f"{local_text(photo.title)}. {credit}{photo.author_line}"
+                if photo
+                else "",
             )
         )
     return PlacesPicture(

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load country_names i18n vite %}
+{% load country_names data_text i18n vite %}
 {% block title %}
   {% translate "How it works · Cultural Currency" %}
 {% endblock %}
@@ -19,7 +19,7 @@
     <header class="qa-tour__hero">
       <h1>{% translate "The same money is a different life somewhere else." %}</h1>
       <p class="qa-foundation-lede">
-        {% blocktranslate trimmed %}
+        {% blocktranslate trimmed with home_place=home_place|of_place there_place=there_place|of_place %}
           Follow one hundred euros from {{ home_place }} to {{ there_place }}. It takes a minute.
         {% endblocktranslate %}
       </p>
@@ -111,8 +111,8 @@
           <h2 id="tour-paying-title">{% translate "Then we tell you how to hand it over." %}</h2>
         </div>
         <div class="qa-tour__advice">
-          {% if money.payment.cash_usage %}<p>{{ money.payment.cash_usage }}</p>{% endif %}
-          {% if money.payment.tipping %}<p>{{ money.payment.tipping }}</p>{% endif %}
+          {% if money.payment.cash_usage %}<p>{{ money.payment.cash_usage|marked_text }}</p>{% endif %}
+          {% if money.payment.tipping %}<p>{{ money.payment.tipping|marked_text }}</p>{% endif %}
           <p class="qa-tour__source">
             <a href="{{ money.payment.source_url }}">{{ money.payment.source_name }}</a>
           </p>

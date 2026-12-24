@@ -20,7 +20,7 @@
         {% endblocktranslate %}
       {% endif %}
     </p>
-    {% include "components/exchange/ask_form.html" with label="Or ask in your own words" %}
+    {% include "components/exchange/ask_form.html" with label=_("Or ask in your own words") %}
   </section>
   {% if explore_error %}
     <section class="qa-saved-section" aria-labelledby="explore-unavailable-title">
@@ -296,7 +296,7 @@
           </div>
         {% else %}
           {% url 'converter' as converter_url %}
-          {% include "components/product_state.html" with state="empty" label="Nothing here yet" title="No places have been checked yet." detail="We show a place only once its prices or payment advice have a source." action_href=converter_url action_label="Open converter" %}
+          {% include "components/product_state.html" with state="empty" label=_("Nothing here yet") title=_("No places have been checked yet.") detail=_("We show a place only once its prices or payment advice have a source.") action_href=converter_url action_label=_("Open converter") %}
         {% endif %}
         <p class="qa-saved-state__privacy">
           {% blocktranslate trimmed with explore_as_of=explore_as_of|date:"j M Y" %}

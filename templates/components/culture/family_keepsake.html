@@ -1,4 +1,4 @@
-{% load engraving i18n %}
+{% load country_names engraving i18n %}
 {# The keepsake itself. The live page, the preview, the shared page and the print all use this one. #}
 <article class="qa-keepsake"
          data-country-theme="{{ family.theme }}"
@@ -8,10 +8,10 @@
   {% endif %}
   <div class="qa-note-plate qa-keepsake__plate">
     {% engraving family.currency_code "note" %}
-    <p class="qa-keepsake__place">{{ family.country }}, {{ family.year }}</p>
+    <p class="qa-keepsake__place">{{ family.country|local_name }}, {{ family.year }}</p>
     <h2 id="keepsake-title">
       <span data-family-target="whose"
-            data-family-default="A sum a family remembers">{{ family.whose|default:"A sum a family remembers" }}</span>
+            data-family-default="{% translate 'A sum a family remembers' %}">{{ family.whose|default:_("A sum a family remembers") }}</span>
       <span class="qa-keepsake__then">{{ family.then }}</span>
     </h2>
     <p class="qa-keepsake__story"

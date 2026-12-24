@@ -5,6 +5,8 @@ from datetime import date
 
 from django.db.models import Q
 
+from apps.common.country_text import local_name, spelled_order
+from apps.common.language import page_language
 from apps.countries.models import CountryCurrency, Currency
 
 
@@ -57,7 +59,7 @@ def _option_rank(
         return (
             match_rank,
             context_rank,
-            option.country_name.casefold(),
+            spelled_order(option.country_name),
             option.currency_code,
         )
 
@@ -83,7 +85,7 @@ def _option_rank(
     return (
         relevance_rank,
         1 if option.historical else 0,
-        option.country_name.casefold(),
+        spelled_order(option.country_name),
         option.currency_code,
     )
 
@@ -120,7 +122,8 @@ def search_currency_options(
     else:
         link_qs = CountryCurrency.objects.current()
 
-    if normalized_query:
+    translated = page_language() != "en"
+    if normalized_query and not translated:
         currency_qs = currency_qs.filter(
             Q(code__icontains=normalized_query) | Q(name__icontains=normalized_query)
         )
@@ -151,7 +154,7 @@ def search_currency_options(
             country_code="",
             country_name="",
             currency_code=currency.code,
-            currency_name=currency.name,
+            currency_name=local_name(currency.name),
             country_context=False,
             primary=False,
             historical=not currency.is_active,
@@ -159,24 +162,48 @@ def search_currency_options(
         for currency in currency_rows
     ]
 
+    english: dict[tuple[str, str], tuple[str, ...]] = {
+        ("", currency.code): (currency.name,) for currency in currency_rows
+    }
     seen_pairs: set[tuple[str, str]] = set()
     for link in link_rows:
         identity = (link.country.iso2, link.currency.code)
         if identity in seen_pairs:
             continue
         seen_pairs.add(identity)
+        english[identity] = (link.country.name, link.currency.name)
         candidates.append(
             CurrencySearchOption(
                 country_code=link.country.iso2,
-                country_name=link.country.name,
+                country_name=local_name(link.country.name),
                 currency_code=link.currency.code,
-                currency_name=link.currency.name,
+                currency_name=local_name(link.currency.name),
                 country_context=True,
                 primary=link.is_primary,
                 historical=historical_mode
                 and (not link.currency.is_active or link.valid_to is not None),
             )
         )
+
+    if normalized_query and translated:
+        # The database knows only English names, so names in another language are compared here.
+        candidates = [
+            option
+            for option in candidates
+            if any(
+                query_key in text.casefold()
+                for text in (
+                    option.currency_code,
+                    option.currency_name,
+                    option.country_code,
+                    option.country_name,
+                    *english.get(
+                        (option.country_code, option.currency_code),
+                        (),
+                    ),
+                )
+            )
+        ]
 
     candidates.sort(
         key=lambda option: _option_rank(

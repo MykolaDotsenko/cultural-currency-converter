@@ -51,7 +51,7 @@
     </header>
     {% if not ready %}
       {% url 'explore' as explore_url %}
-      {% include "components/product_state.html" with state="unavailable" label="Prices unavailable" title="City prices are not available right now." detail="This page needs reviewed prices for at least two cities." action_href=explore_url action_label="Go to Explore" %}
+      {% include "components/product_state.html" with state="unavailable" label=_("Prices unavailable") title=_("City prices are not available right now.") detail=_("This page needs reviewed prices for at least two cities.") action_href=explore_url action_label=_("Go to Explore") %}
     {% else %}
       {% if feel %}
         <section class="qa-feel__rule"
@@ -142,7 +142,7 @@
           </section>
         {% endif %}
         {% with feel_share=feel %}
-          {% include "components/share_actions.html" with share_title=feel_share.rule.sentence|default:"Three prices to remember" share_text="How to read prices there without a phone" picture_url=feel_share.picture_url picture_name="reading-prices.jpg" %}
+          {% include "components/share_actions.html" with share_title=feel_share.rule.sentence|default:_("Three prices to remember") share_text=_("How to read prices there without a phone") picture_url=feel_share.picture_url picture_name="reading-prices.jpg" %}
         {% endwith %}
       {% endif %}
       <form method="get" action="{% url 'money_feel' %}" class="qa-feel__form">

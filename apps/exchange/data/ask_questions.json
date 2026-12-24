@@ -800,8 +800,9 @@
  },
  {
   "ask": "Кава у Токіо",
-  "about": null,
-  "place": ""
+  "about": "price",
+  "place": "JP:tokyo",
+  "item": "coffee"
  },
  {
   "ask": "Tarvitsenko käteistä Tokiossa?",

@@ -13,6 +13,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
+from apps.culture.price_list import category_name
 from apps.travel.models import SavedScenario, SavedScenarioKind
 from apps.travel.replanning import ReplanningConflict, ReplanningError, replan_budget
 
@@ -37,7 +38,7 @@ class BudgetReplanningForm(forms.Form):
             field_name = f"budget_item_{item.pk}"
             self.fields[field_name] = forms.DecimalField(
                 label=_("%(title)s units per traveler per day")
-                % {"title": item.category.replace("_", " ").title()},
+                % {"title": category_name(item.category)},
                 min_value=Decimal("0.01"),
                 max_value=Decimal("100"),
                 decimal_places=2,

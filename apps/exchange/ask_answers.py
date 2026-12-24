@@ -10,10 +10,11 @@ from urllib.parse import urlencode
 
 from django.urls import reverse
 from django.utils.formats import date_format
+from django.utils.text import capfirst
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
-from apps.common.country_text import local_name, of_place, with_article
+from apps.common.country_text import in_place, local_name, of_place, with_article
 from apps.common.data_text import local_text
 from apps.common.number_text import bare_amount, plain_amount
 from apps.countries.travel_notice import holidays_note
@@ -104,20 +105,21 @@ def lacks_place(asked: Asked) -> bool:
     return asked.about in NEEDS_PLACE and not asked.country
 
 
-def question_text(about: About, place: str, *, item: str = "") -> str:
+def question_text(about: About, name: str, *, item: str = "") -> str:
+    place = in_place(name)
     thing = ITEMS_BY_KEY[item].one if item in ITEMS_BY_KEY else _("a meal")
     return {
-        About.CASH: _("Do I need cash in %(place)s?") % {"place": place},
-        About.TIPPING: _("How much do I tip in %(place)s?") % {"place": place},
-        About.MACHINES: _("Where do I get cash in %(place)s?") % {"place": place},
-        About.PRICE: _("What does %(thing)s cost in %(place)s?") % {"thing": thing, "place": place},
-        About.HOLIDAYS: _("When is the next public holiday in %(place)s?") % {"place": place},
-        About.CURRENCY: _("Which money do I need in %(place)s?") % {"place": place},
-        About.DAY: _("What does a day in %(place)s cost?") % {"place": place},
-        About.ENOUGH: _("Is my money enough in %(place)s?") % {"place": place},
-        About.USUAL: _("Is this a usual price in %(place)s?") % {"place": place},
-        About.STORY: _("Where does the money of %(place)s come from?") % {"place": place},
-        About.PAST: _("What was money worth in %(place)s before?") % {"place": place},
+        About.CASH: _("Do I need cash %(place)s?") % {"place": place},
+        About.TIPPING: _("How much do I tip %(place)s?") % {"place": place},
+        About.MACHINES: _("Where do I get cash %(place)s?") % {"place": place},
+        About.PRICE: _("What does %(thing)s cost %(place)s?") % {"thing": thing, "place": place},
+        About.HOLIDAYS: _("When is the next public holiday %(place)s?") % {"place": place},
+        About.CURRENCY: _("Which money do I need %(place)s?") % {"place": place},
+        About.DAY: _("What does a day %(place)s cost?") % {"place": place},
+        About.ENOUGH: _("Is my money enough %(place)s?") % {"place": place},
+        About.USUAL: _("Is this a usual price %(place)s?") % {"place": place},
+        About.STORY: _("Where does the money of %(place)s come from?") % {"place": of_place(name)},
+        About.PAST: _("What was money worth %(place)s before?") % {"place": place},
     }[about]
 
 
@@ -343,12 +345,12 @@ def _holidays(context: DestinationContext) -> dict[str, object]:
     when = _("Today") if calendar.today else _day_text(first)
     return {
         "lead": when,
-        "note": f"{local_text(first.name)}.",
+        "note": f"{capfirst(local_text(first.name))}.",
         "lines": (
             *((first.note,) if first.note else ()),
             _("Banks and many shops may be closed. We do not know the hours of a single shop."),
         ),
-        "rows": tuple((_day_text(day), local_text(day.name), day.note) for day in rest),
+        "rows": tuple((_day_text(day), capfirst(local_text(day.name)), day.note) for day in rest),
         "sources": tuple(
             Source(name, url, "")
             for name, url in dict.fromkeys((day.source_name, day.source_url) for day in days)

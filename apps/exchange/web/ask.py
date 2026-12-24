@@ -9,6 +9,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 from django.shortcuts import render
 from django.utils import timezone
+from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_http_methods
 
 from apps.countries.models import City, Country, CountryCurrency
@@ -49,10 +50,10 @@ LatestGatewayFactory = Callable[[], LatestQuoteGateway]
 
 # One of each kind, so a reader sees at once what can be asked.
 EXAMPLES = (
-    ("Do I need cash in Berlin?", About.CASH, "DE:berlin", ""),
-    ("How much do I tip in New York?", About.TIPPING, "US:new-york", ""),
-    ("What does a coffee cost in Tokyo?", About.PRICE, "JP:tokyo", "coffee"),
-    ("When is the next public holiday in Spain?", About.HOLIDAYS, "ES", ""),
+    (gettext_lazy("Do I need cash in Berlin?"), About.CASH, "DE:berlin", ""),
+    (gettext_lazy("How much do I tip in New York?"), About.TIPPING, "US:new-york", ""),
+    (gettext_lazy("What does a coffee cost in Tokyo?"), About.PRICE, "JP:tokyo", "coffee"),
+    (gettext_lazy("When is the next public holiday in Spain?"), About.HOLIDAYS, "ES", ""),
 )
 
 
@@ -365,7 +366,7 @@ def ask_view(request: HttpRequest, *, latest_gateway_factory: LatestGatewayFacto
         }
     elif "choose_place" not in context:
         context["topics"] = tuple(
-            Link(text, ask_url(about, place=token, item=item))
+            Link(str(text), ask_url(about, place=token, item=item))
             for text, about, token, item in EXAMPLES
             if token in world.places
         )

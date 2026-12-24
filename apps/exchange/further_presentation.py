@@ -16,7 +16,7 @@ from django.utils.translation import gettext_lazy
 from apps.common.country_text import country_in_sentence, in_place, local_name
 from apps.common.counts import cities_text, join_words
 from apps.common.data_text import local_text
-from apps.common.number_text import bare_amount, plain_amount
+from apps.common.number_text import bare_amount, group_thousands, plain_amount
 from apps.countries.models import Country
 from apps.countries.scene_presentation import (
     city_scene_component,
@@ -89,7 +89,7 @@ def count_text(low: int, high: int) -> str:
 
 
 def times_text(low: Decimal, high: Decimal) -> str:
-    first, last = (f"{value:.1f}".removesuffix(".0") for value in (low, high))
+    first, last = (group_thousands(f"{value:.1f}".removesuffix(".0")) for value in (low, high))
     return f"{first}\u00d7" if first == last else f"{first}\u2013{last}\u00d7"
 
 
@@ -331,7 +331,7 @@ def build_dearer(
     }
     if found:
         top = found[0]
-        low, high = (f"{value:.1f}".removesuffix(".0") for value in top.times)
+        low, high = (group_thousands(f"{value:.1f}".removesuffix(".0")) for value in top.times)
         many = low if low == high else _("%(low)s to %(high)s") % {"low": low, "high": high}
         component |= _scene(top.city.token, cities) | {
             "place": top.city.name,

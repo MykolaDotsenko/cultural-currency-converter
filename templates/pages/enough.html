@@ -46,7 +46,7 @@
                 {{ amount }} for {{ stay }} {{ in_city }}
               {% endblocktranslate %}
             </small>
-            {{ enough.word|default:"No answer yet" }}
+            {{ enough.word|default:_("No answer yet") }}
           </h1>
           {% if enough.level %}
             <p class="qa-enough__note">{{ enough.note }} {{ enough.lasts }}</p>
@@ -82,7 +82,7 @@
     {% endif %}
     {% if not ready %}
       {% url 'explore' as explore_url %}
-      {% include "components/product_state.html" with state="unavailable" label="Prices unavailable" title="City prices are not available right now." detail="This page needs checked prices for at least two cities." action_href=explore_url action_label="Go to Explore" %}
+      {% include "components/product_state.html" with state="unavailable" label=_("Prices unavailable") title=_("City prices are not available right now.") detail=_("This page needs checked prices for at least two cities.") action_href=explore_url action_label=_("Go to Explore") %}
     {% else %}
       {% if enough %}
         <section class="qa-enough__why" aria-labelledby="enough-why-title">
@@ -104,7 +104,7 @@
                 {% endif %}
               </dt>
               <dd>
-                {{ enough.cost|default:"No price yet" }}
+                {{ enough.cost|default:_("No price yet") }}
                 {% if enough.cost_local %}<small>{{ enough.cost_local }}</small>{% endif %}
               </dd>
             </div>
@@ -115,7 +115,7 @@
           {% endif %}
         </section>
       {% elif not form.errors %}
-        {% include "components/product_state.html" with state="unavailable" label="Rate unavailable" title="We could not read the exchange rate." detail="Without it there is no answer. Your numbers are kept below: try again in a minute." %}
+        {% include "components/product_state.html" with state="unavailable" label=_("Rate unavailable") title=_("We could not read the exchange rate.") detail=_("Without it there is no answer. Your numbers are kept below: try again in a minute.") %}
       {% endif %}
       <form method="get"
             id="enough-form"
@@ -202,7 +202,7 @@
             <thead>
               <tr>
                 <th scope="col">{% translate "The day" %}</th>
-                <th scope="col">{{ enough.city }}</th>
+                <th scope="col">{{ enough.city|local_name }}</th>
               </tr>
             </thead>
             <tbody>
@@ -218,7 +218,7 @@
             </tbody>
           </table>
           <div class="qa-day__actions">
-            {% include "components/share_actions.html" with share_title="Is it enough?" share_text=enough.stay picture_url=enough.picture_url picture_name="is-it-enough.jpg" %}
+            {% include "components/share_actions.html" with share_title=_("Is it enough?") share_text=enough.stay picture_url=enough.picture_url picture_name="is-it-enough.jpg" %}
           </div>
           <details class="qa-tool-panel">
             <summary class="qa-tool-panel__toggle">{% translate "How we work this out" %}</summary>

@@ -6,6 +6,7 @@ from urllib.parse import urlencode
 from django.conf import settings
 from django.urls import reverse
 from django.utils.formats import date_format
+from django.utils.text import capfirst
 from django.utils.translation import gettext as _
 
 from apps.common.data_text import local_text
@@ -14,7 +15,7 @@ from apps.countries.scene_presentation import place_scene_component
 from apps.countries.theme_profiles import country_theme_key
 from apps.culture.models import TypicalPriceCategory
 from apps.culture.presentation import build_destination_context_component
-from apps.culture.price_list import confidence_text
+from apps.culture.price_list import confidence_text, source_quality_text
 from apps.culture.services import DestinationContext
 from apps.exchange.ai.contextual import (
     COMPARISON_AI_CAPABILITY,
@@ -176,7 +177,7 @@ def _side_component(
                     ),
                     "observed_at": date_format(line.observed_at, "j M Y"),
                     "confidence": confidence_text(line.confidence),
-                    "source_class": line.source_class.replace("_", " ").capitalize(),
+                    "source_class": capfirst(source_quality_text(line.source_class)),
                     "source_name": line.source_name,
                     "source_url": line.source_url,
                 }

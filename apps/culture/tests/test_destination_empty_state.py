@@ -16,7 +16,7 @@ class DestinationContextEmptyTemplateTests(SimpleTestCase):
             },
         )
 
-        self.assertIn("Finland context is being reviewed.", html)
+        self.assertIn("Finland: context is being reviewed.", html)
         self.assertIn("source and freshness review", html)
         self.assertIn("no provisional guidance is shown here", html)
         self.assertNotIn("still being curated", html)

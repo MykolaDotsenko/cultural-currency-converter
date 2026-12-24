@@ -133,7 +133,10 @@
       </div>
     </nav>
     {% with name=country_profile.country_name|in_sentence %}
-      {% include "components/exchange/ask_form.html" with where=country_profile.country_code label="Ask about "|add:name placeholder="How much do I tip here?" %}
+      {% blocktranslate trimmed asvar ask_label with name=country_profile.country_name|in_sentence %}
+        Ask about {{ name }}
+      {% endblocktranslate %}
+      {% include "components/exchange/ask_form.html" with where=country_profile.country_code label=ask_label placeholder=_("How much do I tip here?") %}
     {% endwith %}
     {% if country_profile.photos %}
       {% include "components/country/photo_gallery.html" with photos=country_profile.photos country_name=country_profile.country_name %}

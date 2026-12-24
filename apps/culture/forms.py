@@ -7,7 +7,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
-from apps.common.country_text import local_name
+from apps.common.country_text import local_name, spelled_order
 from apps.countries.models import Country, Currency
 from apps.culture.explore_ai import available_explore_explanation_intents
 from apps.culture.family_sum import MAX_STORY, MAX_WHOSE, clean_words
@@ -15,6 +15,13 @@ from apps.culture.money_history import MONEY_COUNTRIES, load_money_history
 from apps.culture.story import StoryRequest
 from apps.culture.time_machine import DIRECTION_NOW, DIRECTION_THEN, year_range
 from apps.exchange.forms import parse_amount_text
+
+
+def _money_country_choices() -> list[tuple[str, str]]:
+    return sorted(
+        ((code, local_name(country.name)) for code, country in MONEY_COUNTRIES.items()),
+        key=lambda choice: spelled_order(choice[1]),
+    )
 
 
 class ExploreExplanationForm(forms.Form):
@@ -150,8 +157,7 @@ class TimeMachineForm(forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        countries = sorted((country.name, code) for code, country in MONEY_COUNTRIES.items())
-        choices = [(code, name) for name, code in countries]
+        choices = _money_country_choices()
         self.fields["country"].choices = choices
         # Rates are recorded against the US dollar, so the United States has no row of its own.
         rates = {"US", *load_money_history().exchange_rates}
@@ -262,10 +268,7 @@ class TripInYearForm(forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        choices = sorted(
-            ((code, country.name) for code, country in MONEY_COUNTRIES.items()),
-            key=lambda choice: choice[1],
-        )
+        choices = _money_country_choices()
         for name in ("home", "there"):
             self.fields[name].choices = [("", _("Choose a country")), *choices]
             self.fields[name].widget.attrs["class"] = "qa-native-select"

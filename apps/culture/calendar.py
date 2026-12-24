@@ -44,7 +44,7 @@ class PublicHolidayContextItem:
     def note(self) -> str:
         """What a visitor should know about this holiday beyond its name and date."""
 
-        return next((text for kind, text in _NOTES.items() if kind in self.holiday_types), "")
+        return next((str(text) for kind, text in _NOTES.items() if kind in self.holiday_types), "")
 
 
 @dataclass(frozen=True, slots=True)

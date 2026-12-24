@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from django.utils.translation import gettext as _
+
 from apps.countries.photo_credits import commons_file_url as _commons
 
 BACKDROP_WIDTHS = (640, 1200)
@@ -31,7 +33,10 @@ class CountryBackdrop:
 
     @property
     def author_line(self) -> str:
-        return f"{self.creator}, {self.licence}, cropped"
+        return _("%(creator)s, %(licence)s, cropped") % {
+            "creator": self.creator,
+            "licence": self.licence,
+        }
 
     @property
     def credit(self) -> str:

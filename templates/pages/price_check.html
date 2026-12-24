@@ -97,7 +97,7 @@
     {% endif %}
     {% if not ready %}
       {% url 'explore' as explore_url %}
-      {% include "components/product_state.html" with state="unavailable" label="Prices unavailable" title="City prices are not available right now." detail="This page needs checked prices for at least two cities." action_href=explore_url action_label="Go to Explore" %}
+      {% include "components/product_state.html" with state="unavailable" label=_("Prices unavailable") title=_("City prices are not available right now.") detail=_("This page needs checked prices for at least two cities.") action_href=explore_url action_label=_("Go to Explore") %}
     {% else %}
       <div class="qa-price-check__ask">
         {# After an answer, a photo or a mistake the form is what a person needs next. #}
@@ -206,7 +206,7 @@
       </div>
       {% if check %}
         <div class="qa-day__actions">
-          {% include "components/share_actions.html" with share_title="Is this a usual price?" share_text=check.word %}
+          {% include "components/share_actions.html" with share_title=_("Is this a usual price?") share_text=check.word %}
         </div>
       {% endif %}
       {% if price_groups %}

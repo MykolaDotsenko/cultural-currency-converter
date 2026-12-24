@@ -33,6 +33,25 @@ def local_name(name: str) -> str:
     return ", ".join(gettext(part) for part in _bare(name).split(", "))
 
 
+# Ukrainian letters that Unicode does not keep in the order of the alphabet.
+_ALPHABET = {
+    letter: chr(0xE000 + place)
+    for place, letter in enumerate(
+        "\u0430\u0431\u0432\u0433\u0491\u0434\u0435\u0454\u0436\u0437\u0438\u0456\u0457\u0439\u043a\u043b\u043c\u043d\u043e\u043f\u0440\u0441\u0442\u0443\u0444\u0445\u0446\u0447\u0448\u0449\u044c\u044e\u044f"
+    )
+}
+
+
+def spelled_order(text: str) -> str:
+    """A key that sorts words the way a dictionary of the page's language does."""
+
+    return "".join(_ALPHABET.get(letter, letter) for letter in text.casefold())
+
+
+def local_order(name: str) -> str:
+    return spelled_order(local_name(name))
+
+
 def _bare(name: str) -> str:
     """The name as the database has it, without an article that a sentence added."""
 

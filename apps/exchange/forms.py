@@ -9,7 +9,8 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy, ngettext
 
-from apps.common.country_text import local_name
+from apps.common.country_text import local_name, local_order, spelled_order
+from apps.common.language import page_language
 from apps.countries.models import City, Country, CountryCurrency, Currency
 from apps.culture.models import TypicalPriceCategory
 from apps.exchange.ask import MAX_QUESTION_LENGTH
@@ -118,7 +119,7 @@ def _destination_reference_choices() -> tuple[
     currencies = list(Currency.objects.filter(is_active=True).order_by("code"))
     currency_by_code = {currency.code: currency for currency in currencies}
     currency_choices = [
-        (currency.code, f"{currency.name} · {currency.code}") for currency in currencies
+        (currency.code, f"{local_name(currency.name)} · {currency.code}") for currency in currencies
     ]
 
     primary_links = list(
@@ -133,7 +134,7 @@ def _destination_reference_choices() -> tuple[
     for link in primary_links:
         token = link.country.iso2
         destination_by_token[token] = (link.country, None, link.currency)
-        country_choices.append((token, f"{link.country.name} · {link.currency.code}"))
+        country_choices.append((token, f"{local_name(link.country.name)} · {link.currency.code}"))
         country_ids.append(link.country_id)
 
     city_choices: list[tuple[str, str]] = []
@@ -153,15 +154,35 @@ def _destination_reference_choices() -> tuple[
             currency = country_entry[2]
             token = f"{city.country.iso2}:{city.slug}"
             destination_by_token[token] = (city.country, city, currency)
-            city_choices.append((token, f"{city.name}, {city.country.name} · {currency.code}"))
+            city_choices.append(
+                (
+                    token,
+                    f"{local_name(city.name)}, {local_name(city.country.name)} · {currency.code}",
+                )
+            )
 
     destination_choices: list[object] = [("", _("Choose a country or city"))]
+    if page_language() != "en":
+        # The database sorts by the English name.
+        city_choices.sort(key=lambda choice: spelled_order(choice[1]))
+        country_choices.sort(key=lambda choice: spelled_order(choice[1]))
     if city_choices:
         destination_choices.append((_("Cities"), city_choices))
     if country_choices:
         destination_choices.append((_("Countries"), country_choices))
 
     return currency_by_code, destination_by_token, currency_choices, destination_choices
+
+
+def _city_choices(cities: dict[str, PricedCity]) -> list[tuple[str, str]]:
+    """Priced cities, in the order of the page's alphabet."""
+
+    choices = [(token, city.label) for token, city in cities.items()]
+    return (
+        choices
+        if page_language() == "en"
+        else sorted(choices, key=lambda choice: spelled_order(choice[1]))
+    )
 
 
 def _place_preview_attrs(target: str) -> dict[str, str]:
@@ -374,10 +395,12 @@ class CurrentConversionForm(forms.Form):
         self._country_by_code = {country.iso2: country for country in countries}
 
         currency_choices = [
-            (currency.code, f"{currency.name} · {currency.code}") for currency in currencies
+            (currency.code, f"{local_name(currency.name)} · {currency.code}")
+            for currency in currencies
         ]
         country_choices = [("", _("No country context"))] + [
-            (country.iso2, f"{country.name} · {country.iso2}") for country in countries
+            (country.iso2, f"{local_name(country.name)} · {country.iso2}")
+            for country in sorted(countries, key=lambda country: local_order(country.name))
         ]
 
         self.fields["source_currency"].choices = currency_choices
@@ -681,12 +704,14 @@ class ShoppingCalculationForm(forms.Form):
         self._country_by_code = {country.iso2: country for country in countries}
 
         currency_choices = [
-            (currency.code, f"{currency.code} · {currency.name}") for currency in currencies
+            (currency.code, f"{currency.code} · {local_name(currency.name)}")
+            for currency in currencies
         ]
         self.fields["purchase_currency"].choices = currency_choices
         self.fields["home_currency"].choices = currency_choices
         self.fields["purchase_country"].choices = [("", _("Choose a country"))] + [
-            (country.iso2, country.name) for country in countries
+            (country.iso2, local_name(country.name))
+            for country in sorted(countries, key=lambda country: local_order(country.name))
         ]
 
         for field_name in ("purchase_country", "purchase_currency", "home_currency"):
@@ -1342,7 +1367,7 @@ class CityPairForm(forms.Form):
     def __init__(self, *args, cities: dict[str, PricedCity], **kwargs):
         super().__init__(*args, **kwargs)
         for field in self.fields.values():
-            field.choices = [(token, city.label) for token, city in cities.items()]
+            field.choices = _city_choices(cities)
             field.widget.attrs["class"] = "qa-native-select"
 
     def clean(self):
@@ -1385,7 +1410,7 @@ class UsualDayForm(forms.Form):
 
     def __init__(self, *args, cities: dict[str, PricedCity], **kwargs):
         super().__init__(*args, **kwargs)
-        choices = [(token, city.label) for token, city in cities.items()]
+        choices = _city_choices(cities)
         for name in ("home", "there", "also"):
             self.fields[name].choices = choices
         for name in ("home", "there"):
@@ -1436,9 +1461,10 @@ class EnoughForm(forms.Form):
             for currency in Currency.objects.filter(is_active=True).order_by("code")
         }
         self.fields["currency"].choices = [
-            (code, f"{currency.name} \u00b7 {code}") for code, currency in self._currencies.items()
+            (code, f"{local_name(currency.name)} \u00b7 {code}")
+            for code, currency in self._currencies.items()
         ]
-        self.fields["there"].choices = [(token, city.label) for token, city in cities.items()]
+        self.fields["there"].choices = _city_choices(cities)
         for name in ("currency", "there"):
             self.fields[name].widget.attrs["class"] = "qa-native-select"
         for name in ("amount", "aside"):
@@ -1532,7 +1558,7 @@ class FurtherForm(forms.Form):
     def __init__(self, *args, cities: dict[str, PricedCity], **kwargs):
         super().__init__(*args, **kwargs)
         self._cities = cities
-        self.fields["home"].choices = [(token, city.label) for token, city in cities.items()]
+        self.fields["home"].choices = _city_choices(cities)
         self.fields["home"].widget.attrs["class"] = "qa-native-select"
         self.fields["amount"].widget.attrs.update(
             {"class": "qa-text-input", "inputmode": "decimal", "autocomplete": "off"}
@@ -1586,10 +1612,10 @@ class PriceCheckForm(forms.Form):
             for currency in Currency.objects.filter(is_active=True).order_by("code")
         }
         self.fields["home"].choices = [
-            (code, f"{currency.name} \u00b7 {code}")
+            (code, f"{local_name(currency.name)} \u00b7 {code}")
             for code, currency in self.home_currencies.items()
         ]
-        self.fields["there"].choices = [(token, city.label) for token, city in cities.items()]
+        self.fields["there"].choices = _city_choices(cities)
         for name in ("there", "home", "count"):
             # A choice is answered at once and in place; a typed price waits for its button.
             self.fields[name].widget.attrs.update(

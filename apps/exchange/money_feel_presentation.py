@@ -134,7 +134,7 @@ def _feedback(
     asked = home.currency.code if guess.to_home else there.currency.code
     given = there.currency.code if guess.to_home else home.currency.code
     if right:
-        verdict = "Yes."
+        verdict = _("Yes.")
     elif guess.options[choice] > guess.answer:
         verdict = _("Less than that.")
     else:

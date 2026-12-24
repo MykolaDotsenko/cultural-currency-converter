@@ -132,7 +132,10 @@
       </div>
     </nav>
     {% with where=city_profile.country_code|add:":"|add:city_profile.city_slug %}
-      {% include "components/exchange/ask_form.html" with label="Ask about "|add:city_profile.city_name placeholder="How much do I tip here?" %}
+      {% blocktranslate trimmed asvar ask_label with name=city_profile.city_name|local_name %}
+        Ask about {{ name }}
+      {% endblocktranslate %}
+      {% include "components/exchange/ask_form.html" with label=ask_label placeholder=_("How much do I tip here?") %}
     {% endwith %}
     <section class="qa-saved-state qa-city-profile qa-place-guide"
              aria-labelledby="city-profile-evidence-title">

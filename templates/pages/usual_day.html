@@ -38,14 +38,14 @@
     </header>
     {% if not ready %}
       {% url 'explore' as explore_url %}
-      {% include "components/product_state.html" with state="unavailable" label="Prices unavailable" title="City prices are not available right now." detail="This page needs reviewed prices for at least two cities." action_href=explore_url action_label="Go to Explore" %}
+      {% include "components/product_state.html" with state="unavailable" label=_("Prices unavailable") title=_("City prices are not available right now.") detail=_("This page needs reviewed prices for at least two cities.") action_href=explore_url action_label=_("Go to Explore") %}
     {% else %}
       {% if usual_day %}
         <section class="qa-day__result" aria-labelledby="usual-day-sum-title">
           <h2 id="usual-day-sum-title" class="qa-day__heading">{{ usual_day.day|capfirst }}</h2>
           <div class="qa-day__pair">
-            {% include "components/exchange/usual_day_place.html" with place=usual_day.home heading="At home in" %}
-            {% include "components/exchange/usual_day_place.html" with place=usual_day.there heading="The same day in" %}
+            {% include "components/exchange/usual_day_place.html" with place=usual_day.home is_home=True %}
+            {% include "components/exchange/usual_day_place.html" with place=usual_day.there is_home=False %}
           </div>
           <p class="qa-day__difference">{{ usual_day.there.difference }}</p>
         </section>
@@ -174,7 +174,7 @@
           {% endif %}
           <div class="qa-day__actions">
             {% with day=usual_day %}
-              {% include "components/share_actions.html" with share_title="My usual day, there" share_text=day.day|capfirst picture_url=day.picture_url picture_name="my-usual-day.jpg" %}
+              {% include "components/share_actions.html" with share_title=_("My usual day, there") share_text=day.day|capfirst picture_url=day.picture_url picture_name="my-usual-day.jpg" %}
             {% endwith %}
             {% if user.is_authenticated %}
               <form method="post" action="{% url 'save_usual_day' %}">

@@ -9,7 +9,7 @@ from django.utils.formats import date_format
 from django.utils.text import capfirst
 from django.utils.translation import gettext as _
 
-from apps.common.country_text import in_place
+from apps.common.country_text import in_place, local_name
 from apps.common.counts import join_words
 from apps.common.number_text import group_thousands
 from apps.countries.scene_presentation import city_scene_component, country_scene_component
@@ -142,7 +142,7 @@ def build_usual_day_component(
                 "item": item.many,
                 "cities": join_words(
                     [
-                        place.place.name
+                        local_name(place.place.name)
                         for place in (priced.home, *priced.others)
                         if item.category not in place.place.prices
                     ]

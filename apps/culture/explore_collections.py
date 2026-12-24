@@ -6,6 +6,7 @@ from decimal import Decimal
 from enum import StrEnum
 
 from django.utils import timezone
+from django.utils.text import capfirst
 from django.utils.translation import gettext as _
 
 from apps.common.country_text import country_in_sentence, local_name
@@ -144,7 +145,7 @@ def _city_profile_items(
         items.append(
             ExploreCollectionItem(
                 key=f"city:{profile.country_code}:{profile.city_slug}",
-                title=profile.scope_label,
+                title=local_name(profile.scope_label),
                 summary=(
                     _("Everyday prices checked in this city: %(count)s, in %(currency_code)s.")
                     % {
@@ -253,7 +254,7 @@ def _payment_items(*, as_of: date, limit: int) -> tuple[ExploreCollectionItem, .
         items.append(
             ExploreCollectionItem(
                 key=f"payment:{profile.country.iso2}",
-                title=profile.country.name,
+                title=local_name(profile.country.name),
                 summary=local_text(profile.summary.strip()) or _("How to pay by card and cash."),
                 country_codes=(profile.country.iso2,),
                 currency_codes=(link.currency.code,),
@@ -308,7 +309,7 @@ def _shared_currency_items(*, as_of: date, limit: int) -> tuple[ExploreCollectio
         items.append(
             ExploreCollectionItem(
                 key=f"shared-currency:{currency.code}",
-                title=f"{currency.name} · {currency.code}",
+                title=f"{capfirst(local_name(currency.name))} · {currency.code}",
                 summary=_("You pay with it in %(spoken_list)s.")
                 % {"spoken_list": _spoken_list(country_names)},
                 country_codes=countries,
@@ -384,7 +385,7 @@ def _recent_destination_items(
                     if destination.city_slug
                     else f"destination:{destination.country_code}"
                 ),
-                title=destination.scope_label,
+                title=local_name(destination.scope_label),
                 summary=(
                     _("Everyday prices and how to pay in this city.")
                     if destination.is_city_scope

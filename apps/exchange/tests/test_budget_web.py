@@ -387,7 +387,7 @@ def test_budget_interpretation_preserves_requested_category_when_source_row_disa
 
     assert response.status_code == 200
     assert b"A price is missing" in response.content
-    assert b"Missing: Casual Meal" in response.content
+    assert b"Missing: Casual meal" in response.content
     assert b"About what this basket costs" not in response.content
 
 

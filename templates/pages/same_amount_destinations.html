@@ -86,7 +86,7 @@
         </form>
       {% else %}
         {% url 'explore' as explore_url %}
-        {% include "components/product_state.html" with state="unavailable" label="Reference data unavailable" title="Destination reference data is unavailable." detail="This view needs at least two current destination scopes." action_href=explore_url action_label="Back to Explore" %}
+        {% include "components/product_state.html" with state="unavailable" label=_("Reference data unavailable") title=_("Destination reference data is unavailable.") detail=_("This view needs at least two current destination scopes.") action_href=explore_url action_label=_("Back to Explore") %}
       {% endif %}
     </details>
   </section>
@@ -99,7 +99,7 @@
         {% endblocktranslate %}
       </h2>
       {% if same_amount.partial %}
-        {% include "components/product_state.html" with state="partial" label="Partial result" title="Part of the view is unavailable." detail="The other places are correct and are shown below." %}
+        {% include "components/product_state.html" with state="partial" label=_("Partial result") title=_("Part of the view is unavailable.") detail=_("The other places are correct and are shown below.") %}
       {% endif %}
       <div class="qa-same-amount__grid">
         {% for item in same_amount.items %}

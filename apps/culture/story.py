@@ -263,7 +263,7 @@ def _currency_era_chapter(link, *, side: str) -> StoryChapter:
     return StoryChapter(
         kind=f"{side}_currency_era",
         label=_("%(title)s currency era") % {"title": side.title()},
-        title=f"{link.country.name}: {link.currency.name}",
+        title=f"{local_name(link.country.name)}: {local_name(link.currency.name)}",
         body=body,
         source_refs=source_refs,
         temporal_scope=_temporal_scope(link.valid_from, link.valid_to),

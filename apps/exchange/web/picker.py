@@ -61,7 +61,7 @@ def picker_options_view(request: HttpRequest) -> HttpResponse:
         if current_selection:
             meta = _("Current selection · %(meta)s") % {"meta": meta}
         if option.historical:
-            meta += " · Historical"
+            meta += _(" · Historical")
 
         options.append(
             {

@@ -23,8 +23,8 @@ class AnswerDetail(models.TextChoices):
 
 class TravelStyle(models.TextChoices):
     BALANCED = "balanced", gettext_lazy("Balanced")
-    BUDGET = "budget", "Budget-conscious"
-    COMFORT = "comfort", "Comfort-first"
+    BUDGET = "budget", gettext_lazy("Budget-conscious")
+    COMFORT = "comfort", gettext_lazy("Comfort-first")
 
 
 class VerifiedRecoveryEmail(models.Model):
@@ -263,7 +263,9 @@ class BudgetPresetItem(models.Model):
 
     @property
     def category_label(self) -> str:
-        return self.category.replace("_", " ").capitalize()
+        from apps.culture.price_list import category_name
+
+        return category_name(self.category)
 
     def __str__(self) -> str:
         return f"{self.preset_id}: {self.category} x {self.units_per_person_per_day}"

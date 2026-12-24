@@ -3,26 +3,15 @@ from __future__ import annotations
 from datetime import date
 
 from django.templatetags.static import static
-from django.utils.translation import gettext as _
 
 from apps.common.data_text import local_text
 from apps.countries.backdrops import (
     BACKDROP_WIDTHS,
     COUNTRY_BACKDROPS,
-    CountryBackdrop,
     country_backdrop,
 )
 from apps.countries.gallery import GALLERY_WIDTHS, CountryPhoto, country_gallery
 from apps.countries.theme_profiles import COUNTRY_THEME_PROFILES
-
-
-def author_line(photo: CountryBackdrop | CountryPhoto) -> str:
-    """Who made the photograph, under which licence, and that we cropped it."""
-
-    return _("%(creator)s, %(licence)s, cropped") % {
-        "creator": photo.creator,
-        "licence": photo.licence,
-    }
 
 
 def country_scene_component(country_code: str) -> dict[str, str] | None:
@@ -36,8 +25,8 @@ def country_scene_component(country_code: str) -> dict[str, str] | None:
         "src": sources[-1][0],
         "srcset": ", ".join(f"{url} {width}w" for url, width in sources),
         "landmark": local_text(backdrop.landmark),
-        "credit": f"{local_text(backdrop.landmark)}: {author_line(backdrop)}",
-        "author_line": author_line(backdrop),
+        "credit": f"{local_text(backdrop.landmark)}: {backdrop.author_line}",
+        "author_line": backdrop.author_line,
         "source_url": backdrop.source_url,
     }
 
@@ -77,8 +66,8 @@ def photo_component(photo: CountryPhoto) -> dict[str, str]:
         "landmark": local_text(photo.title),
         "topic": local_text(photo.topic_label),
         "alt": local_text(photo.alt),
-        "credit": f"{local_text(photo.title)}: {author_line(photo)}",
-        "author_line": author_line(photo),
+        "credit": f"{local_text(photo.title)}: {photo.author_line}",
+        "author_line": photo.author_line,
         "source_url": photo.source_url,
     }
 
