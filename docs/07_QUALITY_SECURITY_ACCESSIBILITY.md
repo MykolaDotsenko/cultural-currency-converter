@@ -312,7 +312,6 @@ Current frontend guardrail budgets intentionally leave generous capacity for con
 - all JavaScript: <= 128 KiB gzip;
 - CSS: <= 32 KiB gzip;
 - chart chunk: <= 80 KiB gzip;
-- combined converter enhancement chunk: <= 12 KiB gzip;
 - consolidated local saved-state chunk: <= 16 KiB gzip;
 - initial browser surface: <= 8 requests;
 - initial Chromium layout shift: <= 0.15;

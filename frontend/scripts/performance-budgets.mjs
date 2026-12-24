@@ -13,7 +13,6 @@ export const PERFORMANCE_BUDGETS = Object.freeze({
   // A stylesheet that one page adds on top of the shared one.
   pageStylesheetGzipBytes: 3 * 1024,
   rateChartGzipBytes: 80 * 1024,
-  converterEnhancementsGzipBytes: 12 * 1024,
   localSavedStateGzipBytes: 16 * 1024,
   initialRequestCount: 8,
   initialLayoutShift: 0.15,
@@ -99,11 +98,6 @@ export async function measureBuildAssets() {
     coreFiles,
     dynamicFiles,
     namedDynamicFiles: {
-      converterEnhancements: uniquePrefixedAsset(
-        dynamicFiles,
-        "converter-enhancements-",
-        "converter-enhancements",
-      ),
       localSavedState: uniquePrefixedAsset(dynamicFiles, "local-saved-state-", "local-saved-state"),
       rateChart: uniquePrefixedAsset(dynamicFiles, "rate-chart-", "rate-chart"),
     },
@@ -134,11 +128,6 @@ export function assertBuildPerformanceBudgets(evidence, budgets = PERFORMANCE_BU
       "rate-chart chunk gzip",
       evidence.namedDynamicFiles.rateChart.gzipBytes,
       budgets.rateChartGzipBytes,
-    ],
-    [
-      "converter enhancement chunk gzip",
-      evidence.namedDynamicFiles.converterEnhancements.gzipBytes,
-      budgets.converterEnhancementsGzipBytes,
     ],
     [
       "local saved-state chunk gzip",

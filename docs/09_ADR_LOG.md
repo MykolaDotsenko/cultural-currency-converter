@@ -528,7 +528,7 @@ The product owner asked for the whole product in Ukrainian.
 
 - The trip of the day now visits only countries and years for which we hold a photograph of that time. Fewer countries take turns, and every turn shows the past instead of a modern view.
 - The card below the converter asks about the year a person was born. A country and a year are enough; the sum is then a usual one of that year.
-- The page keeps its limit of eight requests. The styles of the first screen therefore live in the shared file, and styles that only the guides need moved to the sheet of the guides. The card below has a quiet button: Convert stays the only strong one.
+- The page keeps its limit of eight requests. The styles of the first screen therefore live in the shared file, and styles that only the guides need moved to the sheet of the guides. The script of the converter is part of the main file, under the same limit of 32 KiB for it, and still acts only on a page with a converter. The card below has a quiet button: Convert stays the only strong one.
 
 **Rejected marks:** two nested Cs, which read as a copyright sign; a plain clock in a ring, which looks like a timer; a globe with hands, too fine for a tab.
 
