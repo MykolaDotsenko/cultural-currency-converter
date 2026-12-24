@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cultural Currency Converter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 15:10+0000\n"
+"POT-Creation-Date: 2026-12-24 16:03+0000\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3920,6 +3920,26 @@ msgstr "Введіть зміну у відсотках."
 msgid "The change must be between 0.1% and 25%."
 msgstr "Зміна має бути від 0,1% до 25%."
 
+msgid "Before you leave"
+msgstr "Перед від’їздом"
+
+msgid "A nudge to check the rate again when your departure is close."
+msgstr "Нагадаємо ще раз перевірити курс, коли до від’їзду лишиться небагато."
+
+msgid "When the saved rate gets old"
+msgstr "Коли збережений курс застаріє"
+
+msgid "Before the trip, when the rate you keep needs a new check."
+msgstr "Перед подорожжю, коли збережений курс варто перевірити знову."
+
+msgid "When the rate moves"
+msgstr "Коли курс зміниться"
+
+msgid "When it differs from your saved rate by as much as you choose."
+msgstr ""
+"Коли він відрізнятиметься від збереженого курсу на стільки, скільки ви "
+"вкажете."
+
 #, python-format
 msgid "Could not save the reminder: %(exc)s"
 msgstr "Не вдалося зберегти нагадування. %(exc)s"
@@ -4011,26 +4031,6 @@ msgstr ""
 msgid ""
 "We show prices only when we have checked them, so nothing is listed for now."
 msgstr "Ми показуємо лише ціни, які перевірили, тому поки що тут порожньо."
-
-msgid "Before you leave"
-msgstr "Перед від’їздом"
-
-msgid "A nudge to check the rate again when your departure is close."
-msgstr "Нагадаємо ще раз перевірити курс, коли до від’їзду лишиться небагато."
-
-msgid "When the saved rate gets old"
-msgstr "Коли збережений курс застаріє"
-
-msgid "Before the trip, when the rate you keep needs a new check."
-msgstr "Перед подорожжю, коли збережений курс варто перевірити знову."
-
-msgid "When the rate moves"
-msgstr "Коли курс зміниться"
-
-msgid "When it differs from your saved rate by as much as you choose."
-msgstr ""
-"Коли він відрізнятиметься від збереженого курсу на стільки, скільки ви "
-"вкажете."
 
 msgid "No place chosen"
 msgstr "Місце не вибрано"
@@ -4872,6 +4872,20 @@ msgstr "Як це працює"
 
 msgid "Reference data is attributed where shown."
 msgstr "Джерела довідкових даних указано поруч із ними."
+
+msgctxt "a password"
+msgid "Show"
+msgstr "Показати"
+
+msgctxt "a password"
+msgid "Hide"
+msgstr "Сховати"
+
+msgid "Show password"
+msgstr "Показати пароль"
+
+msgid "Hide password"
+msgstr "Сховати пароль"
 
 msgid ""
 "Pairs saved in this browser join your account when you sign in. Saved places "
@@ -6660,6 +6674,16 @@ msgstr ", CC BY 4.0"
 msgid "Ask"
 msgstr "Запитати"
 
+msgid "We do not keep your question."
+msgstr "Ми не зберігаємо ваше запитання."
+
+msgid ""
+"If our own rules cannot read it, Google Gemini chooses the topic, so leave "
+"out private details. It never writes the answer."
+msgstr ""
+"Якщо наші правила його не розпізнають, тему вибирає Google Gemini, тому не "
+"пишіть особистих даних. Відповідь він ніколи не складає."
+
 msgid "The four levels for this stay"
 msgstr "Чотири рівні для цієї поїздки"
 
@@ -7184,15 +7208,8 @@ msgstr "Наприклад"
 msgid "Your own question"
 msgstr "Ваше запитання"
 
-msgid "We do not keep your question."
-msgstr "Ми не зберігаємо ваше запитання."
-
-msgid ""
-"If our own rules cannot read it, Google Gemini chooses the topic, so leave "
-"out private details. It never writes the answer."
-msgstr ""
-"Якщо наші правила його не розпізнають, тему вибирає Google Gemini, тому не "
-"пишіть особистих даних. Відповідь він ніколи не складає."
+msgid "Or ask another question"
+msgstr "Або поставте інше запитання"
 
 msgid "Daily budget · Cultural Currency Converter"
 msgstr "Денний бюджет · Cultural Currency Converter"
@@ -9895,15 +9912,19 @@ msgstr ""
 "Лише від нагадувань, які ви ввімкнули для збереженої подорожі. Ми ніколи не "
 "кажемо, коли обмінювати гроші."
 
-msgid "Your reminders"
-msgstr "Ваші нагадування"
-
 #, python-format
-msgid "%(unread_count)s unread."
-msgstr "Непрочитаних: %(unread_count)s."
+msgid "%(unread_count)s unread"
+msgstr "Непрочитаних: %(unread_count)s"
+
+msgid "All read"
+msgstr "Усе прочитано"
 
 msgid "Mark all read"
 msgstr "Позначити все прочитаним"
+
+msgctxt "a notification"
+msgid "New"
+msgstr "Нове"
 
 msgid "See what changed"
 msgstr "Подивитися, що змінилося"
@@ -9916,6 +9937,19 @@ msgstr "Позначити прочитаним"
 
 msgid "No notifications yet."
 msgstr "Сповіщень ще немає."
+
+msgid "Your reminders are on. The first message will wait here."
+msgstr "Нагадування ввімкнено. Перше повідомлення чекатиме тут."
+
+msgid "Turn on a reminder in a saved trip, and its messages will wait here."
+msgstr ""
+"Увімкніть нагадування у збереженій поїздці, і повідомлення чекатимуть тут."
+
+msgid "Your reminders"
+msgstr "Ваші нагадування"
+
+msgid "Choose reminders for"
+msgstr "Виберіть нагадування для"
 
 msgid "Offline copy"
 msgstr "Копія для офлайну"

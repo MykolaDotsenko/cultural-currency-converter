@@ -1,0 +1,13 @@
+{% load i18n %}
+{# The field with what happens to the words typed into it. #}
+{% if place %}
+  {% include "components/exchange/ask_form.html" with where=place.token %}
+{% else %}
+  {% include "components/exchange/ask_form.html" %}
+{% endif %}
+<p class="qa-ask__privacy">
+  {% translate "We do not keep your question." %}
+  {% if sorted_by_model %}
+    {% translate "If our own rules cannot read it, Google Gemini chooses the topic, so leave out private details. It never writes the answer." %}
+  {% endif %}
+</p>

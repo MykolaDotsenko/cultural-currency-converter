@@ -1,6 +1,7 @@
 import { enhanceAppearance } from "./behaviors/appearance";
 import { enhanceDeferredLandmarks } from "./behaviors/deferred-landmarks";
 import { fillDeviceTimeZone } from "./behaviors/device-time-zone";
+import { enhancePasswordReveal } from "./behaviors/password-reveal";
 import { enhancePlacePicks } from "./behaviors/place-picks";
 import { enhanceShareCards } from "./behaviors/share-card";
 import { enhanceUsualDay } from "./behaviors/usual-day";
@@ -116,6 +117,7 @@ export function loadEnhancements(root: EnhancementRoot = document): void {
   enhanceUsualDay();
   enhanceAppearance();
   enhancePlacePicks();
+  enhancePasswordReveal();
   loadCurrentConverter(root);
   loadLocalSavedState(root);
   loadDeviceTrips(root);

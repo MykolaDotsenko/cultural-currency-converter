@@ -4,17 +4,20 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from apps.travel import notification_delivery
 from apps.travel.models import SavedScenario
+from apps.travel.notification_inbox import active_reminders, plans_without_reminders
 from apps.travel.notification_preferences import (
     ScenarioNotificationPreferenceError,
     delete_scenario_notification_preference,
     upsert_scenario_notification_preference,
 )
+from apps.travel.notification_texts import REMINDER_TEXTS
 
 
 @login_required
@@ -28,6 +31,11 @@ def notification_inbox(request: HttpRequest) -> HttpResponse:
         {
             "deliveries": deliveries,
             "unread_count": sum(1 for item in deliveries if item.read_at is None),
+            "active_reminders": active_reminders(request.user),
+            "reminder_texts": tuple(REMINDER_TEXTS.values()),
+            "plans_without_reminders": plans_without_reminders(
+                request.user, today=timezone.localdate()
+            ),
         },
     )
 

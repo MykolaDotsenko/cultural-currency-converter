@@ -47,6 +47,14 @@ class AccountWebTests(TestCase):
             for element_id in described:
                 self.assertIn(f'id="{element_id}"', content)
 
+    def test_every_password_field_can_be_shown(self):
+        for name, fields in (("login", ["password"]), ("signup", ["password1", "password2"])):
+            content = self.client.get(reverse(name)).content.decode()
+            self.assertEqual(content.count("data-password-toggle"), len(fields))
+            for field in fields:
+                self.assertIn(f'aria-controls="id_{field}"', content)
+            self.assertIn("qa-landmark-cover--entry", content)
+
     def test_password_hint_covers_every_configured_validator(self):
         names = {
             validator["NAME"].rsplit(".", 1)[-1] for validator in settings.AUTH_PASSWORD_VALIDATORS

@@ -44,6 +44,12 @@ const tripCoverStyles = fileURLToPath(
 const priceCheckStyles = fileURLToPath(
   new URL("./src/styles/pages/price-check.css", import.meta.url),
 );
+const accountEntryStyles = fileURLToPath(
+  new URL("./src/styles/pages/account-entry.css", import.meta.url),
+);
+const notificationStyles = fileURLToPath(
+  new URL("./src/styles/pages/notifications.css", import.meta.url),
+);
 const askStyles = fileURLToPath(new URL("./src/styles/pages/ask.css", import.meta.url));
 const exploreStyles = fileURLToPath(new URL("./src/styles/pages/explore.css", import.meta.url));
 const whereStyles = fileURLToPath(new URL("./src/styles/pages/where.css", import.meta.url));
@@ -80,7 +86,9 @@ export default defineConfig(({ command }) => ({
         "page-money-feel": moneyFeelStyles,
         "page-plan": planStyles,
         "page-price-check": priceCheckStyles,
+        "page-account-entry": accountEntryStyles,
         "page-ask": askStyles,
+        "page-notifications": notificationStyles,
         "page-where": whereStyles,
         "page-explore": exploreStyles,
         "page-same-amount": sameAmountStyles,

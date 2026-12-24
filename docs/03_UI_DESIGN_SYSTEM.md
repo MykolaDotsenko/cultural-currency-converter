@@ -63,7 +63,7 @@ The two halves of the converter input are the one place where a landmark is the 
 - real, freely licensed photographs only, with the landmark name visible on the image and a linked photo credit directly below the converter controls;
 - country, currency and every control sit on an opaque plate, so contrast never depends on the photograph;
 - no flags, costumes, souvenirs, country-specific fonts or generated imagery;
-- halves sit side by side on every screen, phones included, so the home country is always on the left; the photo fades in only when motion is allowed;
+- halves sit side by side on every screen, phones included, so the home country is always on the left; on a phone the plates hold only the choice, so the photographs stay in sight after a conversion too, and the culture story opens from the answer below; the photo fades in only when motion is allowed;
 - a country without a photograph keeps the plain atmosphere treatment, never a placeholder;
 - the scene is server-rendered, so it works without JavaScript, and it never supports a factual or financial claim.
 
@@ -82,6 +82,16 @@ Below the cards a phone lists each tool as a title and one short line. Collectio
 ### Place beside a form
 
 Plan, Compare and Shopping show the chosen place while the form is still being filled in: a photograph with its landmark name and credit, and on Plan and Shopping the engraved plate with the currency. In Compare each half waits as an engraved plate until its place is chosen. The preview reads names and photographs only, never a rate. The four suggestions on Plan and Shopping share one picture file (`scripts/build_suggested_places.py`), so they cost one request.
+
+### Pages about no place
+
+Sign in, sign up, the notification page before its first message and the question page show one photograph of the day beside their form or text: `landmark_of_the_day`, the same one for everybody until midnight. On a phone the account pages keep it as a low strip above the form, and the reasons to sign up follow the form.
+
+`/ask/` puts the field and the photograph on one card. A question about a place shows that place. With nothing asked yet, four example questions stand as cards with the photographs of their places; a phone then drops the photograph of the day, because the examples bring their own. The credits of the four are listed under them.
+
+The notification page lists each message with the photograph of its trip and marks what is new in words, not only by colour. Below the messages it names the reminders that are on and up to three saved plans that have none yet.
+
+A password field has a "Show" button inside it. It appears only with scripts, and the password is hidden again before the form is sent. With enlarged text the button goes under the field.
 
 ### Price list
 

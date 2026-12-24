@@ -1,0 +1,85 @@
+/* Loaded only by the sign-in and sign-up pages: a photograph of the day beside a short form. */
+.qa-account-entry {
+  display: grid;
+  overflow: hidden;
+  inline-size: min(100%, 72rem);
+  margin-inline: auto;
+  border: 1px solid var(--qa-hairline);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--qa-shadow-premium);
+}
+
+.qa-landmark-cover--entry {
+  min-block-size: 9.5rem;
+}
+
+.qa-landmark-cover--entry .qa-landmark-cover__image {
+  position: absolute;
+  inset: 0;
+}
+
+.qa-landmark-cover--entry .qa-landmark-cover__credit {
+  font-size: 0.68rem;
+}
+
+.qa-account-entry__desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: var(--qa-space-6);
+  padding: clamp(1.25rem, 5vw, 3.5rem);
+}
+
+.qa-shell .qa-account-entry__intro > * {
+  margin: 0;
+}
+
+.qa-shell .qa-account-entry h1 {
+  margin-block: var(--qa-space-2) var(--qa-space-3);
+  font-size: min(clamp(2.1rem, 4.2vw, 3.2rem), 10.5vw);
+  overflow-wrap: anywhere;
+}
+
+.qa-account-entry .qa-account-panel__lede {
+  font-size: 1.05rem;
+}
+
+.qa-shell .qa-account-entry__benefits {
+  display: grid;
+  gap: var(--qa-space-1);
+  margin: 0;
+  padding-inline-start: 1.1rem;
+  list-style: disc;
+}
+
+.qa-shell .qa-account-form .qa-primary-button {
+  inline-size: 100%;
+}
+
+.qa-account-entry .qa-field__message ul {
+  padding-inline-start: 1.1rem;
+  list-style: disc;
+}
+
+.qa-shell .qa-account-panel__alternate {
+  margin-block: var(--qa-space-4);
+}
+
+/* On a phone the form comes first and the reasons follow it. */
+@media (max-width: 59.99rem) {
+  .qa-account-entry__benefits {
+    order: 1;
+  }
+}
+
+@media (min-width: 60rem) {
+  .qa-account-entry:has(> .qa-landmark-cover) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    min-block-size: 40rem;
+  }
+
+  .qa-account-entry > .qa-landmark-cover {
+    order: 1;
+  }
+}

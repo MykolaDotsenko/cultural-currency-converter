@@ -1269,6 +1269,20 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
     `current-converter: post-result hierarchy drifted: ${JSON.stringify(postResultHierarchy)}`,
   );
 
+  // On a phone the plates keep clear of the swap control, so both photographs stay in sight.
+  const covered = await page.evaluate(() => {
+    const pair = document.querySelector(".qa-workspace__pair");
+    const swap = document.querySelector("#swap-contexts")?.getBoundingClientRect();
+    if (!pair || !swap || innerWidth >= 600) return false;
+    const plates = [...pair.querySelectorAll(".qa-country-plate")];
+    const tops = plates.map((plate) => plate.getBoundingClientRect().top);
+    const sideBySide =
+      Math.abs(plates[0].getBoundingClientRect().left - plates[1].getBoundingClientRect().left) >
+      40;
+    return sideBySide && Math.min(...tops) < swap.bottom;
+  });
+  assert(!covered, "current-converter: a country plate covers the swap control on a phone");
+
   assert(
     (await page.locator("#money-culture-story-slot[aria-live]").count()) === 0 &&
       (await page.locator("#historical-trend-slot[aria-live]").count()) === 0,
@@ -1987,6 +2001,13 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
   await page.locator("#id_username").fill(username);
   await page.locator("#id_password1").fill(testCredential);
   await page.locator("#id_password2").fill(testCredential);
+
+  // A typed password can be checked, and it is hidden again on request.
+  const password = page.locator("#id_password1");
+  await page.getByRole("button", { name: "Show password", exact: true }).first().click();
+  assert((await password.getAttribute("type")) === "text", "account-signup: password not shown");
+  await page.getByRole("button", { name: "Hide password", exact: true }).click();
+  assert((await password.getAttribute("type")) === "password", "account-signup: password stays");
   await Promise.all([
     page.waitForURL((url) => url.pathname === "/saved/"),
     page.getByRole("button", { name: "Create account" }).click(),
@@ -4142,7 +4163,10 @@ async function assertPriceCheckFlow(page, consoleErrors) {
 async function assertAskFlow(page) {
   const title = page.locator(".qa-ask h1");
   const field = page.locator("#ask-question");
+  // Leaving while a photograph still loads makes Firefox report a truncated image.
+  const photographsLoaded = () => page.waitForLoadState("networkidle");
   const ask = async (question) => {
+    await photographsLoaded();
     await field.fill(question);
     await Promise.all([page.waitForLoadState("load"), field.press("Enter")]);
   };
@@ -4164,6 +4188,7 @@ async function assertAskFlow(page) {
   await title.getByText("Which place do you mean?").waitFor();
   await assertAxe(page, "ask/place");
   await page.locator("#ask-place").selectOption("JP:tokyo");
+  await photographsLoaded();
   await page.getByRole("button", { name: "Show the answer" }).click();
   await title.getByText("Do I need cash in Tokyo?").waitFor();
 

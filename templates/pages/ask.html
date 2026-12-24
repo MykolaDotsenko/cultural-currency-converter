@@ -78,74 +78,83 @@
         </div>
       </article>
     {% else %}
-      <header class="qa-ask__intro">
-        {% if answer %}
-          <h1>{{ answer.question }}</h1>
-          <p class="qa-foundation-lede">
-            {% blocktranslate trimmed with name=place.name|local_name %}
-              We have not checked this yet, and we do not guess. Other questions about {{ name }} are below.
-            {% endblocktranslate %}
-          </p>
-        {% elif refusal %}
-          <h1>{{ refusal.title }}</h1>
-          <p class="qa-foundation-lede">{{ refusal.detail }}</p>
-          {% if refusal.link %}
-            <p>
-              <a href="{{ refusal.link.url }}">{{ refusal.link.label }}</a>
-            </p>
+      <section class="qa-ask__start"
+               {% if theme %}data-country-theme="{{ theme }}"{% endif %}>
+        <div class="qa-ask__desk">
+          <header class="qa-ask__intro">
+            {% if answer %}
+              <h1>{{ answer.question }}</h1>
+              <p class="qa-foundation-lede">
+                {% blocktranslate trimmed with name=place.name|local_name %}
+                  We have not checked this yet, and we do not guess. Other questions about {{ name }} are below.
+                {% endblocktranslate %}
+              </p>
+            {% elif refusal %}
+              <h1>{{ refusal.title }}</h1>
+              <p class="qa-foundation-lede">{{ refusal.detail }}</p>
+              {% if refusal.link %}
+                <p>
+                  <a href="{{ refusal.link.url }}">{{ refusal.link.label }}</a>
+                </p>
+              {% endif %}
+            {% elif unavailable %}
+              <h1>{% translate "We cannot answer this right now." %}</h1>
+              <p class="qa-foundation-lede">{% translate "There is no checked price for this place at the moment." %}</p>
+            {% elif choose_place %}
+              <h1>{% translate "Which place do you mean?" %}</h1>
+              <p class="qa-foundation-lede">{% translate "If yours is not in the list, we have not checked it yet." %}</p>
+            {% elif not_understood %}
+              <h1>{% translate "We do not have an answer to that." %}</h1>
+              <p class="qa-foundation-lede">
+                {% translate "We can tell you about cash, tips, prices, exchange rates and public holidays in the places we have checked." %}
+              </p>
+            {% elif place %}
+              <h1>
+                {% blocktranslate trimmed with name=place.name|local_name %}
+                  What do you want to know about {{ name }}?
+                {% endblocktranslate %}
+              </h1>
+            {% else %}
+              <h1>{% translate "Ask about money in a place." %}</h1>
+              <p class="qa-foundation-lede">{% translate "In your own words. Every answer has a source and a date." %}</p>
+            {% endif %}
+          </header>
+          {% if choose_place %}
+            <form class="qa-ask__place" action="{% url 'ask' %}" method="get">
+              <input type="hidden" name="about" value="{{ choose_place.about }}">
+              {% if choose_place.item %}
+                <input type="hidden" name="item" value="{{ choose_place.item }}">
+              {% endif %}
+              <label class="qa-field__label" for="ask-place">{% translate "Place" %}</label>
+              <div class="qa-ask__line">
+                <select id="ask-place" class="qa-native-select" name="place">
+                  <optgroup label="{% translate 'Cities' %}">
+                    {% for one in choose_place.cities %}<option value="{{ one.token }}">{{ one.city_name|local_name }}</option>{% endfor %}
+                  </optgroup>
+                  <optgroup label="{% translate 'Countries' %}">
+                    {% for one in choose_place.countries %}<option value="{{ one.token }}">{{ one.country_name|local_name }}</option>{% endfor %}
+                  </optgroup>
+                </select>
+                <button class="qa-primary-button"
+                        type="submit">{% translate "Show the answer" %}</button>
+              </div>
+            </form>
+          {% else %}
+            {% include "components/exchange/ask_line.html" %}
           {% endif %}
-        {% elif unavailable %}
-          <h1>{% translate "We cannot answer this right now." %}</h1>
-          <p class="qa-foundation-lede">{% translate "There is no checked price for this place at the moment." %}</p>
-        {% elif choose_place %}
-          <h1>{% translate "Which place do you mean?" %}</h1>
-          <p class="qa-foundation-lede">{% translate "If yours is not in the list, we have not checked it yet." %}</p>
-        {% elif not_understood %}
-          <h1>{% translate "We do not have an answer to that." %}</h1>
-          <p class="qa-foundation-lede">
-            {% translate "We can tell you about cash, tips, prices, exchange rates and public holidays in the places we have checked." %}
-          </p>
-        {% elif place %}
-          <h1>
-            {% blocktranslate trimmed with name=place.name|local_name %}
-              What do you want to know about {{ name }}?
-            {% endblocktranslate %}
-          </h1>
-        {% else %}
-          <h1>{% translate "Ask about money in a place." %}</h1>
-          <p class="qa-foundation-lede">{% translate "In your own words. Every answer has a source and a date." %}</p>
-        {% endif %}
-      </header>
-    {% endif %}
-    {% if choose_place %}
-      <form class="qa-ask__place" action="{% url 'ask' %}" method="get">
-        <input type="hidden" name="about" value="{{ choose_place.about }}">
-        {% if choose_place.item %}
-          <input type="hidden" name="item" value="{{ choose_place.item }}">
-        {% endif %}
-        <label class="qa-field__label" for="ask-place">{% translate "Place" %}</label>
-        <div class="qa-ask__line">
-          <select id="ask-place" class="qa-native-select" name="place">
-            <optgroup label="Cities">
-              {% for one in choose_place.cities %}<option value="{{ one.token }}">{{ one.city_name|local_name }}</option>{% endfor %}
-            </optgroup>
-            <optgroup label="Countries">
-              {% for one in choose_place.countries %}<option value="{{ one.token }}">{{ one.country_name|local_name }}</option>{% endfor %}
-            </optgroup>
-          </select>
-          <button class="qa-primary-button" type="submit">{% translate "Show the answer" %}</button>
         </div>
-      </form>
+        {% if scene %}
+          {% include "components/country/landmark_cover.html" with modifier="desk" lazy=True sizes="(min-width: 60rem) 32rem, 100vw" %}
+        {% endif %}
+      </section>
     {% endif %}
     {% if topics %}
       <nav class="qa-ask__topics" aria-labelledby="ask-topics-title">
         <h2 id="ask-topics-title">
           {% if answer or refusal %}
             {% translate "Ask next" %}
-          {% elif place %}
-            {% translate "Choose a question" %}
           {% else %}
-            {% translate "For example" %}
+            {% translate "Choose a question" %}
           {% endif %}
         </h2>
         <ul>
@@ -156,20 +165,52 @@
           {% endfor %}
         </ul>
       </nav>
+    {% elif examples %}
+      <nav class="qa-ask__examples" aria-labelledby="ask-examples-title">
+        <h2 id="ask-examples-title">
+          {% if refusal %}
+            {% translate "Ask next" %}
+          {% else %}
+            {% translate "For example" %}
+          {% endif %}
+        </h2>
+        <ul>
+          {% for example in examples %}
+            <li>
+              <a href="{{ example.url }}">
+                {% if example.scene %}
+                  <img src="{{ example.scene.src }}"
+                       srcset="{{ example.scene.srcset }}"
+                       sizes="(min-width: 60rem) 17rem, 50vw"
+                       width="1200"
+                       height="900"
+                       alt=""
+                       loading="lazy"
+                       decoding="async">
+                {% endif %}
+                <span>{{ example.question }}</span>
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+        <p class="qa-scene-credits">
+          <span>{% translate "Photos" %}</span>
+          {% for example in examples %}
+            {% if example.scene %}<a href="{{ example.scene.source_url }}">{{ example.scene.credit }}</a>{% endif %}
+          {% endfor %}
+        </p>
+      </nav>
     {% endif %}
-    <section class="qa-ask__again"
-             aria-label="{% translate 'Your own question' %}">
-      {% if place %}
-        {% include "components/exchange/ask_form.html" with where=place.token %}
-      {% else %}
-        {% include "components/exchange/ask_form.html" %}
-      {% endif %}
-      <p class="qa-ask__privacy">
-        {% translate "We do not keep your question." %}
-        {% if sorted_by_model %}
-          {% translate "If our own rules cannot read it, Google Gemini chooses the topic, so leave out private details. It never writes the answer." %}
+    {% if answer.lead or choose_place %}
+      <section class="qa-ask__again"
+               aria-label="{% translate 'Your own question' %}">
+        {% if choose_place %}
+          {% translate "Or ask another question" as again_label %}
+          {% include "components/exchange/ask_line.html" with label=again_label %}
+        {% else %}
+          {% include "components/exchange/ask_line.html" %}
         {% endif %}
-      </p>
-    </section>
+      </section>
+    {% endif %}
   </div>
 {% endblock %}
