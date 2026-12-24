@@ -230,3 +230,15 @@ def test_collection_presentation_exposes_evidence_and_useful_actions(seeded_expl
         component for component in components if component["kind"] == "shared_currency_countries"
     )
     assert shared["items"][0]["action_url"] == "#regional-directory"
+
+
+def test_the_region_with_the_most_guides_opens_first(seeded_explore_ux):
+    regions = build_explore_region_components(
+        build_explore_regions(
+            build_explore_destinations(as_of=AS_OF, limit=EXPLORE_DESTINATION_LIMIT)
+        )
+    )
+
+    first = [region for region in regions if region["opens_first"]]
+    assert len(first) == 1
+    assert len(first[0]["countries"]) == max(len(region["countries"]) for region in regions)

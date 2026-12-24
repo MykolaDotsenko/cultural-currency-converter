@@ -476,36 +476,6 @@
   }
 }
 
-@media (max-width: 43.99rem) {
-  .qa-explore-index__countries,
-  .qa-explore-country .qa-explore-action--compare,
-  .qa-explore-country__area,
-  .qa-explore-country .qa-landmark-cover__caption {
-    display: none;
-  }
-
-  .qa-explore-region-nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--qa-space-5);
-  }
-
-  .qa-explore-index {
-    border: 0;
-  }
-
-  .qa-shell .qa-explore-index .qa-explore-index__region {
-    flex-basis: auto;
-    color: var(--color-brand);
-    font-weight: 620;
-  }
-
-  .qa-explore-country .qa-saved-row__actions {
-    inline-size: 100%;
-    justify-content: space-between;
-  }
-}
-
 @media (min-width: 64rem) {
   .qa-explore-directory .qa-explore-region > .qa-saved-list {
     grid-template-columns: repeat(3, minmax(0, 1fr));

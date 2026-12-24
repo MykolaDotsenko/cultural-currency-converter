@@ -3213,6 +3213,41 @@ async function assertQuickPhrase(browser) {
   }
 }
 
+// A phone shows one region at a time. The tabs are plain links, so they need no JavaScript.
+async function assertExploreRegionTabs(page) {
+  const visibleRegions = () =>
+    page
+      .locator(".qa-explore-region:visible")
+      .evaluateAll((regions) => regions.map((region) => region.id));
+  const tabs = page.locator(".qa-explore-region-nav");
+  const regionCount = await page.locator(".qa-explore-region").count();
+
+  const first = await visibleRegions();
+  assert(first.length === 1, `explore/tabs: expected one open region, got ${first}`);
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  assert(height < 7000, `explore/tabs: the phone page grew back to ${height}px`);
+
+  await tabs.getByRole("link", { name: "Europe", exact: true }).click();
+  const europe = await visibleRegions();
+  assert(
+    europe.length === 1 && europe[0] === "region-europe",
+    `explore/tabs: Europe opened ${europe}`,
+  );
+  assert(
+    await tabs.evaluate((element) => element.getBoundingClientRect().top >= 0),
+    "explore/tabs: the tabs left the screen after a tap",
+  );
+
+  await tabs.getByRole("link", { name: "All", exact: true }).click();
+  assert(
+    (await visibleRegions()).length === regionCount,
+    "explore/tabs: All did not open every region",
+  );
+
+  await page.goBack();
+  assert((await visibleRegions())[0] === "region-europe", "explore/tabs: Back lost the region");
+}
+
 async function assertNoJavaScriptExplore(browser) {
   const context = await browser.newContext({
     javaScriptEnabled: false,
@@ -3258,6 +3293,7 @@ async function assertNoJavaScriptExplore(browser) {
       );
     }
     await assertNoHorizontalOverflow(page, "explore/no-js");
+    await assertExploreRegionTabs(page);
     return {
       collectionsVisible: true,
       regionalNavigationVisible: true,
@@ -4353,6 +4389,12 @@ async function assertExploreFlow(page) {
     collectionCount >= 4,
     `explore: expected at least four curated collections, found ${collectionCount}`,
   );
+
+  assert(
+    (await page.locator(".qa-explore-collection[open]").count()) === 0,
+    "explore: collections should start closed",
+  );
+  await page.locator(".qa-explore-collection > summary").first().click();
 
   const evidence = page.locator(".qa-explore-evidence").first();
   const evidenceSummary = evidence.locator("summary");

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load counts country_names i18n travel_notices %}
+{% load counts country_names i18n travel_notices vite %}
 {% block title %}
   {% translate "Explore travel money · Cultural Currency Converter" %}
 {% endblock %}
@@ -7,6 +7,7 @@
   <meta name="description"
         content="{% translate 'Browse countries by region: currency, everyday prices, how to pay and the story of the money, each fact with its source.' %}">
   {% include "components/media/social_preview_meta.html" %}
+  {% vite_asset "frontend/src/styles/pages/explore.css" %}
 {% endblock %}
 {% block content %}
   <section class="qa-product-intro" aria-labelledby="explore-title">
@@ -65,9 +66,13 @@
           <nav class="qa-explore-region-nav"
                aria-label="{% translate 'Explore regions' %}">
             {% for region in explore_regions %}
-              <div class="qa-explore-index">
-                <a class="qa-explore-index__region"
-                   href="#region-{{ region.slug }}">{{ region.name|local_name }}</a>
+              <div class="qa-explore-index"
+                   {% if region.opens_first %}data-opens-first{% endif %}>
+                <a class="qa-explore-index__region" href="#region-{{ region.slug }}">
+                  {{ region.name|local_name }}
+                  <span class="qa-explore-index__count"
+                        aria-hidden="true">{{ region.countries|length }}</span>
+                </a>
                 <ul class="qa-explore-index__countries">
                   {% for country in region.countries %}
                     <li>
@@ -77,11 +82,15 @@
                 </ul>
               </div>
             {% endfor %}
+            {# A phone shows one region at a time; this link opens them all. #}
+            <a class="qa-explore-index__all"
+               href="#all-regions">{% translate "All" context "regions" %}</a>
           </nav>
-          <div class="qa-saved-state">
+          <div class="qa-saved-state qa-explore-regions" id="all-regions">
             {% for region in explore_regions %}
               <section class="qa-saved-section qa-explore-region"
                        id="region-{{ region.slug }}"
+                       {% if region.opens_first %}data-opens-first{% endif %}
                        aria-labelledby="region-{{ region.slug }}-title">
                 <div class="qa-saved-section__heading">
                   <div>
@@ -384,9 +393,7 @@
         {% elif explore_collections %}
           <div class="qa-saved-state">
             {% for collection in explore_collections %}
-              <details class="qa-explore-collection"
-                       id="collection-{{ collection.slug }}"
-                       {% if forloop.first %}open{% endif %}>
+              <details class="qa-explore-collection" id="collection-{{ collection.slug }}">
                 <summary>
                   <h3>{{ collection.title }}</h3>
                   <p>{{ collection.description }}</p>

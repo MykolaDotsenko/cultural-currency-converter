@@ -1,0 +1,186 @@
+/* Loaded only by /explore/. On a phone the page is a short menu: one region, one line per tool. */
+.qa-explore-index__count,
+.qa-explore-page .qa-explore-index__all {
+  display: none;
+}
+
+/* Six tools stand in two full rows. */
+@media (min-width: 64rem) {
+  #your-own-life > .qa-own-life {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 43.99rem) {
+  .qa-shell .qa-explore-page {
+    gap: var(--qa-space-8);
+  }
+
+  .qa-explore-page .qa-explore-jump-nav {
+    gap: 0 var(--qa-space-3);
+  }
+
+  .qa-explore-page .qa-explore-jump-link {
+    font-size: 0.78rem;
+  }
+
+  /* The regions come next on the screen and AI is the last, optional thing: neither needs a link. */
+  .qa-explore-jump-nav > a:is([href="#regional-directory"], [href="#explore-ai"]),
+  .qa-explore-page .qa-explore-index__countries,
+  .qa-explore-page .qa-explore-country .qa-explore-action,
+  .qa-explore-page .qa-explore-more-cities small,
+  .qa-explore-country__area,
+  .qa-explore-country .qa-landmark-cover__caption {
+    display: none;
+  }
+
+  /* Regions become tabs. They are plain links, so Back and a shared address keep the region. */
+  .qa-explore-page .qa-explore-region-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--qa-space-2);
+    padding-block-end: var(--qa-space-4);
+  }
+
+  .qa-explore-page .qa-explore-index {
+    display: contents;
+  }
+
+  .qa-shell .qa-explore-region-nav .qa-explore-index__region,
+  .qa-shell .qa-explore-region-nav .qa-explore-index__all {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--qa-space-2);
+    min-block-size: 2.75rem;
+    padding-inline: var(--qa-space-4);
+    border: 1px solid var(--color-border-control);
+    border-radius: 999px;
+    color: var(--color-ink);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .qa-explore-index__count {
+    display: inline;
+    color: var(--color-muted);
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+
+  /* No region in the address: the one with the most guides is open. */
+  .qa-explore-regions:not(:target):not(:has(> :target)) > :not([data-opens-first]),
+  .qa-explore-regions:has(> :target) > :not(:target) {
+    display: none;
+  }
+
+  .qa-shell
+    .qa-explore-directory:not(:has(.qa-explore-regions:target, .qa-explore-region:target))
+    .qa-explore-index[data-opens-first]
+    > a,
+  .qa-shell
+    .qa-explore-directory:has(.qa-explore-region:nth-child(1):target)
+    .qa-explore-index:nth-child(1)
+    > a,
+  .qa-shell
+    .qa-explore-directory:has(.qa-explore-region:nth-child(2):target)
+    .qa-explore-index:nth-child(2)
+    > a,
+  .qa-shell
+    .qa-explore-directory:has(.qa-explore-region:nth-child(3):target)
+    .qa-explore-index:nth-child(3)
+    > a,
+  .qa-shell
+    .qa-explore-directory:has(.qa-explore-region:nth-child(4):target)
+    .qa-explore-index:nth-child(4)
+    > a,
+  .qa-shell
+    .qa-explore-directory:has(.qa-explore-region:nth-child(5):target)
+    .qa-explore-index:nth-child(5)
+    > a,
+  .qa-shell
+    .qa-explore-directory:has(.qa-explore-region:nth-child(6):target)
+    .qa-explore-index:nth-child(6)
+    > a,
+  .qa-shell .qa-explore-directory:has(.qa-explore-regions:target) .qa-explore-index__all {
+    border-color: var(--color-brand);
+    background: var(--color-brand);
+    color: var(--color-inverse);
+  }
+
+  .qa-explore-region-nav a > .qa-explore-index__count {
+    color: inherit;
+  }
+
+  /* The tab already names the region; a jump keeps the tabs on the screen. */
+  .qa-explore-regions:not(:target) .qa-saved-section__heading {
+    position: absolute;
+    overflow: hidden;
+    inline-size: 1px;
+    block-size: 1px;
+    clip-path: inset(50%);
+  }
+
+  .qa-explore-page .qa-explore-region,
+  .qa-explore-regions {
+    scroll-margin-top: 8.5rem;
+  }
+
+  .qa-explore-page .qa-explore-region-nav {
+    border: 0;
+  }
+
+  .qa-shell .qa-explore-directory > .qa-explore-regions {
+    margin-block-start: calc(-1 * var(--qa-space-4));
+  }
+
+  .qa-explore-page .qa-explore-directory > .qa-saved-state__privacy {
+    padding-block: 0;
+    border: 0;
+  }
+
+  /* One save mark on a card: the city with its own prices, or the country when it has none. */
+  .qa-explore-country:has(.qa-explore-city-list)
+    .qa-explore-country__head
+    > .qa-explore-save-button:not([data-saved="true"]) {
+    display: none;
+  }
+
+  .qa-explore-ai__form > .htmx-indicator:not(.htmx-request) {
+    display: none;
+  }
+
+  /* Enlarged text breaks a long name at a syllable. */
+  .qa-explore-page .qa-explore-country__head h4 {
+    hyphens: auto;
+  }
+
+  .qa-explore-page .qa-explore-country .qa-saved-row__copy > .qa-saved-row__actions {
+    display: none;
+  }
+
+  /* One line for each tool and what it is for. */
+  .qa-explore-page .qa-own-life {
+    gap: 0;
+  }
+
+  .qa-explore-page .qa-own-life > li {
+    padding-block: var(--qa-space-3);
+    border-block-start: 1px solid var(--qa-hairline);
+  }
+
+  .qa-explore-page .qa-own-life > li > * {
+    margin: 0;
+  }
+
+  .qa-explore-page .qa-own-life a {
+    font-size: 1.15rem;
+  }
+
+  .qa-explore-page .qa-own-life p {
+    color: var(--color-muted);
+    font-size: 0.86rem;
+    line-height: 1.4;
+  }
+}
