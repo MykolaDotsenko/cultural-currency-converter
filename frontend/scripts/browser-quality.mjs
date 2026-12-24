@@ -1379,14 +1379,14 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
     (await page.locator(".qa-destination-context").count()) === 0,
     "current-converter: historical result exposed current destination context before opt-in",
   );
-  await page.getByRole("link", { name: "See today’s travel context" }).waitFor();
+  await page.getByRole("link", { name: "See today’s prices" }).waitFor();
 
   const waitForCurrentContext = page.waitForResponse(
     (response) =>
       response.request().method() === "GET" &&
       new URL(response.url()).pathname === "/destination/current-context/",
   );
-  await page.getByRole("link", { name: "See today’s travel context" }).click();
+  await page.getByRole("link", { name: "See today’s prices" }).click();
   await waitForCurrentContext;
   await page
     .getByText("These are today's prices and payment habits, not those of the date you picked.", {
@@ -3410,7 +3410,9 @@ async function assertHistoricalSeriesQuality(page) {
   await page.getByRole("heading", { name: "Historical trend surface", exact: true }).waitFor();
 
   const timeline = page.locator(".qa-rate-timeline");
-  await timeline.getByRole("heading", { name: "Range anchors", exact: true }).waitFor();
+  await timeline
+    .getByRole("heading", { name: "Where it started, turned and ended", exact: true })
+    .waitFor();
   const landmarks = timeline.locator(".qa-rate-timeline__item");
   assert(
     (await landmarks.count()) >= 2,
@@ -3433,20 +3435,21 @@ async function assertHistoricalSeriesQuality(page) {
     "rate-series: selected historical observation is not uniquely marked",
   );
   assert(
-    (await timeline.getByText(/no historical purchasing-power inference/i).count()) === 1,
+    (await timeline.getByText(/exchange rates only, not prices/i).count()) === 1,
     "rate-series: historical FX boundary is missing from the timeline",
   );
 
   const periods = page.locator(".qa-chart-period-control");
   assert(
-    (await periods.getByRole("link", { name: "1Y", exact: true }).count()) === 1 &&
-      (await periods.getByRole("link", { name: "5Y", exact: true }).count()) === 1 &&
-      (await periods.getByRole("link", { name: "10Y", exact: true }).count()) === 1,
+    (await periods.getByRole("link", { name: "1 year", exact: true }).count()) === 1 &&
+      (await periods.getByRole("link", { name: "5 years", exact: true }).count()) === 1 &&
+      (await periods.getByRole("link", { name: "10 years", exact: true }).count()) === 1,
     "rate-series: bounded period controls are incomplete",
   );
   assert(
-    (await periods.getByRole("link", { name: "1Y", exact: true }).getAttribute("aria-current")) ===
-      "page",
+    (await periods
+      .getByRole("link", { name: "1 year", exact: true })
+      .getAttribute("aria-current")) === "page",
     "rate-series: active period is not exposed semantically",
   );
 

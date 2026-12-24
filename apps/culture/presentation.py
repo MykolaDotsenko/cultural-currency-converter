@@ -66,7 +66,7 @@ def economic_metric_component(metric) -> dict[str, object]:
         interpretation = _("Compared with the United States")
     else:
         value_text = str(metric.value)
-        label = _("Economic context")
+        label = _("The wider economy")
         interpretation = metric.benchmark_label
 
     return {

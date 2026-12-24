@@ -13,9 +13,9 @@ _PERIOD_TEXT = {
     ObservationGranularity.UNKNOWN: pgettext_lazy("observation", "Unknown"),
 }
 _GROUPING_TEXT: Mapping[RateSeriesGrouping, object] = {
-    RateSeriesGrouping.DAILY: pgettext_lazy("observation", "Daily"),
-    RateSeriesGrouping.WEEK: pgettext_lazy("grouping", "Week"),
-    RateSeriesGrouping.MONTH: pgettext_lazy("grouping", "Month"),
+    RateSeriesGrouping.DAILY: pgettext_lazy("grouping", "One day"),
+    RateSeriesGrouping.WEEK: pgettext_lazy("grouping", "One week"),
+    RateSeriesGrouping.MONTH: pgettext_lazy("grouping", "One month"),
 }
 
 

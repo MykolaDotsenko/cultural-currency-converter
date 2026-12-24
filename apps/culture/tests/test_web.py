@@ -218,7 +218,7 @@ def test_invalid_current_destination_context_query_is_400_without_composition(
         )
 
     assert response.status_code == 400
-    assert b"request is not valid" in response.content
+    assert b"We cannot open this page." in response.content
     builder.assert_not_called()
 
 
@@ -441,7 +441,7 @@ def test_invalid_story_query_is_400_and_does_not_call_composer(client, reference
         )
 
     assert response.status_code == 400
-    assert b"not valid" in response.content
+    assert b"We cannot open this story." in response.content
     composer.assert_not_called()
 
 

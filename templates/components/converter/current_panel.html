@@ -510,7 +510,7 @@
             <section class="qa-historical-trend-entry"
                      aria-labelledby="historical-trend-entry-title">
               <div>
-                <p class="qa-foundation-kicker">{% translate "Historical context" %}</p>
+                <p class="qa-foundation-kicker">{% translate "Before that day" %}</p>
                 <h3 id="historical-trend-entry-title">{% translate "See this rate in the past" %}</h3>
                 <p>{% translate "A chart of the rate before that day." %}</p>
               </div>
@@ -519,7 +519,7 @@
                  hx-get="{% url 'historical_series' %}?base={{ trend.base_currency }}&quote={{ trend.quote_currency }}&selected_date={{ trend.selected_date_iso }}&requested_date={{ trend.requested_date_iso }}&amount={{ trend.amount }}&period=1y"
                  hx-target="#historical-trend-slot"
                  hx-swap="innerHTML"
-                 hx-sync="#historical-trend-slot:replace">{% translate "View historical trend" %}</a>
+                 hx-sync="#historical-trend-slot:replace">{% translate "Show the chart" %}</a>
             </section>
             <div id="historical-trend-slot"></div>
           {% endwith %}
@@ -529,10 +529,10 @@
             <section class="qa-current-context-entry"
                      aria-labelledby="current-destination-context-entry-title">
               <div>
-                <p class="qa-foundation-kicker">{% translate "Today’s travel context" %}</p>
+                <p class="qa-foundation-kicker">{% translate "Today" %}</p>
                 <h3 id="current-destination-context-entry-title">
-                  {% blocktranslate trimmed with country_name=current_context.country_name|of_place %}
-                    See current local context for {{ country_name }}
+                  {% blocktranslate trimmed with in_country_name=current_context.country_name|in_place %}
+                    Prices and paying {{ in_country_name }} today
                   {% endblocktranslate %}
                 </h3>
                 <p>
@@ -544,7 +544,7 @@
                  hx-get="{{ current_context.href }}"
                  hx-target="#current-destination-context-slot"
                  hx-swap="innerHTML"
-                 hx-sync="#current-destination-context-slot:replace">{% translate "See today’s travel context" %}</a>
+                 hx-sync="#current-destination-context-slot:replace">{% translate "See today’s prices" %}</a>
             </section>
             <div id="current-destination-context-slot"></div>
           {% endwith %}

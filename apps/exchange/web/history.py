@@ -123,10 +123,7 @@ def _build_then_now_enrichment(
     except ConversionRepresentationError:
         return (
             None,
-            _(
-                "Then & Now comparison is unavailable because the selected reference rate "
-                "cannot be represented at display precision."
-            ),
+            _("The rate of that day is too small to compare."),
         )
 
     historical = ConversionResult(
@@ -148,10 +145,7 @@ def _build_then_now_enrichment(
         codes = ", ".join(inactive)
         return (
             None,
-            _(
-                "Latest reference comparison is not shown because %(codes)s is archived and has no "
-                "current-market interpretation."
-            )
+            _("There is no rate for today, because %(codes)s is no longer in use.")
             % {"codes": codes},
         )
 
@@ -167,18 +161,12 @@ def _build_then_now_enrichment(
     except FxProviderError:
         return (
             None,
-            _(
-                "Latest reference comparison is temporarily unavailable. "
-                "The historical trend remains valid."
-            ),
+            _("We cannot compare with the newest rate right now. The chart is still correct."),
         )
     except ConversionRepresentationError:
         return (
             None,
-            _(
-                "Then & Now comparison is unavailable because one of the reference rates "
-                "cannot be represented at display precision."
-            ),
+            _("One of the two rates is too small to compare."),
         )
 
     return (
@@ -201,22 +189,22 @@ def _series_error(exc: Exception) -> tuple[int, dict[str, str]]:
         }
     if isinstance(exc, (RateSeriesRangeError, HistoricalOutOfCoverage)):
         return 422, {
-            "title": _("Choose a supported historical range."),
+            "title": _("Choose another period."),
             "detail": str(exc),
         }
     if isinstance(exc, FxProviderUnsupportedPair):
         return 422, {
-            "title": _("Historical series is unavailable for this pair."),
+            "title": _("We have no rate history for these two currencies."),
             "detail": _("You can still convert money for one date."),
         }
     if isinstance(exc, FxProviderInvalidPayload):
         return 502, {
-            "title": _("The rate source returned unusable historical series data."),
-            "detail": _("Single-date conversion remains intact. Try the trend again later."),
+            "title": _("The rate source sent data we cannot use."),
+            "detail": _("Your conversion is not changed. Try the chart again later."),
         }
     return 503, {
-        "title": _("Historical series is unavailable."),
-        "detail": _("Single-date conversion remains intact. Try the trend again later."),
+        "title": _("We cannot show the chart right now."),
+        "detail": _("Your conversion is not changed. Try the chart again later."),
     }
 
 
@@ -307,7 +295,7 @@ def historical_series_view(
     else:
         response_status = 422
         error = {
-            "title": _("Choose a valid historical trend range."),
+            "title": _("We cannot draw this chart."),
             "detail": _("Check the two currencies, the date and the range."),
         }
 

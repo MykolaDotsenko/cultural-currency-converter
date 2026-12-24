@@ -376,6 +376,26 @@ def converter_view(
             destination_country = str(form.cleaned_data.get("destination_country") or "")
             if (
                 not result.quote.historical
+                and destination_country
+                and source_country != destination_country
+                and money_context is not None
+            ):
+                # What the sum is worth there needs no home country, only its currency.
+                try:
+                    enough = result_enough(
+                        result,
+                        destination_country=destination_country,
+                        destination_city_slug=command.destination_city_slug,
+                        as_of=money_context.as_of,
+                    )
+                except (DatabaseError, DecimalException, ValueError) as exc:
+                    logger.warning(
+                        "converter_enough_unavailable",
+                        extra={"error_code": exc.__class__.__name__},
+                    )
+
+            if (
+                not result.quote.historical
                 and source_country
                 and destination_country
                 and source_country != destination_country
@@ -410,18 +430,6 @@ def converter_view(
                         there=destination_country,
                         currency_code=result.quote.base_currency,
                         amount=result.input_amount,
-                    )
-                try:
-                    enough = result_enough(
-                        result,
-                        destination_country=destination_country,
-                        destination_city_slug=command.destination_city_slug,
-                        as_of=money_context.as_of,
-                    )
-                except (DatabaseError, DecimalException, ValueError) as exc:
-                    logger.warning(
-                        "converter_enough_unavailable",
-                        extra={"error_code": exc.__class__.__name__},
                     )
                 try:
                     usual_day = result_day(

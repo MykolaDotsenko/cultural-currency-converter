@@ -1,4 +1,4 @@
-{% load browser_messages i18n public_pages static vite %}
+{% load browser_messages i18n menu public_pages static vite %}
 <!DOCTYPE html>
 <html lang="{% block html_lang %}{{ page_language|default:'en' }}{% endblock %}"
       {% if chosen_theme %} data-theme="{{ chosen_theme }}"{% endif %}>
@@ -54,22 +54,22 @@
           {% with route=request.resolver_match.url_name %}
             <a class="qa-primary-nav__link"
                href="{% url 'converter' %}"
-               {% if route == 'converter' %}aria-current="page"{% endif %}>{% translate "Convert" context "menu" %}</a>
+               {% if route == 'converter' %}aria-current="page"{% elif route|among:'historical_series current_destination_context' %}aria-current="true"{% endif %}>{% translate "Convert" context "menu" %}</a>
             <a class="qa-primary-nav__link"
                href="{% url 'destination_mode' %}"
-               {% if route == 'destination_mode' %}aria-current="page"{% elif route in 'is_it_enough usual_day' %}aria-current="true"{% endif %}>{% translate "Plan" %}</a>
+               {% if route == 'destination_mode' %}aria-current="page"{% elif route|among:'is_it_enough usual_day' %}aria-current="true"{% endif %}>{% translate "Plan" %}</a>
             <a class="qa-primary-nav__link"
                href="{% url 'destination_comparison' %}"
-               {% if route == 'destination_comparison' %}aria-current="page"{% elif route in 'same_amount_destinations share_places_card' %}aria-current="true"{% endif %}>{% translate "Compare" context "menu" %}</a>
+               {% if route == 'destination_comparison' %}aria-current="page"{% elif route|among:'same_amount_destinations share_places_card' %}aria-current="true"{% endif %}>{% translate "Compare" context "menu" %}</a>
             <a class="qa-primary-nav__link"
                href="{% url 'price_check' %}"
-               {% if route == 'price_check' %}aria-current="page"{% elif route in 'shopping_calculation' %}aria-current="true"{% endif %}>{% translate "Check" context "menu" %}</a>
+               {% if route == 'price_check' %}aria-current="page"{% elif route|among:'shopping_calculation' %}aria-current="true"{% endif %}>{% translate "Check" context "menu" %}</a>
             <a class="qa-primary-nav__link"
                href="{% url 'explore' %}"
-               {% if route == 'explore' %}aria-current="page"{% elif route in 'country_money_profile city_money_profile where_further where_dearer where_working_time where_cash money_feel time_machine trip_in_year family_sum money_culture_story currency_story currency_pair' %}aria-current="true"{% endif %}>{% translate "Explore" %}</a>
+               {% if route == 'explore' %}aria-current="page"{% elif route|among:'country_money_profile city_money_profile where_further where_dearer where_working_time where_cash money_feel time_machine trip_in_year family_sum money_culture_story currency_story currency_pair' %}aria-current="true"{% endif %}>{% translate "Explore" %}</a>
             <a class="qa-primary-nav__link"
                href="{% url 'saved_state' %}"
-               {% if route == 'saved_state' %}aria-current="page"{% endif %}>{% translate "Saved" %}</a>
+               {% if route == 'saved_state' %}aria-current="page"{% elif route|among:'notification_inbox saved_scenario_detail edit_saved_scenario replan_saved_budget trip_check trip_cover camera_scan_saved_scenario' %}aria-current="true"{% endif %}>{% translate "Saved" %}</a>
           {% endwith %}
         </nav>
         <div class="qa-header-actions">

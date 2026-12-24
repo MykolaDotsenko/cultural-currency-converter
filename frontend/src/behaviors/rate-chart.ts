@@ -117,6 +117,7 @@ function renderRateChart(canvas: HTMLCanvasElement): void {
         ],
       },
       options: {
+        locale: document.documentElement.lang || undefined,
         responsive: true,
         maintainAspectRatio: false,
         animation: reducedMotion ? false : { duration: 220 },

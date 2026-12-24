@@ -171,6 +171,11 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
   }
 
+  .qa-pair__buys > :first-child {
+    position: sticky;
+    inset-block-start: var(--qa-space-6);
+  }
+
   .qa-pair__more {
     grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
   }

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cultural Currency Converter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 13:28+0000\n"
+"POT-Creation-Date: 2026-12-24 13:39+0000\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -769,8 +769,8 @@ msgstr "Ціни на повсякденні речі"
 msgid "Compared with the United States"
 msgstr "Порівняно зі США"
 
-msgid "Economic context"
-msgstr "Економічне тло"
+msgid "The wider economy"
+msgstr "Економіка країни"
 
 msgid ""
 "These are today's prices and payment habits, not those of the date you "
@@ -1121,8 +1121,8 @@ msgid ""
 "Explore and the converter remain usable without this optional explanation."
 msgstr "«Огляд» і конвертер працюють і без цього пояснення."
 
-msgid "This Explore explanation request is not valid."
-msgstr "Цей запит на пояснення в «Огляді» неправильний."
+msgid "We cannot write this summary."
+msgstr "Цей підсумок скласти не вдається."
 
 msgid "Choose one reviewed destination and one of the suggested questions."
 msgstr "Виберіть одне перевірене місце й одне із запропонованих запитань."
@@ -1140,8 +1140,8 @@ msgstr "Додаткове пояснення тимчасово недосту�
 msgid "The reviewed Explore facts remain unchanged and available."
 msgstr "Перевірені факти в «Огляді» не змінилися й доступні."
 
-msgid "This story request is not valid."
-msgstr "Цей запит на історію неправильний."
+msgid "We cannot open this story."
+msgstr "Цю історію відкрити не вдається."
 
 msgid "Run the conversion again, then open Money & culture."
 msgstr "Зробіть конвертацію ще раз, а потім відкрийте «Гроші та культура»."
@@ -1152,13 +1152,11 @@ msgstr "Розділ «Гроші та культура» тимчасово н�
 msgid "The conversion remains valid. Try the story again later."
 msgstr "Конвертація правильна. Спробуйте відкрити історію пізніше."
 
-msgid "Today's destination context request is not valid."
-msgstr "Цей запит про місце сьогодні неправильний."
+msgid "We cannot open this page."
+msgstr "Цю сторінку відкрити не вдається."
 
-msgid "Run the historical conversion again, then open today's travel context."
-msgstr ""
-"Зробіть конвертацію за минулу дату ще раз, а потім відкрийте сьогоднішні "
-"дані для подорожі."
+msgid "Convert for a past day again and open it from there."
+msgstr "Конвертуйте на минулу дату ще раз і відкрийте сторінку звідти."
 
 msgid "Today's destination context is temporarily unavailable."
 msgstr "Сьогоднішні дані про це місце тимчасово недоступні."
@@ -2368,12 +2366,16 @@ msgid "Unknown"
 msgstr "Невідомо"
 
 msgctxt "grouping"
-msgid "Week"
-msgstr "Тиждень"
+msgid "One day"
+msgstr "Один день"
 
 msgctxt "grouping"
-msgid "Month"
-msgstr "Місяць"
+msgid "One week"
+msgstr "Один тиждень"
+
+msgctxt "grouping"
+msgid "One month"
+msgstr "Один місяць"
 
 #, python-format
 msgid "%(value)s or %(names)s"
@@ -2841,55 +2843,62 @@ msgstr ""
 
 #, python-format
 msgid ""
-"The %(quote_currency)s amount per %(input_text)s %(base_currency)s is about "
-"%(magnitude)s%% higher in the latest reference rate than in the selected "
-"historical observation."
+"Today %(input_text)s %(base_currency)s gives about %(magnitude)s%% more "
+"%(quote_currency)s than on that day."
 msgstr ""
-"За останнім довідковим курсом %(input_text)s %(base_currency)s — це "
-"приблизно на %(magnitude)s%% більше %(quote_currency)s, ніж за вибраним "
-"давнім курсом."
+"Сьогодні за %(input_text)s %(base_currency)s дають приблизно на "
+"%(magnitude)s%% більше %(quote_currency)s, ніж того дня."
 
 #, python-format
 msgid ""
-"The %(quote_currency)s amount per %(input_text)s %(base_currency)s is about "
-"%(magnitude)s%% lower in the latest reference rate than in the selected "
-"historical observation."
+"Today %(input_text)s %(base_currency)s gives about %(magnitude)s%% less "
+"%(quote_currency)s than on that day."
 msgstr ""
-"За останнім довідковим курсом %(input_text)s %(base_currency)s — це "
-"приблизно на %(magnitude)s%% менше %(quote_currency)s, ніж за вибраним "
-"давнім курсом."
+"Сьогодні за %(input_text)s %(base_currency)s дають приблизно на "
+"%(magnitude)s%% менше %(quote_currency)s, ніж того дня."
 
 #, python-format
 msgid ""
-"The latest and selected historical reference rates produce the same "
-"%(quote_currency)s amount per %(input_text)s %(base_currency)s at this "
-"display precision."
+"Today %(input_text)s %(base_currency)s gives the same %(quote_currency)s as "
+"on that day."
 msgstr ""
-"За останнім і за вибраним давнім довідковим курсом %(input_text)s "
-"%(base_currency)s дають однакову суму в %(quote_currency)s, якщо округлити "
-"її так, як тут показано."
+"Сьогодні за %(input_text)s %(base_currency)s дають стільки ж "
+"%(quote_currency)s, як і того дня."
 
-msgid "Range start"
-msgstr "Початок періоду"
+msgid "First day"
+msgstr "Перший день"
 
 msgid "Chosen date"
 msgstr "Вибрана дата"
 
-msgid "Range end"
-msgstr "Кінець періоду"
+msgid "Lowest"
+msgstr "Найнижчий"
+
+msgid "Highest"
+msgstr "Найвищий"
+
+msgid "Last day"
+msgstr "Останній день"
+
+msgid "1 year"
+msgstr "1 рік"
+
+msgid "5 years"
+msgstr "5 років"
+
+msgid "10 years"
+msgstr "10 років"
 
 msgid "No rates were published in this range."
 msgstr "За цей проміжок курсів не публікували."
 
 #, python-format
 msgid ""
-"%(len)s published observations from %(date_format)s to %(date_format_2)s. "
-"The observed range was %(rate_text)s to %(rate_text_2)s %(quote_currency)s "
-"per %(base_currency)s."
+"From %(date_format)s to %(date_format_2)s one %(base_currency)s was worth "
+"%(rate_text)s to %(rate_text_2)s %(quote_currency)s."
 msgstr ""
-"Опублікованих записів курсу: %(len)s, від %(date_format)s до "
-"%(date_format_2)s. За цей час 1 %(base_currency)s коштував від %(rate_text)s "
-"до %(rate_text_2)s %(quote_currency)s."
+"Від %(date_format)s до %(date_format_2)s один %(base_currency)s коштував від "
+"%(rate_text)s до %(rate_text_2)s %(quote_currency)s."
 
 msgid "FX series end date cannot precede start date."
 msgstr "Кінець періоду не може бути раніше за початок."
@@ -3290,34 +3299,20 @@ msgid ""
 msgstr ""
 "Порівняти «тоді» й «тепер» не можна, бо вибраної дати немає на графіку."
 
-msgid ""
-"Then & Now comparison is unavailable because the selected reference rate "
-"cannot be represented at display precision."
-msgstr ""
-"Порівняння «Тоді й зараз» недоступне, бо вибраний довідковий курс не можна "
-"показати з потрібною точністю."
+msgid "The rate of that day is too small to compare."
+msgstr "Курс того дня замалий, щоб його порівняти."
 
 #, python-format
-msgid ""
-"Latest reference comparison is not shown because %(codes)s is archived and "
-"has no current-market interpretation."
-msgstr ""
-"Порівняння з останнім довідковим курсом не показано, бо валюта вже в архіві: "
-"%(codes)s. Поточного ринкового курсу для неї немає."
+msgid "There is no rate for today, because %(codes)s is no longer in use."
+msgstr "Сьогоднішнього курсу немає, бо %(codes)s уже не використовують."
 
 msgid ""
-"Latest reference comparison is temporarily unavailable. The historical trend "
-"remains valid."
+"We cannot compare with the newest rate right now. The chart is still correct."
 msgstr ""
-"Порівняння з останнім довідковим курсом тимчасово недоступне. Історичний "
-"графік лишається правильним."
+"Порівняти з найновішим курсом зараз не можна. Графік залишається правильним."
 
-msgid ""
-"Then & Now comparison is unavailable because one of the reference rates "
-"cannot be represented at display precision."
-msgstr ""
-"Порівняння «Тоді й зараз» недоступне, бо один із довідкових курсів не можна "
-"показати з потрібною точністю."
+msgid "One of the two rates is too small to compare."
+msgstr "Один із двох курсів замалий, щоб їх порівняти."
 
 msgid "The chart cannot be shown for this date."
 msgstr "Для цієї дати графік показати не вдається."
@@ -3327,28 +3322,26 @@ msgid ""
 msgstr ""
 "Ця дата надто далека від опублікованого курсу. Вашу конвертацію не змінено."
 
-msgid "Choose a supported historical range."
-msgstr "Виберіть період, для якого є історичні дані."
+msgid "Choose another period."
+msgstr "Виберіть інший період."
 
-msgid "Historical series is unavailable for this pair."
-msgstr "Для цієї пари немає історичного графіка."
+msgid "We have no rate history for these two currencies."
+msgstr "Для цих двох валют у нас немає історії курсу."
 
 msgid "You can still convert money for one date."
 msgstr "Конвертувати гроші на одну дату все одно можна."
 
-msgid "The rate source returned unusable historical series data."
-msgstr "Джерело курсів повернуло непридатні історичні дані."
+msgid "The rate source sent data we cannot use."
+msgstr "Джерело курсу надіслало дані, які не можна використати."
 
-msgid "Single-date conversion remains intact. Try the trend again later."
-msgstr ""
-"Конвертація за одну дату лишається без змін. Спробуйте відкрити графік "
-"пізніше."
+msgid "Your conversion is not changed. Try the chart again later."
+msgstr "Вашу конвертацію не змінено. Спробуйте відкрити графік пізніше."
 
-msgid "Historical series is unavailable."
-msgstr "Історичний графік недоступний."
+msgid "We cannot show the chart right now."
+msgstr "Зараз не можемо показати графік."
 
-msgid "Choose a valid historical trend range."
-msgstr "Виберіть правильний період для історичного графіка."
+msgid "We cannot draw this chart."
+msgstr "Намалювати цей графік не вдається."
 
 msgid "Check the two currencies, the date and the range."
 msgstr "Перевірте дві валюти, дату й проміжок."
@@ -3983,12 +3976,6 @@ msgstr "%(title)s, на людину за день"
 
 msgid "Name"
 msgstr "Назва"
-
-msgid "First day"
-msgstr "Перший день"
-
-msgid "Last day"
-msgstr "Останній день"
 
 msgid "Add the first day too."
 msgstr "Додайте також перший день."
@@ -5442,8 +5429,8 @@ msgstr "Чим там платять зараз і чим платили ран�
 msgid "More about this money"
 msgstr "Більше про ці гроші"
 
-msgid "Historical context"
-msgstr "Погляд у минуле"
+msgid "Before that day"
+msgstr "До того дня"
 
 msgid "See this rate in the past"
 msgstr "Яким цей курс був раніше"
@@ -5451,22 +5438,19 @@ msgstr "Яким цей курс був раніше"
 msgid "A chart of the rate before that day."
 msgstr "Графік курсу до того дня."
 
-msgid "View historical trend"
-msgstr "Історія курсу"
-
-msgid "Today’s travel context"
-msgstr "Подорож сьогодні"
+msgid "Show the chart"
+msgstr "Показати графік"
 
 #, python-format
-msgid "See current local context for %(country_name)s"
-msgstr "Що варто знати зараз: дані для %(country_name)s"
+msgid "Prices and paying %(in_country_name)s today"
+msgstr "Ціни й оплата %(in_country_name)s сьогодні"
 
 msgid ""
 "Prices and payment advice as they are today, not as they were on that date."
 msgstr "Ціни й поради щодо оплати на сьогодні, а не на ту дату."
 
-msgid "See today’s travel context"
-msgstr "Подорож сьогодні: докладніше"
+msgid "See today’s prices"
+msgstr "Подивитися сьогоднішні ціни"
 
 msgid "Saved to account"
 msgstr "Збережено в акаунті"
@@ -5837,8 +5821,8 @@ msgstr "Сказати голосом"
 msgid "Go"
 msgstr "Показати"
 
-msgid "Historical trend"
-msgstr "Історія курсу"
+msgid "The rate over time"
+msgstr "Курс у часі"
 
 msgid "The rate up to"
 msgstr "Курс до"
@@ -5861,11 +5845,11 @@ msgid ""
 msgstr ""
 "Подивіться %(amount)s %(base_currency)s за курсом на %(selected_date_label)s."
 
-msgid "Recalculate selected date"
-msgstr "Перерахувати за цю дату"
+msgid "Convert for that day"
+msgstr "Конвертувати на той день"
 
-msgid "Historical trend period"
-msgstr "Період історії курсу"
+msgid "How far back"
+msgstr "За який період"
 
 msgid "Start date"
 msgstr "Дата початку"
@@ -5873,17 +5857,42 @@ msgstr "Дата початку"
 msgid "End date"
 msgstr "Дата кінця"
 
-msgid "Apply custom range"
-msgstr "Показати період"
+msgid "Show this period"
+msgstr "Показати цей період"
 
-msgid "Updating historical trend…"
-msgstr "Оновлюємо історію курсу…"
+msgid "Updating the chart…"
+msgstr "Оновлюємо графік…"
 
-msgid "Reference timeline"
-msgstr "Курс у часі"
+msgid "A picture of the time"
+msgstr "Знімок того часу"
 
-msgid "Range anchors"
-msgstr "Ключові дати періоду"
+msgid "What life looked like then"
+msgstr "Як тоді виглядало життя"
+
+msgid "The picture shows the time. It does not explain why the rate moved."
+msgstr "Зображення показує той час. Воно не пояснює, чому змінився курс."
+
+msgid "Chart"
+msgstr "Графік"
+
+msgid "How the rate moved"
+msgstr "Як рухався курс"
+
+#, python-format
+msgid "%(pair)s historical reference-rate line chart"
+msgstr "%(pair)s: графік довідкового курсу в минулому"
+
+msgid "The chart is loading. The table below has the same rates."
+msgstr "Графік завантажується. У таблиці нижче ті самі курси."
+
+msgid "The chart needs JavaScript. The table below has the same rates."
+msgstr "Для графіка потрібен JavaScript. У таблиці нижче ті самі курси."
+
+msgid "Key dates"
+msgstr "Ключові дати"
+
+msgid "Where it started, turned and ended"
+msgstr "Де курс почав, змінився й зупинився"
 
 msgid "The first, the lowest, the highest and the last rate here."
 msgstr "Перший, найнижчий, найвищий і останній курс за цей час."
@@ -5899,64 +5908,19 @@ msgstr "%(rate)s %(quote_currency)s за 1 %(base_currency)s"
 msgid "Source: %(provider_keys)s"
 msgstr "Джерело: %(provider_keys)s"
 
-msgid "Reviewed historical evidence"
-msgstr "Перевірене свідчення того часу"
-
-msgid "A sourced visual from the selected period"
-msgstr "Зображення з вибраного періоду, з джерелом"
-
-msgid "The picture shows the time. It does not explain why the rate moved."
-msgstr "Зображення показує той час. Воно не пояснює, чому змінився курс."
-
-msgid "Visual trend"
-msgstr "Графік"
-
-msgid "Rate movement"
-msgstr "Як змінювався курс"
-
-#, python-format
-msgid "%(pair)s historical reference-rate line chart"
-msgstr "%(pair)s: графік довідкового курсу в минулому"
-
-msgid "The chart is loading. The table below has the same rates."
-msgstr "Графік завантажується. У таблиці нижче ті самі курси."
-
-msgid ""
-"The visual chart requires JavaScript. The summary and data table remain "
-"fully available."
-msgstr ""
-"Для графіка потрібен JavaScript. Підсумок і таблиця працюють і без нього."
-
-#, python-format
-msgid "%(date_label)s · %(rate)s %(quote_currency)s per %(base_currency)s"
-msgstr "%(date_label)s · %(rate)s %(quote_currency)s за 1 %(base_currency)s"
-
 #, python-format
 msgid ""
-"%(selected_date_label)s. This aggregated series does not expose an exact "
-"point for that date."
+"%(selected_date_label)s. This chart joins several days into one point, so it "
+"has no exact rate for that day."
 msgstr ""
-"%(selected_date_label)s. Дані згруповано, тому точного значення за цю дату "
-"тут немає."
+"%(selected_date_label)s. Цей графік об’єднує кілька днів в одну точку, тому "
+"точного курсу за цей день у ньому немає."
 
-msgid "Last rate in this range"
-msgstr "Останній курс за цей час"
+msgid "One point on the chart"
+msgstr "Одна точка на графіку"
 
-msgid "Low"
-msgstr "Найнижчий"
-
-#, python-format
-msgid "%(rate)s on %(date_label)s"
-msgstr "%(rate)s, %(date_label)s"
-
-msgid "High"
-msgstr "Найвищий"
-
-msgid "Series grouping"
-msgstr "Групування даних"
-
-msgid "One point is"
-msgstr "Одна точка — це"
+msgid "How often the rate comes out"
+msgstr "Як часто публікують курс"
 
 msgid "Providers"
 msgstr "Хто надає курс"
@@ -5977,11 +5941,11 @@ msgstr "Вибраного дня"
 msgid "Source: %(providers)s"
 msgstr "Джерело: %(providers)s"
 
-msgid "Latest reference"
-msgstr "Останній довідковий курс"
+msgid "The newest rate"
+msgstr "Найновіший курс"
 
-msgid "View data table"
-msgstr "Показати таблицю"
+msgid "Show every rate"
+msgstr "Показати всі курси"
 
 msgid "Rates by date"
 msgstr "Курси за датами"
@@ -6006,11 +5970,11 @@ msgid "Source:"
 msgstr "Джерело:"
 
 msgid ""
-"This is reference exchange-rate history, not an investment return or "
-"historical purchasing-power calculation."
+"These are exchange rates only. They do not show what the money could buy or "
+"what an investment would have earned."
 msgstr ""
-"Це історія довідкового курсу, а не дохід від інвестицій і не розрахунок "
-"того, що можна було купити."
+"Це лише обмінні курси. Вони не показують, що можна було купити чи заробити "
+"на інвестиціях."
 
 msgid "Save &amp; return"
 msgstr "Зберегти й повернутися"
@@ -6186,8 +6150,8 @@ msgstr "Перевірено %(verified)s ·"
 msgid "We have no checked payment advice for this place yet."
 msgstr "Для цього місця ще немає перевірених порад щодо оплати."
 
-msgid "Local calendar"
-msgstr "Місцевий календар"
+msgid "Days off"
+msgstr "Вихідні дні"
 
 msgid "Public holidays that may affect your plans"
 msgstr "Державні свята, які можуть вплинути на ваші плани"
@@ -7357,9 +7321,6 @@ msgstr "Картки, готівка, банкомати й чайові"
 msgid "Not checked yet"
 msgstr "Ще не перевірено"
 
-msgid "National statistics"
-msgstr "Національна статистика"
-
 msgid "Public holidays"
 msgstr "Державні свята"
 
@@ -7632,9 +7593,6 @@ msgstr ""
 
 msgid "Official statistics"
 msgstr "Офіційна статистика"
-
-msgid "The wider economy"
-msgstr "Економіка загалом"
 
 msgid "The next public holidays"
 msgstr "Найближчі державні свята"
@@ -8590,8 +8548,8 @@ msgstr ""
 msgid "Report the words"
 msgstr "Поскаржитися на слова"
 
-msgid "Historical trend · Cultural Currency Converter"
-msgstr "Курс у минулому · Cultural Currency Converter"
+msgid "How the rate has changed · Cultural Currency Converter"
+msgstr "Як змінювався курс · Cultural Currency Converter"
 
 msgid "How the exchange rate changed over time, as a chart and as a table."
 msgstr "Як змінювався курс: графік і таблиця."
@@ -8599,11 +8557,12 @@ msgstr "Як змінювався курс: графік і таблиця."
 msgid "Rates of the past"
 msgstr "Курси минулого"
 
-msgid "Historical rate trend"
+msgid "How the rate has changed"
 msgstr "Як змінювався курс"
 
-msgid "See how the rate changed over time."
-msgstr "Подивіться, як змінювався курс."
+msgid ""
+"One to ten years of the same two currencies, day by day or month by month."
+msgstr "Ті самі дві валюти за рік, п’ять або десять років."
 
 msgid "See what money bought back then"
 msgstr "Подивитися, що можна було купити тоді"

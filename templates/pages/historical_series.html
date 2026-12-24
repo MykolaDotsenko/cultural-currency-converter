@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load i18n %}
 {% block title %}
-  {% translate "Historical trend · Cultural Currency Converter" %}
+  {% translate "How the rate has changed · Cultural Currency Converter" %}
 {% endblock %}
 {% block head_meta %}
   <meta name="description"
@@ -11,8 +11,8 @@
   <section class="qa-foundation-intro qa-product-intro qa-historical-page__intro"
            aria-labelledby="historical-series-page-title">
     <p class="qa-foundation-kicker">{% translate "Rates of the past" %}</p>
-    <h1 id="historical-series-page-title">{% translate "Historical rate trend" %}</h1>
-    <p class="qa-foundation-lede">{% translate "See how the rate changed over time." %}</p>
+    <h1 id="historical-series-page-title">{% translate "How the rate has changed" %}</h1>
+    <p class="qa-foundation-lede">{% translate "One to ten years of the same two currencies, day by day or month by month." %}</p>
     <div class="qa-historical-page__actions">
       <a class="qa-primary-button"
          href="{% url 'converter' %}">{% translate "Back to converter" %}</a>
