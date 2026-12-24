@@ -8,6 +8,7 @@ from django.utils.translation import gettext as _
 
 from apps.common.number_text import group_thousands, plain_amount
 from apps.common.presentation.media_view_models import ImageViewModel
+from apps.common.rate_sources import rate_sources_text
 from apps.exchange.domain import RateSeriesResult, ThenNowComparison
 from apps.exchange.period_text import grouping_text, period_text
 
@@ -104,13 +105,13 @@ def build_then_now_component(
             "date_label": date_format(historical.quote.effective_date, "SHORT_DATE_FORMAT"),
             "output_amount": historical_output,
             "rate": _rate_text(historical.quote.rate),
-            "providers": ", ".join(key.upper() for key in historical.quote.provider_keys),
+            "providers": rate_sources_text(historical.quote.provider_keys),
         },
         "latest": {
             "date_label": date_format(latest.quote.effective_date, "SHORT_DATE_FORMAT"),
             "output_amount": latest_output,
             "rate": _rate_text(latest.quote.rate),
-            "providers": ", ".join(key.upper() for key in latest.quote.provider_keys),
+            "providers": rate_sources_text(latest.quote.provider_keys),
             "stale": latest.stale,
         },
         "difference_percent": _rate_text(difference),
@@ -150,7 +151,7 @@ def _timeline_landmarks(
                 "date_iso": point.observation_date.isoformat(),
                 "rate": _rate_text(point.rate),
                 "selected": point.observation_date == selected_date,
-                "provider_keys": ", ".join(key.upper() for key in point.provider_keys),
+                "provider_keys": rate_sources_text(point.provider_keys),
             }
         )
     return landmarks
@@ -178,7 +179,7 @@ def build_rate_series_component(
             "rate": _rate_text(point.rate),
             "rate_value": _rate_value(point.rate),
             "selected": point.observation_date == selected_date,
-            "provider_keys": ", ".join(key.upper() for key in point.provider_keys),
+            "provider_keys": rate_sources_text(point.provider_keys),
         }
         for point in series.points
     ]

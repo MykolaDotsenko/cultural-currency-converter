@@ -2,12 +2,12 @@
 <article class="qa-destination-comparison-side"
          data-country-theme="{{ side.theme }}">
   <h3>
-    {% blocktranslate trimmed with in_destination_name=side.destination_name|in_place %}
+    {% blocktranslate trimmed with in_destination_name=side.place_name|in_place %}
       A day {{ in_destination_name }}
     {% endblocktranslate %}
   </h3>
   <section class="qa-destination-comparison-side__budget"
-           aria-label="{% blocktranslate trimmed with in_destination_name=side.destination_name|in_place %}Daily basket {{ in_destination_name }}{% endblocktranslate %}">
+           aria-label="{% blocktranslate trimmed with in_destination_name=side.place_name|in_place %}Daily basket {{ in_destination_name }}{% endblocktranslate %}">
     {% if side.budget.complete %}
       <p class="qa-destination-comparison-side__band"
          data-enough-level="{{ side.budget.level }}">{{ side.budget.level_word }}</p>
@@ -16,51 +16,56 @@
           {{ band_label }}. Your hotel and flights are not counted.
         {% endblocktranslate %}
       </p>
-    {% elif not side.budget.lines %}
-      <p class="qa-destination-comparison-side__band">{% translate "No country-wide prices for this basket yet" %}</p>
-    {% else %}
-      <p class="qa-destination-comparison-side__band">{% translate "Only part of this basket has checked prices" %}</p>
     {% endif %}
     <dl class="qa-destination-comparison-side__facts">
-      <div>
-        <dt>{% translate "You have" %}</dt>
+      <div class="qa-destination-comparison-side__sum">
+        <dt>{% translate "You have for a day" %}</dt>
         <dd>
           {{ side.budget.daily_budget_per_person }} {{ side.currency_code }}
         </dd>
       </div>
-      {% if side.budget.lines %}
+      {% for row in side.budget.rows %}
         <div>
-          <dt>
-            {% if side.budget.complete %}
-              {% translate "This basket costs" %}
-            {% else %}
-              {{ side.budget.covered_categories|join:" and " }}
-            {% endif %}
-          </dt>
-          <dd>
-            {{ side.budget.daily_low }}–{{ side.budget.daily_high }} {{ side.currency_code }}
-          </dd>
+          <dt>{{ row.label }} × {{ row.units }}</dt>
+          {% if row.amount %}
+            <dd>
+              {{ row.amount }} {{ side.currency_code }}
+              {% if row.note %}<small>{{ row.note }}</small>{% endif %}
+            </dd>
+          {% else %}
+            <dd class="qa-destination-comparison-side__unknown">
+              {% translate "not checked yet" %}
+            </dd>
+          {% endif %}
         </div>
-      {% endif %}
-      {% if side.budget.missing_categories %}
-        <div>
-          <dt>{% translate "No price yet" %}</dt>
+      {% endfor %}
+      {% if side.budget.complete %}
+        <div class="qa-destination-comparison-side__sum">
+          <dt>{% translate "This day costs" %}</dt>
           <dd>
-            {{ side.budget.missing_categories|join:", " }}
+            {{ side.budget.daily_total }} {{ side.currency_code }}
           </dd>
         </div>
       {% endif %}
     </dl>
-    {% if side.city_example and not side.budget.complete %}
-      <p>
-        {% blocktranslate trimmed with name=side.city_example.name|of_place %}
-          Prices from {{ name }} do not stand for the whole country, so they are not counted here.
-        {% endblocktranslate %}
-        <a href="{{ side.city_example.url }}">
-          {% blocktranslate trimmed with name=side.city_example.name|local_name %}
-            Compare with {{ name }} instead
+    {% if not side.budget.complete %}
+      <p class="qa-destination-comparison-side__gap">
+        {% if side.budget.has_city_price %}
+          {% blocktranslate trimmed with name=side.city_example.name|of_place %}
+            A price from {{ name }} is not a price for the whole country, so there is no total here.
           {% endblocktranslate %}
-        </a>
+        {% elif side.budget.any_price %}
+          {% translate "There is no total, because we do not know every price yet." %}
+        {% else %}
+          {% translate "We have not checked these prices here yet." %}
+        {% endif %}
+        {% if side.city_example %}
+          <a href="{{ side.city_example.url }}">
+            {% blocktranslate trimmed with name=side.city_example.name|local_name %}
+              Compare with {{ name }} instead
+            {% endblocktranslate %}
+          </a>
+        {% endif %}
       </p>
     {% endif %}
     {% if side.budget.lines %}
@@ -74,7 +79,7 @@
                 <span class="qa-city-profile__scope-badge{% if line.scope_kind == 'national' %} qa-city-profile__scope-badge--fallback{% endif %}">{{ line.scope_badge }}</span>
               </p>
               <p class="qa-destination-comparison-side__line-value">
-                {{ line.daily_low }}–{{ line.daily_high }} {{ side.currency_code }}
+                {{ line.amount }} {{ side.currency_code }}
               </p>
               <p class="qa-context-source">
                 {% blocktranslate trimmed with scope_label=line.scope_label|local_name observed_at=line.observed_at source_class=line.source_class confidence=line.confidence %}

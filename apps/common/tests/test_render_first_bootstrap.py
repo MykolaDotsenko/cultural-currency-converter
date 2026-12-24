@@ -22,6 +22,7 @@ def _launch(
     actual_sha: str = _RELEASE_SHA,
     catalog_present: bool = False,
     fail: str = "",
+    release_data: str | None = None,
 ) -> tuple[subprocess.CompletedProcess[str], list[str]]:
     python = tmp_path / "python"
     python.write_text(
@@ -60,8 +61,14 @@ def _launch(
         "APP_ENV": environment,
         "RENDER_GIT_COMMIT": actual_sha,
     }
-    for name in ("RENDER_BOOTSTRAP_EMPTY_POSTGRES", "RENDER_BOOTSTRAP_APPROVED_SHA"):
+    for name in (
+        "RENDER_BOOTSTRAP_EMPTY_POSTGRES",
+        "RENDER_BOOTSTRAP_APPROVED_SHA",
+        "RENDER_LOAD_RELEASE_DATA",
+    ):
         env.pop(name, None)
+    if release_data is not None:
+        env["RENDER_LOAD_RELEASE_DATA"] = release_data
     if approved is not None:
         env["RENDER_BOOTSTRAP_EMPTY_POSTGRES"] = approved
     if expected_sha is not None:
@@ -86,6 +93,35 @@ def test_normal_deploy_does_not_write_reference_seeds(tmp_path: Path) -> None:
     assert commands[1] == "python manage.py check_reference_catalog"
     assert commands[-1].startswith("gunicorn config.wsgi:application")
     assert not any("bootstrap_empty_deployment" in call for call in commands)
+
+
+def test_release_data_loads_only_when_the_owner_asks_for_it(tmp_path: Path) -> None:
+    result, commands = _launch(tmp_path, catalog_present=True, release_data="true")
+    assert result.returncode == 0, result.stderr
+    assert commands[:-1] == [
+        "python manage.py migrate --noinput",
+        "python manage.py check_reference_catalog",
+        "python manage.py seed_reference_data",
+        "python manage.py seed_story_data",
+        "python manage.py seed_destination_context",
+        "python manage.py check_reference_catalog",
+    ]
+    assert commands[-1].startswith("gunicorn config.wsgi:application")
+
+
+def test_release_data_never_fills_a_database_without_a_catalog(tmp_path: Path) -> None:
+    result, commands = _launch(tmp_path, release_data="true")
+    assert result.returncode != 0
+    assert not any("seed_" in call or "gunicorn" in call for call in commands)
+
+
+@pytest.mark.parametrize("release_data", ["", "yes", "1", "True"])
+def test_unclear_release_data_setting_stops_before_the_database(
+    tmp_path: Path, release_data: str
+) -> None:
+    result, commands = _launch(tmp_path, catalog_present=True, release_data=release_data)
+    assert result.returncode == 64
+    assert commands == []
 
 
 @pytest.mark.parametrize("approved", ["", "yes", "True", "1", "off", "FALSE"])

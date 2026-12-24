@@ -14,6 +14,7 @@ from django.utils.translation import gettext_lazy
 from apps.common.country_text import local_name
 from apps.common.counts import days_text, join_words, people_text, such_days_text
 from apps.common.number_text import bare_amount, plain_amount
+from apps.common.rate_sources import rate_sources_text
 from apps.countries.models import Currency
 from apps.countries.scene_presentation import city_scene_component, country_scene_component
 from apps.countries.share_picture import DEFAULT_INK, SharePicture
@@ -240,7 +241,7 @@ def build_enough_component(
         else {
             "pair": _("%(code)s to %(code_2)s") % {"code": home.code, "code_2": there.code},
             "date": date_format(quote.effective_date, "SHORT_DATE_FORMAT"),
-            "source": ", ".join(key.upper() for key in quote.provider_keys),
+            "source": rate_sources_text(quote.provider_keys),
         },
         "stale": stale,
         "url": url,

@@ -84,7 +84,7 @@ class ContextualIntentSpec:
 _BUDGET_SPECS = {
     BudgetExplanationIntent.OVERVIEW: ContextualIntentSpec(
         intent_id=BudgetExplanationIntent.OVERVIEW.value,
-        label="Explain this budget",
+        label=gettext_lazy("Explain this budget"),
         question="How should I read this budget interpretation?",
         focus_instruction=(
             "Explain the available converted amount, explicit trip assumptions and deterministic "
@@ -94,7 +94,7 @@ _BUDGET_SPECS = {
     ),
     BudgetExplanationIntent.BASKET: ContextualIntentSpec(
         intent_id=BudgetExplanationIntent.BASKET.value,
-        label="Explain the basket",
+        label=gettext_lazy("Explain the basket"),
         question="What does this sourced reference basket represent?",
         focus_instruction=(
             "Explain the known sourced basket range and the explicit selected items. Keep each "
@@ -104,7 +104,7 @@ _BUDGET_SPECS = {
     ),
     BudgetExplanationIntent.COVERAGE: ContextualIntentSpec(
         intent_id=BudgetExplanationIntent.COVERAGE.value,
-        label="Explain coverage",
+        label=gettext_lazy("Explain coverage"),
         question="How complete is the evidence behind this budget view?",
         focus_instruction=(
             "Explain only the supplied coverage state and missing-category facts. Do not infer "
@@ -117,7 +117,7 @@ _BUDGET_SPECS = {
 _COMPARISON_SPECS = {
     ComparisonExplanationIntent.OVERVIEW: ContextualIntentSpec(
         intent_id=ComparisonExplanationIntent.OVERVIEW.value,
-        label="Explain this comparison",
+        label=gettext_lazy("Explain this comparison"),
         question="How should I read this two-destination comparison?",
         focus_instruction=(
             "Explain the shared source amount and assumptions, then describe each destination "
@@ -127,7 +127,7 @@ _COMPARISON_SPECS = {
     ),
     ComparisonExplanationIntent.COVERAGE: ContextualIntentSpec(
         intent_id=ComparisonExplanationIntent.COVERAGE.value,
-        label="Explain coverage",
+        label=gettext_lazy("Explain coverage"),
         question="How comparable is the sourced basket evidence on the two sides?",
         focus_instruction=(
             "Explain only the supplied coverage and missing-category facts for each destination. "
@@ -137,7 +137,7 @@ _COMPARISON_SPECS = {
     ),
     ComparisonExplanationIntent.PAYMENT: ContextualIntentSpec(
         intent_id=ComparisonExplanationIntent.PAYMENT.value,
-        label="Compare payment context",
+        label=gettext_lazy("Compare payment context"),
         question="What reviewed payment context is available for these two destinations?",
         focus_instruction=(
             "Describe the supplied payment facts for each side without turning them into a "

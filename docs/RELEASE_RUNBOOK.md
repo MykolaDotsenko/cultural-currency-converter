@@ -436,6 +436,8 @@ page supported it.
 Coffee, meals, groceries, city fares and Big Macs live in two files under `apps/culture/data/`
 ([ADR-034](09_ADR_LOG.md)). Updating a filled database removes the prices of Numbeo by itself
 (migration `culture.0013`); then run `seed_destination_context` to load the new ones.
+On Render without a console, set `RENDER_LOAD_RELEASE_DATA=true` once: every start then loads the
+facts of its release ([ADR-039](09_ADR_LOG.md)).
 
 To refresh them:
 

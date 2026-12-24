@@ -242,12 +242,6 @@
   color: var(--color-muted);
 }
 
-.qa-destination-comparison__day span {
-  color: var(--color-ink);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
 .qa-destination-comparison-side {
   display: grid;
   min-width: 0;
@@ -304,6 +298,26 @@
   margin: 0;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
+}
+
+.qa-destination-comparison-side__facts > div + div {
+  border-block-start: 1px solid var(--qa-hairline);
+}
+
+.qa-destination-comparison-side__facts small {
+  display: block;
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+.qa-destination-comparison-side__facts .qa-destination-comparison-side__unknown {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+.qa-destination-comparison-side__sum :is(dt, dd) {
+  color: var(--color-ink);
+  font-weight: 650;
 }
 
 .qa-destination-comparison-side__line {

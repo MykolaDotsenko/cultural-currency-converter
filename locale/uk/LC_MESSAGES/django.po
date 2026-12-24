@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cultural Currency Converter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 21:26+0000\n"
+"POT-Creation-Date: 2026-12-24 21:46+0000\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -398,6 +398,13 @@ msgstr "листопад"
 
 msgid "December"
 msgstr "грудень"
+
+#, python-format
+msgid "%(first)s and %(count)s more source"
+msgid_plural "%(first)s and %(count)s more sources"
+msgstr[0] "%(first)s і ще %(count)s джерело"
+msgstr[1] "%(first)s і ще %(count)s джерела"
+msgstr[2] "%(first)s і ще %(count)s джерел"
 
 msgid "Cultural Currency Converter"
 msgstr "Cultural Currency Converter"
@@ -1174,6 +1181,21 @@ msgstr "Сьогоднішніх даних про це місце немає."
 msgid "The historical conversion remains valid."
 msgstr "Конвертація за минулу дату правильна."
 
+msgid "Explain this budget"
+msgstr "Пояснити цей бюджет"
+
+msgid "Explain the basket"
+msgstr "Пояснити кошик"
+
+msgid "Explain coverage"
+msgstr "Яких цін бракує"
+
+msgid "Explain this comparison"
+msgstr "Пояснити це порівняння"
+
+msgid "Compare payment context"
+msgstr "Порівняти, як платять"
+
 msgid "Built-in explanation"
 msgstr "Вбудоване пояснення"
 
@@ -1461,6 +1483,13 @@ msgstr "Щоб видалити набір, увійдіть."
 
 msgid "Budget preset validation failed."
 msgstr "Не вдалося перевірити набір бюджету."
+
+msgid "price for the whole country"
+msgstr "ціна по всій країні"
+
+#, python-format
+msgid "%(city)s only"
+msgstr "лише %(city)s"
 
 msgid "Same currency, no exchange needed"
 msgstr "Та сама валюта, міняти не потрібно"
@@ -4948,26 +4977,27 @@ msgstr "Кошик на день %(in_destination_name)s"
 msgid "%(band_label)s. Your hotel and flights are not counted."
 msgstr "%(band_label)s. Готель і перельоти не враховано."
 
-msgid "No country-wide prices for this basket yet"
-msgstr "Для цього кошика ще немає цін по всій країні"
+msgid "You have for a day"
+msgstr "У вас є на день"
 
-msgid "Only part of this basket has checked prices"
-msgstr "Перевірені ціни є лише для частини цього кошика"
+msgid "not checked yet"
+msgstr "ще не перевірили"
 
-msgid "You have"
-msgstr "У вас є"
-
-msgid "This basket costs"
-msgstr "Цей кошик коштує"
-
-msgid "No price yet"
-msgstr "Ціни ще немає"
+msgid "This day costs"
+msgstr "Такий день коштує"
 
 #, python-format
 msgid ""
-"Prices from %(name)s do not stand for the whole country, so they are not "
-"counted here."
-msgstr "Ціни з %(name)s не показують усю країну, тому тут їх не враховано."
+"A price from %(name)s is not a price for the whole country, so there is no "
+"total here."
+msgstr ""
+"Ціна з %(name)s не є ціною по всій країні, тому суми за день тут немає."
+
+msgid "There is no total, because we do not know every price yet."
+msgstr "Суми за день немає, бо ми ще знаємо не всі ціни."
+
+msgid "We have not checked these prices here yet."
+msgstr "Цих цін тут ми ще не перевірили."
 
 #, python-format
 msgid "Compare with %(name)s instead"
@@ -5106,6 +5136,9 @@ msgstr "Ваші гроші там"
 
 msgid "Your trip"
 msgstr "Ваша подорож"
+
+msgid "This basket costs"
+msgstr "Цей кошик коштує"
 
 msgid "Prices we have"
 msgstr "Ціни, які ми маємо"
@@ -6383,6 +6416,9 @@ msgstr "подорож дня, %(date)s"
 
 msgid "can you guess?"
 msgstr "вгадаєте?"
+
+msgid "You have"
+msgstr "У вас є"
 
 msgid "in your pocket. What is that in today’s money?"
 msgstr "у кишені. Скільки це в сьогоднішніх грошах?"
@@ -7930,14 +7966,12 @@ msgstr "Поділитися картинкою"
 msgid "Your day in each place"
 msgstr "Ваш день у кожному місці"
 
-msgid "Shared comparison assumptions"
-msgstr "Спільні умови порівняння"
+msgid "The same day for one person on both sides."
+msgstr "Той самий день однієї людини в обох місцях."
 
-msgid "Counted the same way on both sides, for one person:"
-msgstr "Для обох місць порахували однаково, на одну людину:"
-
-msgid "Coverage is partial. Missing prices are marked, not estimated."
-msgstr "Дані неповні. Відсутні ціни позначено, а не вгадано."
+msgid "Some prices are not checked yet. We say where, and we never guess them."
+msgstr ""
+"Деякі ціни ми ще не перевірили. Ми пишемо, де саме, і ніколи їх не вгадуємо."
 
 msgid "Ask about this comparison"
 msgstr "Запитати про це порівняння"
@@ -8113,6 +8147,9 @@ msgstr "Такий день коштує на одну людину"
 
 msgid "The part with checked prices"
 msgstr "Частина з перевіреними цінами"
+
+msgid "No price yet"
+msgstr "Ціни ще немає"
 
 msgid "Rate unavailable"
 msgstr "Курс недоступний"

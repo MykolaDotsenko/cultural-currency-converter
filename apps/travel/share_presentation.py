@@ -10,6 +10,7 @@ from django.utils.translation import pgettext
 from apps.common.country_text import local_name
 from apps.common.dates import moment_text
 from apps.common.number_text import group_thousands, shorten_rate
+from apps.common.rate_sources import rate_sources_text
 from apps.countries.share_picture import DEFAULT_INK, SharePicture
 from apps.travel.models import SavedScenarioKind
 from apps.travel.share_snapshot import PLAN_SCOPE, PURCHASE_SCOPE, ScenarioShareSnapshot
@@ -69,7 +70,7 @@ def build_scenario_share_card(snapshot: ScenarioShareSnapshot) -> ScenarioShareC
         provider_label = ""
         trust_note = _("Both sides use the same currency, so nothing is exchanged.")
     else:
-        provider_label = ", ".join(key.upper() for key in snapshot.provider_keys)
+        provider_label = rate_sources_text(snapshot.provider_keys)
         status_label = _("Last rate we had") if snapshot.stale else _("Reference rate")
         trust_note = _("Banks, cards and exchange offices use their own rates and may add fees.")
 
