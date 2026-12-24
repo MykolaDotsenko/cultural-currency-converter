@@ -50,7 +50,7 @@ def rule_sentence(rule: HeadRule) -> str:
 
 def rule_error_text(rule: HeadRule) -> str:
     if rule.error_percent <= 1:
-        return _("The answer is within 1% of the rate.")
+        return _("The answer is within one percent of the rate.")
     text = (
         _("The answer comes out up to %(error_percent)s%% too high.")
         if rule.error > 0

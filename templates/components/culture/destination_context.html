@@ -145,18 +145,14 @@
         <div>
           <strong>{% translate "Prices" %}</strong>
           <span>
-            {% blocktranslate trimmed with price_count=destination_context.price_count|examples_text %}
-              {{ price_count }}
-            {% endblocktranslate %}
+            {{ destination_context.price_count|examples_text }}
           </span>
         </div>
         <div>
           <strong>{% translate "Official figures" %}</strong>
           <span>
             {% if destination_context.economic %}
-              {% blocktranslate trimmed with metric_count=destination_context.economic.metric_count|figures_text %}
-                {{ metric_count }}
-              {% endblocktranslate %}
+              {{ destination_context.economic.metric_count|figures_text }}
             {% else %}
               {% translate "none recent" %}
             {% endif %}

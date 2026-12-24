@@ -5,6 +5,7 @@ from __future__ import annotations
 from decimal import Decimal
 
 from django.db import transaction
+from django.utils.translation import gettext as _
 
 from apps.travel.models import SavedScenario, SavedScenarioKind, SavedScenarioPlanRevision
 
@@ -46,17 +47,17 @@ def replan_budget(
     """Record a new planning revision only for explicit, validated changes."""
 
     if isinstance(travelers, bool) or not isinstance(travelers, int) or not 1 <= travelers <= 20:
-        raise ReplanningError("Travelers must be between 1 and 20.")
+        raise ReplanningError(_("Travelers must be between 1 and 20."))
     if duration_days is not None and (
         isinstance(duration_days, bool)
         or not isinstance(duration_days, int)
         or not 1 <= duration_days <= 365
     ):
-        raise ReplanningError("Duration must be 1–365 days or left unspecified.")
+        raise ReplanningError(_("Duration must be 1–365 days or left unspecified."))
 
     requested = budget_item_changes if budget_item_changes is not None else {}
     if not isinstance(requested, dict):
-        raise ReplanningError("Budget category adjustments must be explicit.")
+        raise ReplanningError(_("Budget category adjustments must be explicit."))
     if any(
         isinstance(key, bool)
         or not isinstance(key, int)
@@ -67,20 +68,20 @@ def replan_budget(
         or value != value.quantize(_CENT)
         for key, value in requested.items()
     ):
-        raise ReplanningError("Category units must be 0.01–100 with at most two decimals.")
+        raise ReplanningError(_("Category units must be 0.01–100 with at most two decimals."))
 
     scenario = (
         SavedScenario.objects.select_for_update().filter(pk=scenario_id, user_id=owner_id).first()
     )
     if scenario is None or scenario.kind != SavedScenarioKind.BUDGET:
-        raise ReplanningError("This budget is unavailable.")
+        raise ReplanningError(_("This budget is unavailable."))
     if scenario.updated_at.isoformat() != expected_version:
-        raise ReplanningConflict("The budget changed in another tab. Review the current plan.")
+        raise ReplanningConflict(_("The budget changed in another tab. Review the current plan."))
 
     items = tuple(scenario.budget_items.select_for_update().order_by("category", "pk"))
     known_ids = {item.pk for item in items}
     if not set(requested).issubset(known_ids):
-        raise ReplanningError("A requested category is no longer part of this saved budget.")
+        raise ReplanningError(_("A requested category is no longer part of this saved budget."))
 
     updates = [
         (item, requested[item.pk])
@@ -93,7 +94,7 @@ def replan_budget(
     newest = scenario.plan_revisions.order_by("-revision").first()
     next_revision = newest.revision + 1 if newest is not None else 1
     if next_revision > _MAX_REVISIONS:
-        raise ReplanningError("This budget has reached its maximum planning revisions.")
+        raise ReplanningError(_("This budget has reached its maximum planning revisions."))
 
     if newest is None:
         SavedScenarioPlanRevision.objects.create(

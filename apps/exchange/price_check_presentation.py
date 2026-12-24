@@ -13,7 +13,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
 from apps.common.country_text import country_in_sentence, in_place
-from apps.common.number_text import plain_amount
+from apps.common.number_text import bare_amount, plain_amount
 from apps.countries.models import Currency
 from apps.countries.scene_presentation import city_scene_component, country_scene_component
 from apps.countries.theme_profiles import country_theme_key
@@ -43,7 +43,7 @@ _SCALE_MARGIN = 14
 def price_check_url(
     *, amount: Decimal, there: str, item: str = "", count: int = 1, home: str = ""
 ) -> str:
-    query: dict[str, object] = {"amount": plain_amount(amount).replace("\u00a0", "")}
+    query: dict[str, object] = {"amount": bare_amount(amount)}
     query["there"] = there
     if count != 1:
         query["count"] = count
@@ -100,7 +100,7 @@ def _note(check: PriceCheck, city: PricedCity) -> str:
             ) % {
                 "subject": subject,
                 "where": _where(price),
-                "replace": amounts.replace("–", " to "),
+                "replace": amounts.replace("–", _(" to ")),
                 "this": this,
             }
         case PriceStanding.LESS:

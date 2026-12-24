@@ -7,7 +7,7 @@ from django import forms
 from django.urls import reverse_lazy
 from django.utils import timezone
 from django.utils.translation import gettext as _
-from django.utils.translation import gettext_lazy
+from django.utils.translation import gettext_lazy, ngettext
 
 from apps.common.country_text import local_name
 from apps.countries.models import City, Country, CountryCurrency, Currency
@@ -51,13 +51,13 @@ def parse_amount_text(value: str, *, minor_units: int) -> Decimal:
 
     text = value.strip()
     if not text:
-        raise forms.ValidationError("Enter an amount.")
+        raise forms.ValidationError(_("Enter an amount."))
     if text.startswith("-"):
-        raise forms.ValidationError("Enter zero or a positive amount.")
+        raise forms.ValidationError(_("Enter zero or a positive amount."))
     if _SPACE_GROUPED_PATTERN.fullmatch(text):
         text = re.sub(r"[ \u00a0\u202f]", "", text)
     if not _AMOUNT_PATTERN.fullmatch(text):
-        raise forms.ValidationError("Enter an amount such as 1234.56 or 1 234,56.")
+        raise forms.ValidationError(_("Enter an amount such as 1234.56 or 1 234,56."))
 
     separator = "," if "," in text else "." if "." in text else None
     fraction = text.split(separator, 1)[1] if separator else ""
@@ -73,19 +73,25 @@ def parse_amount_text(value: str, *, minor_units: int) -> Decimal:
         and minor_units != 3
     ):
         raise forms.ValidationError(
-            "This amount is ambiguous. Enter it without thousands separators."
+            _("This amount is ambiguous. Enter it without thousands separators.")
         )
     if len(significant_fraction) > minor_units:
-        unit_label = _("decimal place") if minor_units == 1 else _("decimal places")
-        raise forms.ValidationError(f"This currency supports at most {minor_units} {unit_label}.")
+        raise forms.ValidationError(
+            ngettext(
+                "This currency supports at most %(count)s decimal place.",
+                "This currency supports at most %(count)s decimal places.",
+                minor_units,
+            )
+            % {"count": minor_units}
+        )
 
     try:
         amount = Decimal(text.replace(",", "."))
     except InvalidOperation as exc:
-        raise forms.ValidationError("Enter a valid decimal amount.") from exc
+        raise forms.ValidationError(_("Enter a valid decimal amount.")) from exc
 
     if amount > MAX_CONVERSION_AMOUNT:
-        raise forms.ValidationError("Enter an amount no greater than 1,000,000,000.")
+        raise forms.ValidationError(_("Enter an amount no greater than 1,000,000,000."))
     return amount
 
 
@@ -935,7 +941,7 @@ class BudgetInterpretationForm(forms.Form):
             )
 
         if not categories:
-            raise forms.ValidationError("Keep at least one daily reference item.")
+            raise forms.ValidationError(_("Keep at least one daily reference item."))
 
         try:
             cleaned["budget_assumptions"] = BudgetAssumptions(
@@ -1270,7 +1276,9 @@ class HistoricalSeriesForm(forms.Form):
 
         if base and quote and base == quote:
             raise forms.ValidationError(
-                "Historical trend is not shown for identical currencies because the rate is exactly 1:1."
+                _(
+                    "Historical trend is not shown for identical currencies because the rate is exactly 1:1."
+                )
             )
 
         selected_date = cleaned.get("selected_date")
@@ -1319,7 +1327,7 @@ class HistoricalSeriesForm(forms.Form):
             and (cleaned["end_date_resolved"] - cleaned["start_date_resolved"]).days > 10 * 366
         ):
             raise forms.ValidationError(
-                str(RateSeriesRangeError("Historical trend range cannot exceed 10 years."))
+                str(RateSeriesRangeError(_("Historical trend range cannot exceed 10 years.")))
             )
 
         return cleaned

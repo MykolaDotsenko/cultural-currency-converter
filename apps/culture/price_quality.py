@@ -6,8 +6,6 @@ from decimal import Decimal
 from enum import StrEnum
 
 from django.db import models
-from django.utils.translation import gettext as _
-from django.utils.translation import gettext_lazy
 
 from apps.culture.provenance import is_valid_provenance_url
 
@@ -19,14 +17,14 @@ WIDE_RANGE_RATIO = 3
 
 
 class TypicalPriceUnit(models.TextChoices):
-    SERVING = "serving", gettext_lazy("Serving")
-    MEAL = "meal", gettext_lazy("Meal")
-    RIDE = "ride", gettext_lazy("Ride")
-    BASKET = "basket", gettext_lazy("Basket")
-    TICKET = "ticket", gettext_lazy("Ticket")
-    TRIP = "trip", gettext_lazy("Trip")
-    NIGHT = "night", gettext_lazy("Night")
-    ITEM = "item", gettext_lazy("Item")
+    SERVING = "serving", "Serving"
+    MEAL = "meal", "Meal"
+    RIDE = "ride", "Ride"
+    BASKET = "basket", "Basket"
+    TICKET = "ticket", "Ticket"
+    TRIP = "trip", "Trip"
+    NIGHT = "night", "Night"
+    ITEM = "item", "Item"
 
 
 _CANONICAL_UNIT_BY_CATEGORY: dict[str, str] = {
@@ -129,7 +127,7 @@ def evaluate_typical_price_quality(
             TypicalPriceQualityIssue(
                 code=TypicalPriceQualityCode.CATEGORY_UNIT_MISMATCH,
                 field="unit",
-                message=_("Typical-price unit must match the normalized category unit."),
+                message="Typical-price unit must match the normalized category unit.",
             )
         )
 
@@ -138,7 +136,7 @@ def evaluate_typical_price_quality(
             TypicalPriceQualityIssue(
                 code=TypicalPriceQualityCode.AMOUNT_LOW_NON_POSITIVE,
                 field="amount_low",
-                message=_("Typical price must be positive."),
+                message="Typical price must be positive.",
             )
         )
     if (
@@ -150,7 +148,7 @@ def evaluate_typical_price_quality(
             TypicalPriceQualityIssue(
                 code=TypicalPriceQualityCode.AMOUNT_RANGE_INVALID,
                 field="amount_high",
-                message=_("High price cannot be below low price."),
+                message="High price cannot be below low price.",
             )
         )
 
@@ -160,7 +158,7 @@ def evaluate_typical_price_quality(
             TypicalPriceQualityIssue(
                 code=TypicalPriceQualityCode.CANONICAL_CITY_REQUIRED,
                 field="city_ref",
-                message=_("Published city-scoped prices require a canonical City reference."),
+                message="Published city-scoped prices require a canonical City reference.",
             )
         )
     if value.city_slug and value.city_country_code != value.country_code:
@@ -168,7 +166,7 @@ def evaluate_typical_price_quality(
             TypicalPriceQualityIssue(
                 code=TypicalPriceQualityCode.CITY_COUNTRY_MISMATCH,
                 field="city_ref",
-                message=_("Typical-price city must belong to the selected country."),
+                message="Typical-price city must belong to the selected country.",
             )
         )
     if value.is_published and value.city_slug and not value.city_active:
@@ -176,7 +174,7 @@ def evaluate_typical_price_quality(
             TypicalPriceQualityIssue(
                 code=TypicalPriceQualityCode.CITY_INACTIVE,
                 field="city_ref",
-                message=_("Published city-scoped prices require an active canonical City."),
+                message="Published city-scoped prices require an active canonical City.",
             )
         )
 
@@ -192,7 +190,7 @@ def evaluate_typical_price_quality(
                 code=TypicalPriceQualityCode.CURRENT_CURRENCY_MISMATCH,
                 field="currency",
                 message=(
-                    _("Published typical prices must use the country's current primary currency.")
+                    "Published typical prices must use the country's current primary currency."
                 ),
             )
         )
@@ -202,7 +200,7 @@ def evaluate_typical_price_quality(
             TypicalPriceQualityIssue(
                 code=TypicalPriceQualityCode.SOURCE_NAME_MISSING,
                 field="source_name",
-                message=_("Published typical prices require a source name."),
+                message="Published typical prices require a source name.",
             )
         )
     if not value.source_url.strip() or not is_valid_provenance_url(value.source_url):
@@ -211,9 +209,7 @@ def evaluate_typical_price_quality(
                 code=TypicalPriceQualityCode.PROVENANCE_INVALID,
                 field="source_url",
                 message=(
-                    _(
-                        "Published typical prices require an absolute credential-free HTTPS source URL."
-                    )
+                    "Published typical prices require an absolute credential-free HTTPS source URL."
                 ),
             )
         )
@@ -222,7 +218,7 @@ def evaluate_typical_price_quality(
             TypicalPriceQualityIssue(
                 code=TypicalPriceQualityCode.VERIFICATION_MISSING,
                 field="verified_at",
-                message=_("Published typical prices require explicit verification."),
+                message="Published typical prices require explicit verification.",
             )
         )
 
@@ -231,7 +227,7 @@ def evaluate_typical_price_quality(
             TypicalPriceQualityIssue(
                 code=TypicalPriceQualityCode.DETAIL_MISSING,
                 field="detail",
-                message=_("Say what is priced: the season, the distance or the kind of ticket."),
+                message="Say what is priced: the season, the distance or the kind of ticket.",
             )
         )
 
@@ -242,7 +238,7 @@ def evaluate_typical_price_quality(
             TypicalPriceQualityIssue(
                 code=TypicalPriceQualityCode.OBSERVATION_FUTURE,
                 field="observed_at",
-                message=_("Typical-price observation date cannot be in the future."),
+                message="Typical-price observation date cannot be in the future.",
             )
         )
     elif value.observed_at < today - PRICE_CONTEXT_MAX_AGE:
@@ -250,7 +246,7 @@ def evaluate_typical_price_quality(
             TypicalPriceQualityIssue(
                 code=TypicalPriceQualityCode.OBSERVATION_STALE,
                 field="observed_at",
-                message=_("Published typical-price observation is outside the freshness window."),
+                message="Published typical-price observation is outside the freshness window.",
             )
         )
 

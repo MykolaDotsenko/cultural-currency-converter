@@ -8,7 +8,7 @@ from django.utils.translation import gettext as _
 
 from apps.common.number_text import group_thousands
 from apps.culture.models import TypicalPriceCategory
-from apps.culture.price_list import price_amounts_text, source_quality_text
+from apps.culture.price_list import confidence_text, price_amounts_text, source_quality_text
 from apps.exchange.ai.contextual import (
     BUDGET_AI_CAPABILITY,
     BudgetExplanationIntent,
@@ -113,7 +113,7 @@ def build_budget_component(
                 "source_class": anchor.source_class.replace("_", " ").capitalize(),
                 "source_name": anchor.source_name,
                 "source_url": anchor.source_url,
-                "confidence": anchor.confidence,
+                "confidence": confidence_text(anchor.confidence).lower(),
                 "price_low": _money_text(
                     anchor.amount_low,
                     minor_units=anchor.currency_minor_units,
@@ -237,7 +237,7 @@ def build_budget_component(
                     "source_name": line.source_name,
                     "source_url": line.source_url,
                     "source_class": line.source_class.replace("_", " ").capitalize(),
-                    "confidence": line.confidence.capitalize(),
+                    "confidence": confidence_text(line.confidence),
                 }
                 for line in interpretation.lines
             ),

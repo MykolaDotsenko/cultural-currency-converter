@@ -8,11 +8,13 @@ from django.urls import reverse
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 
+from apps.common.data_text import local_text
 from apps.common.number_text import group_thousands, shorten_rate
 from apps.countries.scene_presentation import place_scene_component
 from apps.countries.theme_profiles import country_theme_key
 from apps.culture.models import TypicalPriceCategory
 from apps.culture.presentation import build_destination_context_component
+from apps.culture.price_list import confidence_text
 from apps.culture.services import DestinationContext
 from apps.exchange.ai.contextual import (
     COMPARISON_AI_CAPABILITY,
@@ -173,7 +175,7 @@ def _side_component(
                         minor_units=minor_units,
                     ),
                     "observed_at": date_format(line.observed_at, "j M Y"),
-                    "confidence": line.confidence.capitalize(),
+                    "confidence": confidence_text(line.confidence),
                     "source_class": line.source_class.replace("_", " ").capitalize(),
                     "source_name": line.source_name,
                     "source_url": line.source_url,
@@ -183,12 +185,12 @@ def _side_component(
         },
         "payment": (
             {
-                "summary": payment.summary,
-                "payment_customs": payment.payment_customs,
-                "cash_usage": payment.cash_usage,
-                "atm_notes": payment.atm_notes,
-                "tipping": payment.tipping,
-                "dcc_warning": payment.dcc_warning,
+                "summary": local_text(payment.summary),
+                "payment_customs": local_text(payment.payment_customs),
+                "cash_usage": local_text(payment.cash_usage),
+                "atm_notes": local_text(payment.atm_notes),
+                "tipping": local_text(payment.tipping),
+                "dcc_warning": local_text(payment.dcc_warning),
                 "source_name": payment.source_name,
                 "source_url": payment.source_url,
                 "verified_at": date_format(payment.verified_at, "j M Y"),

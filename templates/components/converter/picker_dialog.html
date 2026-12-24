@@ -7,15 +7,13 @@
       <div>
         <p class="qa-foundation-kicker">{% translate "Search" %}</p>
         <h2 id="{{ side }}-picker-title">
-          {% blocktranslate trimmed %}
-            Choose {{ role_label }} country or currency
-          {% endblocktranslate %}
+          {% if side == "source" %}{% translate "Choose source country or currency" %}{% else %}{% translate "Choose destination country or currency" %}{% endif %}
         </h2>
       </div>
       <button class="qa-picker-dialog__close"
               type="button"
               data-picker-close="{{ side }}"
-              aria-label="{% blocktranslate trimmed %}Close {{ role_label }} picker{% endblocktranslate %}">{% translate "Close" %}</button>
+              aria-label="{% if side == "source" %}{% translate "Close source picker" %}{% else %}{% translate "Close destination picker" %}{% endif %}">{% translate "Close" %}</button>
     </div>
     <div class="qa-field">
       <label class="qa-field__label" for="{{ side }}-picker-search">

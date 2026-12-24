@@ -141,7 +141,7 @@ def _private(response: HttpResponse) -> HttpResponse:
     """
 
     add_never_cache_headers(response)
-    response["X-Robots-Tag"] = _("noindex, nofollow")
+    response["X-Robots-Tag"] = "noindex, nofollow"
     return response
 
 

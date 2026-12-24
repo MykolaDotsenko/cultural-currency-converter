@@ -11,6 +11,7 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.cache import patch_vary_headers
+from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods
 
@@ -196,7 +197,7 @@ def _conversion_error(
     historical: bool = False,
 ) -> dict[str, str]:
     if isinstance(exc, HistoricalOutOfCoverage):
-        boundary = exc.boundary.strftime("%d %b %Y")
+        boundary = date_format(exc.boundary, "j M Y")
         if exc.reason is HistoricalCoverageReason.CURRENCY_NOT_YET_ACTIVE:
             detail = _(
                 "%(currency_code)s was not yet active on the selected date. Known lifecycle starts "

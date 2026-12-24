@@ -50,7 +50,7 @@ def configure_saved_scenario_notification(
             rate_change_threshold_percent=request.POST.get("rate_change_threshold_percent"),
         )
     except ScenarioNotificationPreferenceError as exc:
-        messages.error(request, f"Could not save the reminder: {exc}")
+        messages.error(request, _("Could not save the reminder: %(exc)s") % {"exc": exc})
     else:
         messages.success(request, _("Reminder saved."))
     return redirect("saved_scenario_detail", scenario_id=scenario.pk)
@@ -71,7 +71,7 @@ def delete_saved_scenario_notification(
             notification_type=notification_type,
         )
     except ScenarioNotificationPreferenceError as exc:
-        messages.error(request, f"Could not remove the reminder: {exc}")
+        messages.error(request, _("Could not remove the reminder: %(exc)s") % {"exc": exc})
     else:
         if deleted:
             messages.success(request, _("Reminder removed."))

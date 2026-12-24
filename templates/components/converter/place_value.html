@@ -71,8 +71,8 @@
       {% if usual_day %}
         <h4>{% translate "One ordinary day, here and there" %}</h4>
         <p>
-          {{ usual_day.day|capfirst }}: <strong>{{ usual_day.home.total }}</strong> {% blocktranslate trimmed with in_name=usual_day.home.name|in_place %}{{ in_name }},{% endblocktranslate %}
-          <strong>{{ usual_day.there.total }}</strong> {% blocktranslate trimmed with in_name=usual_day.there.name|in_place %}{{ in_name }}.{% endblocktranslate %}
+          {{ usual_day.day|capfirst }}: <strong>{{ usual_day.home.total }}</strong> {{ usual_day.home.name|in_place }},
+          <strong>{{ usual_day.there.total }}</strong> {{ usual_day.there.name|in_place }}.
         </p>
       {% elif everyday_rows or result_component.paying_tips %}
         <h4>{% translate "The same trip, another time" %}</h4>

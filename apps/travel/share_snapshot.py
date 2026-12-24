@@ -7,6 +7,7 @@ from typing import Any
 
 from django.core import signing
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from apps.exchange.domain import FxDomainError, normalize_currency_code, normalize_provider_keys
 from apps.travel.models import SavedScenario, SavedScenarioKind, SavedScenarioObservation
@@ -42,13 +43,13 @@ class ScenarioShareSnapshot:
 def _share_scope_label(scenario: SavedScenario) -> str:
     if scenario.kind == SavedScenarioKind.SHOPPING:
         if scenario.source_country_id:
-            return f"{scenario.source_country.name} purchase"
-        return f"{scenario.source_currency.code} purchase"
+            return _("%(name)s purchase") % {"name": scenario.source_country.name}
+        return _("%(code)s purchase") % {"code": scenario.source_currency.code}
     if scenario.destination_city_id:
         return f"{scenario.destination_city.name}, {scenario.destination_country.name}"
     if scenario.destination_country_id:
         return scenario.destination_country.name
-    return "Saved travel-money plan"
+    return _("Saved travel-money plan")
 
 
 def build_scenario_share_token(

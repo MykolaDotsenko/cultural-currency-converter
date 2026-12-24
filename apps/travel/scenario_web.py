@@ -829,7 +829,7 @@ def save_trip_scenario(request: HttpRequest) -> HttpResponse:
             "saved_trip_scenario_rejected",
             extra={"error_code": "scenario_domain_rejected", "detail_code": str(exc)},
         )
-        messages.error(request, f"Could not save this trip: {exc}")
+        messages.error(request, _("Could not save this trip: %(exc)s") % {"exc": exc})
         return redirect("converter")
     except DatabaseError as exc:
         logger.warning(
@@ -1045,7 +1045,7 @@ def save_budget_scenario(request: HttpRequest) -> HttpResponse:
             "saved_budget_scenario_rejected",
             extra={"error_code": "scenario_domain_rejected", "detail_code": str(exc)},
         )
-        messages.error(request, f"Could not save this budget: {exc}")
+        messages.error(request, _("Could not save this budget: %(exc)s") % {"exc": exc})
         return redirect("converter")
     except DatabaseError as exc:
         logger.warning(
@@ -1150,7 +1150,7 @@ def save_shopping_scenario(request: HttpRequest) -> HttpResponse:
             conversion=snapshot.conversion,
         )
     except SavedScenarioError as exc:
-        messages.error(request, f"Could not save Shopping estimate: {exc}")
+        messages.error(request, _("Could not save Shopping estimate: %(exc)s") % {"exc": exc})
         return redirect("shopping_calculation")
     except DatabaseError:
         logger.exception("saved_shopping_scenario_persistence_unavailable")
@@ -1283,7 +1283,7 @@ def add_saved_scenario_spend(request: HttpRequest, scenario_id: int) -> HttpResp
             submission_key=submission_key,
         )
     except SavedScenarioError as exc:
-        messages.error(request, f"Could not add this spending: {exc}")
+        messages.error(request, _("Could not add this spending: %(exc)s") % {"exc": exc})
         return redirect("saved_scenario_detail", scenario_id=scenario.pk)
     except DatabaseError:
         logger.exception(
@@ -1377,7 +1377,7 @@ def recheck_saved_scenario(request: HttpRequest, scenario_id: int) -> HttpRespon
     try:
         observation = record_scenario_recheck(scenario, conversion=conversion)
     except SavedScenarioError as exc:
-        messages.error(request, f"Could not check the rate: {exc}")
+        messages.error(request, _("Could not check the rate: %(exc)s") % {"exc": exc})
         return redirect(back, scenario_id=scenario.pk)
     except DatabaseError:
         logger.exception(

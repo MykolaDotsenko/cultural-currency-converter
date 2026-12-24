@@ -126,8 +126,6 @@ export function loadEnhancements(root: EnhancementRoot = document): void {
   loadShoppingBarcodeScanner(root);
 }
 
-loadEnhancements();
-
 document.addEventListener("htmx:afterSwap", () => {
   // HTMX event targets may refer to the triggering/swapped element rather than
   // every newly rendered progressive fragment. A document-level marker scan is

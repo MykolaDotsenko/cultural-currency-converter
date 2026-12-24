@@ -11,6 +11,9 @@ from dataclasses import dataclass
 from urllib.parse import quote
 
 from django.templatetags.static import static
+from django.utils.translation import gettext as _
+
+from apps.common.data_text import local_text
 
 PERIOD_PHOTO_WIDTHS = (640, 1200)
 
@@ -324,8 +327,9 @@ def period_photo_component(country_code: str, year: int) -> dict[str, object] | 
     return {
         "src": sources[-1][0],
         "srcset": ", ".join(f"{url} {width}w" for url, width in sources),
-        "landmark": f"{photo.place}, {photo.dated}",
-        "author_line": f"{photo.creator}, {photo.licence}, cropped",
+        "landmark": f"{local_text(photo.place)}, {local_text(photo.dated)}",
+        "author_line": _("%(creator)s, %(licence)s, cropped")
+        % {"creator": photo.creator, "licence": photo.licence},
         "source_url": photo.source_url,
         "height": photo.height,
     }

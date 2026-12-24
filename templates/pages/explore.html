@@ -433,9 +433,7 @@
                         <p>{{ item.summary }}</p>
                         <details class="qa-saved-state__privacy qa-explore-evidence">
                           <summary>
-                            {% blocktranslate trimmed with evidence=item.evidence|length|sources_text %}
-                              {{ evidence }}
-                            {% endblocktranslate %}
+                            {{ item.evidence|length|sources_text }}
                           </summary>
                           <ul>
                             {% for source in item.evidence %}

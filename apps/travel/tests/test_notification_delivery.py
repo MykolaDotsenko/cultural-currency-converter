@@ -93,7 +93,7 @@ def test_pre_trip_notification_is_due_once_and_scheduler_retry_is_idempotent(
     assert ScenarioNotificationDelivery.objects.filter(preference=preference).count() == 1
     preference.refresh_from_db()
     assert preference.last_delivered_at == now
-    assert "starts in 6 days" in first[0].title
+    assert "Starts in 6 days" in first[0].title
 
 
 @pytest.mark.django_db
@@ -115,7 +115,7 @@ def test_context_freshness_reminder_requires_old_or_stale_saved_reference(
     )
 
     assert len(deliveries) == 1
-    assert deliveries[0].title == "Check the rate for Tokyo trip"
+    assert deliveries[0].title == "Check the rate: Tokyo trip"
     assert "Check it before you go" in deliveries[0].body
 
 

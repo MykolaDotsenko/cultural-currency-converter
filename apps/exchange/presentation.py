@@ -10,7 +10,10 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _
+from django.utils.translation import pgettext_lazy
 
+from apps.common.data_text import local_text
+from apps.common.dates import moment_text
 from apps.common.number_text import group_thousands, shorten_rate
 from apps.countries.scene_presentation import build_country_scene_map, country_scene_component
 from apps.countries.theme_profiles import country_theme_key, country_theme_profile
@@ -31,6 +34,18 @@ from apps.exchange.share_snapshot import build_conversion_share_token
 from apps.exchange.trusted_snapshot import build_trusted_conversion_snapshot_token
 
 logger = logging.getLogger("cultural_currency.culture")
+
+
+_PERIOD_TEXT = {
+    ObservationGranularity.DAILY: pgettext_lazy("observation", "Daily"),
+    ObservationGranularity.MONTHLY: pgettext_lazy("observation", "Monthly"),
+    ObservationGranularity.QUARTERLY: pgettext_lazy("observation", "Quarterly"),
+    ObservationGranularity.UNKNOWN: pgettext_lazy("observation", "Undated"),
+}
+
+
+def _period_text(granularity: ObservationGranularity) -> str:
+    return str(_PERIOD_TEXT[granularity])
 
 
 def _decimal_text(value: Decimal) -> str:
@@ -67,9 +82,9 @@ def _selection_context(form: CurrentConversionForm, side: str) -> dict[str, str]
         "currency_name": currency.name if currency else _("Choose currency"),
         "theme": country_theme_key(country.iso2) if country else "",
         "scene": country_scene_component(country.iso2) if country else None,
-        "atmosphere": theme_profile.atmosphere if theme_profile else "",
+        "atmosphere": local_text(theme_profile.atmosphere) if theme_profile else "",
         "editorial_cue": (
-            theme_profile.editorial_cues[0]
+            local_text(theme_profile.editorial_cues[0])
             if theme_profile is not None and theme_profile.editorial_cues
             else ""
         ),
@@ -169,7 +184,7 @@ def build_result_component(
             provider = f"{provider} · {provider_keys}"
         if historical:
             if periodic_historical:
-                period_label = result.quote.observation_granularity.value.capitalize()
+                period_label = _period_text(result.quote.observation_granularity)
                 data_class = _("%(period_label)s historical observation") % {
                     "period_label": period_label
                 }
@@ -215,7 +230,7 @@ def build_result_component(
         if historical or not same_currency
         else None
     )
-    fetched_at = None if same_currency else result.quote.fetched_at.strftime("%d %b %Y · %H:%M UTC")
+    fetched_at = None if same_currency else moment_text(result.quote.fetched_at)
     input_text = _grouped_money_text(result.input_amount, minor_units=base_minor_units)
     output_text = _grouped_money_text(result.output_amount, minor_units=quote_minor_units)
     exact_rate = _decimal_text(result.quote.rate)
@@ -421,7 +436,7 @@ def build_result_component(
                     "kind": "historical-period",
                     "label": (
                         _("%(capitalize)s historical observation")
-                        % {"capitalize": result.quote.observation_granularity.value.capitalize()}
+                        % {"capitalize": _period_text(result.quote.observation_granularity)}
                     ),
                 }
                 if periodic_historical
@@ -456,9 +471,7 @@ def build_result_component(
             "effective_date": effective_date,
             "effective_date_label": _("Observation date") if historical else _("Rate date"),
             "observation_frequency": (
-                result.quote.observation_granularity.value.capitalize()
-                if periodic_historical
-                else None
+                _period_text(result.quote.observation_granularity) if periodic_historical else None
             ),
             "provider": provider,
             "fetched_at": fetched_at,
@@ -502,7 +515,7 @@ def build_result_component(
                     (
                         _("%(capitalize)s historical observation effective %(effective_date)s.")
                         % {
-                            "capitalize": result.quote.observation_granularity.value.capitalize(),
+                            "capitalize": _period_text(result.quote.observation_granularity),
                             "effective_date": effective_date,
                         }
                     )

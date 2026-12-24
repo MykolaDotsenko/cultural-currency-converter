@@ -6,6 +6,7 @@ from decimal import Decimal
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 
+from apps.common.dates import moment_text
 from apps.common.number_text import group_thousands, shorten_rate
 from apps.countries.share_picture import DEFAULT_INK, SharePicture
 from apps.exchange.domain import ObservationGranularity
@@ -82,8 +83,8 @@ def build_conversion_share_card(snapshot: ConversionShareSnapshot) -> Conversion
     requested_date_label = (
         date_format(snapshot.requested_date, "j M Y") if snapshot.requested_date is not None else ""
     )
-    fetched_at_label = snapshot.fetched_at.strftime("%d %b %Y, %H:%M UTC")
-    title = _("%(input_text)s \u2192 %(output_text)s · Cultural Currency") % {
+    fetched_at_label = moment_text(snapshot.fetched_at)
+    title = _("%(input_text)s → %(output_text)s · Cultural Currency") % {
         "input_text": input_text,
         "output_text": output_text,
     }
@@ -112,7 +113,7 @@ def build_conversion_share_card(snapshot: ConversionShareSnapshot) -> Conversion
 def build_conversion_share_picture(card: ConversionShareCard) -> SharePicture:
     return SharePicture(
         kicker=_("Cultural Currency"),
-        title=f"{card.input_text} {'is about' if card.relation_symbol != '=' else 'is'}",
+        title=f"{card.input_text} {_('is about') if card.relation_symbol != '=' else 'is'}",
         figure=card.output_text,
         lines=(card.rate_line, f"{card.status_label}, {card.effective_date_label}"),
         footnote=card.trust_note,

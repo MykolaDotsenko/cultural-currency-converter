@@ -14,6 +14,7 @@ from django.utils.translation import gettext_lazy, ngettext
 
 from apps.common.country_text import with_article
 from apps.common.counts import join_words, local_prices_text, starts_text
+from apps.common.data_text import local_text
 from apps.common.number_text import group_thousands
 from apps.countries.theme_profiles import country_theme_key
 from apps.culture.models import CulturalProfile
@@ -205,10 +206,10 @@ def _payment(scenario: SavedScenario) -> Component | None:
     tips = [
         {"label": label, "text": text.strip()}
         for label, text in (
-            (_("Cards"), profile.payment_customs),
-            (_("Cash"), profile.cash_usage),
-            (_("Tipping"), profile.tipping),
-            (_("Cash machines"), profile.atm_notes),
+            (_("Cards"), local_text(profile.payment_customs)),
+            (_("Cash"), local_text(profile.cash_usage)),
+            (_("Tipping"), local_text(profile.tipping)),
+            (_("Cash machines"), local_text(profile.atm_notes)),
         )
         if text.strip()
     ][:2]

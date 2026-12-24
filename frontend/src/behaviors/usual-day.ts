@@ -1,3 +1,4 @@
+import { t } from "../messages.ts";
 /** Remembers one ordinary day in this browser: a few counts and the home city, never a price. */
 export const USUAL_DAY_KEY = "cultural-currency:usual-day:v1";
 const COUNTS = ["coffee", "lunch", "burger", "rides", "groceries", "taxi", "museum"] as const;
@@ -124,9 +125,9 @@ export function enhanceUsualDay(): void {
   memory.querySelector("[data-usual-day-forget]")?.addEventListener("click", () => {
     try {
       storage?.removeItem(USUAL_DAY_KEY);
-      memory.textContent = "Forgotten. This page still shows the day you opened.";
+      memory.textContent = t("Forgotten. This page still shows the day you opened.");
     } catch {
-      memory.textContent = "This browser did not let us forget the day.";
+      memory.textContent = t("This browser did not let us forget the day.");
     }
   });
 }

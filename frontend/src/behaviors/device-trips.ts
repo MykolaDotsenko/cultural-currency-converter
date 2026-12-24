@@ -1,4 +1,5 @@
 import { localPath } from "../language";
+import { t } from "../messages";
 import {
   DEVICE_TRIPS_KEY,
   MAX_DEVICE_TRIPS,
@@ -10,7 +11,7 @@ import {
 import { TRIP_DRAFT_KEY } from "./trip-draft-store";
 import { draftCards, prefillFromDraft } from "./trip-drafts";
 
-const OFFLINE = "We could not reach the server. Your trips are still on this device.";
+const offline = () => t("We could not reach the server. Your trips are still on this device.");
 
 class TripError extends Error {}
 
@@ -24,16 +25,16 @@ async function post(url: string, body: BodyInit, headers: HeadersInit): Promise<
       body,
     });
   } catch {
-    throw new TripError(OFFLINE);
+    throw new TripError(offline());
   }
   const data: unknown = await response.json().catch(() => null);
   if (response.ok && data !== null) return data;
   const message = (data as { error?: { message?: unknown } } | null)?.error?.message;
-  throw new TripError(typeof message === "string" ? message : OFFLINE);
+  throw new TripError(typeof message === "string" ? message : offline());
 }
 
 function reason(error: unknown): string {
-  return error instanceof TripError ? error.message : OFFLINE;
+  return error instanceof TripError ? error.message : offline();
 }
 
 function wireForm(form: HTMLFormElement): void {
@@ -45,8 +46,8 @@ function wireForm(form: HTMLFormElement): void {
   if (stored !== "ok") {
     status.prepend(
       stored === "invalid"
-        ? "The trips saved in this browser are damaged, so a new one cannot be added. "
-        : "This browser does not allow saving on the device. ",
+        ? `${t("The trips saved in this browser are damaged, so a new one cannot be added.")} `
+        : `${t("This browser does not allow saving on the device.")} `,
     );
     return;
   }
@@ -56,7 +57,10 @@ function wireForm(form: HTMLFormElement): void {
     event.preventDefault();
     const before = readTrips();
     if (before.status === "ok" && before.trips.length >= MAX_DEVICE_TRIPS) {
-      status.textContent = `This browser already keeps ${MAX_DEVICE_TRIPS} trips. Remove one in Saved first.`;
+      status.textContent = t(
+        "This browser already keeps {count} trips. Remove one in Saved first.",
+        { count: MAX_DEVICE_TRIPS },
+      );
       return;
     }
     button.disabled = true;
@@ -65,13 +69,13 @@ function wireForm(form: HTMLFormElement): void {
         const { id, token } = data as StoredTrip;
         const latest = readTrips();
         if (latest.status !== "ok" || !writeTrips([{ id, token }, ...latest.trips])) {
-          throw new TripError("This browser has no room left to save the trip.");
+          throw new TripError(t("This browser has no room left to save the trip."));
         }
         const link = document.createElement("a");
         link.href = form.dataset.savedUrl ?? localPath("/saved/");
-        link.textContent = "Open it in Saved";
-        status.replaceChildren("Trip saved on this device. ", link, ".");
-        button.textContent = "Saved";
+        link.textContent = t("Open it in Saved");
+        status.replaceChildren(`${t("Trip saved on this device.")} `, link, ".");
+        button.textContent = t("Saved");
         link.focus();
       })
       .catch((error: unknown) => {
@@ -126,12 +130,12 @@ function wireSection(section: HTMLElement): void {
         });
     });
     element.querySelector("[data-device-trip-remove]")?.addEventListener("click", () => {
-      if (!window.confirm("Remove this trip from this browser?")) return;
+      if (!window.confirm(t("Remove this trip from this browser?"))) return;
       if (!removeTrips(new Set([trip.id]))) {
-        say("The trip could not be removed.");
+        say(t("The trip could not be removed."));
         return;
       }
-      removed(element, "Trip removed from this device.");
+      removed(element, t("Trip removed from this device."));
     });
     return element;
   };
@@ -161,7 +165,7 @@ function wireSection(section: HTMLElement): void {
       template,
       plannerUrl,
       say,
-      onRemoved: (element) => removed(element, "Draft removed from this device."),
+      onRemoved: (element) => removed(element, t("Draft removed from this device.")),
     });
   };
 
@@ -172,8 +176,8 @@ function wireSection(section: HTMLElement): void {
     let drawn: HTMLElement[] = [];
     let problem = {
       ok: "",
-      invalid: "The trips saved in this browser could not be read.",
-      unavailable: "This browser does not allow saving. Sign in to keep trips in an account.",
+      invalid: t("The trips saved in this browser could not be read."),
+      unavailable: t("This browser does not allow saving. Sign in to keep trips in an account."),
     }[state];
     if (trips.length > 0) {
       empty.hidden = true;
@@ -210,7 +214,13 @@ function wireSection(section: HTMLElement): void {
           }
           move.disabled = false;
           return draw().then(() =>
-            say(`${moved.length} of ${trips.length} trips moved. The rest stay here: ${problem}`),
+            say(
+              t("{moved} of {total} trips moved. The rest stay here: {problem}", {
+                moved: moved.length,
+                total: trips.length,
+                problem,
+              }),
+            ),
           );
         })
         .catch((error: unknown) => {

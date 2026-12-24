@@ -4,6 +4,7 @@ from datetime import date
 
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET
 
 from apps.exchange.forms import RATE_MODE_HISTORICAL
@@ -51,14 +52,14 @@ def picker_options_view(request: HttpRequest) -> HttpResponse:
         meta = (
             f"{option.country_code} · {option.currency_code}"
             if option.country_context
-            else "Currency only"
+            else _("Currency only")
         )
         current_selection = (
             option.country_code == preferred_country_code
             and option.currency_code == preferred_currency_code
         )
         if current_selection:
-            meta = f"Current selection · {meta}"
+            meta = _("Current selection · %(meta)s") % {"meta": meta}
         if option.historical:
             meta += " · Historical"
 

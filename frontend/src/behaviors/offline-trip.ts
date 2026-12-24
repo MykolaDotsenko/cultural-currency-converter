@@ -1,4 +1,5 @@
 import { barePath } from "../language";
+import { t } from "../messages";
 
 const PRIVATE_TRIP_CACHE = "cultural-currency-private-trip-v1";
 const OFFLINE_TRIP_STORAGE_KEY = "cultural-currency.offline-trips.v1";
@@ -116,7 +117,7 @@ function updateStatus(control: OfflineTripControl, message: string, tone: string
 
 function setButtons(control: OfflineTripControl, saved: boolean, refresh: boolean): void {
   control.saveButton.hidden = false;
-  control.saveButton.textContent = refresh ? "Refresh offline copy" : "Save trip for offline";
+  control.saveButton.textContent = refresh ? t("Refresh offline copy") : t("Save trip for offline");
   control.removeButton.hidden = !saved;
 }
 
@@ -141,7 +142,7 @@ async function refreshControlState(control: OfflineTripControl, storage: Storage
       );
     }
     setButtons(control, false, false);
-    updateStatus(control, "Not saved on this device yet.", "neutral");
+    updateStatus(control, t("Not saved on this device yet."), "neutral");
     return;
   }
 
@@ -149,7 +150,7 @@ async function refreshControlState(control: OfflineTripControl, storage: Storage
     setButtons(control, true, true);
     updateStatus(
       control,
-      "Your trip changed after you saved this copy. Refresh it before you go.",
+      t("Your trip changed after you saved this copy. Refresh it before you go."),
       "warning",
     );
     return;
@@ -160,8 +161,8 @@ async function refreshControlState(control: OfflineTripControl, storage: Storage
   updateStatus(
     control,
     aged
-      ? "Saved on this device more than a day ago. Refresh it before you go."
-      : "Saved on this device. It is a copy and does not update itself.",
+      ? t("Saved on this device more than a day ago. Refresh it before you go.")
+      : t("Saved on this device. It is a copy and does not update itself."),
     aged ? "warning" : "feedback",
   );
 }
@@ -169,7 +170,7 @@ async function refreshControlState(control: OfflineTripControl, storage: Storage
 async function saveSnapshot(control: OfflineTripControl, storage: Storage): Promise<void> {
   control.saveButton.disabled = true;
   control.removeButton.disabled = true;
-  updateStatus(control, "Saving on this device…", "feedback");
+  updateStatus(control, t("Saving on this device…"), "feedback");
 
   try {
     const response = await fetch(control.snapshotUrl, {
@@ -217,7 +218,9 @@ async function saveSnapshot(control: OfflineTripControl, storage: Storage): Prom
   } catch {
     updateStatus(
       control,
-      "Could not save it on this device. Your trip was not changed; you can download a file instead.",
+      t(
+        "Could not save it on this device. Your trip was not changed; you can download a file instead.",
+      ),
       "warning",
     );
   } finally {
@@ -237,11 +240,11 @@ async function removeSnapshot(control: OfflineTripControl, storage: Storage): Pr
       loadMetadata(storage).filter((item) => item.scenarioId !== control.scenarioId),
     );
     setButtons(control, false, false);
-    updateStatus(control, "Offline copy removed from this device.", "feedback");
+    updateStatus(control, t("Offline copy removed from this device."), "feedback");
   } catch {
     updateStatus(
       control,
-      "Could not remove the offline copy. Try again before you share this device.",
+      t("Could not remove the offline copy. Try again before you share this device."),
       "warning",
     );
   } finally {
@@ -254,7 +257,7 @@ function parseControl(root: HTMLElement): OfflineTripControl | null {
   const scenarioId = root.dataset.offlineTripScenarioId ?? "";
   const snapshotUrl = root.dataset.offlineTripSnapshotUrl ?? "";
   const detailUrl = root.dataset.offlineTripDetailUrl ?? "";
-  const destination = (root.dataset.offlineTripDestination ?? "Saved trip").slice(0, 120);
+  const destination = (root.dataset.offlineTripDestination ?? t("Saved trip")).slice(0, 120);
   const revision = root.dataset.offlineTripRevision ?? "";
   const status = root.querySelector<HTMLElement>("[data-offline-trip-status]");
   const saveButton = root.querySelector<HTMLButtonElement>("[data-offline-trip-save]");
@@ -299,7 +302,7 @@ export function enhanceOfflineTripControls(): void {
     if (!storage || !cacheSupported || !serviceWorkerSupported) {
       updateStatus(
         control,
-        "This browser cannot keep an offline copy. Download a file instead.",
+        t("This browser cannot keep an offline copy. Download a file instead."),
         "warning",
       );
       continue;
@@ -312,7 +315,7 @@ export function enhanceOfflineTripControls(): void {
       void removeSnapshot(control, storage);
     });
 
-    updateStatus(control, "Checking this device…", "neutral");
+    updateStatus(control, t("Checking this device…"), "neutral");
     void ensureServiceWorkerReady().then((ready) => {
       if (ready) {
         void refreshControlState(control, storage);
@@ -320,7 +323,7 @@ export function enhanceOfflineTripControls(): void {
       }
       updateStatus(
         control,
-        "Offline app storage could not start. Use the portable HTML pack instead.",
+        t("Offline app storage could not start. Use the portable HTML pack instead."),
         "warning",
       );
     });

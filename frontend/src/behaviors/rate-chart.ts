@@ -7,6 +7,7 @@ import {
   PointElement,
   Tooltip,
 } from "chart.js";
+import { t } from "../messages";
 
 Chart.register(CategoryScale, LinearScale, PointElement, LineElement, LineController, Tooltip);
 
@@ -132,7 +133,11 @@ function renderRateChart(canvas: HTMLCanvasElement): void {
             callbacks: {
               title: (items) => items[0]?.label ?? "",
               label: (context) =>
-                `${payload.quoteCurrency} per ${payload.baseCurrency}: ${context.formattedValue}`,
+                t("{quote} per {base}: {value}", {
+                  quote: payload.quoteCurrency,
+                  base: payload.baseCurrency,
+                  value: context.formattedValue,
+                }),
             },
           },
         },
@@ -172,14 +177,19 @@ function renderRateChart(canvas: HTMLCanvasElement): void {
     if (status) {
       status.textContent =
         payload.selectedIndex === null
-          ? "Visual chart ready. The selected exact observation is not represented by this aggregated series; use the table and summary for exact semantics."
-          : "Visual chart ready. The selected historical observation is marked on the line; the table contains the same series data.";
+          ? t(
+              "Visual chart ready. The selected exact observation is not represented by this aggregated series; use the table and summary for exact semantics.",
+            )
+          : t(
+              "Visual chart ready. The selected historical observation is marked on the line; the table contains the same series data.",
+            );
     }
   } catch {
     canvas.hidden = true;
     if (status) {
-      status.textContent =
-        "Visual chart is unavailable. The historical summary and data table remain available.";
+      status.textContent = t(
+        "Visual chart is unavailable. The historical summary and data table remain available.",
+      );
       status.classList.remove("qa-visually-hidden");
     }
   }

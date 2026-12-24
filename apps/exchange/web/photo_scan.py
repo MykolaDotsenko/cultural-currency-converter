@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 from django import forms
 from django.http import HttpRequest
+from django.utils.translation import gettext as _
 
 from apps.exchange.ai_quota import AIQuotaRefusal, AIQuotaSurface, consume_ai_quota
 from apps.exchange.camera import MAX_CAMERA_UPLOAD_BYTES, CameraImageError, CameraNoAmountFound
@@ -24,8 +25,8 @@ CameraServiceFactory = Callable[[], CameraExtractionService]
 class CameraUploadForm(forms.Form):
     # Without `capture` a phone offers both the camera and the pictures it already holds.
     image = forms.FileField(
-        label="Photo or screenshot",
-        error_messages={"required": "Choose a photo first."},
+        label=_("Photo or screenshot"),
+        error_messages={"required": _("Choose a photo first.")},
         widget=forms.ClearableFileInput(
             attrs={"accept": "image/jpeg,image/png,image/webp", "class": "qa-file-input"}
         ),
@@ -34,13 +35,13 @@ class CameraUploadForm(forms.Form):
     def clean_image(self):
         image = self.cleaned_data["image"]
         if image.size <= 0:
-            raise forms.ValidationError("Choose an image to scan.")
+            raise forms.ValidationError(_("Choose an image to scan."))
         if image.size > MAX_CAMERA_UPLOAD_BYTES:
-            raise forms.ValidationError("Image is too large. Use an image up to 8 MiB.")
+            raise forms.ValidationError(_("Image is too large. Use an image up to 8 MiB."))
 
         content_type = str(getattr(image, "content_type", "") or "").split(";", 1)[0].lower()
         if content_type not in {"image/jpeg", "image/png", "image/webp"}:
-            raise forms.ValidationError("Use a JPEG, PNG or WebP image.")
+            raise forms.ValidationError(_("Use a JPEG, PNG or WebP image."))
         return image
 
 

@@ -5,7 +5,6 @@ from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404
 from django.template.loader import render_to_string
 from django.utils.text import slugify
-from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
@@ -35,11 +34,11 @@ def _owned_offline_scenario(request: HttpRequest, scenario_id: int) -> SavedScen
 
 
 def _offline_security_headers(response: HttpResponse) -> HttpResponse:
-    response["Cache-Control"] = _("private, no-store")
+    response["Cache-Control"] = "private, no-store"
     response["Pragma"] = "no-cache"
-    response["X-Robots-Tag"] = _("noindex, nofollow")
+    response["X-Robots-Tag"] = "noindex, nofollow"
     response["Referrer-Policy"] = "no-referrer"
-    response["Content-Security-Policy"] = _(
+    response["Content-Security-Policy"] = (
         "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
     )
     return response
@@ -66,10 +65,8 @@ def download_offline_destination_pack(
     destination_slug = slugify(pack.destination_label) or "destination"
     filename = f"cultural-currency-{destination_slug}-offline-{pack.context_as_of.isoformat()}.html"
 
-    response = HttpResponse(body, content_type=_("text/html; charset=utf-8"))
-    response["Content-Disposition"] = _('attachment; filename="%(filename)s"') % {
-        "filename": filename
-    }
+    response = HttpResponse(body, content_type="text/html; charset=utf-8")
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
     return _offline_security_headers(response)
 
 
@@ -99,7 +96,7 @@ def offline_trip_snapshot(
         },
         request=request,
     )
-    response = HttpResponse(body, content_type=_("text/html; charset=utf-8"))
+    response = HttpResponse(body, content_type="text/html; charset=utf-8")
     response["X-Cultural-Currency-Offline-Snapshot"] = str(OFFLINE_TRIP_SNAPSHOT_VERSION)
     response["X-Cultural-Currency-Snapshot-Revision"] = revision
     response["X-Cultural-Currency-Snapshot-Generated-At"] = pack.generated_at.isoformat()

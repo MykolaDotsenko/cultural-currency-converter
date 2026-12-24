@@ -1,33 +1,51 @@
 from __future__ import annotations
 
+import re
 from decimal import Decimal
+
+from apps.common.language import page_language
+
+_PLAIN_NUMBER = re.compile(r"-?\d+(?:\.\d+)?")
+
+
+def _local_point(text: str) -> str:
+    """Ukrainian writes 12,50 where English writes 12.50."""
+
+    return text.replace(".", ",") if page_language() == "uk" else text
 
 
 def group_thousands(text: str) -> str:
-    """Separate thousands with a no-break space once a plain number has five integer digits.
+    """Write a plain number the way the page's language does.
 
-    A space is never mistaken for a decimal separator, and the amount fields accept it back.
-    Anything that is not a plain decimal number is returned unchanged.
+    Thousands get a no-break space once a number has five integer digits: a space is never
+    mistaken for a decimal separator, and the amount fields accept it back. Anything that is not
+    a plain decimal number is returned unchanged.
     """
 
+    if not text.isascii() or not _PLAIN_NUMBER.fullmatch(text):
+        return text
     integer, separator, fraction = text.partition(".")
     sign = "-" if integer.startswith("-") else ""
     digits = integer.removeprefix("-")
-    if not (digits.isascii() and digits.isdigit()) or len(digits) < 5:
-        return text
-    return sign + f"{int(digits):,}".replace(",", "\u00a0") + separator + fraction
+    if len(digits) >= 5:
+        digits = f"{int(digits):,}".replace(",", "\u00a0")
+    return _local_point(sign + digits + separator + fraction)
 
 
-def plain_amount(value: Decimal) -> str:
-    """Write a stored amount as people do: "100", "100.50", never "100.500000000000"."""
+def bare_amount(value: Decimal) -> str:
+    """The amount for an address or a field that a program reads: the same in every language."""
 
     text = format(value, "f")
     if "." in text:
         text = text.rstrip("0").rstrip(".")
     integer, _, fraction = text.partition(".")
-    if len(fraction) == 1:
-        text = f"{integer}.{fraction}0"
-    return group_thousands(text)
+    return f"{integer}.{fraction}0" if len(fraction) == 1 else text
+
+
+def plain_amount(value: Decimal) -> str:
+    """Write a stored amount as people do: "100", "100.50", never "100.500000000000"."""
+
+    return group_thousands(bare_amount(value))
 
 
 def shorten_rate(value: Decimal) -> str:
@@ -41,4 +59,4 @@ def shorten_rate(value: Decimal) -> str:
     # Whole digits always stay: a large rate loses only its decimals.
     places = max(0, 5 - value.adjusted())
     text = format(round(value, places), "f")
-    return text.rstrip("0").rstrip(".") if "." in text else text
+    return _local_point(text.rstrip("0").rstrip(".") if "." in text else text)

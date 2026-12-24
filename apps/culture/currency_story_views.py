@@ -10,6 +10,7 @@ from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET
 
 from apps.countries.models import Currency
@@ -87,6 +88,6 @@ def currency_story(request: HttpRequest, currency_code: str) -> HttpResponse:
             "url": request.build_absolute_uri(
                 reverse("currency_picture", kwargs={"currency_code": code})
             ),
-            "alt": f"The story of the {stories.name}",
+            "alt": _("The story of the %(name)s") % {"name": stories.name},
         }
     return render(request, "pages/currency_story.html", context)

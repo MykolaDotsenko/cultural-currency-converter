@@ -10,6 +10,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date
 
+from apps.common.data_text import local_text
+
 
 @dataclass(frozen=True, slots=True)
 class TravelNotice:
@@ -56,4 +58,4 @@ def may_be_suggested(country_code: str) -> bool:
 
 def holidays_note(country_code: str) -> str:
     notice = travel_notice_for(country_code)
-    return notice.holidays if notice else ""
+    return local_text(notice.holidays) if notice else ""

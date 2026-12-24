@@ -9,6 +9,7 @@ from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 from django.shortcuts import render
 from django.urls import reverse
 from django.utils.cache import patch_cache_control
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods
 
 from apps.accounts.preferences import home_currency_code
@@ -92,7 +93,7 @@ def quick_phrase_view(
         phrase = str(request.POST.get("phrase") or "").strip()
         try:
             if len(phrase) > MAX_PHRASE_LENGTH:
-                raise QuickPhraseUnclear("Keep it short, such as 100 euros in Tokyo.")
+                raise QuickPhraseUnclear(_("Keep it short, such as 100 euros in Tokyo."))
             url = question_address(
                 request, phrase, gateway_factory=latest_gateway_factory
             ) or _conversion_url(phrase, home_currency=_home_currency(request))

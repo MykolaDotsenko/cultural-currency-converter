@@ -8,6 +8,7 @@ from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 
 from apps.common.country_text import in_place, of_place
+from apps.common.data_text import local_text
 from apps.common.date_text import date_range_text
 from apps.countries.models import City, Country
 from apps.countries.travel_notice import holidays_note
@@ -103,7 +104,7 @@ def build_trip_holidays(scenario: SavedScenario, *, as_of: date) -> dict[str, ob
     ]
     rows = [
         {
-            "label": item.name,
+            "label": local_text(item.name),
             "note": item.note,
             "value": date_range_text(item.date, item.end_date, month="M")
             if item.end_date

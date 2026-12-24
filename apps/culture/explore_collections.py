@@ -10,6 +10,7 @@ from django.utils.translation import gettext as _
 
 from apps.common.country_text import country_in_sentence, local_name
 from apps.common.counts import join_words
+from apps.common.data_text import local_text
 from apps.countries.models import CountryCurrency
 from apps.countries.travel_notice import may_be_suggested
 from apps.culture.city_profile import build_city_money_profile
@@ -145,13 +146,9 @@ def _city_profile_items(
                 key=f"city:{profile.country_code}:{profile.city_slug}",
                 title=profile.scope_label,
                 summary=(
-                    _(
-                        "%(direct_price_count)s everyday price%(else)s checked in this city, in "
-                        "%(currency_code)s."
-                    )
+                    _("Everyday prices checked in this city: %(count)s, in %(currency_code)s.")
                     % {
-                        "direct_price_count": profile.direct_price_count,
-                        "else": "s" if profile.direct_price_count != 1 else "",
+                        "count": profile.direct_price_count,
                         "currency_code": profile.currency_code,
                     }
                 ),
@@ -203,8 +200,8 @@ def _story_items(*, as_of: date, limit: int) -> tuple[ExploreCollectionItem, ...
         items.append(
             ExploreCollectionItem(
                 key=f"story:{moment.pk}",
-                title=moment.title,
-                summary=moment.summary,
+                title=local_text(moment.title),
+                summary=local_text(moment.summary),
                 country_codes=tuple(
                     sorted({iso2 for row in currencies for iso2 in places.get(row.pk, ())})
                 ),
@@ -257,7 +254,7 @@ def _payment_items(*, as_of: date, limit: int) -> tuple[ExploreCollectionItem, .
             ExploreCollectionItem(
                 key=f"payment:{profile.country.iso2}",
                 title=profile.country.name,
-                summary=profile.summary.strip() or _("How to pay by card and cash."),
+                summary=local_text(profile.summary.strip()) or _("How to pay by card and cash."),
                 country_codes=(profile.country.iso2,),
                 currency_codes=(link.currency.code,),
                 reviewed_on=profile.verified_at.date(),

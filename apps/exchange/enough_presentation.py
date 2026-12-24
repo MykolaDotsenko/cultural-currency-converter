@@ -12,7 +12,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
 from apps.common.counts import days_text, join_words, people_text, such_days_text
-from apps.common.number_text import plain_amount
+from apps.common.number_text import bare_amount, plain_amount
 from apps.countries.models import Currency
 from apps.countries.scene_presentation import city_scene_component, country_scene_component
 from apps.countries.share_picture import DEFAULT_INK, SharePicture
@@ -108,14 +108,14 @@ def enough_url(
     name: str = "is_it_enough",
 ) -> str:
     query: dict[str, object] = {
-        "amount": plain_amount(amount).replace("\u00a0", ""),
+        "amount": bare_amount(amount),
         "currency": currency_code,
         "there": there,
         "days": days,
         "people": people,
     }
     if aside:
-        query["aside"] = plain_amount(aside).replace("\u00a0", "")
+        query["aside"] = bare_amount(aside)
     if day is not None:
         query |= day.counts
     return f"{reverse(name)}?{urlencode(query)}"

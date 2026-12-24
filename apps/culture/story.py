@@ -8,6 +8,7 @@ from django.utils.translation import gettext as _
 
 from apps.common.country_text import in_place, local_name, of_place
 from apps.common.counts import join_words
+from apps.common.data_text import local_text
 from apps.culture.currency_stories import (
     CurrencyStories,
     currency_stories,
@@ -277,8 +278,8 @@ def _moment_chapter(moment: StoryMoment) -> StoryChapter:
     return StoryChapter(
         kind="historical_moment",
         label=_("Sourced money history"),
-        title=moment.title,
-        body=moment.summary,
+        title=local_text(moment.title),
+        body=local_text(moment.summary),
         source_refs=(
             StorySourceRef(
                 label=moment.source_name,
@@ -319,13 +320,13 @@ def _range_text(start: date | None, end: date | None) -> str:
         if start == end:
             return _(" on %(date_format)s") % {"date_format": date_format(start, "j M Y")}
         return _(" from %(date_format)s until %(date_format_2)s") % {
-            "date_format": date_format(start, "j F Y"),
-            "date_format_2": date_format(end, "j F Y"),
+            "date_format": date_format(start, "j E Y"),
+            "date_format_2": date_format(end, "j E Y"),
         }
     if start:
-        return _(" since %(date_format)s") % {"date_format": date_format(start, "j F Y")}
+        return _(" since %(date_format)s") % {"date_format": date_format(start, "j E Y")}
     if end:
-        return _(" until %(date_format)s") % {"date_format": date_format(end, "j F Y")}
+        return _(" until %(date_format)s") % {"date_format": date_format(end, "j E Y")}
     return ""
 
 
@@ -345,7 +346,7 @@ def _format_temporal_date(value: date, *, precision: str) -> str:
     if precision == StoryDatePrecision.YEAR:
         return str(value.year)
     if precision == StoryDatePrecision.MONTH:
-        return value.strftime("%B %Y")
+        return date_format(value, "F Y")
     if precision == StoryDatePrecision.ERA:
         return str(value.year)
     return date_format(value, "j M Y")

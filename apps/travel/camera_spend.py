@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from django.utils.translation import gettext as _
+
 from apps.exchange.camera import CameraTokenError, load_confirmed_camera_amount_token
 from apps.travel.camera_scope import camera_scope_for_scenario
 from apps.travel.models import (
@@ -31,15 +33,17 @@ def record_confirmed_camera_spend(
     """
 
     if scenario.pk is None:
-        raise CameraSpendHandoffError("Saved scenario must exist before Camera spend can be added.")
+        raise CameraSpendHandoffError(
+            _("Saved scenario must exist before Camera spend can be added.")
+        )
     if scenario.kind != SavedScenarioKind.BUDGET:
-        raise CameraSpendHandoffError("Camera-confirmed spend requires a saved budget scenario.")
+        raise CameraSpendHandoffError(_("Camera-confirmed spend requires a saved budget scenario."))
 
     token = confirmed_camera_token.strip()
     if not token:
-        raise CameraSpendHandoffError("Confirmed camera amount token is missing.")
+        raise CameraSpendHandoffError(_("Confirmed camera amount token is missing."))
     if len(token) > MAX_CONFIRMED_CAMERA_TOKEN_LENGTH:
-        raise CameraSpendHandoffError("Confirmed camera amount token is invalid.")
+        raise CameraSpendHandoffError(_("Confirmed camera amount token is invalid."))
 
     scope = camera_scope_for_scenario(scenario.pk)
     try:
@@ -53,7 +57,7 @@ def record_confirmed_camera_spend(
     destination_currency = scenario.destination_currency.code
     if snapshot.currency_code != destination_currency:
         raise CameraSpendHandoffError(
-            "Confirmed camera amount currency does not match this saved trip."
+            _("Confirmed camera amount currency does not match this saved trip.")
         )
 
     submission_key = snapshot.confirmation_id

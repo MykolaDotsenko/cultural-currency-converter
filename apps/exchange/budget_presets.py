@@ -7,6 +7,7 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Prefetch
+from django.utils.translation import gettext as _
 
 from apps.accounts.models import BudgetPreset, BudgetPresetItem
 from apps.exchange.budget import (
@@ -59,7 +60,7 @@ def budget_presets_for_categories(
 
 def budget_preset_for_user(user, *, preset_id: int) -> BudgetPreset:
     if not user.is_authenticated:
-        raise BudgetPresetError("Authentication is required to use a saved budget preset.")
+        raise BudgetPresetError(_("Authentication is required to use a saved budget preset."))
 
     try:
         return (
@@ -73,7 +74,7 @@ def budget_preset_for_user(user, *, preset_id: int) -> BudgetPreset:
             .get()
         )
     except BudgetPreset.DoesNotExist as exc:
-        raise BudgetPresetError("This saved budget preset is no longer available.") from exc
+        raise BudgetPresetError(_("This saved budget preset is no longer available.")) from exc
 
 
 def upsert_budget_preset(
@@ -85,13 +86,13 @@ def upsert_budget_preset(
     categories: Iterable[BudgetCategoryAssumption],
 ) -> BudgetPreset:
     if not user.is_authenticated:
-        raise BudgetPresetError("Authentication is required to save a budget preset.")
+        raise BudgetPresetError(_("Authentication is required to save a budget preset."))
 
     normalized_name = " ".join(name.split())
     if not normalized_name:
-        raise BudgetPresetError("Enter a name for this budget preset.")
+        raise BudgetPresetError(_("Enter a name for this budget preset."))
     if len(normalized_name) > 80:
-        raise BudgetPresetError("Budget preset name must be 80 characters or fewer.")
+        raise BudgetPresetError(_("Budget preset name must be 80 characters or fewer."))
 
     try:
         assumptions = BudgetAssumptions(
@@ -110,7 +111,8 @@ def upsert_budget_preset(
         if preset is None:
             if BudgetPreset.objects.filter(user=user).count() >= MAX_BUDGET_PRESETS:
                 raise BudgetPresetError(
-                    f"You can save at most {MAX_BUDGET_PRESETS} budget presets."
+                    _("You can save at most %(max_budget_presets)s budget presets.")
+                    % {"max_budget_presets": MAX_BUDGET_PRESETS}
                 )
             preset = BudgetPreset(user=user, name=normalized_name)
 
@@ -149,9 +151,9 @@ def upsert_budget_preset(
 
 def delete_budget_preset(user, *, preset_id: int) -> bool:
     if not user.is_authenticated:
-        raise BudgetPresetError("Authentication is required to delete a budget preset.")
+        raise BudgetPresetError(_("Authentication is required to delete a budget preset."))
 
-    deleted, _ = BudgetPreset.objects.filter(pk=preset_id, user=user).delete()
+    deleted, _models = BudgetPreset.objects.filter(pk=preset_id, user=user).delete()
     return bool(deleted)
 
 
@@ -189,4 +191,4 @@ def _validation_message(exc: ValidationError) -> str:
                 return str(messages[0])
     if exc.messages:
         return str(exc.messages[0])
-    return "Budget preset validation failed."
+    return _("Budget preset validation failed.")

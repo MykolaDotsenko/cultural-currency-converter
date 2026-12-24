@@ -12,6 +12,7 @@ from django.utils.translation import gettext_lazy
 
 from apps.common.country_text import country_in_sentence, in_place
 from apps.common.counts import times_text
+from apps.common.data_text import local_text
 from apps.countries.scene_presentation import country_scene_component
 from apps.countries.theme_profiles import country_theme_key
 from apps.culture.money_history import MONEY_COUNTRIES, CurrencyEra, MoneyCountry
@@ -92,7 +93,7 @@ def default_destination(home: str) -> str:
 
 def daily_trip_component(day: date) -> dict[str, object]:
     trip = daily_trip(day)
-    return _question_component(trip) | {"date": date_format(day, "j F")}
+    return _question_component(trip) | {"date": date_format(day, "j E")}
 
 
 def friend_question_component(trip: TimeTrip) -> dict[str, object] | None:
@@ -186,14 +187,14 @@ def build_trip_component(trip: TimeTrip, *, to: str, guess: int | None) -> dict[
             chart | {"slots": [slot | {"url": link(slot["year"])} for slot in chart["slots"]]}
             for chart in build_price_line(trip)
         ],
-        "today_money": today_era.plural,
+        "today_money": local_text(today_era.plural),
         "marker_text": estimate_text(trip.amount_now / trip.price_factor, today_era),
         "table": [
             {"year": year, "price": estimate_text(amount_in_year(trip, year), country.era(year))}
             for year in [*decade_stops(trip), trip.today_year]
         ],
         "money": _money(country, trip.year, era, trip.amount_then),
-        "caution": country.caution if trip.year < country.caution_before else "",
+        "caution": local_text(country.caution) if trip.year < country.caution_before else "",
         "burger": _burger(trip),
         "yardstick": _yardstick(trip),
         "income": _income(trip),
@@ -274,7 +275,7 @@ def _income(trip: TimeTrip) -> dict[str, str] | None:
     else:
         insight = _("The same shopping took about the same share of income then.")
     return {
-        "then": _("%(then)s\u2019s income per person") % {"then": then}
+        "then": _("%(then)s’s income per person") % {"then": then}  # noqa: RUF001
         if (then := income_time_text(view.days_then)) and view.days_then < Decimal("0.95")
         else _("%(then)s of income per person") % {"then": then},
         "now": income_time_text(view.days_now),
@@ -306,11 +307,11 @@ def _unchanged_note(country: MoneyCountry, era: CurrencyEra) -> str:
     if era.first_year == year_range(country.iso2)[0]:
         return _("%(place)s has paid in %(plural)s for as long as this record runs.") % {
             "place": capfirst(country_in_sentence(country.name)),
-            "plural": era.plural,
+            "plural": local_text(era.plural),
         }
     return _("People %(place)s have paid with the %(name)s since %(first_year)s.") % {
         "place": in_place(country.place),
-        "name": era.name,
+        "name": local_text(era.name),
         "first_year": era.first_year,
     }
 
@@ -319,15 +320,15 @@ def _money(
     country: MoneyCountry, year: int, era: CurrencyEra, amount_then: Decimal
 ) -> dict[str, object]:
     return {
-        "plural": era.plural,
+        "plural": local_text(era.plural),
         "changed": bool(era.note),
-        "note": era.note or _unchanged_note(country, era),
+        "note": local_text(era.note) or _unchanged_note(country, era),
         "source_label": era.source_label,
         "source_url": era.source_url,
         "spelled": shilling_text(amount_then) if era.shillings else "",
         "eras": [
             {
-                "name": item.name,
+                "name": local_text(item.name),
                 "years": f"{item.first_year}–{item.last_year or _('today')}",
                 "current": item is era,
             }

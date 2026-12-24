@@ -15,6 +15,7 @@ from django.urls import reverse
 from django.utils.formats import date_format
 from django.utils.translation import gettext_lazy
 
+from apps.common.data_text import local_text
 from apps.countries.models import CountryCurrency, Currency
 from apps.culture.models import StoryDatePrecision, StoryMoment, StoryMomentCategory
 from apps.culture.provenance import is_valid_provenance_url
@@ -39,32 +40,32 @@ _PART_LABELS = {
 
 # How people say it in a sentence: "the story of the yen".
 SPOKEN_NAMES: dict[str, str] = {
-    "AED": gettext_lazy("UAE dirham"),
-    "AUD": gettext_lazy("Australian dollar"),
+    "AED": "UAE dirham",
+    "AUD": "Australian dollar",
     "BRL": "real",
-    "CAD": gettext_lazy("Canadian dollar"),
-    "CHF": gettext_lazy("Swiss franc"),
+    "CAD": "Canadian dollar",
+    "CHF": "Swiss franc",
     "CNY": "yuan",
-    "CZK": gettext_lazy("Czech koruna"),
-    "DKK": gettext_lazy("Danish krone"),
+    "CZK": "Czech koruna",
+    "DKK": "Danish krone",
     "EUR": "euro",
     "FIM": "markka",
-    "FRF": gettext_lazy("French franc"),
+    "FRF": "French franc",
     "GBP": "pound",
     "IDR": "rupiah",
-    "INR": gettext_lazy("Indian rupee"),
+    "INR": "Indian rupee",
     "JPY": "yen",
     "KRW": "won",
-    "MXN": gettext_lazy("Mexican peso"),
-    "NOK": gettext_lazy("Norwegian krone"),
-    "NZD": gettext_lazy("New Zealand dollar"),
+    "MXN": "Mexican peso",
+    "NOK": "Norwegian krone",
+    "NZD": "New Zealand dollar",
     "PLN": "złoty",
-    "SEK": gettext_lazy("Swedish krona"),
-    "SGD": gettext_lazy("Singapore dollar"),
+    "SEK": "Swedish krona",
+    "SGD": "Singapore dollar",
     "THB": "baht",
-    "TRY": gettext_lazy("Turkish lira"),
+    "TRY": "Turkish lira",
     "UAH": "hryvnia",
-    "USD": gettext_lazy("US dollar"),
+    "USD": "US dollar",
     "ZAR": "rand",
 }
 
@@ -141,9 +142,9 @@ def _sources(moment: StoryMoment) -> tuple[StorySource, ...]:
 def _story(part: StoryPart, moment: StoryMoment) -> CurrencyStory:
     return CurrencyStory(
         part=part,
-        label=_PART_LABELS[part],
-        title=moment.title,
-        text=moment.summary,
+        label=str(_PART_LABELS[part]),
+        title=local_text(moment.title),
+        text=local_text(moment.summary),
         year=_year(moment) if part is StoryPart.BEGINNING else "",
         sources=_sources(moment),
         checked=date_format(moment.verified_at, "j M Y") if moment.verified_at else "",

@@ -8,7 +8,7 @@ from decimal import Decimal
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 
-from apps.common.country_text import with_article
+from apps.common.country_text import country_in_sentence, local_name
 from apps.common.number_text import group_thousands, shorten_rate
 from apps.countries.place_photos import chosen_photo
 from apps.countries.share_picture import DEFAULT_INK, PlacePlate, PlacesPicture, PlateLine
@@ -70,13 +70,14 @@ def _money(value: Decimal, minor_units: int) -> str:
 def _short_name(place: SharedPlace) -> str:
     """The city alone, or the country, the way a person asks about it."""
 
-    return place.name.partition(", ")[0] if place.city_slug else with_article(place.name)
+    name = place.name.partition(", ")[0]
+    return local_name(name) if place.city_slug else country_in_sentence(place.name)
 
 
 def _full_name(place: SharedPlace) -> str:
     city, _comma, country = place.name.partition(", ")
     # Singapore, Singapore says it twice.
-    return city if city == country else place.name
+    return local_name(city if city == country else place.name)
 
 
 def _alternatives(names: list[str]) -> str:

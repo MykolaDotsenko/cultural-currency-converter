@@ -76,7 +76,7 @@ def _render_edit(
         },
         status=status,
     )
-    response["X-Robots-Tag"] = _("noindex, nofollow")
+    response["X-Robots-Tag"] = "noindex, nofollow"
     return response
 
 

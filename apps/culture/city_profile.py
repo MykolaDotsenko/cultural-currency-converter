@@ -11,6 +11,7 @@ from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 
 from apps.common.country_text import local_name
+from apps.common.data_text import local_text
 from apps.countries.models import City, CountryCurrency
 from apps.countries.scene_presentation import city_scene_component
 from apps.countries.theme_profiles import country_theme_key
@@ -19,7 +20,7 @@ from apps.culture.calendar import CalendarContext
 from apps.culture.economic import EconomicContext
 from apps.culture.fact_list import build_economic_facts, build_holiday_facts
 from apps.culture.presentation import economic_metric_component, holiday_calendar_component
-from apps.culture.price_list import build_price_groups
+from apps.culture.price_list import build_price_groups, confidence_text
 from apps.culture.price_quality import MAX_PRICE_KINDS
 from apps.culture.services import (
     PaymentContext,
@@ -153,7 +154,7 @@ def _profile_price_component(price: TypicalPriceContext) -> dict[str, object]:
         "is_city_scope": bool(price.city_slug),
         "observed": date_format(price.observed_at, "j M Y"),
         "source_class": price.source_class.replace("_", " ").capitalize(),
-        "confidence": price.confidence.capitalize(),
+        "confidence": confidence_text(price.confidence),
         "source_name": price.source_name,
         "source_url": price.source_url,
     }
@@ -175,14 +176,14 @@ def build_city_money_profile_component(profile: CityMoneyProfile) -> dict[str, o
     payment = None
     if profile.payment is not None:
         rows = (
-            (_("Cards"), profile.payment.payment_customs),
-            (_("Cash"), profile.payment.cash_usage),
-            ("ATMs", profile.payment.atm_notes),
-            (_("Tipping"), profile.payment.tipping),
-            (_("Dynamic currency conversion"), profile.payment.dcc_warning),
+            (_("Cards"), local_text(profile.payment.payment_customs)),
+            (_("Cash"), local_text(profile.payment.cash_usage)),
+            (_("Cash machines"), local_text(profile.payment.atm_notes)),
+            (_("Tipping"), local_text(profile.payment.tipping)),
+            (_("Dynamic currency conversion"), local_text(profile.payment.dcc_warning)),
         )
         payment = {
-            "summary": profile.payment.summary,
+            "summary": local_text(profile.payment.summary),
             "rows": tuple({"label": label, "text": text} for label, text in rows if text.strip()),
             "source_name": profile.payment.source_name,
             "source_url": profile.payment.source_url,

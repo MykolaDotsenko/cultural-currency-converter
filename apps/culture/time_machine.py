@@ -16,6 +16,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 
 from apps.common.counts import about_days_text, about_months_text, about_years_text
+from apps.common.data_text import local_text
 from apps.common.number_text import group_thousands
 from apps.countries.travel_notice import may_be_suggested
 from apps.culture.money_history import (
@@ -273,12 +274,14 @@ def estimate_text(value: Decimal, era: CurrencyEra) -> str:
     amount = rounded(value, minor_units=0 if value >= 20 else era.minor_units)
     if amount == 0:
         smallest = Decimal(1).scaleb(-era.minor_units)
-        return _("under %(amount)s") % {"amount": era.template.format(number_text(smallest))}
-    return era.template.format(number_text(amount))
+        return _("under %(amount)s") % {
+            "amount": local_text(era.template).format(number_text(smallest))
+        }
+    return local_text(era.template).format(number_text(amount))
 
 
 def exact_text(value: Decimal, era: CurrencyEra) -> str:
-    return era.template.format(number_text(value.normalize()))
+    return local_text(era.template).format(number_text(value.normalize()))
 
 
 def ratio_text(value: Decimal) -> str:

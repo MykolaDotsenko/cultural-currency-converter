@@ -7,6 +7,7 @@ from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 
 from apps.common.country_text import in_place
+from apps.common.data_text import local_text
 from apps.common.date_text import date_range_text
 from apps.exchange.domain import ConversionResult
 from apps.exchange.money_context import MoneyContext, MoneyContextState
@@ -118,7 +119,7 @@ def build_paying_tips(
                     kind="payment",
                     title=_("Paying %(country_in_sentence)s")
                     % {"country_in_sentence": in_place(destination.country_name)},
-                    text=summary,
+                    text=local_text(summary),
                     evidence_label=reviewed,
                     evidence_url=payment.source_url,
                 )
@@ -132,7 +133,7 @@ def build_paying_tips(
                 PayingTip(
                     kind="card-terminal",
                     title=_("At the card terminal"),
-                    text=payment.dcc_warning.strip(),
+                    text=local_text(payment.dcc_warning.strip()),
                     evidence_label=reviewed,
                     evidence_url=payment.source_url,
                 )
@@ -153,7 +154,7 @@ def build_paying_tips(
                             "check before you go."
                         )
                         % {
-                            "name": holiday.name,
+                            "name": local_text(holiday.name),
                             "date_range_text": date_range_text(
                                 holiday.date, holiday.end_date, month="M"
                             ),

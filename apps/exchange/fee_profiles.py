@@ -6,6 +6,7 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 
 from apps.accounts.models import PaymentFeeProfile
 from apps.countries.models import Currency
@@ -63,7 +64,7 @@ def fee_profile_for_pair(
     destination_currency_code: str,
 ) -> PaymentFeeProfile:
     if not user.is_authenticated:
-        raise PaymentFeeProfileError("Authentication is required to use a saved fee profile.")
+        raise PaymentFeeProfileError(_("Authentication is required to use a saved fee profile."))
 
     try:
         return PaymentFeeProfile.objects.select_related(
@@ -79,7 +80,7 @@ def fee_profile_for_pair(
         )
     except PaymentFeeProfile.DoesNotExist as exc:
         raise PaymentFeeProfileError(
-            "This saved fee profile is unavailable for the current currency pair."
+            _("This saved fee profile is unavailable for the current currency pair.")
         ) from exc
 
 
@@ -92,17 +93,17 @@ def upsert_payment_fee_profile(
     assumptions: PaymentEstimateAssumptions,
 ) -> PaymentFeeProfile:
     if not user.is_authenticated:
-        raise PaymentFeeProfileError("Authentication is required to save a fee profile.")
+        raise PaymentFeeProfileError(_("Authentication is required to save a fee profile."))
 
     normalized_name = " ".join(name.split())
     if not normalized_name:
-        raise PaymentFeeProfileError("Enter a name for this fee profile.")
+        raise PaymentFeeProfileError(_("Enter a name for this fee profile."))
     if len(normalized_name) > 80:
-        raise PaymentFeeProfileError("Fee profile name must be 80 characters or fewer.")
+        raise PaymentFeeProfileError(_("Fee profile name must be 80 characters or fewer."))
     if not source_currency.is_active or not destination_currency.is_active:
-        raise PaymentFeeProfileError("Fee profiles require active currencies.")
+        raise PaymentFeeProfileError(_("Fee profiles require active currencies."))
     if source_currency.pk == destination_currency.pk:
-        raise PaymentFeeProfileError("Fee profiles require two different currencies.")
+        raise PaymentFeeProfileError(_("Fee profiles require two different currencies."))
     _validate_assumptions(assumptions)
     _validate_fee_precision(
         assumptions.source_fixed_fee,
@@ -127,7 +128,8 @@ def upsert_payment_fee_profile(
         if existing is None:
             if PaymentFeeProfile.objects.filter(user=user).count() >= MAX_PAYMENT_FEE_PROFILES:
                 raise PaymentFeeProfileError(
-                    f"You can save at most {MAX_PAYMENT_FEE_PROFILES} payment fee profiles."
+                    _("You can save at most %(max_payment_fee_profiles)s payment fee profiles.")
+                    % {"max_payment_fee_profiles": MAX_PAYMENT_FEE_PROFILES}
                 )
             profile = PaymentFeeProfile(user=user, name=normalized_name)
         else:
@@ -148,7 +150,7 @@ def upsert_payment_fee_profile(
 
 def delete_payment_fee_profile(user, *, profile_id: int) -> bool:
     if not user.is_authenticated:
-        raise PaymentFeeProfileError("Authentication is required to delete a fee profile.")
+        raise PaymentFeeProfileError(_("Authentication is required to delete a fee profile."))
 
     deleted, _models = PaymentFeeProfile.objects.filter(pk=profile_id, user=user).delete()
     return bool(deleted)
@@ -166,16 +168,26 @@ def _validate_assumptions(assumptions: PaymentEstimateAssumptions) -> None:
     )
     for label, value, upper_bound in values:
         if not isinstance(value, Decimal) or not value.is_finite() or value < 0:
-            raise PaymentFeeProfileError(f"{label} must be a finite non-negative Decimal.")
+            raise PaymentFeeProfileError(
+                _("%(label)s must be a finite non-negative Decimal.") % {"label": label}
+            )
         if value > upper_bound:
-            raise PaymentFeeProfileError(f"{label} exceeds the supported profile limit.")
+            raise PaymentFeeProfileError(
+                _("%(label)s exceeds the supported profile limit.") % {"label": label}
+            )
 
 
 def _validate_fee_precision(value: Decimal, *, minor_units: int, label: str) -> None:
     quantum = Decimal(1).scaleb(-minor_units)
     if value != value.quantize(quantum):
-        unit_label = _("decimal place") if minor_units == 1 else _("decimal places")
-        raise PaymentFeeProfileError(f"{label} supports at most {minor_units} {unit_label}.")
+        raise PaymentFeeProfileError(
+            ngettext(
+                "%(label)s supports at most %(count)s decimal place.",
+                "%(label)s supports at most %(count)s decimal places.",
+                minor_units,
+            )
+            % {"label": label, "count": minor_units}
+        )
 
 
 def _validation_message(exc: ValidationError) -> str:

@@ -91,7 +91,7 @@
                data-scene-country="{{ source.country_code }}"
                aria-labelledby="current-source-title">
         <div class="qa-country-plate">
-          <p class="qa-workspace__role" id="current-source-title">{% translate "Source" %}</p>
+          <p class="qa-workspace__role" id="current-source-title">{% translate "Source" context "where the money comes from" %}</p>
           <div class="qa-selection-fallback"
                data-native-selection="source"
                data-has-errors="{% if form.source_country.errors or form.source_currency.errors %}true{% else %}false{% endif %}">
@@ -351,7 +351,7 @@
                aria-label="{% translate 'Conversion context' %}">
             <div class="qa-bilateral-result__side qa-bilateral-result__side--source"
                  {% if source.theme %}data-country-theme="{{ source.theme }}"{% endif %}>
-              <span class="qa-bilateral-result__role">{% translate "Source" %}</span>
+              <span class="qa-bilateral-result__role">{% translate "Source" context "where the money comes from" %}</span>
               <strong class="qa-bilateral-result__place">
                 {% if source.country_code %}{{ source.country_name|local_name }}{% else %}{% translate "Source currency" %}{% endif %}
               </strong>
@@ -647,8 +647,8 @@
       {% endif %}
     </section>
   {% endif %}
-  {% include "components/converter/picker_dialog.html" with side="source" role_label="source" %}
-  {% include "components/converter/picker_dialog.html" with side="destination" role_label="destination" %}
+  {% include "components/converter/picker_dialog.html" with side="source" %}
+  {% include "components/converter/picker_dialog.html" with side="destination" %}
   {% if money_studio_visible %}
     {% if daily_trip %}
       {% include "components/culture/daily_trip_card.html" %}

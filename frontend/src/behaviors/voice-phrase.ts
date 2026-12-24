@@ -1,3 +1,5 @@
+import { t } from "../messages";
+
 /** Dictate a travel-money phrase. The visitor always reads it before sending. */
 interface SpeechResultEvent {
   results: ArrayLike<ArrayLike<{ transcript: string }>>;
@@ -16,12 +18,12 @@ interface SpeechRecognizer {
 
 type SpeechRecognizerConstructor = new () => SpeechRecognizer;
 
-const PROBLEMS: Record<string, string> = {
-  "not-allowed": "The microphone is blocked in this browser. You can type instead.",
-  "service-not-allowed": "Speech is turned off in this browser. You can type instead.",
-  "no-speech": "Nothing was heard. Try again or type it.",
-  "audio-capture": "No microphone was found. You can type instead.",
-  network: "Speech needs a connection. You can type instead.",
+const PROBLEMS: Record<string, () => string> = {
+  "not-allowed": () => t("The microphone is blocked in this browser. You can type instead."),
+  "service-not-allowed": () => t("Speech is turned off in this browser. You can type instead."),
+  "no-speech": () => t("Nothing was heard. Try again or type it."),
+  "audio-capture": () => t("No microphone was found. You can type instead."),
+  network: () => t("Speech needs a connection. You can type instead."),
 };
 
 function recognizerConstructor(): SpeechRecognizerConstructor | null {
@@ -41,6 +43,7 @@ function enhance(form: HTMLElement, Recognizer: SpeechRecognizerConstructor): vo
   if (!button || !input || !status || !button.hidden) return;
 
   let active: SpeechRecognizer | null = null;
+  let listening = false;
   const settle = () => {
     active = null;
     button.setAttribute("aria-pressed", "false");
@@ -51,7 +54,8 @@ function enhance(form: HTMLElement, Recognizer: SpeechRecognizerConstructor): vo
     if (active) {
       active.abort();
       settle();
-      status.textContent = "Stopped listening.";
+      listening = false;
+      status.textContent = t("Stopped listening.");
       return;
     }
 
@@ -63,27 +67,31 @@ function enhance(form: HTMLElement, Recognizer: SpeechRecognizerConstructor): vo
       const heard = readableAmount(event.results[0]?.[0]?.transcript ?? "");
       if (!heard) return;
       input.value = heard.slice(0, input.maxLength);
-      status.textContent = "Check the text, then press Go.";
+      listening = false;
+      status.textContent = t("Check the text, then press Go.");
       input.focus();
     };
     recognizer.onerror = ({ error }) => {
+      listening = false;
       if (error !== "aborted")
-        status.textContent = PROBLEMS[error] ?? "That did not work. Type it.";
+        status.textContent = PROBLEMS[error]?.() ?? t("That did not work. Type it.");
     };
     recognizer.onend = () => {
       if (active !== recognizer) return;
       settle();
-      if (status.textContent?.startsWith("Listening")) status.textContent = "Nothing was heard.";
+      if (listening) status.textContent = t("Nothing was heard.");
     };
 
     active = recognizer;
     button.setAttribute("aria-pressed", "true");
-    status.textContent = "Listening… Your browser may use its own online speech service.";
+    listening = true;
+    status.textContent = t("Listening… Your browser may use its own online speech service.");
     try {
       recognizer.start();
     } catch {
       settle();
-      status.textContent = "The microphone could not start. You can type instead.";
+      listening = false;
+      status.textContent = t("The microphone could not start. You can type instead.");
     }
   });
 }

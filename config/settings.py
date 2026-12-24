@@ -144,7 +144,8 @@ AUTH_PASSWORD_VALIDATORS = [
 LANGUAGE_CODE = "en"
 # Each name is written in its own language, for the person who looks for it.
 LANGUAGES = [("en", "English"), ("uk", "Українська")]
-LOCALE_PATHS = [BASE_DIR / "locale" / "interface", BASE_DIR / "locale" / "content"]
+# The first holds the wording of the pages, the second the names, prices and stories in the data.
+LOCALE_PATHS = [BASE_DIR / "locale", BASE_DIR / "locale" / "content"]
 TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True

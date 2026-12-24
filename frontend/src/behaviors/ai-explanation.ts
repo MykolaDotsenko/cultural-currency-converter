@@ -1,3 +1,5 @@
+import { t } from "../messages";
+
 const DEFAULT_REGION_ID = "conversion-explanation-region";
 const DEFAULT_CLIENT_STATUS_ID = "explanation-client-status";
 const DEFAULT_ANNOUNCER_ID = "explanation-announcer";
@@ -68,9 +70,10 @@ function showClientFailure(trigger: HTMLElement): void {
   const status = targets.clientStatus;
   if (!status) return;
 
-  status.textContent =
-    "The explanation request could not be completed. Choose the question again to retry.";
-  announce(targets.announcer, "Explanation request failed. Choose the question again to retry.");
+  status.textContent = t(
+    "The explanation request could not be completed. Choose the question again to retry.",
+  );
+  announce(targets.announcer, t("Explanation request failed. Choose the question again to retry."));
   status.focus();
 }
 
@@ -84,7 +87,7 @@ document.addEventListener("htmx:beforeRequest", (event) => {
   const label = trigger.dataset.aiExplanationLabel ?? trigger.textContent?.trim();
   announce(
     targets.announcer,
-    label ? `Generating explanation: ${label}` : "Generating explanation.",
+    label ? t("Generating explanation: {label}", { label }) : t("Generating explanation."),
   );
 });
 
@@ -109,11 +112,11 @@ document.addEventListener("htmx:afterSwap", (event) => {
   const focusTarget = target.querySelector<HTMLElement>(FOCUS_SELECTOR);
   const generated = target.querySelector<HTMLElement>("[data-ai-generated]")?.dataset.aiGenerated;
   if (generated === "true") {
-    announce(targets.announcer, "AI explanation ready.");
+    announce(targets.announcer, t("AI explanation ready."));
   } else if (generated === "false") {
-    announce(targets.announcer, "Built-in explanation ready. Live AI is unavailable.");
+    announce(targets.announcer, t("Built-in explanation ready. Live AI is unavailable."));
   } else if (target.querySelector('[role="alert"]')) {
-    announce(targets.announcer, "Explanation unavailable. Choose the question again to retry.");
+    announce(targets.announcer, t("Explanation unavailable. Choose the question again to retry."));
   }
 
   focusTarget?.focus();
@@ -133,5 +136,3 @@ document.addEventListener("htmx:timeout", (event) => {
   const trigger = explanationTrigger(event.target);
   if (trigger) showClientFailure(trigger);
 });
-
-export {};

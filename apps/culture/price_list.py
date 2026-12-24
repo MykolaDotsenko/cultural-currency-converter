@@ -8,24 +8,35 @@ from decimal import Decimal
 from django.utils.formats import date_format
 from django.utils.text import capfirst
 from django.utils.translation import gettext as _
-from django.utils.translation import gettext_lazy
+from django.utils.translation import gettext_lazy, pgettext_lazy
 
 from apps.common.country_text import in_place, of_place
 from apps.common.number_text import group_thousands
-from apps.culture.models import TypicalPriceSourceClass
+from apps.culture.models import TypicalPriceConfidence, TypicalPriceSourceClass
 from apps.culture.services import PurchaseEquivalent, TypicalPriceContext
 
 _SOURCE_CLASS_TEXT = {
     TypicalPriceSourceClass.AUTHORITATIVE: gettext_lazy("official figure"),
     TypicalPriceSourceClass.CURATED_FACTUAL: gettext_lazy("checked fact"),
-    TypicalPriceSourceClass.APPROXIMATE_CONTEXTUAL: "approximate",
+    TypicalPriceSourceClass.APPROXIMATE_CONTEXTUAL: gettext_lazy("approximate"),
 }
+_CONFIDENCE_TEXT = {
+    TypicalPriceConfidence.LOW: pgettext_lazy("confidence", "Low"),
+    TypicalPriceConfidence.MEDIUM: pgettext_lazy("confidence", "Medium"),
+    TypicalPriceConfidence.HIGH: pgettext_lazy("confidence", "High"),
+}
+
+
+def confidence_text(confidence: str) -> str:
+    """How sure we are of a price, to stand before the word "confidence"."""
+
+    return str(_CONFIDENCE_TEXT.get(confidence, confidence))
 
 
 def source_quality_text(source_class: str) -> str:
     """How far to trust a price, in two words a reader already knows."""
 
-    return _SOURCE_CLASS_TEXT.get(source_class, "approximate")
+    return str(_SOURCE_CLASS_TEXT.get(source_class, _("approximate")))
 
 
 def price_amounts_text(price: TypicalPriceContext) -> str:
@@ -99,7 +110,7 @@ def build_price_groups(
                             _("%(source_quality_text)s, %(confidence)s confidence")
                             % {
                                 "source_quality_text": source_quality_text(source_class),
-                                "confidence": confidence,
+                                "confidence": confidence_text(confidence).lower(),
                             }
                         ),
                     }

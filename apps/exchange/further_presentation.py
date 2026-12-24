@@ -13,9 +13,10 @@ from django.utils.text import capfirst
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
-from apps.common.country_text import country_in_sentence, in_place
-from apps.common.counts import join_words
-from apps.common.number_text import plain_amount
+from apps.common.country_text import country_in_sentence, in_place, local_name
+from apps.common.counts import cities_text, join_words
+from apps.common.data_text import local_text
+from apps.common.number_text import bare_amount, plain_amount
 from apps.countries.models import Country
 from apps.countries.scene_presentation import (
     city_scene_component,
@@ -68,7 +69,7 @@ _BAR_WIDTH = 300
 def where_url(*, home: str, item: str, amount: Decimal | None = None, dearer: bool = False) -> str:
     query = {}
     if amount is not None and not dearer:
-        query["amount"] = plain_amount(amount).replace("\u00a0", "")
+        query["amount"] = bare_amount(amount)
     query |= {"home": home, "item": item}
     return f"{reverse('where_dearer' if dearer else 'where_further')}?{urlencode(query)}"
 
@@ -139,11 +140,10 @@ def _left_out(group: Comparable) -> list[dict[str, object]]:
     rows = []
     for reason, (one, many) in _LEFT_OUT_TEXT.items():
         if names := group.left_out.get(reason, ()):
-            subject = "1 city" if len(names) == 1 else _("%(len)s cities") % {"len": len(names)}
             rows.append(
                 {
-                    "text": f"{subject} {one if len(names) == 1 else many}",
-                    "names": ", ".join(names),
+                    "text": f"{cities_text(len(names))} {one if len(names) == 1 else many}",
+                    "names": ", ".join(map(local_name, names)),
                 }
             )
     return rows
@@ -244,10 +244,9 @@ def build_furthest(
             }
         )
     counts = top.covered(amount)
-    note = _("%(money)s buys %(lower)s %(plural)s there.") % {
+    note = _("%(money)s buys %(things)s there.") % {
         "money": money,
-        "lower": count_text(*counts).lower(),
-        "plural": _plural(item.key, counts[1]),
+        "things": _counted(item.key, *counts),
     }
     if at_home is not None and top.token != home.token:
         note += _(" At home %(name)s it buys %(lower)s.") % {
@@ -271,9 +270,15 @@ def build_furthest(
     )
 
 
-def _plural(key: str, count: int) -> str:
+def _counted(key: str, low: int, high: int) -> str:
+    """ "174\u2013180 coffees", with the noun in the form that the last number asks for."""
+
     item = ITEMS_BY_KEY[key]
-    return item.one.partition(" ")[2] if count == 1 else item.many
+    count, whole = count_text(low, high).lower(), item.text(high)
+    if whole.startswith(str(high)):
+        return count + whole.removeprefix(str(high))
+    # English says "a coffee", so the article makes room for the number.
+    return f"{count} {item.one.partition(' ')[2]}"
 
 
 def build_dearer(
@@ -359,8 +364,8 @@ def _cash_reason(profile: CulturalProfile) -> str:
     """The reviewed sentence that speaks of cash; it is the reason the country is here."""
 
     if profile.cash_level != CashLevel.OFTEN and "cash" in profile.summary.lower():
-        return profile.summary
-    return profile.cash_usage or profile.summary
+        return local_text(profile.summary)
+    return local_text(profile.cash_usage or profile.summary)
 
 
 def _cash_hero(often: list[Country], *, day: date) -> dict[str, object] | None:

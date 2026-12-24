@@ -6,6 +6,7 @@ from typing import Never
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods
 
 from apps.exchange.application import ConverterSubmissionCommand, run_converter_submission
@@ -97,9 +98,11 @@ def same_amount_destinations_view(
                             "token": destination["token"],
                             "scope_label": destination["scope_label"],
                             "currency_code": destination["currency_code"],
-                            "title": "Reference rate unavailable",
+                            "title": _("Reference rate unavailable"),
                             "detail": (
-                                "We do not guess a sum for this place. The other places are still correct."
+                                _(
+                                    "We do not guess a sum for this place. The other places are still correct."
+                                )
                             ),
                         }
                     )

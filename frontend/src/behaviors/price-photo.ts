@@ -1,3 +1,5 @@
+import { t } from "../messages";
+
 /** Choosing a photo is enough: it is made smaller on this device and sent to be read. */
 const LONGEST_EDGE = 2048;
 const SMALL_ENOUGH = 1_200_000;
@@ -45,7 +47,7 @@ export function enhancePricePhotos(): void {
       if (!file || form.getAttribute("aria-busy") === "true") return;
       form.setAttribute("aria-busy", "true");
       label.setAttribute("role", "status");
-      label.textContent = "Reading the price…";
+      label.textContent = t("Reading the price…");
       const copy = await lighterCopy(file);
       if (copy !== file) {
         const transfer = new DataTransfer();

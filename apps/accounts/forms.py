@@ -104,7 +104,7 @@ class RecoveryEmailEnrollmentForm(forms.Form):
     def clean_current_password(self):
         value = self.cleaned_data["current_password"]
         if not self.user.check_password(value):
-            raise forms.ValidationError("Current password is incorrect.")
+            raise forms.ValidationError(_("Current password is incorrect."))
         return value
 
 
@@ -128,7 +128,7 @@ class HomeCurrencyPreferenceForm(forms.Form):
     def clean_home_currency(self):
         code = str(self.cleaned_data["home_currency"] or "").upper().strip()
         if code and code not in self._currency_by_code:
-            raise forms.ValidationError("Choose an active currency.")
+            raise forms.ValidationError(_("Choose an active currency."))
         return code
 
 
@@ -200,5 +200,5 @@ class DeleteAccountForm(forms.Form):
     def clean_password(self):
         password = self.cleaned_data["password"]
         if not self.user.check_password(password):
-            raise forms.ValidationError("The password is incorrect.")
+            raise forms.ValidationError(_("The password is incorrect."))
         return password

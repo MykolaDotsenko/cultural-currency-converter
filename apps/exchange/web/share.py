@@ -5,6 +5,7 @@ from urllib.parse import urlencode
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.urls import reverse
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET
 
 from apps.common.security import PRIVATE_ADDRESS_POLICY
@@ -54,7 +55,9 @@ def conversion_share_card_view(request: HttpRequest) -> HttpResponse:
             "share_url": request.build_absolute_uri(relative_share_url),
             "picture_url": picture_url,
             "picture_name": _picture_name(snapshot),
-            "privacy_note": "The link holds only the sum, the rate and its date. It says nothing about you.",
+            "privacy_note": _(
+                "The link holds only the sum, the rate and its date. It says nothing about you."
+            ),
             "social_preview": {
                 "url": request.build_absolute_uri(picture_url),
                 "alt": card.description,

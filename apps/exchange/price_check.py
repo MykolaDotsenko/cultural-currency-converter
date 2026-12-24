@@ -12,7 +12,8 @@ from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
 
-from django.utils.translation import gettext_lazy, ngettext_lazy
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy, npgettext_lazy
 
 from apps.culture.price_quality import WIDE_RANGE_RATIO
 from apps.culture.services import TypicalPriceContext
@@ -61,7 +62,7 @@ CHECK_ITEMS = (
         gettext_lazy("Coffee"),
         gettext_lazy("a coffee"),
         gettext_lazy("coffees"),
-        ngettext_lazy("a coffee", "%(count)s coffees", "count"),
+        npgettext_lazy("counted", "a coffee", "%(count)s coffees", "count"),
         gettext_lazy("One cup of coffee, bought ready to drink."),
     ),
     CheckItem(
@@ -70,7 +71,7 @@ CHECK_ITEMS = (
         gettext_lazy("Meal"),
         gettext_lazy("a meal"),
         gettext_lazy("meals"),
-        ngettext_lazy("a meal", "%(count)s meals", "count"),
+        npgettext_lazy("counted", "a meal", "%(count)s meals", "count"),
         gettext_lazy(
             "A simple meal for one person. Each country counts another meal, named with its price."
         ),
@@ -81,7 +82,7 @@ CHECK_ITEMS = (
         gettext_lazy("Big Mac"),
         gettext_lazy("a Big Mac"),
         gettext_lazy("Big Macs"),
-        ngettext_lazy("a Big Mac", "%(count)s Big Macs", "count"),
+        npgettext_lazy("counted", "a Big Mac", "%(count)s Big Macs", "count"),
         gettext_lazy("The burger alone, without fries or a drink."),
     ),
     CheckItem(
@@ -90,7 +91,7 @@ CHECK_ITEMS = (
         gettext_lazy("Bus or metro"),
         gettext_lazy("a ride"),
         gettext_lazy("rides"),
-        ngettext_lazy("a ride", "%(count)s rides", "count"),
+        npgettext_lazy("counted", "a ride", "%(count)s rides", "count"),
         "",
     ),
     CheckItem(
@@ -99,7 +100,7 @@ CHECK_ITEMS = (
         gettext_lazy("Groceries"),
         gettext_lazy("a bag of groceries"),
         gettext_lazy("bags of groceries"),
-        ngettext_lazy("a bag of groceries", "%(count)s bags of groceries", "count"),
+        npgettext_lazy("counted", "a bag of groceries", "%(count)s bags of groceries", "count"),
         gettext_lazy("A litre of milk, a loaf of bread, a kilo of rice and 12 eggs, all together."),
     ),
     CheckItem(
@@ -108,7 +109,7 @@ CHECK_ITEMS = (
         gettext_lazy("Museum"),
         gettext_lazy("a museum ticket"),
         gettext_lazy("museum tickets"),
-        ngettext_lazy("a museum ticket", "%(count)s museum tickets", "count"),
+        npgettext_lazy("counted", "a museum ticket", "%(count)s museum tickets", "count"),
         "",
     ),
     CheckItem(
@@ -117,7 +118,7 @@ CHECK_ITEMS = (
         gettext_lazy("Taxi"),
         gettext_lazy("a taxi ride"),
         gettext_lazy("taxi rides"),
-        ngettext_lazy("a taxi ride", "%(count)s taxi rides", "count"),
+        npgettext_lazy("counted", "a taxi ride", "%(count)s taxi rides", "count"),
         gettext_lazy("A ride of 5 km. A longer one costs more."),
     ),
     CheckItem(
@@ -126,7 +127,7 @@ CHECK_ITEMS = (
         gettext_lazy("Hotel night"),
         gettext_lazy("a hotel night"),
         gettext_lazy("hotel nights"),
-        ngettext_lazy("a hotel night", "%(count)s hotel nights", "count"),
+        npgettext_lazy("counted", "a hotel night", "%(count)s hotel nights", "count"),
         gettext_lazy("One room for one night."),
     ),
 )
@@ -178,9 +179,11 @@ def check_price(
     paid: Decimal, *, item: CheckItem, count: int, price: TypicalPriceContext | None
 ) -> PriceCheck:
     if paid <= 0:
-        raise PriceCheckError("A price must be more than zero.")
+        raise PriceCheckError(_("A price must be more than zero."))
     if not 1 <= count <= MAX_COVERED:
-        raise PriceCheckError(f"A price covers 1 to {MAX_COVERED} things.")
+        raise PriceCheckError(
+            _("A price covers 1 to %(max_covered)s things.") % {"max_covered": MAX_COVERED}
+        )
     if price is None:
         standing = PriceStanding.NO_PRICE
     elif price.category != item.category:

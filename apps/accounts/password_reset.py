@@ -14,6 +14,7 @@ from django.urls import reverse
 from django.utils.crypto import salted_hmac
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
+from django.utils.translation import gettext as _
 
 from apps.accounts.models import VerifiedRecoveryEmail
 
@@ -104,12 +105,12 @@ def request_verified_password_reset(*, email: str, remote_address: str = "") -> 
     url = settings.ACCOUNT_EMAIL_PUBLIC_ORIGIN + relative_url
     try:
         send_mail(
-            "Reset your Cultural Currency Converter password",
+            _("Reset your Cultural Currency Converter password"),
             (
-                "A password reset was requested for your account.\n"
-                "This link expires in 30 minutes and can only be used once.\n\n"
-                f"{url}\n\n"
-                "If you did not request this, ignore the message.\n"
+                _(
+                    "A password reset was requested for your account.\nThis link expires in 30 minutes and can only be used once.\n\n%(url)s\n\nIf you did not request this, ignore the message.\n"
+                )
+                % {"url": url}
             ),
             settings.DEFAULT_FROM_EMAIL,
             [recipient],

@@ -2,7 +2,7 @@
 <ul class="qa-picker-options"
     id="{{ side }}-picker-listbox"
     role="listbox"
-    aria-label="{% blocktranslate trimmed with side=side|capfirst %}{{ side }} country and currency options{% endblocktranslate %}">
+    aria-label="{% if side == "source" %}{% translate "Source country and currency options" %}{% else %}{% translate "Destination country and currency options" %}{% endif %}">
   {% for option in options %}
     <li class="qa-picker-option"
         id="{{ option.id }}"

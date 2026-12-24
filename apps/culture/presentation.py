@@ -5,12 +5,14 @@ from decimal import ROUND_FLOOR, Decimal
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 
+from apps.common.data_text import local_text
 from apps.common.date_text import date_range_text
 from apps.common.number_text import group_thousands
 from apps.common.presentation.media_view_models import ImageViewModel
 from apps.culture.calendar import CalendarContext, PublicHolidayContextItem
 from apps.culture.fact_list import build_economic_facts, build_holiday_facts
-from apps.culture.price_list import build_price_groups
+from apps.culture.models import EconomicObservationStatus
+from apps.culture.price_list import build_price_groups, confidence_text
 from apps.culture.price_quality import WIDE_RANGE_RATIO
 from apps.culture.services import DestinationContext, PurchaseEquivalent
 
@@ -39,7 +41,7 @@ def purchase_count_text(value: PurchaseEquivalent) -> str:
     # "174–1047 coffees" reads as noise. The lower end alone is true and easy to picture.
     if value.maximum_count >= value.minimum_count * WIDE_RANGE_RATIO:
         return _("At least %(count_text)s") % {"count_text": _count_text(value.minimum_count)}
-    return _("About %(count_text)s\u2013%(count_text_2)s") % {
+    return _("About %(count_text)s–%(count_text_2)s") % {
         "count_text": _count_text(value.minimum_count),
         "count_text_2": _count_text(value.maximum_count),
     }
@@ -53,7 +55,8 @@ def economic_metric_component(metric) -> dict[str, object]:
     elif metric.indicator == "price_level_index":
         difference = (metric.value - 100).quantize(Decimal("1"))
         value_text = (
-            f"{abs(difference)}% {'higher' if difference > 0 else 'lower'}"
+            (_("%(percent)s%% higher") if difference > 0 else _("%(percent)s%% lower"))
+            % {"percent": abs(difference)}
             if difference
             else _("About the same")
         )
@@ -72,7 +75,9 @@ def economic_metric_component(metric) -> dict[str, object]:
         "period": date_format(metric.period_start, "M Y")
         if metric.frequency == "monthly"
         else date_format(metric.period_start, "Y"),
-        "status": metric.observation_status.replace("_", " ").capitalize(),
+        "status": str(EconomicObservationStatus(metric.observation_status).label),
+        "is_final": metric.observation_status
+        not in (EconomicObservationStatus.ESTIMATE, EconomicObservationStatus.PRELIMINARY),
         "source_name": metric.source_name,
         "source_url": metric.source_url,
         "source_dataset": metric.source_dataset,
@@ -85,7 +90,7 @@ def holiday_calendar_component(calendar: CalendarContext | None) -> dict[str, ob
 
     def component(item: PublicHolidayContextItem) -> dict[str, object]:
         return {
-            "name": item.name,
+            "name": local_text(item.name),
             "date": date_range_text(item.date, item.end_date, month="M"),
             "is_today": item.date == calendar.as_of,
             "note": item.note,
@@ -128,7 +133,7 @@ def build_destination_context_component(
             "scope": price.scope_label,
             "observed": date_format(price.observed_at, "M Y"),
             "source_class": price.source_class.replace("_", " ").capitalize(),
-            "confidence": price.confidence.capitalize(),
+            "confidence": confidence_text(price.confidence),
             "source_name": price.source_name,
             "source_url": price.source_url,
         }
@@ -158,14 +163,17 @@ def build_destination_context_component(
     payment = None
     if context.payment is not None:
         rows = [
-            {"label": _("Cards"), "text": context.payment.payment_customs},
-            {"label": _("Cash"), "text": context.payment.cash_usage},
-            {"label": "ATMs", "text": context.payment.atm_notes},
-            {"label": _("Tipping"), "text": context.payment.tipping},
-            {"label": _("Dynamic currency conversion"), "text": context.payment.dcc_warning},
+            {"label": _("Cards"), "text": local_text(context.payment.payment_customs)},
+            {"label": _("Cash"), "text": local_text(context.payment.cash_usage)},
+            {"label": _("Cash machines"), "text": local_text(context.payment.atm_notes)},
+            {"label": _("Tipping"), "text": local_text(context.payment.tipping)},
+            {
+                "label": _("Dynamic currency conversion"),
+                "text": local_text(context.payment.dcc_warning),
+            },
         ]
         payment = {
-            "summary": context.payment.summary,
+            "summary": local_text(context.payment.summary),
             "rows": [row for row in rows if row["text"].strip()],
             "source_name": context.payment.source_name,
             "source_url": context.payment.source_url,

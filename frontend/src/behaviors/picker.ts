@@ -1,4 +1,5 @@
 import Combobox from "@github/combobox-nav";
+import { t } from "../messages";
 
 import { syncCountryScene } from "./country-scene";
 import { requestFocusRestore } from "./current-converter";
@@ -42,16 +43,20 @@ function commitOption(dialog: HTMLDialogElement, option: HTMLElement): void {
   const country = trigger.querySelector<HTMLElement>(".qa-selector-trigger__country");
   const currency = trigger.querySelector<HTMLElement>(".qa-selector-trigger__currency");
 
-  const countryName = option.dataset.countryName || "No country context";
+  const countryName = option.dataset.countryName || t("No country context");
   const currencyName = option.dataset.currencyName || currencyCode;
 
   if (country) country.textContent = countryName;
   if (currency) currency.textContent = `${currencyName} · ${currencyCode}`;
 
-  const roleLabel = side === "source" ? "source" : "destination";
   trigger.setAttribute(
     "aria-label",
-    `Change ${roleLabel} country or currency. Current ${roleLabel}: ${countryName}, ${currencyName} ${currencyCode}.`,
+    t(
+      side === "source"
+        ? "Change source country or currency. Current source: {country}, {currency} {code}."
+        : "Change destination country or currency. Current destination: {country}, {currency} {code}.",
+      { country: countryName, currency: currencyName, code: currencyCode },
+    ),
   );
 
   const input = dialog.querySelector<HTMLInputElement>('input[type="search"]');

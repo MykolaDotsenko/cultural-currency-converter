@@ -23,6 +23,8 @@ def such_days_text(count: int) -> str:
 
 
 def starts_text(days: int) -> str:
+    if days == 0:
+        return gettext("Starts today")
     if days == 1:
         return gettext("Starts tomorrow")
     return ngettext("Starts in %(count)s day", "Starts in %(count)s days", days) % {"count": days}

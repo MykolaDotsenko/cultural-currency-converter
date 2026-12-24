@@ -26,9 +26,11 @@
     <div class="qa-note-plate qa-place-preview__plate qa-place-preview__plate--waiting">
       {% engraving "CCC" "note" %}
       <p class="qa-place-preview__name">
-        {% blocktranslate trimmed %}
-          Your {{ order }} place
-        {% endblocktranslate %}
+        {% if order == "first" %}
+          {% translate "Your first place" %}
+        {% else %}
+          {% translate "Your second place" %}
+        {% endif %}
       </p>
     </div>
   {% elif suggested_places %}

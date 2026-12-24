@@ -69,8 +69,13 @@ class CameraCandidateConfirmationForm(forms.Form):
 
         if snapshot.currency_code and snapshot.currency_code != self.destination_currency_code:
             raise forms.ValidationError(
-                f"The image appears to use {snapshot.currency_code}, but this saved trip uses "
-                f"{self.destination_currency_code}. Scan a matching price or add the spend manually."
+                _(
+                    "The image appears to use %(currency_code)s, but this saved trip uses %(destination_currency_code)s. Scan a matching price or add the spend manually."
+                )
+                % {
+                    "currency_code": snapshot.currency_code,
+                    "destination_currency_code": self.destination_currency_code,
+                }
             )
 
         raw = cleaned.get("amount")

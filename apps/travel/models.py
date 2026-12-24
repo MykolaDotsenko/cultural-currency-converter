@@ -736,6 +736,8 @@ class ScenarioNotificationPreference(models.Model):
     )
     enabled = models.BooleanField(default=False)
     timezone = models.CharField(max_length=64)
+    # A reminder is written when nobody is on a page, so it needs its own language.
+    language = models.CharField(max_length=8, default="en")
     cadence = models.CharField(
         max_length=16,
         choices=ScenarioNotificationCadence.choices,

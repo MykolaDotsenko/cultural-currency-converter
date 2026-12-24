@@ -1,3 +1,5 @@
+import { t } from "../messages";
+
 /**
  * Things a person takes with them: printing a page, sharing a picture, and a family's own words.
  *
@@ -46,10 +48,10 @@ async function sharePicture(button: HTMLButtonElement, status: HTMLElement | nul
       type: "image/jpeg",
     });
     await navigator.share({ files: [file] });
-    say("Shared.");
+    say(t("Shared."));
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") return;
-    say("Sharing did not work here. Save the picture and send it yourself.");
+    say(t("Sharing did not work here. Save the picture and send it yourself."));
   }
 }
 

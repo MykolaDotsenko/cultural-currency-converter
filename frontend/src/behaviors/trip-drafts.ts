@@ -1,3 +1,4 @@
+import { dateLocale, pageLanguage, t, tn } from "../messages";
 import {
   clearTripDrafts,
   type DraftStorage,
@@ -19,7 +20,7 @@ function place(destination: string): string {
   const [code = "", city] = destination.split(":");
   let country = code;
   try {
-    country = new Intl.DisplayNames(["en"], { type: "region" }).of(code) ?? code;
+    country = new Intl.DisplayNames([pageLanguage()], { type: "region" }).of(code) ?? code;
   } catch {
     // The code itself is still correct.
   }
@@ -31,16 +32,14 @@ function place(destination: string): string {
 }
 
 function details(draft: TripDraft): string {
-  const count = (value: number, one: string, many: string) =>
-    `${value} ${value === 1 ? one : many}`;
   const parts = [
-    count(draft.travelers, "traveller", "travellers"),
-    count(draft.durationDays, "day", "days"),
+    tn(draft.travelers, "{count} traveller", "{count} travellers"),
+    tn(draft.durationDays, "{count} day", "{count} days"),
   ];
   if (draft.startDate) {
     const start = new Date(`${draft.startDate}T00:00:00Z`);
     const format = { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" } as const;
-    parts.push(`from ${start.toLocaleDateString("en-GB", format)}`);
+    parts.push(t("from {date}", { date: start.toLocaleDateString(dateLocale(), format) }));
   }
   return parts.join(", ");
 }
@@ -98,16 +97,16 @@ export function draftCards(options: DraftCardOptions): HTMLElement[] {
       button.setAttribute("aria-describedby", titleId);
     }
     card.querySelector("[data-trip-draft-remove]")?.addEventListener("click", () => {
-      if (!window.confirm("Remove this draft from this browser?")) return;
+      if (!window.confirm(t("Remove this draft from this browser?"))) return;
       if (remove()) options.onRemoved(card);
-      else options.say("The draft could not be removed.");
+      else options.say(t("The draft could not be removed."));
     });
     return card;
   };
 
   const { status, drafts } = readTripDrafts(browserStorage("local"));
   if (status === "invalid") {
-    const card = build("damaged", { title: "Your old drafts could not be read" }, () =>
+    const card = build("damaged", { title: t("Your old drafts could not be read") }, () =>
       clearTripDrafts(browserStorage("local")),
     );
     card?.querySelector("[data-trip-draft-continue]")?.remove();
@@ -124,7 +123,7 @@ export function draftCards(options: DraftCardOptions): HTMLElement[] {
     card?.querySelector("[data-trip-draft-continue]")?.addEventListener("click", () => {
       if (!planFrom(draft, options.plannerUrl)) {
         options.say(
-          "This browser does not allow passing the draft on. Open Plan and enter it there.",
+          t("This browser does not allow passing the draft on. Open Plan and enter it there."),
         );
       }
     });
@@ -171,8 +170,9 @@ export function prefillFromDraft(): void {
   ) {
     if (status) {
       status.hidden = false;
-      status.textContent =
-        "This draft could not be filled in. Choose the currency and destination here; the draft is unchanged.";
+      status.textContent = t(
+        "This draft could not be filled in. Choose the currency and destination here; the draft is unchanged.",
+      );
     }
     return;
   }
@@ -181,6 +181,6 @@ export function prefillFromDraft(): void {
   destination.value = data.destination;
   if (status) {
     status.hidden = false;
-    status.textContent = "Filled in from your draft. Check the details, then continue.";
+    status.textContent = t("Filled in from your draft. Check the details, then continue.");
   }
 }

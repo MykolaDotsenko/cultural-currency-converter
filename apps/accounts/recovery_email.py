@@ -13,6 +13,7 @@ from django.core.mail import send_mail
 from django.db import IntegrityError, transaction
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from apps.accounts.models import VerifiedRecoveryEmail
 
@@ -40,7 +41,7 @@ def _load_token(token: str) -> dict:
     try:
         value = signing.loads(token, salt=_SALT, max_age=_MAX_AGE_SECONDS)
     except signing.BadSignature:
-        raise RecoveryEmailError("Verification link invalid or expired.") from None
+        raise RecoveryEmailError(_("Verification link invalid or expired.")) from None
     if (
         not isinstance(value, dict)
         or set(value) != {"user_id", "nonce", "digest"}
@@ -48,7 +49,7 @@ def _load_token(token: str) -> dict:
         or not isinstance(value["nonce"], str)
         or not isinstance(value["digest"], str)
     ):
-        raise RecoveryEmailError("Verification link invalid or expired.")
+        raise RecoveryEmailError(_("Verification link invalid or expired."))
     return value
 
 
@@ -56,15 +57,15 @@ def propose_recovery_email(*, user, email: str) -> None:
     """Never trust a proposed address until a signed, owner-confirmed POST."""
 
     if not settings.ACCOUNT_EMAIL_VERIFICATION_ENABLED:
-        raise RecoveryEmailError("Email verification is unavailable.")
+        raise RecoveryEmailError(_("Email verification is unavailable."))
     normalized = email.strip().lower()
     key = f"ccc:email-verification:user:{user.pk}"
     try:
         accepted = cache.add(key, "1", timeout=_COOLDOWN_SECONDS)
     except Exception:
-        raise RecoveryEmailError("Email verification is unavailable.") from None
+        raise RecoveryEmailError(_("Email verification is unavailable.")) from None
     if not accepted:
-        raise RecoveryEmailError("Please try again in a few minutes.")
+        raise RecoveryEmailError(_("Please try again in a few minutes."))
 
     try:
         with transaction.atomic():
@@ -75,10 +76,10 @@ def propose_recovery_email(*, user, email: str) -> None:
                 .exclude(user=user)
                 .exists()
             ):
-                raise RecoveryEmailError("This address cannot be used.")
+                raise RecoveryEmailError(_("This address cannot be used."))
             identity = VerifiedRecoveryEmail.objects.select_for_update().filter(user=user).first()
             if identity is not None and identity.is_verified and identity.email == normalized:
-                raise RecoveryEmailError("This address is already verified.")
+                raise RecoveryEmailError(_("This address is already verified."))
             if identity is None:
                 identity = VerifiedRecoveryEmail(user=user)
             identity.email = normalized
@@ -91,23 +92,23 @@ def propose_recovery_email(*, user, email: str) -> None:
                 "recovery_email_confirm", kwargs={"token": code}
             )
             delivered = send_mail(
-                "Verify your Cultural Currency Converter recovery email",
+                _("Verify your Cultural Currency Converter recovery email"),
                 (
-                    "Confirm the recovery email for your signed-in account.\n"
-                    "This link expires in 30 minutes and requires signing in.\n\n"
-                    f"{verify_url}\n\n"
-                    "If you did not request this, ignore this email.\n"
+                    _(
+                        "Confirm the recovery email for your signed-in account.\nThis link expires in 30 minutes and requires signing in.\n\n%(verify_url)s\n\nIf you did not request this, ignore this email.\n"
+                    )
+                    % {"verify_url": verify_url}
                 ),
                 settings.DEFAULT_FROM_EMAIL,
                 [normalized],
                 fail_silently=False,
             )
             if delivered != 1:
-                raise RecoveryEmailError("Email verification is unavailable.")
+                raise RecoveryEmailError(_("Email verification is unavailable."))
     except RecoveryEmailError:
         raise
     except Exception:
-        raise RecoveryEmailError("Email verification is unavailable.") from None
+        raise RecoveryEmailError(_("Email verification is unavailable.")) from None
 
 
 def _validate(*, user, token: str, identity: VerifiedRecoveryEmail) -> None:
@@ -120,15 +121,15 @@ def _validate(*, user, token: str, identity: VerifiedRecoveryEmail) -> None:
         or str(identity.verification_nonce) != payload["nonce"]
         or not secrets.compare_digest(_digest(identity.email), payload["digest"])
     ):
-        raise RecoveryEmailError("Verification link invalid or expired.")
+        raise RecoveryEmailError(_("Verification link invalid or expired."))
 
 
 def preview_recovery_token(*, user, token: str) -> None:
     if not user.is_authenticated:
-        raise RecoveryEmailError("Verification link invalid or expired.")
+        raise RecoveryEmailError(_("Verification link invalid or expired."))
     identity = VerifiedRecoveryEmail.objects.filter(user=user).first()
     if identity is None:
-        raise RecoveryEmailError("Verification link invalid or expired.")
+        raise RecoveryEmailError(_("Verification link invalid or expired."))
     _validate(user=user, token=token, identity=identity)
 
 
@@ -136,7 +137,7 @@ def confirm_recovery_token(*, user, token: str) -> None:
     """One-time atomic transition, with conditional DB uniqueness as backstop."""
 
     if not user.is_authenticated:
-        raise RecoveryEmailError("Verification link invalid or expired.")
+        raise RecoveryEmailError(_("Verification link invalid or expired."))
     try:
         with transaction.atomic():
             identity = VerifiedRecoveryEmail.objects.select_for_update().get(user=user)
@@ -145,4 +146,4 @@ def confirm_recovery_token(*, user, token: str) -> None:
             identity.verification_nonce = uuid4()
             identity.save(update_fields=["verified_at", "verification_nonce", "updated_at"])
     except (VerifiedRecoveryEmail.DoesNotExist, IntegrityError):
-        raise RecoveryEmailError("Verification link invalid or expired.") from None
+        raise RecoveryEmailError(_("Verification link invalid or expired.")) from None

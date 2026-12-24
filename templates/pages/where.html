@@ -240,9 +240,7 @@
           {% if where.about.sources %}
             <details>
               <summary>
-                {% blocktranslate trimmed with sources=where.about.sources|length|sources_text %}
-                  {{ sources }}
-                {% endblocktranslate %}
+                {{ where.about.sources|length|sources_text }}
               </summary>
               <ul>
                 {% for source in where.about.sources %}

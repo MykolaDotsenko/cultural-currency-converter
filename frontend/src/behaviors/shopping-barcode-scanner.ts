@@ -1,3 +1,5 @@
+import { t } from "../messages";
+
 type DetectedBarcode = { rawValue?: string };
 
 type BarcodeDetectorInstance = {
@@ -67,7 +69,9 @@ export function enhanceShoppingBarcodeScanner(): void {
           input.value = code;
           input.dispatchEvent(new Event("input", { bubbles: true }));
           input.focus();
-          status.textContent = "Barcode captured. Review the digits, then select Look up product.";
+          status.textContent = t(
+            "Barcode captured. Review the digits, then select Look up product.",
+          );
           return;
         }
       } catch {
@@ -85,7 +89,7 @@ export function enhanceShoppingBarcodeScanner(): void {
       async () => {
         const token = ++generation;
         start.disabled = true;
-        status.textContent = "Requesting camera permission…";
+        status.textContent = t("Requesting camera permission…");
         try {
           // This is only called from an explicit user click, never on page load.
           const acquired = await navigator.mediaDevices.getUserMedia({
@@ -103,13 +107,15 @@ export function enhanceShoppingBarcodeScanner(): void {
           video.srcObject = acquired;
           await video.play();
           if (generation !== token) return;
-          status.textContent = "Point the camera at a barcode. You can stop at any time.";
+          status.textContent = t("Point the camera at a barcode. You can stop at any time.");
           const detector = new detectorConstructor({ formats: BARCODE_FORMATS });
           await scan(detector, token);
         } catch {
           if (generation !== token) return;
           stopCamera();
-          status.textContent = "Camera unavailable or permission denied. Enter the code manually.";
+          status.textContent = t(
+            "Camera unavailable or permission denied. Enter the code manually.",
+          );
         }
       },
       { signal: abortController.signal },
@@ -118,7 +124,7 @@ export function enhanceShoppingBarcodeScanner(): void {
       "click",
       () => {
         stopCamera();
-        status.textContent = "Camera stopped. You can enter a barcode manually.";
+        status.textContent = t("Camera stopped. You can enter a barcode manually.");
         input.focus();
       },
       { signal: abortController.signal },

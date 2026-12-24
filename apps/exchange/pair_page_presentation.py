@@ -7,7 +7,7 @@ from django.urls import reverse
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 
-from apps.common.country_text import in_place
+from apps.common.country_text import in_place, local_name
 from apps.common.number_text import group_thousands, shorten_rate
 from apps.countries.models import Currency
 from apps.countries.place_photos import chosen_photo
@@ -106,8 +106,8 @@ def build_pair_component(
     return {
         "base": base,
         "quote": quote,
-        "base_name": spoken_name(base, pair.base.name),
-        "quote_name": spoken_name(quote, pair.quote.name),
+        "base_name": local_name(spoken_name(base, pair.base.name)),
+        "quote_name": local_name(spoken_name(quote, pair.quote.name)),
         "amount": f"{plain_number(round_sum(base))} {base}",
         "amount_value": format(round_sum(base), "f"),
         "city": pair.there.city.name,
@@ -130,7 +130,11 @@ def build_pair_component(
         "swap_url": pair_url(quote, base),
         "picture_url": pair_url(base, quote, "currency_pair_picture"),
         "others": [
-            {"name": spoken_name(code, currency.name), "code": code, "url": pair_url(base, code)}
+            {
+                "name": local_name(spoken_name(code, currency.name)),
+                "code": code,
+                "url": pair_url(base, code),
+            }
             for code, currency in others.items()
             if code not in {base, quote}
         ],
@@ -164,7 +168,7 @@ def build_pair_picture(pair: CurrencyPair, component: dict[str, object]) -> Shar
         for price in group["prices"]
     ][:2]
     heading = (
-        _("What it buys in %(component)s") % {"component": component["city"]}
+        _("What it buys %(place)s") % {"place": in_place(component["city"])}
         if rate
         else _("What things cost there")
     )

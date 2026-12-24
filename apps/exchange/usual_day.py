@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
 
-from django.utils.translation import gettext_lazy, ngettext_lazy
+from django.utils.translation import gettext_lazy, npgettext_lazy
 
 from apps.culture.services import TypicalPriceContext
 
@@ -47,7 +47,7 @@ DAY_ITEMS = (
         gettext_lazy("Coffees"),
         gettext_lazy("a coffee"),
         gettext_lazy("coffees"),
-        ngettext_lazy("a coffee", "%(count)s coffees", "count"),
+        npgettext_lazy("counted", "a coffee", "%(count)s coffees", "count"),
         2,
     ),
     DayItem(
@@ -56,7 +56,7 @@ DAY_ITEMS = (
         gettext_lazy("Meals out"),
         gettext_lazy("a meal out"),
         gettext_lazy("meals out"),
-        ngettext_lazy("a meal out", "%(count)s meals out", "count"),
+        npgettext_lazy("counted", "a meal out", "%(count)s meals out", "count"),
         0,
     ),
     # The one meal that is the same everywhere, so it can stand in a comparison of any two places.
@@ -66,7 +66,7 @@ DAY_ITEMS = (
         gettext_lazy("Big Macs"),
         gettext_lazy("a Big Mac"),
         gettext_lazy("Big Macs"),
-        ngettext_lazy("a Big Mac", "%(count)s Big Macs", "count"),
+        npgettext_lazy("counted", "a Big Mac", "%(count)s Big Macs", "count"),
         1,
     ),
     DayItem(
@@ -75,7 +75,7 @@ DAY_ITEMS = (
         gettext_lazy("Bus or metro rides"),
         gettext_lazy("a ride"),
         gettext_lazy("rides"),
-        ngettext_lazy("a ride", "%(count)s rides", "count"),
+        npgettext_lazy("counted", "a ride", "%(count)s rides", "count"),
         2,
     ),
     DayItem(
@@ -84,7 +84,7 @@ DAY_ITEMS = (
         gettext_lazy("Bags of basic groceries"),
         gettext_lazy("a bag of groceries"),
         gettext_lazy("bags of groceries"),
-        ngettext_lazy("a bag of groceries", "%(count)s bags of groceries", "count"),
+        npgettext_lazy("counted", "a bag of groceries", "%(count)s bags of groceries", "count"),
         0,
     ),
     DayItem(
@@ -93,7 +93,7 @@ DAY_ITEMS = (
         gettext_lazy("Short taxi rides"),
         gettext_lazy("a taxi ride"),
         gettext_lazy("taxi rides"),
-        ngettext_lazy("a taxi ride", "%(count)s taxi rides", "count"),
+        npgettext_lazy("counted", "a taxi ride", "%(count)s taxi rides", "count"),
         0,
     ),
     DayItem(
@@ -102,7 +102,7 @@ DAY_ITEMS = (
         gettext_lazy("Museum tickets"),
         gettext_lazy("a museum ticket"),
         gettext_lazy("museum tickets"),
-        ngettext_lazy("a museum ticket", "%(count)s museum tickets", "count"),
+        npgettext_lazy("counted", "a museum ticket", "%(count)s museum tickets", "count"),
         0,
     ),
 )

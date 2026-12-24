@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 
 from django.utils import timezone
+from django.utils.translation import gettext_lazy
 
 from apps.countries.models import Country
 from apps.culture.models import PublicHolidayObservation
@@ -16,9 +17,9 @@ _LONGEST_HOLIDAY = timedelta(days=14)
 _SATURDAY = 5
 
 _NOTES = {
-    MARK_TYPES["tentative"]: "The date may move by a day or two",
-    MARK_TYPES["customary"]: "Not a public holiday, but many places close",
-    MARK_TYPES["in_lieu"]: "Day off in place of the weekend",
+    MARK_TYPES["tentative"]: gettext_lazy("The date may move by a day or two"),
+    MARK_TYPES["customary"]: gettext_lazy("Not a public holiday, but many places close"),
+    MARK_TYPES["in_lieu"]: gettext_lazy("Day off in place of the weekend"),
 }
 
 

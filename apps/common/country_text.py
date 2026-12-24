@@ -9,6 +9,10 @@ from django.utils.translation import gettext, pgettext
 
 from apps.common.language import page_language
 
+# The two forms of a name that a catalogue keeps beside the plain one.
+IN_PLACE = "in a place"
+OF_PLACE = "of a place"
+
 _NEEDS_ARTICLE = frozenset({"Bahamas", "Czech Republic", "Maldives", "Netherlands", "Philippines"})
 
 
@@ -48,7 +52,7 @@ def in_place(name: str) -> str:
         return f"in {with_article(name)}"
     # The preposition changes with the next sound, so the catalogue holds both words together.
     name = _bare(name)
-    found = pgettext("in a place", name)
+    found = pgettext(IN_PLACE, name)
     return found if found != name else f"\u0443 {local_name(name)}"
 
 
@@ -58,5 +62,5 @@ def of_place(name: str) -> str:
     if page_language() == "en" or not name:
         return with_article(name)
     name = _bare(name)
-    found = pgettext("of a place", name)
+    found = pgettext(OF_PLACE, name)
     return found if found != name else local_name(name)

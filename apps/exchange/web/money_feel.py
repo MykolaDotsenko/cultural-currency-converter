@@ -6,8 +6,10 @@ from datetime import date
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET
 
+from apps.common.country_text import in_place
 from apps.countries.share_picture import draw_share_picture, picture_response
 from apps.exchange.cache import LatestQuoteGateway
 from apps.exchange.city_prices import PricedCity, place_prices, priced_cities
@@ -88,7 +90,8 @@ def money_feel_view(
             context["share_url"] = request.build_absolute_uri(component["url"])
             context["social_preview"] = {
                 "url": request.build_absolute_uri(component["picture_url"]),
-                "alt": f"How to read prices in {component['there']['name']}",
+                "alt": _("How to read prices %(place)s")
+                % {"place": in_place(component["there"]["name"])},
             }
         else:
             status = 422

@@ -11,6 +11,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from apps.common.country_text import local_name
+from apps.common.data_text import local_text
 from apps.countries.models import City, Country, CountryCurrency
 from apps.culture.calendar import CalendarContext, build_calendar_context
 from apps.culture.economic import EconomicContext, build_economic_context
@@ -337,7 +338,7 @@ def has_usable_source(row: TypicalPrice) -> bool:
 
 def typical_price_context(row: TypicalPrice, *, converted_amount: Decimal) -> TypicalPriceContext:
     return TypicalPriceContext(
-        label=row.label,
+        label=local_text(row.label),
         category=row.category,
         city=row.city_ref.name if row.city_ref_id is not None else row.city,
         country_name=row.country.name,
@@ -356,7 +357,7 @@ def typical_price_context(row: TypicalPrice, *, converted_amount: Decimal) -> Ty
             row.amount_high,
         ),
         city_slug=row.city_ref.slug if row.city_ref_id is not None else "",
-        detail=row.detail,
+        detail=local_text(row.detail),
     )
 
 

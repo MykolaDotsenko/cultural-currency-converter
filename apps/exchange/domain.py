@@ -6,6 +6,8 @@ from datetime import UTC, date, datetime, timedelta
 from decimal import ROUND_HALF_EVEN, Decimal, InvalidOperation
 from enum import StrEnum
 
+from django.utils.translation import gettext as _
+
 
 class FxDomainError(ValueError):
     pass
@@ -376,7 +378,7 @@ def convert_amount(amount: Decimal, quote: RateQuote, *, minor_units: int) -> De
         return (amount * quote.rate).quantize(quantum, rounding=ROUND_HALF_EVEN)
     except InvalidOperation as exc:
         raise ConversionRepresentationError(
-            "Conversion cannot be represented at the requested precision."
+            _("Conversion cannot be represented at the requested precision.")
         ) from exc
 
 

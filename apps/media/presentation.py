@@ -8,6 +8,7 @@ from django.db.models import Q
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 
+from apps.common.data_text import local_text
 from apps.common.presentation.media_view_models import ImageViewModel
 from apps.countries.models import Country, Currency
 from apps.media.models import DatePrecision, MediaAsset, MediaStatus
@@ -51,7 +52,7 @@ def _temporal_label(asset: MediaAsset) -> str:
         if asset.date_precision == DatePrecision.YEAR:
             return str(value.year)
         if asset.date_precision == DatePrecision.MONTH:
-            return value.strftime("%B %Y")
+            return date_format(value, "F Y")
         if asset.date_precision == DatePrecision.DECADE:
             return f"{value.year // 10 * 10}s"
         if asset.date_precision == DatePrecision.ERA:
@@ -183,16 +184,16 @@ def _build_media_asset_image_view_model(
     return ImageViewModel(
         src=asset.storage_file.url,
         ratio=asset.aspect_ratio or f"{asset.width} / {asset.height}",
-        alt="" if asset.is_decorative else asset.alt_text,
+        alt="" if asset.is_decorative else local_text(asset.alt_text),
         decorative=asset.is_decorative,
         kind=asset.kind,
-        label=asset.title,
+        label=local_text(asset.title),
         width=asset.width or 1,
         height=asset.height or 1,
         focal_position=_focal_position(asset),
         srcset=responsive_srcset,
         sizes="100vw" if responsive_srcset else "",
-        caption=asset.caption,
+        caption=local_text(asset.caption),
         attribution_text=asset.attribution_text,
         source_url=asset.source_url,
         licence_id=asset.licence_id,

@@ -107,7 +107,7 @@ def _render(
         status=status,
     )
     patch_vary_headers(response, ["HX-Request"])
-    response["X-Robots-Tag"] = _("noindex, nofollow")
+    response["X-Robots-Tag"] = "noindex, nofollow"
     return response
 
 

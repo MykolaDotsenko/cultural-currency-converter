@@ -78,7 +78,7 @@ class StoryRequestForm(forms.Form):
                 "destination_currency",
             )
         ):
-            raise forms.ValidationError("Story context requires a country or currency.")
+            raise forms.ValidationError(_("Story context requires a country or currency."))
 
         return cleaned
 

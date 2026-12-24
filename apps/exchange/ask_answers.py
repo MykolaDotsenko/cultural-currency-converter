@@ -13,8 +13,9 @@ from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
-from apps.common.country_text import of_place, with_article
-from apps.common.number_text import plain_amount
+from apps.common.country_text import local_name, of_place, with_article
+from apps.common.data_text import local_text
+from apps.common.number_text import bare_amount, plain_amount
 from apps.countries.travel_notice import holidays_note
 from apps.culture.calendar import PublicHolidayContextItem
 from apps.culture.currency_stories import spoken_name, story_url
@@ -151,7 +152,7 @@ def topic_links(
 
 
 def _amount(value: Decimal) -> str:
-    return plain_amount(value).replace("\u00a0", "")
+    return bare_amount(value)
 
 
 def _rate_url(asked: Asked, *, place_currency: str, home_currency: str) -> str:
@@ -219,7 +220,7 @@ def page_url(
 def _split(texts: Iterable[str]) -> tuple[str, tuple[str, ...]]:
     """Lift the first sentence out as the lead when it is short enough to be one."""
 
-    lines = [text for text in texts if text]
+    lines = [local_text(text) for text in texts if text]
     if not lines:
         return "", ()
     first, stop, rest = lines[0].partition(". ")
@@ -247,7 +248,7 @@ def _cash(context: DestinationContext, level: str) -> dict[str, object]:
         if _ABOUT_PAYING.search(text)
     ]
     lead = _CASH_LEADS.get(level, "")
-    lead, lines = (lead, tuple(said)) if lead else _split(said)
+    lead, lines = (lead, tuple(map(local_text, said))) if lead else _split(said)
     if not lead and not lines:
         return {}
     return {"lead": lead, "lines": lines, "sources": _payment_sources(context)}
@@ -325,10 +326,10 @@ def _price(
 
 
 def _day_text(holiday: PublicHolidayContextItem) -> str:
-    first = date_format(holiday.date, "l, j F")
+    first = date_format(holiday.date, "l, j E")
     if holiday.end_date is None:
         return first
-    return f"{date_format(holiday.date, 'j F')} \u2013 {date_format(holiday.last_day, 'j F')}"
+    return f"{date_format(holiday.date, 'j E')} \u2013 {date_format(holiday.last_day, 'j E')}"
 
 
 def _holidays(context: DestinationContext) -> dict[str, object]:
@@ -342,12 +343,12 @@ def _holidays(context: DestinationContext) -> dict[str, object]:
     when = _("Today") if calendar.today else _day_text(first)
     return {
         "lead": when,
-        "note": f"{first.name}.",
+        "note": f"{local_text(first.name)}.",
         "lines": (
             *((first.note,) if first.note else ()),
             _("Banks and many shops may be closed. We do not know the hours of a single shop."),
         ),
-        "rows": tuple((_day_text(day), day.name, day.note) for day in rest),
+        "rows": tuple((_day_text(day), local_text(day.name), day.note) for day in rest),
         "sources": tuple(
             Source(name, url, "")
             for name, url in dict.fromkeys((day.source_name, day.source_url) for day in days)
@@ -369,8 +370,8 @@ def _currency(
     lines = []
     if context.payment:
         said = (context.payment.summary, context.payment.cash_usage)
-        lines = [text for text in said if code != "EUR" and _ABOUT_EUROS.search(text)]
-    links = [Link(_("The story of the %(name)s") % {"name": name}, story_url(code))]
+        lines = [local_text(text) for text in said if code != "EUR" and _ABOUT_EUROS.search(text)]
+    links = [Link(_("The story of the %(name)s") % {"name": of_place(name)}, story_url(code))]
     rate = units_per_home.get(code)
     note = ""
     if rate and code != home.currency.code:
@@ -391,7 +392,7 @@ def _currency(
             ),
         )
     return {
-        "lead": _("The %(name)s, %(code)s") % {"name": name, "code": code},
+        "lead": _("The %(name)s, %(code)s") % {"name": local_name(name), "code": code},
         "note": note,
         "lines": tuple(lines),
         "sources": _payment_sources(context) if lines else (),

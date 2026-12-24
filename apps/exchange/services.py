@@ -4,6 +4,8 @@ from collections.abc import Callable
 from datetime import UTC, date, datetime
 from decimal import ROUND_HALF_EVEN, Decimal, InvalidOperation
 
+from django.utils.translation import gettext as _
+
 from apps.exchange.cache import HistoricalQuoteGateway, HistoricalSeriesGateway, LatestQuoteGateway
 from apps.exchange.domain import (
     DEFAULT_SOURCE_POLICY,
@@ -72,7 +74,7 @@ def quote_historical_conversion(
     current_time = now or datetime.now(UTC)
     validation_date = current_date or current_time.date()
     if requested_date > validation_date:
-        raise HistoricalDateError("Historical date cannot be in the future.")
+        raise HistoricalDateError(_("Historical date cannot be in the future."))
 
     if base_metadata is not None:
         validate_historical_currency_metadata(base_metadata, requested_date)
@@ -111,7 +113,7 @@ WEEKLY_SERIES_MAX_DAYS = 5 * 366
 
 def select_rate_series_grouping(start_date: date, end_date: date) -> RateSeriesGrouping:
     if end_date < start_date:
-        raise RateSeriesRangeError("FX series end date cannot precede start date.")
+        raise RateSeriesRangeError(_("FX series end date cannot precede start date."))
     span_days = (end_date - start_date).days
     if span_days <= DAILY_SERIES_MAX_DAYS:
         return RateSeriesGrouping.DAILY
@@ -135,12 +137,13 @@ def get_rate_series(
     current_time = now or datetime.now(UTC)
     validation_date = current_date or current_time.date()
     if end_date < start_date:
-        raise RateSeriesRangeError("FX series end date cannot precede start date.")
+        raise RateSeriesRangeError(_("FX series end date cannot precede start date."))
     if end_date > validation_date:
-        raise RateSeriesRangeError("FX series end date cannot be in the future.")
+        raise RateSeriesRangeError(_("FX series end date cannot be in the future."))
     if (end_date - start_date).days > MAX_RATE_SERIES_DAYS:
         raise RateSeriesRangeError(
-            f"FX series range cannot exceed {MAX_RATE_SERIES_DAYS} calendar days."
+            _("FX series range cannot exceed %(max_rate_series_days)s calendar days.")
+            % {"max_rate_series_days": MAX_RATE_SERIES_DAYS}
         )
 
     base_code = normalize_currency_code(base_currency)

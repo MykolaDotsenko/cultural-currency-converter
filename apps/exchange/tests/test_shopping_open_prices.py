@@ -206,7 +206,7 @@ def test_shopping_open_prices_sample_preserves_currency_and_source_boundaries(
 
     assert response.status_code == 200
     assert "data-public-price-sample" in body
-    assert "2 dated prices" in body
+    assert "2 prices with a date" in body
     assert "2 places" in body
     assert "15 Sep 2026" in body
     assert "2 Oct 2026" in body

@@ -59,7 +59,7 @@
           {% if money %}
             {% translate "You get a bigger number and still cannot tell whether it is a lot." %}
             <span class="qa-tour__source">
-              {% blocktranslate trimmed with rate_date=money.rate_date|date:"j F Y" %}
+              {% blocktranslate trimmed with rate_date=money.rate_date|date:"j E Y" %}
                 Reference rate of {{ rate_date }}
               {% endblocktranslate %}
               {% if money.stale %}
@@ -86,9 +86,7 @@
                   {{ text }} Big Macs
                 {% endblocktranslate %}
               </strong>
-              {% blocktranslate trimmed with in_city=place.city|in_place %}
-                {{ in_city }}
-              {% endblocktranslate %}
+              {{ place.city|in_place }}
             </p>
             <ul class="qa-tour__plates" aria-hidden="true">
               {% for plate in place.plates %}

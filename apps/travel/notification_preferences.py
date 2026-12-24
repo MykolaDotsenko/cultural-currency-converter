@@ -7,6 +7,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils.translation import gettext as _
 
+from apps.common.language import page_language
 from apps.travel.models import (
     SavedScenario,
     ScenarioNotificationCadence,
@@ -51,10 +52,10 @@ def upsert_scenario_notification_preference(
 ) -> ScenarioNotificationPreference:
     if not user.is_authenticated:
         raise ScenarioNotificationPreferenceError(
-            "Authentication is required to configure scenario notifications."
+            _("Authentication is required to configure scenario notifications.")
         )
     if not isinstance(enabled, bool):
-        raise ScenarioNotificationPreferenceError("Notification enabled state must be boolean.")
+        raise ScenarioNotificationPreferenceError(_("Notification enabled state must be boolean."))
 
     notification_type_value = _choice_value(
         ScenarioNotificationType,
@@ -81,7 +82,7 @@ def upsert_scenario_notification_preference(
             )
         except SavedScenario.DoesNotExist as exc:
             raise ScenarioNotificationPreferenceError(
-                "That saved scenario is no longer available."
+                _("That saved scenario is no longer available.")
             ) from exc
 
         if (
@@ -89,7 +90,7 @@ def upsert_scenario_notification_preference(
             and notification_type_value == ScenarioNotificationType.PRE_TRIP
             and scenario.travel_start_date is None
         ):
-            raise ScenarioNotificationPreferenceError("Add a start date to the trip first.")
+            raise ScenarioNotificationPreferenceError(_("Add a start date to the trip first."))
 
         threshold_value: Decimal | None = None
         if notification_type_value == ScenarioNotificationType.RATE_ALERT:
@@ -107,7 +108,7 @@ def upsert_scenario_notification_preference(
                 )
                 if enabled and threshold_value is None:
                     raise ScenarioNotificationPreferenceError(
-                        "Choose how much the rate has to move first."
+                        _("Choose how much the rate has to move first.")
                     )
             else:
                 threshold_value = _normalize_rate_threshold(rate_change_threshold_percent)
@@ -118,6 +119,7 @@ def upsert_scenario_notification_preference(
             defaults={
                 "enabled": enabled,
                 "timezone": timezone_value,
+                "language": page_language(),
                 "cadence": cadence_value,
                 "delivery_channel": channel_value,
                 "rate_change_threshold_percent": threshold_value,
@@ -139,7 +141,7 @@ def delete_scenario_notification_preference(
 ) -> bool:
     if not user.is_authenticated:
         raise ScenarioNotificationPreferenceError(
-            "Authentication is required to delete scenario notifications."
+            _("Authentication is required to delete scenario notifications.")
         )
 
     notification_type_value = _choice_value(
@@ -166,12 +168,12 @@ def _choice_value(choice_type, raw_value: str, *, label: str) -> str:
 def _normalize_timezone(raw_value: str) -> str:
     value = str(raw_value or "").strip()
     if not value or len(value) > 64:
-        raise ScenarioNotificationPreferenceError("Enter a time zone like Europe/Helsinki.")
+        raise ScenarioNotificationPreferenceError(_("Enter a time zone like Europe/Helsinki."))
     try:
         return ZoneInfo(value).key
     except (ZoneInfoNotFoundError, ValueError) as exc:
         raise ScenarioNotificationPreferenceError(
-            "Enter a time zone like Europe/Helsinki."
+            _("Enter a time zone like Europe/Helsinki.")
         ) from exc
 
 
@@ -189,8 +191,8 @@ def _normalize_rate_threshold(raw_value: Decimal | str) -> Decimal:
     try:
         value = Decimal(str(raw_value))
     except (InvalidOperation, ValueError) as exc:
-        raise ScenarioNotificationPreferenceError("Enter the change as a percentage.") from exc
+        raise ScenarioNotificationPreferenceError(_("Enter the change as a percentage.")) from exc
 
     if not value.is_finite() or value < Decimal("0.1") or value > Decimal("25"):
-        raise ScenarioNotificationPreferenceError("The change must be between 0.1% and 25%.")
+        raise ScenarioNotificationPreferenceError(_("The change must be between 0.1% and 25%."))
     return value.quantize(Decimal("0.1"))

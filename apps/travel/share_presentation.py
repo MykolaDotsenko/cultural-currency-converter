@@ -1,12 +1,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import UTC
 from decimal import Decimal
 
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 
+from apps.common.dates import moment_text
 from apps.common.number_text import group_thousands, shorten_rate
 from apps.countries.share_picture import DEFAULT_INK, SharePicture
 from apps.travel.models import SavedScenarioKind
@@ -62,7 +62,7 @@ def build_scenario_share_card(snapshot: ScenarioShareSnapshot) -> ScenarioShareC
         trust_note = _("Banks, cards and exchange offices use their own rates and may add fees.")
 
     effective_date_label = date_format(snapshot.effective_date, "j M Y")
-    fetched_at_label = snapshot.fetched_at.astimezone(UTC).strftime("%d %b %Y, %H:%M UTC")
+    fetched_at_label = moment_text(snapshot.fetched_at)
     title = _("%(scope_label)s · %(kind_label)s · Cultural Currency") % {
         "scope_label": snapshot.scope_label,
         "kind_label": kind_label,
@@ -94,7 +94,7 @@ def build_scenario_share_card(snapshot: ScenarioShareSnapshot) -> ScenarioShareC
 def build_scenario_share_picture(card: ScenarioShareCard) -> SharePicture:
     return SharePicture(
         kicker=card.scope_label,
-        title=f"{card.input_text} {'is about' if card.relation_symbol != '=' else 'is'}",
+        title=f"{card.input_text} {_('is about') if card.relation_symbol != '=' else 'is'}",
         figure=card.output_text,
         lines=(card.rate_line, f"{card.status_label}, {card.effective_date_label}"),
         footnote=_("%(trust_note)s Cultural Currency") % {"trust_note": card.trust_note},
