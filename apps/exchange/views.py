@@ -50,6 +50,7 @@ from apps.exchange.web.usual_day import (
     usual_day_picture_view,
     usual_day_view,
 )
+from apps.exchange.web.working_time import working_time_view
 from apps.travel.history import record_recent_conversion
 from apps.travel.queries import is_user_favourite
 
@@ -114,6 +115,10 @@ def where_dearer(request: HttpRequest) -> HttpResponse:
 
 def where_cash(request: HttpRequest) -> HttpResponse:
     return cash_view(request)
+
+
+def where_working_time(request: HttpRequest) -> HttpResponse:
+    return working_time_view(request)
 
 
 def price_check(request: HttpRequest) -> HttpResponse:

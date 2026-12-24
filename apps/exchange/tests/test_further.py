@@ -83,6 +83,8 @@ def test_only_like_prices_are_compared_and_the_rest_is_counted():
         LeftOut.OLDER: ("old",),
         LeftOut.NO_RATE: ("abroad",),
         LeftOut.NOT_SUGGESTED: (),
+        LeftOut.NO_PAY: (),
+        LeftOut.TOO_FAST: (),
     }
     assert (group.oldest, group.newest) == (date(2025, 12, 1), date(2026, 12, 1))
 

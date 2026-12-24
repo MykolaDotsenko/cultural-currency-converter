@@ -46,6 +46,7 @@ from apps.culture.forms import (
     ExploreExplanationForm,
     StoryRequestForm,
 )
+from apps.culture.hourly_pay import load_hourly_pay
 from apps.culture.link_pictures import landmark_picture_url
 from apps.culture.media import select_destination_media
 from apps.culture.presentation import build_destination_context_component
@@ -94,6 +95,7 @@ def country_money_profile(request: HttpRequest, country_code: str) -> HttpRespon
         "pages/country_money_profile.html",
         {
             "country_profile": build_country_money_profile_component(profile),
+            "has_pay": load_hourly_pay().newest(profile.country_code) is not None,
             "country_profile_error": None,
             "social_preview": {
                 "url": request.build_absolute_uri(
@@ -184,6 +186,7 @@ def city_money_profile(
         "pages/city_money_profile.html",
         {
             "city_profile": build_city_money_profile_component(profile),
+            "has_pay": load_hourly_pay().newest(profile.country_code) is not None,
             "city_profile_error": None,
             "social_preview": social_preview,
         },

@@ -62,6 +62,14 @@ _LEFT_OUT_TEXT: Mapping[LeftOut, tuple[str, str]] = {
         gettext_lazy("is in a country at war, and we do not suggest going there"),
         gettext_lazy("are in a country at war, and we do not suggest going there"),
     ),
+    LeftOut.NO_PAY: (
+        gettext_lazy("has no pay figure of the same kind"),
+        gettext_lazy("have no pay figure of the same kind"),
+    ),
+    LeftOut.TOO_FAST: (
+        gettext_lazy("has prices and pay that change too fast to compare"),
+        gettext_lazy("have prices and pay that change too fast to compare"),
+    ),
 }
 _BAR_WIDTH = 300
 
@@ -93,7 +101,7 @@ def times_text(low: Decimal, high: Decimal) -> str:
     return f"{first}\u00d7" if first == last else f"{first}\u2013{last}\u00d7"
 
 
-def _bar(low: Decimal, high: Decimal, home: tuple[Decimal, Decimal] | None, top: Decimal):
+def place_bar(low: Decimal, high: Decimal, home: tuple[Decimal, Decimal] | None, top: Decimal):
     """One range on a line that starts at zero, over the same range at home."""
 
     def place(value: Decimal) -> int:
@@ -112,7 +120,7 @@ def _bar(low: Decimal, high: Decimal, home: tuple[Decimal, Decimal] | None, top:
     }
 
 
-def _row(
+def place_row(
     city: CityPrice, cities: Mapping[str, PricedCity], *, home: PricedCity
 ) -> dict[str, object]:
     place = cities[city.token].city
@@ -156,7 +164,7 @@ def _sources(group: Comparable) -> list[dict[str, str]]:
     return [{"name": name, "url": url} for name, url in seen.items()]
 
 
-def _about(group: Comparable, quotes: Iterable[RateQuote], *, stale: bool) -> dict[str, object]:
+def about_list(group: Comparable, quotes: Iterable[RateQuote], *, stale: bool) -> dict[str, object]:
     quotes = tuple(quotes)
     item = group.item
     return {
@@ -175,7 +183,7 @@ def _about(group: Comparable, quotes: Iterable[RateQuote], *, stale: bool) -> di
 
 
 def build_where_tabs(current: str, *, home: str = "", item: str = "") -> list[dict[str, object]]:
-    """The three lists. A home and a thing already chosen go along; a sum belongs to one list."""
+    """The four lists. A home and a thing already chosen go along; a sum belongs to one list."""
 
     query = f"?{urlencode({'home': home, 'item': item})}" if home and item else ""
     return [
@@ -183,6 +191,7 @@ def build_where_tabs(current: str, *, home: str = "", item: str = "") -> list[di
         for key, name, extra in (
             ("further", _("Goes further"), query),
             ("dearer", _("Costs more"), query),
+            ("working_time", _("In working time"), query),
             ("cash", _("Bring cash"), ""),
         )
     ]
@@ -195,7 +204,7 @@ def build_item_tabs(chosen: str) -> list[dict[str, object]]:
     ]
 
 
-def _scene(token: str, cities: Mapping[str, PricedCity]) -> dict[str, object]:
+def place_scene(token: str, cities: Mapping[str, PricedCity]) -> dict[str, object]:
     place = cities[token].city
     return {
         "theme": country_theme_key(place.country.iso2),
@@ -205,7 +214,7 @@ def _scene(token: str, cities: Mapping[str, PricedCity]) -> dict[str, object]:
     }
 
 
-def _split(rows: list[dict[str, object]]) -> dict[str, object]:
+def split_rows(rows: list[dict[str, object]]) -> dict[str, object]:
     # Hiding one or two would cost more than it saves.
     cut = SHOWN_AT_FIRST if len(rows) > SHOWN_AT_FIRST + 2 else len(rows)
     return {"rows": rows[:cut], "more": rows[cut:]}
@@ -232,10 +241,10 @@ def build_furthest(
     for city in ordered:
         counts = city.covered(amount)
         rows.append(
-            _row(city, cities, home=home)
+            place_row(city, cities, home=home)
             | {
                 "answer": count_text(*counts),
-                "bar": _bar(
+                "bar": place_bar(
                     amount / city.cost.high,
                     amount / city.cost.low,
                     None if city.token == home.token else home_span,
@@ -254,15 +263,15 @@ def build_furthest(
             "lower": count_text(*at_home).lower(),
         }
     return (
-        _split(rows)
-        | _scene(top.token, cities)
+        split_rows(rows)
+        | place_scene(top.token, cities)
         | {
             "title": _("Where %(money)s buys the most %(many)s")
             % {"money": money, "many": item.many},
             "place": top.name,
             "note": note,
             "answer_label": item.many,
-            "about": _about(group, quotes, stale=stale),
+            "about": about_list(group, quotes, stale=stale),
             "has_home": base is not None,
             "home_name": home.city.name,
             "url": where_url(home=home.token, item=item.key, amount=amount),
@@ -301,14 +310,14 @@ def build_dearer(
     for row in found:
         less = costs_less(row.city.token, home.token, others)
         rows.append(
-            _row(row.city, cities, home=home)
+            place_row(row.city, cities, home=home)
             | {
                 "answer": times_text(*row.times),
                 "surprise": _("But %(one)s costs less than at home.")
                 % {"one": ITEMS_BY_KEY[less].one}
                 if less
                 else "",
-                "bar": _bar(
+                "bar": place_bar(
                     row.city.cost.low,
                     row.city.cost.high,
                     (base.cost.low, base.cost.high) if base else None,
@@ -316,7 +325,7 @@ def build_dearer(
                 ),
             }
         )
-    component = _split(rows) | {
+    component = split_rows(rows) | {
         "title": _("Where %(one)s costs more than %(name)s")
         % {"one": item.one, "name": in_place(home.city.name)},
         "home_name": home.city.name,
@@ -326,14 +335,14 @@ def build_dearer(
         "at_home": ""
         if base is None
         else range_text(base.cost, home.currency.code, minor_units=home.currency.minor_units),
-        "about": _about(group, quotes, stale=stale),
+        "about": about_list(group, quotes, stale=stale),
         "url": where_url(home=home.token, item=key, dearer=True),
     }
     if found:
         top = found[0]
         low, high = (group_thousands(f"{value:.1f}".removesuffix(".0")) for value in top.times)
         many = low if low == high else _("%(low)s to %(high)s") % {"low": low, "high": high}
-        component |= _scene(top.city.token, cities) | {
+        component |= place_scene(top.city.token, cities) | {
             "place": top.city.name,
             "note": _("%(capfirst)s costs %(many)s times as much as %(name)s.")
             % {"capfirst": capfirst(item.one), "many": many, "name": in_place(home.city.name)},

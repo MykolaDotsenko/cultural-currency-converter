@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% load country_names counts engraving i18n vite %}
+{% block title %}
+  {% translate "What it costs in working time · Cultural Currency" %}
+{% endblock %}
+{% block head_meta %}
+  <meta name="description"
+        content="{% translate 'How many minutes people work for a Big Mac where they live, from average pay and a checked price in each country.' %}">
+  {% if where %}
+    <meta property="og:title" content="{{ where.title }}">
+    <meta property="og:description"
+          content="{{ where.place|local_name }}. {{ where.note }}">
+  {% endif %}
+  <meta property="og:type" content="website">
+  {% vite_asset "frontend/src/styles/pages/usual-day.css" %}
+  {% vite_asset "frontend/src/styles/pages/where.css" %}
+{% endblock %}
+{% block content %}
+  <p id="where-status" class="qa-visually-hidden" role="status">
+    {% if where %}{{ where.title }}: {{ where.place|local_name }}. {{ where.note }}{% endif %}
+  </p>
+  <div id="where-view" class="qa-day qa-where">
+    {% if tabs %}
+      {% include "components/exchange/where_tabs.html" %}
+    {% endif %}
+    {% if where %}
+      <header class="qa-answer-hero" data-country-theme="{{ where.theme }}">
+        <div class="qa-note-plate qa-answer-hero__plate">
+          {% engraving where.currency_code "note" %}
+          <h1>
+            <small>{{ where.title }}</small>
+            {{ where.place|local_name }}
+          </h1>
+          <p class="qa-where__note">{{ where.note }}</p>
+        </div>
+        {% if where.scene %}
+          {% include "components/country/landmark_cover.html" with scene=where.scene modifier="hero" sizes="(min-width: 48rem) 34rem, 100vw" %}
+        {% endif %}
+      </header>
+    {% else %}
+      <header class="qa-day__intro">
+        <h1>{% translate "What it costs in working time" %}</h1>
+        {% if ready and not form.errors %}
+          <p class="qa-foundation-lede">
+            {% translate "We have too few prices and pay figures of the same kind to compare countries right now." %}
+          </p>
+        {% endif %}
+      </header>
+    {% endif %}
+    {% if not ready %}
+      {% url 'explore' as explore_url %}
+      {% include "components/product_state.html" with state="unavailable" label=_("Prices unavailable") title=_("City prices are not available right now.") detail=_("This page needs checked prices for at least two cities.") action_href=explore_url action_label=_("Go to Explore") %}
+    {% else %}
+      <form method="get"
+            id="where-form"
+            class="qa-day__form qa-where__form"
+            novalidate
+            hx-get="{{ request.path }}"
+            hx-trigger="submit, change from:find select"
+            hx-target="#where-view"
+            hx-select="#where-view"
+            hx-select-oob="#where-status:innerHTML"
+            hx-swap="outerHTML show:none"
+            hx-sync="this:replace">
+        {% if form.errors %}
+          <div class="qa-inline-alert qa-inline-alert--error"
+               id="where-errors"
+               role="alert">
+            <h2>{% translate "Check your choice" %}</h2>
+            <ul>
+              {% for field in form %}
+                {% for error in field.errors %}<li>{{ field.label }}: {{ error }}</li>{% endfor %}
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+        {{ form.item }}
+        <button class="qa-visually-hidden"
+                type="submit"
+                tabindex="-1"
+                aria-hidden="true"></button>
+        <div class="qa-where__fields">
+          <label class="qa-field{% if form.home.errors %} qa-field--error{% endif %}">
+            <span class="qa-field__label">{{ form.home.label }}</span>
+            {{ form.home }}
+          </label>
+        </div>
+        <fieldset class="qa-where__items">
+          <legend class="qa-visually-hidden">{% translate "What to count" %}</legend>
+          <div>
+            {% for item in items %}
+              <button id="where-item-{{ item.key }}"
+                      type="submit"
+                      name="item"
+                      value="{{ item.key }}"
+                      aria-pressed="{{ item.is_chosen|yesno:'true,false' }}">{{ item.name }}</button>
+            {% endfor %}
+          </div>
+        </fieldset>
+        <noscript>
+          <button class="qa-secondary-button"
+                  type="submit">{% translate "Show the cities" %}</button>
+        </noscript>
+      </form>
+      {% if where %}
+        <section class="qa-where__list" aria-labelledby="where-list-title">
+          <h2 id="where-list-title" class="qa-day__heading">
+            {% blocktranslate trimmed with thing=where.one %}
+              How long people work for {{ thing }}
+            {% endblocktranslate %}
+          </h2>
+          {% if where.change %}<p class="qa-where__change">{{ where.change }}</p>{% endif %}
+          {% if not where.has_home %}
+            <p class="qa-where__instead">
+              {% blocktranslate trimmed with in_home=home_country|in_place %}
+                We cannot say it for your home: we have no price and pay of this kind {{ in_home }}.
+              {% endblocktranslate %}
+            </p>
+          {% endif %}
+          <p class="qa-where__key">
+            <span class="qa-where__key-here">{% translate "In that place" %}</span>
+            {% if where.has_home %}
+              <span class="qa-where__key-home">{% translate "At home" %}, {{ where.at_home }}</span>
+            {% endif %}
+          </p>
+          <ol class="qa-where__rows">
+            {% for row in where.rows %}
+              {% include "components/exchange/where_row.html" with answer_label=where.answer_label %}
+            {% endfor %}
+          </ol>
+          {% if where.more %}
+            <details class="qa-where__more">
+              <summary class="qa-tool-panel__toggle">
+                {% blocktranslate trimmed with more=where.more|length %}
+                  {{ more }} more places
+                {% endblocktranslate %}
+              </summary>
+              <ol class="qa-where__rows" start="{{ where.rows|length|add:1 }}">
+                {% for row in where.more %}
+                  {% include "components/exchange/where_row.html" with answer_label=where.answer_label %}
+                {% endfor %}
+              </ol>
+            </details>
+          {% endif %}
+        </section>
+        <section class="qa-where__about" aria-labelledby="where-about-title">
+          <h2 id="where-about-title"
+              class="qa-day__heading">{% translate "How this list is made" %}</h2>
+          <p>{{ where.about.hint }}</p>
+          <p>
+            {% translate "We divide the price by the average pay for an hour in the same country. No exchange rate takes part, so a strong or a weak currency changes nothing." %}
+          </p>
+          <p>
+            {% blocktranslate trimmed with years=where.about.pay_years %}
+              The pay is before tax, for a full-time job, in {{ years }}: the average yearly wage divided by 52 weeks of usual hours. What people take home is less, so for them it takes longer.
+            {% endblocktranslate %}
+            {% if where.about.everyone %}
+              {% translate "Hours of everyone who works full time, not of employees alone:" %}
+              {% for name in where.about.everyone %}{{ name|local_name }}{% if not forloop.last %}, {% endif %}{% endfor %}.
+            {% endif %}
+            {% if where.about.worked %}
+              {% translate "Hours worked, not usual hours:" %}
+              {% for name in where.about.worked %}{{ name|local_name }}{% if not forloop.last %}, {% endif %}{% endfor %}.
+            {% endif %}
+          </p>
+          <p>
+            {% translate "It is about people who work there, not about your own pay, and an average hides both low and high pay." %}
+          </p>
+          <p>
+            {% blocktranslate trimmed with compared=where.about.compared total=where.about.total %}
+              {{ compared }} of {{ total }} places compared, with prices seen
+            {% endblocktranslate %}
+            {% if where.about.oldest == where.about.newest %}
+              {% blocktranslate trimmed with newest=where.about.newest %}
+                on {{ newest }}.
+              {% endblocktranslate %}
+            {% else %}
+              {% blocktranslate trimmed with oldest=where.about.oldest newest=where.about.newest %}
+                from {{ oldest }} to {{ newest }}.
+              {% endblocktranslate %}
+            {% endif %}
+            {% if where.has_past %}
+              {% translate "A past year takes the price and the pay of that same year." %}
+            {% endif %}
+          </p>
+          {% if where.about.left_out %}
+            <h3>{% translate "Left out" %}</h3>
+            <ul>
+              {% for reason in where.about.left_out %}<li>{{ reason.text }}: {{ reason.names }}.</li>{% endfor %}
+            </ul>
+          {% endif %}
+          <h3>{% translate "Sources" %}</h3>
+          <ul>
+            <li>
+              {% translate "Pay" %}: <a href="{{ where.about.pay_source.url }}">{{ where.about.pay_source.name }}</a>
+            </li>
+            {% for source in where.about.sources %}
+              <li>
+                {% translate "Prices" %}: <a href="{{ source.url }}">{{ source.name }}</a>
+              </li>
+            {% endfor %}
+          </ul>
+        </section>
+        <div class="qa-day__actions">
+          {% include "components/share_actions.html" with share_title=where.title share_text=where.note %}
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+{% endblock %}

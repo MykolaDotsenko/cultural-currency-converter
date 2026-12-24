@@ -20,6 +20,7 @@ OPEN_PAGES = (
     "price_check",
     "where_further",
     "where_dearer",
+    "where_working_time",
     "where_cash",
     "usual_day",
     "money_feel",

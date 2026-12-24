@@ -487,6 +487,35 @@ The product owner asked for the whole product in Ukrainian.
 
 **Revisit when:** a language needs another script or direction, or real use shows people landing in the wrong language.
 
+## ADR-036 — One main city speaks for a country with several
+
+**Status:** accepted, 24 December 2026.
+
+**Context:** Kyoto and Osaka joined Tokyo. The code took the first city by name, so a person who chose only "Japan" would have landed in Kyoto, and the country guide could have put the coffee of one city next to the lunch of another.
+
+**Decision:** `apps/countries/main_city.py` names the main city of every country that has more than one. A country chosen without a city opens on it. A country guide shows national prices and the prices of the main city only, and links every city that has checked prices of its own. Explore lists the main city first. A test fails when a country gets a second city and no main one.
+
+**What this costs:** one line to add with each second city. A kind of price that only another city has does not appear in the country guide; that city's own guide shows it.
+
+**Result for "Is it enough?":** Kyoto and Osaka have a price for every part of a day, so the page now gives a level in five cities: Tokyo, Kyoto, Osaka, Auckland and Singapore.
+
+## ADR-037 — Working time uses one OECD definition of pay
+
+**Status:** accepted, 24 December 2026.
+
+**Context:** "A Big Mac takes 9 minutes of work in one country and an hour in another" is only fair when pay means the same everywhere. Income per person (ADR-025) is not pay. The ILO table had recent hourly pay for only 12 of our countries, from different surveys.
+
+**Decision:** pay for an hour = the OECD average annual wage, divided by 52 weeks of the usual hours of a full-time employee. The wage is before tax and converted to full time by the OECD. `scripts/build_hourly_pay.py` builds `apps/culture/data/hourly_pay.json` from two OECD tables. The OECD terms allow any use, including commercial, when the dataset is named.
+
+- The price and the pay are of the same country and the same money, so no exchange rate takes part.
+- They are at most two years apart. Today's prices are of 2026, the pay is of 2025, and of 2024 in New Zealand.
+- A past year takes the price and the pay of that year. It starts in 2002, because older wages are in euros while the prices are in currencies that are gone, and it is shown only when at least ten years lie between the two ends. The averages for the whole euro area are not used.
+- Everyday prices follow the same rules as "Where money goes further": the same thing, the same kind of source, no suggestion to go to a country at war.
+
+**Left out:** Canada, whose usual hours are empty in the table; Türkiye, whose newest wage is of 2024 while prices have changed a lot since; Brazil, China, India, Indonesia, Singapore, South Africa, Thailand, Ukraine and the United Arab Emirates, which the wage table does not cover. The page names their cities.
+
+**What the reader must know:** Japan and Korea give the hours of everyone who works full time, not of employees alone. Mexico and Korea report hours worked, not usual hours. Take-home pay is lower than pay before tax, so real people work longer. An average hides low and high pay. The page says all of this.
+
 ## Adding/changing a decision
 
 Create or update an ADR when a change affects a durable project-wide choice.
@@ -498,15 +527,3 @@ When replacing a decision, explain:
 - what changed;
 - why the previous reasoning no longer wins;
 - what new evidence/requirement justifies the change.
-
-## ADR-036: One main city speaks for a country with several
-
-**Status:** accepted, 24 December 2026.
-
-**Context:** Kyoto and Osaka joined Tokyo. The code took the first city by name, so a person who chose only "Japan" would have landed in Kyoto, and the country guide could have put the coffee of one city next to the lunch of another.
-
-**Decision:** `apps/countries/main_city.py` names the main city of every country that has more than one. A country chosen without a city opens on it. A country guide shows national prices and the prices of the main city only, and links every city that has checked prices of its own. Explore lists the main city first. A test fails when a country gets a second city and no main one.
-
-**What this costs:** one line to add with each second city. A kind of price that only another city has does not appear in the country guide; that city's own guide shows it.
-
-**Result for "Is it enough?":** Kyoto and Osaka have a price for every part of a day, so the page now gives a level in five cities: Tokyo, Kyoto, Osaka, Auckland and Singapore.

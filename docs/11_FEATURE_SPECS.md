@@ -121,16 +121,15 @@ Suggested order: T-01 → T-17 → T-07 → T-06 → T-11 → the rest.
 
 ## Ideas that set the product apart
 
-Most tasks above bring the product up to the market. Six ideas joined the plan on 23 December 2026 because they are hard to find elsewhere. Four have shipped and moved to the canonical documents: my usual day (P-04), a feel for the money (P-05), a trip in another year (P-02) and a family sum (P-06). Two remain, each waiting for its own evidence and a separate go-ahead.
+Most tasks above bring the product up to the market. Six ideas joined the plan on 23 December 2026 because they are hard to find elsewhere. Five have shipped and moved to the canonical documents: my usual day (P-04), a feel for the money (P-05), a trip in another year (P-02), a family sum (P-06) and a price in working time (P-03). One remains, waiting for its own evidence and a separate go-ahead.
 
 | ID | Idea | Score | Closest found elsewhere | Needs first |
 | --- | --- | --- | --- | --- |
 | P-01 | Traveller price notes | 94 | Fair Price uses traveller reports with an AI estimate | T-01 |
-| P-03 | Price in working time | 86 | published studies, mostly from 2015–2018 | wage source |
 
 "Found" means the search results of 23 December 2026, not a full market study. Figures in the example sentences are illustrative unless a task says otherwise.
 
-Order: P-01 after T-01; P-03 when a wage source is approved.
+Order: P-01 after T-01.
 
 ### P-01 — Traveller price notes
 
@@ -146,18 +145,6 @@ Order: P-01 after T-01; P-03 when a wage source is approved.
 **Boundaries:** outliers wait for review; limits per person and address; a person can withdraw a note while it can still be linked to them, and the page says when it no longer can. A business cannot be named or rated. Needs a privacy review and a retention rule before the first note.
 
 **Done when:** a test shows that nine notes display nothing; repeated notes from one person count once; deleting an account handles its notes as promised.
-
-### P-03 — Price in working time
-
-**Outcome:** "A Big Mac takes 15 minutes of work in one country and an hour in another."
-
-**Build:** reviewed price ÷ hourly pay, for home and destination side by side, and a line for past years once wages of equal quality exist.
-
-**Check first:** one source with the same definition for enough countries, such as the ILO or the OECD, its licence, and whether pay is before or after tax. Income per person (ADR-025) must not be used as pay. This needs its own ADR.
-
-**Boundaries:** the page names the kind of pay (median or average, before or after tax) and its year. Countries without comparable pay are left out. It describes local pay, not the visitor's.
-
-**Done when:** at least 20 countries share one definition; price and pay dates are at most two years apart.
 
 ## Not planned
 

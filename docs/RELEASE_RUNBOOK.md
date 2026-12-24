@@ -452,6 +452,13 @@ To refresh them:
 
 Do not read Numbeo by script and do not take prices from it.
 
+## Pay for the working-time list once a year
+
+The OECD adds a year of wages each summer. Read its terms again, download the two files named in
+`RAW_FILES` of `scripts/build_hourly_pay.py` into one folder and run the script. Read what changed,
+look again at the countries in `gaps` ([ADR-037](09_ADR_LOG.md)), then run the tests: they stop on
+pay that jumps between two years. No database command is needed.
+
 ## Museum, taxi and hotel prices once a year
 
 A new installation gets them from `seed_destination_context`. An installation that already

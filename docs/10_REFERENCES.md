@@ -43,6 +43,7 @@ Verify time-sensitive framework/provider details against current official docume
 - World Bank GDP and population, packaged: https://github.com/datasets/gdp and https://github.com/datasets/population
 - Federal Reserve H.10 rates, packaged: https://github.com/datasets/exchange-rates
 - The Economist Big Mac index data, for the time machine and today's Big Mac prices: https://github.com/TheEconomist/big-mac-data
+- OECD average annual wages and usual weekly hours, for prices in working time: https://www.oecd.org/en/data/indicators/average-annual-wages.html, terms: https://www.oecd.org/en/about/terms-conditions.html
 - Everyday prices from statistical offices: each file and its address in `apps/culture/data/everyday_prices.json`, fares in `apps/culture/data/everyday_reviewed.json`
 - Europeana: https://www.europeana.eu/
 
