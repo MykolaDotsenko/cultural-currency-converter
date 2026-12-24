@@ -19,7 +19,7 @@ register = template.Library()
 
 _PRELOADED_FONT_PREFIXES = {
     "en": ("newsreader-display-latin-core",),
-    "uk": ("newsreader-display-latin-core", "source-serif-display-cyrillic"),
+    "uk": ("atlas-display-ukrainian",),
 }
 
 

@@ -12,5 +12,7 @@ licence (`OFL-source-serif.txt`), from `@fontsource-variable/source-serif-4` 5.3
 Cyrillic letters and optical size 60. Its strokes are thinner than Newsreader's at the same weight, so
 its weights 530–725 are named 400–600: letters, digits and commas of one heading look alike.
 
-- `source-serif-display-cyrillic.woff2` is preloaded on Ukrainian pages and loads elsewhere only
-  when a page shows Cyrillic letters.
+- `atlas-display-ukrainian.woff2` joins those letters with the digits, signs and basic Latin letters
+  of Newsreader. It is preloaded on Ukrainian pages in place of the Latin file and loads elsewhere
+  only when a page shows Cyrillic letters. The licence reserves the name "Source", so a changed file
+  carries a name of our own.

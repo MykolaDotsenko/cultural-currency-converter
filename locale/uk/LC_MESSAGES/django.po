@@ -445,7 +445,7 @@ msgstr "Початок"
 
 #, python-format
 msgid "The story of the %(name)s"
-msgstr "Історія валюти: %(name)s"
+msgstr "Історія %(name)s"
 
 msgid "What should I notice here?"
 msgstr "На що тут звернути увагу?"

@@ -9,6 +9,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+catalogue=locale/uk/LC_MESSAGES/django.po
+before=$(mktemp)
+trap 'rm -f "$before"' EXIT
+cp "$catalogue" "$before"
+
 python manage.py makemessages --locale uk --no-location --no-obsolete \
   --ignore "templates/design*" --ignore "*/tests/*" --ignore node_modules \
   --ignore frontend --ignore scripts --ignore "locale/content/*" --ignore staticfiles
@@ -16,8 +21,7 @@ python manage.py makemessages --locale uk --no-location --no-obsolete \
 if [[ "${1:-}" == "--check" ]]; then
   # Versions of gettext order the texts differently, and the date changes on every run.
   texts() { msgcat --sort-output --no-wrap - | grep -v '^"POT-Creation-Date'; }
-  catalogue=locale/uk/LC_MESSAGES/django.po
-  diff --unified <(git show "HEAD:$catalogue" | texts) <(texts < "$catalogue")
+  diff --unified <(texts < "$before") <(texts < "$catalogue")
 fi
 
 for folder in locale/uk locale/content/uk; do

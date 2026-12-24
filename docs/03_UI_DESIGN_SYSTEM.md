@@ -258,7 +258,7 @@ Prefer:
 
 Two faces share the work (ADR-028). An editorial serif, `--font-display`, sets page and section titles, place names and large sums. The platform-native sans stack sets navigation, labels, controls, evidence, small currency codes and body text. Do not set the serif below about 20px or use it for form controls other than the large amount.
 
-Cyrillic letters come from Source Serif 4, matched to the weight of Newsreader (ADR-035); the share pictures use the same file.
+Cyrillic letters come from Source Serif 4, matched to the weight of Newsreader (ADR-035); the share pictures use the same letters.
 
 The serif is self-hosted and preloaded. Its fallback has matching metrics, so the page does not jump when the face arrives.
 

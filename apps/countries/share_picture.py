@@ -40,7 +40,7 @@ _FACES = {
     "display": (
         "newsreader-display-latin-core",
         "newsreader-display-latin-ext",
-        "source-serif-display-cyrillic",
+        "atlas-display-cyrillic",
     ),
     "text": (
         "inter-latin-wght-normal",

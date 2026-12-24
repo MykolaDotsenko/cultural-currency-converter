@@ -88,7 +88,7 @@ jobs:
               );
             });
             // ADR-028 allows one display face in two small files, ADR-035 one more for Cyrillic.
-            const allowed = /^\/static\/build\/assets\/(?:newsreader-display-latin-(?:core|ext)|source-serif-display-cyrillic)-[\w-]+\.woff2\$/;
+            const allowed = /^\/static\/build\/assets\/(?:newsreader-display-latin-(?:core|ext)|atlas-display-ukrainian)-[\w-]+\.woff2\$/;
             const unexpected = fontUrls.filter((url) => !allowed.test(url));
             if (unexpected.length > 0 || fontUrls.length !== 3) {
               throw new Error('Unexpected webfonts in production CSS: ' + fontUrls.join(', '));

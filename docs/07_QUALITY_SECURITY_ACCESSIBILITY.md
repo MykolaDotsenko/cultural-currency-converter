@@ -288,8 +288,8 @@ The 2026-10-02 green production build after the demand-loading and Saved-continu
 - application stylesheet: about 20.66 kB gzip.
 
 The preloaded display font adds one request of about 36 kB to every page. A second file of about 21 kB
-loads only when a page shows letters outside Latin-1. A Ukrainian page preloads a third file of about
-24 kB with Cyrillic letters. All are served from our own origin. The browser messages of a language
+loads only when a page shows letters outside Latin-1. A Ukrainian page preloads one
+other file of the same size instead, with Cyrillic and basic Latin letters. All are served from our own origin. The browser messages of a language
 travel inside the page (about 6 kB compressed), so a Ukrainian page keeps to the same eight requests.
 
 A page may load one extra stylesheet of its own, named `page-*` and limited to 3 KiB gzip. It keeps a

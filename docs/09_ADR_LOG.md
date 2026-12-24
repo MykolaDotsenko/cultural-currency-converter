@@ -479,7 +479,7 @@ The product owner asked for the whole product in Ukrainian.
 
 **Decision on texts:** English stays the source in code and database. Interface and reviewed data have separate catalogues, so a change of prices never touches the wording of buttons. A data text without a translation is shown in English and marked so. A missing one stops the build.
 
-**Decision on the face:** Newsreader has no Cyrillic. Those letters come from Source Serif 4 (SIL Open Font License) at a display size, with its weights shifted so that letters and digits in one heading look equally dark. ADR-028 rejected this face for the Latin brand; as a companion it was the closest match we rendered.
+**Decision on the face:** Newsreader has no Cyrillic. Those letters come from Source Serif 4 (SIL Open Font License) at a display size, with its weights shifted so that letters and digits in one heading look equally dark. One file of 36 kB holds them together with the digits and basic Latin letters of Newsreader, so a Ukrainian page loads as much as an English one. ADR-028 rejected this face for the Latin brand; as a companion it was the closest match we rendered.
 
 **What this costs:** every new text needs a translation before it can ship. Titles of a brand and names of sources stay in Latin letters.
 
