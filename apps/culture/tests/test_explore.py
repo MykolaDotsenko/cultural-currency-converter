@@ -9,6 +9,7 @@ from unittest.mock import patch
 import pytest
 from django.core.management import call_command
 from django.db import DatabaseError
+from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -501,4 +502,32 @@ def test_every_place_fits_in_explore_and_the_main_city_leads():
 
     assert len(places) < EXPLORE_DESTINATION_LIMIT
     japan = [place.city_slug for place in places if place.country_code == "JP"]
-    assert japan == ["", "tokyo", "kyoto", "osaka"]
+    assert japan == ["", "tokyo", "fukuoka", "hiroshima", "kyoto", "osaka", "sapporo"]
+
+
+@pytest.mark.django_db
+@override_settings(VITE_DEV_SERVER_ENABLED=True)
+@pytest.mark.parametrize(
+    ("prefix", "main", "more"),
+    (
+        ("", "Tokyo", "Fukuoka, Hiroshima, Kyoto, Osaka, Sapporo"),
+        ("/uk", "Токіо", "Кіото, Осака, Саппоро, Фукуока, Хіросіма"),
+    ),
+)
+def test_a_country_with_many_cities_shows_its_main_one_and_folds_the_rest(
+    client, prefix, main, more
+):
+    call_command("seed_reference_data", verbosity=0)
+    call_command("seed_destination_context", verbosity=0)
+
+    page = client.get(f"{prefix}/explore/").content.decode()
+    card = page[page.index('data-place-token="JP"') :]
+    before, folded = card.split('<details class="qa-explore-more-cities">', 1)
+
+    assert before.count("qa-explore-city-row") == 1
+    assert f">{main}</a>" in before
+    assert f"<small>{more}</small>" in folded
+    folded = folded.split("</details>", 1)[0]
+    assert folded.count("qa-explore-city-row") == 5
+    # Countries with one or two cities stay as they were.
+    assert page.count("qa-explore-more-cities") == 1

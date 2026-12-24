@@ -5,7 +5,7 @@ from urllib.parse import urlencode
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
-from apps.common.country_text import of_place
+from apps.common.country_text import local_name, of_place
 from apps.common.presentation.media_view_models import ImageViewModel
 from apps.countries.scene_presentation import country_scene_component
 from apps.countries.theme_profiles import country_theme_key
@@ -132,6 +132,7 @@ def build_explore_region_components(
                     "currency_code": country.currency_code,
                     "theme": country_theme_key(country.country_code),
                     "scene": country_scene_component(country.country_code),
+                    "more_city_names": tuple(local_name(city.name) for city in country.cities[1:]),
                     "has_country_scope": country.has_country_scope,
                     "profile_url": _country_profile_url(country_code=country.country_code),
                     "converter_url": (

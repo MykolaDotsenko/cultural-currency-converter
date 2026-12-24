@@ -212,6 +212,9 @@ def japan(raw: Path) -> list[Row]:
         ("tokyo", "Ku-area of", "central Tokyo"),
         ("kyoto", "Kyoto", "Kyoto"),
         ("osaka", "Osaka", "Osaka"),
+        ("sapporo", "Sapporo", "Sapporo"),
+        ("fukuoka", "Fukuoka", "Fukuoka"),
+        ("hiroshima", "Hiroshima", "Hiroshima"),
     ):
         column = names.index(heading)
         found = {

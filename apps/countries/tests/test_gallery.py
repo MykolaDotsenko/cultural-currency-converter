@@ -16,7 +16,11 @@ from apps.countries.gallery import (
     country_gallery,
 )
 from apps.countries.models import City, Country
-from apps.countries.scene_presentation import city_scene_component, country_gallery_components
+from apps.countries.scene_presentation import (
+    GUIDE_GALLERY_LIMIT,
+    city_scene_component,
+    photo_component,
+)
 
 _ROOT = settings.BASE_DIR / "static" / "images" / "country-gallery"
 _MAX_BYTES = {480: 55_000, 960: 170_000}
@@ -64,9 +68,8 @@ def test_every_gallery_photograph_is_described_and_credited():
     credits = (_ROOT / "README.md").read_text(encoding="utf-8")
 
     for code in COUNTRY_GALLERIES:
-        for photo, shown in zip(
-            country_gallery(code), country_gallery_components(code), strict=True
-        ):
+        for photo in country_gallery(code):
+            shown = photo_component(photo)
             assert photo.licence.startswith(("CC BY", "CC0", "Public domain")), photo.slug
             assert photo.creator and photo.creator in shown["author_line"]
             assert photo.licence in shown["author_line"]
@@ -98,8 +101,8 @@ def test_country_guide_shows_the_photographs_with_text_and_credit(client):
     html = client.get(reverse("country_money_profile", args=["JP"])).content.decode()
 
     assert "Japan, beyond the postcard" in html
-    assert html.count("data-landmark-deferred") == len(country_gallery("JP"))
-    for photo in country_gallery("JP"):
+    assert html.count("data-landmark-deferred") == GUIDE_GALLERY_LIMIT
+    for photo in country_gallery("JP")[:GUIDE_GALLERY_LIMIT]:
         assert photo.title in html
         assert photo.source_url in html
     assert html.index("country-guide-map-title") < html.index("country-gallery-title")

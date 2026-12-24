@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cultural Currency Converter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 11:37+0000\n"
+"POT-Creation-Date: 2026-12-24 12:42+0000\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -6288,6 +6288,12 @@ msgstr ""
 "Обмін пораховано. Додайте країну, і ми покажемо перевірені місцеві ціни й "
 "поради щодо оплати, якщо вони є."
 
+msgid "Compare"
+msgstr "Порівняння"
+
+msgid "Save"
+msgstr "Зберегти"
+
 msgid "Scope guardrail"
 msgstr "Межі відповіді"
 
@@ -8276,15 +8282,16 @@ msgstr "Місто є в списку, лише якщо для нього є в
 msgid "Explore regions"
 msgstr "Регіони в огляді"
 
-msgid "Save"
-msgstr "Зберегти"
-
 #, python-format
 msgid "Cities %(in_country_name)s"
 msgstr "Міста %(in_country_name)s"
 
-msgid "Compare"
-msgstr "Порівняння"
+#, python-format
+msgid "%(counter)s more city"
+msgid_plural "%(counter)s more cities"
+msgstr[0] "Ще %(counter)s місто"
+msgstr[1] "Ще %(counter)s міста"
+msgstr[2] "Ще %(counter)s міст"
 
 msgid "Who took these photographs"
 msgstr "Хто зробив ці фото"

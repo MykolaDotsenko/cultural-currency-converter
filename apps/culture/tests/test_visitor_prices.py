@@ -52,6 +52,9 @@ def test_rides_are_worked_out_and_estimates_have_no_small_change(places):
     assert _amounts("JP", "taxi", "tokyo") == (Decimal(2300), None)
     assert _amounts("JP", "taxi", "kyoto") == (Decimal(2200), None)
     assert _amounts("JP", "taxi", "osaka") == (Decimal(2300), None)
+    assert _amounts("JP", "taxi", "sapporo") == (Decimal(2100), None)
+    assert _amounts("JP", "taxi", "fukuoka") == (Decimal(2000), None)
+    assert _amounts("JP", "taxi", "hiroshima") == (Decimal(2000), None)
     assert _amounts("US", "taxi") == (Decimal("15.70"), None)
     assert _amounts("DE", "taxi") == (Decimal("17.90"), None)
     assert _amounts("FI", "taxi") == (Decimal("22.80"), None)
@@ -65,7 +68,7 @@ def test_loading_again_repairs_rows_and_the_report_explains_gaps(places):
     TypicalPrice.objects.filter(country__iso2="JP", category="museum").update(amount_low=1)
     TypicalPrice.objects.get(city_ref__slug="tokyo", category="taxi").delete()
 
-    assert load_visitor_prices() == (1, 54)
+    assert load_visitor_prices() == (1, 60)
     assert _amounts("JP", "museum", "tokyo") == (Decimal(1000), None)
 
     out = StringIO()

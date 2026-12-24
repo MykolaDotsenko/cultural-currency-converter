@@ -272,6 +272,174 @@
    }
   },
   {
+   "country": "JP",
+   "city": "sapporo",
+   "category": "coffee",
+   "label": "Coffee in a self-service or a classic café",
+   "detail": "Average price of one cup in Sapporo",
+   "amount_low": "415",
+   "observed_at": "2026-11-30",
+   "source_name": "Statistics Bureau of Japan, Retail Price Survey",
+   "source_url": "https://www.e-stat.go.jp/en/stat-search/file-download?statInfId=000040545258&fileKind=4",
+   "licence": "Government of Japan Standard Terms of Use 2.0 (compatible with CC BY 4.0)",
+   "amount_high": "545"
+  },
+  {
+   "country": "JP",
+   "city": "sapporo",
+   "category": "casual_meal",
+   "label": "Ramen to a fried pork set meal",
+   "detail": "Average prices of the two dishes in Sapporo",
+   "amount_low": "883",
+   "observed_at": "2026-11-30",
+   "source_name": "Statistics Bureau of Japan, Retail Price Survey",
+   "source_url": "https://www.e-stat.go.jp/en/stat-search/file-download?statInfId=000040545258&fileKind=4",
+   "licence": "Government of Japan Standard Terms of Use 2.0 (compatible with CC BY 4.0)",
+   "amount_high": "1094"
+  },
+  {
+   "country": "JP",
+   "city": "sapporo",
+   "category": "groceries",
+   "label": "Bag of basic groceries",
+   "detail": "1 litre of milk, 500 g of bread, 1 kg of rice and 12 eggs",
+   "amount_low": "1762",
+   "observed_at": "2026-11-30",
+   "source_name": "Statistics Bureau of Japan, Retail Price Survey",
+   "source_url": "https://www.e-stat.go.jp/en/stat-search/file-download?statInfId=000040545258&fileKind=4",
+   "licence": "Government of Japan Standard Terms of Use 2.0 (compatible with CC BY 4.0)",
+   "parts": {
+    "milk": {
+     "price": "277.0",
+     "holds": "1"
+    },
+    "bread": {
+     "price": "694.0",
+     "holds": "1"
+    },
+    "rice": {
+     "price": "3759.0",
+     "holds": "5"
+    },
+    "eggs": {
+     "price": "322.0",
+     "holds": "10"
+    }
+   }
+  },
+  {
+   "country": "JP",
+   "city": "fukuoka",
+   "category": "coffee",
+   "label": "Coffee in a self-service or a classic café",
+   "detail": "Average price of one cup in Fukuoka",
+   "amount_low": "358",
+   "observed_at": "2026-11-30",
+   "source_name": "Statistics Bureau of Japan, Retail Price Survey",
+   "source_url": "https://www.e-stat.go.jp/en/stat-search/file-download?statInfId=000040545258&fileKind=4",
+   "licence": "Government of Japan Standard Terms of Use 2.0 (compatible with CC BY 4.0)",
+   "amount_high": "513"
+  },
+  {
+   "country": "JP",
+   "city": "fukuoka",
+   "category": "casual_meal",
+   "label": "Ramen to a fried pork set meal",
+   "detail": "Average prices of the two dishes in Fukuoka",
+   "amount_low": "803",
+   "observed_at": "2026-11-30",
+   "source_name": "Statistics Bureau of Japan, Retail Price Survey",
+   "source_url": "https://www.e-stat.go.jp/en/stat-search/file-download?statInfId=000040545258&fileKind=4",
+   "licence": "Government of Japan Standard Terms of Use 2.0 (compatible with CC BY 4.0)",
+   "amount_high": "1607"
+  },
+  {
+   "country": "JP",
+   "city": "fukuoka",
+   "category": "groceries",
+   "label": "Bag of basic groceries",
+   "detail": "1 litre of milk, 500 g of bread, 1 kg of rice and 12 eggs",
+   "amount_low": "1606",
+   "observed_at": "2026-11-30",
+   "source_name": "Statistics Bureau of Japan, Retail Price Survey",
+   "source_url": "https://www.e-stat.go.jp/en/stat-search/file-download?statInfId=000040545258&fileKind=4",
+   "licence": "Government of Japan Standard Terms of Use 2.0 (compatible with CC BY 4.0)",
+   "parts": {
+    "milk": {
+     "price": "276.0",
+     "holds": "1"
+    },
+    "bread": {
+     "price": "503.0",
+     "holds": "1"
+    },
+    "rice": {
+     "price": "3340.0",
+     "holds": "5"
+    },
+    "eggs": {
+     "price": "342.0",
+     "holds": "10"
+    }
+   }
+  },
+  {
+   "country": "JP",
+   "city": "hiroshima",
+   "category": "coffee",
+   "label": "Coffee in a self-service or a classic café",
+   "detail": "Average price of one cup in Hiroshima",
+   "amount_low": "403",
+   "observed_at": "2026-11-30",
+   "source_name": "Statistics Bureau of Japan, Retail Price Survey",
+   "source_url": "https://www.e-stat.go.jp/en/stat-search/file-download?statInfId=000040545258&fileKind=4",
+   "licence": "Government of Japan Standard Terms of Use 2.0 (compatible with CC BY 4.0)",
+   "amount_high": "530"
+  },
+  {
+   "country": "JP",
+   "city": "hiroshima",
+   "category": "casual_meal",
+   "label": "Ramen to a fried pork set meal",
+   "detail": "Average prices of the two dishes in Hiroshima",
+   "amount_low": "862",
+   "observed_at": "2026-11-30",
+   "source_name": "Statistics Bureau of Japan, Retail Price Survey",
+   "source_url": "https://www.e-stat.go.jp/en/stat-search/file-download?statInfId=000040545258&fileKind=4",
+   "licence": "Government of Japan Standard Terms of Use 2.0 (compatible with CC BY 4.0)",
+   "amount_high": "1208"
+  },
+  {
+   "country": "JP",
+   "city": "hiroshima",
+   "category": "groceries",
+   "label": "Bag of basic groceries",
+   "detail": "1 litre of milk, 500 g of bread, 1 kg of rice and 12 eggs",
+   "amount_low": "1626",
+   "observed_at": "2026-11-30",
+   "source_name": "Statistics Bureau of Japan, Retail Price Survey",
+   "source_url": "https://www.e-stat.go.jp/en/stat-search/file-download?statInfId=000040545258&fileKind=4",
+   "licence": "Government of Japan Standard Terms of Use 2.0 (compatible with CC BY 4.0)",
+   "parts": {
+    "milk": {
+     "price": "268.0",
+     "holds": "1"
+    },
+    "bread": {
+     "price": "613.0",
+     "holds": "1"
+    },
+    "rice": {
+     "price": "3259.0",
+     "holds": "5"
+    },
+    "eggs": {
+     "price": "333.0",
+     "holds": "10"
+    }
+   }
+  },
+  {
    "country": "CA",
    "city": "",
    "category": "groceries",

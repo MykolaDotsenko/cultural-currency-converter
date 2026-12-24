@@ -299,6 +299,42 @@
     },
     {
       "country": "JP",
+      "city": "sapporo",
+      "category": "museum",
+      "label": "Hokkaido Museum",
+      "amount_low": "800",
+      "detail": "Adult ticket for the main collection. Special exhibitions cost more",
+      "source_kind": "official",
+      "source_name": "Hokkaido Museum",
+      "source_url": "https://www.hm.pref.hokkaido.lg.jp/en/guide/",
+      "checked": "2026-12-24"
+    },
+    {
+      "country": "JP",
+      "city": "fukuoka",
+      "category": "museum",
+      "label": "Fukuoka City Museum",
+      "amount_low": "200",
+      "detail": "Adult ticket for the main collection. Special exhibitions cost more",
+      "source_kind": "official",
+      "source_name": "Fukuoka City Museum",
+      "source_url": "https://museum.city.fukuoka.jp/about/information.html",
+      "checked": "2026-12-24"
+    },
+    {
+      "country": "JP",
+      "city": "hiroshima",
+      "category": "museum",
+      "label": "Hiroshima Peace Memorial Museum",
+      "amount_low": "200",
+      "detail": "Adult ticket for the main collection",
+      "source_kind": "official",
+      "source_name": "Hiroshima Peace Memorial Museum",
+      "source_url": "https://hpmmuseum.jp/",
+      "checked": "2026-12-24"
+    },
+    {
+      "country": "JP",
       "city": "kyoto",
       "category": "taxi",
       "tariff": {
@@ -327,6 +363,54 @@
       "source_kind": "official",
       "source_name": "Kinki District Transport Bureau",
       "source_url": "https://wwwtb.mlit.go.jp/kinki/content/kouteihaba.pdf",
+      "checked": "2026-12-24"
+    },
+    {
+      "country": "JP",
+      "city": "sapporo",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "600",
+        "included_metres": "1050",
+        "step_metres": "272",
+        "step_amount": "100"
+      },
+      "detail": "Weekday daytime, about 10 minutes, without waiting in traffic. Highest official fare. From 10 December to 26 March it can be a fifth higher",
+      "source_kind": "official",
+      "source_name": "Hokkaido District Transport Bureau",
+      "source_url": "https://wwwtb.mlit.go.jp/hokkaido/content/000362131.pdf",
+      "checked": "2026-12-24"
+    },
+    {
+      "country": "JP",
+      "city": "fukuoka",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "600",
+        "included_metres": "1100",
+        "step_metres": "287",
+        "step_amount": "100"
+      },
+      "detail": "Weekday daytime, about 10 minutes, without waiting in traffic. Highest official fare",
+      "source_kind": "official",
+      "source_name": "Kyushu District Transport Bureau",
+      "source_url": "https://wwwtb.mlit.go.jp/kyushu/content/000374925.pdf",
+      "checked": "2026-12-24"
+    },
+    {
+      "country": "JP",
+      "city": "hiroshima",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "800",
+        "included_metres": "1450",
+        "step_metres": "300",
+        "step_amount": "100"
+      },
+      "detail": "Weekday daytime, about 10 minutes, without waiting in traffic. Highest official fare",
+      "source_kind": "official",
+      "source_name": "Chugoku District Transport Bureau",
+      "source_url": "https://wwwtb.mlit.go.jp/chugoku/content/000361364.pdf",
       "checked": "2026-12-24"
     },
     {
@@ -819,6 +903,24 @@
     {
       "country": "JP",
       "city": "osaka",
+      "category": "lodging",
+      "reason": "No official average room price for the city was found."
+    },
+    {
+      "country": "JP",
+      "city": "sapporo",
+      "category": "lodging",
+      "reason": "No official average room price for the city was found."
+    },
+    {
+      "country": "JP",
+      "city": "fukuoka",
+      "category": "lodging",
+      "reason": "No official average room price for the city was found."
+    },
+    {
+      "country": "JP",
+      "city": "hiroshima",
       "category": "lodging",
       "reason": "No official average room price for the city was found."
     },

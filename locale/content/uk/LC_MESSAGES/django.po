@@ -185,6 +185,17 @@ msgctxt "of a place"
 msgid "France"
 msgstr "Франції"
 
+msgid "Fukuoka"
+msgstr "Фукуока"
+
+msgctxt "in a place"
+msgid "Fukuoka"
+msgstr "у Фукуоці"
+
+msgctxt "of a place"
+msgid "Fukuoka"
+msgstr "Фукуоки"
+
 msgid "Germany"
 msgstr "Німеччина"
 
@@ -206,6 +217,17 @@ msgstr "у Гельсінкі"
 msgctxt "of a place"
 msgid "Helsinki"
 msgstr "Гельсінкі"
+
+msgid "Hiroshima"
+msgstr "Хіросіма"
+
+msgctxt "in a place"
+msgid "Hiroshima"
+msgstr "у Хіросімі"
+
+msgctxt "of a place"
+msgid "Hiroshima"
+msgstr "Хіросіми"
 
 msgid "India"
 msgstr "Індія"
@@ -470,6 +492,17 @@ msgstr "у Римі"
 msgctxt "of a place"
 msgid "Rome"
 msgstr "Рима"
+
+msgid "Sapporo"
+msgstr "Саппоро"
+
+msgctxt "in a place"
+msgid "Sapporo"
+msgstr "у Саппоро"
+
+msgctxt "of a place"
+msgid "Sapporo"
+msgstr "Саппоро"
 
 msgid "Seoul"
 msgstr "Сеул"
@@ -1204,6 +1237,15 @@ msgstr "Середні ціни двох страв у Кіото"
 msgid "Average prices of the two dishes in Osaka"
 msgstr "Середні ціни двох страв в Осаці"
 
+msgid "Average prices of the two dishes in Sapporo"
+msgstr "Середні ціни двох страв у Саппоро"
+
+msgid "Average prices of the two dishes in Fukuoka"
+msgstr "Середні ціни двох страв у Фукуоці"
+
+msgid "Average prices of the two dishes in Hiroshima"
+msgstr "Середні ціни двох страв у Хіросімі"
+
 msgid "Takeaway lunch"
 msgstr "Обід із собою"
 
@@ -1227,6 +1269,15 @@ msgstr "Середня ціна однієї чашки в Кіото"
 
 msgid "Average price of one cup in Osaka"
 msgstr "Середня ціна однієї чашки в Осаці"
+
+msgid "Average price of one cup in Sapporo"
+msgstr "Середня ціна однієї чашки в Саппоро"
+
+msgid "Average price of one cup in Fukuoka"
+msgstr "Середня ціна однієї чашки у Фукуоці"
+
+msgid "Average price of one cup in Hiroshima"
+msgstr "Середня ціна однієї чашки в Хіросімі"
 
 msgid "Coffee, takeaway or in a café"
 msgstr "Кава із собою або в кав’ярні"
@@ -1304,6 +1355,21 @@ msgstr "Музей «Етіхад»"
 msgid "Adult ticket"
 msgstr "Квиток для дорослих"
 
+msgid "Fukuoka City Museum"
+msgstr "Міський музей Фукуоки"
+
+msgid "Adult ticket for the main collection. Special exhibitions cost more"
+msgstr "Дорослий квиток на основну колекцію. Спеціальні виставки дорожчі"
+
+msgid "Hiroshima Peace Memorial Museum"
+msgstr "Меморіальний музей миру в Хіросімі"
+
+msgid "Adult ticket for the main collection"
+msgstr "Квиток для дорослих на огляд основної колекції"
+
+msgid "Hokkaido Museum"
+msgstr "Музей Хоккайдо"
+
 msgid "Istanbul Modern"
 msgstr "Музей «Стамбул Модерн»"
 
@@ -1324,9 +1390,6 @@ msgstr "Квиток для дорослих на огляд колекції"
 
 msgid "Kyoto National Museum"
 msgstr "Національний музей Кіото"
-
-msgid "Adult ticket for the main collection. Special exhibitions cost more"
-msgstr "Дорослий квиток на основну колекцію. Спеціальні виставки дорожчі"
 
 msgid "Louvre Museum"
 msgstr "Лувр"
@@ -1380,9 +1443,6 @@ msgstr "Нова гліптотека Карлсберга"
 msgid "Osaka Museum of History"
 msgstr "Музей історії Осаки"
 
-msgid "Adult ticket for the main collection"
-msgstr "Квиток для дорослих на огляд основної колекції"
-
 msgid "Rijksmuseum"
 msgstr "Рейксмузеум"
 
@@ -1427,6 +1487,13 @@ msgid ""
 msgstr ""
 "Удень у будній день, близько 10 хвилин, без стояння в заторах. Найвищий "
 "офіційний тариф"
+
+msgid ""
+"Weekday daytime, about 10 minutes, without waiting in traffic. Highest "
+"official fare. From 10 December to 26 March it can be a fifth higher"
+msgstr ""
+"Удень у будній день, близько 10 хвилин, без стояння в заторах. Найвищий "
+"офіційний тариф. З 10 грудня до 26 березня може бути на п’яту частину дорожче"
 
 msgid ""
 "Weekday daytime, about 10 minutes, without waiting in traffic. Lower "
@@ -1519,11 +1586,23 @@ msgstr "Разовий квиток BVG для дорослих, зони AB"
 msgid "DOT adult 2-zone single ticket"
 msgstr "Разовий квиток DOT для дорослих, 2 зони"
 
+msgid "Fukuoka City Subway ticket"
+msgstr "Квиток на метро Фукуоки"
+
+msgid "Adult, from up to 3 km to over 19 km"
+msgstr "Дорослий, від поїздки до 3 км до поїздки понад 19 км"
+
 msgid "Föli adult single ticket"
 msgstr "Разовий квиток Föli для дорослих"
 
 msgid "HSL adult AB single ticket"
 msgstr "Разовий квиток HSL для дорослих, зони AB"
+
+msgid "Hiroshima tram ticket"
+msgstr "Квиток на трамвай у Хіросімі"
+
+msgid "Adult, one price for the whole network"
+msgstr "Дорослий, одна ціна на всю мережу"
 
 msgid "Kyoto City Subway ticket"
 msgstr "Квиток метро Кіото"
@@ -1546,9 +1625,6 @@ msgstr "Поїздка на метро Мехіко"
 msgid "Osaka Metro ticket"
 msgstr "Квиток Osaka Metro"
 
-msgid "Adult, from up to 3 km to over 19 km"
-msgstr "Дорослий, від поїздки до 3 км до поїздки понад 19 км"
-
 msgid "Prague 30-minute ticket"
 msgstr "Празький квиток на 30 хвилин"
 
@@ -1563,6 +1639,9 @@ msgstr "Разовий квиток Ruter для дорослих, зона 1"
 
 msgid "SL adult single journey ticket"
 msgstr "Квиток SL на одну поїздку для дорослих"
+
+msgid "Sapporo Subway ticket"
+msgstr "Квиток на метро Саппоро"
 
 msgid "TTC adult single fare"
 msgstr "Разовий проїзд TTC для дорослих"
@@ -4061,6 +4140,30 @@ msgstr "Рамен в Уцуномії"
 msgid "A bowl of ramen with pork, spring onion and seaweed on a red table"
 msgstr ""
 "Миска рамену зі свининою, зеленою цибулею і водоростями на червоному столі"
+
+msgid "Sapporo TV Tower and Odori Park"
+msgstr "Телевежа Саппоро й парк Одорі"
+
+msgid "A lattice tower lit green with a glowing clock between trees at night"
+msgstr ""
+"Решітчаста вежа із зеленим підсвічуванням і яскравим годинником між нічними "
+"деревами"
+
+msgid "Nakasu on the Naka River, Fukuoka"
+msgstr "Накасу над річкою Нака, Фукуока"
+
+msgid "Buildings with rooftop signs along a wide river under a clear blue sky"
+msgstr "Будинки з рекламою на дахах уздовж широкої річки під ясним синім небом"
+
+msgid "Hiroshima Castle gate"
+msgstr "Брама замку Хіросіми"
+
+msgid ""
+"A white-walled gate and tower on stone foundations reflected in a moat, with "
+"city blocks behind"
+msgstr ""
+"Брама й вежа з білими стінами на кам’яній основі відбиваються в рові, позаду "
+"міські будинки"
 
 msgid "understated elegance + cultured restraint"
 msgstr "стримана елегантність + культурна витонченість"

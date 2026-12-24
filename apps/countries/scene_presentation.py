@@ -13,6 +13,8 @@ from apps.countries.backdrops import (
 from apps.countries.gallery import GALLERY_WIDTHS, CountryPhoto, country_gallery
 from apps.countries.theme_profiles import COUNTRY_THEME_PROFILES
 
+GUIDE_GALLERY_LIMIT = 5
+
 
 def country_scene_component(country_code: str) -> dict[str, str] | None:
     """Return the landmark photograph for one country, or None for the plain treatment."""
@@ -73,9 +75,13 @@ def photo_component(photo: CountryPhoto) -> dict[str, str]:
 
 
 def country_gallery_components(country_code: str) -> tuple[dict[str, str], ...]:
-    """Describe the photographs that join the landmark in a country's guide."""
+    """Describe the photographs that join the landmark in a country's guide.
 
-    return tuple(photo_component(photo) for photo in country_gallery(country_code))
+    The page spread is drawn for at most five. Rows after them open only the guide of their city.
+    """
+
+    shown = country_gallery(country_code)[:GUIDE_GALLERY_LIMIT]
+    return tuple(photo_component(photo) for photo in shown)
 
 
 def build_country_scene_map() -> dict[str, dict[str, object]]:

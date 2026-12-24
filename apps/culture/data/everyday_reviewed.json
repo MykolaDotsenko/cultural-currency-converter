@@ -101,6 +101,21 @@
    "name": "Osaka"
   },
   {
+   "country": "JP",
+   "slug": "sapporo",
+   "name": "Sapporo"
+  },
+  {
+   "country": "JP",
+   "slug": "fukuoka",
+   "name": "Fukuoka"
+  },
+  {
+   "country": "JP",
+   "slug": "hiroshima",
+   "name": "Hiroshima"
+  },
+  {
    "country": "KR",
    "slug": "seoul",
    "name": "Seoul"
@@ -351,6 +366,41 @@
    "source_name": "Osaka Metro",
    "source_url": "https://subway.osakametro.co.jp/en/guide/fare/fare/price.php",
    "notes": "Regular adult fares by distance: 190, 240, 290, 340 and 390 yen, accessibility fee included. Trips to Yumeshima have their own fares."
+  },
+  {
+   "country": "JP",
+   "city": "sapporo",
+   "label": "Sapporo Subway ticket",
+   "detail": "Adult, from up to 3 km to over 19 km",
+   "amount_low": "210",
+   "amount_high": "380",
+   "checked": "2026-12-24",
+   "source_name": "Sapporo City Transportation Bureau",
+   "source_url": "https://www.city.sapporo.jp/st/josyaken/ryokin/ryoukin.html",
+   "notes": "Adult fares by distance: 210, 250, 290, 330, 360 and 380 yen."
+  },
+  {
+   "country": "JP",
+   "city": "fukuoka",
+   "label": "Fukuoka City Subway ticket",
+   "detail": "Adult, from up to 3 km to over 19 km",
+   "amount_low": "210",
+   "amount_high": "380",
+   "checked": "2026-12-24",
+   "source_name": "Fukuoka City Subway",
+   "source_url": "https://subway.city.fukuoka.lg.jp/fare/futuken/",
+   "notes": "Adult fares by distance: 210, 260, 300, 340, 360 and 380 yen."
+  },
+  {
+   "country": "JP",
+   "city": "hiroshima",
+   "label": "Hiroshima tram ticket",
+   "detail": "Adult, one price for the whole network",
+   "amount_low": "240",
+   "checked": "2026-12-24",
+   "source_name": "Hiroshima Electric Railway",
+   "source_url": "https://www.hiroden.co.jp/train/use/index.html",
+   "notes": "One fare of 240 yen on every city line and on the Miyajima line."
   }
  ],
  "gaps": [

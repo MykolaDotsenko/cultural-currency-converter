@@ -24,4 +24,4 @@ def test_japan_opens_on_tokyo_and_every_city_can_be_chosen():
     assert resolve_city_token(cities, "JP:kyoto") == "JP:kyoto"
     # Without the main city another one still opens.
     del cities["JP:tokyo"]
-    assert city_for_country(cities, "JP") == "JP:kyoto"
+    assert city_for_country(cities, "JP") == "JP:fukuoka"

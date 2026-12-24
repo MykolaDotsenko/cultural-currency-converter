@@ -142,53 +142,30 @@
                           <div class="qa-saved-list qa-explore-city-list"
                                aria-label="{% blocktranslate trimmed with in_country_name=country.country_name|in_place %}Cities {{ in_country_name }}{% endblocktranslate %}">
                             {% for city in country.cities %}
-                              <div class="qa-saved-row qa-explore-city-row"
-                                   data-local-saved-place
-                                   data-place-token="{{ city.token }}"
-                                   data-place-country-code="{{ city.country_code }}"
-                                   data-place-country-name="{{ city.country_name|local_name }}"
-                                   data-place-city-slug="{{ city.slug }}"
-                                   data-place-city-name="{{ city.name|local_name }}"
-                                   data-place-currency-code="{{ city.currency_code }}">
-                                <div class="qa-saved-row__copy">
-                                  <h5>
-                                    <a class="qa-explore-city-link"
-                                       href="{{ city.profile_url }}">{{ city.name|local_name }}</a>
-                                  </h5>
-                                </div>
-                                <div class="qa-saved-row__actions">
-                                  <a class="qa-explore-action qa-explore-action--primary"
-                                     href="{{ city.converter_url }}">{% translate "Convert" %}</a>
-                                  <a class="qa-explore-action qa-explore-action--compare"
-                                     href="{{ city.comparison_url }}">{% translate "Compare" %}</a>
-                                  <button class="qa-explore-save-button"
-                                          type="button"
-                                          data-save-place
-                                          hidden>
-                                    <span data-save-place-label>{% translate "Save" %}</span>
-                                  </button>
-                                  {% if user.is_authenticated %}
-                                    <noscript>
-                                      <form method="post" action="{% url 'save_place' %}">
-                                        {% csrf_token %}
-                                        <input type="hidden"
-                                               name="country_code"
-                                               value="{{ city.country_code }}">
-                                        <input type="hidden"
-                                               name="city_slug"
-                                               value="{{ city.slug }}">
-                                        <button class="qa-explore-save-button"
-                                                type="submit">{% translate "Save to account" %}</button>
-                                      </form>
-                                    </noscript>
-                                  {% endif %}
-                                  <span class="qa-visually-hidden"
-                                        role="status"
-                                        aria-live="polite"
-                                        data-save-place-status></span>
-                                </div>
-                              </div>
+                              {% if forloop.first or country.cities|length == 2 %}
+                                {% include "components/culture/explore_city_row.html" %}
+                              {% endif %}
                             {% endfor %}
+                            {% if country.cities|length > 2 %}
+                              {# Six open rows would stretch every card beside this one. #}
+                              <details class="qa-explore-more-cities">
+                                <summary>
+                                  <span>
+                                    {% blocktranslate trimmed count counter=country.more_city_names|length %}
+                                      {{ counter }} more city
+                                    {% plural %}
+                                      {{ counter }} more cities
+                                    {% endblocktranslate %}
+                                  </span>
+                                  <small>{{ country.more_city_names|join:", " }}</small>
+                                </summary>
+                                {% for city in country.cities %}
+                                  {% if not forloop.first %}
+                                    {% include "components/culture/explore_city_row.html" %}
+                                  {% endif %}
+                                {% endfor %}
+                              </details>
+                            {% endif %}
                           </div>
                         {% else %}
                           <div class="qa-saved-row__actions">

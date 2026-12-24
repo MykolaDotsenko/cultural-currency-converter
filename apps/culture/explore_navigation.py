@@ -8,6 +8,7 @@ from django.utils.translation import gettext as _
 
 from apps.common.country_text import local_order, spelled_order
 from apps.common.data_text import local_text
+from apps.countries.main_city import main_city_slug
 from apps.countries.models import Country
 from apps.culture.explore import ExploreDestination
 
@@ -83,10 +84,11 @@ def build_explore_regions(
     ):
         country = countries[code]
         region_name = country.region.strip() or _("Other reviewed destinations")
+        main = main_city_slug(code)
         cities = tuple(
             sorted(
                 city_rows.get(code, ()),
-                key=lambda city: (local_order(city.name), city.slug),
+                key=lambda city: (city.slug != main, local_order(city.name), city.slug),
             )
         )
         grouped.setdefault(region_name, []).append(
