@@ -15,6 +15,9 @@ Every file here is a derivative of a Wikimedia Commons photograph: cropped to 4:
 | JP | Osaka Castle | Otto Domes | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Osaka_Castle_Japan.jpg) |
 | JP | Trains at Ochanomizu, Tokyo | Kabelleger / David Gubler | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Tokyo_Metro_and_JR_East_at_Ochanomizu%2C_Tokyo.jpg) |
 | JP | Ramen in Utsunomiya | nagi usano | CC BY 4.0 | [original](https://commons.wikimedia.org/wiki/File:%E5%AE%87%E9%83%BD%E5%AE%AE_%E5%AE%87%E5%91%B3%E5%AE%B6_%2855139022710%29.jpg) |
+| JP | Sapporo TV Tower and Odori Park | 掬茶 | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Sapporo_TV_Tower_at_night_20250725.jpg) |
+| JP | Nakasu on the Naka River, Fukuoka | STA3816 | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Nakasu02.jpg) |
+| JP | Hiroshima Castle gate | Jakub Hałun | CC BY 4.0 | [original](https://commons.wikimedia.org/wiki/File:Main_Gate_of_Hiroshima_Castle%2C_20240817_1510_4303.jpg) |
 | US | Lower Manhattan, New York | King of Hearts | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Lower_Manhattan_from_Brooklyn_May_2015_panorama.jpg) |
 | US | Bixby Creek Bridge, California | Diliff | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Bixby_Creek_Bridge%2C_California%2C_USA_-_May_2013.jpg) |
 | US | The California Zephyr in Utah | Kabelleger / David Gubler | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Amtrak_California_Zephyr_Green_River_-_Floy%2C_Utah.jpg) |

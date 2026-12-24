@@ -497,7 +497,9 @@ The product owner asked for the whole product in Ukrainian.
 
 **What this costs:** one line to add with each second city. A kind of price that only another city has does not appear in the country guide; that city's own guide shows it.
 
-**Result for "Is it enough?":** Kyoto and Osaka have a price for every part of a day, so the page now gives a level in five cities: Tokyo, Kyoto, Osaka, Auckland and Singapore.
+**Result for "Is it enough?":** Kyoto and Osaka have a price for every part of a day, so the page now gives a level in five cities: Tokyo, Kyoto, Osaka, Auckland and Singapore. Sapporo, Fukuoka and Hiroshima joined the same day, which makes eight.
+
+**Photographs:** a country guide shows its landmark and at most five more photographs (`GUIDE_GALLERY_LIMIT`), because its page spread is drawn for five. A photograph listed after them opens the guide of its own city.
 
 ## ADR-037 — Working time uses one OECD definition of pay
 

@@ -218,7 +218,13 @@ def test_country_guide_links_no_city_without_its_own_price(reviewed_country_data
     profile = build_country_money_profile(country_code="JP", as_of=date(2026, 12, 24))
 
     assert profile is not None
-    assert profile.cities == (("tokyo", "Tokyo"), ("kyoto", "Kyoto"))
+    assert profile.cities == (
+        ("tokyo", "Tokyo"),
+        ("fukuoka", "Fukuoka"),
+        ("hiroshima", "Hiroshima"),
+        ("kyoto", "Kyoto"),
+        ("sapporo", "Sapporo"),
+    )
 
 
 @pytest.mark.django_db
@@ -230,7 +236,14 @@ def test_country_guide_takes_city_prices_from_its_main_city_and_links_the_others
     assert profile is not None
     assert {price.city_slug for price in profile.prices} == {"", "tokyo"}
     links = build_country_money_profile_component(profile)["reviewed_cities"]
-    assert [link["name"] for link in links] == ["Tokyo", "Kyoto", "Osaka"]
+    assert [link["name"] for link in links] == [
+        "Tokyo",
+        "Fukuoka",
+        "Hiroshima",
+        "Kyoto",
+        "Osaka",
+        "Sapporo",
+    ]
     assert links[0]["profile_url"] == reverse("city_money_profile", args=("JP", "tokyo"))
 
 
