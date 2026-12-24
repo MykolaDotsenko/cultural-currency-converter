@@ -62,12 +62,22 @@ GALLERY_ROWS: dict[str, tuple[tuple[str, str, str, str, str, str, str, str], ...
         (
             "ninenzaka",
             "city",
-            "",
+            "kyoto",
             "Higashiyama, Kyoto",
             "An empty paved street of wooden houses with paper umbrellas in Higashiyama",
             "Basile Morin",
             "CC BY-SA 4.0",
             "Pedestrian road with pavements and paper umbrellas, Higashiyama-ku, Kyoto, Japan, early morning.jpg",
+        ),
+        (
+            "osaka-castle",
+            "city",
+            "osaka",
+            "Osaka Castle",
+            "A white castle tower with green roofs above a moss-covered stone wall and a moat",
+            "Otto Domes",
+            "CC BY-SA 4.0",
+            "Osaka Castle Japan.jpg",
         ),
         (
             "ochanomizu",

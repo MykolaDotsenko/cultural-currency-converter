@@ -268,6 +268,21 @@
   overflow-wrap: break-word;
 }
 
+/* Two cards share a phone: the mark moves up beside the currency, so Switzerland keeps one line. */
+@media (max-width: 30rem) {
+  .qa-explore-country__head > h4 {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .qa-explore-country__head > .qa-explore-save-button {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    margin-block-start: -2.4rem;
+  }
+}
+
 /* The photograph opens the guide too; the link itself stays one short name. */
 .qa-explore-country__head h4 a::after {
   position: absolute;

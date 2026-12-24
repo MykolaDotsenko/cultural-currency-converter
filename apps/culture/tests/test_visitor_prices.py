@@ -20,8 +20,9 @@ def places():
     call_command("seed_destination_context", stdout=StringIO())
 
 
-def _amounts(country: str, category: str) -> tuple[Decimal, Decimal | None]:
-    price = TypicalPrice.objects.get(country__iso2=country, category=category)
+def _amounts(country: str, category: str, city: str = "") -> tuple[Decimal, Decimal | None]:
+    rows = TypicalPrice.objects.filter(country__iso2=country, category=category)
+    price = rows.get(city_ref__slug=city) if city else rows.get()
     return price.amount_low, price.amount_high
 
 
@@ -48,7 +49,9 @@ def test_every_city_has_each_price_or_a_reason(places):
 
 
 def test_rides_are_worked_out_and_estimates_have_no_small_change(places):
-    assert _amounts("JP", "taxi") == (Decimal(2300), None)
+    assert _amounts("JP", "taxi", "tokyo") == (Decimal(2300), None)
+    assert _amounts("JP", "taxi", "kyoto") == (Decimal(2200), None)
+    assert _amounts("JP", "taxi", "osaka") == (Decimal(2300), None)
     assert _amounts("US", "taxi") == (Decimal("15.70"), None)
     assert _amounts("DE", "taxi") == (Decimal("17.90"), None)
     assert _amounts("FI", "taxi") == (Decimal("22.80"), None)
@@ -60,10 +63,10 @@ def test_rides_are_worked_out_and_estimates_have_no_small_change(places):
 
 def test_loading_again_repairs_rows_and_the_report_explains_gaps(places):
     TypicalPrice.objects.filter(country__iso2="JP", category="museum").update(amount_low=1)
-    TypicalPrice.objects.get(country__iso2="JP", category="taxi").delete()
+    TypicalPrice.objects.get(city_ref__slug="tokyo", category="taxi").delete()
 
-    assert load_visitor_prices() == (1, 50)
-    assert _amounts("JP", "museum") == (Decimal(1000), None)
+    assert load_visitor_prices() == (1, 54)
+    assert _amounts("JP", "museum", "tokyo") == (Decimal(1000), None)
 
     out = StringIO()
     call_command("report_city_coverage", country="KR", stdout=out)

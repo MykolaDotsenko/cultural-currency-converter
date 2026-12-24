@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import html
-from dataclasses import replace
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from io import StringIO
@@ -14,12 +13,13 @@ import pytest
 from django.core.management import call_command
 from django.urls import reverse
 
+from apps.countries.main_city import MAIN_CITIES
 from apps.countries.models import City, Country, CountryCurrency, Currency
 from apps.culture.country_profile import (
     build_country_money_profile,
     build_country_money_profile_component,
 )
-from apps.culture.models import EconomicObservation, PublicHolidayObservation
+from apps.culture.models import EconomicObservation, PublicHolidayObservation, TypicalPrice
 
 
 @pytest.fixture(autouse=True)
@@ -64,13 +64,10 @@ def test_country_guide_never_promotes_city_price_into_national_average(reviewed_
     city_rows = [row for row in component["prices"] if not row["is_national"]]
     assert city_rows
     assert all("Tokyo" in row["scope"] for row in city_rows)
-    assert component["reviewed_cities"] == (
-        {
-            "name": "Tokyo",
-            "scope": "Tokyo",
-            "profile_url": reverse("city_money_profile", args=("JP", "tokyo")),
-        },
-    )
+    assert component["reviewed_cities"][0] == {
+        "name": "Tokyo",
+        "profile_url": reverse("city_money_profile", args=("JP", "tokyo")),
+    }
 
 
 @pytest.mark.django_db
@@ -212,32 +209,42 @@ def test_country_guide_links_only_reviewed_canonical_city_evidence(client, revie
 
 
 @pytest.mark.django_db
-def test_country_city_navigation_never_links_free_text_or_national_price(reviewed_country_data):
-    profile = build_country_money_profile(country_code="JP", as_of=date(2026, 10, 9))
-    assert profile is not None and profile.prices
-    national_only = replace(
-        profile,
-        prices=(replace(profile.prices[0], city="", city_slug=""),),
-    )
-    assert build_country_money_profile_component(national_only)["reviewed_cities"] == ()
+def test_country_guide_links_no_city_without_its_own_price(reviewed_country_data):
+    japan = Country.objects.get(iso2="JP")
+    City.objects.create(country=japan, slug="nara", name="Nara")
+    # Neither a national price nor a price that is not published makes a city guide.
+    TypicalPrice.objects.filter(city_ref__slug="osaka").update(is_published=False)
 
-    # Unresolved legacy city labels cannot manufacture a canonical route.
-    unlinked_city = replace(
-        profile,
-        prices=(replace(profile.prices[0], city="Unreviewed city", city_slug=""),),
-    )
-    assert build_country_money_profile_component(unlinked_city)["reviewed_cities"] == ()
+    profile = build_country_money_profile(country_code="JP", as_of=date(2026, 12, 24))
+
+    assert profile is not None
+    assert profile.cities == (("tokyo", "Tokyo"), ("kyoto", "Kyoto"))
 
 
 @pytest.mark.django_db
-def test_country_city_navigation_deduplicates_reviewed_city_links(reviewed_country_data):
-    profile = build_country_money_profile(country_code="JP", as_of=date(2026, 10, 9))
+def test_country_guide_takes_city_prices_from_its_main_city_and_links_the_others(
+    reviewed_country_data,
+):
+    profile = build_country_money_profile(country_code="JP", as_of=date(2026, 12, 24))
+
     assert profile is not None
-    city_price = next(price for price in profile.prices if price.city_slug == "tokyo")
-    repeated = replace(profile, prices=(city_price, city_price, city_price))
-    cities = build_country_money_profile_component(repeated)["reviewed_cities"]
-    assert len(cities) == 1
-    assert cities[0]["profile_url"] == reverse("city_money_profile", args=("JP", "tokyo"))
+    assert {price.city_slug for price in profile.prices} == {"", "tokyo"}
+    links = build_country_money_profile_component(profile)["reviewed_cities"]
+    assert [link["name"] for link in links] == ["Tokyo", "Kyoto", "Osaka"]
+    assert links[0]["profile_url"] == reverse("city_money_profile", args=("JP", "tokyo"))
+
+
+@pytest.mark.django_db
+def test_every_country_with_several_cities_names_its_main_one(reviewed_country_data):
+    several = [
+        country.iso2
+        for country in Country.objects.prefetch_related("cities")
+        if country.cities.filter(is_active=True).count() > 1
+    ]
+
+    assert sorted(MAIN_CITIES) == sorted(several)
+    for code, slug in MAIN_CITIES.items():
+        assert City.objects.filter(country__iso2=code, slug=slug, is_active=True).exists()
 
 
 @pytest.mark.django_db
@@ -249,9 +256,9 @@ def test_country_guide_does_not_link_deactivated_city_price_history(reviewed_cou
     profile = build_country_money_profile(country_code="JP", as_of=date(2026, 10, 9))
     assert profile is not None
     assert any(price.city_slug == "tokyo" for price in profile.prices)
-    assert profile.active_city_slugs == frozenset()
+    assert "tokyo" not in dict(profile.cities)
     component = build_country_money_profile_component(profile)
-    assert component["reviewed_cities"] == ()
+    assert all(link["name"] != "Tokyo" for link in component["reviewed_cities"])
 
 
 @pytest.mark.django_db

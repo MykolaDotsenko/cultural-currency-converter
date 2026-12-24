@@ -2,7 +2,7 @@
  {
   "ask": "Do I need cash in Kyoto?",
   "about": "cash",
-  "place": "JP"
+  "place": "JP:kyoto"
  },
  {
   "ask": "do i need cash in tokyo",
@@ -193,7 +193,7 @@
  {
   "ask": "How much is ramen in Osaka?",
   "about": "price",
-  "place": "JP",
+  "place": "JP:osaka",
   "item": "meal"
  },
  {

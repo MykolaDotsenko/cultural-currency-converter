@@ -49,11 +49,11 @@ Suggested order: T-01 → T-17 → T-07 → T-06 → T-11 → the rest.
 
 ## T-06 — More cities
 
-**Outcome:** Kyoto and Osaka as well as Tokyo.
+**Outcome:** the cities people really go to, not only one for each country.
 
-**Today:** 32 cities for 31 countries, so nearly every country has one.
+**Today:** 34 cities for 31 countries. Kyoto and Osaka were the first added next to a city we already had, each with its own coffee, meal, groceries, fares, museum and taxi.
 
-**Prices:** only sources that allow commercial reuse ([ADR-034](09_ADR_LOG.md)). The Japanese table already holds Kyoto and Osaka. Most other countries have only a price for the whole country, so a second city there would show the same prices as the first.
+**Prices:** only sources that allow commercial reuse ([ADR-034](09_ADR_LOG.md)). The Japanese table prices about eighty cities one by one, so Sapporo, Fukuoka or Hiroshima need only fares and a photograph. Most other countries have only a price for the whole country, so a second city there would show the same prices as the first.
 
 **Build:** at least two more cities in each of the ten countries with the strongest demand (from T-17, or the owner's list before that). Each city needs at least one price of its own, a reviewed photograph and a source per price. `report_city_coverage` is the check.
 

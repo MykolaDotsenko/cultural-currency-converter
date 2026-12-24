@@ -1,18 +1,20 @@
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import date, timedelta
 from decimal import Decimal
+from io import StringIO
 from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
+from django.core.management import call_command
 from django.db import DatabaseError
 from django.urls import reverse
 from django.utils import timezone
 
 from apps.common.presentation.media_view_models import ImageViewModel
 from apps.countries.models import City, Country, CountryCurrency, Currency
-from apps.culture.explore import build_explore_destinations
+from apps.culture.explore import EXPLORE_DESTINATION_LIMIT, build_explore_destinations
 from apps.culture.explore_ai import (
     ExploreExplanationIntent,
     build_explore_explanation_context,
@@ -218,8 +220,8 @@ def test_explore_suppresses_invalid_provenance_instead_of_publishing_discovery(
 
 
 def test_explore_limit_is_bounded():
-    with pytest.raises(ValueError, match="between 1 and 60"):
-        build_explore_destinations(limit=61)
+    with pytest.raises(ValueError, match="between 1 and 120"):
+        build_explore_destinations(limit=121)
 
 
 @pytest.mark.django_db
@@ -488,3 +490,15 @@ def test_explore_ai_spent_quota_never_builds_the_service(client, explore_referen
     assert response.status_code == 429
     assert "Retry-After" in response
     service_factory.assert_not_called()
+
+
+@pytest.mark.django_db
+def test_every_place_fits_in_explore_and_the_main_city_leads():
+    call_command("seed_reference_data", stdout=StringIO())
+    call_command("seed_destination_context", stdout=StringIO())
+
+    places = build_explore_destinations(as_of=date(2026, 12, 24), limit=EXPLORE_DESTINATION_LIMIT)
+
+    assert len(places) < EXPLORE_DESTINATION_LIMIT
+    japan = [place.city_slug for place in places if place.country_code == "JP"]
+    assert japan == ["", "tokyo", "kyoto", "osaka"]

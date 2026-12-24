@@ -274,6 +274,62 @@
       "source_url": "https://wwwtb.mlit.go.jp/kanto/content/000369955.pdf"
     },
     {
+      "country": "JP",
+      "city": "kyoto",
+      "category": "museum",
+      "label": "Kyoto National Museum",
+      "amount_low": "700",
+      "detail": "Adult ticket for the main collection. Special exhibitions cost more",
+      "source_kind": "official",
+      "source_name": "Kyoto National Museum",
+      "source_url": "https://www.kyohaku.go.jp/eng/visit/info/",
+      "checked": "2026-12-24"
+    },
+    {
+      "country": "JP",
+      "city": "osaka",
+      "category": "museum",
+      "label": "Osaka Museum of History",
+      "amount_low": "600",
+      "detail": "Adult ticket for the main collection",
+      "source_kind": "official",
+      "source_name": "Osaka Museum of History",
+      "source_url": "https://www.osakamushis.jp/eng/about/faq.html",
+      "checked": "2026-12-24"
+    },
+    {
+      "country": "JP",
+      "city": "kyoto",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "500",
+        "included_metres": "900",
+        "step_metres": "255",
+        "step_amount": "100"
+      },
+      "detail": "Weekday daytime, about 10 minutes, without waiting in traffic. Highest official fare",
+      "source_kind": "official",
+      "source_name": "Kinki District Transport Bureau",
+      "source_url": "https://wwwtb.mlit.go.jp/kinki/content/kouteihaba.pdf",
+      "checked": "2026-12-24"
+    },
+    {
+      "country": "JP",
+      "city": "osaka",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "600",
+        "included_metres": "1200",
+        "step_metres": "231",
+        "step_amount": "100"
+      },
+      "detail": "Weekday daytime, about 10 minutes, without waiting in traffic. Highest official fare",
+      "source_kind": "official",
+      "source_name": "Kinki District Transport Bureau",
+      "source_url": "https://wwwtb.mlit.go.jp/kinki/content/kouteihaba.pdf",
+      "checked": "2026-12-24"
+    },
+    {
       "country": "US",
       "city": "new-york",
       "category": "taxi",
@@ -751,6 +807,18 @@
     {
       "country": "JP",
       "city": "tokyo",
+      "category": "lodging",
+      "reason": "No official average room price for the city was found."
+    },
+    {
+      "country": "JP",
+      "city": "kyoto",
+      "category": "lodging",
+      "reason": "No official average room price for the city was found."
+    },
+    {
+      "country": "JP",
+      "city": "osaka",
       "category": "lodging",
       "reason": "No official average room price for the city was found."
     },

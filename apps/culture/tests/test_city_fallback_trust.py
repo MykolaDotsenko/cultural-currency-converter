@@ -34,11 +34,11 @@ def seeded_context(db):
 @pytest.mark.django_db
 def test_national_only_evidence_never_becomes_a_city_price_claim(seeded_context):
     japan = Country.objects.get(iso2="JP")
-    City.objects.create(country=japan, slug="kyoto", name="Kyoto")
+    City.objects.create(country=japan, slug="nara", name="Nara")
 
     context = build_destination_context(
         country_code="JP",
-        city_slug="kyoto",
+        city_slug="nara",
         converted_amount=Decimal("10000"),
         quote_currency="JPY",
         as_of=AS_OF,
@@ -46,8 +46,8 @@ def test_national_only_evidence_never_becomes_a_city_price_claim(seeded_context)
     )
 
     assert context is not None
-    assert context.city_slug == "kyoto"
-    assert context.city_name == "Kyoto"
+    assert context.city_slug == "nara"
+    assert context.city_name == "Nara"
     assert context.prices
     assert all(price.city_slug == "" for price in context.prices)
     assert all(price.scope_label == "Japan, whole country" for price in context.prices)
@@ -56,7 +56,7 @@ def test_national_only_evidence_never_becomes_a_city_price_claim(seeded_context)
     assert component["prices"]
     assert all(price["scope"] == "Japan, whole country" for price in component["prices"])
 
-    assert build_city_money_profile(country_code="JP", city_slug="kyoto", as_of=AS_OF) is None
+    assert build_city_money_profile(country_code="JP", city_slug="nara", as_of=AS_OF) is None
 
 
 @pytest.mark.django_db

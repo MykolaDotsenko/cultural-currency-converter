@@ -91,6 +91,16 @@
    "name": "Tokyo"
   },
   {
+   "country": "JP",
+   "slug": "kyoto",
+   "name": "Kyoto"
+  },
+  {
+   "country": "JP",
+   "slug": "osaka",
+   "name": "Osaka"
+  },
+  {
    "country": "KR",
    "slug": "seoul",
    "name": "Seoul"
@@ -317,6 +327,30 @@
    "source_name": "INEGI, average consumer prices",
    "source_url": "https://www.inegi.org.mx/app/preciospromedio/?bs=18A",
    "notes": "Observed fare on lines 3, 8 and A in November 2026. Buses and suburban trains have other fares."
+  },
+  {
+   "country": "JP",
+   "city": "kyoto",
+   "label": "Kyoto City Subway ticket",
+   "detail": "Adult, from up to 3 km to over 15 km",
+   "amount_low": "220",
+   "amount_high": "360",
+   "checked": "2026-12-24",
+   "source_name": "Kyoto City Transportation Bureau",
+   "source_url": "https://www2.city.kyoto.lg.jp/kotsu/webguide/en/fare/fare_tika.html",
+   "notes": "Adult fares by distance, in force since 2025-10-01: 220, 260, 290, 330 and 360 yen."
+  },
+  {
+   "country": "JP",
+   "city": "osaka",
+   "label": "Osaka Metro ticket",
+   "detail": "Adult, from up to 3 km to over 19 km",
+   "amount_low": "190",
+   "amount_high": "390",
+   "checked": "2026-12-24",
+   "source_name": "Osaka Metro",
+   "source_url": "https://subway.osakametro.co.jp/en/guide/fare/fare/price.php",
+   "notes": "Regular adult fares by distance: 190, 240, 290, 340 and 390 yen, accessibility fee included. Trips to Yumeshima have their own fares."
   }
  ],
  "gaps": [

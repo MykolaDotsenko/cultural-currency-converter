@@ -12,6 +12,7 @@ from django.utils.translation import gettext as _
 
 from apps.common.country_text import local_name
 from apps.common.data_text import local_text
+from apps.countries.main_city import main_city_slug
 from apps.countries.models import City, Country, CountryCurrency
 from apps.culture.calendar import CalendarContext, build_calendar_context
 from apps.culture.economic import EconomicContext, build_economic_context
@@ -380,6 +381,8 @@ def select_typical_prices(
     )
 
     if city is None:
+        if main := main_city_slug(country.iso2):
+            base_prices = base_prices.filter(Q(city_ref__isnull=True) | Q(city_ref__slug=main))
         candidate_rows = tuple(
             base_prices.order_by("display_order", "city", "label", "-observed_at", "pk")[
                 :price_candidate_limit

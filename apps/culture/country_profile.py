@@ -13,7 +13,8 @@ from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 
 from apps.common.data_text import local_text
-from apps.countries.models import City, CountryCurrency
+from apps.countries.main_city import main_city_slug
+from apps.countries.models import CountryCurrency
 from apps.countries.scene_presentation import country_gallery_components, country_scene_component
 from apps.countries.theme_profiles import country_theme_key
 from apps.countries.travel_notice import holidays_note
@@ -24,7 +25,13 @@ from apps.culture.fact_list import build_economic_facts, build_holiday_facts
 from apps.culture.presentation import economic_metric_component, holiday_calendar_component
 from apps.culture.price_list import build_price_groups, confidence_text
 from apps.culture.price_quality import MAX_PRICE_KINDS
-from apps.culture.services import PaymentContext, TypicalPriceContext, build_destination_context
+from apps.culture.services import (
+    PaymentContext,
+    TypicalPriceContext,
+    build_destination_context,
+    current_reviewed_prices,
+    has_usable_source,
+)
 from apps.culture.time_machine_presentation import country_time_link
 
 
@@ -39,8 +46,27 @@ class CountryMoneyProfile:
     payment: PaymentContext | None
     economic: EconomicContext | None
     calendar: CalendarContext | None
-    active_city_slugs: frozenset[str]
+    # Slug and name of every city with checked prices of its own, the main one first.
+    cities: tuple[tuple[str, str], ...]
     currency_stories: CurrencyStories
+
+
+def _cities_with_prices(link: CountryCurrency, *, as_of: date) -> tuple[tuple[str, str], ...]:
+    """Cities that earn a guide of their own: active, and priced in the country's money."""
+
+    rows = current_reviewed_prices(as_of=as_of).filter(
+        country=link.country,
+        currency=link.currency,
+        city_ref__country=link.country,
+        city_ref__is_active=True,
+    )
+    found = {
+        row.city_ref.slug: row.city_ref.name
+        for row in rows
+        if row.city_ref is not None and has_usable_source(row)
+    }
+    main = main_city_slug(link.country.iso2)
+    return tuple(sorted(found.items(), key=lambda city: (city[0] != main, city[1])))
 
 
 def build_country_money_profile(
@@ -72,20 +98,6 @@ def build_country_money_profile(
     if context is None or not context.has_content:
         return None
 
-    # Country guides must not suggest a route to a deactivated city. Resolve all
-    # selected canonical city references with one database query, not per price.
-    candidate_slugs = {price.city_slug for price in context.prices if price.city_slug}
-    active_city_slugs = (
-        frozenset(
-            City.objects.filter(
-                country=link.country,
-                slug__in=candidate_slugs,
-                is_active=True,
-            ).values_list("slug", flat=True)
-        )
-        if candidate_slugs
-        else frozenset()
-    )
     return CountryMoneyProfile(
         country_code=link.country.iso2,
         country_name=link.country.name,
@@ -96,7 +108,7 @@ def build_country_money_profile(
         payment=context.payment,
         economic=context.economic,
         calendar=context.calendar,
-        active_city_slugs=active_city_slugs,
+        cities=_cities_with_prices(link, as_of=selected_date),
         currency_stories=currency_stories((link.currency.code,))[link.currency.code],
     )
 
@@ -104,7 +116,6 @@ def build_country_money_profile(
 def build_country_money_profile_component(profile: CountryMoneyProfile) -> dict[str, object]:
     """Read-only presentation composed exclusively from source-labelled data."""
     prices = []
-    city_examples: dict[str, dict[str, str]] = {}
     for price in profile.prices:
         low = f"{price.amount_low:.{price.currency_minor_units}f}"
         high = (
@@ -113,23 +124,6 @@ def build_country_money_profile_component(profile: CountryMoneyProfile) -> dict[
             else ""
         )
         is_national = not (price.city or price.city_slug)
-        # Only canonical city references backed by an already-selected, reviewed
-        # city price earn a city guide link. Legacy free-text city names do not.
-        if price.city_slug in profile.active_city_slugs and price.city:
-            city_examples.setdefault(
-                price.city_slug,
-                {
-                    "name": price.city,
-                    "scope": price.scope_label,
-                    "profile_url": reverse(
-                        "city_money_profile",
-                        kwargs={
-                            "country_code": profile.country_code,
-                            "city_slug": price.city_slug,
-                        },
-                    ),
-                },
-            )
         prices.append(
             {
                 "label": price.label,
@@ -204,7 +198,10 @@ def build_country_money_profile_component(profile: CountryMoneyProfile) -> dict[
         "prices": tuple(prices),
         "national_price_count": sum(int(row["is_national"]) for row in prices),
         "city_example_count": sum(int(not row["is_national"]) for row in prices),
-        "reviewed_cities": tuple(city_examples.values()),
+        "reviewed_cities": tuple(
+            {"name": name, "profile_url": reverse("city_money_profile", args=(destination, slug))}
+            for slug, name in profile.cities
+        ),
         "payment": payment,
         "economic": economic,
         "economic_facts": build_economic_facts(economic),

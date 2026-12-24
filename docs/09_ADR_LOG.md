@@ -498,3 +498,15 @@ When replacing a decision, explain:
 - what changed;
 - why the previous reasoning no longer wins;
 - what new evidence/requirement justifies the change.
+
+## ADR-036: One main city speaks for a country with several
+
+**Status:** accepted, 24 December 2026.
+
+**Context:** Kyoto and Osaka joined Tokyo. The code took the first city by name, so a person who chose only "Japan" would have landed in Kyoto, and the country guide could have put the coffee of one city next to the lunch of another.
+
+**Decision:** `apps/countries/main_city.py` names the main city of every country that has more than one. A country chosen without a city opens on it. A country guide shows national prices and the prices of the main city only, and links every city that has checked prices of its own. Explore lists the main city first. A test fails when a country gets a second city and no main one.
+
+**What this costs:** one line to add with each second city. A kind of price that only another city has does not appear in the country guide; that city's own guide shows it.
+
+**Result for "Is it enough?":** Kyoto and Osaka have a price for every part of a day, so the page now gives a level in five cities: Tokyo, Kyoto, Osaka, Auckland and Singapore.

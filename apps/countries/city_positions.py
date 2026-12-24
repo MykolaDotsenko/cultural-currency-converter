@@ -28,6 +28,8 @@ _CITY_CENTRES: dict[str, tuple[float, float]] = {
     "ID:jakarta": (-6.21, 106.85),
     "IN:delhi": (28.61, 77.21),
     "IT:rome": (41.90, 12.50),
+    "JP:kyoto": (35.01, 135.77),
+    "JP:osaka": (34.69, 135.50),
     "JP:tokyo": (35.68, 139.69),
     "KR:seoul": (37.57, 126.98),
     "MX:mexico-city": (19.43, -99.13),
