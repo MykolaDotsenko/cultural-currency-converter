@@ -83,7 +83,8 @@
               </div>
             {% endfor %}
             {# A phone shows one region at a time; this link opens them all. #}
-            <a class="qa-explore-index__all" href="#all-regions">{% translate "All" context "regions" %}</a>
+            <a class="qa-explore-index__all"
+               href="#all-regions">{% translate "All" context "regions" %}</a>
           </nav>
           <div class="qa-saved-state qa-explore-regions" id="all-regions">
             {% for region in explore_regions %}
