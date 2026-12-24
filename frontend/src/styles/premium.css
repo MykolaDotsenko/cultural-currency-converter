@@ -862,27 +862,30 @@ h3 {
   letter-spacing: 0.055em;
 }
 
-.qa-text-input {
-  min-height: 3.5rem;
-  padding-inline: 0;
-  border: 0;
-  border-block-end: 1px solid var(--qa-hairline);
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.qa-text-input:focus-visible {
-  border-block-end-color: var(--color-brand);
-  outline: 0;
-  box-shadow: 0 1px 0 var(--color-brand);
-}
-
+/* Every field is one box of one height, so a sum, a list and a date line up side by side. */
+.qa-text-input,
 .qa-native-select,
 .qa-picker-search {
-  border-color: var(--qa-hairline);
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--color-surface) 74%, transparent);
+  min-height: 3.25rem;
+  padding: 0.6rem 0.95rem;
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  line-height: 1.25;
+}
+
+select.qa-native-select {
+  appearance: none;
+  padding-inline-end: 2.4rem;
+  background-image:
+    linear-gradient(45deg, transparent 42%, currentcolor 42% 58%, transparent 58%),
+    linear-gradient(-45deg, transparent 42%, currentcolor 42% 58%, transparent 58%);
+  background-position:
+    right 1.35rem center,
+    right 1rem center;
+  background-repeat: no-repeat;
+  background-size: 0.36rem 0.36rem;
+  text-overflow: ellipsis;
 }
 
 .qa-account-section,
@@ -1157,6 +1160,7 @@ h3 {
 @media (max-width: 30rem) {
   .qa-brand__wordmark {
     min-width: 0;
+    font-size: 1.12rem;
     overflow-wrap: normal;
     white-space: normal;
   }
@@ -2720,7 +2724,38 @@ details.qa-tool-panel:not([open]) {
 }
 
 .qa-daily-trip {
+  display: grid;
+  overflow: hidden;
   margin-block-start: var(--qa-space-6);
+  padding: 0;
+}
+
+.qa-daily-trip__copy {
+  align-self: center;
+  padding: clamp(1.25rem, 4vw, 2.75rem);
+}
+
+.qa-landmark-cover--daily {
+  min-block-size: clamp(11rem, 26vw, 19rem);
+}
+
+.qa-landmark-cover--daily .qa-landmark-cover__image {
+  position: absolute;
+  inset: 0;
+}
+
+.qa-landmark-cover--daily .qa-landmark-cover__credit {
+  font-size: 0.68rem;
+}
+
+@media (min-width: 48rem) {
+  .qa-daily-trip:has(> .qa-landmark-cover) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .qa-daily-trip > .qa-landmark-cover {
+    order: 1;
+  }
 }
 
 .qa-daily-trip__options {

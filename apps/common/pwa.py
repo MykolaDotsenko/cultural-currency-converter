@@ -12,6 +12,8 @@ from django.templatetags.static import static
 from django.urls import reverse
 from django.views.decorators.http import require_GET
 
+from apps.common.language import address_in
+
 _PWA_THEME_COLOR = "#f5f2eb"
 _PWA_BACKGROUND_COLOR = "#f5f2eb"
 
@@ -85,6 +87,7 @@ def service_worker(request: HttpRequest) -> HttpResponse:
         "pwa/service_worker.js",
         {
             "offline_url": reverse("offline_shell"),
+            "ukrainian_offline_url": address_in(reverse("offline_shell"), "uk"),
             "static_url": settings.STATIC_URL,
         },
         request=request,

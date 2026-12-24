@@ -56,7 +56,7 @@ def _valid_payload():
             ["reference_scope"],
         ),
         "next_step": _insight(
-            "Use this reference observation as a comparison point for any provider quote.",
+            "Compare any offer from a bank or payment service with this rate.",
             ["reference_scope"],
         ),
     }

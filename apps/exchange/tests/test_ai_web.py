@@ -98,8 +98,8 @@ class StubService:
                 ),
                 watch_out_for=ExplanationInsight(
                     text=(
-                        "Reference exchange rates are informational. Payment providers may use "
-                        "different rates or add fees."
+                        "This is a reference rate. Banks and payment services may use another"
+                        " rate or add fees."
                     ),
                     supporting_fact_ids=("reference_scope",),
                 ),

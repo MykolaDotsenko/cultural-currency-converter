@@ -79,7 +79,7 @@ def test_owner_changes_duration_and_travelers_with_append_only_history(client, b
     url = reverse("replan_saved_budget", args=(scenario.pk,))
     page = client.get(url)
     assert page.status_code == 200
-    assert b"original exchange-rate observation" in page.content
+    assert b"the saved rate" in page.content
     res = client.post(
         url,
         {"version": page.context["version"], "travelers": "3", "duration_days": "9"},

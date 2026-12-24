@@ -6,6 +6,7 @@ from django.conf import settings
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 
+from apps.common.country_text import place_label
 from apps.common.number_text import group_thousands
 from apps.culture.models import TypicalPriceCategory
 from apps.culture.price_list import (
@@ -95,7 +96,9 @@ def build_budget_component(
         else context.destination_country_code
     )
     if destination_context is not None and destination_context.city_name:
-        destination_name = f"{destination_context.city_name}, {destination_context.country_name}"
+        destination_name = place_label(
+            destination_context.city_name, destination_context.country_name
+        )
 
     fields = []
     visible_categories = {anchor.category for anchor in anchors}

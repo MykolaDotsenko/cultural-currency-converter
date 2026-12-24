@@ -427,7 +427,7 @@ def test_explore_ai_rejects_unapproved_prompt_before_service_creation(
         )
 
     assert response.status_code == 422
-    assert b"This Explore explanation request is not valid." in response.content
+    assert b"We cannot write this summary." in response.content
     service_factory.assert_not_called()
 
 

@@ -62,7 +62,7 @@ RUNTIME_EXPLANATION_EVAL_CASES = (
                 ["reference_scope"],
             ),
             next_step=(
-                "Use this reference observation as a comparison point for any provider quote.",
+                "Compare any offer from a bank or payment service with this rate.",
                 ["reference_scope"],
             ),
         ),
@@ -84,7 +84,7 @@ RUNTIME_EXPLANATION_EVAL_CASES = (
         ),
         stored_output=_output(
             short_answer=(
-                "This is a historical reference observation, not a current market quote.",
+                "This is the reference rate of a past day, not of today.",
                 ["historical_status"],
             ),
             key_factors=[
@@ -92,7 +92,7 @@ RUNTIME_EXPLANATION_EVAL_CASES = (
                 ("The accepted observation date is 1998-06-12.", ["effective_date"]),
             ],
             watch_out_for=(
-                "Historical FX does not describe historical purchasing power.",
+                "A rate from the past does not show what the money could buy then.",
                 ["historical_scope"],
             ),
             next_step=(
@@ -119,7 +119,7 @@ RUNTIME_EXPLANATION_EVAL_CASES = (
         ),
         stored_output=_output(
             short_answer=(
-                "This is a historical reference observation, not a current market quote.",
+                "This is the reference rate of a past day, not of today.",
                 ["historical_status"],
             ),
             key_factors=[
@@ -127,7 +127,7 @@ RUNTIME_EXPLANATION_EVAL_CASES = (
                 ("The effective observation date is 2020-05-01.", ["effective_date"]),
             ],
             watch_out_for=(
-                "Historical FX does not describe historical purchasing power.",
+                "A rate from the past does not show what the money could buy then.",
                 ["historical_scope"],
             ),
             next_step=(
@@ -167,7 +167,7 @@ RUNTIME_EXPLANATION_EVAL_CASES = (
                 ["reference_scope"],
             ),
             next_step=(
-                "Run the conversion again when a fresh reference observation is needed.",
+                "Convert again when you need a fresh rate.",
                 ["stale_status"],
             ),
         ),

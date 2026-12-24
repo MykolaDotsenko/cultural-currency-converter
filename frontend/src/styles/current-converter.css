@@ -84,6 +84,7 @@
 .qa-picker-dialog {
   width: min(42rem, calc(100% - 2rem));
   max-height: min(80vh, 44rem);
+  margin: auto;
   padding: 0;
   border: 1px solid var(--color-border-control);
   border-radius: var(--radius-xl);
@@ -192,15 +193,6 @@
     box-sizing: border-box;
     padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
       max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
-  }
-
-  .qa-picker-dialog__header {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .qa-picker-dialog__close {
-    align-self: flex-start;
   }
 
   .qa-picker-results {
@@ -410,7 +402,10 @@
   align-items: center;
 }
 
-.qa-ai-explanation-entry h3,
+.qa-ai-explanation-entry h3 {
+  margin-block: var(--qa-space-1) var(--qa-space-2);
+}
+
 .qa-ai-explanation-entry p,
 .qa-ai-explanation h3,
 .qa-ai-explanation p {

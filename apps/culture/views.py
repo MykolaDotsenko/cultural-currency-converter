@@ -14,7 +14,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
 from apps.accounts.ai_preferences import explanation_preferences
-from apps.common.country_text import in_place
+from apps.common.country_text import in_place, place_label
 from apps.common.presentation.media_view_models import ImageViewModel
 from apps.countries.models import Country, Currency
 from apps.countries.scene_presentation import country_scene_component
@@ -353,7 +353,7 @@ def explore_explanation(request: HttpRequest) -> HttpResponse:
         if not form.is_valid():
             response_status = 422
             explanation_error = {
-                "title": _("This Explore explanation request is not valid."),
+                "title": _("We cannot write this summary."),
                 "detail": _("Choose one reviewed destination and one of the suggested questions."),
             }
         else:
@@ -419,7 +419,7 @@ def explore_explanation(request: HttpRequest) -> HttpResponse:
                         fact for fact in packet.facts if fact.id in supporting_fact_ids
                     ),
                     "destination_label": (
-                        f"{context.city_name}, {context.country_name}"
+                        place_label(context.city_name, context.country_name)
                         if context.city_name
                         else context.country_name
                     ),
@@ -460,7 +460,7 @@ def money_culture_story(request: HttpRequest) -> HttpResponse:
     if not form.is_valid():
         response_status = 400
         story_error = {
-            "title": _("This story request is not valid."),
+            "title": _("We cannot open this story."),
             "detail": _("Run the conversion again, then open Money & culture."),
         }
     else:
@@ -604,8 +604,8 @@ def current_destination_context(request: HttpRequest) -> HttpResponse:
     if not form.is_valid():
         response_status = 400
         current_context_error = {
-            "title": _("Today's destination context request is not valid."),
-            "detail": _("Run the historical conversion again, then open today's travel context."),
+            "title": _("We cannot open this page."),
+            "detail": _("Convert for a past day again and open it from there."),
         }
     else:
         try:

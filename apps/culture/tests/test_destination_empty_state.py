@@ -27,7 +27,7 @@ class DestinationContextEmptyTemplateTests(SimpleTestCase):
             {
                 "destination": {
                     "country_code": "",
-                    "country_name": "No country context",
+                    "country_name": "Any country",
                 }
             },
         )

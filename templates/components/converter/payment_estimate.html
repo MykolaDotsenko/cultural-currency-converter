@@ -48,7 +48,7 @@
             </dd>
           </div>
           <div>
-            <dt>{% translate "FX markup assumption" %}</dt>
+            <dt>{% translate "Card markup" %}</dt>
             <dd>
               {{ payment_estimate.fx_markup_percent }}%
             </dd>
@@ -95,10 +95,10 @@
         </details>
         <p class="qa-context-source">
           {% blocktranslate trimmed with effective_date=payment_estimate.effective_date provider=payment_estimate.provider %}
-            Reference observation {{ effective_date }} · {{ provider }}.
+            Reference rate of {{ effective_date }} · {{ provider }}.
           {% endblocktranslate %}
           {% if payment_estimate.stale %}
-            {% translate "The underlying reference quote is cached/stale." %}
+            {% translate "This uses the last rate we saved, not the newest." %}
           {% endif %}
         </p>
       </div>
@@ -117,9 +117,7 @@
           <div>
             <p class="qa-foundation-kicker">{% translate "Continue planning" %}</p>
             <h4>{% translate "Use this estimate as the budget basis" %}</h4>
-            <p class="qa-field__message">
-              {% translate "Carry these exact signed fee assumptions into Budget Interpretation. The trusted reference conversion remains visible separately." %}
-            </p>
+            <p class="qa-field__message">{% translate "Use these fees in your daily budget too." %}</p>
           </div>
           <button class="qa-primary-button"
                   type="submit">{% translate "Plan with this estimate" %}</button>
@@ -175,7 +173,7 @@
             {% endfor %}
           </div>
           <p class="qa-field__message">
-            {% translate "Applying a profile changes only the explicit assumptions below. The signed reference conversion is unchanged." %}
+            {% translate "This fills in the fees below. The conversion itself does not change." %}
           </p>
         </div>
       {% endif %}

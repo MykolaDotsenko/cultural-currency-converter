@@ -6,21 +6,20 @@ import json
 import logging
 from decimal import ROUND_HALF_EVEN, Decimal
 from typing import Any
-from urllib.parse import urlencode
 
 from django.core.exceptions import ObjectDoesNotExist
 from django.db import DatabaseError
 from django.http import HttpRequest, JsonResponse
 from django.template.loader import render_to_string
-from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
-from apps.common.country_text import local_name
+from apps.common.country_text import local_name, place_label
 from apps.common.counts import starts_text
 from apps.common.number_text import group_thousands
+from apps.common.result_link import result_url
 from apps.countries.models import City, Country, Currency
 from apps.countries.scene_presentation import country_scene_component
 from apps.exchange.config import FxConfigurationError
@@ -180,7 +179,7 @@ def _card(trip: DeviceTrip, *, latest: ConversionResult | None) -> dict[str, obj
         currency.code: currency.minor_units
         for currency in Currency.objects.filter(code__in={base, quote})
     }
-    place = f"{city.name}, {country.name}" if city else country.name
+    place = place_label(city.name if city else "", country.name)
     params = {
         "convert": "1",
         "amount": f"{saved.input_amount.normalize():f}",
@@ -202,7 +201,7 @@ def _card(trip: DeviceTrip, *, latest: ConversionResult | None) -> dict[str, obj
         "saved_on": saved.quote.effective_date,
         "exact": base == quote,
         "latest": _latest(saved, latest, units) if latest else None,
-        "convert_url": f"{reverse('converter')}?{urlencode(params)}",
+        "convert_url": result_url(params),
     }
 
 

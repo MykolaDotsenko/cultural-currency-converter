@@ -12,6 +12,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_http_methods
 
+from apps.common.country_text import place_label
 from apps.countries.models import City, Country, CountryCurrency
 from apps.countries.scene_presentation import place_scene_component
 from apps.countries.theme_profiles import country_theme_key
@@ -198,8 +199,7 @@ def _understand(
     if sorter is None or consume_ai_quota(request, AIQuotaSurface.EXPLANATION) is not None:
         return asked, "rules"
     labels = {
-        token: f"{place.city_name}, {place.country_name}" if place.city_name else place.country_name
-        for token, place in places.items()
+        token: place_label(place.city_name, place.country_name) for token, place in places.items()
     }
     choice = sort_question(sorter, question, places=labels)
     if choice is None:

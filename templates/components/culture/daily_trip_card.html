@@ -1,26 +1,32 @@
 {% load country_names i18n %}
 <section id="trip-of-the-day"
          class="qa-tool-panel qa-daily-trip"
+         {% if daily_trip.theme %}data-country-theme="{{ daily_trip.theme }}"{% endif %}
          aria-labelledby="daily-trip-title">
-  <p class="qa-foundation-kicker">
-    {% blocktranslate trimmed with date=daily_trip.date %}
-      Time machine · {{ date }}
-    {% endblocktranslate %}
-  </p>
-  <h2 id="daily-trip-title">
-    {% blocktranslate trimmed with country_name=daily_trip.country_name|local_name year=daily_trip.year %}
-      Today’s trip: {{ country_name }}, {{ year }}
-    {% endblocktranslate %}
-  </h2>
-  <p>
-    {% translate "You have" %} <strong>{{ daily_trip.amount }}</strong> {% translate "in your pocket. What is that in today’s money?" %}
-  </p>
-  <ul class="qa-daily-trip__options"
-      aria-label="{% translate 'Your guess' %}">
-    {% for option in daily_trip.options %}
-      <li><a class="qa-secondary-button" href="{{ option.url }}">{{ option.text }}</a></li>
-    {% endfor %}
-    <li><a class="qa-saved-row__action"
+  {% if daily_trip.scene %}
+    {% include "components/country/landmark_cover.html" with scene=daily_trip.scene modern_photo=daily_trip.modern_photo modifier="daily" lazy=True sizes="(min-width: 48rem) 30rem, 100vw" %}
+  {% endif %}
+  <div class="qa-daily-trip__copy">
+    <p class="qa-foundation-kicker">
+      {% blocktranslate trimmed with date=daily_trip.date %}
+        Time machine · {{ date }}
+      {% endblocktranslate %}
+    </p>
+    <h2 id="daily-trip-title">
+      {% blocktranslate trimmed with country_name=daily_trip.country_name|local_name year=daily_trip.year %}
+        Today’s trip: {{ country_name }}, {{ year }}
+      {% endblocktranslate %}
+    </h2>
+    <p>
+      {% translate "You have" %} <strong>{{ daily_trip.amount }}</strong> {% translate "in your pocket. What is that in today’s money?" %}
+    </p>
+    <ul class="qa-daily-trip__options"
+        aria-label="{% translate 'Your guess' %}">
+      {% for option in daily_trip.options %}
+        <li><a class="qa-secondary-button" href="{{ option.url }}">{{ option.text }}</a></li>
+      {% endfor %}
+      <li><a class="qa-saved-row__action"
    href="{% url 'time_machine' %}">{% translate "Choose another year" %}</a></li>
-  </ul>
+    </ul>
+  </div>
 </section>

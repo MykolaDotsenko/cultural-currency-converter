@@ -53,7 +53,7 @@ def test_city_money_profile_collection_uses_direct_city_evidence_only(seeded_col
         "Copenhagen, Denmark",
         "Helsinki, Finland",
         "Oslo, Norway",
-        "Singapore, Singapore",
+        "Singapore",
     ]
     assert all(item.city_slug for item in collection.items)
     assert all(item.reviewed_on == AS_OF for item in collection.items)

@@ -314,3 +314,12 @@
   background: var(--color-brand);
   color: var(--color-canvas);
 }
+
+/* Without a home country there is one price for each thing, so they stand side by side. */
+@media (min-width: 48rem) {
+  .qa-place-value__table--single .qa-place-value__rows {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: clamp(1.5rem, 4vw, 3rem);
+  }
+}

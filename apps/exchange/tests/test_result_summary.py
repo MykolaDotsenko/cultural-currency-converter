@@ -88,7 +88,7 @@ def test_stale_reference_is_labelled_as_cached():
     summary = build_smart_result_summary(conversion)
 
     assert summary.kind is SmartResultSummaryKind.CACHED
-    assert "labelled cached reference observation" in summary.text
+    assert "the last one we saved" in summary.text
 
 
 def test_historical_reference_never_uses_current_local_value_as_purchasing_power():
@@ -97,8 +97,7 @@ def test_historical_reference_never_uses_current_local_value_as_purchasing_power
 
     assert summary.kind is SmartResultSummaryKind.HISTORICAL
     assert summary.text == (
-        "This is a historical FX reference observation, not a measure of historical "
-        "purchasing power."
+        "This shows what the sum was in the other currency that day, not what it could buy."
     )
 
 
@@ -122,8 +121,8 @@ def test_historical_identity_keeps_purchasing_power_boundary():
     summary = build_smart_result_summary(conversion)
 
     assert summary.kind is SmartResultSummaryKind.HISTORICAL
-    assert "exact 1:1 historical identity conversion" in summary.text
-    assert "does not describe historical purchasing power" in summary.text
+    assert "The same currency on both sides" in summary.text
+    assert "What it could buy then is another question." in summary.text
 
 
 def _holiday_calendar() -> CalendarContext:

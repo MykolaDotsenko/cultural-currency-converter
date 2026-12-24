@@ -70,7 +70,7 @@ _SPECS = {
     ),
     ExplanationIntent.STALE_REFERENCE: ExplanationIntentSpec(
         intent=ExplanationIntent.STALE_REFERENCE,
-        label=gettext_lazy("Why is this result marked cached?"),
+        label=gettext_lazy("Why is this not the newest rate?"),
         question="Why is this reference result marked cached?",
         focus_instruction=(
             "Explain only the supplied stale/cached-reference status and observation date. "

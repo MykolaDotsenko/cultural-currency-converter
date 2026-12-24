@@ -19,7 +19,9 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from apps.accounts.preferences import recent_history_enabled
+from apps.common.country_text import place_label
 from apps.common.counts import starts_text
+from apps.common.result_link import result_url
 from apps.countries.models import CountryCurrency, Currency
 from apps.countries.scene_presentation import landmark_of_the_day
 from apps.culture.models import TypicalPrice, TypicalPriceCategory
@@ -76,7 +78,7 @@ def _pair_url(favourite: FavouritePair, *, swap: bool = False) -> str:
         params["source_country"] = source_country.iso2
     if destination_country is not None:
         params["destination_country"] = destination_country.iso2
-    return f"{reverse('converter')}?{urlencode(params)}"
+    return result_url(params)
 
 
 def _recent_url(recent: RecentConversion, *, swap: bool = False) -> str:
@@ -97,7 +99,7 @@ def _recent_url(recent: RecentConversion, *, swap: bool = False) -> str:
     if recent.rate_mode == RecentConversion.RateMode.HISTORICAL and recent.requested_date:
         params["rate_mode"] = RecentConversion.RateMode.HISTORICAL
         params["requested_date"] = recent.requested_date.isoformat()
-    return f"{reverse('converter')}?{urlencode(params)}"
+    return result_url(params)
 
 
 def _comparison_url(destination_country, destination_city=None) -> str:
@@ -357,7 +359,7 @@ def _saved_place_rows(user) -> list[dict[str, object]]:
             }
             if place.city is not None:
                 params["destination_city_slug"] = place.city.slug
-            converter_url = f"{reverse('converter')}?{urlencode(params)}"
+            converter_url = result_url(params)
 
         rows.append(
             {
@@ -439,12 +441,12 @@ def _saved_comparison_rows(user) -> list[dict[str, object]]:
                 ),
                 "recheck_fields": params if available else {},
                 "left_label": (
-                    f"{comparison.left_city.name}, {comparison.left_country.name}"
+                    place_label(comparison.left_city.name, comparison.left_country.name)
                     if comparison.left_city is not None
                     else comparison.left_country.name
                 ),
                 "right_label": (
-                    f"{comparison.right_city.name}, {comparison.right_country.name}"
+                    place_label(comparison.right_city.name, comparison.right_country.name)
                     if comparison.right_city is not None
                     else comparison.right_country.name
                 ),

@@ -43,7 +43,7 @@ function commitOption(dialog: HTMLDialogElement, option: HTMLElement): void {
   const country = trigger.querySelector<HTMLElement>(".qa-selector-trigger__country");
   const currency = trigger.querySelector<HTMLElement>(".qa-selector-trigger__currency");
 
-  const countryName = option.dataset.countryName || t("No country context");
+  const countryName = option.dataset.countryName || t("Any country");
   const currencyName = option.dataset.currencyName || currencyCode;
 
   if (country) country.textContent = countryName;

@@ -102,21 +102,15 @@ def times_text(low: Decimal, high: Decimal) -> str:
 
 
 def place_bar(low: Decimal, high: Decimal, home: tuple[Decimal, Decimal] | None, top: Decimal):
-    """One range on a line that starts at zero, over the same range at home."""
+    """One range on a line that starts at zero, with a mark where home stands."""
 
     def place(value: Decimal) -> int:
         return int((_BAR_WIDTH * min(value, top) / top).to_integral_value(rounding=ROUND_HALF_UP))
 
-    def span(first: Decimal, last: Decimal) -> dict[str, int]:
-        start, end = place(first), place(last)
-        # A single price is a short mark, wide enough to be seen and never past the edge.
-        width = max(end - start, 5)
-        return {"start": min(start, _BAR_WIDTH - width), "width": width}
-
     return {
         "width": _BAR_WIDTH,
-        "here": span(low, high),
-        "home": span(*home) if home else None,
+        "here": {"start": place(low), "width": place(high) - place(low)},
+        "home": place(sum(home, Decimal(0)) / 2) if home else None,
     }
 
 

@@ -114,6 +114,18 @@ def _account_day(request: HttpRequest) -> UsualDay | None:
         return None
 
 
+def starting_counts(cities: dict[str, PricedCity], home: str, there: str) -> dict[str, int]:
+    """The first day shown counts only what has a price in both cities, when anything has."""
+
+    as_of = timezone.localdate()
+    known = [place_prices(cities[token], as_of=as_of) for token in (home, there) if token in cities]
+    counts = {
+        item.key: STARTING_DAY.count(item) if all(item.category in place for place in known) else 0
+        for item in DAY_ITEMS
+    }
+    return counts if any(counts.values()) else STARTING_DAY.counts
+
+
 def stepped(count: str, step: int, *, low: int = 0, high: int = MAX_COUNT) -> str:
     try:
         return str(min(max(int(count or 0) + step, low), high))
@@ -128,7 +140,7 @@ def _form_data(request: HttpRequest, cities: dict[str, PricedCity]) -> tuple[dic
     home, there = resolve_pair(request, cities, query.get("home", ""), query.get("there", ""))
     counted = any(item.key in query for item in DAY_ITEMS)
     account_day = None if counted else _account_day(request)
-    start = (account_day or STARTING_DAY).counts
+    start = account_day.counts if account_day else starting_counts(cities, home, there)
     data: dict[str, object] = {"home": home, "there": there, "also": query.getlist("also")}
     for item in DAY_ITEMS:
         data[item.key] = query.get(item.key, "0") if counted else str(start[item.key])

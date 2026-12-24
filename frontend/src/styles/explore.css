@@ -445,6 +445,27 @@
   gap: clamp(1.5rem, 4vw, 2.5rem);
 }
 
+/* A heading stays beside what it names, so a wide screen has no empty half. */
+@media (min-width: 64rem) {
+  .qa-place-guide > .qa-saved-section {
+    grid-template-columns: 17rem minmax(0, 1fr);
+    column-gap: clamp(2rem, 6vw, 5rem);
+  }
+
+  .qa-place-guide > .qa-saved-section > * {
+    grid-column: 2;
+    max-inline-size: none;
+  }
+
+  .qa-place-guide > .qa-saved-section > .qa-saved-section__heading {
+    position: sticky;
+    inset-block-start: var(--qa-space-6);
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: start;
+  }
+}
+
 .qa-city-profile__scope-badge {
   display: inline-flex;
   align-items: center;

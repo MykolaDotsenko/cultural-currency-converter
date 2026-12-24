@@ -5,7 +5,7 @@
            aria-labelledby="historical-trend-title">
     <div class="qa-rate-series__header">
       <div>
-        <p class="qa-foundation-kicker">{% translate "Historical trend" %}</p>
+        <p class="qa-foundation-kicker">{% translate "The rate over time" %}</p>
         <h2 id="historical-trend-title">{{ series_error.title }}</h2>
       </div>
     </div>
@@ -19,37 +19,37 @@
            aria-labelledby="historical-trend-title">
     <div class="qa-rate-series__header">
       <div>
-        <p class="qa-foundation-kicker">{% translate "Historical trend" %}</p>
+        <p class="qa-foundation-kicker">{% translate "The rate over time" %}</p>
         <h2 id="historical-trend-title">{{ series_component.pair }}</h2>
         <p>
-          {% translate "Trend ending at the selected observation on" %}
+          {% translate "The rate up to" %}
           <strong>{{ series_component.selected_date_label }}</strong>.
         </p>
       </div>
       {% if series_component.stale %}
-        <span class="qa-status-badge qa-status-badge--cached">{% translate "Cached series" %}</span>
+        <span class="qa-status-badge qa-status-badge--cached">{% translate "Saved earlier" %}</span>
       {% endif %}
     </div>
     {% if series_component.historical_replay_url %}
       <aside class="qa-historical-replay"
              data-historical-replay
-             aria-label="{% translate 'Recalculate this selected historical observation' %}">
+             aria-label="{% translate 'Convert at the rate of that day' %}">
         <div>
-          <p class="qa-foundation-kicker">{% translate "Revisit this observation" %}</p>
+          <p class="qa-foundation-kicker">{% translate "Convert at this rate" %}</p>
           <h3>{% translate "Take your amount back to the converter." %}</h3>
           <p>
-            {% blocktranslate trimmed with amount=series_component.amount base_currency=series_component.base_currency selected_date_label=series_component.selected_date_label %}
-              Recalculate {{ amount }} {{ base_currency }} on the selected observation date, {{ selected_date_label }}. The converter requests its own historical reference; no rate is copied from this chart.
+            {% blocktranslate trimmed with amount=series_component.amount_text base_currency=series_component.base_currency selected_date_label=series_component.selected_date_label %}
+              See {{ amount }} {{ base_currency }} at the rate of {{ selected_date_label }}.
             {% endblocktranslate %}
           </p>
         </div>
         <a class="qa-secondary-button"
-           href="{{ series_component.historical_replay_url }}">{% translate "Recalculate selected date" %} <span aria-hidden="true">↗</span></a>
+           href="{{ series_component.historical_replay_url }}">{% translate "Convert for that day" %} <span aria-hidden="true">↗</span></a>
       </aside>
     {% endif %}
     <div class="qa-chart-period-row">
       <nav class="qa-chart-period-control"
-           aria-label="{% translate 'Historical trend period' %}">
+           aria-label="{% translate 'How far back' %}">
         {% for period in series_component.period_links %}
           <a class="qa-chart-period-control__item{% if period.active %} is-active{% endif %}"
              href="{{ period.url }}"
@@ -110,23 +110,69 @@
             </label>
           </div>
           <button class="qa-secondary-button"
-                  type="submit">{% translate "Apply custom range" %}</button>
+                  type="submit">{% translate "Show this period" %}</button>
         </form>
       </details>
     </div>
     <span id="historical-trend-loading"
           class="qa-loading-indicator htmx-indicator"
-          aria-live="polite">{% translate "Updating historical trend…" %}</span>
+          aria-live="polite">{% translate "Updating the chart…" %}</span>
+    {% if series_component.timeline_media %}
+      <section class="qa-historical-evidence"
+               aria-labelledby="historical-evidence-title">
+        <div class="qa-historical-evidence__copy">
+          <p class="qa-foundation-kicker">{% translate "A picture of the time" %}</p>
+          <h3 id="historical-evidence-title">{% translate "What life looked like then" %}</h3>
+          <p>{% translate "The picture shows the time. It does not explain why the rate moved." %}</p>
+        </div>
+        <div class="qa-historical-evidence__media">
+          {% include "components/media/image_frame.html" with image=series_component.timeline_media display_ratio="3 / 2" sizes="(max-width: 52rem) calc(100vw - 3rem), 28rem" %}
+        </div>
+      </section>
+    {% endif %}
+    {% if series_component.points %}
+      <section class="qa-rate-chart" aria-labelledby="historical-rate-chart-title">
+        <div class="qa-rate-chart__heading">
+          <div>
+            <p class="qa-foundation-kicker">{% translate "Chart" %}</p>
+            <h3 id="historical-rate-chart-title">{% translate "How the rate moved" %}</h3>
+          </div>
+          {% if series_component.selected_point %}
+            <span class="qa-rate-chart__selected-key">
+              <span aria-hidden="true"></span>
+              {% translate "Chosen date" %}
+            </span>
+          {% endif %}
+        </div>
+        <div class="qa-rate-chart__canvas">
+          <canvas data-rate-chart
+                  data-chart-data-id="historical-rate-chart-data"
+                  role="img"
+                  aria-label="{% blocktranslate trimmed with pair=series_component.pair %}{{ pair }}: chart of the reference rate over time{% endblocktranslate %}"
+                  aria-describedby="historical-rate-chart-status"></canvas>
+        </div>
+        <p id="historical-rate-chart-status"
+           class="qa-visually-hidden"
+           aria-live="polite">{% translate "The chart is loading. The table below has the same rates." %}</p>
+        <noscript>
+          <p class="qa-field__message">
+            {% translate "The chart needs JavaScript. The table below has the same rates." %}
+          </p>
+        </noscript>
+        {{ series_component.chart_payload|json_script:"historical-rate-chart-data" }}
+      </section>
+    {% endif %}
+    <p class="qa-rate-series__summary">{{ series_component.summary }}</p>
     {% if series_component.timeline_landmarks %}
       <section class="qa-rate-timeline"
                aria-labelledby="historical-rate-timeline-title">
         <div class="qa-rate-timeline__heading">
           <div>
-            <p class="qa-foundation-kicker">{% translate "Reference timeline" %}</p>
-            <h3 id="historical-rate-timeline-title">{% translate "Range anchors" %}</h3>
-            <p>{% translate "Chronological anchors from the published observations loaded for this range." %}</p>
+            <p class="qa-foundation-kicker">{% translate "Key dates" %}</p>
+            <h3 id="historical-rate-timeline-title">{% translate "Where it started, turned and ended" %}</h3>
+            <p>{% translate "The first, the lowest, the highest and the last rate here." %}</p>
           </div>
-          <p class="qa-rate-timeline__scope">{% translate "Reference FX only · no historical purchasing-power inference" %}</p>
+          <p class="qa-rate-timeline__scope">{% translate "Exchange rates only, not prices" %}</p>
         </div>
         <ol class="qa-rate-timeline__list">
           {% for landmark in series_component.timeline_landmarks %}
@@ -153,112 +199,25 @@
         </ol>
       </section>
     {% endif %}
-    {% if series_component.timeline_media %}
-      <section class="qa-historical-evidence"
-               aria-labelledby="historical-evidence-title">
-        <div class="qa-historical-evidence__copy">
-          <p class="qa-foundation-kicker">{% translate "Reviewed historical evidence" %}</p>
-          <h3 id="historical-evidence-title">{% translate "A sourced visual from the selected period" %}</h3>
-          <p>
-            {% translate "This media is selected independently from the FX series. Its temporal and source provenance are shown with the image; it does not explain or cause the rate movement." %}
-          </p>
-        </div>
-        <div class="qa-historical-evidence__media">
-          {% include "components/media/image_frame.html" with image=series_component.timeline_media display_ratio="3 / 2" sizes="(max-width: 52rem) calc(100vw - 3rem), 28rem" %}
-        </div>
-      </section>
-    {% endif %}
-    {% if series_component.points %}
-      <section class="qa-rate-chart" aria-labelledby="historical-rate-chart-title">
-        <div class="qa-rate-chart__heading">
-          <div>
-            <p class="qa-foundation-kicker">{% translate "Visual trend" %}</p>
-            <h3 id="historical-rate-chart-title">{% translate "Rate movement" %}</h3>
-          </div>
-          {% if series_component.selected_point %}
-            <span class="qa-rate-chart__selected-key">
-              <span aria-hidden="true"></span>
-              {% translate "Selected observation" %}
-            </span>
-          {% endif %}
-        </div>
-        <div class="qa-rate-chart__canvas">
-          <canvas data-rate-chart
-                  data-chart-data-id="historical-rate-chart-data"
-                  role="img"
-                  aria-label="{% blocktranslate trimmed with pair=series_component.pair %}{{ pair }} historical reference-rate line chart{% endblocktranslate %}"
-                  aria-describedby="historical-rate-chart-status"></canvas>
-        </div>
-        <p id="historical-rate-chart-status"
-           class="qa-visually-hidden"
-           aria-live="polite">{% translate "Loading visual chart. The data table below contains the same reference-rate observations." %}</p>
-        <noscript>
-          <p class="qa-field__message">
-            {% translate "The visual chart requires JavaScript. The summary and data table remain fully available." %}
-          </p>
-        </noscript>
-        {{ series_component.chart_payload|json_script:"historical-rate-chart-data" }}
-      </section>
-    {% endif %}
-    <p class="qa-rate-series__summary">{{ series_component.summary }}</p>
     <dl class="qa-rate-series__facts">
-      {% if series_component.selected_point %}
+      {% if series_component.points and not series_component.selected_point %}
         <div>
-          <dt>{% translate "Selected observation" %}</dt>
-          <dd>
-            {% blocktranslate trimmed with date_label=series_component.selected_point.date_label rate=series_component.selected_point.rate quote_currency=series_component.quote_currency base_currency=series_component.base_currency %}
-              {{ date_label }} · {{ rate }} {{ quote_currency }} per {{ base_currency }}
-            {% endblocktranslate %}
-          </dd>
-        </div>
-      {% else %}
-        <div>
-          <dt>{% translate "Selected observation" %}</dt>
+          <dt>{% translate "Chosen date" %}</dt>
           <dd>
             {% blocktranslate trimmed with selected_date_label=series_component.selected_date_label %}
-              {{ selected_date_label }}. This aggregated series does not expose an exact point for that date.
-            {% endblocktranslate %}
-          </dd>
-        </div>
-      {% endif %}
-      {% if series_component.last_point %}
-        <div>
-          <dt>{% translate "Last observation in range" %}</dt>
-          <dd>
-            {% blocktranslate trimmed with date_label=series_component.last_point.date_label rate=series_component.last_point.rate quote_currency=series_component.quote_currency base_currency=series_component.base_currency %}
-              {{ date_label }} · {{ rate }} {{ quote_currency }} per {{ base_currency }}
-            {% endblocktranslate %}
-          </dd>
-        </div>
-      {% endif %}
-      {% if series_component.minimum %}
-        <div>
-          <dt>{% translate "Low" %}</dt>
-          <dd>
-            {% blocktranslate trimmed with rate=series_component.minimum.rate date_label=series_component.minimum.date_label %}
-              {{ rate }} on {{ date_label }}
-            {% endblocktranslate %}
-          </dd>
-        </div>
-      {% endif %}
-      {% if series_component.maximum %}
-        <div>
-          <dt>{% translate "High" %}</dt>
-          <dd>
-            {% blocktranslate trimmed with rate=series_component.maximum.rate date_label=series_component.maximum.date_label %}
-              {{ rate }} on {{ date_label }}
+              {{ selected_date_label }}. This chart joins several days into one point, so it has no exact rate for that day.
             {% endblocktranslate %}
           </dd>
         </div>
       {% endif %}
       <div>
-        <dt>{% translate "Series grouping" %}</dt>
+        <dt>{% translate "One point on the chart" %}</dt>
         <dd>
           {{ series_component.grouping }}
         </dd>
       </div>
       <div>
-        <dt>{% translate "Observation granularity" %}</dt>
+        <dt>{% translate "How often the rate comes out" %}</dt>
         <dd>
           {{ series_component.observation_granularity }}
         </dd>
@@ -276,14 +235,14 @@
           <div class="qa-then-now__heading">
             <div>
               <p class="qa-foundation-kicker">{% translate "Then &amp; now" %}</p>
-              <h3 id="then-now-title">{% translate "Same amount, two reference observations" %}</h3>
-              <p>{% translate "A direct FX reference comparison using the same source amount on both dates." %}</p>
+              <h3 id="then-now-title">{% translate "The same sum, then and now" %}</h3>
+              <p>{% translate "What the same sum is in the other currency on both days." %}</p>
             </div>
-            <p class="qa-then-now__scope">{% translate "Reference FX only · not purchasing power" %}</p>
+            <p class="qa-then-now__scope">{% translate "Exchange rates only, not prices" %}</p>
           </div>
           <div class="qa-then-now__grid">
             <article>
-              <p class="qa-workspace__role">{% translate "Selected historical observation" %}</p>
+              <p class="qa-workspace__role">{% translate "On the chosen date" %}</p>
               <h4>{{ comparison.then.date_label }}</h4>
               {% if series_component.then_media %}
                 <div class="qa-then-now__media">
@@ -306,7 +265,7 @@
               {% endif %}
             </article>
             <article>
-              <p class="qa-workspace__role">{% translate "Latest reference" %}</p>
+              <p class="qa-workspace__role">{% translate "The newest rate" %}</p>
               <h4>{{ comparison.latest.date_label }}</h4>
               {% if series_component.now_media %}
                 <div class="qa-then-now__media">
@@ -328,7 +287,7 @@
                 </p>
               {% endif %}
               {% if comparison.latest.stale %}
-                <span class="qa-status-badge qa-status-badge--cached">{% translate "Cached latest reference" %}</span>
+                <span class="qa-status-badge qa-status-badge--cached">{% translate "Last saved rate" %}</span>
               {% endif %}
             </article>
           </div>
@@ -343,19 +302,19 @@
     {% endif %}
     {% if series_component.points %}
       <details class="qa-rate-series__table">
-        <summary>{% translate "View data table" %}</summary>
+        <summary>{% translate "Show every rate" %}</summary>
         <div class="qa-table-scroll"
              tabindex="0"
-             aria-label="{% translate 'Historical rate observations' %}">
+             aria-label="{% translate 'Rates by date' %}">
           <table>
             <caption>
               {% blocktranslate trimmed with pair=series_component.pair %}
-                {{ pair }} reference-rate observations
+                {{ pair }} rates by date
               {% endblocktranslate %}
             </caption>
             <thead>
               <tr>
-                <th scope="col">{% translate "Observation date" %}</th>
+                <th scope="col">{% translate "Date of the rate" %}</th>
                 <th scope="col">{% translate "Rate" %}</th>
                 <th scope="col">{% translate "Source" %}</th>
               </tr>
@@ -363,8 +322,8 @@
             <tbody>
               {% for point in series_component.points %}
                 <tr{% if point.selected %} class="is-selected"{% endif %}>
-                  <td data-label="{% translate 'Observation date' %}">
-                    <span class="qa-mobile-table-cell-label">{% translate "Observation date:" %}</span>
+                  <td data-label="{% translate 'Date of the rate' %}">
+                    <span class="qa-mobile-table-cell-label">{% translate "Date of the rate:" %}</span>
                     {{ point.date_label }}
                     {% if point.selected %}
                       <span class="qa-status-badge qa-status-badge--historical">{% translate "Selected" %}</span>
@@ -388,7 +347,7 @@
       </details>
     {% endif %}
     <p class="qa-rate-series__disclaimer">
-      {% translate "This is reference exchange-rate history, not an investment return or historical purchasing-power calculation." %}
+      {% translate "These are exchange rates only. They do not show what the money could buy or what an investment would have earned." %}
     </p>
   </section>
 {% endif %}

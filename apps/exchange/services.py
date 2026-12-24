@@ -113,7 +113,7 @@ WEEKLY_SERIES_MAX_DAYS = 5 * 366
 
 def select_rate_series_grouping(start_date: date, end_date: date) -> RateSeriesGrouping:
     if end_date < start_date:
-        raise RateSeriesRangeError(_("FX series end date cannot precede start date."))
+        raise RateSeriesRangeError(_("The end date cannot be before the start date."))
     span_days = (end_date - start_date).days
     if span_days <= DAILY_SERIES_MAX_DAYS:
         return RateSeriesGrouping.DAILY
@@ -137,12 +137,12 @@ def get_rate_series(
     current_time = now or datetime.now(UTC)
     validation_date = current_date or current_time.date()
     if end_date < start_date:
-        raise RateSeriesRangeError(_("FX series end date cannot precede start date."))
+        raise RateSeriesRangeError(_("The end date cannot be before the start date."))
     if end_date > validation_date:
-        raise RateSeriesRangeError(_("FX series end date cannot be in the future."))
+        raise RateSeriesRangeError(_("The end date cannot be in the future."))
     if (end_date - start_date).days > MAX_RATE_SERIES_DAYS:
         raise RateSeriesRangeError(
-            _("FX series range cannot exceed %(max_rate_series_days)s calendar days.")
+            _("The period cannot be longer than %(max_rate_series_days)s days.")
             % {"max_rate_series_days": MAX_RATE_SERIES_DAYS}
         )
 

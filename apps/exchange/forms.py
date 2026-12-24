@@ -9,7 +9,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy, ngettext
 
-from apps.common.country_text import local_name, local_order, spelled_order
+from apps.common.country_text import local_name, local_order, place_label, spelled_order
 from apps.common.language import page_language
 from apps.countries.models import City, Country, CountryCurrency, Currency
 from apps.culture.models import TypicalPriceCategory
@@ -336,7 +336,7 @@ class CurrentConversionForm(forms.Form):
     )
     requested_date = forms.DateField(
         required=False,
-        label=gettext_lazy("Historical date"),
+        label=gettext_lazy("Which day"),
         widget=forms.DateInput(attrs={"type": "date"}),
     )
     amount = forms.CharField(max_length=64, label=gettext_lazy("Amount"))
@@ -398,7 +398,7 @@ class CurrentConversionForm(forms.Form):
             (currency.code, f"{local_name(currency.name)} · {currency.code}")
             for currency in currencies
         ]
-        country_choices = [("", _("No country context"))] + [
+        country_choices = [("", _("Any country"))] + [
             (country.iso2, f"{local_name(country.name)} · {country.iso2}")
             for country in sorted(countries, key=lambda country: local_order(country.name))
         ]
@@ -481,8 +481,8 @@ class CurrentConversionForm(forms.Form):
                     self.add_error(
                         f"{side}_currency",
                         _(
-                            "%(name)s (%(code)s) is archived and has no current-market interpretation. Switch "
-                            "Rate date to Historical date to use it."
+                            "%(name)s (%(code)s) is no longer in use, so it has no rate for "
+                            "today. Choose “Historical date” to use it."
                         )
                         % {"name": local_name(currency.name), "code": currency.code},
                     )
@@ -562,7 +562,7 @@ class PaymentEstimateForm(forms.Form):
         max_digits=5,
         decimal_places=2,
         initial=Decimal("0"),
-        label=gettext_lazy("FX markup"),
+        label=gettext_lazy("Card markup"),
         widget=forms.NumberInput(
             attrs={
                 "class": "qa-text-input",
@@ -1043,6 +1043,29 @@ class SameAmountDestinationsForm(forms.Form):
                 self.initial.setdefault("destinations", preferred_destinations)
 
     @property
+    def place_groups(self) -> dict[str, list[dict[str, object]]]:
+        """The cities and the whole countries as short names, in the order of the list."""
+
+        chosen = {str(token) for token in self["destinations"].value() or ()}
+        groups: dict[str, list[dict[str, object]]] = {"cities": [], "countries": []}
+        for token, (country, city, currency) in self._destination_by_token.items():
+            groups["cities" if city else "countries"].append(
+                {
+                    "token": token,
+                    "name": city.name if city else country.name,
+                    "detail": country.name if city else currency.code,
+                    "chosen": token in chosen,
+                }
+            )
+        for places in groups.values():
+            places.sort(key=lambda place: local_order(str(place["name"])))
+        return groups
+
+    @property
+    def has_chosen_country(self) -> bool:
+        return any(place["chosen"] for place in self.place_groups["countries"])
+
+    @property
     def reference_data_ready(self) -> bool:
         return bool(
             self._currency_by_code and len(self._destination_by_token) >= self.MIN_DESTINATIONS
@@ -1110,7 +1133,9 @@ class SameAmountDestinationsForm(forms.Form):
                         "city_slug": city.slug if city is not None else "",
                         "city_name": city.name if city is not None else "",
                         "scope_label": (
-                            f"{city.name}, {country.name}" if city is not None else country.name
+                            place_label(city.name, country.name)
+                            if city is not None
+                            else country.name
                         ),
                         "currency_code": currency.code,
                         "minor_units": currency.minor_units,
@@ -1228,13 +1253,13 @@ class DestinationComparisonForm(BudgetInterpretationForm):
             cleaned[f"{side}_destination_currency"] = currency.code
             cleaned[f"{side}_destination_minor_units"] = currency.minor_units
             cleaned[f"{side}_destination_name"] = (
-                f"{city.name}, {country.name}" if city is not None else country.name
+                place_label(city.name, country.name) if city is not None else country.name
             )
 
         left_token = str(cleaned.get("left_destination") or "")
         right_token = str(cleaned.get("right_destination") or "")
         if left_token and right_token and left_token == right_token:
-            self.add_error("right_destination", _("Choose a different destination scope."))
+            self.add_error("right_destination", _("Choose a different place."))
 
         return cleaned
 
@@ -1295,8 +1320,7 @@ class HistoricalSeriesForm(forms.Form):
                     )
             else:
                 cleaned["comparison_amount_error"] = _(
-                    "Then & now comparison is unavailable because currency precision metadata "
-                    "is missing."
+                    "We cannot compare then and now for this currency yet."
                 )
 
         if base and quote and base == quote:
@@ -1308,7 +1332,7 @@ class HistoricalSeriesForm(forms.Form):
 
         selected_date = cleaned.get("selected_date")
         if selected_date and selected_date > today:
-            self.add_error("selected_date", _("Selected observation date cannot be in the future."))
+            self.add_error("selected_date", _("The chosen date cannot be in the future."))
 
         requested_date = cleaned.get("requested_date")
         if requested_date:
@@ -1317,7 +1341,7 @@ class HistoricalSeriesForm(forms.Form):
             if selected_date and requested_date < selected_date:
                 self.add_error(
                     "requested_date",
-                    _("Requested date cannot be before the selected observation date."),
+                    _("The date you asked for cannot be before the date of the rate."),
                 )
 
         period = cleaned.get("period")
@@ -1340,7 +1364,7 @@ class HistoricalSeriesForm(forms.Form):
                 if selected_date and not start_date <= selected_date <= end_date:
                     self.add_error(
                         "selected_date",
-                        _("Custom range must include the selected observation date."),
+                        _("Your own range must include the date of the rate."),
                     )
                 if not self.errors:
                     cleaned["start_date_resolved"] = start_date

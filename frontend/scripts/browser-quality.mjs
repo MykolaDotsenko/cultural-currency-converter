@@ -461,10 +461,10 @@ async function assertKeyboardFocus(page, surfaceName) {
 
   if (surfaceName === "current-converter") {
     for (const expectedId of [
+      "id_rate_mode_0",
       "source-picker-trigger",
       "swap-contexts",
       "destination-picker-trigger",
-      "id_rate_mode_0",
     ]) {
       await page.keyboard.press("Tab");
       const nextId = await page.evaluate(() => document.activeElement?.id ?? "");
@@ -528,6 +528,16 @@ async function assertAiExplanationReliability(page, consoleErrors) {
 
   if (exerciseCancellation) {
     cancellationConsoleStart = consoleErrors.length;
+    // The test answer can arrive within one frame. Hold it, so the waiting state is there to see.
+    await page.route(
+      "**/conversion/explain/",
+      async (route) => {
+        await new Promise((done) => setTimeout(done, 1500));
+        // The second question has cancelled this request by then.
+        await route.continue().catch(() => {});
+      },
+      { times: 1 },
+    );
     await ratePrompt.click();
     await page.waitForFunction(
       () =>
@@ -1003,7 +1013,7 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
     `current-converter: payment→budget handoff returned ${paymentBudgetResponse.status()} instead of 200`,
   );
   await page.getByText("Payment-adjusted estimate", { exact: false }).first().waitFor();
-  await page.getByText("Reference FX value:", { exact: false }).waitFor();
+  await page.getByText("Without fees:", { exact: false }).waitFor();
 
   // Budget interpretation is a separate deterministic progressive surface. It
   // must carry a signed Money Context scope, keep its assumptions explicit,
@@ -1347,7 +1357,7 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
   await historicalPost;
   const historicalResult = page.locator("#current-conversion-result");
   await historicalResult.waitFor();
-  await historicalResult.getByText("Requested date 15 Jun 1998").first().waitFor();
+  await historicalResult.locator(".qa-rate-meta__date", { hasText: "15 Jun 1998" }).waitFor();
 
   const historicalText = await historicalResult.innerText();
   assert(
@@ -1355,17 +1365,17 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
     "current-converter: historical identity status is missing",
   );
   assert(
-    historicalText.includes("Requested date") && historicalText.includes("15 Jun 1998"),
+    historicalText.includes("15 Jun 1998"),
     "current-converter: requested historical date is missing",
   );
   assert(
-    historicalText.includes("Observation date"),
+    historicalText.includes("Date of the rate"),
     "current-converter: historical observation date is missing",
   );
   const historicalSummary = historicalResult.locator(".qa-result-summary");
   await historicalSummary.waitFor();
   assert(
-    (await historicalSummary.innerText()).includes("does not describe historical purchasing power"),
+    (await historicalSummary.innerText()).includes("What it could buy then is another question"),
     "current-converter: historical smart summary lost its purchasing-power boundary",
   );
   const historicalUrl = new URL(page.url());
@@ -1379,14 +1389,14 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
     (await page.locator(".qa-destination-context").count()) === 0,
     "current-converter: historical result exposed current destination context before opt-in",
   );
-  await page.getByRole("link", { name: "See today’s travel context" }).waitFor();
+  await page.getByRole("link", { name: "See today’s prices" }).waitFor();
 
   const waitForCurrentContext = page.waitForResponse(
     (response) =>
       response.request().method() === "GET" &&
       new URL(response.url()).pathname === "/destination/current-context/",
   );
-  await page.getByRole("link", { name: "See today’s travel context" }).click();
+  await page.getByRole("link", { name: "See today’s prices" }).click();
   await waitForCurrentContext;
   await page
     .getByText("These are today's prices and payment habits, not those of the date you picked.", {
@@ -2426,9 +2436,7 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
       `offline-trip/e2e: explicit snapshot did not open offline: ${offlineNavigation?.status() ?? "no response"}`,
     );
     await page.getByText("Offline means stored, not live.", { exact: false }).waitFor();
-    await page
-      .getByText("A self-contained snapshot for QA Tokyo budget.", { exact: false })
-      .waitFor();
+    await page.getByText("that works without a connection.", { exact: false }).waitFor();
     await assertNoHorizontalOverflow(page, "offline-trip/e2e/stored-snapshot");
     await assertAxe(page, "offline-trip/e2e/stored-snapshot");
 
@@ -3410,7 +3418,9 @@ async function assertHistoricalSeriesQuality(page) {
   await page.getByRole("heading", { name: "Historical trend surface", exact: true }).waitFor();
 
   const timeline = page.locator(".qa-rate-timeline");
-  await timeline.getByRole("heading", { name: "Range anchors", exact: true }).waitFor();
+  await timeline
+    .getByRole("heading", { name: "Where it started, turned and ended", exact: true })
+    .waitFor();
   const landmarks = timeline.locator(".qa-rate-timeline__item");
   assert(
     (await landmarks.count()) >= 2,
@@ -3433,20 +3443,21 @@ async function assertHistoricalSeriesQuality(page) {
     "rate-series: selected historical observation is not uniquely marked",
   );
   assert(
-    (await timeline.getByText(/no historical purchasing-power inference/i).count()) === 1,
+    (await timeline.getByText(/exchange rates only, not prices/i).count()) === 1,
     "rate-series: historical FX boundary is missing from the timeline",
   );
 
   const periods = page.locator(".qa-chart-period-control");
   assert(
-    (await periods.getByRole("link", { name: "1Y", exact: true }).count()) === 1 &&
-      (await periods.getByRole("link", { name: "5Y", exact: true }).count()) === 1 &&
-      (await periods.getByRole("link", { name: "10Y", exact: true }).count()) === 1,
+    (await periods.getByRole("link", { name: "1 year", exact: true }).count()) === 1 &&
+      (await periods.getByRole("link", { name: "5 years", exact: true }).count()) === 1 &&
+      (await periods.getByRole("link", { name: "10 years", exact: true }).count()) === 1,
     "rate-series: bounded period controls are incomplete",
   );
   assert(
-    (await periods.getByRole("link", { name: "1Y", exact: true }).getAttribute("aria-current")) ===
-      "page",
+    (await periods
+      .getByRole("link", { name: "1 year", exact: true })
+      .getAttribute("aria-current")) === "page",
     "rate-series: active period is not exposed semantically",
   );
 
@@ -4947,9 +4958,7 @@ async function assertPwaFoundation(browser) {
       `pwa/foundation: cached offline shell failed with ${offlineResponse?.status() ?? "no response"}`,
     );
     await page.getByRole("heading", { name: "You’re offline.", level: 1 }).waitFor();
-    await page
-      .getByText("Private account pages and saved-scenario HTML are never cached automatically.")
-      .waitFor();
+    await page.getByText("Your account pages are never stored on this device.").waitFor();
     await assertAxe(page, "pwa/foundation/offline-shell");
 
     return registrationState;

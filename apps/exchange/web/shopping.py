@@ -179,8 +179,8 @@ def shopping_calculation_view(
                 "title": _("Product not found in Open Food Facts."),
                 "detail": (
                     _(
-                        "You can still enter the shelf price manually. "
-                        "Product identity never controls the Shopping calculation."
+                        "You can still type the price yourself. The product name does not "
+                        "change the sum."
                     )
                 ),
             }
@@ -221,7 +221,7 @@ def shopping_calculation_view(
                 extra={"error_code": exc.__class__.__name__},
             )
             public_prices_message = _(
-                "Community price observations are unavailable. Enter your own shelf price below."
+                "Prices from other shoppers could not be loaded. Type the price you see below."
             )
 
     if request.method == "POST":
@@ -270,12 +270,7 @@ def shopping_calculation_view(
             status = 503
             error = {
                 "title": _("Shopping reference rate is temporarily unavailable."),
-                "detail": (
-                    _(
-                        "Your purchase assumptions are still visible below. "
-                        "Try the reference-rate calculation again in a moment."
-                    )
-                ),
+                "detail": (_("What you entered is still below. Try again in a moment.")),
             }
         except (FxDomainError, ShoppingCalculationError) as exc:
             logger.warning(
@@ -334,7 +329,7 @@ def shopping_calculation_view(
                 "effective_date": date_format(conversion.quote.effective_date, "SHORT_DATE_FORMAT"),
                 "providers": (
                     ", ".join(key.upper() for key in conversion.quote.provider_keys)
-                    or _("Provider attribution unavailable")
+                    or _("Source not named")
                 ),
                 "stale": conversion.stale,
                 "unknown_costs": tuple(

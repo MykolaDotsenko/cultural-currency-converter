@@ -16,15 +16,16 @@
   {# The number beside it says the same, so the drawing is hidden from screen readers. #}
   {% localize off %}
     <svg class="qa-where__bar"
-         viewBox="0 0 {{ row.bar.width }} 12"
+         viewBox="0 0 {{ row.bar.width }} 18"
          preserveAspectRatio="none"
          aria-hidden="true"
          focusable="false">
-      <rect class="qa-where__line" x="0" y="5" width="{{ row.bar.width }}" height="2" />
-      {% if row.bar.home %}
-        <rect class="qa-where__at-home" x="{{ row.bar.home.start }}" y="0" width="{{ row.bar.home.width }}" height="12" />
+      <rect class="qa-where__line" y="5" width="{{ row.bar.width }}" height="8" />
+      <rect class="qa-where__here" y="5" width="{{ row.bar.here.start }}" height="8" />
+      <rect class="qa-where__up-to" x="{{ row.bar.here.start }}" y="5" width="{{ row.bar.here.width }}" height="8" />
+      {% if row.bar.home is not None %}
+        <rect class="qa-where__at-home" x="{{ row.bar.home }}" width="0.4%" height="18" />
       {% endif %}
-      <rect class="qa-where__here" x="{{ row.bar.here.start }}" y="3" width="{{ row.bar.here.width }}" height="6" />
     </svg>
   {% endlocalize %}
   <p class="qa-where__why">

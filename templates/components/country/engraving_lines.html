@@ -1,10 +1,10 @@
 {% if rosette %}
   {% for ring in rosette.rings %}
     <defs>
-    <path id="engraving-{{ placement }}-{{ forloop.counter }}" d="{{ ring.path }}" />
+    <path id="engraving-{{ number }}-{{ forloop.counter }}" d="{{ ring.path }}" />
     </defs>
     {% for angle in ring.angles %}
-      <use href="#engraving-{{ placement }}-{{ forloop.parentloop.counter }}" transform="rotate({{ angle }})" />
+      <use href="#engraving-{{ number }}-{{ forloop.parentloop.counter }}" transform="rotate({{ angle }})" />
     {% endfor %}
   {% endfor %}
 {% endif %}

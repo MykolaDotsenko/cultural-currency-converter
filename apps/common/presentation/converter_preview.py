@@ -136,7 +136,7 @@ def build_converter_preview_context() -> dict[str, object]:
             },
             "rate_meta": {
                 "rate_line": "1 EUR = 174.50 JPY",
-                "data_class": "Cached reference",
+                "data_class": "Last saved rate",
                 "effective_date": "18 Sep 2026",
                 "provider": "Frankfurter",
                 "fetched_at": "19 Sep 2026 · 08:12 UTC",

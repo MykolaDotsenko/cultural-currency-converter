@@ -5,7 +5,7 @@
 {% endblock %}
 {% block head_meta %}
   <meta name="description"
-        content="{% translate 'Compare the same travel-money amount across two destinations using trusted reference FX, sourced local-value anchors and explicit budget assumptions.' %}">
+        content="{% translate 'See what the same money becomes in two places, what it buys there and how people pay.' %}">
   {% vite_asset "frontend/src/styles/pages/compare.css" %}
 {% endblock %}
 {% block content %}
@@ -161,7 +161,7 @@
         </form>
       {% else %}
         {% url 'converter' as converter_url %}
-        {% include "components/product_state.html" with state="unavailable" label=_("Reference data unavailable") title=_("Destination reference data is unavailable.") detail=_("Comparison needs at least two resolvable current destination scopes.") action_href=converter_url action_label=_("Open converter") %}
+        {% include "components/product_state.html" with state="unavailable" label=_("Not available right now") title=_("The list of places could not be loaded.") detail=_("We need at least two places to compare.") action_href=converter_url action_label=_("Open converter") %}
       {% endif %}
     </details>
   </section>

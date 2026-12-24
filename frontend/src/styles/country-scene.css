@@ -55,6 +55,17 @@
   justify-content: flex-end;
   padding: var(--qa-space-3);
   overflow: hidden;
+  /* Seen only when a currency is chosen without a country, so there is no photo to show. */
+  background: repeating-radial-gradient(
+    circle at 80% 15%,
+    #173d35 0 11px,
+    color-mix(in srgb, #173d35 88%, #d8b878) 11px 12px
+  );
+}
+
+/* A link to a ready answer stops with a little air above it. */
+.qa-workspace__result {
+  scroll-margin-block-start: var(--qa-space-4);
 }
 
 .qa-country-scene {
@@ -166,8 +177,71 @@
   display: none;
 }
 
+.qa-workspace__promise {
+  margin: 0;
+  color: var(--color-muted);
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+}
+
+.qa-current-converter .qa-rate-date {
+  padding: 0;
+  border: 0;
+}
+
+.qa-current-converter .qa-workspace__result:not(:has(*)) {
+  display: none;
+}
+
+/* On a phone the two countries still stand side by side, each with its half of the screen. */
+@container (min-width: 20rem) and (max-width: 47.99rem) {
+  .qa-current-converter .qa-workspace__pair {
+    grid-template-areas: "source destination";
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    position: relative;
+  }
+
+  .qa-current-converter .qa-workspace__swap .qa-icon {
+    transform: none;
+  }
+
+  .qa-current-converter .qa-workspace__context {
+    min-block-size: 18rem;
+    padding: var(--qa-space-2);
+  }
+
+  .qa-current-converter .qa-workspace__context--destination {
+    border-block-start: 0;
+    border-inline-start: 0.1875rem solid var(--color-surface);
+  }
+
+  .qa-current-converter .qa-workspace__swap {
+    position: absolute;
+    inset-block-start: 38%;
+    inset-inline-start: 50%;
+    grid-area: auto;
+    min-block-size: 0;
+    margin: 0;
+    translate: -50% -50%;
+  }
+
+  .qa-current-converter .qa-country-plate {
+    padding: var(--qa-space-3);
+  }
+
+  .qa-current-converter .qa-country-plate .qa-selector-trigger {
+    gap: var(--qa-space-1);
+  }
+
+  .qa-country-scene__caption {
+    inset-inline-start: var(--qa-space-2);
+    max-inline-size: calc(100% - 1rem);
+    font-size: 0.75rem;
+  }
+}
+
 /* Stacked halves: keep the swap control on the seam but away from the landmark name. */
-@container (max-width: 47.99rem) {
+@container (max-width: 19.99rem) {
   .qa-current-converter .qa-workspace__swap {
     min-block-size: 0;
     justify-self: end;
@@ -191,18 +265,28 @@
     border-inline-start: 0.1875rem solid var(--color-surface);
   }
 
-  /* The date choice and Convert share one row, so the button is visible with both places. */
+  /* The sum and its rate date share one row, so the button stays right under both places. */
   .qa-current-converter .qa-workspace__stage {
     grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  .qa-current-converter .qa-workspace__stage > :not(.qa-rate-date, .qa-workspace__action) {
+  .qa-current-converter .qa-rate-date {
+    align-self: end;
+  }
+
+  .qa-current-converter .qa-workspace__stage > :not(.qa-workspace__amount, .qa-rate-date) {
     grid-column: 1 / -1;
   }
 
   .qa-current-converter .qa-workspace__action {
-    grid-column: 2;
-    align-self: end;
+    display: flex;
+    align-items: center;
+    gap: var(--qa-space-5);
+    justify-content: flex-end;
+  }
+
+  .qa-workspace__promise {
+    margin-inline-end: auto;
   }
 
   .qa-current-converter .qa-workspace__swap {

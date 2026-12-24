@@ -11,6 +11,7 @@ from django.db import DatabaseError
 from django.utils import timezone
 from django.utils.formats import date_format
 
+from apps.common.country_text import place_label
 from apps.culture.price_quality import MAX_PRICE_KINDS
 from apps.culture.services import DestinationContext
 from apps.culture.services import build_destination_context as build_destination_context_default
@@ -103,7 +104,7 @@ class OfflineDestinationPack:
     @property
     def destination_label(self) -> str:
         if self.destination_city_name:
-            return f"{self.destination_city_name}, {self.destination_country_name}"
+            return place_label(self.destination_city_name, self.destination_country_name)
         return self.destination_country_name
 
 

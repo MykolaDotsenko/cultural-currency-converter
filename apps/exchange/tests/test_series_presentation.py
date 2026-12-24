@@ -63,9 +63,9 @@ def conversion(
 @pytest.mark.parametrize(
     ("latest_rate", "expected_percent", "copy"),
     [
-        ("110", Decimal("10.0"), "higher"),
-        ("90", Decimal("-10.0"), "lower"),
-        ("100", Decimal("0.0"), "same"),
+        ("110", Decimal("10.0"), "10% more"),
+        ("90", Decimal("-10.0"), "10% less"),
+        ("100", Decimal("0.0"), "the same"),
     ],
 )
 def test_then_now_component_covers_directional_copy(latest_rate, expected_percent, copy):
@@ -198,9 +198,9 @@ def test_rate_series_component_exposes_chart_state_and_optional_query_context():
     }
     assert "rate" not in parse_qs(replay.query)
     assert [item["label"] for item in component["timeline_landmarks"]] == [
-        "Range start",
-        "Selected observation",
-        "Range end",
+        "First day · Lowest",
+        "Chosen date · Highest",
+        "Last day",
     ]
     assert [item["rate"] for item in component["timeline_landmarks"]] == [
         "150",
@@ -251,9 +251,9 @@ def test_rate_series_component_handles_empty_series_without_inventing_values():
     assert component["last_point"] is None
     assert component["minimum"] is None
     assert component["maximum"] is None
-    assert component["providers"] == "Provider attribution unavailable"
+    assert component["providers"] == "Source not named"
     assert component["chart_payload"]["selectedIndex"] is None
-    assert component["summary"] == "No published observations are available in this range."
+    assert component["summary"] == "No rates were published in this range."
 
 
 @pytest.mark.parametrize(

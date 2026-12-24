@@ -5,7 +5,6 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal, DecimalException, localcontext
 from typing import Any, Protocol
-from urllib.parse import urlencode
 
 from django.db import DatabaseError
 from django.db.models import Q, Sum
@@ -13,8 +12,9 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from apps.common.country_text import local_name
+from apps.common.country_text import local_name, place_label
 from apps.common.number_text import group_thousands
+from apps.common.result_link import result_url
 from apps.countries.theme_profiles import country_theme_key
 from apps.culture.services import DestinationContext, build_destination_context
 from apps.travel.models import (
@@ -85,7 +85,9 @@ class ReturningTripHome:
     def destination_label(self) -> str:
         if self.scenario.destination_city is not None:
             return local_name(
-                f"{self.scenario.destination_city.name}, {self.scenario.destination_country.name}"
+                place_label(
+                    self.scenario.destination_city.name, self.scenario.destination_country.name
+                )
             )
         if self.scenario.destination_country is not None:
             return local_name(self.scenario.destination_country.name)
@@ -184,7 +186,7 @@ def _scenario_converter_url(scenario: SavedScenario) -> str:
         params["destination_country"] = scenario.destination_country.iso2
     if scenario.destination_city is not None:
         params["destination_city_slug"] = scenario.destination_city.slug
-    return f"{reverse('converter')}?{urlencode(params)}"
+    return result_url(params)
 
 
 def _candidate_priority(

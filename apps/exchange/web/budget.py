@@ -119,8 +119,8 @@ def budget_interpretation_view(request: HttpRequest) -> HttpResponse:
     if budget_error is None and destination_currency is None:
         response_status = 422
         budget_error = {
-            "title": _("Currency precision metadata is unavailable."),
-            "detail": _("Run the conversion again after reference data is restored."),
+            "title": _("We cannot count this right now."),
+            "detail": _("Convert again in a few minutes."),
         }
 
     if budget_error is None and snapshot is not None and destination_currency is not None:
@@ -138,8 +138,8 @@ def budget_interpretation_view(request: HttpRequest) -> HttpResponse:
                 "title": _("Local budget context is temporarily unavailable."),
                 "detail": (
                     _(
-                        "The signed reference conversion is still valid. "
-                        "Current sourced local-price context could not be loaded."
+                        "Your conversion is still correct. Only the local prices could not be"
+                        " loaded."
                     )
                 ),
             }
@@ -176,8 +176,8 @@ def budget_interpretation_view(request: HttpRequest) -> HttpResponse:
                         "title": _("There is not enough current local-price context yet."),
                         "detail": (
                             _(
-                                "Budget interpretation needs at least one sourced price anchor "
-                                "at the selected destination scope."
+                                "We need at least one checked price in this place to work out a "
+                                "budget."
                             )
                         ),
                     }

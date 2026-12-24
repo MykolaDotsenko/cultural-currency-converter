@@ -8,6 +8,7 @@ from typing import Any
 from django.core import signing
 from django.utils import timezone
 
+from apps.common.country_text import place_label
 from apps.exchange.domain import FxDomainError, normalize_currency_code, normalize_provider_keys
 from apps.travel.models import SavedScenario, SavedScenarioKind, SavedScenarioObservation
 
@@ -50,7 +51,7 @@ def _share_scope_label(scenario: SavedScenario) -> str:
             return f"{scenario.source_country.name}{PURCHASE_SCOPE}"
         return f"{scenario.source_currency.code}{PURCHASE_SCOPE}"
     if scenario.destination_city_id:
-        return f"{scenario.destination_city.name}, {scenario.destination_country.name}"
+        return place_label(scenario.destination_city.name, scenario.destination_country.name)
     if scenario.destination_country_id:
         return scenario.destination_country.name
     return PLAN_SCOPE

@@ -8,13 +8,10 @@
 {% endblock %}
 {% block content %}
   <section class="qa-account-panel" aria-labelledby="replan-title">
-    <p class="qa-foundation-kicker">{% translate "Saved trip · explicit planning revision" %}</p>
+    <p class="qa-foundation-kicker">{% translate "Saved trip" %}</p>
     <h1 id="replan-title">{% translate "Replan your trip" %}</h1>
     <p class="qa-account-panel__lede">
-      {% translate "Adjust your traveler count, planned duration and the quantities in your existing daily budget categories. Blank category fields keep their current values. The original exchange-rate observation, payment reference budget and confirmed spending remain unchanged. Travel dates still determine the remaining-per-day period when present." %}
-    </p>
-    <p class="qa-foundation-lede">
-      {% translate "Category quantities are consumption assumptions only, not observed city prices. This editor cannot add or remove categories." %}
+      {% translate "Change how many of you go, for how long, and what a usual day holds. Your money, the saved rate and what you have already spent stay as they are." %}
     </p>
     <form class="qa-account-form"
           method="post"
@@ -41,24 +38,23 @@
           {% endif %}
         </div>
       {% endfor %}
-      <button type="submit"
-              class="qa-primary-button">{% translate "Save new planning revision" %}</button>
-      <a class="qa-secondary-button"
-         href="{% url 'saved_scenario_detail' scenario.pk %}">{% translate "Cancel" %}</a>
+      <div class="qa-account-actions">
+        <button type="submit" class="qa-primary-button">{% translate "Save the new plan" %}</button>
+        <a class="qa-secondary-button"
+           href="{% url 'saved_scenario_detail' scenario.pk %}">{% translate "Cancel" %}</a>
+      </div>
     </form>
   </section>
   {% if revisions %}
     <section class="qa-account-panel" aria-labelledby="planning-history-title">
-      <h2 id="planning-history-title">{% translate "Planning history" %}</h2>
-      <p>
-        {% translate "Earlier plans remain available for review. This history does not change your saved FX observations or confirmed spend." %}
-      </p>
+      <h2 id="planning-history-title">{% translate "Earlier plans" %}</h2>
+      <p>{% translate "Each change keeps the plan you had before." %}</p>
       <ol>
         {% for item in revisions %}
           <li>
             <span>
               {% blocktranslate trimmed with revision=item.revision travelers=item.travelers|travelers_text %}
-                Revision {{ revision }} · {{ travelers }}
+                Plan {{ revision }} · {{ travelers }}
               {% endblocktranslate %}
             </span>
             {% if item.duration_days %}
@@ -68,21 +64,21 @@
                 {% endblocktranslate %}
               </span>
             {% else %}
-              <span>{% translate "· Duration not specified" %}</span>
+              <span>{% translate "· No length given" %}</span>
             {% endif %}
             <span>· {{ item.recorded_at|date:"SHORT_DATETIME_FORMAT" }}</span>
-            {% if item.category_snapshot %}
+            {% if item.categories %}
               <ul>
-                {% for category in item.category_snapshot %}
+                {% for category in item.categories %}
                   <li>
-                    {% blocktranslate trimmed with category=category.category|title units_per_person_per_day=category.units_per_person_per_day %}
-                      {{ category }} · {{ units_per_person_per_day }} units per person per day
+                    {% blocktranslate trimmed with category=category.name units_per_person_per_day=category.units_per_person_per_day %}
+                      {{ category }}: {{ units_per_person_per_day }} per person a day
                     {% endblocktranslate %}
                   </li>
                 {% endfor %}
               </ul>
             {% else %}
-              <p>{% translate "Category quantities were not recorded for this earlier revision." %}</p>
+              <p>{% translate "What a day held was not kept for this plan." %}</p>
             {% endif %}
           </li>
         {% endfor %}

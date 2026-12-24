@@ -519,7 +519,7 @@ def test_recheck_observation_limit_is_enforced_without_deleting_history(
     )
     monkeypatch.setattr("apps.travel.scenarios.MAX_SCENARIO_OBSERVATIONS", 2)
 
-    with pytest.raises(SavedScenarioError, match="at most 2 FX observations"):
+    with pytest.raises(SavedScenarioError, match="at most 2 rate checks"):
         record_scenario_recheck(
             scenario,
             conversion=_conversion(output=Decimal("18100"), rate=Decimal("181")),

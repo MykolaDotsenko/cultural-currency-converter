@@ -11,6 +11,11 @@ const SHAREABLE_PATHS = new Map([
   ["/time-machine/family/kept/", "t"],
   ["/my-day/", "there"],
   ["/money-feel/", "there"],
+  ["/enough/", "there"],
+  ["/price-check/", "there"],
+  ["/where/further/", "home"],
+  ["/where/more/", "home"],
+  ["/where/working-time/", "home"],
 ]);
 
 function sameOriginShareUrl(raw: string): string | null {

@@ -23,7 +23,7 @@
         {% if budget_interpretation.basis == "payment_estimate" %}
           <span>
             {% blocktranslate trimmed with reference_amount=budget_interpretation.reference_amount currency_code=budget_interpretation.currency_code %}
-              Reference FX value: {{ reference_amount }} {{ currency_code }}
+              Without fees: {{ reference_amount }} {{ currency_code }}
             {% endblocktranslate %}
           </span>
         {% endif %}
@@ -32,7 +32,7 @@
     {% if budget_interpretation.payment_estimate %}
       <div class="qa-context-freshness-note" role="status">
         {% blocktranslate trimmed with fx_markup_percent=budget_interpretation.payment_estimate.fx_markup_percent source_fixed_fee=budget_interpretation.payment_estimate.source_fixed_fee source_currency=budget_interpretation.payment_estimate.source_currency destination_fixed_fee=budget_interpretation.payment_estimate.destination_fixed_fee currency_code=budget_interpretation.currency_code %}
-          Planning uses your signed payment assumptions: {{ fx_markup_percent }}% FX markup · {{ source_fixed_fee }} {{ source_currency }} source fee · {{ destination_fixed_fee }} {{ currency_code }} destination fee. The reference FX result remains unchanged.
+          Your card or bank fees are counted here: {{ fx_markup_percent }}% on the rate · {{ source_fixed_fee }} {{ source_currency }} at the start · {{ destination_fixed_fee }} {{ currency_code }} at the end. The conversion above stays the same.
         {% endblocktranslate %}
       </div>
     {% endif %}
@@ -144,7 +144,7 @@
     {% if budget_interpretation.result and budget_interpretation.ai_explanation %}
       <section class="qa-ai-explanation-entry" aria-labelledby="budget-ai-title">
         <div>
-          <p class="qa-foundation-kicker">{% translate "Optional AI · signed budget facts only" %}</p>
+          <p class="qa-foundation-kicker">{% translate "Optional AI" %}</p>
           <h4 id="budget-ai-title">{% translate "Ask about this budget" %}</h4>
           <p>{% translate "AI explains the numbers above in plain words. It cannot change them." %}</p>
         </div>
@@ -177,7 +177,7 @@
         <div class="qa-ai-explanation-status">
           <span id="budget-explanation-loading"
                 class="qa-loading-indicator htmx-indicator"
-                aria-hidden="true">{% translate "Explaining signed budget facts…" %}</span>
+                aria-hidden="true">{% translate "Writing the explanation…" %}</span>
           <p id="budget-explanation-client-status"
              class="qa-field__message"
              tabindex="-1"></p>
@@ -339,7 +339,7 @@
             <p class="qa-foundation-kicker">{% translate "Keep this plan" %}</p>
             <h4>{% translate "Save this budget scenario" %}</h4>
             <p class="qa-field__message">
-              {% translate "Save the trusted conversion, destination scope, planning basis and your explicit daily basket assumptions to your account. Nothing is inferred or uploaded from browser history." %}
+              {% translate "Keep this sum, the rate, the place and your usual day in your account." %}
             </p>
           </div>
           <form method="post"

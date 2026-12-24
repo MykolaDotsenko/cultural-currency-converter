@@ -217,7 +217,7 @@ def test_payment_adjusted_budget_handoff_preserves_explicit_basis(
     assert result["basis"] == "payment_estimate"
     assert result["result"]["available_budget"] == "16\u00a0717"
     interpreted_text = " ".join(interpreted.content.decode("utf-8").split())
-    assert "Reference FX value: 17 450 JPY" in interpreted_text
+    assert "Without fees: 17 450 JPY" in interpreted_text
 
 
 @pytest.mark.django_db
@@ -419,7 +419,6 @@ def test_budget_result_exposes_only_signed_grounded_ai_prompts(
         "budget_coverage",
     )
     assert b"Optional AI" in response.content
-    assert b"signed budget facts only" in response.content
     assert b'name="grounded_explanation_token"' in response.content
     assert b'name="prompt_id"' not in response.content
 
@@ -558,7 +557,7 @@ def test_budget_result_survives_optional_ai_packet_contract_failure(
     assert response.status_code == 200
     assert b"Your basket" in response.content
     assert response.context["budget_interpretation"]["ai_explanation"] is None
-    assert b"signed budget facts only" not in response.content
+    assert b"Optional AI" not in response.content
 
 
 @pytest.mark.django_db

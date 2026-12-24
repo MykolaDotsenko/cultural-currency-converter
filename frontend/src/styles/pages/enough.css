@@ -108,12 +108,6 @@
   }
 }
 
-/* The typed sum stands level with the two lists beside it. */
-.qa-enough .qa-day__places .qa-text-input {
-  min-block-size: 0;
-  block-size: 3rem;
-}
-
 /* The answer is one long word: it shrinks with the screen instead of breaking when text is doubled. */
 .qa-shell .qa-enough .qa-answer-hero__plate > h1 {
   font-size: min(clamp(2.4rem, 7.4vw, 5rem), 8.6vw);

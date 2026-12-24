@@ -22,7 +22,7 @@
         scenarioId: String(item.scenarioId || ""),
         snapshotUrl: String(item.snapshotUrl || ""),
         detailUrl: String(item.detailUrl || ""),
-        destination: String(item.destination || "Saved trip").slice(0, 120),
+        destination: String(item.destination || section.dataset.unnamedTrip || "").slice(0, 120),
         generatedAt: String(item.generatedAt || ""),
       }))
       .filter(
@@ -48,9 +48,9 @@
       link.href = item.detailUrl;
 
       const label = document.createElement("strong");
-      label.textContent = item.destination || "Saved trip";
+      label.textContent = item.destination;
       const meta = document.createElement("span");
-      meta.textContent = "Stored offline snapshot · never live";
+      meta.textContent = section.dataset.storedNote || "";
 
       link.append(label, meta);
       items.append(link);

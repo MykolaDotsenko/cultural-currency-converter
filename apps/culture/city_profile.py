@@ -10,7 +10,7 @@ from django.utils import timezone
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 
-from apps.common.country_text import local_name
+from apps.common.country_text import local_name, place_label
 from apps.common.data_text import local_text
 from apps.common.number_text import group_thousands
 from apps.countries.models import City, CountryCurrency
@@ -54,7 +54,7 @@ class CityMoneyProfile:
 
     @property
     def scope_label(self) -> str:
-        return local_name(f"{self.city_name}, {self.country_name}")
+        return local_name(place_label(self.city_name, self.country_name))
 
     @property
     def has_national_fallback(self) -> bool:

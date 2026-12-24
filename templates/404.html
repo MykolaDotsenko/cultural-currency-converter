@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}
+  {% translate "Page not found · Cultural Currency" %}
+{% endblock %}
+{% block head_meta %}
+  <meta name="robots" content="noindex">
+{% endblock %}
+{% block content %}
+  <section class="qa-saved-welcome qa-saved-welcome--page"
+           aria-labelledby="not-found-title">
+    {% if scene %}
+      {% include "components/country/landmark_cover.html" with scene=scene modifier="welcome" sizes="(min-width: 60rem) 36rem, 100vw" %}
+    {% endif %}
+    <div class="qa-saved-welcome__copy">
+      <h1 id="not-found-title">{% translate "There is nothing at this address." %}</h1>
+      <p>{% translate "The link may be old or have a typing mistake. Nothing you saved is lost." %}</p>
+      <div class="qa-saved-row__actions">
+        <a class="qa-primary-button"
+           href="{% url 'converter' %}">{% translate "Convert money" %}</a>
+        <a class="qa-secondary-button"
+           href="{% url 'explore' %}">{% translate "Look at places" %}</a>
+        <a class="qa-secondary-button"
+           href="{% url 'saved_state' %}">{% translate "Open what you saved" %}</a>
+      </div>
+    </div>
+  </section>
+{% endblock %}

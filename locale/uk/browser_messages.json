@@ -156,7 +156,7 @@
   "This browser cannot keep an offline copy. Download a file instead.": "Цей браузер не може тримати офлайн-копію. Завантажте натомість файл.",
   "Checking this device…": "Перевіряємо цей пристрій…",
   "Offline app storage could not start. Use the portable HTML pack instead.": "Офлайн-сховище не запустилося. Скористайтеся натомість HTML-файлом.",
-  "No country context": "Країну не вибрано",
+  "Any country": "Будь-яка країна",
   "Change source country or currency. Current source: {country}, {currency} {code}.": "Змінити країну чи валюту, звідки гроші. Зараз: {country}, {currency} {code}.",
   "Change destination country or currency. Current destination: {country}, {currency} {code}.": "Змінити країну чи валюту, куди їдете. Зараз: {country}, {currency} {code}.",
   "Reading the price…": "Читаємо ціну…",

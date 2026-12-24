@@ -211,13 +211,11 @@ def _conversion_error(
             ) % {"currency_code": exc.currency_code, "boundary": boundary}
         elif exc.reason is HistoricalCoverageReason.PROVIDER_COVERAGE_NOT_STARTED:
             detail = _(
-                "The rate source has no %(currency_code)s observations that far back. Known provider "
-                "coverage starts %(boundary)s."
+                "There are no %(currency_code)s rates that far back. They start on %(boundary)s."
             ) % {"currency_code": exc.currency_code, "boundary": boundary}
         else:
             detail = _(
-                "The rate source has no %(currency_code)s observations that late. Known provider "
-                "coverage ends %(boundary)s."
+                "There are no %(currency_code)s rates that late. They end on %(boundary)s."
             ) % {"currency_code": exc.currency_code, "boundary": boundary}
         return {
             "title": _("The selected date is outside known historical coverage."),
@@ -225,23 +223,15 @@ def _conversion_error(
         }
     if isinstance(exc, HistoricalObservationUnavailable):
         return {
-            "title": _("No nearby historical observation is available."),
-            "detail": (
-                _(
-                    "No published observation falls within the allowed window for this dataset's "
-                    "observation frequency. Choose another date."
-                )
-            ),
+            "title": _("No rate was published near that date."),
+            "detail": (_("No rate was published close enough to that date. Choose another date.")),
         }
     if isinstance(exc, FxProviderUnsupportedPair):
         if historical:
             return {
-                "title": _("No historical observation is available for this pair and date."),
+                "title": _("There is no rate for these two currencies on that date."),
                 "detail": (
-                    _(
-                        "Try another date or currency pair. Historical provider coverage can differ "
-                        "from current coverage."
-                    )
+                    _("Try another date or another currency. Some currencies have no old rates.")
                 ),
             }
         return {
@@ -386,6 +376,26 @@ def converter_view(
             destination_country = str(form.cleaned_data.get("destination_country") or "")
             if (
                 not result.quote.historical
+                and destination_country
+                and source_country != destination_country
+                and money_context is not None
+            ):
+                # What the sum is worth there needs no home country, only its currency.
+                try:
+                    enough = result_enough(
+                        result,
+                        destination_country=destination_country,
+                        destination_city_slug=command.destination_city_slug,
+                        as_of=money_context.as_of,
+                    )
+                except (DatabaseError, DecimalException, ValueError) as exc:
+                    logger.warning(
+                        "converter_enough_unavailable",
+                        extra={"error_code": exc.__class__.__name__},
+                    )
+
+            if (
+                not result.quote.historical
                 and source_country
                 and destination_country
                 and source_country != destination_country
@@ -420,18 +430,6 @@ def converter_view(
                         there=destination_country,
                         currency_code=result.quote.base_currency,
                         amount=result.input_amount,
-                    )
-                try:
-                    enough = result_enough(
-                        result,
-                        destination_country=destination_country,
-                        destination_city_slug=command.destination_city_slug,
-                        as_of=money_context.as_of,
-                    )
-                except (DatabaseError, DecimalException, ValueError) as exc:
-                    logger.warning(
-                        "converter_enough_unavailable",
-                        extra={"error_code": exc.__class__.__name__},
                     )
                 try:
                     usual_day = result_day(

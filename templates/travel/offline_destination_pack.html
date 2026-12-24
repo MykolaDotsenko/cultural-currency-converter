@@ -14,7 +14,7 @@
     <title>
       {{ pack.destination_label }} ·
       {% if pwa_snapshot %}
-        {% translate "Offline app snapshot" %}
+        {% translate "Offline copy" %}
       {% else %}
         {% translate "Offline money pack" %}
       {% endif %}
@@ -73,7 +73,7 @@
     <main>
       <p class="eyebrow">
         {% if pwa_snapshot %}
-          {% translate "Offline app snapshot" %}
+          {% translate "Offline copy" %}
         {% else %}
           {% translate "Offline destination pack" %}
         {% endif %}
@@ -83,21 +83,21 @@
       </p>
       <h1>{{ pack.destination_label }}</h1>
       <p class="lede">
-        {% blocktranslate trimmed with scenario_title=pack.scenario_title %}
-          A self-contained snapshot for {{ scenario_title }}. It keeps the rate and the prices as they were when this
-        {% endblocktranslate %}
         {% if pwa_snapshot %}
-          {% translate "device copy" %}
+          {% blocktranslate trimmed with scenario_title=pack.scenario_title %}
+            A copy of “{{ scenario_title }}” that works without a connection. The rate and the prices are from the day it was saved on this device.
+          {% endblocktranslate %}
         {% else %}
-          {% translate "file" %}
+          {% blocktranslate trimmed with scenario_title=pack.scenario_title %}
+            A copy of “{{ scenario_title }}” that works without a connection. The rate and the prices are from the day this file was made.
+          {% endblocktranslate %}
         {% endif %}
-        {% translate "was made." %}
       </p>
       <div class="notice" role="note">
         <strong>{% translate "Offline means stored, not live." %}</strong>
         {% translate "This" %}
         {% if pwa_snapshot %}
-          {% translate "offline app snapshot" %}
+          {% translate "offline copy" %}
         {% else %}
           {% translate "file" %}
         {% endif %}
@@ -126,7 +126,7 @@
             {% endblocktranslate %}
             {% if pack.fx_reference.provider_keys %}
               {% blocktranslate trimmed with provider_keys=pack.fx_reference.provider_keys|join:", " %}
-                · provider {{ provider_keys }}
+                · source {{ provider_keys }}
               {% endblocktranslate %}
             {% endif %}
           </p>
@@ -347,7 +347,7 @@
           <p class="eyebrow">{% translate "Destination context" %}</p>
           <h2 id="context-unavailable-title">{% translate "Context was unavailable when this pack was generated" %}</h2>
           <p>
-            {% translate "The saved FX and trip-budget sections remain usable. No local-price or payment guidance was guessed to fill the gap." %}
+            {% translate "Your rate and your budget are here. We did not guess the missing prices or advice." %}
           </p>
         </section>
       {% else %}
@@ -359,7 +359,7 @@
       {% endif %}
       <footer>
         <p>
-          {% translate "Keep this file private if your saved budget is sensitive. No receipt image, merchant identity, account/card data or purchase description is included." %}
+          {% translate "This file shows your budget, so share it with care. It has no receipts, shops or card numbers." %}
         </p>
         <p>{% translate "Cultural Currency Converter · Convert money. Understand local value. Discover culture." %}</p>
       </footer>

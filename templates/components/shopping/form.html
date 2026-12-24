@@ -121,7 +121,7 @@
       </form>
     {% else %}
       <div class="qa-inline-alert" role="status">
-        <h3>{% translate "Current currency reference data is unavailable." %}</h3>
+        <h3>{% translate "The list of currencies could not be loaded." %}</h3>
         <p>{% translate "Shopping mode needs at least two active currencies. The main converter remains available." %}</p>
         <a class="qa-secondary-button"
            href="{% url 'converter' %}">{% translate "Open converter" %}</a>

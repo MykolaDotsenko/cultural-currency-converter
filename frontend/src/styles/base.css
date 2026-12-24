@@ -119,3 +119,33 @@ p {
     border-color: ButtonText;
   }
 }
+
+/* One sign for everything that opens. The browser's own triangle differs from place to place,
+   and a summary laid out as a flex box shows none at all. */
+summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::after {
+  display: inline-block;
+  flex: none;
+  inline-size: 0.45em;
+  block-size: 0.45em;
+  margin-inline-start: 0.75em;
+  border: solid currentcolor;
+  border-width: 0 0.11em 0.11em 0;
+  content: "";
+  rotate: 45deg;
+  translate: 0 -0.18em;
+  transition: rotate var(--qa-duration-fast) ease;
+}
+
+details[open] > summary::after {
+  rotate: 225deg;
+  translate: 0 0.12em;
+}

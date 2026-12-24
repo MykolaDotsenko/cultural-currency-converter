@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}
+  {% translate "This page was open too long · Cultural Currency" %}
+{% endblock %}
+{% block head_meta %}
+  <meta name="robots" content="noindex">
+{% endblock %}
+{% block content %}
+  <section class="qa-account-panel" aria-labelledby="stale-form-title">
+    <h1 id="stale-form-title">{% translate "This page was open too long." %}</h1>
+    <p class="qa-account-panel__lede">
+      {% translate "For your safety we did not send the form, and nothing changed. Go back, refresh the page and try again. If this keeps happening, allow cookies for this site." %}
+    </p>
+    <a class="qa-primary-button"
+       href="{{ request.get_full_path }}">{% translate "Open the page again" %}</a>
+  </section>
+{% endblock %}

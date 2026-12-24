@@ -83,3 +83,11 @@ def test_result_plate_ink_keeps_strong_contrast_and_matches_the_stylesheet():
         for color in text_colors:
             ratio = (_luminance(color) + 0.05) / (_luminance(profile.note_hex) + 0.05)
             assert ratio >= 7, (code, color, round(ratio, 2))
+
+
+def test_two_drawings_of_one_currency_never_share_an_id():
+    page = _render("{% engraving 'EUR' 'note' %}{% engraving 'EUR' 'note' %}")
+    ids = re.findall(r' id="([^"]+)"', page)
+
+    assert ids
+    assert len(ids) == len(set(ids))

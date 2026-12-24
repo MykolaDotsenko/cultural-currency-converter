@@ -105,13 +105,19 @@
 .qa-price-check__fields {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
-  gap: var(--qa-space-4) var(--qa-space-5);
+  gap: var(--qa-space-4);
   align-items: end;
 }
 
 /* The one thing a person has to type is the largest thing in the form. */
 .qa-price-check__amount {
   grid-column: 1 / -1;
+}
+
+@media (min-width: 48rem) {
+  .qa-price-check__fields {
+    grid-template-columns: 1.4fr 1fr 1.2fr;
+  }
 }
 
 @media (max-width: 47.99rem) {
@@ -121,11 +127,8 @@
 }
 
 .qa-price-check__fields .qa-text-input {
-  block-size: auto;
-  padding-block: 0.15em;
-  border-block-end-color: var(--color-border-control);
   font-family: var(--font-display);
-  font-size: clamp(2rem, 5vw, 2.8rem);
+  font-size: 1.5rem;
   font-variant-numeric: lining-nums;
 }
 
@@ -225,10 +228,8 @@ nav.qa-price-check__items > div {
 }
 
 .qa-price-check__candidates .qa-text-input {
-  block-size: auto;
-  padding-block: 0.15em;
   font-family: var(--font-display);
-  font-size: clamp(1.8rem, 5vw, 2.4rem);
+  font-size: 1.5rem;
   font-variant-numeric: lining-nums;
 }
 

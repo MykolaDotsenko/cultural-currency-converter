@@ -168,8 +168,10 @@ def test_same_amount_get_is_provider_free_and_exposes_premium_contract(
     assert b"One amount. Several places." in response.content
     assert b"Choose two to four destinations." in response.content
     assert b"See it in each place" in response.content
-    assert b"Tokyo, Japan" in response.content
-    assert b"Toronto, Canada" in response.content
+    form = response.context["form"]
+    assert {"Tokyo", "Toronto"} <= {place["name"] for place in form.place_groups["cities"]}
+    assert {"Japan", "Canada"} <= {place["name"] for place in form.place_groups["countries"]}
+    assert response.content.count(b'type="checkbox"') == sum(map(len, form.place_groups.values()))
     # The dropdown prompt must never become a selectable destination.
     assert b"Choose a country or city" not in response.content
     assert b'name="destinations" value=""' not in response.content
@@ -193,9 +195,10 @@ def test_same_amount_post_preserves_selection_order_and_independent_fx_semantics
     assert gateway.calls == [("EUR", "CAD"), ("EUR", "JPY"), ("EUR", "NOK")]
 
     body = response.content
-    toronto_index = body.index(b"Toronto, Canada")
-    tokyo_index = body.index(b"Tokyo, Japan")
-    norway_index = body.index(b"Norway")
+    results = body[body.index(b"qa-same-amount__results") :]
+    toronto_index = results.index(b"Toronto, Canada")
+    tokyo_index = results.index(b"Tokyo, Japan")
+    norway_index = results.index(b"Norway")
     assert toronto_index < tokyo_index < norway_index
 
     assert re.search(rb"151 <span>CAD", body)
@@ -237,9 +240,10 @@ def test_same_amount_partial_provider_failure_keeps_successful_destinations(
     assert response.status_code == 200
     assert gateway.calls == [("EUR", "CAD"), ("EUR", "JPY"), ("EUR", "NOK")]
     body = response.content
-    toronto_index = body.index(b"Toronto, Canada")
-    tokyo_index = body.index(b"Tokyo, Japan")
-    norway_index = body.index(b"Norway")
+    results = body[body.index(b"qa-same-amount__results") :]
+    toronto_index = results.index(b"Toronto, Canada")
+    tokyo_index = results.index(b"Tokyo, Japan")
+    norway_index = results.index(b"Norway")
     assert toronto_index < tokyo_index < norway_index
     assert b"Reference rate unavailable" in body
     assert b"The other places are still correct." in response.content

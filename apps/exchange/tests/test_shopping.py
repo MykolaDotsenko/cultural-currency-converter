@@ -95,7 +95,7 @@ def test_zero_markup_never_changes_reference_home_cost():
         ("item_price", Decimal("0"), "greater than zero"),
         ("shipping", Decimal("-1"), "non-negative"),
         ("known_fees", Decimal("NaN"), "finite Decimal"),
-        ("fx_markup_percent", Decimal("25.01"), "cannot exceed"),
+        ("fx_markup_percent", Decimal("25.01"), "cannot be above"),
     ],
 )
 def test_invalid_explicit_shopping_inputs_fail_closed(field, value, message):

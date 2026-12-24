@@ -81,7 +81,7 @@ def test_destination_rounding_uses_currency_minor_units():
 @pytest.mark.parametrize(
     ("field", "value", "message"),
     [
-        ("fx_markup_percent", Decimal("25.01"), "FX markup cannot exceed"),
+        ("fx_markup_percent", Decimal("25.01"), "The card markup cannot be above"),
         ("source_fixed_fee", Decimal("100.01"), "Source fixed fee cannot exceed"),
         ("destination_fixed_fee", Decimal("17451"), "Destination fixed fee cannot exceed"),
     ],
@@ -103,7 +103,7 @@ def test_assumptions_are_bounded(field, value, message):
 
 
 def test_negative_assumptions_are_rejected():
-    with pytest.raises(PaymentEstimateError, match=r"FX markup.*non-negative"):
+    with pytest.raises(PaymentEstimateError, match=r"Card markup.*non-negative"):
         estimate_payment_value(
             source_budget=Decimal("100"),
             reference_destination_amount=Decimal("17450"),

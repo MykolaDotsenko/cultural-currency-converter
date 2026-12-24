@@ -63,7 +63,7 @@ The two halves of the converter input are the one place where a landmark is the 
 - real, freely licensed photographs only, with the landmark name visible on the image and a linked photo credit directly below the converter controls;
 - country, currency and every control sit on an opaque plate, so contrast never depends on the photograph;
 - no flags, costumes, souvenirs, country-specific fonts or generated imagery;
-- halves sit side by side on wide screens and stack on phones; the photo fades in only when motion is allowed;
+- halves sit side by side on every screen, phones included, so the home country is always on the left; the photo fades in only when motion is allowed;
 - a country without a photograph keeps the plain atmosphere treatment, never a placeholder;
 - the scene is server-rendered, so it works without JavaScript, and it never supports a factual or financial claim.
 
@@ -153,6 +153,16 @@ Important component families include:
 - account surfaces.
 
 Prefer simplifying an existing pattern before adding another component abstraction.
+
+**One field.** Every text field, list and search box shares one height, border and arrow (`.qa-text-input, .qa-native-select, .qa-picker-search`). A page never restyles its own.
+
+**Many places to choose from** are chips that wrap, with whole countries behind one line. A bar that compares places starts at zero, and the home place is an ink tick on the same scale.
+
+**A guide on a wide screen** keeps each heading beside its content. The heading stays in view while the reader scrolls.
+
+### Words on the page
+
+Write what the visitor wants to know, not how the system works. "Date of the rate", not "observation date". "The newest rate", not "latest reference". "No longer in use", not "archived". An error says what happened and what to do next, and that the conversion is not lost when that is true.
 
 ## Information hierarchy
 
@@ -306,7 +316,8 @@ of the primary navigation. A page may add a genuinely contextual action (for exa
 
 On compact screens the same links wrap into rows rather than a horizontally scrolling
 menu. The active top-level route has a text-and-border indicator with
-`aria-current="page"`; it is never indicated by colour alone. All links work
+`aria-current="page"`; it is never indicated by colour alone. An inner page marks its
+section with `aria-current="true"`. The account belongs to no section, so it marks none. All links work
 without JavaScript.
 
 ## Mobile navigation and active-trip shortcuts

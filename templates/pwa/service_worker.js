@@ -1,12 +1,14 @@
 {% load static %}
 const CACHE_PREFIX = "cultural-currency-shell-";
-const CACHE_VERSION = "v1";
+const CACHE_VERSION = "v2";
 const SHELL_CACHE = `${CACHE_PREFIX}${CACHE_VERSION}`;
 const PRIVATE_TRIP_CACHE = "cultural-currency-private-trip-v1";
 const OFFLINE_URL = "{{ offline_url|escapejs }}";
+const UKRAINIAN_OFFLINE_URL = "{{ ukrainian_offline_url|escapejs }}";
 const STATIC_URL = "{{ static_url|escapejs }}";
 const PRECACHE_URLS = [
   OFFLINE_URL,
+  UKRAINIAN_OFFLINE_URL,
   "{% static 'pwa/icon-192.png' %}",
   "{% static 'pwa/icon-512.png' %}",
   "{% static 'pwa/offline-shell.js' %}",
@@ -60,7 +62,8 @@ async function offlineNavigationResponse(url) {
     }
   }
 
-  const shell = await caches.match(OFFLINE_URL);
+  const ukrainian = url.pathname === "/uk" || url.pathname.startsWith("/uk/");
+  const shell = await caches.match(ukrainian ? UKRAINIAN_OFFLINE_URL : OFFLINE_URL);
   if (shell) return shell;
 
   return new Response("Offline", {
