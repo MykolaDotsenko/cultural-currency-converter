@@ -4,7 +4,12 @@ from datetime import date
 
 from django.templatetags.static import static
 
-from apps.countries.backdrops import BACKDROP_WIDTHS, COUNTRY_BACKDROPS, country_backdrop
+from apps.common.data_text import local_text
+from apps.countries.backdrops import (
+    BACKDROP_WIDTHS,
+    COUNTRY_BACKDROPS,
+    country_backdrop,
+)
 from apps.countries.gallery import GALLERY_WIDTHS, CountryPhoto, country_gallery
 from apps.countries.theme_profiles import COUNTRY_THEME_PROFILES
 
@@ -19,8 +24,8 @@ def country_scene_component(country_code: str) -> dict[str, str] | None:
     return {
         "src": sources[-1][0],
         "srcset": ", ".join(f"{url} {width}w" for url, width in sources),
-        "landmark": backdrop.landmark,
-        "credit": backdrop.credit,
+        "landmark": local_text(backdrop.landmark),
+        "credit": f"{local_text(backdrop.landmark)}: {backdrop.author_line}",
         "author_line": backdrop.author_line,
         "source_url": backdrop.source_url,
     }
@@ -58,10 +63,10 @@ def photo_component(photo: CountryPhoto) -> dict[str, str]:
     return {
         "src": sources[-1][0],
         "srcset": ", ".join(f"{url} {width}w" for url, width in sources),
-        "landmark": photo.title,
-        "topic": photo.topic_label,
-        "alt": photo.alt,
-        "credit": f"{photo.title}: {photo.author_line}",
+        "landmark": local_text(photo.title),
+        "topic": local_text(photo.topic_label),
+        "alt": local_text(photo.alt),
+        "credit": f"{local_text(photo.title)}: {photo.author_line}",
         "author_line": photo.author_line,
         "source_url": photo.source_url,
     }
@@ -79,8 +84,8 @@ def build_country_scene_map() -> dict[str, dict[str, object]]:
     return {
         code: {
             "theme": profile.theme_key,
-            "atmosphere": profile.atmosphere,
-            "cue": profile.editorial_cues[0] if profile.editorial_cues else "",
+            "atmosphere": local_text(profile.atmosphere),
+            "cue": local_text(profile.editorial_cues[0]) if profile.editorial_cues else "",
             "scene": country_scene_component(code) if code in COUNTRY_BACKDROPS else None,
         }
         for code, profile in COUNTRY_THEME_PROFILES.items()

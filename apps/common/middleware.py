@@ -6,6 +6,7 @@ from typing import Protocol
 
 from django.http import HttpRequest, HttpResponse
 
+from .language import split_language
 from .observability import bind_request_id, normalize_request_id, reset_request_id
 
 logger = logging.getLogger("cultural_currency.access")
@@ -14,14 +15,16 @@ logger = logging.getLogger("cultural_currency.access")
 def safe_access_path(path: str) -> str:
     """Never log signed verification tokens included in account-confirm URLs."""
 
+    bare = split_language(path)[1]
+    language = path.removesuffix(bare)
     prefix = "/accounts/recovery-email/confirm/"
-    if path.startswith(prefix):
-        return prefix + "[redacted]/"
+    if bare.startswith(prefix):
+        return language + prefix + "[redacted]/"
     reset_prefix = "/accounts/password/reset/"
-    if path.startswith(reset_prefix):
-        suffix = path[len(reset_prefix) :]
+    if bare.startswith(reset_prefix):
+        suffix = bare[len(reset_prefix) :]
         if suffix and suffix not in {"sent/", "complete/"}:
-            return reset_prefix + "[redacted]/"
+            return language + reset_prefix + "[redacted]/"
     return path
 
 

@@ -1,3 +1,4 @@
+import re
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from unittest.mock import patch
@@ -201,11 +202,9 @@ def test_context_identity_is_presented_once_before_enhancement(client, reference
 
     assert response.status_code == 200
     assert b'class="qa-workspace__identity"' not in response.content
-    assert b'<p class="qa-workspace__role" id="current-source-title">Source</p>' in response.content
-    assert (
-        b'<p class="qa-workspace__role" id="current-destination-title">Destination</p>'
-        in response.content
-    )
+    text = " ".join(response.content.decode().split())
+    assert re.search(r'id="current-source-title"> ?Source ?</p>', text)
+    assert re.search(r'id="current-destination-title"> ?Destination ?</p>', text)
     assert b'id="source-picker-trigger"' in response.content
     assert b'id="destination-picker-trigger"' in response.content
 
@@ -625,7 +624,7 @@ def test_provider_coverage_start_blocks_request_before_provider_call(client, ref
         )
 
     assert response.status_code == 422
-    assert b"Known provider coverage starts 01 Jan 2000" in response.content
+    assert b"Known provider coverage starts 1 Jan 2000" in response.content
     factory.assert_not_called()
 
 

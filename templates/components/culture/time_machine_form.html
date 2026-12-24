@@ -1,9 +1,10 @@
+{% load i18n %}
 <form method="get" action="{% url 'time_machine' %}" class="qa-tm-form">
   {% if form.errors %}
     <div class="qa-inline-alert qa-inline-alert--error"
          id="time-machine-errors"
          role="alert">
-      <h3>Check these details</h3>
+      <h3>{% translate "Check these details" %}</h3>
       <ul>
         {% for field in form %}
           {% for error in field.errors %}
@@ -35,5 +36,5 @@
       {{ form.to }}
     </label>
   </div>
-  <button class="qa-primary-button" type="submit">Travel there</button>
+  <button class="qa-primary-button" type="submit">{% translate "Travel there" %}</button>
 </form>

@@ -6,12 +6,16 @@ from urllib.parse import urlencode
 from django.conf import settings
 from django.urls import reverse
 from django.utils.formats import date_format
+from django.utils.text import capfirst
+from django.utils.translation import gettext as _
 
+from apps.common.data_text import local_text
 from apps.common.number_text import group_thousands, shorten_rate
 from apps.countries.scene_presentation import place_scene_component
 from apps.countries.theme_profiles import country_theme_key
 from apps.culture.models import TypicalPriceCategory
 from apps.culture.presentation import build_destination_context_component
+from apps.culture.price_list import confidence_text, source_quality_text
 from apps.culture.services import DestinationContext
 from apps.exchange.ai.contextual import (
     COMPARISON_AI_CAPABILITY,
@@ -58,9 +62,9 @@ def _price_components(context: DestinationContext | None) -> list[dict[str, obje
 def _provider_label(side: DestinationComparisonSide) -> str:
     quote = side.conversion.quote
     if quote.base_currency == quote.quote_currency:
-        return "Same currency, no exchange needed"
-    return (
-        ", ".join(key.upper() for key in quote.provider_keys) or "Provider attribution unavailable"
+        return _("Same currency, no exchange needed")
+    return ", ".join(key.upper() for key in quote.provider_keys) or _(
+        "Provider attribution unavailable"
     )
 
 
@@ -123,11 +127,11 @@ def _side_component(
         "currency_code": side.currency_code,
         "converted_amount": _money_text(side.converted_amount, minor_units=minor_units),
         "rate": shorten_rate(side.conversion.quote.rate),
-        "effective_date": date_format(side.conversion.quote.effective_date, "j M Y"),
+        "effective_date": date_format(side.conversion.quote.effective_date, "SHORT_DATE_FORMAT"),
         "providers": _provider_label(side),
         "stale": side.conversion.stale,
         "context_state": side.destination_state.value,
-        "context_as_of": date_format(side.context_as_of, "j M Y"),
+        "context_as_of": date_format(side.context_as_of, "SHORT_DATE_FORMAT"),
         **actions,
         "budget": {
             "complete": budget.state is BudgetInterpretationState.COMPLETE,
@@ -157,7 +161,7 @@ def _side_component(
                     "scope_label": line.scope_label,
                     "scope_kind": line.scope.value,
                     "scope_badge": (
-                        "City price" if line.scope.value == "city" else "Whole country"
+                        _("City price") if line.scope.value == "city" else _("Whole country")
                     ),
                     "scope_is_fallback": bool(
                         side.destination_city_slug and line.scope.value == "national"
@@ -171,9 +175,9 @@ def _side_component(
                         line.per_person_daily_high,
                         minor_units=minor_units,
                     ),
-                    "observed_at": date_format(line.observed_at, "j M Y"),
-                    "confidence": line.confidence.capitalize(),
-                    "source_class": line.source_class.replace("_", " ").capitalize(),
+                    "observed_at": date_format(line.observed_at, "SHORT_DATE_FORMAT"),
+                    "confidence": confidence_text(line.confidence),
+                    "source_class": capfirst(source_quality_text(line.source_class)),
                     "source_name": line.source_name,
                     "source_url": line.source_url,
                 }
@@ -182,15 +186,15 @@ def _side_component(
         },
         "payment": (
             {
-                "summary": payment.summary,
-                "payment_customs": payment.payment_customs,
-                "cash_usage": payment.cash_usage,
-                "atm_notes": payment.atm_notes,
-                "tipping": payment.tipping,
-                "dcc_warning": payment.dcc_warning,
+                "summary": local_text(payment.summary),
+                "payment_customs": local_text(payment.payment_customs),
+                "cash_usage": local_text(payment.cash_usage),
+                "atm_notes": local_text(payment.atm_notes),
+                "tipping": local_text(payment.tipping),
+                "dcc_warning": local_text(payment.dcc_warning),
                 "source_name": payment.source_name,
                 "source_url": payment.source_url,
-                "verified_at": date_format(payment.verified_at, "j M Y"),
+                "verified_at": date_format(payment.verified_at, "SHORT_DATE_FORMAT"),
             }
             if payment is not None
             else None

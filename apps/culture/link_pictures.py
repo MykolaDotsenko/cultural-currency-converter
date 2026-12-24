@@ -12,9 +12,12 @@ from django.http import Http404, HttpRequest, HttpResponse
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_GET
 
-from apps.common.country_text import country_in_sentence
+from apps.common.country_text import country_in_sentence, local_name
+from apps.common.data_text import local_text
 from apps.countries.models import Currency
 from apps.countries.place_photos import chosen_photo
 from apps.countries.share_picture import (
@@ -33,7 +36,7 @@ from apps.culture.price_list import price_amounts_text
 from apps.culture.services import TypicalPriceContext
 from apps.culture.trip_in_year_presentation import photo_file
 
-_BRAND = "Cultural Currency"
+_BRAND = gettext_lazy("Cultural Currency")
 _YEAR = re.compile(r"[12][0-9]{3}")
 
 
@@ -59,7 +62,7 @@ def _picture(
         ink=profile.note_hex if profile else DEFAULT_INK,
         currency_code=currency_code,
         photo=photo.file if photo else None,
-        photo_caption=f"{photo.title}. {photo.author_line}" if photo else "",
+        photo_caption=f"{local_text(photo.title)}. {photo.author_line}" if photo else "",
     )
     return picture_response(draw_share_picture(card), "money-guide.jpg")
 
@@ -76,8 +79,8 @@ def _guide(
     shown = tuple(prices)[:3]
     seen = max((price.observed_at for price in shown), default=None)
     return _picture(
-        kicker="Money guide",
-        title="How money works in",
+        kicker=_("Money guide"),
+        title=_("How money works in"),
         figure=place,
         lines=(
             *(
@@ -85,8 +88,11 @@ def _guide(
                 for price in shown
             ),
         )
-        or (f"Currency: {currency_name}",),
-        footnote=f"Prices seen by {date_format(seen, 'j M Y')}. {_BRAND}" if seen else _BRAND,
+        or (_("Currency: %(name)s") % {"name": local_name(currency_name)},),
+        footnote=_("Prices seen by %(date_format)s. %(BRAND)s")
+        % {"date_format": date_format(seen, "SHORT_DATE_FORMAT"), "BRAND": _BRAND}
+        if seen
+        else _BRAND,
         currency_code=currency_code,
         country_code=country_code,
         city_slug=city_slug,
@@ -113,7 +119,7 @@ def city_picture(request: HttpRequest, country_code: str, city_slug: str) -> Htt
     if profile is None:
         raise Http404("There is no guide to draw.")
     return _guide(
-        profile.city_name,
+        local_name(profile.city_name),
         profile.currency_name,
         (price for price in profile.prices if price.city_slug == profile.city_slug),
         currency_code=profile.currency_code,
@@ -130,11 +136,11 @@ def currency_picture(request: HttpRequest, currency_code: str) -> HttpResponse:
         raise Http404("There is no story to draw.")
     stories = currency_stories((currency.code,))[currency.code]
     return _picture(
-        kicker="The story behind the money",
-        title="The story of the",
-        figure=stories.name,
+        kicker=_("The story behind the money"),
+        title=_("The story of the"),
+        figure=local_name(stories.name),
         lines=(stories.lead.title,) if stories.lead else (),
-        footnote=f"Every story names its source. {_BRAND}",
+        footnote=_("Every story names its source. %(BRAND)s") % {"BRAND": _BRAND},
         currency_code=currency.code,
         country_code=places[0].iso2,
     )
@@ -149,12 +155,12 @@ def landmark_picture(request: HttpRequest, country_code: str) -> HttpResponse:
     street = period_photo(code, int(year)) if _YEAR.fullmatch(year) else None
     if street is not None:
         file = photo_file(street)
-        caption = f"{street.place}, {street.dated}. {street.creator}, {street.licence}"
+        caption = f"{local_text(street.place)}, {local_text(street.dated)}. {street.creator}, {street.licence}"
     else:
         photo = chosen_photo(code)
         if photo is None:
             raise Http404("There is no photograph of this country.")
-        file, caption = photo.file, f"{photo.title}. {photo.author_line}"
+        file, caption = photo.file, f"{local_text(photo.title)}. {photo.author_line}"
     return picture_response(draw_landmark_picture(file, caption), "landmark.jpg")
 
 

@@ -1,27 +1,30 @@
 {% extends "base.html" %}
-{% load money %}
-{% block title %}Account · Cultural Currency Converter{% endblock %}
+{% load counts i18n money %}
+{% block title %}
+  {% translate "Account · Cultural Currency Converter" %}
+{% endblock %}
 {% block content %}
   <section class="qa-account-home" aria-labelledby="account-profile-title">
-    <p class="qa-foundation-kicker">Account</p>
+    <p class="qa-foundation-kicker">{% translate "Account" %}</p>
     <h1 id="account-profile-title">{{ user.get_username }}</h1>
     <p class="qa-account-panel__lede">
-      Your defaults, saved presets and privacy choices. Trips, places and comparisons are in Saved.
+      {% translate "Your defaults, saved presets and privacy choices. Trips, places and comparisons are in Saved." %}
     </p>
     <div class="qa-account-actions">
-      <a class="qa-primary-button" href="{% url 'saved_state' %}">Saved &amp; recent</a>
-      <a class="qa-secondary-button" href="{% url 'converter' %}">Converter</a>
+      <a class="qa-primary-button"
+         href="{% url 'saved_state' %}">{% translate "Saved &amp; recent" %}</a>
+      <a class="qa-secondary-button" href="{% url 'converter' %}">{% translate "Converter" %}</a>
     </div>
     <div class="qa-account-grid">
       <section class="qa-account-section" aria-labelledby="home-currency-title">
-        <p class="qa-foundation-kicker">Travel default</p>
-        <h2 id="home-currency-title">Home currency</h2>
-        <p>New forms start in this currency. Saved trips and past results stay as they are.</p>
+        <p class="qa-foundation-kicker">{% translate "Travel default" %}</p>
+        <h2 id="home-currency-title">{% translate "Home currency" %}</h2>
+        <p>{% translate "New forms start in this currency. Saved trips and past results stay as they are." %}</p>
         <form method="post" action="{% url 'update_home_currency_preference' %}">
           {% csrf_token %}
           <div class="qa-field{% if home_currency_form.home_currency.errors %} qa-field--error{% endif %}">
             <label class="qa-field__label"
-                   for="{{ home_currency_form.home_currency.id_for_label }}">Home currency</label>
+                   for="{{ home_currency_form.home_currency.id_for_label }}">{% translate "Home currency" %}</label>
             {{ home_currency_form.home_currency }}
             {% if home_currency_form.home_currency.errors %}
               <p class="qa-field__message qa-field__message--error"
@@ -29,97 +32,99 @@
             {% else %}
               <p class="qa-field__message">
                 {% if home_currency_code %}
-                  Saved: {{ home_currency_code }}.
+                  {% blocktranslate trimmed %}
+                    Saved: {{ home_currency_code }}.
+                  {% endblocktranslate %}
                 {% else %}
-                  Not set. We never guess it from your location.
+                  {% translate "Not set. We never guess it from your location." %}
                 {% endif %}
               </p>
             {% endif %}
           </div>
-          <button class="qa-secondary-button" type="submit">Save home currency</button>
+          <button class="qa-secondary-button"
+                  type="submit">{% translate "Save home currency" %}</button>
         </form>
       </section>
       <section class="qa-account-section"
                aria-labelledby="recent-history-privacy-title">
-        <p class="qa-foundation-kicker">Privacy</p>
-        <h2 id="recent-history-privacy-title">Recent conversions on every device</h2>
+        <p class="qa-foundation-kicker">{% translate "Privacy" %}</p>
+        <h2 id="recent-history-privacy-title">{% translate "Recent conversions on every device" %}</h2>
         {% if recent_history_enabled %}
           <p>
-            On. New conversions are saved to your account, up to the latest 50. Earlier ones from this
-            browser are not uploaded.
+            {% translate "On. New conversions are saved to your account, up to the latest 50. Earlier ones from this browser are not uploaded." %}
           </p>
           <form method="post" action="{% url 'update_recent_history_preference' %}">
             {% csrf_token %}
             <button class="qa-secondary-button"
                     type="submit"
                     name="action"
-                    value="disable">Turn off account history</button>
+                    value="disable">{% translate "Turn off account history" %}</button>
           </form>
         {% else %}
           <p>
-            Off by default. Conversions stay in this browser. If you turn this on, new ones are saved to
-            your account and earlier ones stay here.
+            {% translate "Off by default. Conversions stay in this browser. If you turn this on, new ones are saved to your account and earlier ones stay here." %}
           </p>
           <form method="post" action="{% url 'update_recent_history_preference' %}">
             {% csrf_token %}
             <button class="qa-secondary-button"
                     type="submit"
                     name="action"
-                    value="enable">Turn on account history</button>
+                    value="enable">{% translate "Turn on account history" %}</button>
           </form>
         {% endif %}
       </section>
       <section class="qa-account-section qa-account-section--wide"
                aria-labelledby="explanation-preferences-title">
-        <p class="qa-foundation-kicker">Optional AI</p>
-        <h2 id="explanation-preferences-title">How AI explains things</h2>
+        <p class="qa-foundation-kicker">{% translate "Optional AI" %}</p>
+        <h2 id="explanation-preferences-title">{% translate "How AI explains things" %}</h2>
         <p>
-          These change only the wording of optional AI answers, never a rate, a price or a calculation.
+          {% translate "These change only the wording of optional AI answers, never a rate, a price or a calculation." %}
         </p>
         <form method="post" action="{% url 'update_explanation_preferences' %}">
           {% csrf_token %}
           <div class="qa-account-fields">
             <div class="qa-field{% if explanation_preferences_form.preferred_language.errors %} qa-field--error{% endif %}">
               <label class="qa-field__label"
-                     for="{{ explanation_preferences_form.preferred_language.id_for_label }}">AI explanation language</label>
+                     for="{{ explanation_preferences_form.preferred_language.id_for_label }}">{% translate "AI explanation language" %}</label>
               {{ explanation_preferences_form.preferred_language }}
               {% if explanation_preferences_form.preferred_language.errors %}
                 <p class="qa-field__message qa-field__message--error">{{ explanation_preferences_form.preferred_language.errors.0 }}</p>
               {% else %}
-                <p class="qa-field__message">Built-in answers stay in English.</p>
+                <p class="qa-field__message">{% translate "Built-in answers stay in English." %}</p>
               {% endif %}
             </div>
             <div class="qa-field{% if explanation_preferences_form.answer_detail.errors %} qa-field--error{% endif %}">
               <label class="qa-field__label"
-                     for="{{ explanation_preferences_form.answer_detail.id_for_label }}">Answer detail</label>
+                     for="{{ explanation_preferences_form.answer_detail.id_for_label }}">{% translate "Answer detail" %}</label>
               {{ explanation_preferences_form.answer_detail }}
               {% if explanation_preferences_form.answer_detail.errors %}
                 <p class="qa-field__message qa-field__message--error">{{ explanation_preferences_form.answer_detail.errors.0 }}</p>
               {% else %}
-                <p class="qa-field__message">The facts stay the same at every length.</p>
+                <p class="qa-field__message">{% translate "The facts stay the same at every length." %}</p>
               {% endif %}
             </div>
             <div class="qa-field{% if explanation_preferences_form.travel_style.errors %} qa-field--error{% endif %}">
               <label class="qa-field__label"
-                     for="{{ explanation_preferences_form.travel_style.id_for_label }}">Travel emphasis</label>
+                     for="{{ explanation_preferences_form.travel_style.id_for_label }}">{% translate "Travel emphasis" %}</label>
               {{ explanation_preferences_form.travel_style }}
               {% if explanation_preferences_form.travel_style.errors %}
                 <p class="qa-field__message qa-field__message--error">{{ explanation_preferences_form.travel_style.errors.0 }}</p>
               {% else %}
                 <p class="qa-field__message">
-                  Budget-conscious leans towards prices, comfort-first towards cash, cards and ATMs.
+                  {% translate "Budget-conscious leans towards prices, comfort-first towards cash, cards and ATMs." %}
                 </p>
               {% endif %}
             </div>
           </div>
-          <button class="qa-secondary-button" type="submit">Save explanation preferences</button>
+          <button class="qa-secondary-button"
+                  type="submit">{% translate "Save explanation preferences" %}</button>
         </form>
       </section>
       <section class="qa-account-section"
                aria-labelledby="payment-fee-profiles-title">
-        <p class="qa-foundation-kicker">Saved presets</p>
-        <h2 id="payment-fee-profiles-title">Payment fee profiles</h2>
-        <p>Your own card or bank fees for one currency pair, ready to reuse in a payment estimate.</p>
+        <p class="qa-foundation-kicker">{% translate "Saved presets" %}</p>
+        <h2 id="payment-fee-profiles-title">{% translate "Payment fee profiles" %}</h2>
+        <p>{% translate "Your own card or bank fees for one currency pair, ready to reuse in a payment estimate." %}</p>
         {% if payment_fee_profiles %}
           <div class="qa-saved-list">
             {% for profile in payment_fee_profiles %}
@@ -127,29 +132,29 @@
                 <div class="qa-saved-row__copy">
                   <h3>{{ profile.name }}</h3>
                   <p>
-                    {{ profile.source_currency.code }} → {{ profile.destination_currency.code }}
-                    · {{ profile.fx_markup_percent|floatformat:"-2" }}% markup
-                    · {{ profile.source_fixed_fee|amount }} {{ profile.source_currency.code }}
-                    + {{ profile.destination_fixed_fee|amount }} {{ profile.destination_currency.code }}
+                    {% blocktranslate trimmed with code=profile.source_currency.code code_2=profile.destination_currency.code fx_markup_percent=profile.fx_markup_percent|floatformat:"-2" source_fixed_fee=profile.source_fixed_fee|amount destination_fixed_fee=profile.destination_fixed_fee|amount %}
+                      {{ code }} → {{ code_2 }} · {{ fx_markup_percent }}% markup · {{ source_fixed_fee }} {{ code }} + {{ destination_fixed_fee }} {{ code_2 }}
+                    {% endblocktranslate %}
                   </p>
                 </div>
                 <form method="post" action="{% url 'delete_fee_profile' profile.id %}">
                   {% csrf_token %}
-                  <button class="qa-secondary-button" type="submit">Delete</button>
+                  <button class="qa-secondary-button"
+                          type="submit">{% translate "Delete" %}</button>
                 </form>
               </article>
             {% endfor %}
           </div>
         {% else %}
           <p class="qa-field__message">
-            None yet. Convert an amount, estimate a payment with your fees, then save them.
+            {% translate "None yet. Convert an amount, estimate a payment with your fees, then save them." %}
           </p>
         {% endif %}
       </section>
       <section class="qa-account-section" aria-labelledby="budget-presets-title">
-        <p class="qa-foundation-kicker">Saved presets</p>
-        <h2 id="budget-presets-title">Budget presets</h2>
-        <p>Trip length, travellers and daily habits you can reuse for any destination.</p>
+        <p class="qa-foundation-kicker">{% translate "Saved presets" %}</p>
+        <h2 id="budget-presets-title">{% translate "Budget presets" %}</h2>
+        <p>{% translate "Trip length, travellers and daily habits you can reuse for any destination." %}</p>
         {% if budget_presets %}
           <div class="qa-saved-list">
             {% for preset in budget_presets %}
@@ -157,70 +162,76 @@
                 <div class="qa-saved-row__copy">
                   <h3>{{ preset.name }}</h3>
                   <p>
-                    {{ preset.duration_days }} day{{ preset.duration_days|pluralize }}
-                    · {{ preset.travelers }} traveler{{ preset.travelers|pluralize }}
+                    {% blocktranslate trimmed with duration_days=preset.duration_days|days_text travelers=preset.travelers|travelers_text %}
+                      {{ duration_days }} · {{ travelers }}
+                    {% endblocktranslate %}
                   </p>
                   <p class="qa-field__message">
                     {% for item in preset.items.all %}
                       {{ item.category_label }} {{ item.units_per_person_per_day|floatformat:"-2" }}{% if not forloop.last %} · {% endif %}
                     {% endfor %}
-                    per person / day
+                    {% translate "per person / day" %}
                   </p>
                 </div>
                 <form method="post" action="{% url 'delete_budget_preset' preset.id %}">
                   {% csrf_token %}
-                  <button class="qa-secondary-button" type="submit">Delete</button>
+                  <button class="qa-secondary-button"
+                          type="submit">{% translate "Delete" %}</button>
                 </form>
               </article>
             {% endfor %}
           </div>
         {% else %}
           <p class="qa-field__message">
-            None yet. Convert an amount, interpret it as a trip budget, then save the preset.
+            {% translate "None yet. Convert an amount, interpret it as a trip budget, then save the preset." %}
           </p>
         {% endif %}
       </section>
       <section class="qa-account-section" aria-labelledby="recovery-email-heading">
-        <p class="qa-foundation-kicker">Security</p>
-        <h2 id="recovery-email-heading">Recovery email</h2>
+        <p class="qa-foundation-kicker">{% translate "Security" %}</p>
+        <h2 id="recovery-email-heading">{% translate "Recovery email" %}</h2>
         {% if recovery_email_identity %}
           <p>
             {{ recovery_email_identity.email }} —
-            {% if recovery_email_identity.is_verified %}Verified{% else %}Pending confirmation{% endif %}
+            {% if recovery_email_identity.is_verified %}
+              {% translate "Verified" %}
+            {% else %}
+              {% translate "Pending confirmation" %}
+            {% endif %}
           </p>
         {% else %}
-          <p>No email is linked to this account.</p>
+          <p>{% translate "No email is linked to this account." %}</p>
         {% endif %}
         {% if recovery_email_enabled %}
           <p>
-            A confirmed email lets you reset a forgotten password. Confirm your password and we will email
-            you a link. It works once, for 30 minutes, while you
-            are signed in here.
+            {% translate "A confirmed email lets you reset a forgotten password. Confirm your password and we will email you a link. It works once, for 30 minutes, while you are signed in here." %}
           </p>
           <form method="post" action="{% url 'request_recovery_email' %}">
             {% csrf_token %}
             {% for field in recovery_email_form %}
               {% include "components/account/field.html" %}
             {% endfor %}
-            <button class="qa-secondary-button" type="submit">Send verification email</button>
+            <button class="qa-secondary-button"
+                    type="submit">{% translate "Send verification email" %}</button>
           </form>
         {% else %}
-          <p class="qa-field__message">You cannot add one yet, so keep your password safe.</p>
+          <p class="qa-field__message">{% translate "You cannot add one yet, so keep your password safe." %}</p>
         {% endif %}
       </section>
       <section class="qa-account-section" aria-labelledby="account-security-title">
-        <p class="qa-foundation-kicker">Security</p>
-        <h2 id="account-security-title">Change password</h2>
-        <p>You stay signed in here, and everything you saved stays as it is.</p>
-        <a class="qa-secondary-button" href="{% url 'password_change' %}">Change password</a>
+        <p class="qa-foundation-kicker">{% translate "Security" %}</p>
+        <h2 id="account-security-title">{% translate "Change password" %}</h2>
+        <p>{% translate "You stay signed in here, and everything you saved stays as it is." %}</p>
+        <a class="qa-secondary-button"
+           href="{% url 'password_change' %}">{% translate "Change password" %}</a>
       </section>
       <section class="qa-account-danger" aria-labelledby="account-privacy-title">
-        <h2 id="account-privacy-title">Delete account</h2>
+        <h2 id="account-privacy-title">{% translate "Delete account" %}</h2>
         <p>
-          This permanently removes the account and everything saved in it. You can also remove single items
-          in Saved.
+          {% translate "This permanently removes the account and everything saved in it. You can also remove single items in Saved." %}
         </p>
-        <a class="qa-secondary-button" href="{% url 'delete_account' %}">Delete account</a>
+        <a class="qa-secondary-button"
+           href="{% url 'delete_account' %}">{% translate "Delete account" %}</a>
       </section>
     </div>
   </section>

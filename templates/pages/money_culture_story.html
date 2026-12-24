@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% load engraving vite %}
+{% load engraving i18n vite %}
 {% block title %}
-  {% if story %}{{ story.title }}{% else %}Money stories{% endif %} · Cultural Currency
+  {% if story %}{{ story.title }}{% else %}{% translate "Money stories" %}{% endif %} {% translate "· Cultural Currency" %}
 {% endblock %}
 {% block head_meta %}
   <meta name="robots" content="noindex">
   <meta name="description"
-        content="What two currencies are called and why, how they began, and when the money changed.">
+        content="{% translate 'What two currencies are called and why, how they began, and when the money changed.' %}">
   {% include "components/media/social_preview_meta.html" %}
   {% vite_asset "frontend/src/styles/pages/currency-story.css" %}
 {% endblock %}
@@ -16,18 +16,21 @@
     <header class="qa-money-tale__hero">
       <div class="qa-note-plate qa-money-tale__plate">
         {% engraving story.currencies.0.code|default:"money" "note" %}
-        <h1>{% if story %}{{ story.title }}{% else %}Money stories{% endif %}</h1>
-        <p>What they are called and why, how they began, and when the money changed.</p>
+        <h1>{% if story %}{{ story.title }}{% else %}{% translate "Money stories" %}{% endif %}</h1>
+        <p>{% translate "What they are called and why, how they began, and when the money changed." %}</p>
       </div>
       {% if scene %}
         {% include "components/country/landmark_cover.html" with scene=scene modifier="tale" sizes="(min-width: 48rem) 34rem, 100vw" %}
       {% endif %}
     </header>
     {% include "components/culture/story.html" with on_story_page=True %}
-    <nav class="qa-money-tale__next" aria-label="Where to go next">
-      <a class="qa-primary-button" href="{% url 'converter' %}">Convert money</a>
-      <a class="qa-secondary-button" href="{% url 'time_machine' %}">Open the time machine</a>
-      <a class="qa-secondary-button" href="{% url 'explore' %}">Explore destinations</a>
+    <nav class="qa-money-tale__next"
+         aria-label="{% translate 'Where to go next' %}">
+      <a class="qa-primary-button" href="{% url 'converter' %}">{% translate "Convert money" %}</a>
+      <a class="qa-secondary-button"
+         href="{% url 'time_machine' %}">{% translate "Open the time machine" %}</a>
+      <a class="qa-secondary-button"
+         href="{% url 'explore' %}">{% translate "Explore destinations" %}</a>
     </nav>
   </div>
 {% endblock %}

@@ -9,7 +9,10 @@ from dataclasses import dataclass
 from django.conf import settings
 from django.core.cache import cache
 from django.db import DatabaseError, transaction
+from django.utils.translation import gettext as _
 
+from apps.common.date_text import date_range_text
+from apps.common.number_text import group_thousands
 from apps.exchange.ai.contracts import (
     ExplanationDrafter,
     ExplanationInsight,
@@ -415,8 +418,15 @@ def _fallback_delivery(
     reason: str,
 ) -> ExplanationDelivery:
     spec = explanation_intent_spec(intent)
+    observed = date_range_text(snapshot.effective_date)
+    requested = date_range_text(snapshot.requested_date) if snapshot.requested_date else ""
+    rate_sentence = _("The displayed reference rate is 1 %(base)s = %(rate)s %(quote)s.") % {
+        "base": snapshot.base_currency,
+        "rate": group_thousands(format(snapshot.rate, "f")),
+        "quote": snapshot.quote_currency,
+    }
     reference_scope = ExplanationInsight(
-        text=(
+        text=_(
             "Reference exchange rates are informational. Payment providers may use different "
             "rates or add fees."
         ),
@@ -425,25 +435,24 @@ def _fallback_delivery(
 
     if intent is ExplanationIntent.RATE_MEANING:
         short_answer = ExplanationInsight(
-            text=(
-                f"The displayed reference rate is 1 {snapshot.base_currency} = "
-                f"{format(snapshot.rate, 'f')} {snapshot.quote_currency}."
-            ),
+            text=rate_sentence,
             supporting_fact_ids=("rate",),
         )
         key_factors = (
             ExplanationInsight(
-                text=f"The effective observation date is {snapshot.effective_date.isoformat()}.",
+                text=_("The rate was observed on %(day)s.") % {"day": observed},
                 supporting_fact_ids=("effective_date",),
             ),
         )
         next_step = ExplanationInsight(
-            text="Compare any provider quote with this reference observation and its effective date.",
+            text=_(
+                "Compare any provider quote with this reference observation and its effective date."
+            ),
             supporting_fact_ids=("reference_scope", "effective_date"),
         )
     elif intent is ExplanationIntent.PAYMENT_DIFFERENCE:
         short_answer = ExplanationInsight(
-            text=(
+            text=_(
                 "The displayed exchange rate is a reference observation. A payment provider may "
                 "use a different rate or add fees."
             ),
@@ -451,43 +460,40 @@ def _fallback_delivery(
         )
         key_factors = (
             ExplanationInsight(
-                text=(
-                    f"The displayed reference rate is 1 {snapshot.base_currency} = "
-                    f"{format(snapshot.rate, 'f')} {snapshot.quote_currency}."
-                ),
+                text=rate_sentence,
                 supporting_fact_ids=("rate",),
             ),
         )
         next_step = ExplanationInsight(
-            text="Review the provider quote and fees alongside this reference observation.",
+            text=_("Review the provider quote and fees alongside this reference observation."),
             supporting_fact_ids=("reference_scope",),
         )
     elif intent is ExplanationIntent.HISTORICAL_CONTEXT:
         short_answer = ExplanationInsight(
-            text="This is a historical reference observation, not a current market quote.",
+            text=_("This is a historical reference observation, not a current market quote."),
             supporting_fact_ids=("historical_status",),
         )
         factors = [
             ExplanationInsight(
-                text=f"The accepted observation date is {snapshot.effective_date.isoformat()}.",
+                text=_("The rate was observed on %(day)s.") % {"day": observed},
                 supporting_fact_ids=("effective_date",),
             )
         ]
         if snapshot.requested_date is not None:
             factors.append(
                 ExplanationInsight(
-                    text=f"The requested historical date is {snapshot.requested_date.isoformat()}.",
+                    text=_("You asked for %(day)s.") % {"day": requested},
                     supporting_fact_ids=("requested_date",),
                 )
             )
         key_factors = tuple(factors)
         reference_scope = ExplanationInsight(
-            text="Historical FX does not describe historical purchasing power.",
+            text=_("Historical FX does not describe historical purchasing power."),
             supporting_fact_ids=("historical_scope",),
         )
         if snapshot.requested_date is not None:
             next_step = ExplanationInsight(
-                text=(
+                text=_(
                     "Read the requested and effective dates together when using this historical "
                     "reference."
                 ),
@@ -495,12 +501,12 @@ def _fallback_delivery(
             )
         else:
             next_step = ExplanationInsight(
-                text="Use the effective date when reading this historical reference.",
+                text=_("Use the effective date when reading this historical reference."),
                 supporting_fact_ids=("effective_date",),
             )
     elif intent is ExplanationIntent.STALE_REFERENCE:
         short_answer = ExplanationInsight(
-            text=(
+            text=_(
                 "The displayed result is a labelled cached reference because a fresh provider "
                 "response was unavailable."
             ),
@@ -508,50 +514,49 @@ def _fallback_delivery(
         )
         key_factors = (
             ExplanationInsight(
-                text=f"The cached observation is effective {snapshot.effective_date.isoformat()}.",
+                text=_("The saved rate was observed on %(day)s.") % {"day": observed},
                 supporting_fact_ids=("effective_date",),
             ),
         )
         next_step = ExplanationInsight(
-            text="Run the conversion again when a fresh reference observation is needed.",
+            text=_("Run the conversion again when a fresh reference observation is needed."),
             supporting_fact_ids=("stale_status",),
         )
     else:
         short_answer = ExplanationInsight(
-            text=(
-                f"{format(snapshot.input_amount, 'f')} {snapshot.base_currency} is approximately "
-                f"{format(snapshot.output_amount, 'f')} {snapshot.quote_currency} at the displayed "
-                "reference observation."
-            ),
+            text=_(
+                "%(amount)s %(base)s is approximately %(result)s %(quote)s at the displayed rate."
+            )
+            % {
+                "amount": group_thousands(format(snapshot.input_amount, "f")),
+                "base": snapshot.base_currency,
+                "result": group_thousands(format(snapshot.output_amount, "f")),
+                "quote": snapshot.quote_currency,
+            },
             supporting_fact_ids=("conversion",),
         )
         factors = [
             ExplanationInsight(
-                text=(
-                    f"The displayed reference rate is 1 {snapshot.base_currency} = "
-                    f"{format(snapshot.rate, 'f')} {snapshot.quote_currency}."
-                ),
+                text=rate_sentence,
                 supporting_fact_ids=("rate",),
             )
         ]
         if snapshot.historical and snapshot.requested_date is not None:
             factors.append(
                 ExplanationInsight(
-                    text=(
-                        f"You requested {snapshot.requested_date.isoformat()}; the accepted "
-                        f"observation is {snapshot.effective_date.isoformat()}."
-                    ),
+                    text=_("You asked for %(day)s; the rate was observed on %(observed)s.")
+                    % {"day": requested, "observed": observed},
                     supporting_fact_ids=("requested_date", "effective_date"),
                 )
             )
             reference_scope = ExplanationInsight(
-                text="Historical FX does not describe historical purchasing power.",
+                text=_("Historical FX does not describe historical purchasing power."),
                 supporting_fact_ids=("historical_scope",),
             )
         elif snapshot.stale:
             factors.append(
                 ExplanationInsight(
-                    text=(
+                    text=_(
                         "The displayed result is a labelled cached reference because a fresh "
                         "provider response was unavailable."
                     ),
@@ -561,13 +566,13 @@ def _fallback_delivery(
         else:
             factors.append(
                 ExplanationInsight(
-                    text=f"The effective observation date is {snapshot.effective_date.isoformat()}.",
+                    text=_("The rate was observed on %(day)s.") % {"day": observed},
                     supporting_fact_ids=("effective_date",),
                 )
             )
         key_factors = tuple(factors)
         next_step = ExplanationInsight(
-            text="Use this reference observation as a comparison point for any provider quote.",
+            text=_("Use this reference observation as a comparison point for any provider quote."),
             supporting_fact_ids=("reference_scope",),
         )
 
@@ -578,7 +583,7 @@ def _fallback_delivery(
             watch_out_for=reference_scope,
             next_step=next_step,
             generated=False,
-            source_label="Built-in explanation",
+            source_label=_("Built-in explanation"),
             fallback_reason=reason or spec.question,
         ),
         cache_status="deterministic_fallback",

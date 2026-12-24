@@ -7,6 +7,7 @@ from pathlib import Path
 
 from django.conf import settings
 
+from apps.common.data_text import local_text
 from apps.countries.backdrops import BACKDROP_WIDTHS, country_backdrop
 from apps.countries.gallery import GALLERY_WIDTHS, country_gallery
 from apps.countries.scene_presentation import country_scene_component, photo_component
@@ -37,7 +38,7 @@ def place_photos(country_code: str, city_slug: str = "") -> tuple[PlacePhoto, ..
         photos.append(
             PlacePhoto(
                 key=backdrop.slug,
-                title=backdrop.landmark,
+                title=local_text(backdrop.landmark),
                 author_line=backdrop.author_line,
                 city_slug=backdrop.city_slug,
                 file=_file(backdrop.static_path(BACKDROP_WIDTHS[-1])),
@@ -47,7 +48,7 @@ def place_photos(country_code: str, city_slug: str = "") -> tuple[PlacePhoto, ..
     photos += [
         PlacePhoto(
             key=photo.slug,
-            title=photo.title,
+            title=local_text(photo.title),
             author_line=photo.author_line,
             city_slug=photo.city_slug,
             file=_file(photo.static_path(GALLERY_WIDTHS[-1])),

@@ -1,28 +1,47 @@
+{% load country_names i18n %}
 <section class="qa-tm-hero" aria-labelledby="time-machine-title">
   {% if trip.scene %}
     {% include "components/country/landmark_cover.html" with scene=trip.scene modern_photo=trip.modern_photo modifier="tm" sizes="(min-width: 64rem) 34rem, 100vw" %}
   {% endif %}
   <div class="qa-tm-hero__body">
-    <p class="qa-foundation-kicker">Time machine</p>
-    <h1 id="time-machine-title">{{ trip.country_name }} <span class="qa-tm-year">{{ trip.year }}</span></h1>
+    <p class="qa-foundation-kicker">{% translate "Time machine" %}</p>
+    <h1 id="time-machine-title">{{ trip.country_name|local_name }} <span class="qa-tm-year">{{ trip.year }}</span></h1>
     {% if trip.guess %}
-      <p class="qa-tm-guess">You guessed {{ trip.guess.text }}. <strong>{{ trip.guess.verdict }}</strong></p>
+      <p class="qa-tm-guess">{% blocktranslate trimmed with text=trip.guess.text %}You guessed {{ text }}.{% endblocktranslate %} <strong>{{ trip.guess.verdict }}</strong></p>
     {% endif %}
     <p class="qa-tm-sum">
       <span class="qa-tm-sum__from">
         {{ trip.start }}
-        {% if trip.from_now %}today{% else %}in {{ trip.year }}{% endif %}
-        {% if trip.from_now %}was worth about{% else %}is worth about{% endif %}
+        {% if trip.from_now %}
+          {% translate "today" %}
+        {% else %}
+          {% blocktranslate trimmed with year=trip.year %}
+            in {{ year }}
+          {% endblocktranslate %}
+        {% endif %}
+        {% if trip.from_now %}
+          {% translate "was worth about" %}
+        {% else %}
+          {% translate "is worth about" %}
+        {% endif %}
       </span>
       <strong class="qa-tm-sum__to">{{ trip.result }}</strong>
-      <span class="qa-tm-sum__from">{% if trip.from_now %}in {{ trip.year }}{% else %}in today’s shops{% endif %}</span>
+      <span class="qa-tm-sum__from">
+        {% if trip.from_now %}
+          {% blocktranslate trimmed with year=trip.year %}
+            in {{ year }}
+          {% endblocktranslate %}
+        {% else %}
+          {% translate "in today’s shops" %}
+        {% endif %}
+      </span>
     </p>
     <p class="qa-tm-hero__fact">{{ trip.factor }} {{ trip.that_year }}</p>
     {% if trip.caution %}<p class="qa-tm-hero__fact qa-tm-caution">{{ trip.caution }}</p>{% endif %}
   </div>
 </section>
 <nav class="qa-tm-stops"
-     aria-label="Travel to another year"
+     aria-label="{% translate 'Travel to another year' %}"
      hx-target="#time-machine-view"
      hx-select="#time-machine-view"
      hx-select-oob="#time-machine-status:innerHTML"
@@ -59,77 +78,136 @@
   </ul>
 </nav>
 <details class="qa-tool-panel">
-  <summary class="qa-tool-panel__toggle">Change the country, year or amount</summary>
+  <summary class="qa-tool-panel__toggle">{% translate "Change the country, year or amount" %}</summary>
   {% include "components/culture/time_machine_form.html" %}
 </details>
 <ul class="qa-tm-cards{% if trip.income %} qa-tm-cards--pairs{% endif %}"
-    aria-label="What that money meant">
+    aria-label="{% translate 'What that money meant' %}">
   <li class="qa-tm-card">
-    <h2 class="qa-foundation-kicker">A feel for prices</h2>
+    <h2 class="qa-foundation-kicker">{% translate "A feel for prices" %}</h2>
     {% if trip.burger.available %}
-      <p class="qa-tm-card__sum">A Big Mac cost {{ trip.burger.then_price }}</p>
+      <p class="qa-tm-card__sum">
+        {% blocktranslate trimmed with then_price=trip.burger.then_price %}
+          A Big Mac cost {{ then_price }}
+        {% endblocktranslate %}
+      </p>
       <p>
-        {{ trip.then }} bought {{ trip.burger.then_count }}. {{ trip.now }} today buys
-        {{ trip.burger.now_count }}, at {{ trip.burger.now_price }} each.
+        {% blocktranslate trimmed with then=trip.then then_count=trip.burger.then_count now=trip.now now_count=trip.burger.now_count now_price=trip.burger.now_price %}
+          {{ then }} bought {{ then_count }}. {{ now }} today buys {{ now_count }}, at {{ now_price }} each.
+        {% endblocktranslate %}
       </p>
       <p class="qa-tm-card__note">
-        {{ trip.burger.insight }}
-        Prices from {{ trip.burger.then_month }} and {{ trip.burger.now_month }}{% if trip.burger.euro_area %}; the earlier one is the euro area average{% endif %}.
+        {% blocktranslate trimmed with insight=trip.burger.insight then_month=trip.burger.then_month now_month=trip.burger.now_month %}{{ insight }} Prices from {{ then_month }} and {{ now_month }}{% endblocktranslate %}{% if trip.burger.euro_area %}{% translate "; the earlier one is the euro area average" %}{% endif %}.
       </p>
     {% else %}
-      <p class="qa-tm-card__sum">{{ trip.yardstick.now }} of shopping cost {{ trip.yardstick.then }}</p>
-      <p>That is ordinary shopping today, at the prices of {{ trip.year }}.</p>
+      <p class="qa-tm-card__sum">
+        {% blocktranslate trimmed with now=trip.yardstick.now then=trip.yardstick.then %}
+          {{ now }} of shopping cost {{ then }}
+        {% endblocktranslate %}
+      </p>
+      <p>
+        {% blocktranslate trimmed with year=trip.year %}
+          That is ordinary shopping today, at the prices of {{ year }}.
+        {% endblocktranslate %}
+      </p>
       {% if trip.burger.first_year %}
         <p class="qa-tm-card__note">
-          For one real price tag, <a href="{{ trip.burger.url }}">jump to {{ trip.burger.first_year }}</a>,
-          the first year we have a Big Mac price here.
+          {% blocktranslate trimmed with first_year=trip.burger.first_year url=trip.burger.url %}
+            For one real price tag, <a href="{{ url }}">jump to {{ first_year }}</a>, the first year we have a Big Mac price here.
+          {% endblocktranslate %}
         </p>
       {% endif %}
     {% endif %}
   </li>
   {% if trip.income %}
     <li class="qa-tm-card">
-      <h2 class="qa-foundation-kicker">Against the country’s income</h2>
-      <p class="qa-tm-card__sum">{{ trip.then }} was {{ trip.income.then }}</p>
-      <p>{{ trip.now }} today is {{ trip.income.now }}. {{ trip.income.insight }}</p>
+      <h2 class="qa-foundation-kicker">{% translate "Against the country’s income" %}</h2>
+      <p class="qa-tm-card__sum">
+        {% blocktranslate trimmed with then=trip.then then_2=trip.income.then %}
+          {{ then }} was {{ then_2 }}
+        {% endblocktranslate %}
+      </p>
+      <p>
+        {% blocktranslate trimmed with now=trip.now now_2=trip.income.now insight=trip.income.insight %}
+          {{ now }} today is {{ now_2 }}. {{ insight }}
+        {% endblocktranslate %}
+      </p>
       <p class="qa-tm-card__note">
-        Income per person was {{ trip.income.per_day_then }} a day in {{ trip.year }} and
-        {{ trip.income.per_day_now }} a day in {{ trip.today_year }}. It is the whole economy divided by
-        everyone, not a wage.
+        {% blocktranslate trimmed with per_day_then=trip.income.per_day_then year=trip.year per_day_now=trip.income.per_day_now today_year=trip.today_year %}
+          Income per person was {{ per_day_then }} a day in {{ year }} and {{ per_day_now }} a day in {{ today_year }}. It is the whole economy divided by everyone, not a wage.
+        {% endblocktranslate %}
       </p>
     </li>
   {% endif %}
   {% if trip.journey %}
     <li class="qa-tm-card">
-      <h2 class="qa-foundation-kicker">Across the border: {{ trip.journey.country_name }}</h2>
+      <h2 class="qa-foundation-kicker">
+        {% blocktranslate trimmed with country_name=trip.journey.country_name|local_name %}
+          Across the border: {{ country_name }}
+        {% endblocktranslate %}
+      </h2>
       {% if trip.journey.available %}
-        <p class="qa-tm-card__sum">{{ trip.then }} became {{ trip.journey.exchanged_then }}</p>
+        <p class="qa-tm-card__sum">
+          {% blocktranslate trimmed with then=trip.then exchanged_then=trip.journey.exchanged_then %}
+            {{ then }} became {{ exchanged_then }}
+          {% endblocktranslate %}
+        </p>
         <p>
-          That bought what {{ trip.journey.worth_today }} buys in {{ trip.journey.place }} now.
-          {{ trip.journey.insight }}
+          {% blocktranslate trimmed with worth_today=trip.journey.worth_today in_place=trip.journey.place|in_place insight=trip.journey.insight %}
+            That bought what {{ worth_today }} buys {{ in_place }} now. {{ insight }}
+          {% endblocktranslate %}
         </p>
         <p class="qa-tm-card__note">
-          Today’s side: {{ trip.journey.home_today }} became {{ trip.journey.exchanged_today }} in
-          {{ trip.journey.today_year }}. Both use the average rate of the year, without fees.
+          {% blocktranslate trimmed with home_today=trip.journey.home_today exchanged_today=trip.journey.exchanged_today today_year=trip.journey.today_year %}
+            Today’s side: {{ home_today }} became {{ exchanged_today }} in {{ today_year }}. Both use the average rate of the year, without fees.
+          {% endblocktranslate %}
         </p>
       {% else %}
-        <p class="qa-tm-card__sum">No exchange rate for {{ trip.year }}</p>
+        <p class="qa-tm-card__sum">
+          {% blocktranslate trimmed with year=trip.year %}
+            No exchange rate for {{ year }}
+          {% endblocktranslate %}
+        </p>
         {% if trip.journey.first_year %}
-          <p>Yearly rates for this pair start in {{ trip.journey.first_year }}.</p>
-          <p><a href="{{ trip.journey.url }}">Jump to {{ trip.journey.first_year }}</a></p>
+          <p>
+            {% blocktranslate trimmed with first_year=trip.journey.first_year %}
+              Yearly rates for this pair start in {{ first_year }}.
+            {% endblocktranslate %}
+          </p>
+          <p>
+            <a href="{{ trip.journey.url }}">
+              {% blocktranslate trimmed with first_year=trip.journey.first_year %}
+                Jump to {{ first_year }}
+              {% endblocktranslate %}
+            </a>
+          </p>
         {% else %}
-          <p>We have no yearly rates for {{ trip.place }}, so this trip stays inside the country.</p>
+          <p>
+            {% blocktranslate trimmed with place=trip.place|of_place %}
+              We have no yearly rates for {{ place }}, so this trip stays inside the country.
+            {% endblocktranslate %}
+          </p>
         {% endif %}
       {% endif %}
     </li>
   {% endif %}
   <li class="qa-tm-card">
-    <h2 class="qa-foundation-kicker">The money itself</h2>
-    <p class="qa-tm-card__sum">People paid in {{ trip.money.plural }}</p>
-    {% if trip.money.spelled %}<p>Out loud, that was {{ trip.money.spelled }}.</p>{% endif %}
+    <h2 class="qa-foundation-kicker">{% translate "The money itself" %}</h2>
+    <p class="qa-tm-card__sum">
+      {% blocktranslate trimmed with plural=trip.money.plural %}
+        People paid in {{ plural }}
+      {% endblocktranslate %}
+    </p>
+    {% if trip.money.spelled %}
+      <p>
+        {% blocktranslate trimmed with spelled=trip.money.spelled %}
+          Out loud, that was {{ spelled }}.
+        {% endblocktranslate %}
+      </p>
+    {% endif %}
     <p>{{ trip.money.note }}</p>
     {% if trip.money.source_url %}
-      <p class="qa-tm-card__note">Source: <a href="{{ trip.money.source_url }}">{{ trip.money.source_label }}</a></p>
+      <p class="qa-tm-card__note">{% translate "Source:" %} <a href="{{ trip.money.source_url }}">{{ trip.money.source_label }}</a></p>
     {% endif %}
   </li>
 </ul>
@@ -140,18 +218,19 @@
            data-share-url="{{ trip.share.url }}"
            data-share-title="{{ trip.share.title }}"
            data-share-text="{{ trip.share.text }}">
-    <h2 id="time-machine-share-title" class="qa-tm-heading">Would a friend guess it?</h2>
-    <p>Send the question. The answer stays hidden until they choose.</p>
+    <h2 id="time-machine-share-title"
+        class="qa-tm-heading">{% translate "Would a friend guess it?" %}</h2>
+    <p>{% translate "Send the question. The answer stays hidden until they choose." %}</p>
     <p class="qa-tm-links">
       <button class="qa-secondary-button"
               type="button"
               data-native-share
-              hidden>Share the question</button>
+              hidden>{% translate "Share the question" %}</button>
       <button class="qa-secondary-button"
               type="button"
               data-copy-share-link
-              hidden>Copy the link</button>
-      <a href="{{ trip.share.url }}">See the question</a>
+              hidden>{% translate "Copy the link" %}</button>
+      <a href="{{ trip.share.url }}">{% translate "See the question" %}</a>
     </p>
     <p class="qa-tm-card__note" data-share-status aria-live="polite"></p>
   </section>
@@ -159,10 +238,14 @@
 {% include "components/culture/time_machine_chart.html" %}
 {% if trip.elsewhere %}
   <section aria-labelledby="time-machine-elsewhere-title">
-    <h2 id="time-machine-elsewhere-title" class="qa-tm-heading">Meanwhile, in {{ trip.year }}</h2>
+    <h2 id="time-machine-elsewhere-title" class="qa-tm-heading">
+      {% blocktranslate trimmed with year=trip.year %}
+        Meanwhile, in {{ year }}
+      {% endblocktranslate %}
+    </h2>
     <ul class="qa-tm-places">
       {% for place in trip.elsewhere %}
-        <li><a href="{{ place.url }}"><strong>{{ place.name }}</strong> <span>{{ place.amount }} then</span> <span>about {{ place.today }} today</span></a></li>
+        <li><a href="{{ place.url }}"><strong>{{ place.name|local_name }}</strong> <span>{% blocktranslate trimmed with amount=place.amount %}{{ amount }} then{% endblocktranslate %}</span> <span>{% blocktranslate trimmed with today=place.today %}about {{ today }} today{% endblocktranslate %}</span></a></li>
       {% endfor %}
     </ul>
   </section>
@@ -170,32 +253,37 @@
 <p class="qa-tm-links">
   <a class="qa-primary-button"
      href="{% url 'time_machine' %}?surprise=1"
-     rel="nofollow">Surprise me</a>
-  <a href="{% url 'time_machine' %}">Trip of the day</a>
-  <a href="{% url 'family_sum' %}">A sum your family remembers</a>
-  <a href="{{ trip.guide_url }}">{{ trip.country_name }} money guide</a>
-  <a href="{{ trip.convert_url }}">Convert to {{ trip.today_money }} now</a>
+     rel="nofollow">{% translate "Surprise me" %}</a>
+  <a href="{% url 'time_machine' %}">{% translate "Trip of the day" %}</a>
+  <a href="{% url 'family_sum' %}">{% translate "A sum your family remembers" %}</a>
+  <a href="{{ trip.guide_url }}">
+    {% blocktranslate trimmed with country_name=trip.country_name|local_name %}
+      {{ country_name }} money guide
+    {% endblocktranslate %}
+  </a>
+  <a href="{{ trip.convert_url }}">
+    {% blocktranslate trimmed with today_money=trip.today_money %}
+      Convert to {{ today_money }} now
+    {% endblocktranslate %}
+  </a>
 </p>
 <details class="qa-tool-panel">
-  <summary class="qa-tool-panel__toggle">How we worked this out</summary>
+  <summary class="qa-tool-panel__toggle">{% translate "How we worked this out" %}</summary>
   <p>
-    We compare the average consumer price level of {{ trip.year }} with {{ trip.today_year }}, the
-    latest full year on record, so “today” means {{ trip.today_year }}. Where a country changed its
-    money, we use the official fixed rate.
+    {% blocktranslate trimmed with year=trip.year today_year=trip.today_year %}
+      We compare the average consumer price level of {{ year }} with {{ today_year }}, the latest full year on record, so “today” means {{ today_year }}. Where a country changed its money, we use the official fixed rate.
+    {% endblocktranslate %}
   </p>
   <p>
-    “Income per person” is everything the country produced that year (GDP) divided by everyone in it,
-    children included, and by 365 days. It is not a wage, and it hides the distance between rich and
-    poor.
+    {% translate "“Income per person” is everything the country produced that year (GDP) divided by everyone in it, children included, and by 365 days. It is not a wage, and it hides the distance between rich and poor." %}
   </p>
   <p>
-    The sum is an estimate of ordinary shop prices, not of wages, rent or one person’s life. What people
-    buy changes too, so the further back you go, the rougher it gets.
+    {% translate "The sum is an estimate of ordinary shop prices, not of wages, rent or one person’s life. What people buy changes too, so the further back you go, the rougher it gets." %}
   </p>
   <ul>
-    <li>Prices: <a href="https://data.worldbank.org/indicator/FP.CPI.TOTL">World Bank</a>, consumer price index from the IMF, CC BY 4.0</li>
-    <li>Yearly exchange rates: <a href="https://www.federalreserve.gov/releases/h10/">US Federal Reserve, H.10</a>, averaged by us from monthly rates</li>
-    <li>Income per person: World Bank <a href="https://data.worldbank.org/indicator/NY.GDP.MKTP.CD">GDP</a> and <a href="https://data.worldbank.org/indicator/SP.POP.TOTL">population</a>, CC BY 4.0, turned back into local money with the yearly rates above</li>
-    <li>Burger prices: <a href="https://github.com/TheEconomist/big-mac-data">The Economist Big Mac index</a>, CC BY 4.0</li>
+    <li>{% translate "Prices:" %} <a href="https://data.worldbank.org/indicator/FP.CPI.TOTL">{% translate "World Bank" %}</a>{% translate ", consumer price index from the IMF, CC BY 4.0" %}</li>
+    <li>{% translate "Yearly exchange rates:" %} <a href="https://www.federalreserve.gov/releases/h10/">{% translate "US Federal Reserve, H.10" %}</a>{% translate ", averaged by us from monthly rates" %}</li>
+    <li>{% translate "Income per person: World Bank" %} <a href="https://data.worldbank.org/indicator/NY.GDP.MKTP.CD">{% translate "GDP" %}</a> {% translate "and" %} <a href="https://data.worldbank.org/indicator/SP.POP.TOTL">{% translate "population" %}</a>{% translate ", CC BY 4.0, turned back into local money with the yearly rates above" %}</li>
+    <li>{% translate "Burger prices:" %} <a href="https://github.com/TheEconomist/big-mac-data">{% translate "The Economist Big Mac index" %}</a>{% translate ", CC BY 4.0" %}</li>
   </ul>
 </details>

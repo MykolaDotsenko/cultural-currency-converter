@@ -1,8 +1,9 @@
+{% load i18n %}
 <section class="qa-product-state qa-product-state--{{ state }}"
          data-product-state="{{ state }}"
          role="{% if role %}{{ role }}{% else %}status{% endif %}">
   <p class="qa-product-state__label">
-    {% if label %}{{ label }}{% elif state == "partial" %}Partial{% elif state == "unavailable" %}Unavailable{% elif state == "stale" %}Stored / stale{% elif state == "not-applicable" %}Not applicable{% else %}No reviewed data{% endif %}
+    {% if label %}{{ label }}{% elif state == "partial" %}{% translate "Partial" %}{% elif state == "unavailable" %}{% translate "Unavailable" %}{% elif state == "stale" %}{% translate "Stored / stale" %}{% elif state == "not-applicable" %}{% translate "Not applicable" %}{% else %}{% translate "No reviewed data" %}{% endif %}
   </p>
   <div class="qa-product-state__copy">
     <h3>{{ title }}</h3>

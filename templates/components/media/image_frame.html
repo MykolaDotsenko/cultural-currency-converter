@@ -1,3 +1,4 @@
+{% load i18n %}
 <figure class="qa-media" data-media-kind="{{ image.kind }}">
   <div class="qa-media__frame"
        style="aspect-ratio: {{ display_ratio|default:image.ratio }}">
@@ -45,11 +46,11 @@
       {% endif %}
       {% if image.evidence_label or image.temporal_match_label or image.creator or image.rights_statement or image.retrieved_label or image.original_source_url %}
         <details class="qa-media__provenance">
-          <summary>Image provenance</summary>
+          <summary>{% translate "Image provenance" %}</summary>
           <dl class="qa-media__provenance-list">
             {% if image.evidence_label %}
               <div>
-                <dt>Evidence</dt>
+                <dt>{% translate "Evidence" %}</dt>
                 <dd>
                   {{ image.evidence_label }}
                 </dd>
@@ -57,7 +58,7 @@
             {% endif %}
             {% if image.temporal_match_label %}
               <div>
-                <dt>Temporal match</dt>
+                <dt>{% translate "Temporal match" %}</dt>
                 <dd>
                   {{ image.temporal_match_label }}
                 </dd>
@@ -65,7 +66,7 @@
             {% endif %}
             {% if image.creator %}
               <div>
-                <dt>Creator</dt>
+                <dt>{% translate "Creator" %}</dt>
                 <dd>
                   {{ image.creator }}
                 </dd>
@@ -73,7 +74,7 @@
             {% endif %}
             {% if image.source_name %}
               <div>
-                <dt>Source</dt>
+                <dt>{% translate "Source" %}</dt>
                 <dd>
                   {{ image.source_name }}
                 </dd>
@@ -81,7 +82,7 @@
             {% endif %}
             {% if image.rights_statement %}
               <div>
-                <dt>Rights</dt>
+                <dt>{% translate "Rights" %}</dt>
                 <dd>
                   {{ image.rights_statement }}
                 </dd>
@@ -89,7 +90,7 @@
             {% endif %}
             {% if image.retrieved_label %}
               <div>
-                <dt>Retrieved</dt>
+                <dt>{% translate "Retrieved" %}</dt>
                 <dd>
                   {{ image.retrieved_label }}
                 </dd>
@@ -99,7 +100,7 @@
           {% if image.original_source_url %}
             <a class="qa-media__original-source"
                href="{{ image.original_source_url }}"
-               rel="noopener noreferrer">Open original media record</a>
+               rel="noopener noreferrer">{% translate "Open original media record" %}</a>
           {% endif %}
         </details>
       {% endif %}

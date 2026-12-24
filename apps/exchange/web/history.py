@@ -9,6 +9,7 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.utils import timezone
 from django.utils.cache import patch_vary_headers
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET
 
 from apps.countries.models import Currency
@@ -80,7 +81,7 @@ def _build_then_now_enrichment(
     compare_historical_to_latest_fn,
 ):
     if base_currency is None or quote_currency is None:
-        return None, "Latest comparison is unavailable because currency metadata is incomplete."
+        return None, _("Latest comparison is unavailable because currency metadata is incomplete.")
 
     amount = cleaned.get("amount_decimal")
     comparison_amount_error = cleaned.get("comparison_amount_error")
@@ -98,8 +99,10 @@ def _build_then_now_enrichment(
     if exact_series_point is None:
         return (
             None,
-            "Then & Now comparison is unavailable because the selected observation "
-            "is not present in the loaded series.",
+            _(
+                "Then & Now comparison is unavailable because the selected observation "
+                "is not present in the loaded series."
+            ),
         )
 
     historical_quote = RateQuote(
@@ -123,8 +126,10 @@ def _build_then_now_enrichment(
     except ConversionRepresentationError:
         return (
             None,
-            "Then & Now comparison is unavailable because the selected reference rate "
-            "cannot be represented at display precision.",
+            _(
+                "Then & Now comparison is unavailable because the selected reference rate "
+                "cannot be represented at display precision."
+            ),
         )
 
     historical = ConversionResult(
@@ -146,8 +151,11 @@ def _build_then_now_enrichment(
         codes = ", ".join(inactive)
         return (
             None,
-            f"Latest reference comparison is not shown because {codes} is archived "
-            "and has no current-market interpretation.",
+            _(
+                "Latest reference comparison is not shown because %(codes)s is archived and has no "
+                "current-market interpretation."
+            )
+            % {"codes": codes},
         )
 
     try:
@@ -162,14 +170,18 @@ def _build_then_now_enrichment(
     except FxProviderError:
         return (
             None,
-            "Latest reference comparison is temporarily unavailable. "
-            "The historical trend remains valid.",
+            _(
+                "Latest reference comparison is temporarily unavailable. "
+                "The historical trend remains valid."
+            ),
         )
     except ConversionRepresentationError:
         return (
             None,
-            "Then & Now comparison is unavailable because one of the reference rates "
-            "cannot be represented at display precision.",
+            _(
+                "Then & Now comparison is unavailable because one of the reference rates "
+                "cannot be represented at display precision."
+            ),
         )
 
     return (
@@ -185,30 +197,34 @@ def _build_then_now_enrichment(
 def _series_error(exc: Exception) -> tuple[int, dict[str, str]]:
     if isinstance(exc, HistoricalObservationUnavailable):
         return 422, {
-            "title": "Historical trend cannot confirm the selected observation.",
+            "title": _("Historical trend cannot confirm the selected observation."),
             "detail": (
-                "The selected observation falls outside the accepted observation window. "
-                "The original single-date conversion remains intact."
+                _(
+                    "The selected observation falls outside the accepted observation window. "
+                    "The original single-date conversion remains intact."
+                )
             ),
         }
     if isinstance(exc, (RateSeriesRangeError, HistoricalOutOfCoverage)):
         return 422, {
-            "title": "Choose a supported historical range.",
+            "title": _("Choose a supported historical range."),
             "detail": str(exc),
         }
     if isinstance(exc, FxProviderUnsupportedPair):
         return 422, {
-            "title": "Historical series is unavailable for this pair.",
-            "detail": "Single-date conversion remains available when the selected observation is supported.",
+            "title": _("Historical series is unavailable for this pair."),
+            "detail": _(
+                "Single-date conversion remains available when the selected observation is supported."
+            ),
         }
     if isinstance(exc, FxProviderInvalidPayload):
         return 502, {
-            "title": "The rate source returned unusable historical series data.",
-            "detail": "Single-date conversion remains intact. Try the trend again later.",
+            "title": _("The rate source returned unusable historical series data."),
+            "detail": _("Single-date conversion remains intact. Try the trend again later."),
         }
     return 503, {
-        "title": "Historical series is unavailable.",
-        "detail": "Single-date conversion remains intact. Try the trend again later.",
+        "title": _("Historical series is unavailable."),
+        "detail": _("Single-date conversion remains intact. Try the trend again later."),
     }
 
 
@@ -299,8 +315,8 @@ def historical_series_view(
     else:
         response_status = 422
         error = {
-            "title": "Choose a valid historical trend range.",
-            "detail": "Check the pair, selected observation date and range controls.",
+            "title": _("Choose a valid historical trend range."),
+            "detail": _("Check the pair, selected observation date and range controls."),
         }
 
     context = {

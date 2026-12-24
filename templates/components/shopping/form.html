@@ -1,12 +1,13 @@
+{% load i18n %}
 <div class="qa-plan__card">
   <div class="qa-plan__instrument">
-    <h2 id="shopping-form-title">What does it cost?</h2>
+    <h2 id="shopping-form-title">{% translate "What does it cost?" %}</h2>
     {% if form.errors %}
       <div class="qa-inline-alert qa-inline-alert--error"
            id="shopping-errors"
            role="alert"
            tabindex="-1">
-        <h3>Check these details</h3>
+        <h3>{% translate "Check these details" %}</h3>
         <ul class="qa-error-summary">
           {% for field in form %}
             {% for error in field.errors %}
@@ -37,18 +38,19 @@
         {% endif %}
         <div class="qa-field{% if form.purchase_country.errors %} qa-field--error{% endif %}">
           <label class="qa-field__label"
-                 for="{{ form.purchase_country.id_for_label }}">Where is the shop?</label>
+                 for="{{ form.purchase_country.id_for_label }}">{% translate "Where is the shop?" %}</label>
           {{ form.purchase_country }}
           {% if form.purchase_country.errors %}
             <p class="qa-field__message qa-field__message--error"
                id="purchase_country-error">{{ form.purchase_country.errors.0 }}</p>
           {% else %}
-            <p class="qa-field__message">Optional. It sets the currency and shows the place.</p>
+            <p class="qa-field__message">{% translate "Optional. It sets the currency and shows the place." %}</p>
           {% endif %}
         </div>
         <div class="qa-plan__money">
           <div class="qa-field{% if form.item_price.errors %} qa-field--error{% endif %}">
-            <label class="qa-field__label" for="{{ form.item_price.id_for_label }}">Price</label>
+            <label class="qa-field__label"
+                   for="{{ form.item_price.id_for_label }}">{% translate "Price" %}</label>
             {{ form.item_price }}
             {% if form.item_price.errors %}
               <p class="qa-field__message qa-field__message--error"
@@ -57,7 +59,7 @@
           </div>
           <div class="qa-field{% if form.purchase_currency.errors %} qa-field--error{% endif %}">
             <label class="qa-field__label"
-                   for="{{ form.purchase_currency.id_for_label }}">Price is in</label>
+                   for="{{ form.purchase_currency.id_for_label }}">{% translate "Price is in" %}</label>
             {{ form.purchase_currency }}
             {% if form.purchase_currency.errors %}
               <p class="qa-field__message qa-field__message--error"
@@ -67,18 +69,19 @@
         </div>
         <div class="qa-plan__money qa-shop-form__second">
           <div class="qa-field{% if form.shipping.errors %} qa-field--error{% endif %}">
-            <label class="qa-field__label" for="{{ form.shipping.id_for_label }}">Shipping</label>
+            <label class="qa-field__label"
+                   for="{{ form.shipping.id_for_label }}">{% translate "Shipping" %}</label>
             {{ form.shipping }}
             {% if form.shipping.errors %}
               <p class="qa-field__message qa-field__message--error"
                  id="shipping-error">{{ form.shipping.errors.0 }}</p>
             {% else %}
-              <p class="qa-field__message">In the same currency as the price.</p>
+              <p class="qa-field__message">{% translate "In the same currency as the price." %}</p>
             {% endif %}
           </div>
           <div class="qa-field{% if form.home_currency.errors %} qa-field--error{% endif %}">
             <label class="qa-field__label"
-                   for="{{ form.home_currency.id_for_label }}">Your currency</label>
+                   for="{{ form.home_currency.id_for_label }}">{% translate "Your currency" %}</label>
             {{ form.home_currency }}
             {% if form.home_currency.errors %}
               <p class="qa-field__message qa-field__message--error"
@@ -87,39 +90,41 @@
           </div>
         </div>
         <details class="qa-shop-form__extra" {% if extra_costs_open %}open{% endif %}>
-          <summary>Fees and card markup</summary>
+          <summary>{% translate "Fees and card markup" %}</summary>
           <div class="qa-plan__money qa-shop-form__second">
             <div class="qa-field{% if form.known_fees.errors %} qa-field--error{% endif %}">
               <label class="qa-field__label"
-                     for="{{ form.known_fees.id_for_label }}">Fees you know about</label>
+                     for="{{ form.known_fees.id_for_label }}">{% translate "Fees you know about" %}</label>
               {{ form.known_fees }}
               {% if form.known_fees.errors %}
                 <p class="qa-field__message qa-field__message--error"
                    id="known_fees-error">{{ form.known_fees.errors.0 }}</p>
               {% else %}
-                <p class="qa-field__message">In the same currency as the price.</p>
+                <p class="qa-field__message">{% translate "In the same currency as the price." %}</p>
               {% endif %}
             </div>
             <div class="qa-field{% if form.fx_markup_percent.errors %} qa-field--error{% endif %}">
               <label class="qa-field__label"
-                     for="{{ form.fx_markup_percent.id_for_label }}">Card or bank markup, %</label>
+                     for="{{ form.fx_markup_percent.id_for_label }}">{% translate "Card or bank markup, %" %}</label>
               {{ form.fx_markup_percent }}
               {% if form.fx_markup_percent.errors %}
                 <p class="qa-field__message qa-field__message--error"
                    id="fx_markup_percent-error">{{ form.fx_markup_percent.errors.0 }}</p>
               {% else %}
-                <p class="qa-field__message">Use the figure from your own card terms.</p>
+                <p class="qa-field__message">{% translate "Use the figure from your own card terms." %}</p>
               {% endif %}
             </div>
           </div>
         </details>
-        <button class="qa-primary-button" type="submit">See the cost at home</button>
+        <button class="qa-primary-button"
+                type="submit">{% translate "See the cost at home" %}</button>
       </form>
     {% else %}
       <div class="qa-inline-alert" role="status">
-        <h3>Current currency reference data is unavailable.</h3>
-        <p>Shopping mode needs at least two active currencies. The main converter remains available.</p>
-        <a class="qa-secondary-button" href="{% url 'converter' %}">Open converter</a>
+        <h3>{% translate "Current currency reference data is unavailable." %}</h3>
+        <p>{% translate "Shopping mode needs at least two active currencies. The main converter remains available." %}</p>
+        <a class="qa-secondary-button"
+           href="{% url 'converter' %}">{% translate "Open converter" %}</a>
       </div>
     {% endif %}
   </div>

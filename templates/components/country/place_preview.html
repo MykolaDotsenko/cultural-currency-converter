@@ -1,4 +1,4 @@
-{% load engraving static travel_notices %}
+{% load country_names engraving i18n static travel_notices %}
 <div class="qa-place-preview{% if order %} qa-place-preview--half{% endif %}"
      {% if place %}data-country-theme="{{ place.theme }}" data-place-currency="{{ place.currency_code }}"{% endif %}>
   {% if place %}
@@ -9,11 +9,15 @@
       <div class="qa-note-plate qa-place-preview__plate">
         {% engraving place.currency_code "note" %}
         <p class="qa-place-preview__name">
-          {{ place.name }}{% if place.country_name %}, {{ place.country_name }}{% endif %}
+          {{ place.name|local_name }}{% if place.country_name %}, {{ place.country_name|local_name }}{% endif %}
         </p>
-        <p>You will pay in {{ place.currency_name }} · {{ place.currency_code }}</p>
         <p>
-          <a href="{{ place.guide_url }}">Prices and paying there</a>
+          {% blocktranslate trimmed with currency_name=place.currency_name|local_name currency_code=place.currency_code %}
+            You will pay in {{ currency_name }} · {{ currency_code }}
+          {% endblocktranslate %}
+        </p>
+        <p>
+          <a href="{{ place.guide_url }}">{% translate "Prices and paying there" %}</a>
         </p>
       </div>
     {% endif %}
@@ -21,10 +25,22 @@
   {% elif order %}
     <div class="qa-note-plate qa-place-preview__plate qa-place-preview__plate--waiting">
       {% engraving "CCC" "note" %}
-      <p class="qa-place-preview__name">Your {{ order }} place</p>
+      <p class="qa-place-preview__name">
+        {% if order == "first" %}
+          {% translate "Your first place" %}
+        {% else %}
+          {% translate "Your second place" %}
+        {% endif %}
+      </p>
     </div>
   {% elif suggested_places %}
-    <p class="qa-place-preview__lead">{% if shopping_picks %}Or pick a country{% else %}Or start with one of these{% endif %}</p>
+    <p class="qa-place-preview__lead">
+      {% if shopping_picks %}
+        {% translate "Or pick a country" %}
+      {% else %}
+        {% translate "Or start with one of these" %}
+      {% endif %}
+    </p>
     <ul class="qa-place-preview__picks">
       {% for pick in suggested_places %}
         <li>
@@ -36,13 +52,13 @@
                  decoding="async">
           </span>
           <a href="{% if shopping_picks %}{% url 'shopping_calculation' %}?purchase_country={% else %}{% url 'destination_mode' %}?destination={% endif %}{{ pick.token|urlencode }}"
-             data-pick-place="{{ pick.token }}">{{ pick.name }}</a>
-          <span>{{ pick.currency_name }}</span>
+             data-pick-place="{{ pick.token }}">{{ pick.name|local_name }}</a>
+          <span>{{ pick.currency_name|local_name }}</span>
         </li>
       {% endfor %}
     </ul>
     <p class="qa-place-preview__credits">
-      Photos:
+      {% translate "Photos:" %}
       {% for pick in suggested_places %}
         <a href="{{ pick.scene.source_url }}">{{ pick.scene.author_line }}</a>{% if not forloop.last %};{% endif %}
       {% endfor %}

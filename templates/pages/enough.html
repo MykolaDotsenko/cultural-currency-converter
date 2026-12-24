@@ -1,16 +1,26 @@
 {% extends "base.html" %}
-{% load engraving travel_notices vite %}
+{% load country_names engraving i18n travel_notices vite %}
 {% block title %}
-  {% if enough %}Is {{ enough.amount }} enough for {{ enough.city }}? · Cultural Currency{% else %}Is it enough? · Cultural Currency{% endif %}
+  {% if enough %}
+    {% blocktranslate trimmed with amount=enough.amount city=enough.city|of_place %}
+      Is {{ amount }} enough for {{ city }}? · Cultural Currency
+    {% endblocktranslate %}
+  {% else %}
+    {% translate "Is it enough? · Cultural Currency" %}
+  {% endif %}
 {% endblock %}
 {% block head_meta %}
   <meta name="description"
-        content="Enter your money, days and people. Get one plain answer for a real city, worked out from checked everyday prices.">
+        content="{% translate 'Enter your money, days and people. Get one plain answer for a real city, worked out from checked everyday prices.' %}">
   {% if enough.level %}
-    <meta property="og:title"
-          content="{{ enough.word }}: {{ enough.amount }} for {{ enough.stay }} in {{ enough.city }}">
-    <meta property="og:description"
-          content="A day of {{ enough.day }} costs {{ enough.cost }}.">
+    {% blocktranslate trimmed with word=enough.word amount=enough.amount stay=enough.stay in_city=enough.city|in_place asvar meta_og_title %}
+      {{ word }}: {{ amount }} for {{ stay }} {{ in_city }}
+    {% endblocktranslate %}
+    <meta property="og:title" content="{{ meta_og_title }}">
+    {% blocktranslate trimmed with day=enough.day cost=enough.cost asvar meta_og_description %}
+      A day of {{ day }} costs {{ cost }}.
+    {% endblocktranslate %}
+    <meta property="og:description" content="{{ meta_og_description }}">
   {% endif %}
   <meta property="og:type" content="website">
   {% include "components/media/social_preview_meta.html" %}
@@ -19,7 +29,11 @@
 {% endblock %}
 {% block content %}
   <p id="enough-status" class="qa-visually-hidden" role="status">
-    {% if enough.level %}{{ enough.word }} for {{ enough.stay }} in {{ enough.city }}. {{ enough.lasts }}{% endif %}
+    {% if enough.level %}
+      {% blocktranslate trimmed with word=enough.word stay=enough.stay in_city=enough.city|in_place lasts=enough.lasts %}
+        {{ word }} for {{ stay }} {{ in_city }}. {{ lasts }}
+      {% endblocktranslate %}
+    {% endif %}
   </p>
   <div id="enough-view" class="qa-day qa-enough">
     {% if enough %}
@@ -27,24 +41,34 @@
         <div class="qa-note-plate qa-answer-hero__plate">
           {% engraving enough.currency_code "note" %}
           <h1 data-enough-level="{{ enough.level }}">
-            <small>{{ enough.amount }} for {{ enough.stay }} in {{ enough.city }}</small>
-            {{ enough.word|default:"No answer yet" }}
+            <small>
+              {% blocktranslate trimmed with amount=enough.amount stay=enough.stay in_city=enough.city|in_place %}
+                {{ amount }} for {{ stay }} {{ in_city }}
+              {% endblocktranslate %}
+            </small>
+            {{ enough.word|default:_("No answer yet") }}
           </h1>
           {% if enough.level %}
             <p class="qa-enough__note">{{ enough.note }} {{ enough.lasts }}</p>
           {% else %}
             <p class="qa-enough__note">
-              We have no checked price for {{ enough.missing }} in {{ enough.city }}, so we do not guess. Take it out of the day to get an answer.
+              {% blocktranslate trimmed with missing=enough.missing in_city=enough.city|in_place %}
+                We have no checked price for {{ missing }} {{ in_city }}, so we do not guess. Take it out of the day to get an answer.
+              {% endblocktranslate %}
             </p>
           {% endif %}
           <p>
             {% if enough.aside %}
-              After {{ enough.aside }} set aside. Only the day below is counted.
+              {% blocktranslate trimmed with aside=enough.aside %}
+                After {{ aside }} set aside. Only the day below is counted.
+              {% endblocktranslate %}
             {% else %}
-              Without your hotel, flights, sights and shopping: only the day below is counted.
+              {% translate "Without your hotel, flights, sights and shopping: only the day below is counted." %}
             {% endif %}
           </p>
-          {% if enough.stale %}<p>The rate is an older saved one, because a newer one could not be read.</p>{% endif %}
+          {% if enough.stale %}
+            <p>{% translate "The rate is an older saved one, because a newer one could not be read." %}</p>
+          {% endif %}
         </div>
         {% if enough.scene %}
           {% include "components/country/landmark_cover.html" with scene=enough.scene modifier="hero" sizes="(min-width: 48rem) 34rem, 100vw" %}
@@ -52,29 +76,35 @@
       </header>
     {% else %}
       <header class="qa-day__intro">
-        <h1>Is it enough?</h1>
-        <p class="qa-foundation-lede">Your money, your days, one plain answer. It comes from everyday prices we checked, not from AI.</p>
+        <h1>{% translate "Is it enough?" %}</h1>
+        <p class="qa-foundation-lede">{% translate "Your money, your days, one plain answer. It comes from everyday prices we checked, not from AI." %}</p>
       </header>
     {% endif %}
     {% if not ready %}
       {% url 'explore' as explore_url %}
-      {% include "components/product_state.html" with state="unavailable" label="Prices unavailable" title="City prices are not available right now." detail="This page needs checked prices for at least two cities." action_href=explore_url action_label="Go to Explore" %}
+      {% include "components/product_state.html" with state="unavailable" label=_("Prices unavailable") title=_("City prices are not available right now.") detail=_("This page needs checked prices for at least two cities.") action_href=explore_url action_label=_("Go to Explore") %}
     {% else %}
       {% if enough %}
         <section class="qa-enough__why" aria-labelledby="enough-why-title">
-          <h2 id="enough-why-title" class="qa-day__heading">Why this answer</h2>
+          <h2 id="enough-why-title" class="qa-day__heading">{% translate "Why this answer" %}</h2>
           <dl class="qa-enough__pair">
             <div>
-              <dt>You have, for each person and day</dt>
+              <dt>{% translate "You have, for each person and day" %}</dt>
               <dd>
                 {{ enough.have }}
                 {% if enough.have_local %}<small>{{ enough.have_local }}</small>{% endif %}
               </dd>
             </div>
             <div>
-              <dt>{% if enough.level %}This day costs one person{% else %}The part with checked prices{% endif %}</dt>
+              <dt>
+                {% if enough.level %}
+                  {% translate "This day costs one person" %}
+                {% else %}
+                  {% translate "The part with checked prices" %}
+                {% endif %}
+              </dt>
               <dd>
-                {{ enough.cost|default:"No price yet" }}
+                {{ enough.cost|default:_("No price yet") }}
                 {% if enough.cost_local %}<small>{{ enough.cost_local }}</small>{% endif %}
               </dd>
             </div>
@@ -85,7 +115,7 @@
           {% endif %}
         </section>
       {% elif not form.errors %}
-        {% include "components/product_state.html" with state="unavailable" label="Rate unavailable" title="We could not read the exchange rate." detail="Without it there is no answer. Your numbers are kept below: try again in a minute." %}
+        {% include "components/product_state.html" with state="unavailable" label=_("Rate unavailable") title=_("We could not read the exchange rate.") detail=_("Without it there is no answer. Your numbers are kept below: try again in a minute.") %}
       {% endif %}
       <form method="get"
             id="enough-form"
@@ -103,7 +133,7 @@
           <div class="qa-inline-alert qa-inline-alert--error"
                id="enough-errors"
                role="alert">
-            <h2>Check your numbers</h2>
+            <h2>{% translate "Check your numbers" %}</h2>
             <ul>
               {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
               {% for field in form %}
@@ -121,7 +151,7 @@
                 type="submit"
                 tabindex="-1"
                 aria-hidden="true"></button>
-        <h2 class="qa-day__heading">Your trip</h2>
+        <h2 class="qa-day__heading">{% translate "Your trip" %}</h2>
         <div class="qa-day__places">
           <label class="qa-field{% if form.amount.errors %} qa-field--error{% endif %}">
             <span class="qa-field__label">{{ form.amount.label }}</span>
@@ -146,28 +176,33 @@
           {{ form.aside }}
           {% if enough.room %}
             <span class="qa-field__message">
-              A double room in {{ enough.city }}: {% if enough.room.home %}{{ enough.room.home }}, {% endif %}{{ enough.room.text }} a night.
+              {% blocktranslate trimmed with in_city=enough.city|in_place %}A double room {{ in_city }}:{% endblocktranslate %} {% if enough.room.home %}{{ enough.room.home }}, {% endif %}{% blocktranslate trimmed with text=enough.room.text %}{{ text }} a night.{% endblocktranslate %}
             </span>
           {% else %}
-            <span class="qa-field__message">Leave it empty if they are already paid.</span>
+            <span class="qa-field__message">{% translate "Leave it empty if they are already paid." %}</span>
           {% endif %}
         </label>
-        <h2 class="qa-day__heading">One person’s day there</h2>
+        <h2 class="qa-day__heading">{% translate "One person’s day there" %}</h2>
         <div class="qa-day__counters">
           {% for counter in form.counters %}
             {% include "components/exchange/stepper.html" %}
           {% endfor %}
         </div>
-        <button class="qa-primary-button" type="submit">Is it enough?</button>
+        <button class="qa-primary-button" type="submit">{% translate "Is it enough?" %}</button>
       </form>
       {% if enough.lines %}
-        <section class="qa-day__result" aria-label="The day line by line">
+        <section class="qa-day__result"
+                 aria-label="{% translate 'The day line by line' %}">
           <table class="qa-day__lines">
-            <caption class="qa-visually-hidden">What one person’s day costs in {{ enough.city }}</caption>
+            <caption class="qa-visually-hidden">
+              {% blocktranslate trimmed with in_city=enough.city|in_place %}
+                What one person’s day costs {{ in_city }}
+              {% endblocktranslate %}
+            </caption>
             <thead>
               <tr>
-                <th scope="col">The day</th>
-                <th scope="col">{{ enough.city }}</th>
+                <th scope="col">{% translate "The day" %}</th>
+                <th scope="col">{{ enough.city|local_name }}</th>
               </tr>
             </thead>
             <tbody>
@@ -183,26 +218,26 @@
             </tbody>
           </table>
           <div class="qa-day__actions">
-            {% include "components/share_actions.html" with share_title="Is it enough?" share_text=enough.stay picture_url=enough.picture_url picture_name="is-it-enough.jpg" %}
+            {% include "components/share_actions.html" with share_title=_("Is it enough?") share_text=enough.stay picture_url=enough.picture_url picture_name="is-it-enough.jpg" %}
           </div>
           <details class="qa-tool-panel">
-            <summary class="qa-tool-panel__toggle">How we work this out</summary>
+            <summary class="qa-tool-panel__toggle">{% translate "How we work this out" %}</summary>
             <p>
-              Each price has a lower and a higher end. Below the lower end of your day the money is not enough. Up to the higher end it is tight.
-              Up to one and a half times the higher end it is moderate, and above that comfortable. The last limit is our own judgement, not a measurement.
+              {% translate "Each price has a lower and a higher end. Below the lower end of your day the money is not enough. Up to the higher end it is tight. Up to one and a half times the higher end it is moderate, and above that comfortable. The last limit is our own judgement, not a measurement." %}
             </p>
             <p>
-              A taxi ride is 5 km in the daytime. A bag of basic groceries is a litre of milk, a loaf of bread, a kilo of rice and 12 eggs.
-              This is a rough guide, not financial advice.
+              {% translate "A taxi ride is 5 km in the daytime. A bag of basic groceries is a litre of milk, a loaf of bread, a kilo of rice and 12 eggs. This is a rough guide, not financial advice." %}
             </p>
             {% if enough.rate %}
               <p>
-                {{ enough.rate.pair }}: reference rate of {{ enough.rate.date }}, {{ enough.rate.source }}. Your bank may use another.
+                {% blocktranslate trimmed with pair=enough.rate.pair date=enough.rate.date source=enough.rate.source %}
+                  {{ pair }}: reference rate of {{ date }}, {{ source }}. Your bank may use another.
+                {% endblocktranslate %}
               </p>
             {% endif %}
             {% if enough.room %}
               <p>
-                Double room: {{ enough.room.detail }} <a href="{{ enough.room.source_url }}">{{ enough.room.source_name }}</a>
+                {% blocktranslate trimmed with detail=enough.room.detail %}Double room: {{ detail }}{% endblocktranslate %} <a href="{{ enough.room.source_url }}">{{ enough.room.source_name }}</a>
               </p>
             {% endif %}
             <div class="qa-day__sources">

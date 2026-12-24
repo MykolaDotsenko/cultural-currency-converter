@@ -1,3 +1,6 @@
+import { barePath } from "../language";
+import { t } from "../messages";
+
 // Each shareable page with the parameter it cannot work without.
 const SHAREABLE_PATHS = new Map([
   ["/share/conversion/", "snapshot"],
@@ -13,7 +16,7 @@ const SHAREABLE_PATHS = new Map([
 function sameOriginShareUrl(raw: string): string | null {
   try {
     const url = new URL(raw, window.location.origin);
-    const required = SHAREABLE_PATHS.get(url.pathname);
+    const required = SHAREABLE_PATHS.get(barePath(url.pathname));
     if (url.origin !== window.location.origin || !required) return null;
     return url.searchParams.get(required) ? url.toString() : null;
   } catch {
@@ -39,13 +42,13 @@ async function copyShareUrl(root: HTMLElement, url: string): Promise<void> {
       input.select();
       if (!document.execCommand("copy")) throw new Error("copy fallback failed");
     }
-    setStatus(root, "Link copied.", "feedback");
+    setStatus(root, t("Link copied."), "feedback");
   } catch {
     setStatus(
       root,
       root.querySelector("[data-share-url-input]")
-        ? "Copy failed. Select the link below and copy it yourself."
-        : "Copy failed. Open the page and copy its address instead.",
+        ? t("Copy failed. Select the link below and copy it yourself.")
+        : t("Copy failed. Open the page and copy its address instead."),
       "warning",
     );
   }
@@ -62,7 +65,7 @@ export function enhanceShareCards(): void {
 
     const url = sameOriginShareUrl(root.dataset.shareUrl ?? "");
     if (!url) {
-      setStatus(root, "This link cannot be copied here.", "warning");
+      setStatus(root, t("This link cannot be copied here."), "warning");
       continue;
     }
 
@@ -78,14 +81,14 @@ export function enhanceShareCards(): void {
       nativeButton.addEventListener("click", () => {
         void navigator
           .share({
-            title: root.dataset.shareTitle ?? "Cultural Currency",
+            title: root.dataset.shareTitle ?? t("Cultural Currency"),
             text: root.dataset.shareText ?? "",
             url,
           })
-          .then(() => setStatus(root, "Shared.", "feedback"))
+          .then(() => setStatus(root, t("Shared."), "feedback"))
           .catch((error: unknown) => {
             if (error instanceof DOMException && error.name === "AbortError") return;
-            setStatus(root, "Sharing did not work here. Copy the link instead.", "warning");
+            setStatus(root, t("Sharing did not work here. Copy the link instead."), "warning");
           });
       });
     }

@@ -13,7 +13,9 @@ from enum import StrEnum
 
 from django.urls import reverse
 from django.utils.formats import date_format
+from django.utils.translation import gettext_lazy
 
+from apps.common.data_text import local_text
 from apps.countries.models import CountryCurrency, Currency
 from apps.culture.models import StoryDatePrecision, StoryMoment, StoryMomentCategory
 from apps.culture.provenance import is_valid_provenance_url
@@ -31,9 +33,9 @@ PART_CATEGORIES: dict[StoryPart, StoryMomentCategory] = {
     StoryPart.BEGINNING: StoryMomentCategory.CURRENCY_INTRODUCTION,
 }
 _PART_LABELS = {
-    StoryPart.SURPRISE: "Worth retelling",
-    StoryPart.ORIGIN: "The name",
-    StoryPart.BEGINNING: "The beginning",
+    StoryPart.SURPRISE: gettext_lazy("Worth retelling"),
+    StoryPart.ORIGIN: gettext_lazy("The name"),
+    StoryPart.BEGINNING: gettext_lazy("The beginning"),
 }
 
 # How people say it in a sentence: "the story of the yen".
@@ -140,12 +142,12 @@ def _sources(moment: StoryMoment) -> tuple[StorySource, ...]:
 def _story(part: StoryPart, moment: StoryMoment) -> CurrencyStory:
     return CurrencyStory(
         part=part,
-        label=_PART_LABELS[part],
-        title=moment.title,
-        text=moment.summary,
+        label=str(_PART_LABELS[part]),
+        title=local_text(moment.title),
+        text=local_text(moment.summary),
         year=_year(moment) if part is StoryPart.BEGINNING else "",
         sources=_sources(moment),
-        checked=date_format(moment.verified_at, "j M Y") if moment.verified_at else "",
+        checked=date_format(moment.verified_at, "SHORT_DATE_FORMAT") if moment.verified_at else "",
     )
 
 

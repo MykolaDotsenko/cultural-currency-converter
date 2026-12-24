@@ -1,10 +1,11 @@
+{% load data_text i18n %}
 {% if notice %}
   <aside class="qa-inline-alert qa-inline-alert--error"
-         aria-label="Travel warning"
+         aria-label="{% translate 'Travel warning' %}"
          data-travel-notice="{{ notice.country_code }}">
     <p>
-      <strong>{{ notice.title }}</strong> {{ notice.detail }}
-      <a href="{{ notice.source_url }}">{{ notice.source_name }}</a>, updated {{ notice.source_updated_on|date:"j F Y" }}.
+      <strong>{{ notice.title|marked_text }}</strong> {{ notice.detail|marked_text }}
+      <a href="{{ notice.source_url }}">{{ notice.source_name }}</a>{% blocktranslate trimmed with source_updated_on=notice.source_updated_on|date:"j E Y" %}, updated {{ source_updated_on }}.{% endblocktranslate %}
     </p>
   </aside>
 {% endif %}

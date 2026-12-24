@@ -27,7 +27,7 @@ Scores (0–100) are the review's judgement of how much a feature adds to distin
 | T-01 | Launch on a persistent database | 100 | none, but nothing counts without it | owner access to Render |
 | T-06 | More cities | 90 | supports | open prices per city, photographs |
 | T-07 | Push and email reminders | 89 | keeps up | T-01, scheduler |
-| T-11 | Ukrainian and other languages | 84 | keeps up | Cyrillic typeface |
+| T-11 | Finnish, after Ukrainian | 60 | keeps up | a native reader for each language |
 | T-17 | Privacy-conscious measurement | 75 | none | T-01 |
 | T-18 | Sign in with Google or Apple | 70 | none | T-01, provider accounts |
 | T-19 | Travel Pro | 68 | none | T-17, T-18 |
@@ -71,17 +71,17 @@ Suggested order: T-01 → T-17 → T-07 → T-06 → T-11 → the rest.
 
 **Done when:** a real scheduled run delivered one message; retries do not duplicate; a lock-screen text shows no amounts unless the person allowed it.
 
-## T-11 — Ukrainian and other languages
+## T-11 — Finnish, after Ukrainian
 
-**Outcome:** the whole product in the reader's language.
+**Outcome:** the whole product in Finnish too.
 
-**Today:** the interface is English only. The optional AI explanation can answer in English, Finnish or Ukrainian.
+**Today:** English and Ukrainian ([ADR-035](09_ADR_LOG.md)). A new language needs no new code for pages, addresses or checks.
 
-**Build:** Django translation for templates, Python and the TypeScript messages; a language choice in the header, kept without an account; localised numbers, dates and plurals; language in the address of public pages with `hreflang`. Ukrainian first, then Finnish. Payment advice, price labels and stories need translated, reviewed text, and an untranslated one is marked as English.
+**Build:** add `fi` to `LANGUAGES`; an interface catalogue, a catalogue of the reviewed data with the case forms Finnish uses for "in" and "of" a place, `browser_messages.json` and `config/formats/fi`; words for the questions people ask in their own words, as `apps/exchange/ukrainian_words.py` does.
 
-**Watch:** ADR-028 asks for a new look at the serif when a language it does not cover arrives; check Newsreader for Cyrillic before starting. Ukrainian text is often longer, so every page needs the 320 px check again.
+**Watch:** Finnish words are long, so every page needs the 320 px check again. The checks for missing texts name Ukrainian by hand; extend them. A native speaker should read the Ukrainian texts before launch: they were translated with care but not by a professional.
 
-**Done when:** no mixed-language sentence on main journeys; plural forms are tested; a check fails on missing translations.
+**Done when:** the same checks that guard Ukrainian pass for Finnish.
 
 ## T-17 — Privacy-conscious measurement
 

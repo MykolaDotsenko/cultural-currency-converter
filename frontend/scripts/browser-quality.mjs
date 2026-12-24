@@ -53,6 +53,9 @@ const SURFACES = [
   { name: "trip-in-year", path: "/time-machine/trip/?from=FI&to=JP&amount=600&year=1971" },
   { name: "family-sum", path: "/time-machine/family/?country=IT&year=1965&amount=80000" },
   { name: "how-it-works", path: "/how-it-works/" },
+  { name: "ukrainian-converter", path: "/uk/" },
+  { name: "ukrainian-guide", path: "/uk/country/UA/" },
+  { name: "ukrainian-time-machine", path: "/uk/time-machine/?country=FI&year=1980&amount=100" },
   { name: "shopping", path: "/shopping/" },
   { name: "saved-state", path: "/saved/" },
   { name: "account-login", path: "/accounts/login/" },
@@ -413,6 +416,7 @@ async function assertKeyboardFocus(page, surfaceName) {
       "Check",
       "Explore",
       "Saved",
+      "Українська",
       "Sign in",
     ]) {
       await page.keyboard.press("Tab");
@@ -3975,6 +3979,43 @@ async function isWholeWebp(page, address) {
   );
 }
 
+// Four plain English words in a row are a sentence that somebody forgot to translate. Names of
+// sources and authors have capital letters, and English kept on purpose is marked with lang="en".
+async function assertNoForgottenEnglish(page, label) {
+  const found = await page.evaluate(() => {
+    const sentences = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const parent = walker.currentNode.parentElement;
+      if (!parent || parent.closest('script, style, [lang="en"]')) continue;
+      const text = walker.currentNode.textContent.replace(/\s+/g, " ");
+      if (/(?:\b[a-z]{2,}\b[ ,]+){3,}[a-z]{2,}\b/.test(text))
+        sentences.push(text.trim().slice(0, 90));
+    }
+    return sentences;
+  });
+  assert(found.length === 0, `${label}: English text on a Ukrainian page: ${found.join(" | ")}`);
+}
+
+async function assertUkrainianConverterFlow(page) {
+  await page.getByRole("button", { name: "Конвертувати", exact: true }).click();
+  await page.getByRole("heading", { name: "Що ці гроші означають там?" }).waitFor();
+  await waitForSettledPage(page);
+  await assertNoForgottenEnglish(page, "ukrainian-converter/result");
+  await assertNoHorizontalOverflow(page, "ukrainian-converter/result");
+  await assertAxe(page, "ukrainian-converter/result");
+
+  // The other language opens the same page, and the browser keeps the last choice.
+  await page.goto(`${BASE_URL}/uk/explore/`);
+  await page.locator("a[hreflang=en][lang=en]").first().click();
+  await page.waitForURL("**/explore/");
+  assert(
+    (await page.evaluate(() => document.documentElement.lang)) === "en" &&
+      !page.url().includes("/uk/"),
+    "ukrainian-converter: the language link did not open the English page",
+  );
+}
+
 async function assertEnoughFlow(page, consoleErrors) {
   const answer = page.locator("h1[data-enough-level]");
   await page.locator("#more-days").click();
@@ -4968,6 +5009,7 @@ const activeSurfaces =
           "trip-in-year",
           "family-sum",
           "how-it-works",
+          "ukrainian-converter",
           "money-culture-story",
           "currency-story",
           "currency-pair",
@@ -5092,6 +5134,10 @@ try {
         if (surface.name === "trip-in-year") await assertTripInYearFlow(page);
         if (surface.name === "family-sum") await assertFamilySumFlow(page);
         if (surface.name === "how-it-works") await assertHowItWorksScroll(page);
+        if (surface.name.startsWith("ukrainian-")) {
+          await assertNoForgottenEnglish(page, `${surface.name}/${viewport.name}`);
+        }
+        if (surface.name === "ukrainian-converter") await assertUkrainianConverterFlow(page);
       }
 
       if (["wide-1440", "mobile-390"].includes(viewport.name)) {

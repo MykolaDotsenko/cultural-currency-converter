@@ -5,24 +5,25 @@ from uuid import uuid4
 from django.conf import settings
 from django.db import models
 from django.db.models.functions import Lower
+from django.utils.translation import gettext_lazy
 
 
 class PreferredLanguage(models.TextChoices):
-    ENGLISH = "en", "English"
-    FINNISH = "fi", "Finnish"
-    UKRAINIAN = "uk", "Ukrainian"
+    ENGLISH = "en", gettext_lazy("English")
+    FINNISH = "fi", gettext_lazy("Finnish")
+    UKRAINIAN = "uk", gettext_lazy("Ukrainian")
 
 
 class AnswerDetail(models.TextChoices):
-    CONCISE = "concise", "Concise"
-    BALANCED = "balanced", "Balanced"
-    DETAILED = "detailed", "Detailed"
+    CONCISE = "concise", gettext_lazy("Concise")
+    BALANCED = "balanced", gettext_lazy("Balanced")
+    DETAILED = "detailed", gettext_lazy("Detailed")
 
 
 class TravelStyle(models.TextChoices):
-    BALANCED = "balanced", "Balanced"
-    BUDGET = "budget", "Budget-conscious"
-    COMFORT = "comfort", "Comfort-first"
+    BALANCED = "balanced", gettext_lazy("Balanced")
+    BUDGET = "budget", gettext_lazy("Budget-conscious")
+    COMFORT = "comfort", gettext_lazy("Comfort-first")
 
 
 class VerifiedRecoveryEmail(models.Model):
@@ -253,7 +254,9 @@ class BudgetPresetItem(models.Model):
 
     @property
     def category_label(self) -> str:
-        return self.category.replace("_", " ").capitalize()
+        from apps.culture.price_list import category_name
+
+        return category_name(self.category)
 
     def __str__(self) -> str:
         return f"{self.preset_id}: {self.category} x {self.units_per_person_per_day}"

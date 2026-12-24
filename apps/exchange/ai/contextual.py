@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from django.conf import settings
+from django.utils.translation import gettext_lazy
 
 from apps.culture.services import PaymentContext
 from apps.exchange.ai.contracts import (
@@ -398,7 +399,7 @@ def build_contextual_fallback_result(
         watch_out_for=_fact_insight(facts["trust_boundary"]),
         next_step=_fact_insight(facts["provenance_scope"]),
         generated=False,
-        source_label="Built-in grounded explanation",
+        source_label=gettext_lazy("Built-in explanation"),
         fallback_reason=reason,
     )
 

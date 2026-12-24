@@ -12,6 +12,9 @@ from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
 
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy, npgettext_lazy
+
 from apps.culture.price_quality import WIDE_RANGE_RATIO
 from apps.culture.services import TypicalPriceContext
 from apps.exchange.usual_day import CLEAR_GAP
@@ -44,10 +47,11 @@ class CheckItem:
     name: str
     one: str
     many: str
+    counted: str
     hint: str
 
     def text(self, count: int) -> str:
-        return self.one if count == 1 else f"{count} {self.many}"
+        return str(self.counted % {"count": count})
 
 
 # The second word is a value of `TypicalPriceCategory`; a test keeps the two in step.
@@ -55,52 +59,76 @@ CHECK_ITEMS = (
     CheckItem(
         "coffee",
         "coffee",
-        "Coffee",
-        "a coffee",
-        "coffees",
-        "One cup of coffee, bought ready to drink.",
+        gettext_lazy("Coffee"),
+        gettext_lazy("a coffee"),
+        gettext_lazy("coffees"),
+        npgettext_lazy("counted", "a coffee", "%(count)s coffees", "count"),
+        gettext_lazy("One cup of coffee, bought ready to drink."),
     ),
     CheckItem(
         "meal",
         "casual_meal",
-        "Meal",
-        "a meal",
-        "meals",
-        "A simple meal for one person. Each country counts another meal, named with its price.",
+        gettext_lazy("Meal"),
+        gettext_lazy("a meal"),
+        gettext_lazy("meals"),
+        npgettext_lazy("counted", "a meal", "%(count)s meals", "count"),
+        gettext_lazy(
+            "A simple meal for one person. Each country counts another meal, named with its price."
+        ),
     ),
     CheckItem(
         "burger",
         "burger",
-        "Big Mac",
-        "a Big Mac",
-        "Big Macs",
-        "The burger alone, without fries or a drink.",
+        gettext_lazy("Big Mac"),
+        gettext_lazy("a Big Mac"),
+        gettext_lazy("Big Macs"),
+        npgettext_lazy("counted", "a Big Mac", "%(count)s Big Macs", "count"),
+        gettext_lazy("The burger alone, without fries or a drink."),
     ),
-    CheckItem("ride", "transit", "Bus or metro", "a ride", "rides", ""),
+    CheckItem(
+        "ride",
+        "transit",
+        gettext_lazy("Bus or metro"),
+        gettext_lazy("a ride"),
+        gettext_lazy("rides"),
+        npgettext_lazy("counted", "a ride", "%(count)s rides", "count"),
+        "",
+    ),
     CheckItem(
         "groceries",
         "groceries",
-        "Groceries",
-        "a bag of groceries",
-        "bags of groceries",
-        "A litre of milk, a loaf of bread, a kilo of rice and 12 eggs, all together.",
+        gettext_lazy("Groceries"),
+        gettext_lazy("a bag of groceries"),
+        gettext_lazy("bags of groceries"),
+        npgettext_lazy("counted", "a bag of groceries", "%(count)s bags of groceries", "count"),
+        gettext_lazy("A litre of milk, a loaf of bread, a kilo of rice and 12 eggs, all together."),
     ),
-    CheckItem("museum", "museum", "Museum", "a museum ticket", "museum tickets", ""),
+    CheckItem(
+        "museum",
+        "museum",
+        gettext_lazy("Museum"),
+        gettext_lazy("a museum ticket"),
+        gettext_lazy("museum tickets"),
+        npgettext_lazy("counted", "a museum ticket", "%(count)s museum tickets", "count"),
+        "",
+    ),
     CheckItem(
         "taxi",
         "taxi",
-        "Taxi",
-        "a taxi ride",
-        "taxi rides",
-        "A ride of 5 km. A longer one costs more.",
+        gettext_lazy("Taxi"),
+        gettext_lazy("a taxi ride"),
+        gettext_lazy("taxi rides"),
+        npgettext_lazy("counted", "a taxi ride", "%(count)s taxi rides", "count"),
+        gettext_lazy("A ride of 5 km. A longer one costs more."),
     ),
     CheckItem(
         "night",
         "lodging",
-        "Hotel night",
-        "a hotel night",
-        "hotel nights",
-        "One room for one night.",
+        gettext_lazy("Hotel night"),
+        gettext_lazy("a hotel night"),
+        gettext_lazy("hotel nights"),
+        npgettext_lazy("counted", "a hotel night", "%(count)s hotel nights", "count"),
+        gettext_lazy("One room for one night."),
     ),
 )
 ITEMS_BY_KEY: Mapping[str, CheckItem] = {item.key: item for item in CHECK_ITEMS}
@@ -151,9 +179,11 @@ def check_price(
     paid: Decimal, *, item: CheckItem, count: int, price: TypicalPriceContext | None
 ) -> PriceCheck:
     if paid <= 0:
-        raise PriceCheckError("A price must be more than zero.")
+        raise PriceCheckError(_("A price must be more than zero."))
     if not 1 <= count <= MAX_COVERED:
-        raise PriceCheckError(f"A price covers 1 to {MAX_COVERED} things.")
+        raise PriceCheckError(
+            _("A price covers 1 to %(max_covered)s things.") % {"max_covered": MAX_COVERED}
+        )
     if price is None:
         standing = PriceStanding.NO_PRICE
     elif price.category != item.category:

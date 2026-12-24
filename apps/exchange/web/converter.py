@@ -11,9 +11,12 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.cache import patch_vary_headers
+from django.utils.formats import date_format
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods
 
 from apps.accounts.preferences import home_currency_code
+from apps.common.number_text import group_thousands
 from apps.countries.models import City, CountryCurrency, Currency
 from apps.culture.media import select_destination_media
 from apps.culture.presentation import build_destination_context_component
@@ -104,7 +107,7 @@ def _default_initial(*, preferred_source_currency: str = "") -> dict[str, str]:
         Currency.objects.filter(is_active=True).order_by("code").values_list("code", flat=True)
     )
     if not currency_codes:
-        return {"amount": "100.00"}
+        return {"amount": group_thousands("100.00")}
 
     source_currency = (
         preferred_source_currency
@@ -119,7 +122,7 @@ def _default_initial(*, preferred_source_currency: str = "") -> dict[str, str]:
         else next((code for code in currency_codes if code != source_currency), source_currency)
     )
     return {
-        "amount": "100.00",
+        "amount": group_thousands("100.00"),
         "source_country": country_for_currency(source_currency, preferred="FI"),
         "source_currency": source_currency,
         "destination_country": country_for_currency(destination_currency, preferred="JP"),
@@ -195,65 +198,69 @@ def _conversion_error(
     historical: bool = False,
 ) -> dict[str, str]:
     if isinstance(exc, HistoricalOutOfCoverage):
-        boundary = exc.boundary.strftime("%d %b %Y")
+        boundary = date_format(exc.boundary, "SHORT_DATE_FORMAT")
         if exc.reason is HistoricalCoverageReason.CURRENCY_NOT_YET_ACTIVE:
-            detail = (
-                f"{exc.currency_code} was not yet active on the selected date. "
-                f"Known lifecycle starts {boundary}."
-            )
+            detail = _(
+                "%(currency_code)s was not yet active on the selected date. Known lifecycle starts "
+                "%(boundary)s."
+            ) % {"currency_code": exc.currency_code, "boundary": boundary}
         elif exc.reason is HistoricalCoverageReason.CURRENCY_RETIRED:
-            detail = (
-                f"{exc.currency_code} was already retired on the selected date. "
-                f"Known lifecycle ends {boundary}."
-            )
+            detail = _(
+                "%(currency_code)s was already retired on the selected date. Known lifecycle ends "
+                "%(boundary)s."
+            ) % {"currency_code": exc.currency_code, "boundary": boundary}
         elif exc.reason is HistoricalCoverageReason.PROVIDER_COVERAGE_NOT_STARTED:
-            detail = (
-                f"The rate source has no {exc.currency_code} observations that far back. "
-                f"Known provider coverage starts {boundary}."
-            )
+            detail = _(
+                "The rate source has no %(currency_code)s observations that far back. Known provider "
+                "coverage starts %(boundary)s."
+            ) % {"currency_code": exc.currency_code, "boundary": boundary}
         else:
-            detail = (
-                f"The rate source has no {exc.currency_code} observations that late. "
-                f"Known provider coverage ends {boundary}."
-            )
+            detail = _(
+                "The rate source has no %(currency_code)s observations that late. Known provider "
+                "coverage ends %(boundary)s."
+            ) % {"currency_code": exc.currency_code, "boundary": boundary}
         return {
-            "title": "The selected date is outside known historical coverage.",
+            "title": _("The selected date is outside known historical coverage."),
             "detail": detail,
         }
     if isinstance(exc, HistoricalObservationUnavailable):
         return {
-            "title": "No nearby historical observation is available.",
+            "title": _("No nearby historical observation is available."),
             "detail": (
-                "No published observation falls within the allowed window for this dataset's "
-                "observation frequency. Choose another date."
+                _(
+                    "No published observation falls within the allowed window for this dataset's "
+                    "observation frequency. Choose another date."
+                )
             ),
         }
     if isinstance(exc, FxProviderUnsupportedPair):
         if historical:
             return {
-                "title": "No historical observation is available for this pair and date.",
+                "title": _("No historical observation is available for this pair and date."),
                 "detail": (
-                    "Try another date or currency pair. Historical provider coverage can differ "
-                    "from current coverage."
+                    _(
+                        "Try another date or currency pair. Historical provider coverage can differ "
+                        "from current coverage."
+                    )
                 ),
             }
         return {
-            "title": "This currency pair is not available.",
-            "detail": "Choose another supported currency pair and try again.",
+            "title": _("This currency pair is not available."),
+            "detail": _("Choose another supported currency pair and try again."),
         }
     if isinstance(exc, FxProviderInvalidPayload):
         return {
-            "title": "The rate source returned unusable data.",
-            "detail": "No conversion was shown. Try again in a moment.",
+            "title": _("The rate source returned unusable data."),
+            "detail": _("No conversion was shown. Try again in a moment."),
         }
     if isinstance(exc, FxProviderUnavailable):
         return {
-            "title": "Reference rates are temporarily unavailable.",
-            "detail": "Your selections are preserved. Try the conversion again shortly.",
+            "title": _("Reference rates are temporarily unavailable."),
+            "detail": _("Your selections are preserved. Try the conversion again shortly."),
         }
     return {
-        "title": "The conversion could not be completed.",
-        "detail": "Your selections are preserved. Try again.",
+        "title": _("The conversion could not be completed."),
+        "detail": _("Your selections are preserved. Try again."),
     }
 
 

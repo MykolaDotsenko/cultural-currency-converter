@@ -6,7 +6,10 @@ from urllib.parse import urlencode
 
 from django.conf import settings
 from django.urls import reverse
+from django.utils.translation import gettext as _
 
+from apps.common.country_text import local_name
+from apps.common.data_text import local_text
 from apps.countries.scene_presentation import country_scene_component
 from apps.countries.share_picture import DEFAULT_INK, SharePicture
 from apps.countries.theme_profiles import country_theme_key, country_theme_profile
@@ -112,7 +115,7 @@ def build_trip_in_year_component(view: TripInYear) -> dict[str, object]:
         "modern_photo": photo is None,
         "amount": exact_text(amount, home.current_era),
         "home_then": estimate_text(trip.amount_then, trip.era),
-        "home_money": trip.era.plural,
+        "home_money": local_text(trip.era.plural),
         "money_changed": trip.era.code != home.current_era.code,
         "exchanged_then": estimate_text(journey.exchanged_then, journey.era),
         "worth_today": estimate_text(journey.exchanged_then_today, there.current_era),
@@ -139,19 +142,19 @@ def build_trip_in_year_picture(view: TripInYear) -> SharePicture:
     photo = period_photo(there.iso2, trip.year)
     money = exact_text(trip.amount_now, trip.country.current_era)
     return SharePicture(
-        kicker=f"{there.name}, {trip.year}",
-        title=f"My {money} trip, had I gone in {trip.year}",
+        kicker=f"{local_name(there.name)}, {trip.year}",
+        title=_("My %(money)s trip, had I gone in %(year)s") % {"money": money, "year": trip.year},
         figure=estimate_text(journey.exchanged_then, journey.era),
         lines=(
-            f"As much as {estimate_text(journey.exchanged_then_today, there.current_era)} "
-            "buys there now.",
+            _("As much as %(estimate_text)s buys there now.")
+            % {"estimate_text": estimate_text(journey.exchanged_then_today, there.current_era)},
             reach_text(view.reach),
         ),
-        footnote="An estimate from yearly prices and rates. Cultural Currency",
+        footnote=_("An estimate from yearly prices and rates. Cultural Currency"),
         ink=profile.note_hex if profile else DEFAULT_INK,
         currency_code=there.current_era.code,
         photo=photo_file(photo) if photo else None,
-        photo_caption=f"{photo.place}, {photo.dated}. {photo.creator}, {photo.licence}"
+        photo_caption=f"{local_text(photo.place)}, {local_text(photo.dated)}. {photo.creator}, {photo.licence}"
         if photo
         else "",
     )

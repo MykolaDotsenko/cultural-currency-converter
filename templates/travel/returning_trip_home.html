@@ -1,4 +1,4 @@
-{% load money %}
+{% load country_names i18n money %}
 <section class="qa-saved-section qa-returning-trip-home qa-country-atmosphere{% if returning_trip_home.cover %} qa-returning-trip-home--cover{% endif %}"
          data-country-theme="{{ returning_trip_home.theme }}"
          aria-labelledby="returning-trip-home-title">
@@ -18,22 +18,23 @@
          href="{{ returning_trip_home.primary_action_url }}">{{ returning_trip_home.primary_action_label }}</a>
       {% if returning_trip_home.is_upcoming %}
         <a class="qa-secondary-button"
-           href="{{ returning_trip_home.detail_url }}">Open trip</a>
+           href="{{ returning_trip_home.detail_url }}">{% translate "Open trip" %}</a>
       {% endif %}
       <form method="post"
             action="{% url 'recheck_saved_scenario' returning_trip_home.scenario.pk %}">
         {% csrf_token %}
-        <button class="qa-secondary-button" type="submit">Check the rate now</button>
+        <button class="qa-secondary-button"
+                type="submit">{% translate "Check the rate now" %}</button>
       </form>
       <a class="qa-secondary-button"
-         href="{{ returning_trip_home.converter_url }}">Convert</a>
+         href="{{ returning_trip_home.converter_url }}">{% translate "Convert" %}</a>
       {% if returning_trip_home.camera_url %}
         <a class="qa-secondary-button"
-           href="{{ returning_trip_home.camera_url }}">Scan a price</a>
+           href="{{ returning_trip_home.camera_url }}">{% translate "Scan a price" %}</a>
       {% endif %}
       {% if returning_trip_home.offline_pack_url %}
         <a class="qa-secondary-button"
-           href="{{ returning_trip_home.offline_pack_url }}">Offline file</a>
+           href="{{ returning_trip_home.offline_pack_url }}">{% translate "Offline file" %}</a>
       {% endif %}
     </div>
   </div>
@@ -43,26 +44,29 @@
         <div class="qa-saved-row__copy">
           <h3>
             {% if returning_trip_home.scenario.budget_basis == "payment_estimate" %}
-              Budget after fees
+              {% translate "Budget after fees" %}
             {% else %}
-              Trip budget
+              {% translate "Trip budget" %}
             {% endif %}
           </h3>
           {% if returning_trip_home.trip_budget.is_over_reference %}
             <p>
-              {{ returning_trip_home.trip_budget.over_reference|amount }}
-              {{ returning_trip_home.scenario.destination_currency.code }} over budget
+              {% blocktranslate trimmed with over_reference=returning_trip_home.trip_budget.over_reference|amount code=returning_trip_home.scenario.destination_currency.code %}
+                {{ over_reference }} {{ code }} over budget
+              {% endblocktranslate %}
             </p>
           {% else %}
             <p>
-              {{ returning_trip_home.trip_budget.remaining|amount }}
-              {{ returning_trip_home.scenario.destination_currency.code }} left
+              {% blocktranslate trimmed with remaining=returning_trip_home.trip_budget.remaining|amount code=returning_trip_home.scenario.destination_currency.code %}
+                {{ remaining }} {{ code }} left
+              {% endblocktranslate %}
             </p>
           {% endif %}
           {% if returning_trip_home.trip_budget.remaining_per_day is not None %}
             <p class="qa-saved-row__meta">
-              About {{ returning_trip_home.trip_budget.remaining_per_day|floatformat:returning_trip_home.scenario.destination_currency.minor_units|grouped }}
-              {{ returning_trip_home.scenario.destination_currency.code }} {{ returning_trip_home.budget_day_label }}
+              {% blocktranslate trimmed with remaining_per_day=returning_trip_home.trip_budget.remaining_per_day|floatformat:returning_trip_home.scenario.destination_currency.minor_units|grouped code=returning_trip_home.scenario.destination_currency.code budget_day_label=returning_trip_home.budget_day_label %}
+                About {{ remaining_per_day }} {{ code }} {{ budget_day_label }}
+              {% endblocktranslate %}
             </p>
           {% endif %}
         </div>
@@ -71,24 +75,27 @@
     {% if returning_trip_home.rate_comparison %}
       <article class="qa-saved-row">
         <div class="qa-saved-row__copy">
-          <h3>Since you saved it</h3>
+          <h3>{% translate "Since you saved it" %}</h3>
           <p>{{ returning_trip_home.rate_change_phrase }}</p>
           <p class="qa-saved-row__meta">
-            {{ returning_trip_home.rate_comparison.rate_difference_percent|floatformat:"-1" }}%
-            · rate of {{ returning_trip_home.latest_observation.effective_date|date:"j M Y" }}
+            {% blocktranslate trimmed with rate_difference_percent=returning_trip_home.rate_comparison.rate_difference_percent|floatformat:"-1" effective_date=returning_trip_home.latest_observation.effective_date|date:"SHORT_DATE_FORMAT" %}
+              {{ rate_difference_percent }}% · rate of {{ effective_date }}
+            {% endblocktranslate %}
           </p>
         </div>
       </article>
     {% elif returning_trip_home.initial_observation %}
       <article class="qa-saved-row">
         <div class="qa-saved-row__copy">
-          <h3>At the rate you saved</h3>
+          <h3>{% translate "At the rate you saved" %}</h3>
           <p>
             {{ returning_trip_home.initial_observation.output_amount|amount }}
             {{ returning_trip_home.scenario.destination_currency.code }}
           </p>
           <p class="qa-saved-row__meta">
-            Rate of {{ returning_trip_home.initial_observation.effective_date|date:"j M Y" }}, not checked since
+            {% blocktranslate trimmed with effective_date=returning_trip_home.initial_observation.effective_date|date:"SHORT_DATE_FORMAT" %}
+              Rate of {{ effective_date }}, not checked since
+            {% endblocktranslate %}
           </p>
         </div>
       </article>
@@ -96,21 +103,25 @@
     {% if returning_trip_home.latest_price_observed_at or returning_trip_home.payment_verified_at %}
       <article class="qa-saved-row">
         <div class="qa-saved-row__copy">
-          <h3>Local prices</h3>
+          <h3>{% translate "Local prices" %}</h3>
           <p>
             {% if returning_trip_home.destination_context.city_name %}
-              {{ returning_trip_home.destination_context.city_name }}
+              {{ returning_trip_home.destination_context.city_name|local_name }}
             {% else %}
               {{ returning_trip_home.destination_label }}
             {% endif %}
           </p>
           <p class="qa-saved-row__meta">
             {% if returning_trip_home.latest_price_observed_at %}
-              Prices as of {{ returning_trip_home.latest_price_observed_at|date:"j M Y" }}
+              {% blocktranslate trimmed with latest_price_observed_at=returning_trip_home.latest_price_observed_at|date:"SHORT_DATE_FORMAT" %}
+                Prices as of {{ latest_price_observed_at }}
+              {% endblocktranslate %}
             {% endif %}
             {% if returning_trip_home.latest_price_observed_at and returning_trip_home.payment_verified_at %}·{% endif %}
             {% if returning_trip_home.payment_verified_at %}
-              payment advice checked {{ returning_trip_home.payment_verified_at|date:"j M Y" }}
+              {% blocktranslate trimmed with payment_verified_at=returning_trip_home.payment_verified_at|date:"SHORT_DATE_FORMAT" %}
+                payment advice checked {{ payment_verified_at }}
+              {% endblocktranslate %}
             {% endif %}
           </p>
         </div>
@@ -118,6 +129,6 @@
     {% endif %}
   </div>
   <p class="qa-saved-state__privacy">
-    These are your saved figures. The rate changes only when you check it.
+    {% translate "These are your saved figures. The rate changes only when you check it." %}
   </p>
 </section>

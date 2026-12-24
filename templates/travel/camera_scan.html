@@ -1,49 +1,57 @@
 {% extends "base.html" %}
-{% load vite %}
-{% block title %}Scan a price · {{ scenario.title|default:scenario.get_kind_display }}{% endblock %}
+{% load i18n vite %}
+{% block title %}
+  {% blocktranslate trimmed with title=scenario.title|default:scenario.get_kind_display %}
+    Scan a price · {{ title }}
+  {% endblocktranslate %}
+{% endblock %}
 {% block head_meta %}
   <meta name="robots" content="noindex">
   <meta name="description"
-        content="Read the amount in a photo and confirm it for your trip.">
+        content="{% translate 'Read the amount in a photo and confirm it for your trip.' %}">
   {% vite_asset "frontend/src/styles/pages/usual-day.css" %}
   {% vite_asset "frontend/src/styles/pages/price-check.css" %}
 {% endblock %}
 {% block header_context_actions %}
   <a class="qa-header-link"
-     href="{% url 'saved_scenario_detail' scenario.pk %}">Back to trip</a>
+     href="{% url 'saved_scenario_detail' scenario.pk %}">{% translate "Back to trip" %}</a>
 {% endblock %}
 {% block content %}
   <div class="qa-day qa-price-check">
     <header class="qa-day__intro">
-      <h1>Scan a price</h1>
+      <h1>{% translate "Scan a price" %}</h1>
       <p class="qa-foundation-lede">
-        A menu, a tag, a receipt or a cash machine. Nothing is counted until you say the amount is right.
+        {% translate "A menu, a tag, a receipt or a cash machine. Nothing is counted until you say the amount is right." %}
       </p>
     </header>
     {% if provider_unavailable %}
       <section class="qa-inline-alert qa-inline-alert--error" role="alert">
-        <h2>Photos cannot be read right now</h2>
+        <h2>{% translate "Photos cannot be read right now" %}</h2>
         <p>
-          Nothing was saved. You can <a href="{% url 'saved_scenario_detail' scenario.pk %}">add the amount to your trip by hand</a>.
+          {% translate "Nothing was saved. You can" %} <a href="{% url 'saved_scenario_detail' scenario.pk %}">{% translate "add the amount to your trip by hand" %}</a>.
         </p>
       </section>
     {% endif %}
     {% if quota_refusal %}
       <section class="qa-inline-alert qa-inline-alert--error" role="alert">
         <h2>{{ quota_refusal.title }}</h2>
-        <p>{{ quota_refusal.detail }} You can also add the amount to the trip by hand.</p>
+        <p>
+          {% blocktranslate trimmed with detail=quota_refusal.detail %}
+            {{ detail }} You can also add the amount to the trip by hand.
+          {% endblocktranslate %}
+        </p>
       </section>
     {% endif %}
     {% if confirmation_form %}
       {% if confirmation_form.non_field_errors %}
         <section class="qa-inline-alert qa-inline-alert--error" role="alert">
-          <h2>Take the photo again</h2>
+          <h2>{% translate "Take the photo again" %}</h2>
           <p>{{ confirmation_form.non_field_errors.0 }}</p>
         </section>
       {% else %}
         <form method="post" class="qa-day__form" novalidate>
           {% csrf_token %}
-          <h2 class="qa-day__heading">Correct the amount</h2>
+          <h2 class="qa-day__heading">{% translate "Correct the amount" %}</h2>
           <input type="hidden" name="action" value="confirm">
           {{ confirmation_form.candidate_token }}
           <div class="qa-price-check__fields">
@@ -57,14 +65,18 @@
               {% endif %}
             </div>
           </div>
-          <button class="qa-primary-button" type="submit">This is right</button>
+          <button class="qa-primary-button" type="submit">{% translate "This is right" %}</button>
         </form>
       {% endif %}
     {% endif %}
     {% if candidate_rows %}
       <section class="qa-day__form" aria-labelledby="camera-candidates-title">
         <h2 id="camera-candidates-title" class="qa-day__heading">
-          {% if candidate_rows|length > 1 %}Which amount is yours?{% else %}Is this the amount?{% endif %}
+          {% if candidate_rows|length > 1 %}
+            {% translate "Which amount is yours?" %}
+          {% else %}
+            {% translate "Is this the amount?" %}
+          {% endif %}
         </h2>
         <ul class="qa-price-check__candidates">
           {% for row in candidate_rows %}
@@ -79,15 +91,15 @@
                            for="{{ row.form.amount.id_for_label }}">{{ row.form.amount.label }}</label>
                     {{ row.form.amount }}
                     {% if row.candidate.confidence == "low" %}
-                      <p class="qa-field__message">This one was hard to read. Compare it with your photo.</p>
+                      <p class="qa-field__message">{% translate "This one was hard to read. Compare it with your photo." %}</p>
                     {% endif %}
                   </div>
                   <button class="{% if candidate_rows|length > 1 %}qa-secondary-button{% else %}qa-primary-button{% endif %}"
-                          type="submit">This is right</button>
+                          type="submit">{% translate "This is right" %}</button>
                 </form>
               {% else %}
                 <p>
-                  <strong>{{ row.display_amount }} {{ row.display_currency }}</strong> is not in {{ scenario.destination_currency.code }}, the money of this trip, so it cannot be added here.
+                  <strong>{{ row.display_amount }} {{ row.display_currency }}</strong> {% blocktranslate trimmed with code=scenario.destination_currency.code %}is not in {{ code }}, the money of this trip, so it cannot be added here.{% endblocktranslate %}
                 </p>
               {% endif %}
             </li>
@@ -104,7 +116,7 @@
       <input type="hidden" name="action" value="scan">
       {% include "components/exchange/photo_pick.html" %}
       <p class="qa-field__message">
-        Google’s AI reads only the amounts. We do not keep the photo. Leave card and account numbers out of it.
+        {% translate "Google’s AI reads only the amounts. We do not keep the photo. Leave card and account numbers out of it." %}
       </p>
     </form>
   </div>

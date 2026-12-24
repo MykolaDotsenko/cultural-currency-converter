@@ -10,9 +10,11 @@ from django.shortcuts import render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.cache import patch_vary_headers
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
 from apps.accounts.ai_preferences import explanation_preferences
+from apps.common.country_text import in_place
 from apps.common.presentation.media_view_models import ImageViewModel
 from apps.countries.models import Country, Currency
 from apps.countries.scene_presentation import country_scene_component
@@ -79,8 +81,8 @@ def country_money_profile(request: HttpRequest, country_code: str) -> HttpRespon
             {
                 "country_profile": None,
                 "country_profile_error": {
-                    "title": "Country money guidance is temporarily unavailable.",
-                    "detail": "The converter and Explore remain available.",
+                    "title": _("Country money guidance is temporarily unavailable."),
+                    "detail": _("The converter and Explore remain available."),
                 },
             },
             status=503,
@@ -97,7 +99,8 @@ def country_money_profile(request: HttpRequest, country_code: str) -> HttpRespon
                 "url": request.build_absolute_uri(
                     reverse("country_picture", kwargs={"country_code": profile.country_code})
                 ),
-                "alt": f"How money works in {profile.country_name}",
+                "alt": _("How money works %(country_name)s")
+                % {"country_name": in_place(profile.country_name)},
             },
         },
     )
@@ -128,8 +131,8 @@ def city_money_profile(
             {
                 "city_profile": None,
                 "city_profile_error": {
-                    "title": "City money context is temporarily unavailable.",
-                    "detail": "The converter and destination planner remain available.",
+                    "title": _("City money context is temporarily unavailable."),
+                    "detail": _("The converter and destination planner remain available."),
                 },
             },
             status=503,
@@ -163,7 +166,8 @@ def city_money_profile(
                         },
                     )
                 ),
-                "alt": f"How money works in {profile.city_name}",
+                "alt": _("How money works %(city_name)s")
+                % {"city_name": in_place(profile.city_name)},
             }
     except (DatabaseError, ValueError) as exc:
         logger.warning(
@@ -209,8 +213,8 @@ def explore(request: HttpRequest) -> HttpResponse:
             extra={"error_code": exc.__class__.__name__},
         )
         explore_error = {
-            "title": "Explore is temporarily unavailable.",
-            "detail": "The converter and saved travel-money tools remain available.",
+            "title": _("Explore is temporarily unavailable."),
+            "detail": _("The converter and saved travel-money tools remain available."),
         }
     else:
         destination_cards = build_explore_destination_cards(destinations)
@@ -223,8 +227,8 @@ def explore(request: HttpRequest) -> HttpResponse:
                 extra={"error_code": exc.__class__.__name__},
             )
             navigation_error = {
-                "title": "Regional navigation is temporarily unavailable.",
-                "detail": "The reviewed destination list below is still available.",
+                "title": _("Regional navigation is temporarily unavailable."),
+                "detail": _("The reviewed destination list below is still available."),
             }
 
         try:
@@ -251,8 +255,8 @@ def explore(request: HttpRequest) -> HttpResponse:
                 extra={"error_code": exc.__class__.__name__},
             )
             collection_error = {
-                "title": "Curated collections are temporarily unavailable.",
-                "detail": "Regional and destination discovery still use reviewed context.",
+                "title": _("Curated collections are temporarily unavailable."),
+                "detail": _("Regional and destination discovery still use reviewed context."),
             }
 
     country_codes = {destination.country_code for destination in destinations}
@@ -331,8 +335,10 @@ def explore_explanation(request: HttpRequest) -> HttpResponse:
         destinations = ()
         response_status = 503
         explanation_error = {
-            "title": "Reviewed destination context is temporarily unavailable.",
-            "detail": "Explore and the converter remain usable without this optional explanation.",
+            "title": _("Reviewed destination context is temporarily unavailable."),
+            "detail": _(
+                "Explore and the converter remain usable without this optional explanation."
+            ),
         }
 
     if explanation_error is None:
@@ -344,8 +350,8 @@ def explore_explanation(request: HttpRequest) -> HttpResponse:
         if not form.is_valid():
             response_status = 422
             explanation_error = {
-                "title": "This Explore explanation request is not valid.",
-                "detail": "Choose one reviewed destination and one of the suggested questions.",
+                "title": _("This Explore explanation request is not valid."),
+                "detail": _("Choose one reviewed destination and one of the suggested questions."),
             }
         else:
             refusal = consume_ai_quota(request, AIQuotaSurface.EXPLANATION)
@@ -371,8 +377,10 @@ def explore_explanation(request: HttpRequest) -> HttpResponse:
             except ExploreExplanationError:
                 response_status = 422
                 explanation_error = {
-                    "title": "This reviewed destination is no longer available.",
-                    "detail": "Refresh Explore and choose a destination that still has reviewed context.",
+                    "title": _("This reviewed destination is no longer available."),
+                    "detail": _(
+                        "Refresh Explore and choose a destination that still has reviewed context."
+                    ),
                 }
             except (DatabaseError, ValueError):
                 logger.exception(
@@ -381,8 +389,8 @@ def explore_explanation(request: HttpRequest) -> HttpResponse:
                 )
                 response_status = 503
                 explanation_error = {
-                    "title": "The optional explanation is temporarily unavailable.",
-                    "detail": "The reviewed Explore facts remain unchanged and available.",
+                    "title": _("The optional explanation is temporarily unavailable."),
+                    "detail": _("The reviewed Explore facts remain unchanged and available."),
                 }
             else:
                 spec = next(
@@ -449,8 +457,8 @@ def money_culture_story(request: HttpRequest) -> HttpResponse:
     if not form.is_valid():
         response_status = 400
         story_error = {
-            "title": "This story request is not valid.",
-            "detail": "Run the conversion again, then open Money & culture.",
+            "title": _("This story request is not valid."),
+            "detail": _("Run the conversion again, then open Money & culture."),
         }
     else:
         story_request = form.to_story_request()
@@ -466,8 +474,8 @@ def money_culture_story(request: HttpRequest) -> HttpResponse:
                 },
             )
             story_error = {
-                "title": "Money & culture is temporarily unavailable.",
-                "detail": "The conversion remains valid. Try the story again later.",
+                "title": _("Money & culture is temporarily unavailable."),
+                "detail": _("The conversion remains valid. Try the story again later."),
             }
         else:
             story_timeline = tuple(
@@ -593,8 +601,8 @@ def current_destination_context(request: HttpRequest) -> HttpResponse:
     if not form.is_valid():
         response_status = 400
         current_context_error = {
-            "title": "Today's destination context request is not valid.",
-            "detail": "Run the historical conversion again, then open today's travel context.",
+            "title": _("Today's destination context request is not valid."),
+            "detail": _("Run the historical conversion again, then open today's travel context."),
         }
     else:
         try:
@@ -613,14 +621,16 @@ def current_destination_context(request: HttpRequest) -> HttpResponse:
                 },
             )
             current_context_error = {
-                "title": "Today's destination context is temporarily unavailable.",
-                "detail": "The historical conversion remains valid. Try this context again later.",
+                "title": _("Today's destination context is temporarily unavailable."),
+                "detail": _(
+                    "The historical conversion remains valid. Try this context again later."
+                ),
             }
         else:
             if destination_context is None:
                 current_context_error = {
-                    "title": "Today's destination context is not available.",
-                    "detail": "The historical conversion remains valid.",
+                    "title": _("Today's destination context is not available."),
+                    "detail": _("The historical conversion remains valid."),
                 }
             else:
                 destination_media = select_destination_media(destination_context.country_code)

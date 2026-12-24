@@ -7,6 +7,7 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.utils.cache import patch_vary_headers
 from django.utils.formats import date_format
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from apps.accounts.forms import PaymentFeeProfileNameForm
@@ -87,8 +88,8 @@ def payment_estimate_view(request: HttpRequest) -> HttpResponse:
         )
         response_status = 422
         estimate_error = {
-            "title": "This payment estimate request is no longer valid.",
-            "detail": "Run the conversion again, then reopen the payment estimate.",
+            "title": _("This payment estimate request is no longer valid."),
+            "detail": _("Run the conversion again, then reopen the payment estimate."),
         }
     else:
         if submitted_budget_context_token:
@@ -111,17 +112,19 @@ def payment_estimate_view(request: HttpRequest) -> HttpResponse:
         if snapshot.historical:
             response_status = 422
             estimate_error = {
-                "title": "Payment estimates use current reference conversions only.",
+                "title": _("Payment estimates use current reference conversions only."),
                 "detail": (
-                    "Historical FX does not establish historical card, ATM or merchant fees. "
-                    "Run a current conversion to estimate explicit payment assumptions."
+                    _(
+                        "Historical FX does not establish historical card, ATM or merchant fees. "
+                        "Run a current conversion to estimate explicit payment assumptions."
+                    )
                 ),
             }
         elif snapshot.base_currency == snapshot.quote_currency:
             response_status = 422
             estimate_error = {
-                "title": "No FX payment estimate is needed for an exact 1:1 conversion.",
-                "detail": "Choose two different currencies to estimate FX markup or fixed fees.",
+                "title": _("No FX payment estimate is needed for an exact 1:1 conversion."),
+                "detail": _("Choose two different currencies to estimate FX markup or fixed fees."),
             }
         else:
             try:
@@ -136,10 +139,12 @@ def payment_estimate_view(request: HttpRequest) -> HttpResponse:
                 )
                 response_status = 503
                 estimate_error = {
-                    "title": "Payment estimate is temporarily unavailable.",
+                    "title": _("Payment estimate is temporarily unavailable."),
                     "detail": (
-                        "Your reference conversion remains valid. "
-                        "Try the fee estimate again in a moment."
+                        _(
+                            "Your reference conversion remains valid. "
+                            "Try the fee estimate again in a moment."
+                        )
                     ),
                 }
                 currencies = {}
@@ -149,8 +154,8 @@ def payment_estimate_view(request: HttpRequest) -> HttpResponse:
             if estimate_error is None and (source_currency is None or destination_currency is None):
                 response_status = 422
                 estimate_error = {
-                    "title": "Currency precision metadata is unavailable.",
-                    "detail": "Run the conversion again after reference data is restored.",
+                    "title": _("Currency precision metadata is unavailable."),
+                    "detail": _("Run the conversion again after reference data is restored."),
                 }
             elif estimate_error is None:
                 fee_profiles = ()
@@ -174,7 +179,7 @@ def payment_estimate_view(request: HttpRequest) -> HttpResponse:
                         )
                         if requested_profile_id:
                             response_status = 503
-                            profile_error = (
+                            profile_error = _(
                                 "Saved fee profiles are temporarily unavailable. "
                                 "Enter assumptions manually."
                             )
@@ -190,7 +195,7 @@ def payment_estimate_view(request: HttpRequest) -> HttpResponse:
                         )
                     except (TypeError, ValueError, PaymentFeeProfileError):
                         response_status = 422
-                        profile_error = (
+                        profile_error = _(
                             "That saved fee profile is unavailable for this currency pair."
                         )
                     except DatabaseError as exc:
@@ -199,7 +204,7 @@ def payment_estimate_view(request: HttpRequest) -> HttpResponse:
                             extra={"error_code": exc.__class__.__name__},
                         )
                         response_status = 503
-                        profile_error = (
+                        profile_error = _(
                             "Saved fee profiles are temporarily unavailable. "
                             "Enter assumptions manually."
                         )
@@ -250,7 +255,7 @@ def payment_estimate_view(request: HttpRequest) -> HttpResponse:
                             name_form = PaymentFeeProfileNameForm(request.POST)
                             if not request.user.is_authenticated:
                                 response_status = 403
-                                profile_error = "Sign in before saving a payment fee profile."
+                                profile_error = _("Sign in before saving a payment fee profile.")
                             elif not name_form.is_valid():
                                 response_status = 422
                                 profile_error = name_form.errors["profile_name"][0]
@@ -277,12 +282,14 @@ def payment_estimate_view(request: HttpRequest) -> HttpResponse:
                                         extra={"error_code": exc.__class__.__name__},
                                     )
                                     response_status = 503
-                                    profile_error = (
+                                    profile_error = _(
                                         "This estimate is still valid, but the fee profile "
                                         "could not be saved."
                                     )
                                 else:
-                                    profile_notice = f'Saved fee profile "{saved_profile.name}".'
+                                    profile_notice = _('Saved fee profile "%(name)s".') % {
+                                        "name": saved_profile.name
+                                    }
                                     selected_profile_name = saved_profile.name
 
                         component = {
@@ -334,10 +341,12 @@ def payment_estimate_view(request: HttpRequest) -> HttpResponse:
                                 estimate.destination_fixed_fee,
                                 minor_units=destination_currency.minor_units,
                             ),
-                            "effective_date": date_format(snapshot.effective_date, "j M Y"),
+                            "effective_date": date_format(
+                                snapshot.effective_date, "SHORT_DATE_FORMAT"
+                            ),
                             "provider": (
                                 ", ".join(key.upper() for key in snapshot.provider_keys)
-                                or "Provider attribution unavailable"
+                                or _("Provider attribution unavailable")
                             ),
                             "stale": snapshot.stale,
                         }
@@ -361,10 +370,10 @@ def payment_estimate_view(request: HttpRequest) -> HttpResponse:
                             snapshot.output_amount,
                             minor_units=destination_currency.minor_units,
                         ),
-                        "effective_date": date_format(snapshot.effective_date, "j M Y"),
+                        "effective_date": date_format(snapshot.effective_date, "SHORT_DATE_FORMAT"),
                         "provider": (
                             ", ".join(key.upper() for key in snapshot.provider_keys)
-                            or "Provider attribution unavailable"
+                            or _("Provider attribution unavailable")
                         ),
                         "stale": snapshot.stale,
                     }

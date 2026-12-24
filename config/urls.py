@@ -1,6 +1,7 @@
 """URL configuration for Cultural Currency Converter."""
 
 from django.conf import settings
+from django.conf.urls.i18n import i18n_patterns
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.contrib.sitemaps.views import sitemap
@@ -138,6 +139,7 @@ from apps.travel.views import (
 )
 from config.sitemaps import SITEMAPS
 
+# One address in every language: programs read these, or they hold no words.
 urlpatterns = [
     path("api/v1/", api_v1_root, name="api_v1_root"),
     path("api/v1/reference/", api_v1_reference, name="api_v1_reference"),
@@ -153,6 +155,26 @@ urlpatterns = [
         api_v1_product_identity,
         name="api_v1_product_identity",
     ),
+    # An hour old at most: the list is long and changes only when prices are reviewed.
+    path("sitemap.xml", cache_page(3600)(sitemap), {"sitemaps": SITEMAPS}, name="sitemap"),
+    path("robots.txt", robots_txt, name="robots_txt"),
+    path("favicon.ico", favicon, name="favicon"),
+    path("manifest.webmanifest", web_app_manifest, name="web_app_manifest"),
+    path("service-worker.js", service_worker, name="service_worker"),
+    path("offline/", offline_shell, name="offline_shell"),
+    path("health/live/", health_live, name="health_live"),
+    path("health/ready/", health_ready, name="health_ready"),
+    path("health/revision/", health_revision, name="health_revision"),
+    path("appearance/", set_appearance, name="appearance"),
+    path("security/csp-report/", csp_report, name="csp_report"),
+    path("admin/", admin.site.urls),
+    path("_design/shell/", shell_preview, name="shell_preview"),
+    path("_design/converter/", converter_preview, name="converter_preview"),
+    path("_design/rate-series/", rate_series_preview, name="rate_series_preview"),
+]
+
+# Pages for people. The default language keeps the short address.
+urlpatterns += i18n_patterns(
     path("", converter, name="converter"),
     path("say/", quick_phrase, name="quick_phrase"),
     path("destination/", destination_mode, name="destination_mode"),
@@ -394,23 +416,8 @@ urlpatterns = [
         name="clear_recent_conversions",
     ),
     path("accounts/", include("apps.accounts.urls")),
-    # An hour old at most: the list is long and changes only when prices are reviewed.
-    path("sitemap.xml", cache_page(3600)(sitemap), {"sitemaps": SITEMAPS}, name="sitemap"),
-    path("robots.txt", robots_txt, name="robots_txt"),
-    path("favicon.ico", favicon, name="favicon"),
-    path("manifest.webmanifest", web_app_manifest, name="web_app_manifest"),
-    path("service-worker.js", service_worker, name="service_worker"),
-    path("offline/", offline_shell, name="offline_shell"),
-    path("health/live/", health_live, name="health_live"),
-    path("health/ready/", health_ready, name="health_ready"),
-    path("health/revision/", health_revision, name="health_revision"),
-    path("appearance/", set_appearance, name="appearance"),
-    path("security/csp-report/", csp_report, name="csp_report"),
-    path("admin/", admin.site.urls),
-    path("_design/shell/", shell_preview, name="shell_preview"),
-    path("_design/converter/", converter_preview, name="converter_preview"),
-    path("_design/rate-series/", rate_series_preview, name="rate_series_preview"),
-]
+    prefix_default_language=False,
+)
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

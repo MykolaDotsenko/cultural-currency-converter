@@ -10,6 +10,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 
+from django.utils.translation import gettext as _
+
 from apps.countries.gallery_catalog import GALLERY_ROWS
 from apps.countries.photo_credits import commons_file_url
 
@@ -52,7 +54,10 @@ class CountryPhoto:
 
     @property
     def author_line(self) -> str:
-        return f"{self.creator}, {self.licence}, cropped"
+        return _("%(creator)s, %(licence)s, cropped") % {
+            "creator": self.creator,
+            "licence": self.licence,
+        }
 
     @property
     def topic_label(self) -> str:

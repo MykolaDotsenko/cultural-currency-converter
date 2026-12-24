@@ -1,3 +1,4 @@
+{% load i18n %}
 <div class="qa-offline-trip-control"
      data-offline-trip-control
      data-offline-trip-scenario-id="{{ scenario.pk }}"
@@ -7,28 +8,27 @@
      data-offline-trip-destination="{{ destination }}">
   <div class="qa-saved-section__heading">
     <div>
-      <h2 id="offline-trip-control-title">Take it offline</h2>
+      <h2 id="offline-trip-control-title">{% translate "Take it offline" %}</h2>
       <p>
-        Your budget, saved rate and local advice without internet. Nothing is stored on this
-        device until you choose Save trip for offline.
+        {% translate "Your budget, saved rate and local advice without internet. Nothing is stored on this device until you choose Save trip for offline." %}
       </p>
     </div>
     <div class="qa-saved-row__actions">
       <button class="qa-secondary-button"
               type="button"
               data-offline-trip-save
-              hidden>Save trip for offline</button>
+              hidden>{% translate "Save trip for offline" %}</button>
       <button class="qa-saved-row__text-action"
               type="button"
               data-offline-trip-remove
-              hidden>Remove offline copy</button>
+              hidden>{% translate "Remove offline copy" %}</button>
     </div>
   </div>
   <p class="qa-saved-row__meta"
      data-offline-trip-status
      data-storage-tone="neutral"
-     aria-live="polite">Checking this device…</p>
+     aria-live="polite">{% translate "Checking this device…" %}</p>
   <noscript>
-    <p class="qa-saved-row__meta">Saving in the app needs JavaScript. The file below works without it.</p>
+    <p class="qa-saved-row__meta">{% translate "Saving in the app needs JavaScript. The file below works without it." %}</p>
   </noscript>
 </div>

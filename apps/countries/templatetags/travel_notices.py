@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from django import template
 from django.utils.html import format_html
+from django.utils.translation import gettext as _
 
+from apps.common.data_text import local_text
 from apps.countries.travel_notice import travel_notice_for
 
 register = template.Library()
@@ -23,6 +25,7 @@ def travel_notice_line(country_code: str) -> str:
     if notice is None:
         return ""
     return format_html(
-        '<p class="qa-saved-row__meta"><strong>{}</strong> Read the travel advice first.</p>',
-        notice.title,
+        '<p class="qa-saved-row__meta"><strong>{}</strong> {}</p>',
+        local_text(notice.title),
+        _("Read the travel advice first."),
     )

@@ -8,6 +8,7 @@ from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.urls import reverse
 from django.utils.cache import patch_vary_headers
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from apps.exchange.ai.contextual import (
@@ -36,7 +37,7 @@ def budget_explanation_view(
         request,
         capability=BUDGET_AI_CAPABILITY,
         explanation_service_factory=explanation_service_factory,
-        surface_label="Budget interpretation",
+        surface_label=_("Budget interpretation"),
         back_url=reverse("converter"),
     )
 
@@ -51,7 +52,7 @@ def comparison_explanation_view(
         request,
         capability=COMPARISON_AI_CAPABILITY,
         explanation_service_factory=explanation_service_factory,
-        surface_label="Destination comparison",
+        surface_label=_("Destination comparison"),
         back_url=reverse("destination_comparison"),
     )
 
@@ -81,10 +82,10 @@ def _contextual_explanation_view(
     except GroundedPacketTokenError:
         response_status = 422
         explanation_error = {
-            "title": "This explanation request is no longer valid.",
+            "title": _("This explanation request is no longer valid."),
             "detail": (
-                f"Reopen the {surface_label.lower()} and choose one of its current "
-                "grounded questions."
+                _("Reopen the %(lower)s and choose one of its current grounded questions.")
+                % {"lower": surface_label.lower()}
             ),
         }
     else:
@@ -103,9 +104,10 @@ def _contextual_explanation_view(
         except ContextualExplanationError:
             response_status = 422
             explanation_error = {
-                "title": "This explanation question is not available.",
+                "title": _("This explanation question is not available."),
                 "detail": (
-                    f"Reopen the {surface_label.lower()} and choose one of its suggested questions."
+                    _("Reopen the %(lower)s and choose one of its suggested questions.")
+                    % {"lower": surface_label.lower()}
                 ),
             }
         else:

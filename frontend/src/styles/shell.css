@@ -735,22 +735,33 @@
 }
 
 @media (max-width: 30rem) {
+  /* With large text the links move under the name. Side by side they squeezed it to one letter. */
   .qa-shell__header .qa-shell__header-inner {
-    grid-template-columns: minmax(0, 1fr) auto;
+    display: flex;
+    flex-flow: row wrap;
     align-items: center;
+    justify-content: space-between;
     gap: var(--qa-space-1) var(--qa-space-3);
   }
 
   .qa-shell__header .qa-brand {
-    grid-column: 1;
-    grid-row: 1;
+    flex: 1 1 min-content;
+    min-inline-size: min-content;
+  }
+
+  .qa-shell__header .qa-brand > span:last-child {
+    overflow-wrap: normal;
+  }
+
+  .qa-shell__header .qa-primary-nav {
+    flex: 1 0 100%;
+    order: 3;
+    hyphens: auto;
   }
 
   .qa-shell__header .qa-header-actions {
     display: flex;
     width: auto;
-    grid-column: 2;
-    grid-row: 1;
     justify-content: flex-end;
     flex-wrap: wrap;
     gap: var(--qa-space-1) var(--qa-space-2);
@@ -765,8 +776,6 @@
   }
 
   .qa-primary-nav {
-    grid-column: 1 / -1;
-    grid-row: 2;
     gap: 0;
     justify-content: space-between;
   }

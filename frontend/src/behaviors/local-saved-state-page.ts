@@ -1,3 +1,5 @@
+import { localPath } from "../language";
+import { dateLocale, pageLanguage, t, tn } from "../messages";
 import { accountCurrencySyncAvailable, importLocalCurrenciesToAccount } from "./account-currencies";
 import { accountPlaceSyncAvailable, importLocalPlacesToAccount } from "./account-places";
 import {
@@ -13,11 +15,13 @@ import {
   writeState,
 } from "./local-saved-state-store";
 
-const WRITE_FAILURE_MESSAGE =
-  "Browser storage could not be updated. Your converter still works and no data was sent to the server.";
+const writeFailure = () =>
+  t(
+    "Browser storage could not be updated. Your converter still works and no data was sent to the server.",
+  );
 
 function countryLabel(code: string, name: string): string {
-  return name || code || "No country";
+  return name || code || t("No country");
 }
 
 function countrySummary(pair: PairContext): string {
@@ -27,8 +31,11 @@ function countrySummary(pair: PairContext): string {
   )}`;
 }
 
+/** English pages follow the browser, which knows the visitor's own date order. */
+const pageDates = () => (pageLanguage() === "en" ? undefined : dateLocale());
+
 function dateLabel(value: string): string {
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(pageDates(), {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -37,7 +44,7 @@ function dateLabel(value: string): string {
 }
 
 function savedAtLabel(value: string): string {
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(pageDates(), {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -50,9 +57,9 @@ function dayGroupLabel(value: string): string {
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const dayDifference = Math.round((today.getTime() - localDay.getTime()) / 86_400_000);
-  if (dayDifference === 0) return "Today";
-  if (dayDifference === 1) return "Yesterday";
-  return new Intl.DateTimeFormat(undefined, {
+  if (dayDifference === 0) return t("Today");
+  if (dayDifference === 1) return t("Yesterday");
+  return new Intl.DateTimeFormat(pageDates(), {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -142,7 +149,7 @@ function setEmptyState(
 }
 
 function persistAndRender(state: LocalPreferencesV1, successMessage: string): void {
-  renderSavedPage(writeState(state) ? successMessage : WRITE_FAILURE_MESSAGE);
+  renderSavedPage(writeState(state) ? successMessage : writeFailure());
 }
 
 function currencyConverterUrl(
@@ -177,7 +184,7 @@ function renderCurrencies(
 
   list.replaceChildren();
   empty.removeAttribute("data-local-pending");
-  empty.textContent = "No saved currencies yet.";
+  empty.textContent = t("No saved currencies yet.");
   empty.hidden = state.currencies.length > 0;
 
   for (const currency of state.currencies) {
@@ -188,28 +195,28 @@ function renderCurrencies(
     const copy = document.createElement("div");
     copy.className = "qa-saved-row__copy";
     const title = document.createElement("h3");
-    title.textContent = `${currency.code} · ${currency.name || "Currency"}`;
+    title.textContent = `${currency.code} · ${currency.name || t("Currency")}`;
     const meta = document.createElement("p");
     meta.className = "qa-saved-row__meta";
-    meta.textContent = `Saved ${savedAtLabel(currency.savedAt)}`;
+    meta.textContent = t("Saved {date}", { date: savedAtLabel(currency.savedAt) });
     copy.append(title, meta);
 
     const actions = document.createElement("div");
     actions.className = "qa-saved-row__actions";
     actions.append(
       actionLink(
-        "Use as source",
+        t("Use as source"),
         currencyConverterUrl(converterUrl, currency.code, "source"),
-        `Use ${currency.code} as source currency`,
+        t("Use {code} as source currency", { code: currency.code }),
         "primary",
       ),
       actionLink(
-        "Use as destination",
+        t("Use as destination"),
         currencyConverterUrl(converterUrl, currency.code, "destination"),
-        `Use ${currency.code} as destination currency`,
+        t("Use {code} as destination currency", { code: currency.code }),
       ),
       actionButton(
-        "Remove",
+        t("Remove"),
         () => {
           const read = readState();
           persistAndRender(
@@ -217,10 +224,10 @@ function renderCurrencies(
               ...read.state,
               currencies: read.state.currencies.filter((item) => item.code !== currency.code),
             },
-            `${currency.code} removed from this browser.`,
+            t("{code} removed from this browser.", { code: currency.code }),
           );
         },
-        `Remove saved currency: ${currency.code}`,
+        t("Remove saved currency: {code}", { code: currency.code }),
       ),
     );
     article.append(copy, actions);
@@ -242,8 +249,8 @@ function renderFavourites(
   empty.removeAttribute("data-local-pending");
   setEmptyState(
     empty,
-    "No saved pairs yet. Save one after a conversion.",
-    "Convert a pair",
+    t("No saved pairs yet. Save one after a conversion."),
+    t("Convert a pair"),
     converterUrl,
   );
   empty.hidden = state.favourites.length > 0;
@@ -261,51 +268,56 @@ function renderFavourites(
     countries.textContent = countrySummary(favourite);
     const meta = document.createElement("p");
     meta.className = "qa-saved-row__meta";
-    meta.textContent = `Saved ${savedAtLabel(favourite.savedAt)}`;
+    meta.textContent = t("Saved {date}", { date: savedAtLabel(favourite.savedAt) });
     copy.append(title, countries, meta);
 
     const actions = document.createElement("div");
     actions.className = "qa-saved-row__actions";
-    const pairActionName = `${favourite.sourceCurrency} to ${favourite.destinationCurrency}`;
+    const pairActionName = t("{source} to {destination}", {
+      source: favourite.sourceCurrency,
+      destination: favourite.destinationCurrency,
+    });
     actions.append(
       actionLink(
-        "Use pair",
+        t("Use pair"),
         linkForPair(converterUrl, favourite),
-        `Use pair: ${pairActionName}`,
+        t("Use pair: {pair}", { pair: pairActionName }),
         "primary",
       ),
       ...(favourite.destinationCountry
         ? [
             actionLink(
-              "Compare",
+              t("Compare"),
               destinationComparisonUrl(
-                page.dataset.comparisonUrl ?? "/compare/",
+                page.dataset.comparisonUrl ?? localPath("/compare/"),
                 favourite.destinationCountry,
               ),
-              `Compare destination: ${countryLabel(
-                favourite.destinationCountry,
-                favourite.destinationCountryName,
-              )}`,
+              t("Compare destination: {country}", {
+                country: countryLabel(
+                  favourite.destinationCountry,
+                  favourite.destinationCountryName,
+                ),
+              }),
             ),
           ]
         : []),
       actionLink(
-        "Reverse pair",
+        t("Reverse pair"),
         linkForPair(converterUrl, favourite, { swap: true }),
-        `Reverse pair: ${pairActionName}`,
+        t("Reverse pair: {pair}", { pair: pairActionName }),
         "tertiary",
       ),
       actionButton(
-        "Remove",
+        t("Remove"),
         () => {
           const read = readState();
           const next = {
             ...read.state,
             favourites: read.state.favourites.filter((item) => item.id !== favourite.id),
           };
-          persistAndRender(next, "Removed from saved.");
+          persistAndRender(next, t("Removed from saved."));
         },
-        `Remove saved pair: ${pairActionName}`,
+        t("Remove saved pair: {pair}", { pair: pairActionName }),
       ),
     );
     article.append(copy, actions);
@@ -357,9 +369,9 @@ function renderPlaces(
   empty.removeAttribute("data-local-pending");
   setEmptyState(
     empty,
-    "No saved places yet. Save a country or city from Explore.",
-    "Explore destinations",
-    page.dataset.exploreUrl ?? "/explore/",
+    t("No saved places yet. Save a country or city from Explore."),
+    t("Explore destinations"),
+    page.dataset.exploreUrl ?? localPath("/explore/"),
   );
   empty.hidden = state.places.length > 0;
 
@@ -372,56 +384,64 @@ function renderPlaces(
     copy.className = "qa-saved-row__copy";
     const kicker = document.createElement("p");
     kicker.className = "qa-foundation-kicker";
-    kicker.textContent = place.citySlug ? "City" : "Country";
+    kicker.textContent = place.citySlug ? t("City") : t("Country");
     const title = document.createElement("h3");
     title.textContent = placeLabel(place);
     const meta = document.createElement("p");
     meta.className = "qa-saved-row__meta";
-    meta.textContent = `${place.currencyCode} · Saved ${savedAtLabel(place.savedAt)}`;
+    meta.textContent = t("{code} · Saved {date}", {
+      code: place.currencyCode,
+      date: savedAtLabel(place.savedAt),
+    });
     copy.append(kicker, title, meta);
 
     const actions = document.createElement("div");
     actions.className = "qa-saved-row__actions";
     actions.append(
       actionLink(
-        "Convert",
+        t("Convert"),
         placeConverterUrl(converterUrl, place),
-        `Convert for ${placeLabel(place)}`,
+        t("Convert for {place}", { place: placeLabel(place) }),
         "primary",
       ),
       actionLink(
-        "Compare",
+        t("Compare"),
         destinationComparisonUrl(comparisonUrl, place.token),
-        `Compare destination: ${placeLabel(place)}`,
+        t("Compare destination: {place}", { place: placeLabel(place) }),
       ),
       actionLink(
-        "Plan",
-        destinationPlanUrl(page.dataset.destinationModeUrl ?? "/destination/", place.token),
-        `Plan destination: ${placeLabel(place)}`,
+        t("Plan"),
+        destinationPlanUrl(
+          page.dataset.destinationModeUrl ?? localPath("/destination/"),
+          place.token,
+        ),
+        t("Plan destination: {place}", { place: placeLabel(place) }),
       ),
     );
     if (place.citySlug) {
       actions.append(
         actionLink(
-          "City profile",
-          `/city/${encodeURIComponent(place.countryCode)}/${encodeURIComponent(place.citySlug)}/`,
-          `Open city profile: ${placeLabel(place)}`,
+          t("City profile"),
+          localPath(
+            `/city/${encodeURIComponent(place.countryCode)}/${encodeURIComponent(place.citySlug)}/`,
+          ),
+          t("Open city profile: {place}", { place: placeLabel(place) }),
           "tertiary",
         ),
       );
     }
     actions.append(
       actionButton(
-        "Remove",
+        t("Remove"),
         () => {
           const read = readState();
           const next = {
             ...read.state,
             places: read.state.places.filter((item) => item.token !== place.token),
           };
-          persistAndRender(next, "Place removed from this browser.");
+          persistAndRender(next, t("Place removed from this browser."));
         },
-        `Remove saved place: ${placeLabel(place)}`,
+        t("Remove saved place: {place}", { place: placeLabel(place) }),
       ),
     );
     article.append(copy, actions);
@@ -431,9 +451,9 @@ function renderPlaces(
 
 function recentMeta(recent: RecentConversion): string {
   if (recent.rateMode === "historical") {
-    return `Past rate of ${dateLabel(recent.effectiveDate)}`;
+    return t("Past rate of {date}", { date: dateLabel(recent.effectiveDate) });
   }
-  return `Rate of ${dateLabel(recent.effectiveDate)}`;
+  return t("Rate of {date}", { date: dateLabel(recent.effectiveDate) });
 }
 
 function renderRecents(page: HTMLElement, state: LocalPreferencesV1, converterUrl: string): void {
@@ -443,7 +463,7 @@ function renderRecents(page: HTMLElement, state: LocalPreferencesV1, converterUr
 
   list.replaceChildren();
   empty.removeAttribute("data-local-pending");
-  setEmptyState(empty, "No recent conversions yet.", "Start a conversion", converterUrl);
+  setEmptyState(empty, t("No recent conversions yet."), t("Start a conversion"), converterUrl);
   empty.hidden = state.recent.length > 0;
   let activeDay = "";
 
@@ -474,67 +494,71 @@ function renderRecents(page: HTMLElement, state: LocalPreferencesV1, converterUr
 
     const actions = document.createElement("div");
     actions.className = "qa-saved-row__actions";
-    const conversionActionName = `${recent.amount} ${recent.sourceCurrency} to ${recent.destinationCurrency}`;
+    const conversionActionName = t("{amount} {source} to {destination}", {
+      amount: recent.amount,
+      source: recent.sourceCurrency,
+      destination: recent.destinationCurrency,
+    });
     actions.append(
       actionLink(
-        "Repeat",
+        t("Repeat"),
         linkForPair(converterUrl, recent, {
           amount: recent.amount,
           rateMode: recent.rateMode,
           requestedDate: recent.requestedDate,
         }),
-        `Repeat conversion: ${conversionActionName}`,
+        t("Repeat conversion: {conversion}", { conversion: conversionActionName }),
         "primary",
       ),
       ...(recent.destinationCountry
         ? [
             actionLink(
-              "Compare",
+              t("Compare"),
               destinationComparisonUrl(
-                page.dataset.comparisonUrl ?? "/compare/",
+                page.dataset.comparisonUrl ?? localPath("/compare/"),
                 recent.destinationCountry,
               ),
-              `Compare destination: ${countryLabel(
-                recent.destinationCountry,
-                recent.destinationCountryName,
-              )}`,
+              t("Compare destination: {country}", {
+                country: countryLabel(recent.destinationCountry, recent.destinationCountryName),
+              }),
             ),
             actionLink(
-              "Plan again",
+              t("Plan again"),
               destinationPlanUrl(
-                page.dataset.destinationModeUrl ?? "/destination/",
+                page.dataset.destinationModeUrl ?? localPath("/destination/"),
                 recent.destinationCountry,
                 recent,
               ),
-              `Plan destination from ${recent.amount} ${recent.sourceCurrency} to ${countryLabel(
-                recent.destinationCountry,
-                recent.destinationCountryName,
-              )}`,
+              t("Plan destination from {amount} {source} to {country}", {
+                amount: recent.amount,
+                source: recent.sourceCurrency,
+                country: countryLabel(recent.destinationCountry, recent.destinationCountryName),
+              }),
             ),
           ]
         : []),
       actionLink(
-        "Swap",
+        t("Swap"),
         linkForPair(converterUrl, recent, {
           amount: recent.amount,
           rateMode: recent.rateMode,
           requestedDate: recent.requestedDate,
           swap: true,
         }),
-        `Swap conversion: ${conversionActionName}`,
+        t("Swap conversion: {conversion}", { conversion: conversionActionName }),
         "tertiary",
       ),
       actionButton(
-        "Remove",
+        t("Remove"),
         () => {
           const read = readState();
           const next = {
             ...read.state,
             recent: read.state.recent.filter((item) => item.id !== recent.id),
           };
-          persistAndRender(next, "Recent conversion removed.");
+          persistAndRender(next, t("Recent conversion removed."));
         },
-        `Remove recent conversion: ${conversionActionName}`,
+        t("Remove recent conversion: {conversion}", { conversion: conversionActionName }),
       ),
     );
     article.append(copy, actions);
@@ -556,18 +580,26 @@ function setStorageStatus(page: HTMLElement, read: ReadResult, overrideMessage =
     status.dataset.storageTone = "warning";
     status.setAttribute("aria-live", "polite");
     status.textContent = accountMode
-      ? "Account data remains available. Browser storage is unavailable, so browser-only history is disabled."
-      : "Browser storage is unavailable. Saved pairs and recent history are disabled; conversion still works.";
+      ? t(
+          "Account data remains available. Browser storage is unavailable, so browser-only history is disabled.",
+        )
+      : t(
+          "Browser storage is unavailable. Saved pairs and recent history are disabled; conversion still works.",
+        );
   } else if (read.status === "recovered") {
     status.dataset.storageTone = "warning";
     status.setAttribute("aria-live", "polite");
     status.textContent = accountMode
-      ? "Account data remains available. Some browser-only recent history was unreadable and has been ignored."
-      : "Some local saved data was unreadable or outdated and has been ignored. Nothing was sent to the server.";
+      ? t(
+          "Account data remains available. Some browser-only recent history was unreadable and has been ignored.",
+        )
+      : t(
+          "Some local saved data was unreadable or outdated and has been ignored. Nothing was sent to the server.",
+        );
   } else {
     status.dataset.storageTone = "neutral";
     status.setAttribute("aria-live", "off");
-    status.textContent = "Saved items are ready.";
+    status.textContent = t("Saved items are ready.");
   }
 }
 
@@ -592,7 +624,7 @@ function renderSavedPage(overrideMessage = ""): void {
 
   const read = readState();
   const converterUrl = page.dataset.converterUrl ?? "/";
-  const comparisonUrl = page.dataset.comparisonUrl ?? "/compare/";
+  const comparisonUrl = page.dataset.comparisonUrl ?? localPath("/compare/");
   setStorageStatus(page, read, overrideMessage);
 
   const clearCurrencies = page.querySelector<HTMLButtonElement>("[data-clear-currencies]");
@@ -622,7 +654,11 @@ function renderSavedPage(overrideMessage = ""): void {
   }
   if (importCurrencySummary && read.state.currencies.length > 0) {
     const count = read.state.currencies.length;
-    importCurrencySummary.textContent = `${count} ${count === 1 ? "currency is" : "currencies are"} kept only in this browser until you move ${count === 1 ? "it" : "them"}.`;
+    importCurrencySummary.textContent = tn(
+      count,
+      "{count} currency is kept only in this browser until you move it.",
+      "{count} currencies are kept only in this browser until you move them.",
+    );
   }
   if (clearFavourites) {
     const canClearFavourites = !unavailable && read.state.favourites.length > 0;
@@ -645,7 +681,11 @@ function renderSavedPage(overrideMessage = ""): void {
   }
   if (importSummary && read.state.places.length > 0) {
     const count = read.state.places.length;
-    importSummary.textContent = `${count} ${count === 1 ? "place is" : "places are"} kept only in this browser until you move ${count === 1 ? "it" : "them"}.`;
+    importSummary.textContent = tn(
+      count,
+      "{count} place is kept only in this browser until you move it.",
+      "{count} places are kept only in this browser until you move them.",
+    );
   }
   if (clearRecents) {
     const canClearRecents = !unavailable && read.state.recent.length > 0;
@@ -683,14 +723,17 @@ export function wireSavedPage(): void {
         });
         if (!normalized) return;
         if (read.state.currencies.some((item) => item.code === normalized.code)) {
-          renderSavedPage(`${normalized.code} is already saved in this browser.`);
+          renderSavedPage(t("{code} is already saved in this browser.", { code: normalized.code }));
           return;
         }
         const toggled = toggleCurrencyInState(read.state, {
           code: normalized.code,
           name: normalized.name,
         });
-        persistAndRender(toggled.state, `${normalized.code} saved in this browser.`);
+        persistAndRender(
+          toggled.state,
+          t("{code} saved in this browser.", { code: normalized.code }),
+        );
       });
     page
       .querySelector<HTMLButtonElement>("[data-clear-currencies]")
@@ -699,7 +742,7 @@ export function wireSavedPage(): void {
         if (read.status === "unavailable") return renderSavedPage();
         persistAndRender(
           { ...read.state, currencies: [] },
-          "Saved currencies cleared from this browser.",
+          t("Saved currencies cleared from this browser."),
         );
       });
     page
@@ -709,7 +752,7 @@ export function wireSavedPage(): void {
         const status = page.querySelector<HTMLElement>("[data-local-currency-migration-status]");
         button.disabled = true;
         if (status) {
-          status.textContent = "Moving currencies to your account…";
+          status.textContent = t("Moving currencies to your account…");
           status.setAttribute("aria-live", "polite");
         }
         try {
@@ -717,10 +760,16 @@ export function wireSavedPage(): void {
           if (status) {
             status.textContent =
               result.importedCount === 0
-                ? "There was nothing to move."
+                ? t("There was nothing to move.")
                 : result.localCleanupSucceeded
-                  ? `Moved ${result.importedCount} ${result.importedCount === 1 ? "currency" : "currencies"} to your account.`
-                  : "Currencies were saved to your account, but the browser copies could not be cleared.";
+                  ? tn(
+                      result.importedCount,
+                      "Moved {count} currency to your account.",
+                      "Moved {count} currencies to your account.",
+                    )
+                  : t(
+                      "Currencies were saved to your account, but the browser copies could not be cleared.",
+                    );
           }
           if (result.importedCount > 0 && result.localCleanupSucceeded) {
             window.location.reload();
@@ -728,8 +777,9 @@ export function wireSavedPage(): void {
           }
         } catch {
           if (status) {
-            status.textContent =
-              "That did not work. Your currencies are still in this browser; try again.";
+            status.textContent = t(
+              "That did not work. Your currencies are still in this browser; try again.",
+            );
           }
         }
         renderSavedPage();
@@ -741,21 +791,21 @@ export function wireSavedPage(): void {
         if (read.status === "unavailable") return renderSavedPage();
         persistAndRender(
           { ...read.state, favourites: [] },
-          "Saved pairs cleared from this browser.",
+          t("Saved pairs cleared from this browser."),
         );
       });
     page.querySelector<HTMLButtonElement>("[data-clear-places]")?.addEventListener("click", () => {
       const read = readState();
       if (read.status === "unavailable") return renderSavedPage();
-      persistAndRender({ ...read.state, places: [] }, "Saved places cleared from this browser.");
+      persistAndRender({ ...read.state, places: [] }, t("Saved places cleared from this browser."));
     });
     page.querySelector<HTMLButtonElement>("[data-clear-recents]")?.addEventListener("click", () => {
       const read = readState();
       if (read.status === "unavailable") return renderSavedPage();
       const message =
         page.dataset.accountMode === "true"
-          ? "Recent conversions cleared from this browser."
-          : "Recent history cleared from this browser.";
+          ? t("Recent conversions cleared from this browser.")
+          : t("Recent history cleared from this browser.");
       persistAndRender({ ...read.state, recent: [] }, message);
     });
     page
@@ -765,7 +815,7 @@ export function wireSavedPage(): void {
         const status = page.querySelector<HTMLElement>("[data-local-place-migration-status]");
         button.disabled = true;
         if (status) {
-          status.textContent = "Moving places to your account…";
+          status.textContent = t("Moving places to your account…");
           status.setAttribute("aria-live", "polite");
         }
 
@@ -774,10 +824,16 @@ export function wireSavedPage(): void {
           if (status) {
             status.textContent =
               result.importedCount === 0
-                ? "There was nothing to move."
+                ? t("There was nothing to move.")
                 : result.localCleanupSucceeded
-                  ? `Moved ${result.importedCount} place${result.importedCount === 1 ? "" : "s"} to your account.`
-                  : "Places were saved to your account, but the browser copies could not be cleared.";
+                  ? tn(
+                      result.importedCount,
+                      "Moved {count} place to your account.",
+                      "Moved {count} places to your account.",
+                    )
+                  : t(
+                      "Places were saved to your account, but the browser copies could not be cleared.",
+                    );
           }
           if (result.importedCount > 0 && result.localCleanupSucceeded) {
             window.location.reload();
@@ -785,8 +841,9 @@ export function wireSavedPage(): void {
           }
         } catch {
           if (status) {
-            status.textContent =
-              "That did not work. Your places are still in this browser; try again.";
+            status.textContent = t(
+              "That did not work. Your places are still in this browser; try again.",
+            );
           }
         }
         renderSavedPage();

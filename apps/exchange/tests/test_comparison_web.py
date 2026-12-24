@@ -642,7 +642,7 @@ def test_comparison_frontend_exposes_full_backend_context_contract(
     assert body.count(b"Local prices and payment advice as of") == 2
     assert b"City price" in body
     assert b"Whole country" in body
-    assert b"Curated factual" in body
+    assert b"Checked fact" in body
     assert b"High confidence" in body
     assert body.count(b"Open conversion") == 2
     assert body.count(b"Build budget") == 2

@@ -1,20 +1,27 @@
+{% load i18n %}
 <dialog class="qa-picker-dialog"
         data-picker-dialog="{{ side }}"
         aria-labelledby="{{ side }}-picker-title">
   <div class="qa-picker-dialog__panel">
     <div class="qa-picker-dialog__header">
       <div>
-        <p class="qa-foundation-kicker">Search</p>
-        <h2 id="{{ side }}-picker-title">Choose {{ role_label }} country or currency</h2>
+        <p class="qa-foundation-kicker">{% translate "Search" %}</p>
+        <h2 id="{{ side }}-picker-title">
+          {% if side == "source" %}
+            {% translate "Choose source country or currency" %}
+          {% else %}
+            {% translate "Choose destination country or currency" %}
+          {% endif %}
+        </h2>
       </div>
       <button class="qa-picker-dialog__close"
               type="button"
               data-picker-close="{{ side }}"
-              aria-label="Close {{ role_label }} picker">Close</button>
+              aria-label="{% if side == "source" %}{% translate "Close source picker" %}{% else %}{% translate "Close destination picker" %}{% endif %}">{% translate "Close" %}</button>
     </div>
     <div class="qa-field">
       <label class="qa-field__label" for="{{ side }}-picker-search">
-        Search by country, currency name or code
+        {% translate "Search by country, currency name or code" %}
       </label>
       <input class="qa-picker-search"
              id="{{ side }}-picker-search"
@@ -38,7 +45,7 @@
     <div id="{{ side }}-picker-results"
          class="qa-picker-results"
          data-picker-results="{{ side }}">
-      <p class="qa-picker-results__hint">Start typing, or focus the search field to see options.</p>
+      <p class="qa-picker-results__hint">{% translate "Start typing, or focus the search field to see options." %}</p>
     </div>
   </div>
 </dialog>

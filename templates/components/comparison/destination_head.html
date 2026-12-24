@@ -1,18 +1,22 @@
-{% load engraving %}
+{% load country_names engraving i18n %}
 <div class="qa-compare-place" data-compare-place>
   {% if side.scene %}
     {% include "components/country/landmark_cover.html" with scene=side.scene modifier="side" sizes="(min-width: 44rem) 38rem, 100vw" %}
   {% endif %}
   <div class="qa-note-plate" data-country-theme="{{ side.theme }}">
     {% engraving side.currency_code "note" %}
-    <h3 class="qa-compare-place__name">{{ side.destination_name }}</h3>
+    <h3 class="qa-compare-place__name">{{ side.destination_name|local_name }}</h3>
     <p class="qa-compare-place__amount">
       {{ side.converted_amount }} <span>{{ side.currency_code }}</span>
     </p>
     {% if comparison.duration_days > 1 or comparison.travelers > 1 %}
       <p class="qa-compare-place__daily">
-        {{ side.budget.daily_budget_per_person }} {{ side.currency_code }} a day
-        {% if comparison.travelers > 1 %}for each person{% endif %}
+        {% blocktranslate trimmed with daily_budget_per_person=side.budget.daily_budget_per_person currency_code=side.currency_code %}
+          {{ daily_budget_per_person }} {{ currency_code }} a day
+        {% endblocktranslate %}
+        {% if comparison.travelers > 1 %}
+          {% translate "for each person" %}
+        {% endif %}
       </p>
     {% endif %}
   </div>

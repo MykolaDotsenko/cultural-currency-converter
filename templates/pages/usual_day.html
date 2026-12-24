@@ -1,14 +1,22 @@
 {% extends "base.html" %}
-{% load country_names vite %}
+{% load country_names i18n vite %}
 {% block title %}
-  {% if usual_day %}Your usual day in {{ usual_day.home.name }} and {{ usual_day.there.name }} · Cultural Currency{% else %}Your usual day, there · Cultural Currency{% endif %}
+  {% if usual_day %}
+    {% blocktranslate trimmed with in_name=usual_day.home.name|in_place name_2=usual_day.there.name|local_name %}
+      Your usual day {{ in_name }} and {{ name_2 }} · Cultural Currency
+    {% endblocktranslate %}
+  {% else %}
+    {% translate "Your usual day, there · Cultural Currency" %}
+  {% endif %}
 {% endblock %}
 {% block head_meta %}
   <meta name="description"
-        content="Count your coffees, meals out and rides, and see what the same ordinary day costs in another city.">
+        content="{% translate 'Count your coffees, meals out and rides, and see what the same ordinary day costs in another city.' %}">
   {% if usual_day %}
-    <meta property="og:title"
-          content="The same ordinary day: {{ usual_day.home.total }} in {{ usual_day.home.name }}, {{ usual_day.there.total }} in {{ usual_day.there.name }}">
+    {% blocktranslate trimmed with total=usual_day.home.total in_name=usual_day.home.name|in_place total_2=usual_day.there.total in_name_2=usual_day.there.name|in_place asvar meta_og_title %}
+      The same ordinary day: {{ total }} {{ in_name }}, {{ total_2 }} {{ in_name_2 }}
+    {% endblocktranslate %}
+    <meta property="og:title" content="{{ meta_og_title }}">
     <meta property="og:description" content="{{ usual_day.day|capfirst }}.">
   {% endif %}
   <meta property="og:type" content="website">
@@ -18,24 +26,26 @@
 {% block content %}
   <p id="usual-day-status" class="qa-visually-hidden" role="status">
     {% if usual_day %}
-      {{ usual_day.day|capfirst }}: {{ usual_day.home.total }} in {{ usual_day.home.name }}, {{ usual_day.there.total }} in {{ usual_day.there.name }}.
+      {% blocktranslate trimmed with day=usual_day.day|capfirst total=usual_day.home.total in_name=usual_day.home.name|in_place total_2=usual_day.there.total in_name_2=usual_day.there.name|in_place %}
+        {{ day }}: {{ total }} {{ in_name }}, {{ total_2 }} {{ in_name_2 }}.
+      {% endblocktranslate %}
     {% endif %}
   </p>
   <div id="usual-day-view" class="qa-day">
     <header class="qa-day__intro">
-      <h1 id="usual-day-title">Your usual day, there</h1>
-      <p class="qa-foundation-lede">Count what you really buy on an ordinary day. We price the same day in both cities.</p>
+      <h1 id="usual-day-title">{% translate "Your usual day, there" %}</h1>
+      <p class="qa-foundation-lede">{% translate "Count what you really buy on an ordinary day. We price the same day in both cities." %}</p>
     </header>
     {% if not ready %}
       {% url 'explore' as explore_url %}
-      {% include "components/product_state.html" with state="unavailable" label="Prices unavailable" title="City prices are not available right now." detail="This page needs reviewed prices for at least two cities." action_href=explore_url action_label="Go to Explore" %}
+      {% include "components/product_state.html" with state="unavailable" label=_("Prices unavailable") title=_("City prices are not available right now.") detail=_("This page needs reviewed prices for at least two cities.") action_href=explore_url action_label=_("Go to Explore") %}
     {% else %}
       {% if usual_day %}
         <section class="qa-day__result" aria-labelledby="usual-day-sum-title">
           <h2 id="usual-day-sum-title" class="qa-day__heading">{{ usual_day.day|capfirst }}</h2>
           <div class="qa-day__pair">
-            {% include "components/exchange/usual_day_place.html" with place=usual_day.home heading="At home in" %}
-            {% include "components/exchange/usual_day_place.html" with place=usual_day.there heading="The same day in" %}
+            {% include "components/exchange/usual_day_place.html" with place=usual_day.home is_home=True %}
+            {% include "components/exchange/usual_day_place.html" with place=usual_day.there is_home=False %}
           </div>
           <p class="qa-day__difference">{{ usual_day.there.difference }}</p>
         </section>
@@ -58,7 +68,7 @@
           <div class="qa-inline-alert qa-inline-alert--error"
                id="usual-day-errors"
                role="alert">
-            <h2>Check your day</h2>
+            <h2>{% translate "Check your day" %}</h2>
             <ul>
               {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
               {% for field in form %}
@@ -76,7 +86,7 @@
                 type="submit"
                 tabindex="-1"
                 aria-hidden="true"></button>
-        <h2 class="qa-day__heading">Make it your day</h2>
+        <h2 class="qa-day__heading">{% translate "Make it your day" %}</h2>
         <div class="qa-day__counters">
           {% for counter in form.counters %}
             {% include "components/exchange/stepper.html" %}
@@ -91,10 +101,14 @@
             <span class="qa-field__label">{{ form.there.label }}</span>
             {{ form.there }}
           </label>
-          <button class="qa-primary-button" type="submit">Price my day</button>
+          <button class="qa-primary-button" type="submit">{% translate "Price my day" %}</button>
         </div>
         <details class="qa-day__more" {% if usual_day.also %}open{% endif %}>
-          <summary>Add more cities, up to {{ form.MAX_ALSO }}</summary>
+          <summary>
+            {% blocktranslate trimmed with MAX_ALSO=form.MAX_ALSO %}
+              Add more cities, up to {{ MAX_ALSO }}
+            {% endblocktranslate %}
+          </summary>
           <fieldset>
             <legend class="qa-visually-hidden">{{ form.also.label }}</legend>
             {{ form.also }}
@@ -102,18 +116,19 @@
         </details>
       </form>
       {% if usual_day %}
-        <section class="qa-day__result" aria-label="Your day line by line">
+        <section class="qa-day__result"
+                 aria-label="{% translate 'Your day line by line' %}">
           <div class="qa-day__table"
                tabindex="0"
                role="region"
-               aria-label="Your day, line by line">
+               aria-label="{% translate 'Your day, line by line' %}">
             <table class="qa-day__lines">
-              <caption class="qa-visually-hidden">What the day is made of</caption>
+              <caption class="qa-visually-hidden">{% translate "What the day is made of" %}</caption>
               <thead>
                 <tr>
-                  <th scope="col">Your day</th>
-                  <th scope="col">{{ usual_day.home.name }}</th>
-                  <th scope="col">{{ usual_day.there.name }}</th>
+                  <th scope="col">{% translate "Your day" %}</th>
+                  <th scope="col">{{ usual_day.home.name|local_name }}</th>
+                  <th scope="col">{{ usual_day.there.name|local_name }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -132,26 +147,34 @@
           </div>
           {% for missing in usual_day.left_out %}
             <p class="qa-day__note">
-              {{ missing.item|capfirst }} are left out everywhere: we have no checked price in {{ missing.cities }} yet.
+              {% blocktranslate trimmed with item=missing.item|capfirst cities=missing.cities %}
+                {{ item }} are left out everywhere: we have no checked price in {{ cities }} yet.
+              {% endblocktranslate %}
             </p>
           {% endfor %}
           {% if usual_day.also %}
-            <h2 class="qa-day__heading">The same day in your other cities</h2>
+            <h2 class="qa-day__heading">{% translate "The same day in your other cities" %}</h2>
             <ul class="qa-day__also">
               {% for place in usual_day.also %}
                 <li data-country-theme="{{ place.theme }}">
-                  <h3>{{ place.name }}</h3>
+                  <h3>{{ place.name|local_name }}</h3>
                   <p class="qa-day__also-total">{{ place.total }}</p>
-                  {% if place.local_total %}<p>{{ place.local_total }} there</p>{% endif %}
+                  {% if place.local_total %}
+                    <p>
+                      {% blocktranslate trimmed with local_total=place.local_total %}
+                        {{ local_total }} there
+                      {% endblocktranslate %}
+                    </p>
+                  {% endif %}
                   <p>{{ place.difference }}</p>
-                  <a href="{{ place.beside_url }}">See it line by line</a>
+                  <a href="{{ place.beside_url }}">{% translate "See it line by line" %}</a>
                 </li>
               {% endfor %}
             </ul>
           {% endif %}
           <div class="qa-day__actions">
             {% with day=usual_day %}
-              {% include "components/share_actions.html" with share_title="My usual day, there" share_text=day.day|capfirst picture_url=day.picture_url picture_name="my-usual-day.jpg" %}
+              {% include "components/share_actions.html" with share_title=_("My usual day, there") share_text=day.day|capfirst picture_url=day.picture_url picture_name="my-usual-day.jpg" %}
             {% endwith %}
             {% if user.is_authenticated %}
               <form method="post" action="{% url 'save_usual_day' %}">
@@ -161,23 +184,28 @@
                 {% for key, count in usual_day.counts.items %}
                   <input type="hidden" name="{{ key }}" value="{{ count }}">
                 {% endfor %}
-                <button class="qa-secondary-button" type="submit">Save my day to my account</button>
+                <button class="qa-secondary-button"
+                        type="submit">{% translate "Save my day to my account" %}</button>
               </form>
             {% endif %}
           </div>
           <p class="qa-day__note" data-usual-day-memory hidden>
-            This browser remembers your day.
-            <button type="button" class="qa-text-button" data-usual-day-forget>Forget it</button>
+            {% translate "This browser remembers your day." %}
+            <button type="button"
+                    class="qa-text-button"
+                    data-usual-day-forget>{% translate "Forget it" %}</button>
           </p>
           <details class="qa-tool-panel">
-            <summary class="qa-tool-panel__toggle">Where these prices come from</summary>
+            <summary class="qa-tool-panel__toggle">{% translate "Where these prices come from" %}</summary>
             <p>
-              Each sum runs from the lowest to the highest reviewed price. It covers only what you counted:
-              no hotel, rent or shopping. A taxi ride is 5 km in the daytime. A bag of basic groceries is a litre of milk, a loaf of bread,
-              a kilo of rice and 12 eggs.
+              {% translate "Each sum runs from the lowest to the highest reviewed price. It covers only what you counted: no hotel, rent or shopping. A taxi ride is 5 km in the daytime. A bag of basic groceries is a litre of milk, a loaf of bread, a kilo of rice and 12 eggs." %}
             </p>
             {% for rate in usual_day.rates %}
-              <p>{{ rate.pair }}: reference rate of {{ rate.date }}, {{ rate.source }}. Your bank may use another.</p>
+              <p>
+                {% blocktranslate trimmed with pair=rate.pair date=rate.date source=rate.source %}
+                  {{ pair }}: reference rate of {{ date }}, {{ source }}. Your bank may use another.
+                {% endblocktranslate %}
+              </p>
             {% endfor %}
             <div class="qa-day__sources">
               {% include "components/culture/price_list.html" with groups=usual_day.price_groups %}
@@ -185,7 +213,7 @@
           </details>
         </section>
       {% elif not form.errors %}
-        <p class="qa-day__note">These cities share no reviewed price for what you counted. Add something else or choose another city.</p>
+        <p class="qa-day__note">{% translate "These cities share no reviewed price for what you counted. Add something else or choose another city." %}</p>
       {% endif %}
     {% endif %}
   </div>

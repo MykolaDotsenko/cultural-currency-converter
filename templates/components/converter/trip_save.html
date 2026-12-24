@@ -1,16 +1,18 @@
+{% load country_names i18n %}
 {% with trip_save=result_component.trip_save %}
   <section class="qa-trip-save-entry"
            aria-labelledby="trip-save-title"
            data-trip-save-entry>
     <div class="qa-trip-save-entry__copy">
-      <p class="qa-foundation-kicker">Save &amp; return</p>
-      <h2 id="trip-save-title">Keep this trip, not just the currency pair.</h2>
+      <p class="qa-foundation-kicker">{% translate "Save &amp; return" %}</p>
+      <h2 id="trip-save-title">{% translate "Keep this trip, not just the currency pair." %}</h2>
       <p>
-        Save this amount and rate for {{ trip_save.destination_name }}, then come back to see what
-        has changed.
+        {% blocktranslate trimmed with destination_name=trip_save.destination_name|of_place %}
+          Save this amount and rate for {{ destination_name }}, then come back to see what has changed.
+        {% endblocktranslate %}
       </p>
       <p class="qa-trip-save-entry__trust">
-        The rate you save stays as it is. We check a new one only when you ask.
+        {% translate "The rate you save stays as it is. We check a new one only when you ask." %}
       </p>
     </div>
     <form class="qa-trip-save-form"
@@ -20,7 +22,7 @@
       <input type="hidden" name="trip_context_token" value="{{ trip_save.token }}">
       <label class="qa-field" for="trip-save-name">
         <span class="qa-field__label">
-          Trip name <span class="qa-field__optional">Optional</span>
+          {% translate "Trip name" %} <span class="qa-field__optional">{% translate "Optional" %}</span>
         </span>
         <input class="qa-text-input"
                id="trip-save-name"
@@ -28,12 +30,12 @@
                name="title"
                maxlength="120"
                autocomplete="off"
-               placeholder="{{ trip_save.destination_name }} trip">
+               placeholder="{% blocktranslate trimmed with destination_name=trip_save.destination_name|local_name %}{{ destination_name }} trip{% endblocktranslate %}">
       </label>
       <div class="qa-trip-save-form__dates">
         <label class="qa-field" for="trip-save-start">
           <span class="qa-field__label">
-            Starts <span class="qa-field__optional">Optional</span>
+            {% translate "Starts" %} <span class="qa-field__optional">{% translate "Optional" %}</span>
           </span>
           <input class="qa-text-input"
                  id="trip-save-start"
@@ -43,7 +45,7 @@
         </label>
         <label class="qa-field" for="trip-save-end">
           <span class="qa-field__label">
-            Ends <span class="qa-field__optional">Optional</span>
+            {% translate "Ends" %} <span class="qa-field__optional">{% translate "Optional" %}</span>
           </span>
           <input class="qa-text-input"
                  id="trip-save-end"
@@ -53,17 +55,19 @@
         </label>
       </div>
       {% if user.is_authenticated %}
-        <button class="qa-primary-button" type="submit">Save trip</button>
+        <button class="qa-primary-button" type="submit">{% translate "Save trip" %}</button>
       {% else %}
-        <button class="qa-primary-button" type="submit" disabled>Save trip on this device</button>
+        <button class="qa-primary-button"
+                type="submit"
+                disabled>{% translate "Save trip on this device" %}</button>
         <p class="qa-trip-save-entry__trust"
            role="status"
            data-device-trip-status>
-          No account needed. To see it on other devices too,
-          <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">sign in and save it there</a>.
+          {% translate "No account needed. To see it on other devices too," %}
+          <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">{% translate "sign in and save it there" %}</a>.
         </p>
         <noscript>
-          <p class="qa-trip-save-entry__trust">Saving on this device needs JavaScript. Signing in works without it.</p>
+          <p class="qa-trip-save-entry__trust">{% translate "Saving on this device needs JavaScript. Signing in works without it." %}</p>
         </noscript>
       {% endif %}
     </form>

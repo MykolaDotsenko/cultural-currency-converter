@@ -4,7 +4,10 @@ from decimal import Decimal
 
 from django import forms
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
+from apps.common.country_text import local_name, spelled_order
 from apps.countries.models import Country, Currency
 from apps.culture.explore_ai import available_explore_explanation_intents
 from apps.culture.family_sum import MAX_STORY, MAX_WHOSE, clean_words
@@ -14,8 +17,15 @@ from apps.culture.time_machine import DIRECTION_NOW, DIRECTION_THEN, year_range
 from apps.exchange.forms import parse_amount_text
 
 
+def _money_country_choices() -> list[tuple[str, str]]:
+    return sorted(
+        ((code, local_name(country.name)) for code, country in MONEY_COUNTRIES.items()),
+        key=lambda choice: spelled_order(choice[1]),
+    )
+
+
 class ExploreExplanationForm(forms.Form):
-    destination_token = forms.ChoiceField(label="Reviewed destination")
+    destination_token = forms.ChoiceField(label=gettext_lazy("Reviewed destination"))
     prompt_id = forms.ChoiceField(
         choices=tuple(
             (spec.intent.value, spec.label) for spec in available_explore_explanation_intents()
@@ -39,7 +49,9 @@ class StoryRequestForm(forms.Form):
     destination_country = forms.CharField(required=False, max_length=2)
     destination_currency = forms.CharField(required=False, max_length=3)
     selected_date = forms.DateField()
-    historical = forms.ChoiceField(choices=(("0", "Current"), ("1", "Historical")))
+    historical = forms.ChoiceField(
+        choices=(("0", gettext_lazy("Current")), ("1", gettext_lazy("Historical")))
+    )
 
     def clean(self):
         cleaned = super().clean()
@@ -50,16 +62,16 @@ class StoryRequestForm(forms.Form):
             code = str(cleaned.get(field_name) or "").upper()
             cleaned[field_name] = code
             if code and not Country.objects.filter(iso2=code).exists():
-                self.add_error(field_name, "Unknown country code.")
+                self.add_error(field_name, _("Unknown country code."))
 
         for field_name in ("source_currency", "destination_currency"):
             code = str(cleaned.get(field_name) or "").upper()
             cleaned[field_name] = code
             if code and not Currency.objects.filter(code=code).exists():
-                self.add_error(field_name, "Unknown currency code.")
+                self.add_error(field_name, _("Unknown currency code."))
 
         if cleaned["selected_date"] > timezone.localdate():
-            self.add_error("selected_date", "Story date cannot be in the future.")
+            self.add_error("selected_date", _("Story date cannot be in the future."))
 
         if cleaned.get("historical") == "0":
             cleaned["selected_date"] = timezone.localdate()
@@ -73,7 +85,7 @@ class StoryRequestForm(forms.Form):
                 "destination_currency",
             )
         ):
-            raise forms.ValidationError("Story context requires a country or currency.")
+            raise forms.ValidationError(_("Story context requires a country or currency."))
 
         return cleaned
 
@@ -110,9 +122,9 @@ class CurrentDestinationContextForm(forms.Form):
         cleaned["currency"] = currency_code
 
         if not Country.objects.filter(iso2=country_code, is_active=True).exists():
-            self.add_error("country", "Unknown or inactive destination country.")
+            self.add_error("country", _("Unknown or inactive destination country."))
         if not Currency.objects.filter(code=currency_code).exists():
-            self.add_error("currency", "Unknown destination currency.")
+            self.add_error("currency", _("Unknown destination currency."))
 
         return cleaned
 
@@ -120,31 +132,38 @@ class CurrentDestinationContextForm(forms.Form):
 class TimeMachineForm(forms.Form):
     """One trip through time. Every field has a plain default, so a shared link stays readable."""
 
-    country = forms.ChoiceField(label="Country")
+    country = forms.ChoiceField(label=gettext_lazy("Country"))
     year = forms.IntegerField(
-        label="Year",
-        error_messages={"required": "Enter a year.", "invalid": "Enter a year such as 1972."},
+        label=gettext_lazy("Year"),
+        error_messages={
+            "required": gettext_lazy("Enter a year."),
+            "invalid": gettext_lazy("Enter a year such as 1972."),
+        },
     )
     amount = forms.CharField(
-        label="Amount", max_length=24, error_messages={"required": "Enter an amount."}
+        label=gettext_lazy("Amount"),
+        max_length=24,
+        error_messages={"required": gettext_lazy("Enter an amount.")},
     )
     direction = forms.ChoiceField(
-        label="This is",
-        choices=((DIRECTION_THEN, "money of that year"), (DIRECTION_NOW, "today's money")),
+        label=gettext_lazy("This is"),
+        choices=(
+            (DIRECTION_THEN, gettext_lazy("money of that year")),
+            (DIRECTION_NOW, gettext_lazy("today's money")),
+        ),
         required=False,
     )
-    to = forms.ChoiceField(label="Then take it to", required=False)
+    to = forms.ChoiceField(label=gettext_lazy("Then take it to"), required=False)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        countries = sorted((country.name, code) for code, country in MONEY_COUNTRIES.items())
-        choices = [(code, name) for name, code in countries]
+        choices = _money_country_choices()
         self.fields["country"].choices = choices
         # Rates are recorded against the US dollar, so the United States has no row of its own.
         rates = {"US", *load_money_history().exchange_rates}
         if "to" in self.fields:
             self.fields["to"].choices = [
-                ("", "Choose for me"),
+                ("", _("Choose for me")),
                 *((code, name) for code, name in choices if code in rates),
             ]
         for name in {"country", "direction", "to"} & self.fields.keys():
@@ -167,7 +186,11 @@ class TimeMachineForm(forms.Form):
             return cleaned
         first, last = year_range(country.iso2)
         if not first <= year <= last:
-            self.add_error("year", f"For {country.name}, choose a year from {first} to {last}.")
+            self.add_error(
+                "year",
+                _("For %(name)s, choose a year from %(first)s to %(last)s.")
+                % {"name": local_name(country.name), "first": first, "last": last},
+            )
             return cleaned
         if "amount" in cleaned:
             era = (
@@ -181,7 +204,7 @@ class TimeMachineForm(forms.Form):
                 self.add_error("amount", exc)
             else:
                 if amount <= 0:
-                    self.add_error("amount", "Enter an amount above zero.")
+                    self.add_error("amount", _("Enter an amount above zero."))
                 cleaned["amount"] = amount
         return cleaned
 
@@ -196,14 +219,18 @@ class FamilySumForm(TimeMachineForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["amount"].label = "Amount, in the money of that year"
+        self.fields["amount"].label = _("Amount, in the money of that year")
 
 
 class FamilyWordsForm(FamilySumForm):
     """The sum with the words someone has chosen to share."""
 
-    whose = forms.CharField(label="Whose money was it?", max_length=MAX_WHOSE, required=False)
-    story = forms.CharField(label="What was it for?", max_length=MAX_STORY, required=False)
+    whose = forms.CharField(
+        label=gettext_lazy("Whose money was it?"), max_length=MAX_WHOSE, required=False
+    )
+    story = forms.CharField(
+        label=gettext_lazy("What was it for?"), max_length=MAX_STORY, required=False
+    )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -221,24 +248,29 @@ class TripInYearForm(forms.Form):
     """Home, destination and today's budget. A missing or odd year falls back to a good one."""
 
     home = forms.ChoiceField(
-        label="You live in", error_messages={"required": "Choose your country."}
+        label=gettext_lazy("You live in"),
+        error_messages={"required": gettext_lazy("Choose your country.")},
     )
-    there = forms.ChoiceField(label="You go to", error_messages={"required": "Choose a country."})
+    there = forms.ChoiceField(
+        label=gettext_lazy("You go to"),
+        error_messages={"required": gettext_lazy("Choose a country.")},
+    )
     amount = forms.CharField(
-        label="Your budget today", max_length=24, error_messages={"required": "Enter an amount."}
+        label=gettext_lazy("Your budget today"),
+        max_length=24,
+        error_messages={"required": gettext_lazy("Enter an amount.")},
     )
     year = forms.IntegerField(
-        label="Year", required=False, error_messages={"invalid": "Enter a year such as 1985."}
+        label=gettext_lazy("Year"),
+        required=False,
+        error_messages={"invalid": gettext_lazy("Enter a year such as 1985.")},
     )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        choices = sorted(
-            ((code, country.name) for code, country in MONEY_COUNTRIES.items()),
-            key=lambda choice: choice[1],
-        )
+        choices = _money_country_choices()
         for name in ("home", "there"):
-            self.fields[name].choices = [("", "Choose a country"), *choices]
+            self.fields[name].choices = [("", _("Choose a country")), *choices]
             self.fields[name].widget.attrs["class"] = "qa-native-select"
         for name, mode in (("amount", "decimal"), ("year", "numeric")):
             self.fields[name].widget.attrs.update(
@@ -253,7 +285,7 @@ class TripInYearForm(forms.Form):
         cleaned = super().clean()
         home = MONEY_COUNTRIES.get(cleaned.get("home", ""))
         if home is not None and home.iso2 == cleaned.get("there"):
-            self.add_error("there", "Choose two different countries.")
+            self.add_error("there", _("Choose two different countries."))
         if home is not None and "amount" in cleaned:
             try:
                 amount = parse_amount_text(
@@ -263,6 +295,6 @@ class TripInYearForm(forms.Form):
                 self.add_error("amount", exc)
             else:
                 if amount <= 0:
-                    self.add_error("amount", "Enter an amount above zero.")
+                    self.add_error("amount", _("Enter an amount above zero."))
                 cleaned["amount"] = amount
         return cleaned

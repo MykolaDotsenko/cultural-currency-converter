@@ -11,6 +11,7 @@ from django.db import DatabaseError
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET
 
 from apps.common.number_text import group_thousands
@@ -51,7 +52,9 @@ def _meals(price: TypicalPriceContext, amount: Decimal, city: PricedCity) -> dic
         "city": city.city.name,
         "surely": surely,
         "perhaps": perhaps,
-        "text": f"{surely}" if surely == perhaps else f"{surely} to {perhaps}",
+        "text": f"{surely}"
+        if surely == perhaps
+        else _("%(surely)s to %(perhaps)s") % {"surely": surely, "perhaps": perhaps},
         "plates": ["sure"] * min(surely, _MOST_PLATES)
         + ["maybe"] * (min(perhaps, _MOST_PLATES) - min(surely, _MOST_PLATES)),
         "source_name": price.source_name,
@@ -125,6 +128,7 @@ def how_it_works_view(
     if trip is not None:
         context["social_preview"] = {
             "url": request.build_absolute_uri(str(trip["picture_url"])),
-            "alt": f"One hundred euros taken to Japan in {EXAMPLE_YEAR}",
+            "alt": _("One hundred euros taken to Japan in %(EXAMPLE_YEAR)s")
+            % {"EXAMPLE_YEAR": EXAMPLE_YEAR},
         }
     return render(request, "pages/how_it_works.html", context)

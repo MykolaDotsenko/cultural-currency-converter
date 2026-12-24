@@ -1,10 +1,14 @@
 {% extends "base.html" %}
-{% load engraving travel_notices vite %}
-{% block title %}Before you go to {{ check.place_short }} · Cultural Currency{% endblock %}
+{% load country_names counts engraving i18n travel_notices vite %}
+{% block title %}
+  {% blocktranslate trimmed with place_short=check.place_short|of_place %}
+    Before you go to {{ place_short }} · Cultural Currency
+  {% endblocktranslate %}
+{% endblock %}
 {% block head_meta %}
   <meta name="robots" content="noindex">
   <meta name="description"
-        content="What changed since you saved this trip, and what is left to do before you go.">
+        content="{% translate 'What changed since you saved this trip, and what is left to do before you go.' %}">
   {% vite_asset "frontend/src/styles/pages/trip-check.css" %}
 {% endblock %}
 {% block content %}
@@ -14,14 +18,16 @@
         {% engraving check.currency "note" %}
         <p class="qa-foundation-kicker">{{ check.timing }}{% if check.dates %} · {{ check.dates }}{% endif %}</p>
         <h1>
-          <small>{% if check.ended %}{{ check.place }}{% else %}Before you go to {{ check.place_short }}{% endif %}</small>
+          <small>{% if check.ended %}{{ check.place|local_name }}{% else %}{% blocktranslate trimmed with place_short=check.place_short|of_place %}Before you go to {{ place_short }}{% endblocktranslate %}{% endif %}</small>
           {{ check.headline }}
         </h1>
         <p>
           {% if check.ended %}
-            There is nothing left to prepare. Your figures stay with the trip.
+            {% translate "There is nothing left to prepare. Your figures stay with the trip." %}
           {% else %}
-            You saved this trip on {{ check.saved_on }}.
+            {% blocktranslate trimmed with saved_on=check.saved_on %}
+              You saved this trip on {{ saved_on }}.
+            {% endblocktranslate %}
           {% endif %}
         </p>
       </div>
@@ -33,7 +39,7 @@
       {% travel_notice check.country_code %}
       <section class="qa-check__news" aria-labelledby="check-news-title">
         <h2 id="check-news-title"
-            {% if not check.changes %}class="qa-visually-hidden"{% endif %}>Since you saved it</h2>
+            {% if not check.changes %}class="qa-visually-hidden"{% endif %}>{% translate "Since you saved it" %}</h2>
         {% if check.changes %}
           <ul class="qa-check__changes">
             {% for change in check.changes %}
@@ -53,20 +59,26 @@
         {% endif %}
         {% if check.same_text %}
           <p class="qa-check__same" data-trip-same>
-            <strong>No real change:</strong> {{ check.same_text }}.
+            <strong>{% translate "No real change:" %}</strong> {{ check.same_text }}.
           </p>
         {% endif %}
         {% if check.newly_checked %}
           <p class="qa-check__same" data-trip-newly-checked>
-            <strong>Checked after you saved the trip:</strong> {{ check.newly_checked }}, listed below.
+            <strong>{% translate "Checked after you saved the trip:" %}</strong>
+            {% blocktranslate trimmed with newly_checked=check.newly_checked %}
+              {{ newly_checked }}, listed below.
+            {% endblocktranslate %}
           </p>
         {% endif %}
         {% if check.same_currency %}
-          <p class="qa-check__same">You pay with the same money there, so there is no rate to check.</p>
+          <p class="qa-check__same">{% translate "You pay with the same money there, so there is no rate to check." %}</p>
         {% endif %}
         {% if check.missing_text %}
           <p class="qa-check__same" role="note" data-trip-missing>
-            <strong>Could not be checked just now:</strong> {{ check.missing_text }}. Try again a little later. Your trip is not affected.
+            <strong>{% translate "Could not be checked just now:" %}</strong>
+            {% blocktranslate trimmed with missing_text=check.missing_text %}
+              {{ missing_text }}. Try again a little later. Your trip is not affected.
+            {% endblocktranslate %}
           </p>
         {% endif %}
         {% if check.rate_check %}
@@ -76,34 +88,47 @@
             {% csrf_token %}
             <input type="hidden" name="return_to" value="trip_check">
             <button class="{% if check.rate_check.needed %}qa-primary-button{% else %}qa-secondary-button{% endif %}"
-                    type="submit">Check the rate now</button>
-            <p>The newest rate you keep is of {{ check.rate_check.last }}. The one you saved stays.</p>
+                    type="submit">{% translate "Check the rate now" %}</button>
+            <p>
+              {% blocktranslate trimmed with last=check.rate_check.last %}
+                The newest rate you keep is of {{ last }}. The one you saved stays.
+              {% endblocktranslate %}
+            </p>
           </form>
         {% endif %}
       </section>
       <div class="qa-check__grid">
         {% if check.day or check.price_groups or check.needs_dates %}
           <section aria-labelledby="check-day-title">
-            <h2 id="check-day-title">Your money there</h2>
+            <h2 id="check-day-title">{% translate "Your money there" %}</h2>
             {% if check.day %}
-              <p class="qa-check__figure">About {{ check.day.sum }}</p>
+              <p class="qa-check__figure">
+                {% blocktranslate trimmed with sum=check.day.sum %}
+                  About {{ sum }}
+                {% endblocktranslate %}
+              </p>
               <p>
-                a day{% if check.day.for_whom %} {{ check.day.for_whom }}{% endif %}: {{ check.day.from }} {{ check.currency }}{% if check.day.is_budget %} left{% endif %} for {{ check.day.days }} day{{ check.day.days|pluralize }}{% if check.day.travelers > 1 %} and {{ check.day.travelers }} people{% endif %}.
+                {% translate "a day" %}{% if check.day.for_whom %} {{ check.day.for_whom }}{% endif %}: {{ check.day.from }} {{ check.currency }}{% if check.day.is_budget %} {% translate "left" %}{% endif %} {% blocktranslate trimmed with days=check.day.days|days_text %}for {{ days }}{% endblocktranslate %}{% if check.day.travelers > 1 %} {% blocktranslate trimmed with travelers=check.day.travelers %}and {{ travelers }} people{% endblocktranslate %}{% endif %}.
               </p>
               {% if check.enough %}
                 <p data-enough-level="{{ check.enough.level }}">
                   <strong class="qa-check__level">{{ check.enough.word }}</strong>
-                  for everyday things in {{ check.enough.city }}. {{ check.enough.note }}
+                  {% blocktranslate trimmed with in_city=check.enough.city|in_place note=check.enough.note %}
+                    for everyday things {{ in_city }}. {{ note }}
+                  {% endblocktranslate %}
                 </p>
                 <p class="qa-check__meta">
-                  A day of {{ check.enough.day }} costs one person {{ check.enough.cost }}. Your hotel, flights and shopping are not counted.
+                  {% blocktranslate trimmed with day=check.enough.day cost=check.enough.cost %}
+                    A day of {{ day }} costs one person {{ cost }}. Your hotel, flights and shopping are not counted.
+                  {% endblocktranslate %}
                 </p>
-                <a class="qa-check__link" href="{{ check.enough.url }}">Count your own day</a>
+                <a class="qa-check__link"
+                   href="{{ check.enough.url }}">{% translate "Count your own day" %}</a>
               {% endif %}
             {% elif check.needs_dates %}
-              <p>Add your dates to see the money for a day and the holidays during your stay.</p>
+              <p>{% translate "Add your dates to see the money for a day and the holidays during your stay." %}</p>
               <a class="qa-check__link"
-                 href="{% url 'edit_saved_scenario' scenario.pk %}">Add dates</a>
+                 href="{% url 'edit_saved_scenario' scenario.pk %}">{% translate "Add dates" %}</a>
             {% endif %}
             {% if check.price_groups %}
               {% include "components/culture/price_list.html" with groups=check.price_groups %}
@@ -114,13 +139,13 @@
           <div class="qa-check__know">
             {% if check.holidays %}
               <section aria-labelledby="check-holidays-title" data-trip-holidays>
-                <h2 id="check-holidays-title">Holidays while you are there</h2>
+                <h2 id="check-holidays-title">{% translate "Holidays while you are there" %}</h2>
                 {% include "components/travel/trip_holidays.html" with holidays=check.holidays %}
               </section>
             {% endif %}
             {% if check.payment %}
               <section aria-labelledby="check-paying-title">
-                <h2 id="check-paying-title">Paying there</h2>
+                <h2 id="check-paying-title">{% translate "Paying there" %}</h2>
                 <dl class="qa-check__tips">
                   {% for tip in check.payment.tips %}
                     <div>
@@ -134,7 +159,8 @@
                 <p class="qa-check__meta">
                   {{ check.payment.meta }}, <a href="{{ check.payment.source_url }}">{{ check.payment.source_name }}</a>
                 </p>
-                <a class="qa-check__link" href="{{ check.guide_url }}">Read the whole guide</a>
+                <a class="qa-check__link"
+                   href="{{ check.guide_url }}">{% translate "Read the whole guide" %}</a>
               </section>
             {% endif %}
           </div>
@@ -148,7 +174,7 @@
     {% endif %}
     <p class="qa-check__back">
       <a class="qa-check__link"
-         href="{% url 'saved_scenario_detail' scenario.pk %}">Open the whole trip</a>
+         href="{% url 'saved_scenario_detail' scenario.pk %}">{% translate "Open the whole trip" %}</a>
     </p>
   </div>
 {% endblock %}

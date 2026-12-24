@@ -8,8 +8,12 @@ from urllib.parse import urlencode
 
 from django.urls import reverse
 from django.utils.formats import date_format
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
-from apps.common.number_text import plain_amount
+from apps.common.country_text import local_name
+from apps.common.counts import days_text, join_words, people_text, such_days_text
+from apps.common.number_text import bare_amount, plain_amount
 from apps.countries.models import Currency
 from apps.countries.scene_presentation import city_scene_component, country_scene_component
 from apps.countries.share_picture import DEFAULT_INK, SharePicture
@@ -20,22 +24,24 @@ from apps.culture.services import TypicalPriceContext
 from apps.exchange.city_prices import PricedCity
 from apps.exchange.domain import RateQuote
 from apps.exchange.enough import MAX_DAYS, EnoughAnswer, EnoughLevel
-from apps.exchange.usual_day import MoneyRange, UsualDay, join_words
+from apps.exchange.usual_day import MoneyRange, UsualDay
 from apps.exchange.usual_day_presentation import range_text
 
 # Stays offered as one tap beside a short answer.
 QUICK_STAYS = (1, 3, 7, 14)
 LEVEL_WORDS: Mapping[EnoughLevel, str] = {
-    EnoughLevel.NOT_ENOUGH: "Not enough",
-    EnoughLevel.TIGHT: "Tight",
-    EnoughLevel.MODERATE: "Moderate",
-    EnoughLevel.COMFORTABLE: "Comfortable",
+    EnoughLevel.NOT_ENOUGH: gettext_lazy("Not enough"),
+    EnoughLevel.TIGHT: gettext_lazy("Tight"),
+    EnoughLevel.MODERATE: gettext_lazy("Moderate"),
+    EnoughLevel.COMFORTABLE: gettext_lazy("Comfortable"),
 }
 LEVEL_NOTES: Mapping[EnoughLevel, str] = {
-    EnoughLevel.NOT_ENOUGH: "Even the cheap version of this day costs more.",
-    EnoughLevel.TIGHT: "It works in cheaper places, not in dear ones.",
-    EnoughLevel.MODERATE: "This day is paid for in dearer places too.",
-    EnoughLevel.COMFORTABLE: "This day is paid for, and at least half as much is left over.",
+    EnoughLevel.NOT_ENOUGH: gettext_lazy("Even the cheap version of this day costs more."),
+    EnoughLevel.TIGHT: gettext_lazy("It works in cheaper places, not in dear ones."),
+    EnoughLevel.MODERATE: gettext_lazy("This day is paid for in dearer places too."),
+    EnoughLevel.COMFORTABLE: gettext_lazy(
+        "This day is paid for, and at least half as much is left over."
+    ),
 }
 
 
@@ -43,13 +49,13 @@ def level_text(level: EnoughLevel | None) -> str:
     return LEVEL_WORDS[level] if level is not None else ""
 
 
-def _plural(count: int, one: str, many: str) -> str:
-    return f"{count} {one if count == 1 else many}"
-
-
 def stay_text(answer: EnoughAnswer) -> str:
-    days = _plural(answer.days, "day", "days")
-    return days if answer.people == 1 else f"{days} and {answer.people} people"
+    days = days_text(answer.days)
+    return (
+        days
+        if answer.people == 1
+        else _("%(days)s and %(people)s") % {"days": days, "people": people_text(answer.people)}
+    )
 
 
 def day_items_text(day: UsualDay) -> str:
@@ -62,18 +68,33 @@ def lasts_text(answer: EnoughAnswer) -> str:
     if answer.lasts is None:
         return ""
     dear, cheap = answer.lasts
-    who = "" if answer.people == 1 else f" for {answer.people} people"
+    who = (
+        "" if answer.people == 1 else _(" for %(people)s") % {"people": people_text(answer.people)}
+    )
     if cheap == 0:
-        return f"It does not cover one such day{who}."
+        return _("It does not cover one such day%(who)s.") % {"who": who}
     if dear > MAX_DAYS:
-        return f"It covers more than a year of such days{who}."
+        return _("It covers more than a year of such days%(who)s.") % {"who": who}
     if cheap > MAX_DAYS:
-        return f"It covers {_plural(dear, 'such day', 'such days')} or more{who}."
+        return _("It covers %(plural)s or more%(who)s.") % {
+            "plural": such_days_text(dear),
+            "who": who,
+        }
     if dear == cheap:
-        return f"It covers about {_plural(cheap, 'such day', 'such days')}{who}."
+        return _("It covers about %(plural)s%(who)s.") % {
+            "plural": such_days_text(cheap),
+            "who": who,
+        }
     if dear == 0:
-        return f"It covers {_plural(cheap, 'such day', 'such days')} at most{who}."
-    return f"It covers about {dear} to {cheap} such days{who}."
+        return _("It covers %(plural)s at most%(who)s.") % {
+            "plural": such_days_text(cheap),
+            "who": who,
+        }
+    return _("It covers about %(dear)s to %(such_days)s%(who)s.") % {
+        "dear": dear,
+        "such_days": such_days_text(cheap),
+        "who": who,
+    }
 
 
 def enough_url(
@@ -88,14 +109,14 @@ def enough_url(
     name: str = "is_it_enough",
 ) -> str:
     query: dict[str, object] = {
-        "amount": plain_amount(amount).replace("\u00a0", ""),
+        "amount": bare_amount(amount),
         "currency": currency_code,
         "there": there,
         "days": days,
         "people": people,
     }
     if aside:
-        query["aside"] = plain_amount(aside).replace("\u00a0", "")
+        query["aside"] = bare_amount(aside)
     if day is not None:
         query |= day.counts
     return f"{reverse(name)}?{urlencode(query)}"
@@ -112,10 +133,10 @@ def _scale(answer: EnoughAnswer, money: Currency, rate: Decimal) -> list[dict[st
         limit(level) for level in (EnoughLevel.TIGHT, EnoughLevel.MODERATE, EnoughLevel.COMFORTABLE)
     )
     spans = {
-        EnoughLevel.NOT_ENOUGH: f"below {tight}",
-        EnoughLevel.TIGHT: f"from {tight}",
-        EnoughLevel.MODERATE: f"above {moderate}",
-        EnoughLevel.COMFORTABLE: f"above {comfortable}",
+        EnoughLevel.NOT_ENOUGH: _("below %(tight)s") % {"tight": tight},
+        EnoughLevel.TIGHT: _("from %(tight)s") % {"tight": tight},
+        EnoughLevel.MODERATE: _("above %(moderate)s") % {"moderate": moderate},
+        EnoughLevel.COMFORTABLE: _("above %(comfortable)s") % {"comfortable": comfortable},
     }
     return [
         {
@@ -168,7 +189,7 @@ def build_enough_component(
         "stays": [
             {
                 "days": days,
-                "label": _plural(days, "day", "days"),
+                "label": days_text(days),
                 "url": enough_url(**link | {"days": days}),
                 "is_current": days == answer.days,
             }
@@ -217,8 +238,8 @@ def build_enough_component(
         "rate": None
         if same_money
         else {
-            "pair": f"{home.code} to {there.code}",
-            "date": date_format(quote.effective_date, "j M Y"),
+            "pair": _("%(code)s to %(code_2)s") % {"code": home.code, "code_2": there.code},
+            "date": date_format(quote.effective_date, "SHORT_DATE_FORMAT"),
             "source": ", ".join(key.upper() for key in quote.provider_keys),
         },
         "stale": stale,
@@ -230,15 +251,28 @@ def build_enough_component(
 def build_enough_picture(component: dict[str, object]) -> SharePicture:
     profile = country_theme_profile(str(component["country_code"]))
     rate = component["rate"]
-    note = f"Rate of {rate['date']}. " if isinstance(rate, dict) else ""
+    note = _("Rate of %(rate)s. ") % {"rate": rate["date"]} if isinstance(rate, dict) else ""
     aside = component["aside"]
-    covers = f"Besides {aside} set aside." if aside else "Your hotel and flights are not counted."
+    covers = (
+        _("Besides %(aside)s set aside.") % {"aside": aside}
+        if aside
+        else _("Your hotel and flights are not counted.")
+    )
     return SharePicture(
-        kicker="Is it enough?",
-        title=f"{component['amount']} for {component['stay']} in {component['city']}:",
+        kicker=_("Is it enough?"),
+        title=_("%(component)s for %(component_2)s in %(component_3)s:")
+        % {
+            "component": component["amount"],
+            "component_2": component["stay"],
+            "component_3": local_name(str(component["city"])),
+        },
         figure=str(component["word"]),
-        lines=(f"A day of {component['day']} costs {component['cost']}.", covers),
-        footnote=f"{note}Everyday prices, not a promise. Cultural Currency",
+        lines=(
+            _("A day of %(component)s costs %(component_2)s.")
+            % {"component": component["day"], "component_2": component["cost"]},
+            covers,
+        ),
+        footnote=_("%(note)sEveryday prices, not a promise. Cultural Currency") % {"note": note},
         ink=profile.note_hex if profile else DEFAULT_INK,
         currency_code=str(component["currency_code"]),
     )

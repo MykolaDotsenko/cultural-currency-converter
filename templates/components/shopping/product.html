@@ -1,15 +1,15 @@
+{% load counts i18n %}
 <details class="qa-shopping-product"
          {% if product_context or product_lookup_message or public_prices_checked %}open{% endif %}>
-  <summary class="qa-tool-panel__toggle">Food product? Add its name by barcode</summary>
+  <summary class="qa-tool-panel__toggle">{% translate "Food product? Add its name by barcode" %}</summary>
   <p>
-    Open Food Facts can add the name, brand and pack size. The price always stays the one you
-    type.
+    {% translate "Open Food Facts can add the name, brand and pack size. The price always stays the one you type." %}
   </p>
   <form method="get"
         action="{% url 'shopping_calculation' %}"
         class="qa-inline-form"
         data-shopping-barcode-scanner>
-    <label class="qa-field__label" for="shopping-barcode">Barcode</label>
+    <label class="qa-field__label" for="shopping-barcode">{% translate "Barcode" %}</label>
     <input class="qa-text-input"
            id="shopping-barcode"
            name="barcode"
@@ -17,16 +17,16 @@
            autocomplete="off"
            maxlength="20"
            value="{% if product_context %}{{ product_context.barcode }}{% endif %}"
-           placeholder="EAN / UPC / GTIN">
-    <button class="qa-secondary-button" type="submit">Look up product</button>
+           placeholder="{% translate 'EAN / UPC / GTIN' %}">
+    <button class="qa-secondary-button" type="submit">{% translate "Look up product" %}</button>
     <button class="qa-secondary-button"
             type="button"
             data-shopping-scan-start
             aria-controls="shopping-barcode-scanner-panel"
             aria-describedby="shopping-barcode-scan-help"
-            hidden>Scan with camera</button>
+            hidden>{% translate "Scan with camera" %}</button>
     <p class="qa-field__message" id="shopping-barcode-scan-help">
-      Camera pictures stay on your device. Check the code before you look it up.
+      {% translate "Camera pictures stay on your device. Check the code before you look it up." %}
     </p>
     <div class="qa-barcode-scanner"
          id="shopping-barcode-scanner-panel"
@@ -37,9 +37,11 @@
              autoplay
              muted
              playsinline
-             aria-label="Live barcode camera preview">
+             aria-label="{% translate 'Live barcode camera preview' %}">
       </video>
-      <button class="qa-secondary-button" type="button" data-shopping-scan-stop>Stop camera</button>
+      <button class="qa-secondary-button"
+              type="button"
+              data-shopping-scan-stop>{% translate "Stop camera" %}</button>
     </div>
     <p class="qa-field__message"
        role="status"
@@ -56,7 +58,8 @@
   {% if product_context %}
     <div class="qa-price-list" data-product-match>
       <h4 class="qa-price-list__place">{{ product_context.name }}</h4>
-      <ul class="qa-price-list__sources" aria-label="Product details">
+      <ul class="qa-price-list__sources"
+          aria-label="{% translate 'Product details' %}">
         {% if product_context.brands or product_context.quantity %}
           <li>
             {% if product_context.brands %}{{ product_context.brands }}{% endif %}
@@ -66,24 +69,25 @@
         {% endif %}
         {% if product_context.categories %}<li>{{ product_context.categories|join:", " }}</li>{% endif %}
         <li>
-          Barcode {{ product_context.barcode }},
-          <a href="{{ product_context.source_url }}">{{ product_context.source_name }}</a>,
-          checked {{ product_context.retrieved_at }}
+          {% blocktranslate trimmed with barcode=product_context.barcode %}
+            Barcode {{ barcode }},
+          {% endblocktranslate %}
+          <a href="{{ product_context.source_url }}">{{ product_context.source_name }}</a>{% blocktranslate trimmed with retrieved_at=product_context.retrieved_at %}, checked {{ retrieved_at }}{% endblocktranslate %}
         </li>
       </ul>
       <p class="qa-context-disclaimer">
-        Volunteers fill in Open Food Facts, so details can be missing. The product name
-        never changes your price or the rate.
+        {% translate "Volunteers fill in Open Food Facts, so details can be missing. The product name never changes your price or the rate." %}
       </p>
       {% if not public_prices_checked %}
         <a class="qa-secondary-button"
-           href="{% url 'shopping_calculation' %}?barcode={{ product_context.barcode }}&amp;show_prices=1">See prices other people noted</a>
+           href="{% url 'shopping_calculation' %}?barcode={{ product_context.barcode }}&amp;show_prices=1">{% translate "See prices other people noted" %}</a>
       {% endif %}
     </div>
   {% endif %}
   {% if public_prices_checked %}
     <section class="qa-price-list" aria-labelledby="public-prices-title">
-      <h4 class="qa-price-list__place" id="public-prices-title">Prices other people noted</h4>
+      <h4 class="qa-price-list__place"
+          id="public-prices-title">{% translate "Prices other people noted" %}</h4>
       {% if public_prices_message %}
         <p class="qa-field__message" role="status">{{ public_prices_message }}</p>
       {% elif public_prices %}
@@ -93,8 +97,12 @@
               <dt>
                 {{ item.location }}, {{ item.country_code }}
                 <small>
-                  {{ item.observed_at }}{% if item.discounted %}, on sale{% endif %} ·
-                  <a href="{{ item.source_url }}">price record #{{ item.proof_id }}</a>
+                  {{ item.observed_at }}{% if item.discounted %}{% translate ", on sale" %}{% endif %} ·
+                  <a href="{{ item.source_url }}">
+                    {% blocktranslate trimmed with proof_id=item.proof_id %}
+                      price record #{{ proof_id }}
+                    {% endblocktranslate %}
+                  </a>
                 </small>
               </dt>
               <dd>
@@ -105,17 +113,18 @@
         </dl>
         <div class="qa-context-disclaimer" role="note" data-public-price-sample>
           <p>
-            {{ public_price_sample.count }} dated price{{ public_price_sample.count|pluralize }}
-            from {{ public_price_sample.place_count }} place{{ public_price_sample.place_count|pluralize }},
-            each for one unit and with proof on record. This is not a market average and not
-            today's price in your shop.
-            {% if public_price_sample.mixed_currencies %}The currencies differ, so do not compare the numbers directly.{% endif %}
+            {% blocktranslate trimmed with prices=public_price_sample.count|prices_text places=public_price_sample.place_count|places_text %}
+              {{ prices }} with a date from {{ places }}, each for one unit and with proof on record. This is not a market average and not today's price in your shop.
+            {% endblocktranslate %}
+            {% if public_price_sample.mixed_currencies %}
+              {% translate "The currencies differ, so do not compare the numbers directly." %}
+            {% endif %}
           </p>
-          <p>From Open Prices (ODbL). Your estimate always uses the price you type.</p>
+          <p>{% translate "From Open Prices (ODbL). Your estimate always uses the price you type." %}</p>
         </div>
       {% else %}
         <p class="qa-field__message" role="status">
-          Nobody has noted a price with proof for this product in the past year.
+          {% translate "Nobody has noted a price with proof for this product in the past year." %}
         </p>
       {% endif %}
     </section>

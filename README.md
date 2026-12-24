@@ -30,6 +30,7 @@ Those boundaries are more important to this project than adding another conversi
 ## What works today
 
 - current and historical FX conversion;
+- the whole product in English and Ukrainian, each language with its own addresses;
 - visible source/effective-date meaning;
 - bilateral country/currency context with smart current/historical picker filtering;
 - historical charts with 1Y / 5Y / 10Y / custom ranges, anchor observations, date-scoped historical evidence and symmetric Then & Now media when reviewed assets exist;
@@ -118,6 +119,7 @@ Backend:
 ruff format --check apps config scripts manage.py
 ruff check apps config scripts manage.py
 djlint templates --check
+scripts/update_translations.sh --check  # needs GNU gettext
 python manage.py check
 python manage.py makemigrations --check --dry-run
 coverage run -m pytest -q

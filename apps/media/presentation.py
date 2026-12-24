@@ -6,7 +6,9 @@ from decimal import Decimal
 
 from django.db.models import Q
 from django.utils.formats import date_format
+from django.utils.translation import gettext as _
 
+from apps.common.data_text import local_text
 from apps.common.presentation.media_view_models import ImageViewModel
 from apps.countries.models import Country, Currency
 from apps.media.models import DatePrecision, MediaAsset, MediaStatus
@@ -50,7 +52,7 @@ def _temporal_label(asset: MediaAsset) -> str:
         if asset.date_precision == DatePrecision.YEAR:
             return str(value.year)
         if asset.date_precision == DatePrecision.MONTH:
-            return value.strftime("%B %Y")
+            return date_format(value, "F Y")
         if asset.date_precision == DatePrecision.DECADE:
             return f"{value.year // 10 * 10}s"
         if asset.date_precision == DatePrecision.ERA:
@@ -62,9 +64,9 @@ def _temporal_label(asset: MediaAsset) -> str:
         end_text = format_date(asset.valid_to)
         scope = start_text if start_text == end_text else f"{start_text}–{end_text}"
     elif asset.valid_from:
-        scope = f"{format_date(asset.valid_from)} onward"
+        scope = _("%(format_date)s onward") % {"format_date": format_date(asset.valid_from)}
     else:
-        scope = f"through {format_date(asset.valid_to)}"
+        scope = _("through %(format_date)s") % {"format_date": format_date(asset.valid_to)}
 
     precision = asset.get_date_precision_display()
     return f"{scope} · {precision}"
@@ -72,26 +74,26 @@ def _temporal_label(asset: MediaAsset) -> str:
 
 def _evidence_label(asset: MediaAsset) -> str:
     if asset.generated_by_ai:
-        return "AI-generated editorial illustration"
+        return _("AI-generated editorial illustration")
     labels = {
-        "archival_photo": "Archival sourced evidence",
-        "heritage_object": "Sourced heritage object",
-        "artwork": "Sourced artwork",
-        "map": "Sourced map",
-        "contemporary_photo": "Sourced contemporary photograph",
+        "archival_photo": _("Archival sourced evidence"),
+        "heritage_object": _("Sourced heritage object"),
+        "artwork": _("Sourced artwork"),
+        "map": _("Sourced map"),
+        "contemporary_photo": _("Sourced contemporary photograph"),
     }
     return labels.get(asset.kind, "Sourced managed media")
 
 
 def _temporal_match_label(quality: str) -> str:
     labels = {
-        "exact": "Exact-date reviewed match",
-        "month": "Month-level reviewed match",
-        "year": "Year-level reviewed match",
-        "decade": "Decade-level reviewed match",
-        "range": "Reviewed period match",
-        "era": "Reviewed era match",
-        "unknown": "Historical date match not specified",
+        "exact": _("Exact-date reviewed match"),
+        "month": _("Month-level reviewed match"),
+        "year": _("Year-level reviewed match"),
+        "decade": _("Decade-level reviewed match"),
+        "range": _("Reviewed period match"),
+        "era": _("Reviewed era match"),
+        "unknown": _("Historical date match not specified"),
         "not_requested": "",
     }
     return labels.get(quality, "")
@@ -105,9 +107,9 @@ def _with_selection_provenance(
 ) -> ImageViewModel:
     evidence_label = image.evidence_label
     if authenticity_class == "ai_generated_illustration":
-        evidence_label = "AI-generated editorial illustration"
+        evidence_label = _("AI-generated editorial illustration")
     elif authenticity_class == "sourced_media" and not evidence_label:
-        evidence_label = "Sourced managed media"
+        evidence_label = _("Sourced managed media")
     return replace(
         image,
         evidence_label=evidence_label,
@@ -182,16 +184,16 @@ def _build_media_asset_image_view_model(
     return ImageViewModel(
         src=asset.storage_file.url,
         ratio=asset.aspect_ratio or f"{asset.width} / {asset.height}",
-        alt="" if asset.is_decorative else asset.alt_text,
+        alt="" if asset.is_decorative else local_text(asset.alt_text),
         decorative=asset.is_decorative,
         kind=asset.kind,
-        label=asset.title,
+        label=local_text(asset.title),
         width=asset.width or 1,
         height=asset.height or 1,
         focal_position=_focal_position(asset),
         srcset=responsive_srcset,
         sizes="100vw" if responsive_srcset else "",
-        caption=asset.caption,
+        caption=local_text(asset.caption),
         attribution_text=asset.attribution_text,
         source_url=asset.source_url,
         licence_id=asset.licence_id,
@@ -200,9 +202,9 @@ def _build_media_asset_image_view_model(
             ""
             if asset.generated_by_ai
             else (
-                "Resized and optimized for web."
+                _("Resized and optimized for web.")
                 if asset.derivative_of_id
-                else "Managed copy normalized for web."
+                else _("Managed copy normalized for web.")
             )
         ),
         authenticity_label=asset.ai_label if asset.generated_by_ai else "",
@@ -212,7 +214,7 @@ def _build_media_asset_image_view_model(
         rights_statement=asset.rights_statement,
         original_source_url=asset.source_media_url,
         retrieved_label=(
-            date_format(asset.source_retrieved_at, "j M Y")
+            date_format(asset.source_retrieved_at, "SHORT_DATE_FORMAT")
             if asset.source_retrieved_at is not None
             else ""
         ),

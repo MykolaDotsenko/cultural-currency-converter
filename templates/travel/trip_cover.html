@@ -1,18 +1,24 @@
 {% extends "base.html" %}
-{% load vite %}
-{% block title %}Trip cover · {{ cover_title }}{% endblock %}
+{% load i18n vite %}
+{% block title %}
+  {% blocktranslate trimmed %}
+    Trip cover · {{ cover_title }}
+  {% endblocktranslate %}
+{% endblock %}
 {% block head_meta %}
   <meta name="robots" content="noindex">
   <meta name="description"
-        content="Choose the photograph and the words on the cover of your trip.">
+        content="{% translate 'Choose the photograph and the words on the cover of your trip.' %}">
   {% vite_asset "frontend/src/styles/pages/trip-cover.css" %}
 {% endblock %}
 {% block content %}
   <div class="qa-cover-page">
     <header class="qa-cover-page__intro">
-      <h1>The cover of your trip</h1>
+      <h1>{% translate "The cover of your trip" %}</h1>
       <p class="qa-foundation-lede">
-        Pick the photograph you want to remember {{ place }} by. It also appears on the trip itself.
+        {% blocktranslate trimmed %}
+          Pick the photograph you want to remember {{ place }} by. It also appears on the trip itself.
+        {% endblocktranslate %}
       </p>
     </header>
     <p id="trip-cover-status"
@@ -27,7 +33,7 @@
            src="{{ picture_url }}"
            width="1080"
            height="1528"
-           alt="Cover: {{ cover_title }}. {{ chosen.title }}.">
+           alt="{% blocktranslate trimmed with title=chosen.title %}Cover: {{ cover_title }}. {{ title }}.{% endblocktranslate %}">
       <div class="qa-cover-page__side">
         <form method="post"
               action="{% url 'trip_cover' scenario.pk %}"
@@ -42,7 +48,7 @@
           {% csrf_token %}
           <input type="hidden" name="version" value="{{ version }}">
           <fieldset class="qa-cover-page__photos">
-            <legend>Photograph</legend>
+            <legend>{% translate "Photograph" %}</legend>
             {% for photo in photos %}
               <label class="qa-cover-photo">
                 <input id="cover-{{ photo.key }}"
@@ -70,7 +76,7 @@
               <p class="qa-field__message qa-field__message--error">{{ form.title.errors.0 }}</p>
             {% elif title_left_out %}
               <p class="qa-field__message">
-                The cover shows the place instead, because it cannot draw all of these letters.
+                {% translate "The cover shows the place instead, because it cannot draw all of these letters." %}
               </p>
             {% endif %}
           </div>
@@ -79,27 +85,30 @@
             <span>{{ form.cover_shows_amount.label }}</span>
           </label>
           <noscript>
-            <button class="qa-primary-button" type="submit">Update the cover</button>
+            <button class="qa-primary-button"
+                    type="submit">{% translate "Update the cover" %}</button>
           </noscript>
         </form>
         <div class="qa-cover-page__actions">
           <a class="qa-primary-button"
              href="{{ picture_url }}"
-             download="{{ picture_name }}">Save as a picture</a>
+             download="{{ picture_name }}">{% translate "Save as a picture" %}</a>
           <button class="qa-secondary-button"
                   type="button"
                   data-share-picture="{{ picture_url }}"
                   data-share-picture-name="{{ picture_name }}"
-                  hidden>Share</button>
-          <button class="qa-secondary-button" type="button" data-print-page hidden>Print</button>
+                  hidden>{% translate "Share" %}</button>
+          <button class="qa-secondary-button"
+                  type="button"
+                  data-print-page
+                  hidden>{% translate "Print" %}</button>
         </div>
         <p class="qa-cover-page__note">
-          Only you can open this page. To change the dates,
-          <a href="{% url 'edit_saved_scenario' scenario.pk %}">edit the trip</a>.
-          Photo: <a href="{{ chosen.scene.source_url }}">{{ chosen.author_line }}</a>.
+          {% translate "Only you can open this page. To change the dates," %}
+          <a href="{% url 'edit_saved_scenario' scenario.pk %}">{% translate "edit the trip" %}</a>{% translate ". Photo:" %} <a href="{{ chosen.scene.source_url }}">{{ chosen.author_line }}</a>.
         </p>
         <p class="qa-cover-page__note">
-          <a href="{% url 'saved_scenario_detail' scenario.pk %}">Back to the trip</a>
+          <a href="{% url 'saved_scenario_detail' scenario.pk %}">{% translate "Back to the trip" %}</a>
         </p>
       </div>
     </div>

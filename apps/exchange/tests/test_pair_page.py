@@ -190,6 +190,10 @@ def test_every_listed_page_opens_and_names_the_same_address(public, monkeypatch)
     paths = re.findall(
         r"<loc>https?://testserver([^<]+)</loc>", public.get("/sitemap.xml").content.decode()
     )
+    # Every address has a twin in Ukrainian. One language is enough here.
+    twins = [path for path in paths if path.startswith("/uk/")]
+    paths = [path for path in paths if not path.startswith("/uk/")]
+    assert sorted(twins) == sorted("/uk" + path for path in paths)
     assert {"/convert/eur/jpy/", "/country/JP/", "/city/JP/tokyo/", "/explore/"} <= set(paths)
     named = [path for path in paths if re.match(r"/(convert|country|city|currency)/", path)]
     assert len(paths) - len(named) == len(OPEN_PAGES)

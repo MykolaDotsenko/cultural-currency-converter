@@ -10,6 +10,8 @@ from uuid import UUID, uuid4
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 
 from apps.countries.models import City, Country, CountryCurrency, Currency
 from apps.exchange.budget import BudgetCategoryAssumption
@@ -85,7 +87,7 @@ def create_saved_scenario(
     """
 
     if not user.is_authenticated or user.pk is None:
-        raise SavedScenarioError("Authentication is required to save a scenario.")
+        raise SavedScenarioError(_("Authentication is required to save a scenario."))
     if not isinstance(spec.kind, SavedScenarioKind):
         raise SavedScenarioError("Scenario kind must be a SavedScenarioKind value.")
     if conversion.quote.historical:
@@ -126,7 +128,8 @@ def create_saved_scenario(
                 return imported
         if SavedScenario.objects.filter(user=user).count() >= MAX_ACCOUNT_SCENARIOS:
             raise SavedScenarioError(
-                f"An account may store at most {MAX_ACCOUNT_SCENARIOS} saved scenarios."
+                _("An account may store at most %(max_account_scenarios)s saved scenarios.")
+                % {"max_account_scenarios": MAX_ACCOUNT_SCENARIOS}
             )
 
         scenario = SavedScenario(
@@ -210,9 +213,9 @@ def record_scenario_spend(
     """
 
     if not isinstance(amount, Decimal) or not amount.is_finite() or amount <= 0:
-        raise SavedScenarioError("Confirmed spend must be a finite amount greater than zero.")
+        raise SavedScenarioError(_("Confirmed spend must be a finite amount greater than zero."))
     if amount > MAX_SCENARIO_SPEND_AMOUNT:
-        raise SavedScenarioError("Confirmed spend must be no greater than 1,000,000,000.")
+        raise SavedScenarioError(_("Confirmed spend must be no greater than 1,000,000,000."))
     normalized_source = source or "manual"
     if normalized_source not in SavedScenarioSpendSource.values:
         raise SavedScenarioError("Confirmed spend source is invalid.")
@@ -241,7 +244,10 @@ def record_scenario_spend(
         )
         if locked.spend_entries.count() >= MAX_SCENARIO_SPEND_ENTRIES:
             raise SavedScenarioError(
-                f"A saved scenario may store at most {MAX_SCENARIO_SPEND_ENTRIES} spend entries."
+                _(
+                    "A saved scenario may store at most %(max_scenario_spend_entries)s spend entries."
+                )
+                % {"max_scenario_spend_entries": MAX_SCENARIO_SPEND_ENTRIES}
             )
 
         entry = SavedScenarioSpendEntry(
@@ -288,7 +294,10 @@ def record_scenario_recheck(
 
         if locked.observations.count() >= MAX_SCENARIO_OBSERVATIONS:
             raise SavedScenarioError(
-                f"A saved scenario may store at most {MAX_SCENARIO_OBSERVATIONS} FX observations."
+                _(
+                    "A saved scenario may store at most %(max_scenario_observations)s FX observations."
+                )
+                % {"max_scenario_observations": MAX_SCENARIO_OBSERVATIONS}
             )
 
         return _create_observation(
@@ -371,9 +380,9 @@ def _validate_city(city: City | None, country: Country | None) -> None:
     if city is None:
         return
     if country is None or city.country_id != country.pk:
-        raise SavedScenarioError("Destination city must belong to the destination country.")
+        raise SavedScenarioError(_("Destination city must belong to the destination country."))
     if not city.is_active:
-        raise SavedScenarioError("Destination city must be active when a scenario is created.")
+        raise SavedScenarioError(_("Destination city must be active when a scenario is created."))
 
 
 def _validate_budget_basis(
@@ -449,24 +458,27 @@ def _validate_spend_amount(amount: Decimal, *, minor_units: int) -> None:
             normalized = amount.quantize(quantum)
     except InvalidOperation as exc:
         raise SavedScenarioError(
-            "Confirmed spend cannot be represented in the destination currency."
+            _("Confirmed spend cannot be represented in the destination currency.")
         ) from exc
 
     if normalized != amount:
-        place_label = "decimal place" if minor_units == 1 else "decimal places"
         raise SavedScenarioError(
-            f"Confirmed spend supports at most {minor_units} {place_label} "
-            "for the destination currency."
+            ngettext(
+                "Confirmed spend supports at most %(count)s decimal place for this currency.",
+                "Confirmed spend supports at most %(count)s decimal places for this currency.",
+                minor_units,
+            )
+            % {"count": minor_units}
         )
 
 
 def _validate_budget_categories(items: Iterable[BudgetCategoryAssumption]) -> None:
     materialized = tuple(items)
     if len(materialized) > 8:
-        raise SavedScenarioError("A saved scenario may contain at most 8 budget categories.")
+        raise SavedScenarioError(_("A saved scenario may contain at most 8 budget categories."))
     names = [item.category for item in materialized]
     if len(names) != len(set(names)):
-        raise SavedScenarioError("Saved scenario budget categories must be unique.")
+        raise SavedScenarioError(_("Saved scenario budget categories must be unique."))
 
 
 def _provider_keys(values: tuple[str, ...]) -> list[str]:

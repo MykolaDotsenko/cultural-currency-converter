@@ -14,9 +14,12 @@ from django.http import HttpRequest, JsonResponse
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
+from apps.common.country_text import local_name
+from apps.common.counts import starts_text
 from apps.common.number_text import group_thousands
 from apps.countries.models import City, Country, Currency
 from apps.countries.scene_presentation import country_scene_component
@@ -60,7 +63,7 @@ def create_device_trip(request: HttpRequest) -> JsonResponse:
             end_date=form.cleaned_data["travel_end_date"],
         )
     except DeviceTripTokenError:
-        return _error("This result is too old to save. Convert again, then save the trip.")
+        return _error(_("This result is too old to save. Convert again, then save the trip."))
     return JsonResponse({"id": str(trip_id), "token": token})
 
 
@@ -71,7 +74,7 @@ def device_trip_cards(request: HttpRequest) -> JsonResponse:
 
     tokens = _tokens(request)
     if tokens is None:
-        return _error("These trips could not be read.")
+        return _error(_("These trips could not be read."))
     return JsonResponse({"cards": [_card_html(token) for token in tokens]})
 
 
@@ -82,7 +85,7 @@ def check_device_trip(request: HttpRequest) -> JsonResponse:
 
     tokens = _tokens(request)
     if tokens is None or len(tokens) != 1:
-        return _error("This trip could not be read.")
+        return _error(_("This trip could not be read."))
     try:
         trip = load_device_trip_token(tokens[0])
         saved = trip.snapshot.conversion
@@ -94,10 +97,12 @@ def check_device_trip(request: HttpRequest) -> JsonResponse:
             gateway=build_latest_quote_gateway(),
         )
     except (DeviceTripTokenError, Currency.DoesNotExist):
-        return _error("This trip could not be read.")
+        return _error(_("This trip could not be read."))
     except (FxConfigurationError, FxProviderError, FxDomainError, DatabaseError) as exc:
         logger.warning("device_trip_check_unavailable", extra={"error_code": type(exc).__name__})
-        return _error("The latest rate is not available right now. Your trip is safe.", status=503)
+        return _error(
+            _("The latest rate is not available right now. Your trip is safe."), status=503
+        )
     return JsonResponse({"cards": [_card_html(tokens[0], latest=latest)]})
 
 
@@ -107,10 +112,10 @@ def import_device_trips(request: HttpRequest) -> JsonResponse:
     """Move kept trips to the signed-in account. Sending the same trip twice saves it once."""
 
     if not request.user.is_authenticated:
-        return _error("Sign in to move trips to your account.", status=401)
+        return _error(_("Sign in to move trips to your account."), status=401)
     tokens = _tokens(request)
     if tokens is None:
-        return _error("These trips could not be read.")
+        return _error(_("These trips could not be read."))
     return JsonResponse({"results": [_import(request.user, token) for token in tokens]})
 
 
@@ -130,11 +135,13 @@ def _import(user: Any, token: str) -> dict[str, object]:
         )
     except (DeviceTripTokenError, SavedScenarioError, ObjectDoesNotExist) as exc:
         logger.warning("device_trip_import_rejected", extra={"error_code": type(exc).__name__})
-        message = str(exc) if isinstance(exc, SavedScenarioError) else "It can no longer be read."
+        message = (
+            str(exc) if isinstance(exc, SavedScenarioError) else _("It can no longer be read.")
+        )
         return {"imported": False, "message": message}
     except DatabaseError as exc:
         logger.warning("device_trip_import_unavailable", extra={"error_code": type(exc).__name__})
-        return {"imported": False, "message": "Saved trips are not available right now."}
+        return {"imported": False, "message": _("Saved trips are not available right now.")}
     return {"imported": True}
 
 
@@ -185,7 +192,8 @@ def _card(trip: DeviceTrip, *, latest: ConversionResult | None) -> dict[str, obj
         params["destination_city_slug"] = city.slug
     return {
         "id": str(trip.trip_id),
-        "title": trip.title or f"{city.name if city else country.name} trip",
+        "title": trip.title
+        or _("%(name)s trip") % {"name": local_name(city.name if city else country.name)},
         "place": place,
         "when": _when(trip),
         "scene": country_scene_component(country.iso2),
@@ -207,12 +215,16 @@ def _latest(
         Decimal("0.1"), rounding=ROUND_HALF_EVEN
     )
     if change:
-        direction = "more" if change > 0 else "less"
-        text = f"{_money(abs(change), code, units)} {direction} than when you saved it"
+        words = (
+            _("%(money)s more than when you saved it")
+            if change > 0
+            else _("%(money)s less than when you saved it")
+        )
+        text = words % {"money": _money(abs(change), code, units)}
         if percent:
             text += f" ({percent:+f}%)"
     else:
-        text = "The same as when you saved it"
+        text = _("The same as when you saved it")
     return {
         "amount": _money(latest.output_amount, code, units),
         "on": latest.quote.effective_date,
@@ -234,10 +246,10 @@ def _when(trip: DeviceTrip) -> str:
     )
     if schedule.state is TripScheduleState.UPCOMING:
         days = schedule.days_until_start
-        return "Starts tomorrow" if days == 1 else f"Starts in {days} days"
+        return starts_text(days)
     return {
-        TripScheduleState.UNSCHEDULED: "Dates not set",
-        TripScheduleState.ACTIVE: "You are there now",
-        TripScheduleState.STARTED: "Under way",
-        TripScheduleState.ENDED: "Finished",
+        TripScheduleState.UNSCHEDULED: _("Dates not set"),
+        TripScheduleState.ACTIVE: _("You are there now"),
+        TripScheduleState.STARTED: _("Under way"),
+        TripScheduleState.ENDED: _("Finished"),
     }[schedule.state]

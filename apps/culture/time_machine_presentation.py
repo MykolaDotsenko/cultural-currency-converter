@@ -6,7 +6,13 @@ from urllib.parse import urlencode
 
 from django.urls import reverse
 from django.utils.formats import date_format
+from django.utils.text import capfirst
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
+from apps.common.country_text import country_in_sentence, in_place
+from apps.common.counts import times_text
+from apps.common.data_text import local_text
 from apps.countries.scene_presentation import country_scene_component
 from apps.countries.theme_profiles import country_theme_key
 from apps.culture.money_history import MONEY_COUNTRIES, CurrencyEra, MoneyCountry
@@ -39,12 +45,12 @@ from apps.culture.time_machine_chart import amount_in_year, build_price_line, de
 
 # Years that show a turning point in money itself; each is explained by its currency era.
 FEATURED_STOPS = (
-    ("PL", 1994, 1_000_000, "The last year of four extra zeros"),
-    ("FI", 1962, 1_000, "The last year of the old markka"),
-    ("JP", 1974, 1_000, "Prices jump by almost a quarter in one year"),
-    ("GB", 1970, 5, "The last full year of shillings"),
-    ("FR", 1960, 100, "Four decades before the euro"),
-    ("AU", 1965, 10, "The last year of the pound"),
+    ("PL", 1994, 1_000_000, gettext_lazy("The last year of four extra zeros")),
+    ("FI", 1962, 1_000, gettext_lazy("The last year of the old markka")),
+    ("JP", 1974, 1_000, gettext_lazy("Prices jump by almost a quarter in one year")),
+    ("GB", 1970, 5, gettext_lazy("The last full year of shillings")),
+    ("FR", 1960, 100, gettext_lazy("Four decades before the euro")),
+    ("AU", 1965, 10, gettext_lazy("The last year of the pound")),
 )
 
 # A year most travellers have heard stories about, inside every country's record.
@@ -87,7 +93,7 @@ def default_destination(home: str) -> str:
 
 def daily_trip_component(day: date) -> dict[str, object]:
     trip = daily_trip(day)
-    return _question_component(trip) | {"date": date_format(day, "j F")}
+    return _question_component(trip) | {"date": date_format(day, "j E")}
 
 
 def friend_question_component(trip: TimeTrip) -> dict[str, object] | None:
@@ -181,14 +187,14 @@ def build_trip_component(trip: TimeTrip, *, to: str, guess: int | None) -> dict[
             chart | {"slots": [slot | {"url": link(slot["year"])} for slot in chart["slots"]]}
             for chart in build_price_line(trip)
         ],
-        "today_money": today_era.plural,
+        "today_money": local_text(today_era.plural),
         "marker_text": estimate_text(trip.amount_now / trip.price_factor, today_era),
         "table": [
             {"year": year, "price": estimate_text(amount_in_year(trip, year), country.era(year))}
             for year in [*decade_stops(trip), trip.today_year]
         ],
         "money": _money(country, trip.year, era, trip.amount_then),
-        "caution": country.caution if trip.year < country.caution_before else "",
+        "caution": local_text(country.caution) if trip.year < country.caution_before else "",
         "burger": _burger(trip),
         "yardstick": _yardstick(trip),
         "income": _income(trip),
@@ -209,11 +215,15 @@ def build_trip_component(trip: TimeTrip, *, to: str, guess: int | None) -> dict[
 
 def factor_text(factor: Decimal) -> str:
     if factor < Decimal("1.05"):
-        return "Prices are about the same as they were then."
+        return _("Prices are about the same as they were then.")
     if factor < 2:
-        return f"Prices have gone up about {(factor - 1) * 100:.0f}% since then."
+        return _("Prices have gone up about %(f)s%% since then.") % {
+            "f": f"{(factor - 1) * 100:.0f}"
+        }
     times = ratio_text(factor)
-    return f"Prices are about {'twice' if times == '2' else f'{times} times'} what they were."
+    if times == "2":
+        return _("Prices are about twice what they were.")
+    return _("Prices are about %(times)s what they were.") % {"times": times_text(times)}
 
 
 def _that_year(country: MoneyCountry, year: int) -> str:
@@ -222,12 +232,16 @@ def _that_year(country: MoneyCountry, year: int) -> str:
         return ""
     percent = abs(change.percent)
     if percent < Decimal("0.5"):
-        return f"In {year} prices hardly moved."
+        return _("In %(year)s prices hardly moved.") % {"year": year}
     amount = f"{ratio_text(percent)}%"
     if change.percent < 0:
-        return f"In {year} prices fell by {amount}."
-    text = f"In {year} alone prices rose by {amount}"
-    return f"{text}, the steepest year in this record." if change.steepest else f"{text}."
+        return _("In %(year)s prices fell by %(amount)s.") % {"year": year, "amount": amount}
+    text = _("In %(year)s alone prices rose by %(amount)s") % {"year": year, "amount": amount}
+    return (
+        _("%(text)s, the steepest year in this record.") % {"text": text}
+        if change.steepest
+        else f"{text}."
+    )
 
 
 def _share(trip: TimeTrip) -> dict[str, str] | None:
@@ -239,8 +253,10 @@ def _share(trip: TimeTrip) -> dict[str, str] | None:
     amount = exact_text(question.amount, trip.era)
     return {
         "url": trip_url(trip.country.iso2, trip.year, question.amount, ask=True),
-        "title": f"{amount} in {trip.country.place}, {trip.year}",
-        "text": f"{amount} in {trip.country.place} in {trip.year}: what is that worth today?",
+        "title": _("%(amount)s %(place)s, %(year)s")
+        % {"amount": amount, "place": in_place(trip.country.place), "year": trip.year},
+        "text": _("%(amount)s %(place)s in %(year)s: what is that worth today?")
+        % {"amount": amount, "place": in_place(trip.country.place), "year": trip.year},
     }
 
 
@@ -249,17 +265,19 @@ def _income(trip: TimeTrip) -> dict[str, str] | None:
     if view is None:
         return None
     if view.weight > Decimal("1.15"):
-        insight = (
-            f"The same shopping took about {ratio_text(view.weight)} times as much income then."
-        )
+        insight = _("The same shopping took about %(times)s as much income then.") % {
+            "times": times_text(ratio_text(view.weight))
+        }
     elif view.weight < Decimal("0.87"):
-        insight = f"The same shopping took about {(1 - view.weight) * 100:.0f}% less income then."
+        insight = _("The same shopping took about %(f)s%% less income then.") % {
+            "f": f"{(1 - view.weight) * 100:.0f}"
+        }
     else:
-        insight = "The same shopping took about the same share of income then."
+        insight = _("The same shopping took about the same share of income then.")
     return {
-        "then": f"{then}’s income per person"  # noqa: RUF001
-        if (then := income_time_text(view.days_then)).endswith("of a day")
-        else f"{then} of income per person",
+        "then": _("%(then)s’s income per person") % {"then": then}  # noqa: RUF001
+        if (then := income_time_text(view.days_then)) and view.days_then < Decimal("0.95")
+        else _("%(then)s of income per person") % {"then": then},
         "now": income_time_text(view.days_now),
         "per_day_then": estimate_text(view.per_day_then, trip.era),
         "per_day_now": estimate_text(view.per_day_now, trip.country.current_era),
@@ -273,11 +291,11 @@ def _guess(trip: TimeTrip, guess: int | None) -> dict[str, object] | None:
     # The offered answer is rounded, so being within a tenth of the estimate is being right.
     right = abs(Decimal(guess) - trip.amount_now) <= max(trip.amount_now / 10, Decimal("0.5"))
     if right:
-        verdict = "You got it."
+        verdict = _("You got it.")
     elif guess < trip.amount_now:
-        verdict = "It was worth more than you thought."
+        verdict = _("It was worth more than you thought.")
     else:
-        verdict = "It was worth less than you thought."
+        verdict = _("It was worth less than you thought.")
     return {
         "text": exact_text(Decimal(guess), trip.country.current_era),
         "verdict": verdict,
@@ -287,24 +305,31 @@ def _guess(trip: TimeTrip, guess: int | None) -> dict[str, object] | None:
 
 def _unchanged_note(country: MoneyCountry, era: CurrencyEra) -> str:
     if era.first_year == year_range(country.iso2)[0]:
-        return f"{country.place[0].upper()}{country.place[1:]} has paid in {era.plural} for as long as this record runs."
-    return f"People in {country.place} have paid with the {era.name} since {era.first_year}."
+        return _("%(place)s has paid in %(plural)s for as long as this record runs.") % {
+            "place": capfirst(country_in_sentence(country.name)),
+            "plural": local_text(era.plural),
+        }
+    return _("People %(place)s have paid with the %(name)s since %(first_year)s.") % {
+        "place": in_place(country.place),
+        "name": local_text(era.name),
+        "first_year": era.first_year,
+    }
 
 
 def _money(
     country: MoneyCountry, year: int, era: CurrencyEra, amount_then: Decimal
 ) -> dict[str, object]:
     return {
-        "plural": era.plural,
+        "plural": local_text(era.plural),
         "changed": bool(era.note),
-        "note": era.note or _unchanged_note(country, era),
+        "note": local_text(era.note) or _unchanged_note(country, era),
         "source_label": era.source_label,
         "source_url": era.source_url,
         "spelled": shilling_text(amount_then) if era.shillings else "",
         "eras": [
             {
-                "name": item.name,
-                "years": f"{item.first_year}–{item.last_year or 'today'}",
+                "name": local_text(item.name),
+                "years": f"{item.first_year}–{item.last_year or _('today')}",
                 "current": item is era,
             }
             for item in country.eras
@@ -316,10 +341,10 @@ def _money(
 
 def _count_text(count: Decimal) -> str:
     if count < Decimal("0.95"):
-        return "less than one"
+        return _("less than one")
     if count < 10:
-        return "about " + ratio_text(count)
-    return f"about {ratio_text(count) if count < 100 else f'{count:.0f}'}"
+        return _("about %(f)s") % {"f": ratio_text(count)}
+    return _("about %(f)s") % {"f": ratio_text(count) if count < 100 else f"{count:.0f}"}
 
 
 def _yardstick(trip: TimeTrip) -> dict[str, str]:
@@ -343,11 +368,11 @@ def _burger(trip: TimeTrip) -> dict[str, object]:
         }
     ratio = view.then_count / view.now_count
     if ratio > Decimal("1.08"):
-        insight = "Burger prices rose faster than shop prices overall."
+        insight = _("Burger prices rose faster than shop prices overall.")
     elif ratio < Decimal("0.93"):
-        insight = "Burger prices rose more slowly than shop prices overall."
+        insight = _("Burger prices rose more slowly than shop prices overall.")
     else:
-        insight = "Burger prices kept pace with shop prices overall."
+        insight = _("Burger prices kept pace with shop prices overall.")
     return {
         "available": True,
         "then_price": exact_text(view.then.price, trip.era),
@@ -365,12 +390,18 @@ def reach_text(reach: Decimal) -> str:
     """How far the same money went across the border then, compared with today."""
 
     if reach >= 2:
-        return f"It went about {ratio_text(reach)} times as far there as it would today."
+        return _("It went about %(times)s as far there as it would today.") % {
+            "times": times_text(ratio_text(reach))
+        }
     if reach > Decimal("1.05"):
-        return f"It bought about {(reach - 1) * 100:.0f}% more there than it would today."
+        return _("It bought about %(f)s%% more there than it would today.") % {
+            "f": f"{(reach - 1) * 100:.0f}"
+        }
     if reach < Decimal("0.95"):
-        return f"It bought about {(1 - reach) * 100:.0f}% less there than it would today."
-    return "It went about as far there as it would today."
+        return _("It bought about %(f)s%% less there than it would today.") % {
+            "f": f"{(1 - reach) * 100:.0f}"
+        }
+    return _("It went about as far there as it would today.")
 
 
 def _journey(trip: TimeTrip, there: MoneyCountry, *, chosen: bool) -> dict[str, object] | None:
@@ -440,10 +471,18 @@ def conversion_time_link(
         return None
     if year is None:
         era, direction = country.current_era, DIRECTION_NOW
-        label = f"What was {exact_text(amount, era)} worth in {country.place} in {then}?"
+        label = _("What was %(exact_text)s worth %(place)s in %(then)s?") % {
+            "exact_text": exact_text(amount, era),
+            "place": in_place(country.place),
+            "then": then,
+        }
     else:
         era, direction = country.era(then), DIRECTION_THEN
-        label = f"What is {exact_text(amount, era)} from {then} worth in {country.place} today?"
+        label = _("What is %(exact_text)s from %(then)s worth %(place)s today?") % {
+            "exact_text": exact_text(amount, era),
+            "then": then,
+            "place": in_place(country.place),
+        }
     if era.code != currency_code or amount != amount.quantize(Decimal(1).scaleb(-era.minor_units)):
         return None
     return {"label": label, "href": trip_url(country.iso2, then, amount, direction=direction)}

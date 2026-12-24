@@ -1,24 +1,25 @@
+{% load i18n %}
 {# Context-only, native-link shortcuts. Included only for an active/started owner-scoped trip. #}
 <nav class="qa-mobile-trip-actions"
-     aria-label="Active trip quick actions"
+     aria-label="{% translate 'Active trip quick actions' %}"
      data-mobile-trip-actions>
-  <p class="qa-mobile-trip-actions__title">Your trip · quick actions</p>
+  <p class="qa-mobile-trip-actions__title">{% translate "Your trip · quick actions" %}</p>
   <div class="qa-mobile-trip-actions__links">
     <a class="qa-mobile-trip-actions__link"
        data-trip-quick-action="convert"
-       href="{{ convert_url }}">Convert</a>
+       href="{{ convert_url }}">{% translate "Convert" %}</a>
     {% if scan_available %}
       <a class="qa-mobile-trip-actions__link"
          data-trip-quick-action="scan"
-         href="{% url 'camera_scan_saved_scenario' scenario.pk %}">Scan</a>
+         href="{% url 'camera_scan_saved_scenario' scenario.pk %}">{% translate "Scan" %}</a>
     {% endif %}
     {% if budget_available %}
       <a class="qa-mobile-trip-actions__link qa-mobile-trip-actions__link--priority"
          data-trip-quick-action="budget"
-         href="{% url 'saved_scenario_detail' scenario.pk %}#trip-money-pass-title">Budget</a>
+         href="{% url 'saved_scenario_detail' scenario.pk %}#trip-money-pass-title">{% translate "Budget" %}</a>
     {% endif %}
     <a class="qa-mobile-trip-actions__link"
        data-trip-quick-action="trip"
-       href="{% url 'saved_scenario_detail' scenario.pk %}">Trip</a>
+       href="{% url 'saved_scenario_detail' scenario.pk %}">{% translate "Trip" %}</a>
   </div>
 </nav>

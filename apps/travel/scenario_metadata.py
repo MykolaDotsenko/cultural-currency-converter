@@ -13,6 +13,7 @@ from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
@@ -37,9 +38,9 @@ class SavedScenarioMetadataForm(forms.ModelForm):
 
     def __init__(self, *args, instance: SavedScenario, **kwargs):
         super().__init__(*args, instance=instance, **kwargs)
-        self.fields["title"].label = "Name"
-        self.fields["travel_start_date"].label = "First day"
-        self.fields["travel_end_date"].label = "Last day"
+        self.fields["title"].label = _("Name")
+        self.fields["travel_start_date"].label = _("First day")
+        self.fields["travel_end_date"].label = _("Last day")
         if instance.kind == SavedScenarioKind.SHOPPING:
             self.fields.pop("travel_start_date")
             self.fields.pop("travel_end_date")
@@ -50,9 +51,9 @@ class SavedScenarioMetadataForm(forms.ModelForm):
             start = cleaned.get("travel_start_date")
             end = cleaned.get("travel_end_date")
             if end is not None and start is None:
-                self.add_error("travel_start_date", "Add the first day too.")
+                self.add_error("travel_start_date", _("Add the first day too."))
             elif start is not None and end is not None and end < start:
-                self.add_error("travel_end_date", "The last day is before the first one.")
+                self.add_error("travel_end_date", _("The last day is before the first one."))
         return cleaned
 
 
@@ -98,7 +99,7 @@ def edit_saved_scenario(request: HttpRequest, scenario_id: int) -> HttpResponse:
                 form,
                 status=409,
                 conflict_message=(
-                    "This changed since you opened the page. Here are the latest values."
+                    _("This changed since you opened the page. Here are the latest values.")
                 ),
             )
 

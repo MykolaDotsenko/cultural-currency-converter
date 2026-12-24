@@ -9,6 +9,7 @@ from django.db import DatabaseError
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
@@ -265,8 +266,11 @@ def add_confirmed_camera_spend(
     messages.success(
         request,
         (
-            f"{_decimal_display_text(entry.amount)} "
-            f"{scenario.destination_currency.code} added to your spending."
+            _("%(decimal_display_text)s %(code)s added to your spending.")
+            % {
+                "decimal_display_text": _decimal_display_text(entry.amount),
+                "code": scenario.destination_currency.code,
+            }
         ),
     )
     return redirect("saved_scenario_detail", scenario_id=scenario.pk)

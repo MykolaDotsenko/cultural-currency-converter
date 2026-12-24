@@ -9,8 +9,12 @@ from decimal import ROUND_DOWN, Decimal
 from django.db import DatabaseError
 from django.urls import reverse
 from django.utils.formats import date_format
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy, ngettext
 
-from apps.common.country_text import country_in_sentence
+from apps.common.country_text import local_name, with_article
+from apps.common.counts import join_words, local_prices_text, starts_text
+from apps.common.data_text import local_text
 from apps.common.number_text import group_thousands
 from apps.countries.theme_profiles import country_theme_key
 from apps.culture.models import CulturalProfile
@@ -24,7 +28,7 @@ from apps.exchange.enough_presentation import (
     enough_url,
     level_text,
 )
-from apps.exchange.usual_day import MoneyRange, join_words
+from apps.exchange.usual_day import MoneyRange
 from apps.exchange.usual_day_presentation import range_text
 from apps.travel.models import SavedScenario, SavedScenarioKind
 from apps.travel.offline_snapshot import build_offline_snapshot_revision
@@ -42,11 +46,17 @@ from apps.travel.trip_holidays import build_trip_holidays
 
 type Component = dict[str, object]
 
-_NUMBER_WORDS = ("Nothing", "One thing", "Two things", "Three things", "Four things")
+_NUMBER_WORDS = (
+    gettext_lazy("Nothing changed"),
+    gettext_lazy("One thing changed"),
+    gettext_lazy("Two things changed"),
+    gettext_lazy("Three things changed"),
+    gettext_lazy("Four things changed"),
+)
 
 
 def _day(value: date) -> str:
-    return date_format(value, "j M Y")
+    return date_format(value, "SHORT_DATE_FORMAT")
 
 
 def _amount(value: Decimal, minor_units: int) -> str:
@@ -111,17 +121,26 @@ def _rate_change(scenario: SavedScenario, rate: RateReview) -> Component:
     percent = comparison.rate_difference_percent
     return {
         "kind": "rate",
-        "title": f"{_amount(rate.latest.input_amount, home.minor_units)} {home.code} is now",
+        "title": _("%(amount)s %(code)s is now")
+        % {"amount": _amount(rate.latest.input_amount, home.minor_units), "code": home.code},
         "now": f"{_amount(rate.latest.output_amount, there.minor_units)} {there.code}",
         "note": (
-            f"{_amount(abs(difference), there.minor_units)} {there.code} "
-            f"{'more' if difference > 0 else 'less'} than when you saved it "
-            f"({'+' if percent > 0 else '\u2212'}{abs(percent)}%)."
+            (
+                _("%(amount)s %(code)s more than when you saved it (%(sign)s%(percent)s%%).")
+                if difference > 0
+                else _("%(amount)s %(code)s less than when you saved it (%(sign)s%(percent)s%%).")
+            )
+            % {
+                "amount": _amount(abs(difference), there.minor_units),
+                "code": there.code,
+                "sign": "+" if percent > 0 else "\u2212",
+                "percent": abs(percent),
+            }
         ),
         "meta": (
-            f"Rate of {_day(rate.latest.effective_date)}."
+            (_("Rate of %(day)s.") % {"day": _day(rate.latest.effective_date)})
             + (
-                " Your budget keeps the rate you saved."
+                _(" Your budget keeps the rate you saved.")
                 if scenario.kind == SavedScenarioKind.BUDGET
                 else ""
             )
@@ -142,15 +161,17 @@ def _price_changes(prices: PriceReview) -> list[Component]:
                 item.now.currency_code,
                 item.now.currency_minor_units,
             ),
-            "note": "It was {} when you saved the trip.".format(
-                _span(
+            "note": _("It was %(price)s when you saved the trip.")
+            % {
+                "price": _span(
                     item.before_low,
                     item.before_high,
                     item.now.currency_code,
                     item.now.currency_minor_units,
                 )
-            ),
-            "meta": f"{item.now.scope_label}, seen {_day(item.now.observed_at)}.",
+            },
+            "meta": _("%(scope_label)s, seen %(day)s.")
+            % {"scope_label": local_name(item.now.scope_label), "day": _day(item.now.observed_at)},
             "source_name": item.now.source_name,
             "source_url": item.now.source_url,
         }
@@ -161,15 +182,15 @@ def _price_changes(prices: PriceReview) -> list[Component]:
 def _same_rate_text(rate: RateReview) -> str:
     comparison = rate.comparison
     if comparison is None or not comparison.changed:
-        return "the exchange rate"
-    direction = "higher" if comparison.rate_difference > 0 else "lower"
+        return _("the exchange rate")
+    text = (
+        _("the exchange rate (%(percent)s%% higher)")
+        if comparison.rate_difference > 0
+        else _("the exchange rate (%(percent)s%% lower)")
+    )
     percent = abs(comparison.rate_difference_percent)
     # The rate is kept with one decimal of change, and a tiny one would read as 0.0%.
-    return (
-        f"the exchange rate ({percent}% {direction})"
-        if percent
-        else "almost the same exchange rate"
-    )
+    return text % {"percent": percent} if percent else _("almost the same exchange rate")
 
 
 def _payment(scenario: SavedScenario) -> Component | None:
@@ -185,10 +206,10 @@ def _payment(scenario: SavedScenario) -> Component | None:
     tips = [
         {"label": label, "text": text.strip()}
         for label, text in (
-            ("Cards", profile.payment_customs),
-            ("Cash", profile.cash_usage),
-            ("Tipping", profile.tipping),
-            ("Cash machines", profile.atm_notes),
+            (_("Cards"), local_text(profile.payment_customs)),
+            (_("Cash"), local_text(profile.cash_usage)),
+            (_("Tipping"), local_text(profile.tipping)),
+            (_("Cash machines"), local_text(profile.atm_notes)),
         )
         if text.strip()
     ][:2]
@@ -196,7 +217,7 @@ def _payment(scenario: SavedScenario) -> Component | None:
         return None
     return {
         "tips": tips,
-        "meta": f"Checked {_day(profile.verified_at.date())}",
+        "meta": _("Checked %(day)s") % {"day": _day(profile.verified_at.date())},
         "source_name": profile.source_name,
         "source_url": profile.source_url,
     }
@@ -211,31 +232,34 @@ def _headline(
     all_compared: bool,
 ) -> str:
     if schedule.state is TripScheduleState.ENDED:
-        return "This trip has ended"
+        return _("This trip has ended")
     if changes:
-        word = _NUMBER_WORDS[changes] if changes < len(_NUMBER_WORDS) else f"{changes} things"
-        return f"{word} changed"
+        if changes < len(_NUMBER_WORDS):
+            return str(_NUMBER_WORDS[changes])
+        return ngettext("%(changes)s thing changed", "%(changes)s things changed", changes) % {
+            "changes": changes
+        }
     if unknown:
-        return "We could not check everything"
+        return _("We could not check everything")
     if rate is not None and rate.needs_check:
-        return "One thing to check: the rate"
+        return _("One thing to check: the rate")
     # A price first checked after the trip was saved has nothing to be compared with.
-    return "Nothing has changed" if all_compared else "No changes we know of"
+    return _("Nothing has changed") if all_compared else _("No changes we know of")
 
 
 def _timing(schedule: TripSchedule) -> str:
     match schedule.state:
         case TripScheduleState.UPCOMING:
             days = schedule.days_until_start or 0
-            return "Starts tomorrow" if days == 1 else f"Starts in {days} days"
+            return starts_text(days)
         case TripScheduleState.ACTIVE:
-            return "Your trip is on"
+            return _("Your trip is on")
         case TripScheduleState.STARTED:
-            return "Your trip has started"
+            return _("Your trip has started")
         case TripScheduleState.ENDED:
-            return "Welcome back"
+            return _("Welcome back")
         case _:
-            return "Dates not set"
+            return _("Dates not set")
 
 
 def build_trip_check(
@@ -263,9 +287,11 @@ def build_trip_check(
     there = scenario.destination_currency
     is_budget = scenario.kind == SavedScenarioKind.BUDGET
 
-    rate = part("the exchange rate", lambda: review_rate(scenario.observations.all(), as_of=as_of))
+    rate = part(
+        _("the exchange rate"), lambda: review_rate(scenario.observations.all(), as_of=as_of)
+    )
     prices = part(
-        "local prices",
+        _("local prices"),
         lambda: review_prices(
             country=country,
             city=scenario.destination_city,
@@ -274,10 +300,10 @@ def build_trip_check(
             as_of=as_of,
         ),
     )
-    holidays = part("holidays", lambda: build_trip_holidays(scenario, as_of=as_of))
-    payment = part("payment advice", lambda: _payment(scenario))
+    holidays = part(_("holidays"), lambda: build_trip_holidays(scenario, as_of=as_of))
+    payment = part(_("payment advice"), lambda: _payment(scenario))
     day = part(
-        "money for a day",
+        _("money for a day"),
         lambda: day_money(
             scenario,
             rate,
@@ -286,7 +312,7 @@ def build_trip_check(
         ),
     )
 
-    enough = part("whether the money is enough", lambda: _enough(scenario, day, as_of=as_of))
+    enough = part(_("whether the money is enough"), lambda: _enough(scenario, day, as_of=as_of))
 
     exchanged_rate = None if same_currency else rate
     changes: list[Component] = []
@@ -299,13 +325,12 @@ def build_trip_check(
     if prices is not None:
         changes.extend(_price_changes(prices))
         if prices.same_count:
-            noun = "local price" if prices.same_count == 1 else "local prices"
-            same.append(f"{prices.same_count} {noun}")
+            same.append(local_prices_text(prices.same_count))
 
     offline_revision = ""
     if is_budget and rate is not None and not ended:
         offline_revision = (
-            part("the offline copy", lambda: build_offline_snapshot_revision(scenario)) or ""
+            part(_("the offline copy"), lambda: build_offline_snapshot_revision(scenario)) or ""
         )
     place = cover_place(scenario)
     return {
@@ -317,7 +342,7 @@ def build_trip_check(
         "place_short": (
             scenario.destination_city.name
             if scenario.destination_city is not None
-            else country_in_sentence(country.name)
+            else with_article(country.name)
         ),
         "scene": scenario.cover_scene,
         "timing": _timing(schedule),
@@ -351,7 +376,7 @@ def build_trip_check(
                     there.code,
                     minor_units=there.minor_units,
                 ),
-                "for_whom": "for each person" if day.travelers > 1 else "",
+                "for_whom": _("for each person") if day.travelers > 1 else "",
                 "from": _amount(day.total, there.minor_units),
                 "days": day.days,
                 "travelers": day.travelers,
@@ -363,9 +388,7 @@ def build_trip_check(
         "enough": enough,
         "price_groups": build_price_groups(prices.current) if prices is not None else (),
         "newly_checked": (
-            f"{len(prices.added)} local price{'s' if len(prices.added) > 1 else ''}"
-            if prices is not None and prices.added
-            else ""
+            local_prices_text(len(prices.added)) if prices is not None and prices.added else ""
         ),
         "holidays": holidays,
         "payment": payment,

@@ -1,3 +1,4 @@
+{% load country_names counts i18n %}
 {% if budget_interpretation_error %}
   <section class="qa-inline-alert qa-inline-alert--error" role="alert">
     <h3>{{ budget_interpretation_error.title }}</h3>
@@ -8,11 +9,12 @@
            aria-labelledby="budget-interpretation-title">
     <div class="qa-budget-interpretation__heading">
       <div>
-        <p class="qa-foundation-kicker">Daily budget</p>
-        <h3 id="budget-interpretation-title">See how far this money goes each day</h3>
+        <p class="qa-foundation-kicker">{% translate "Daily budget" %}</p>
+        <h3 id="budget-interpretation-title">{% translate "See how far this money goes each day" %}</h3>
         <p>
-          Choose what one person buys on a usual day in
-          {{ budget_interpretation.destination_name }}. We add it up from prices we checked.
+          {% blocktranslate trimmed with in_destination_name=budget_interpretation.destination_name|in_place %}
+            Choose what one person buys on a usual day {{ in_destination_name }}. We add it up from prices we checked.
+          {% endblocktranslate %}
         </p>
       </div>
       <div class="qa-budget-interpretation__reference">
@@ -20,27 +22,23 @@
         <strong>{{ budget_interpretation.planning_amount }} {{ budget_interpretation.currency_code }}</strong>
         {% if budget_interpretation.basis == "payment_estimate" %}
           <span>
-            Reference FX value: {{ budget_interpretation.reference_amount }}
-            {{ budget_interpretation.currency_code }}
+            {% blocktranslate trimmed with reference_amount=budget_interpretation.reference_amount currency_code=budget_interpretation.currency_code %}
+              Reference FX value: {{ reference_amount }} {{ currency_code }}
+            {% endblocktranslate %}
           </span>
         {% endif %}
       </div>
     </div>
     {% if budget_interpretation.payment_estimate %}
       <div class="qa-context-freshness-note" role="status">
-        Planning uses your signed payment assumptions:
-        {{ budget_interpretation.payment_estimate.fx_markup_percent }}% FX markup ·
-        {{ budget_interpretation.payment_estimate.source_fixed_fee }}
-        {{ budget_interpretation.payment_estimate.source_currency }} source fee ·
-        {{ budget_interpretation.payment_estimate.destination_fixed_fee }}
-        {{ budget_interpretation.currency_code }} destination fee.
-        The reference FX result remains unchanged.
+        {% blocktranslate trimmed with fx_markup_percent=budget_interpretation.payment_estimate.fx_markup_percent source_fixed_fee=budget_interpretation.payment_estimate.source_fixed_fee source_currency=budget_interpretation.payment_estimate.source_currency destination_fixed_fee=budget_interpretation.payment_estimate.destination_fixed_fee currency_code=budget_interpretation.currency_code %}
+          Planning uses your signed payment assumptions: {{ fx_markup_percent }}% FX markup · {{ source_fixed_fee }} {{ source_currency }} source fee · {{ destination_fixed_fee }} {{ currency_code }} destination fee. The reference FX result remains unchanged.
+        {% endblocktranslate %}
       </div>
     {% endif %}
     {% if budget_interpretation.selected_preset_name %}
       <p class="qa-context-freshness-note" role="status">
-        Using saved budget preset <strong>{{ budget_interpretation.selected_preset_name }}</strong>.
-        The place, the prices and your money stay the same.
+        {% translate "Using saved budget preset" %} <strong>{{ budget_interpretation.selected_preset_name }}</strong>{% translate ". The place, the prices and your money stay the same." %}
       </p>
     {% endif %}
     {% if budget_interpretation.result %}
@@ -48,54 +46,66 @@
         <div class="qa-budget-interpretation__result" aria-live="polite">
           <div class="qa-budget-interpretation__result-heading">
             <div>
-              <p class="qa-foundation-kicker">{{ budget_interpretation.basis_label }} · Your basket</p>
+              <p class="qa-foundation-kicker">
+                {% blocktranslate trimmed with basis_label=budget_interpretation.basis_label %}
+                  {{ basis_label }} · Your basket
+                {% endblocktranslate %}
+              </p>
               {% if result.complete %}
                 <p class="qa-budget-interpretation__band"
                    data-enough-level="{{ result.level }}">{{ result.level_word }}</p>
-                <p>{{ result.band_label }}. Anything outside it, such as flights, is not counted.</p>
+                <p>
+                  {% blocktranslate trimmed with band_label=result.band_label %}
+                    {{ band_label }}. Anything outside it, such as flights, is not counted.
+                  {% endblocktranslate %}
+                </p>
               {% else %}
-                <p class="qa-budget-interpretation__band">A price is missing</p>
+                <p class="qa-budget-interpretation__band">{% translate "A price is missing" %}</p>
               {% endif %}
             </div>
             <p class="qa-budget-interpretation__daily">
               {{ result.daily_budget_per_person }} {{ budget_interpretation.currency_code }}
-              <span>per person / day</span>
+              <span>{% translate "per person / day" %}</span>
             </p>
           </div>
           <dl class="qa-budget-interpretation__facts">
             <div>
-              <dt>Your money there</dt>
+              <dt>{% translate "Your money there" %}</dt>
               <dd>
                 {{ result.available_budget }} {{ budget_interpretation.currency_code }}
               </dd>
             </div>
             <div>
-              <dt>Your trip</dt>
+              <dt>{% translate "Your trip" %}</dt>
               <dd>
-                {{ result.duration_days }} day{{ result.duration_days|pluralize }} · {{ result.travelers }} traveler{{ result.travelers|pluralize }}
+                {% blocktranslate trimmed with duration_days=result.duration_days|days_text travelers=result.travelers|travelers_text %}
+                  {{ duration_days }} · {{ travelers }}
+                {% endblocktranslate %}
               </dd>
             </div>
             <div>
-              <dt>This basket costs</dt>
+              <dt>{% translate "This basket costs" %}</dt>
               <dd>
                 {{ result.reference_text }}
                 {{ budget_interpretation.currency_code }}
               </dd>
             </div>
             <div>
-              <dt>Prices we have</dt>
+              <dt>{% translate "Prices we have" %}</dt>
               <dd>
                 {% if result.complete %}
-                  Every item you chose has a checked price.
+                  {% translate "Every item you chose has a checked price." %}
                 {% else %}
-                  Missing: {{ result.missing_categories|join:", " }}
+                  {% blocktranslate trimmed with missing_categories=result.missing_categories|join:", " %}
+                    Missing: {{ missing_categories }}
+                  {% endblocktranslate %}
                 {% endif %}
               </dd>
             </div>
           </dl>
           {% if result.lines %}
             <div class="qa-budget-interpretation__lines"
-                 aria-label="What the basket is made of">
+                 aria-label="{% translate 'What the basket is made of' %}">
               {% for line in result.lines %}
                 <article class="qa-budget-interpretation__line">
                   <div>
@@ -104,16 +114,25 @@
                       <span class="qa-city-profile__scope-badge{% if line.scope_is_fallback %} qa-city-profile__scope-badge--fallback{% endif %}">
                         {{ line.scope_badge }}
                       </span>
-                      {{ line.units }} a day for each person
+                      {% blocktranslate trimmed with units=line.units %}
+                        {{ units }} a day for each person
+                      {% endblocktranslate %}
                     </p>
                   </div>
                   <div class="qa-budget-interpretation__line-values">
-                    <span>{{ line.daily_text }} {{ budget_interpretation.currency_code }} a day</span>
-                    <strong>{{ line.total_text }} {{ budget_interpretation.currency_code }} for the trip</strong>
+                    <span>
+                      {% blocktranslate trimmed with daily_text=line.daily_text currency_code=budget_interpretation.currency_code %}
+                        {{ daily_text }} {{ currency_code }} a day
+                      {% endblocktranslate %}
+                    </span>
+                    <strong>
+                      {% blocktranslate trimmed with total_text=line.total_text currency_code=budget_interpretation.currency_code %}
+                        {{ total_text }} {{ currency_code }} for the trip
+                      {% endblocktranslate %}
+                    </strong>
                   </div>
                   <p class="qa-context-source">
-                    <a href="{{ line.source_url }}"
-                       rel="noopener noreferrer">{{ line.source_name }}</a>, seen {{ line.observed_at }}, {{ line.quality }}
+                    <a href="{{ line.source_url }}" rel="noopener noreferrer">{{ line.source_name }}</a>{% blocktranslate trimmed with observed_at=line.observed_at quality=line.quality %}, seen {{ observed_at }}, {{ quality }}{% endblocktranslate %}
                   </p>
                 </article>
               {% endfor %}
@@ -125,12 +144,12 @@
     {% if budget_interpretation.result and budget_interpretation.ai_explanation %}
       <section class="qa-ai-explanation-entry" aria-labelledby="budget-ai-title">
         <div>
-          <p class="qa-foundation-kicker">Optional AI · signed budget facts only</p>
-          <h4 id="budget-ai-title">Ask about this budget</h4>
-          <p>AI explains the numbers above in plain words. It cannot change them.</p>
+          <p class="qa-foundation-kicker">{% translate "Optional AI · signed budget facts only" %}</p>
+          <h4 id="budget-ai-title">{% translate "Ask about this budget" %}</h4>
+          <p>{% translate "AI explains the numbers above in plain words. It cannot change them." %}</p>
         </div>
         <div class="qa-result-actions"
-             aria-label="Suggested budget explanation questions">
+             aria-label="{% translate 'Suggested budget explanation questions' %}">
           {% for prompt in budget_interpretation.ai_explanation.prompts %}
             <form method="post"
                   action="{% url 'budget_explanation' %}"
@@ -158,7 +177,7 @@
         <div class="qa-ai-explanation-status">
           <span id="budget-explanation-loading"
                 class="qa-loading-indicator htmx-indicator"
-                aria-hidden="true">Explaining signed budget facts…</span>
+                aria-hidden="true">{% translate "Explaining signed budget facts…" %}</span>
           <p id="budget-explanation-client-status"
              class="qa-field__message"
              tabindex="-1"></p>
@@ -216,8 +235,8 @@
       {% if budget_interpretation.budget_presets %}
         <div class="qa-budget-interpretation__presets"
              aria-labelledby="budget-preset-list-title">
-          <p class="qa-foundation-kicker">Saved assumptions</p>
-          <h4 id="budget-preset-list-title">Budget presets</h4>
+          <p class="qa-foundation-kicker">{% translate "Saved assumptions" %}</p>
+          <h4 id="budget-preset-list-title">{% translate "Budget presets" %}</h4>
           <div class="qa-account-actions">
             {% for preset in budget_interpretation.budget_presets %}
               <button class="qa-secondary-button"
@@ -227,8 +246,7 @@
             {% endfor %}
           </div>
           <p class="qa-field__message">
-            A preset changes only the days, the people and the numbers below. The place, the
-            prices and your money stay the same.
+            {% translate "A preset changes only the days, the people and the numbers below. The place, the prices and your money stay the same." %}
           </p>
         </div>
       {% endif %}
@@ -240,7 +258,8 @@
             <span class="qa-field__message qa-field__message--error"
                   id="duration_days-error">{{ budget_interpretation.form.duration_days.errors.0 }}</span>
           {% endif %}
-          <span class="qa-field__message" id="duration_days-hint">How many days you stay.</span>
+          <span class="qa-field__message"
+                id="duration_days-hint">{% translate "How many days you stay." %}</span>
         </label>
         <label class="qa-field">
           <span class="qa-field__label">{{ budget_interpretation.form.travelers.label }}</span>
@@ -250,13 +269,13 @@
                   id="travelers-error">{{ budget_interpretation.form.travelers.errors.0 }}</span>
           {% endif %}
           <span class="qa-field__message"
-                id="travelers-hint">How many people share this money.</span>
+                id="travelers-hint">{% translate "How many people share this money." %}</span>
         </label>
       </div>
       <fieldset class="qa-budget-interpretation__basket">
-        <legend class="qa-field__label">One day for one person</legend>
+        <legend class="qa-field__label">{% translate "One day for one person" %}</legend>
         <p class="qa-field__message">
-          Change the numbers to match your days. Leave a field empty and we do not count it.
+          {% translate "Change the numbers to match your days. Leave a field empty and we do not count it." %}
         </p>
         <div class="qa-budget-interpretation__category-grid">
           {% for item in budget_interpretation.fields %}
@@ -274,13 +293,12 @@
                 </span>
                 <strong>{{ item.price_text }} {{ item.currency_code }}</strong>
                 {% if item.shares_room %}
-                  <small>1 for a room of your own, 0.5 when two people share.</small>
+                  <small>{% translate "1 for a room of your own, 0.5 when two people share." %}</small>
                 {% endif %}
                 {% if item.detail %}<small>{{ item.detail }}</small>{% endif %}
               </span>
               <span class="qa-context-source" id="{{ item.field.html_name }}-source">
-                <a href="{{ item.source_url }}"
-                   rel="noopener noreferrer">{{ item.source_name }}</a>, seen {{ item.observed_at }}, {{ item.quality }}
+                <a href="{{ item.source_url }}" rel="noopener noreferrer">{{ item.source_name }}</a>{% blocktranslate trimmed with observed_at=item.observed_at quality=item.quality %}, seen {{ observed_at }}, {{ quality }}{% endblocktranslate %}
               </span>
             </div>
           {% endfor %}
@@ -289,41 +307,39 @@
       {% if budget_interpretation.result and user.is_authenticated %}
         <div class="qa-budget-interpretation__preset-save">
           <label class="qa-field" for="budget-preset-name">
-            <span class="qa-field__label">Save these assumptions as a preset</span>
+            <span class="qa-field__label">{% translate "Save these assumptions as a preset" %}</span>
             <input class="qa-text-input"
                    id="budget-preset-name"
                    name="preset_name"
                    maxlength="80"
                    autocomplete="off"
-                   placeholder="e.g. Weekend city"
+                   placeholder="{% translate 'e.g. Weekend city' %}"
                    value="{{ budget_interpretation.preset_name_value }}">
             <span class="qa-field__message">
-              Keeps only the days, the people and the numbers, never the place, the rate or the prices.
+              {% translate "Keeps only the days, the people and the numbers, never the place, the rate or the prices." %}
             </span>
           </label>
           <button class="qa-secondary-button"
                   type="submit"
                   name="budget_action"
-                  value="save_preset">Save budget preset</button>
+                  value="save_preset">{% translate "Save budget preset" %}</button>
         </div>
       {% endif %}
       <div class="qa-budget-interpretation__actions">
         <span id="budget-interpretation-loading"
               class="qa-loading-indicator htmx-indicator"
-              aria-live="polite">Adding it up…</span>
-        <button class="qa-secondary-button" type="submit">Add up my day</button>
+              aria-live="polite">{% translate "Adding it up…" %}</span>
+        <button class="qa-secondary-button" type="submit">{% translate "Add up my day" %}</button>
       </div>
     </form>
     {% if budget_interpretation.result and budget_interpretation.save_payload %}
       <div class="qa-budget-interpretation__save">
         {% if user.is_authenticated %}
           <div>
-            <p class="qa-foundation-kicker">Keep this plan</p>
-            <h4>Save this budget scenario</h4>
+            <p class="qa-foundation-kicker">{% translate "Keep this plan" %}</p>
+            <h4>{% translate "Save this budget scenario" %}</h4>
             <p class="qa-field__message">
-              Save the trusted conversion, destination scope, planning basis and your explicit
-              daily basket assumptions to your account. Nothing is inferred or uploaded from
-              browser history.
+              {% translate "Save the trusted conversion, destination scope, planning basis and your explicit daily basket assumptions to your account. Nothing is inferred or uploaded from browser history." %}
             </p>
           </div>
           <form method="post"
@@ -348,60 +364,63 @@
               <input type="hidden" name="{{ item.field_name }}" value="{{ item.value }}">
             {% endfor %}
             <label class="qa-field">
-              <span class="qa-field__label">Scenario name <span class="qa-field__optional">Optional</span></span>
+              <span class="qa-field__label">{% translate "Scenario name" %} <span class="qa-field__optional">{% translate "Optional" %}</span></span>
               <input class="qa-text-input"
                      type="text"
                      name="title"
                      maxlength="120"
                      autocomplete="off"
-                     placeholder="{{ budget_interpretation.destination_name }} budget">
+                     placeholder="{% blocktranslate trimmed with destination_name=budget_interpretation.destination_name|local_name %}{{ destination_name }} budget{% endblocktranslate %}">
             </label>
             <p class="qa-field__message">
-              Optional travel dates are planning anchors for the saved scenario. They do not
-              change the {{ budget_interpretation.save_payload.duration_days }}-day budget
-              interpretation above.
+              {% blocktranslate trimmed with duration_days=budget_interpretation.save_payload.duration_days %}
+                Optional travel dates are planning anchors for the saved scenario. They do not change the {{ duration_days }}-day budget interpretation above.
+              {% endblocktranslate %}
             </p>
             <div class="qa-budget-interpretation__trip-fields">
               <label class="qa-field">
-                <span class="qa-field__label">Trip starts <span class="qa-field__optional">Optional</span></span>
+                <span class="qa-field__label">{% translate "Trip starts" %} <span class="qa-field__optional">{% translate "Optional" %}</span></span>
                 <input class="qa-text-input"
                        type="date"
                        name="travel_start_date"
                        autocomplete="off">
                 <span class="qa-field__message">
-                  Adds a planning anchor for pre-trip re-checks. It does not trigger reminders yet.
+                  {% translate "Adds a planning anchor for pre-trip re-checks. It does not trigger reminders yet." %}
                 </span>
               </label>
               <label class="qa-field">
-                <span class="qa-field__label">Trip ends <span class="qa-field__optional">Optional</span></span>
+                <span class="qa-field__label">{% translate "Trip ends" %} <span class="qa-field__optional">{% translate "Optional" %}</span></span>
                 <input class="qa-text-input"
                        type="date"
                        name="travel_end_date"
                        autocomplete="off">
                 <span class="qa-field__message">
-                  Leave blank if only the departure date matters for this scenario.
+                  {% translate "Leave blank if only the departure date matters for this scenario." %}
                 </span>
               </label>
             </div>
-            <button class="qa-secondary-button" type="submit">Save budget</button>
+            <button class="qa-secondary-button" type="submit">{% translate "Save budget" %}</button>
           </form>
         {% else %}
           <div>
-            <p class="qa-foundation-kicker">Keep this plan</p>
-            <h4>Save and reopen budgets across devices</h4>
+            <p class="qa-foundation-kicker">{% translate "Keep this plan" %}</p>
+            <h4>{% translate "Save and reopen budgets across devices" %}</h4>
             <p class="qa-field__message">
-              Account saving is opt-in. Your browser-only favourites and recent history are not
-              uploaded automatically.
+              {% translate "Account saving is opt-in. Your browser-only favourites and recent history are not uploaded automatically." %}
             </p>
           </div>
-          <a class="qa-secondary-button" href="{% url 'login' %}">Sign in to save</a>
+          <a class="qa-secondary-button"
+             href="{% url 'login' %}">{% translate "Sign in to save" %}</a>
         {% endif %}
       </div>
     {% endif %}
     <p class="qa-budget-interpretation__caveat">
-      This adds up only what you chose above. It is not a full trip-cost forecast or financial
-      advice: flights, shopping and anything you left empty are not counted.
+      {% translate "This adds up only what you chose above. It is not a full trip-cost forecast or financial advice: flights, shopping and anything you left empty are not counted." %}
     </p>
-    <p class="qa-context-source">Prices as known on {{ budget_interpretation.as_of }}.</p>
+    <p class="qa-context-source">
+      {% blocktranslate trimmed with as_of=budget_interpretation.as_of %}
+        Prices as known on {{ as_of }}.
+      {% endblocktranslate %}
+    </p>
   </section>
 {% endif %}

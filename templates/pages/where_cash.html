@@ -1,10 +1,12 @@
 {% extends "base.html" %}
-{% load engraving vite %}
-{% block title %}Where to bring cash · Cultural Currency{% endblock %}
+{% load country_names counts engraving i18n vite %}
+{% block title %}
+  {% translate "Where to bring cash · Cultural Currency" %}
+{% endblock %}
 {% block head_meta %}
   <meta name="description"
-        content="Countries where a visitor often needs cash, and countries where a card is enough, each with its source.">
-  <meta property="og:title" content="Where to bring cash">
+        content="{% translate 'Countries where a visitor often needs cash, and countries where a card is enough, each with its source.' %}">
+  <meta property="og:title" content="{% translate 'Where to bring cash' %}">
   <meta property="og:type" content="website">
   {% vite_asset "frontend/src/styles/pages/usual-day.css" %}
   {% vite_asset "frontend/src/styles/pages/where.css" %}
@@ -16,8 +18,12 @@
       <header class="qa-answer-hero" data-country-theme="{{ hero.theme }}">
         <div class="qa-note-plate qa-answer-hero__plate">
           {% engraving hero.currency_code "note" %}
-          <h1>Where to bring cash</h1>
-          <p class="qa-where__note">Often needed in {{ hero.names }}.</p>
+          <h1>{% translate "Where to bring cash" %}</h1>
+          <p class="qa-where__note">
+            {% blocktranslate trimmed with names=hero.names %}
+              Often needed in {{ names }}.
+            {% endblocktranslate %}
+          </p>
         </div>
         {% if hero.scene %}
           {% include "components/country/landmark_cover.html" with scene=hero.scene modifier="hero" sizes="(min-width: 48rem) 34rem, 100vw" %}
@@ -25,7 +31,7 @@
       </header>
     {% else %}
       <header class="qa-day__intro">
-        <h1>Where to bring cash</h1>
+        <h1>{% translate "Where to bring cash" %}</h1>
       </header>
     {% endif %}
     {% for group in groups %}
@@ -36,11 +42,11 @@
           {% for row in group.rows %}
             <li>
               <h3>
-                <a href="{{ row.url }}">{{ row.name }}</a>
+                <a href="{{ row.url }}">{{ row.name|local_name }}</a>
               </h3>
               <p>{{ row.reason }}</p>
               <p class="qa-field__message">
-                <a href="{{ row.source_url }}">{{ row.source_name }}</a>, read {{ row.checked }}
+                <a href="{{ row.source_url }}">{{ row.source_name }}</a>{% blocktranslate trimmed with checked=row.checked %}, read {{ checked }}{% endblocktranslate %}
               </p>
             </li>
           {% endfor %}
@@ -48,15 +54,17 @@
       </section>
     {% empty %}
       {% url 'explore' as explore_url %}
-      {% include "components/product_state.html" with state="empty" label="Nothing here yet" title="No country has been checked for this yet." detail="We show a country only when its source says how much cash a visitor needs." action_href=explore_url action_label="Go to Explore" %}
+      {% include "components/product_state.html" with state="empty" label=_("Nothing here yet") title=_("No country has been checked for this yet.") detail=_("We show a country only when its source says how much cash a visitor needs.") action_href=explore_url action_label=_("Go to Explore") %}
     {% endfor %}
     {% if unclear %}
       <section class="qa-where__about" aria-labelledby="cash-unclear">
-        <h2 id="cash-unclear" class="qa-day__heading">No clear answer</h2>
+        <h2 id="cash-unclear" class="qa-day__heading">{% translate "No clear answer" %}</h2>
         <p>
-          The pages we read for {{ unclear|length }} more countr{{ unclear|length|pluralize:"y,ies" }} do not say how much cash you need, so we do not guess:
+          {% blocktranslate trimmed with countries=unclear|length|countries_text %}
+            The pages we read for another {{ countries }} do not say how much cash you need, so we do not guess:
+          {% endblocktranslate %}
           {% for row in unclear %}
-            <a href="{{ row.url }}">{{ row.name }}</a>{% if forloop.last %}.{% else %},{% endif %}
+            <a href="{{ row.url }}">{{ row.name|local_name }}</a>{% if forloop.last %}.{% else %},{% endif %}
           {% endfor %}
         </p>
       </section>

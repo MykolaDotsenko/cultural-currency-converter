@@ -6,7 +6,11 @@ from urllib.parse import urlencode
 
 from django.urls import reverse
 from django.utils.formats import date_format
+from django.utils.text import capfirst
+from django.utils.translation import gettext as _
 
+from apps.common.country_text import in_place, local_name
+from apps.common.counts import join_words
 from apps.common.number_text import group_thousands
 from apps.countries.scene_presentation import city_scene_component, country_scene_component
 from apps.countries.share_picture import DEFAULT_INK, SharePicture
@@ -19,7 +23,6 @@ from apps.exchange.usual_day import (
     PlaceDay,
     PricedDay,
     UsualDay,
-    join_words,
 )
 
 
@@ -62,19 +65,19 @@ def _difference_text(priced: PricedDay, other: PlaceDay) -> str:
     home, there = priced.home.place.name, other.place.name
     match priced.difference(other):
         case DayDifference.LOWER:
-            return (
-                f"In the prices we have, even the dear version of this day in {there} "
-                f"costs less than the cheap one in {home}."
-            )
+            return _(
+                "In the prices we have, even the dear version of this day %(there)s costs less "
+                "than the cheap one %(home)s."
+            ) % {"there": in_place(there), "home": in_place(home)}
         case DayDifference.HIGHER:
-            return (
-                f"In the prices we have, even the cheap version of this day in {there} "
-                f"costs more than the dear one in {home}."
-            )
+            return _(
+                "In the prices we have, even the cheap version of this day %(there)s costs more "
+                "than the dear one %(home)s."
+            ) % {"there": in_place(there), "home": in_place(home)}
         case DayDifference.OVERLAP:
-            return "The two sums meet or overlap, so it depends on where you go in each city."
+            return _("The two sums meet or overlap, so it depends on where you go in each city.")
         case _:
-            return "No exchange rate right now, so each city keeps its own money."
+            return _("No exchange rate right now, so each city keeps its own money.")
 
 
 def _place(priced: PricedDay, item: PlaceDay) -> dict[str, object]:
@@ -139,7 +142,7 @@ def build_usual_day_component(
                 "item": item.many,
                 "cities": join_words(
                     [
-                        place.place.name
+                        local_name(place.place.name)
                         for place in (priced.home, *priced.others)
                         if item.category not in place.place.prices
                     ]
@@ -149,8 +152,9 @@ def build_usual_day_component(
         ],
         "rates": [
             {
-                "pair": f"{quote.base_currency} to {quote.quote_currency}",
-                "date": date_format(quote.effective_date, "j M Y"),
+                "pair": _("%(base_currency)s to %(quote_currency)s")
+                % {"base_currency": quote.base_currency, "quote_currency": quote.quote_currency},
+                "date": date_format(quote.effective_date, "SHORT_DATE_FORMAT"),
                 "source": ", ".join(key.upper() for key in quote.provider_keys),
             }
             for quote in quotes
@@ -167,18 +171,28 @@ def build_usual_day_picture(component: dict[str, object]) -> SharePicture:
     home, there = component["home"], component["there"]
     profile = country_theme_profile(there["country_code"])
     dates = {rate["date"] for rate in component["rates"]}
-    rate_note = f"Rate of {join_words(sorted(dates))}. " if dates else ""
+    rate_note = (
+        _("Rate of %(join_words)s. ") % {"join_words": join_words(sorted(dates))} if dates else ""
+    )
     figure = there["total"]
     # Without a rate the two sums stand in two currencies; the picture then says both plainly.
     return SharePicture(
-        kicker="My usual day, there",
-        title=f"My ordinary day costs {home['total']} in {home['name']}. In {there['name']}:",
+        kicker=_("My usual day, there"),
+        title=_("My ordinary day costs %(home)s %(home_2)s. %(there)s:")
+        % {
+            "home": home["total"],
+            "home_2": in_place(home["name"]),
+            "there": capfirst(in_place(there["name"])),
+        },
         figure=figure,
         lines=(
-            f"The same day: {component['day']}.",
+            _("The same day: %(component)s.") % {"component": component["day"]},
             *((there["local_total"],) if there["local_total"] else ()),
         ),
-        footnote=f"{rate_note}Everyday prices, not a full budget: no hotel, no rent. Cultural Currency",
+        footnote=_(
+            "%(rate_note)sEveryday prices, not a full budget: no hotel, no rent. Cultural Currency"
+        )
+        % {"rate_note": rate_note},
         ink=profile.note_hex if profile else DEFAULT_INK,
         currency_code=there["currency_code"],
     )

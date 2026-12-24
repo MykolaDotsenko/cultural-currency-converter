@@ -4,10 +4,14 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from django.utils.formats import date_format
+from django.utils.translation import gettext as _
+from django.utils.translation import pgettext
 
+from apps.common.dates import moment_text
 from apps.common.number_text import group_thousands, shorten_rate
 from apps.countries.share_picture import DEFAULT_INK, SharePicture
 from apps.exchange.domain import ObservationGranularity
+from apps.exchange.period_text import period_text
 from apps.exchange.share_snapshot import ConversionShareSnapshot
 
 
@@ -46,41 +50,48 @@ def build_conversion_share_card(snapshot: ConversionShareSnapshot) -> Conversion
     input_text = f"{_decimal_text(snapshot.input_amount)} {snapshot.base_currency}"
     output_amount = _decimal_text(snapshot.output_amount)
     output_text = f"{output_amount} {snapshot.quote_currency}"
-    relation_label = "equals" if exact else "approximately"
+    relation_label = pgettext("sum", "equals") if exact else pgettext("sum", "approximately")
     relation_symbol = "=" if exact else "≈"
     rate_line = (
         f"1 {snapshot.base_currency} = {shorten_rate(snapshot.rate)} {snapshot.quote_currency}"
     )
 
     if exact:
-        status_label = "Same currency"
+        status_label = _("Same currency")
         provider_label = ""
-        trust_note = "Both sides use the same currency, so nothing is exchanged."
+        trust_note = _("Both sides use the same currency, so nothing is exchanged.")
     else:
         provider_label = ", ".join(key.upper() for key in snapshot.provider_keys)
         if snapshot.historical:
             if periodic:
-                period = snapshot.observation_granularity.value.capitalize()
-                status_label = f"{period} rate"
+                period = period_text(snapshot.observation_granularity)
+                status_label = _("%(period)s rate") % {"period": period}
             else:
-                status_label = "Rate of that day"
-            trust_note = "This is a rate from the past, not today's."
+                status_label = _("Rate of that day")
+            trust_note = _("This is a rate from the past, not today's.")
         elif snapshot.stale:
-            status_label = "Last rate we had"
-            trust_note = (
+            status_label = _("Last rate we had")
+            trust_note = _(
                 "A newer rate could not be read when this was shared, so it may differ from the "
                 "rate of that day."
             )
         else:
-            status_label = "Reference rate"
-            trust_note = "Banks, cards and exchange offices use their own rates and may add fees."
+            status_label = _("Reference rate")
+            trust_note = _(
+                "Banks, cards and exchange offices use their own rates and may add fees."
+            )
 
-    effective_date_label = date_format(snapshot.effective_date, "j M Y")
+    effective_date_label = date_format(snapshot.effective_date, "SHORT_DATE_FORMAT")
     requested_date_label = (
-        date_format(snapshot.requested_date, "j M Y") if snapshot.requested_date is not None else ""
+        date_format(snapshot.requested_date, "SHORT_DATE_FORMAT")
+        if snapshot.requested_date is not None
+        else ""
     )
-    fetched_at_label = snapshot.fetched_at.strftime("%d %b %Y, %H:%M UTC")
-    title = f"{input_text} → {output_text} · Cultural Currency"
+    fetched_at_label = moment_text(snapshot.fetched_at)
+    title = _("%(input_text)s → %(output_text)s · Cultural Currency") % {
+        "input_text": input_text,
+        "output_text": output_text,
+    }
     description = (
         f"{input_text} {relation_label} {output_text}. {status_label}, {effective_date_label}."
     )
@@ -105,8 +116,9 @@ def build_conversion_share_card(snapshot: ConversionShareSnapshot) -> Conversion
 
 def build_conversion_share_picture(card: ConversionShareCard) -> SharePicture:
     return SharePicture(
-        kicker="Cultural Currency",
-        title=f"{card.input_text} {'is about' if card.relation_symbol != '=' else 'is'}",
+        kicker=_("Cultural Currency"),
+        title=(_("%(amount)s is") if card.relation_symbol == "=" else _("%(amount)s is about"))
+        % {"amount": card.input_text},
         figure=card.output_text,
         lines=(card.rate_line, f"{card.status_label}, {card.effective_date_label}"),
         footnote=card.trust_note,

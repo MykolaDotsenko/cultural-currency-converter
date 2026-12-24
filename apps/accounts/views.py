@@ -8,6 +8,7 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods
 
 from apps.accounts.ai_preferences import explanation_preferences
@@ -75,7 +76,7 @@ def signup(request: HttpRequest) -> HttpResponse:
                         "form": SignUpForm(),
                         **recovery,
                         "next": next_url,
-                        "auth_guard_error": "Too many sign-up attempts. Please try again later.",
+                        "auth_guard_error": _("Too many sign-up attempts. Please try again later."),
                     },
                     status=429,
                 )
@@ -91,7 +92,9 @@ def signup(request: HttpRequest) -> HttpResponse:
                     "form": SignUpForm(),
                     **recovery,
                     "next": next_url,
-                    "auth_guard_error": "Sign-up is temporarily unavailable. Please try again later.",
+                    "auth_guard_error": _(
+                        "Sign-up is temporarily unavailable. Please try again later."
+                    ),
                 },
                 status=503,
             )
@@ -104,7 +107,7 @@ def signup(request: HttpRequest) -> HttpResponse:
         login(request, user)
         messages.success(
             request,
-            "Your account is ready. What you save now is on every device you sign in to.",
+            _("Your account is ready. What you save now is on every device you sign in to."),
         )
         return redirect(next_url or reverse("saved_state"))
 
@@ -180,9 +183,9 @@ def update_home_currency_preference(request: HttpRequest) -> HttpResponse:
     code = form.cleaned_data["home_currency"]
     set_home_currency(request.user, currency_code=code)
     if code:
-        messages.success(request, f"{code} is now your default home currency.")
+        messages.success(request, _("%(code)s is now your default home currency.") % {"code": code})
     else:
-        messages.success(request, "Saved home currency default was cleared.")
+        messages.success(request, _("Saved home currency default was cleared."))
     return redirect("profile")
 
 
@@ -207,7 +210,7 @@ def update_explanation_preferences(request: HttpRequest) -> HttpResponse:
     )
     messages.success(
         request,
-        "Explanation preferences saved. They affect optional AI presentation only.",
+        _("Explanation preferences saved. They affect optional AI presentation only."),
     )
     return redirect("profile")
 
@@ -225,12 +228,12 @@ def update_recent_history_preference(request: HttpRequest) -> HttpResponse:
     if enabled:
         messages.success(
             request,
-            "Cross-device recent history is on. Only future successful conversions are stored.",
+            _("Cross-device recent history is on. Only future successful conversions are stored."),
         )
     else:
         messages.success(
             request,
-            "Cross-device recent history is off. Existing account history was kept.",
+            _("Cross-device recent history is off. Existing account history was kept."),
         )
     return redirect("profile")
 
@@ -239,7 +242,7 @@ def update_recent_history_preference(request: HttpRequest) -> HttpResponse:
 @require_http_methods(["POST"])
 def delete_budget_preset_view(request: HttpRequest, preset_id: int) -> HttpResponse:
     if delete_budget_preset(request.user, preset_id=preset_id):
-        messages.success(request, "Budget preset deleted.")
+        messages.success(request, _("Budget preset deleted."))
     else:
         messages.info(request, "That budget preset is no longer available.")
     return redirect("profile")
@@ -249,7 +252,7 @@ def delete_budget_preset_view(request: HttpRequest, preset_id: int) -> HttpRespo
 @require_http_methods(["POST"])
 def delete_fee_profile(request: HttpRequest, profile_id: int) -> HttpResponse:
     if delete_payment_fee_profile(request.user, profile_id=profile_id):
-        messages.success(request, "Payment fee profile deleted.")
+        messages.success(request, _("Payment fee profile deleted."))
     else:
         messages.info(request, "That payment fee profile is no longer available.")
     return redirect("profile")
@@ -263,7 +266,7 @@ def delete_account(request: HttpRequest) -> HttpResponse:
         user = request.user
         logout(request)
         user.delete()
-        messages.success(request, "Your account and account-owned saved data were deleted.")
+        messages.success(request, _("Your account and account-owned saved data were deleted."))
         return redirect("converter")
 
     return render(request, "accounts/delete_account.html", {"form": form})

@@ -1,3 +1,4 @@
+{% load i18n %}
 {# Trips kept in this browser. JavaScript reads them; without it only the explanation shows. #}
 <section class="qa-saved-section qa-device-trips"
          aria-labelledby="device-trips-title"
@@ -10,17 +11,16 @@
          {% if user.is_authenticated %}hidden{% endif %}>
   <div class="qa-saved-section__heading">
     <div>
-      <h2 id="device-trips-title">Your trips</h2>
+      <h2 id="device-trips-title">{% translate "Your trips" %}</h2>
       {% if user.is_authenticated %}
         <p>
-          Kept in this browser.
-          <span data-device-trips-movable>Move trips to your account to open them anywhere.</span>
+          {% translate "Kept in this browser." %}
+          <span data-device-trips-movable>{% translate "Move trips to your account to open them anywhere." %}</span>
         </p>
       {% else %}
         <p>
-          Kept in this browser only. Clearing site data removes them.
-          <a href="{% url 'login' %}?next={{ request.path|urlencode }}">Sign in</a> to keep them in an
-          account.
+          {% translate "Kept in this browser only. Clearing site data removes them." %}
+          <a href="{% url 'login' %}?next={{ request.path|urlencode }}">{% translate "Sign in" %}</a> {% translate "to keep them in an account." %}
         </p>
       {% endif %}
     </div>
@@ -28,7 +28,7 @@
       <button class="qa-primary-button"
               type="button"
               data-device-trips-movable
-              data-device-trips-import>Move to my account</button>
+              data-device-trips-import>{% translate "Move to my account" %}</button>
     {% endif %}
   </div>
   <p class="qa-saved-state__storage-note"
@@ -37,14 +37,15 @@
      hidden></p>
   <div class="qa-device-trips__list" data-device-trips-list></div>
   <p class="qa-saved-empty" data-device-trips-empty data-local-pending>
-    <span>No trips yet. Convert an amount for a country you want to visit, then choose Save trip.</span>
-    <a class="qa-saved-row__text-action" href="{% url 'converter' %}">Convert an amount</a>
+    <span>{% translate "No trips yet. Convert an amount for a country you want to visit, then choose Save trip." %}</span>
+    <a class="qa-saved-row__text-action"
+       href="{% url 'converter' %}">{% translate "Convert an amount" %}</a>
   </p>
   {# Drafts come from an earlier version. They hold no rate and are drawn without the server. #}
   <template data-trip-draft-template>
     <article class="qa-device-trip" data-trip-draft>
       <div class="qa-device-trip__body">
-        <p class="qa-foundation-kicker">Draft, no rate yet</p>
+        <p class="qa-foundation-kicker">{% translate "Draft, no rate yet" %}</p>
         <h3 data-draft-title></h3>
         <p class="qa-device-trip__place" data-draft-place></p>
         <p class="qa-device-trip__sum" data-draft-sum></p>
@@ -52,10 +53,10 @@
         <div class="qa-device-trip__actions">
           <button class="qa-primary-button"
                   type="button"
-                  data-trip-draft-continue>Continue planning</button>
+                  data-trip-draft-continue>{% translate "Continue planning" %}</button>
           <button class="qa-secondary-button qa-destructive-button"
                   type="button"
-                  data-trip-draft-remove>Remove</button>
+                  data-trip-draft-remove>{% translate "Remove" %}</button>
         </div>
       </div>
     </article>

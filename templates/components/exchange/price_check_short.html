@@ -1,3 +1,4 @@
+{% load country_names i18n %}
 {# Under a confirmed amount: where it stands, without leaving the page. #}
 <div class="qa-price-short" id="price-check-short">
   {% if check %}
@@ -10,19 +11,22 @@
     {% endif %}
     {% if check.is_national %}
       <p class="qa-field__message">
-        This is an estimate for the whole country. We have no checked price from {{ check.city }} itself.
+        {% blocktranslate trimmed with city=check.city|of_place %}
+          This is an estimate for the whole country. We have no checked price from {{ city }} itself.
+        {% endblocktranslate %}
       </p>
     {% endif %}
     {% if check.source %}
       <p class="qa-field__message">
         {{ check.hint }}
-        <a href="{{ check.source.url }}">{{ check.source.name }}</a>, seen {{ check.source.observed }}.
+        <a href="{{ check.source.url }}">{{ check.source.name }}</a>{% blocktranslate trimmed with observed=check.source.observed %}, seen {{ observed }}.{% endblocktranslate %}
       </p>
     {% endif %}
     <p>
-      <a class="qa-place-value__link" href="{{ check.url }}">Open the full page</a>
+      <a class="qa-place-value__link"
+         href="{{ check.url }}">{% translate "Open the full page" %}</a>
     </p>
   {% else %}
-    <p role="status">This price cannot be compared right now. The amount above has not changed.</p>
+    <p role="status">{% translate "This price cannot be compared right now. The amount above has not changed." %}</p>
   {% endif %}
 </div>

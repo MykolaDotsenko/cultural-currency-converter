@@ -1,11 +1,14 @@
 {% extends "base.html" %}
-{% block title %}Sign in · Cultural Currency Converter{% endblock %}
+{% load i18n %}
+{% block title %}
+  {% translate "Sign in · Cultural Currency Converter" %}
+{% endblock %}
 {% block content %}
   <section class="qa-account-entry" aria-labelledby="account-login-title">
     <div class="qa-account-entry__intro">
-      <p class="qa-foundation-kicker">Account</p>
-      <h1 id="account-login-title">Sign in</h1>
-      <p class="qa-account-panel__lede">Your trips, comparisons and places, on every device you use.</p>
+      <p class="qa-foundation-kicker">{% translate "Account" %}</p>
+      <h1 id="account-login-title">{% translate "Sign in" %}</h1>
+      <p class="qa-account-panel__lede">{% translate "Your trips, comparisons and places, on every device you use." %}</p>
       {% include "components/account/sync_note.html" %}
     </div>
     <div class="qa-tool-panel qa-account-entry__form">
@@ -25,15 +28,15 @@
         {% for field in form %}
           {% include "components/account/field.html" %}
         {% endfor %}
-        <button class="qa-primary-button" type="submit">Sign in</button>
+        <button class="qa-primary-button" type="submit">{% translate "Sign in" %}</button>
       </form>
       {% if email_recovery_enabled %}
         <p class="qa-account-panel__alternate">
-          <a href="{% url 'password_reset_request' %}">Forgot password?</a>
+          <a href="{% url 'password_reset_request' %}">{% translate "Forgot password?" %}</a>
         </p>
       {% endif %}
       <p class="qa-account-panel__alternate">
-        New here? <a href="{% url 'signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create an account</a>.
+        {% translate "New here?" %} <a href="{% url 'signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">{% translate "Create an account" %}</a>.
       </p>
     </div>
   </section>

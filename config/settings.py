@@ -50,6 +50,8 @@ MIDDLEWARE = [
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "apps.common.security.ContentSecurityPolicyMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "apps.common.language.RememberLanguageMiddleware",
+    "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django_htmx.middleware.HtmxMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -71,6 +73,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "apps.common.appearance.appearance",
+                "apps.common.language.language_choices",
             ],
         },
     },
@@ -138,7 +141,13 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
-LANGUAGE_CODE = "en-us"
+LANGUAGE_CODE = "en"
+# Each name is written in its own language, for the person who looks for it.
+LANGUAGES = [("en", "English"), ("uk", "Українська")]
+# The first holds the wording of the pages, the second the names, prices and stories in the data.
+# Short dates of our own, one file per language.
+FORMAT_MODULE_PATH = ["config.formats"]
+LOCALE_PATHS = [BASE_DIR / "locale", BASE_DIR / "locale" / "content"]
 TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True

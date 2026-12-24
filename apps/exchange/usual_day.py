@@ -12,6 +12,8 @@ from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
 
+from django.utils.translation import gettext_lazy, npgettext_lazy
+
 from apps.culture.services import TypicalPriceContext
 
 MAX_COUNT = 9
@@ -29,41 +31,81 @@ class DayItem:
     question: str
     one: str
     many: str
+    # Holds the words for every count, because languages differ in how many forms they need.
+    counted: str
     starting_count: int
 
     def text(self, count: int) -> str:
-        return self.one if count == 1 else f"{count} {self.many}"
+        return str(self.counted % {"count": count})
 
 
 # The second word is a value of `TypicalPriceCategory`; a test keeps the two in step.
 DAY_ITEMS = (
-    DayItem("coffee", "coffee", "Coffees", "a coffee", "coffees", 2),
-    DayItem("lunch", "casual_meal", "Meals out", "a meal out", "meals out", 0),
-    # The one meal that is the same everywhere, so it can stand in a comparison of any two places.
-    DayItem("burger", "burger", "Big Macs", "a Big Mac", "Big Macs", 1),
-    DayItem("rides", "transit", "Bus or metro rides", "a ride", "rides", 2),
     DayItem(
-        "groceries",
-        "groceries",
-        "Bags of basic groceries",
-        "a bag of groceries",
-        "bags of groceries",
+        "coffee",
+        "coffee",
+        gettext_lazy("Coffees"),
+        gettext_lazy("a coffee"),
+        gettext_lazy("coffees"),
+        npgettext_lazy("counted", "a coffee", "%(count)s coffees", "count"),
+        2,
+    ),
+    DayItem(
+        "lunch",
+        "casual_meal",
+        gettext_lazy("Meals out"),
+        gettext_lazy("a meal out"),
+        gettext_lazy("meals out"),
+        npgettext_lazy("counted", "a meal out", "%(count)s meals out", "count"),
         0,
     ),
-    DayItem("taxi", "taxi", "Short taxi rides", "a taxi ride", "taxi rides", 0),
+    # The one meal that is the same everywhere, so it can stand in a comparison of any two places.
+    DayItem(
+        "burger",
+        "burger",
+        gettext_lazy("Big Macs"),
+        gettext_lazy("a Big Mac"),
+        gettext_lazy("Big Macs"),
+        npgettext_lazy("counted", "a Big Mac", "%(count)s Big Macs", "count"),
+        1,
+    ),
+    DayItem(
+        "rides",
+        "transit",
+        gettext_lazy("Bus or metro rides"),
+        gettext_lazy("a ride"),
+        gettext_lazy("rides"),
+        npgettext_lazy("counted", "a ride", "%(count)s rides", "count"),
+        2,
+    ),
+    DayItem(
+        "groceries",
+        "groceries",
+        gettext_lazy("Bags of basic groceries"),
+        gettext_lazy("a bag of groceries"),
+        gettext_lazy("bags of groceries"),
+        npgettext_lazy("counted", "a bag of groceries", "%(count)s bags of groceries", "count"),
+        0,
+    ),
+    DayItem(
+        "taxi",
+        "taxi",
+        gettext_lazy("Short taxi rides"),
+        gettext_lazy("a taxi ride"),
+        gettext_lazy("taxi rides"),
+        npgettext_lazy("counted", "a taxi ride", "%(count)s taxi rides", "count"),
+        0,
+    ),
     DayItem(
         "museum",
         "museum",
-        "Museum tickets",
-        "a museum ticket",
-        "museum tickets",
+        gettext_lazy("Museum tickets"),
+        gettext_lazy("a museum ticket"),
+        gettext_lazy("museum tickets"),
+        npgettext_lazy("counted", "a museum ticket", "%(count)s museum tickets", "count"),
         0,
     ),
 )
-
-
-def join_words(parts: Sequence[str]) -> str:
-    return " and ".join(filter(None, (", ".join(parts[:-1]), parts[-1]))) if parts else ""
 
 
 @dataclass(frozen=True, slots=True)

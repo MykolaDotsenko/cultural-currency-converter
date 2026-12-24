@@ -27,7 +27,7 @@ def amount(value: Decimal | None) -> str:
 def short_rate(value: Decimal) -> str:
     """An exchange rate people can read; the exact one belongs in the details."""
 
-    return group_thousands(shorten_rate(value))
+    return shorten_rate(value)
 
 
 @register.filter
@@ -35,4 +35,4 @@ def exact_rate(value: Decimal) -> str:
     """Every stored digit of a rate, without the zeros that only pad the column."""
 
     text = format(value, "f")
-    return text.rstrip("0").rstrip(".") if "." in text else text
+    return group_thousands(text.rstrip("0").rstrip(".") if "." in text else text)

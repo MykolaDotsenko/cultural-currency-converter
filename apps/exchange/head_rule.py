@@ -11,6 +11,8 @@ from dataclasses import dataclass
 from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal
 from itertools import product
 
+from django.utils.translation import gettext_lazy
+
 TOLERANCE = Decimal("0.05")
 # A later rate further away than this deserves a new rule.
 REVIEW_DRIFT = Decimal("0.03")
@@ -27,28 +29,54 @@ class HeadStep:
 
 _NOTHING = HeadStep("", Decimal(1), 0)
 _BIG_STEPS = (
-    HeadStep("halve it", Decimal(1) / 2, 1),
-    HeadStep("double it", Decimal(2), 1),
-    HeadStep("triple it", Decimal(3), 2),
-    HeadStep("take a third", Decimal(1) / 3, 2),
-    HeadStep("halve it twice", Decimal(1) / 4, 2),
-    HeadStep("double it twice", Decimal(4), 2),
+    HeadStep(gettext_lazy("halve it"), Decimal(1) / 2, 1),
+    HeadStep(gettext_lazy("double it"), Decimal(2), 1),
+    HeadStep(gettext_lazy("triple it"), Decimal(3), 2),
+    HeadStep(gettext_lazy("take a third"), Decimal(1) / 3, 2),
+    HeadStep(gettext_lazy("halve it twice"), Decimal(1) / 4, 2),
+    HeadStep(gettext_lazy("double it twice"), Decimal(4), 2),
 )
 _SMALL_STEPS = (
-    HeadStep("add half", Decimal("1.5"), 2),
-    HeadStep("add a tenth", Decimal("1.1"), 2),
-    HeadStep("take away a tenth", Decimal("0.9"), 2),
-    HeadStep("add a quarter", Decimal("1.25"), 3),
-    HeadStep("take away a quarter", Decimal("0.75"), 3),
-    HeadStep("add a fifth", Decimal("1.2"), 3),
-    HeadStep("take away a fifth", Decimal("0.8"), 3),
-    HeadStep("add a third", Decimal(4) / 3, 3),
-    HeadStep("take away a third", Decimal(2) / 3, 3),
-    HeadStep("take away a sixth", Decimal(5) / 6, 4),
-    HeadStep("take away three tenths", Decimal("0.7"), 4),
-    HeadStep("add four tenths", Decimal("1.4"), 4),
+    HeadStep(gettext_lazy("add half"), Decimal("1.5"), 2),
+    HeadStep(gettext_lazy("add a tenth"), Decimal("1.1"), 2),
+    HeadStep(gettext_lazy("take away a tenth"), Decimal("0.9"), 2),
+    HeadStep(gettext_lazy("add a quarter"), Decimal("1.25"), 3),
+    HeadStep(gettext_lazy("take away a quarter"), Decimal("0.75"), 3),
+    HeadStep(gettext_lazy("add a fifth"), Decimal("1.2"), 3),
+    HeadStep(gettext_lazy("take away a fifth"), Decimal("0.8"), 3),
+    HeadStep(gettext_lazy("add a third"), Decimal(4) / 3, 3),
+    HeadStep(gettext_lazy("take away a third"), Decimal(2) / 3, 3),
+    HeadStep(gettext_lazy("take away a sixth"), Decimal(5) / 6, 4),
+    HeadStep(gettext_lazy("take away three tenths"), Decimal("0.7"), 4),
+    HeadStep(gettext_lazy("add four tenths"), Decimal("1.4"), 4),
 )
-_COUNT_WORDS = ("", "a", "two", "three", "four", "five", "six", "seven")
+_ADD_ZEROS = (
+    gettext_lazy("add a zero"),
+    gettext_lazy("add two zeros"),
+    gettext_lazy("add three zeros"),
+    gettext_lazy("add four zeros"),
+    gettext_lazy("add five zeros"),
+    gettext_lazy("add six zeros"),
+    gettext_lazy("add seven zeros"),
+)
+_DROP_ZEROS = (
+    gettext_lazy("drop a zero"),
+    gettext_lazy("drop two zeros"),
+    gettext_lazy("drop three zeros"),
+    gettext_lazy("drop four zeros"),
+    gettext_lazy("drop five zeros"),
+    gettext_lazy("drop six zeros"),
+    gettext_lazy("drop seven zeros"),
+)
+_MOVE_LEFT = (
+    gettext_lazy("move the point one place left"),
+    gettext_lazy("move the point two places left"),
+    gettext_lazy("move the point three places left"),
+    gettext_lazy("move the point four places left"),
+    gettext_lazy("move the point five places left"),
+    gettext_lazy("move the point six places left"),
+    gettext_lazy("move the point seven places left"),
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -90,14 +118,13 @@ def _shift_step(places: int, typical: Decimal) -> HeadStep:
     if places == 0:
         return _NOTHING
     factor = Decimal(1).scaleb(-places)
-    size = abs(places)
     if places < 0:
-        text = "add a zero" if size == 1 else f"add {_COUNT_WORDS[size]} zeros"
+        words = _ADD_ZEROS
     elif typical >= Decimal(1).scaleb(places):
-        text = "drop a zero" if size == 1 else f"drop {_COUNT_WORDS[size]} zeros"
+        words = _DROP_ZEROS
     else:
-        number = "one place" if size == 1 else f"{_COUNT_WORDS[size]} places"
-        text = f"move the point {number} left"
+        words = _MOVE_LEFT
+    text = words[abs(places) - 1]
     return HeadStep(text, factor, 1)
 
 

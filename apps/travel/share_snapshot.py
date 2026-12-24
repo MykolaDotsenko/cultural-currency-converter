@@ -39,16 +39,21 @@ class ScenarioShareSnapshot:
         return self.base_currency == self.quote_currency
 
 
+# Kept in the signed snapshot, so always in English.
+PURCHASE_SCOPE = " purchase"
+PLAN_SCOPE = "Saved travel-money plan"
+
+
 def _share_scope_label(scenario: SavedScenario) -> str:
     if scenario.kind == SavedScenarioKind.SHOPPING:
         if scenario.source_country_id:
-            return f"{scenario.source_country.name} purchase"
-        return f"{scenario.source_currency.code} purchase"
+            return f"{scenario.source_country.name}{PURCHASE_SCOPE}"
+        return f"{scenario.source_currency.code}{PURCHASE_SCOPE}"
     if scenario.destination_city_id:
         return f"{scenario.destination_city.name}, {scenario.destination_country.name}"
     if scenario.destination_country_id:
         return scenario.destination_country.name
-    return "Saved travel-money plan"
+    return PLAN_SCOPE
 
 
 def build_scenario_share_token(

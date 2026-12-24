@@ -9,8 +9,11 @@ from django.shortcuts import render
 from django.urls import reverse
 from django.utils.cache import patch_cache_control, patch_vary_headers
 from django.utils.formats import date_format
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_http_methods
 
+from apps.common.country_text import local_name
 from apps.common.number_text import group_thousands
 from apps.countries.scene_presentation import place_scene_component
 from apps.countries.theme_profiles import country_theme_key
@@ -53,9 +56,9 @@ _UNKNOWN_COST_WORDS = dict(
     zip(
         SHOPPING_UNKNOWN_COSTS,
         (
-            "Import duty, if your country charges it",
-            "Sales tax or VAT the shop has not shown",
-            "Card, bank or shop fees you did not enter",
+            gettext_lazy("Import duty, if your country charges it"),
+            gettext_lazy("Sales tax or VAT the shop has not shown"),
+            gettext_lazy("Card, bank or shop fees you did not enter"),
         ),
         strict=True,
     )
@@ -75,7 +78,7 @@ def _product_component(identity: ProductIdentity) -> dict[str, object]:
         "categories": identity.categories,
         "source_name": identity.source_name,
         "source_url": identity.source_url,
-        "retrieved_at": date_format(identity.retrieved_at, "j M Y"),
+        "retrieved_at": date_format(identity.retrieved_at, "SHORT_DATE_FORMAT"),
     }
 
 
@@ -99,7 +102,7 @@ def _public_price_component(item: PublicPriceObservation) -> dict[str, object]:
     return {
         "amount": format(item.amount, "f"),
         "currency": item.currency,
-        "observed_at": date_format(item.observed_at, "j M Y"),
+        "observed_at": date_format(item.observed_at, "SHORT_DATE_FORMAT"),
         "country_code": item.country_code,
         "location": item.location_label,
         "discounted": item.discounted,
@@ -167,23 +170,25 @@ def shopping_calculation_view(
         except ValueError:
             product_lookup_message = {
                 "tone": "error",
-                "title": "Check the barcode.",
-                "detail": "Enter 7–14 barcode digits, not all zeroes. Spaces are ignored.",
+                "title": _("Check the barcode."),
+                "detail": _("Enter 7–14 barcode digits, not all zeroes. Spaces are ignored."),
             }
         except ProductNotFound:
             product_lookup_message = {
                 "tone": "neutral",
-                "title": "Product not found in Open Food Facts.",
+                "title": _("Product not found in Open Food Facts."),
                 "detail": (
-                    "You can still enter the shelf price manually. "
-                    "Product identity never controls the Shopping calculation."
+                    _(
+                        "You can still enter the shelf price manually. "
+                        "Product identity never controls the Shopping calculation."
+                    )
                 ),
             }
         except ProductSourceRateLimited:
             product_lookup_message = {
                 "tone": "neutral",
-                "title": "Product lookup is temporarily busy.",
-                "detail": "The Shopping calculator still works with a manually entered price.",
+                "title": _("Product lookup is temporarily busy."),
+                "detail": _("The Shopping calculator still works with a manually entered price."),
             }
         except ProductDataSourceError as exc:
             logger.warning(
@@ -192,8 +197,8 @@ def shopping_calculation_view(
             )
             product_lookup_message = {
                 "tone": "neutral",
-                "title": "Product context is temporarily unavailable.",
-                "detail": "The Shopping calculator still works with a manually entered price.",
+                "title": _("Product context is temporarily unavailable."),
+                "detail": _("The Shopping calculator still works with a manually entered price."),
             }
         else:
             product_token = build_product_context_token(product_identity)
@@ -207,7 +212,7 @@ def shopping_calculation_view(
         try:
             public_prices = lookup_public_price_observations(product_identity.barcode)
         except OpenPricesRateLimited:
-            public_prices_message = (
+            public_prices_message = _(
                 "Community price lookup is busy. The Shopping calculator is still available."
             )
         except OpenPricesSourceError as exc:
@@ -215,7 +220,7 @@ def shopping_calculation_view(
                 "shopping_open_prices_lookup_unavailable",
                 extra={"error_code": exc.__class__.__name__},
             )
-            public_prices_message = (
+            public_prices_message = _(
                 "Community price observations are unavailable. Enter your own shelf price below."
             )
 
@@ -227,10 +232,12 @@ def shopping_calculation_view(
             except ProductContextTokenError:
                 product_lookup_message = {
                     "tone": "neutral",
-                    "title": "Saved product context expired.",
+                    "title": _("Saved product context expired."),
                     "detail": (
-                        "The product label was removed, but your explicit price and "
-                        "Shopping calculation are unchanged."
+                        _(
+                            "The product label was removed, but your explicit price and "
+                            "Shopping calculation are unchanged."
+                        )
                     ),
                 }
             else:
@@ -262,10 +269,12 @@ def shopping_calculation_view(
             )
             status = 503
             error = {
-                "title": "Shopping reference rate is temporarily unavailable.",
+                "title": _("Shopping reference rate is temporarily unavailable."),
                 "detail": (
-                    "Your purchase assumptions are still visible below. "
-                    "Try the reference-rate calculation again in a moment."
+                    _(
+                        "Your purchase assumptions are still visible below. "
+                        "Try the reference-rate calculation again in a moment."
+                    )
                 ),
             }
         except (FxDomainError, ShoppingCalculationError) as exc:
@@ -322,10 +331,10 @@ def shopping_calculation_view(
                     estimate.fx_markup_cost,
                     minor_units=home_currency.minor_units,
                 ),
-                "effective_date": date_format(conversion.quote.effective_date, "j M Y"),
+                "effective_date": date_format(conversion.quote.effective_date, "SHORT_DATE_FORMAT"),
                 "providers": (
                     ", ".join(key.upper() for key in conversion.quote.provider_keys)
-                    or "Provider attribution unavailable"
+                    or _("Provider attribution unavailable")
                 ),
                 "stale": conversion.stale,
                 "unknown_costs": tuple(
@@ -348,7 +357,9 @@ def shopping_calculation_view(
                     ).order_by("-updated_at", "-id")[:3]
                     matching_saved_trips = tuple(
                         {
-                            "title": item.title or f"{purchase_country.name} saved budget",
+                            "title": item.title
+                            or _("%(name)s saved budget")
+                            % {"name": local_name(purchase_country.name)},
                             "review_url": reverse("review_shopping_spend", args=(item.pk,)),
                         }
                         for item in matches
@@ -390,5 +401,5 @@ def shopping_calculation_view(
     if request.user.is_authenticated and component is not None:
         # Authenticated trip names/ids must never enter a shared cache.
         patch_cache_control(response, private=True, no_store=True)
-        patch_vary_headers(response, ("Cookie",))
+        patch_vary_headers(response, (_("Cookie"),))
     return response

@@ -1,3 +1,4 @@
+import { t } from "../messages";
 import { syncCountryScene } from "./country-scene";
 
 let restoreFocusId: string | null = null;
@@ -177,7 +178,7 @@ document.addEventListener("htmx:beforeRequest", (event) => {
   const note = document.querySelector<HTMLElement>("[data-previous-result-note]");
   if (note) {
     note.hidden = false;
-    note.textContent = "Updating — this result still belongs to the previous inputs.";
+    note.textContent = t("Updating — this result still belongs to the previous inputs.");
   }
 });
 
@@ -207,8 +208,8 @@ document.addEventListener("htmx:beforeSwap", (event) => {
     note.hidden = false;
     note.textContent =
       detail.xhr.status === 422
-        ? "Previous result — fix the changed inputs to update it."
-        : "Previous result — the new rate could not be loaded.";
+        ? t("Previous result — fix the changed inputs to update it.")
+        : t("Previous result — the new rate could not be loaded.");
   }
 });
 

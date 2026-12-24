@@ -11,17 +11,24 @@ from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 from hashlib import sha256
 
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
+
 from apps.culture.models import TypicalPriceCategory
 from apps.culture.services import TypicalPriceContext
 from apps.exchange.head_rule import HeadRule, find_head_rule, round_price
 
 _OPTION_FACTORS = (("1", "2.4", "5"), ("0.4", "1", "2.4"), ("0.2", "0.45", "1"))
 _ANCHORS = (
-    (TypicalPriceCategory.COFFEE, "a coffee", "This coffee costs"),
-    (TypicalPriceCategory.TRANSIT, "a ride", "This ride costs"),
-    (TypicalPriceCategory.CASUAL_MEAL, "a meal out", "This meal costs"),
-    (TypicalPriceCategory.BURGER, "a Big Mac", "This Big Mac costs"),
-    (TypicalPriceCategory.GROCERIES, "a bag of groceries", "This bag of groceries costs"),
+    (TypicalPriceCategory.COFFEE, gettext_lazy("a coffee"), gettext_lazy("This coffee costs")),
+    (TypicalPriceCategory.TRANSIT, gettext_lazy("a ride"), gettext_lazy("This ride costs")),
+    (TypicalPriceCategory.CASUAL_MEAL, gettext_lazy("a meal out"), gettext_lazy("This meal costs")),
+    (TypicalPriceCategory.BURGER, gettext_lazy("a Big Mac"), gettext_lazy("This Big Mac costs")),
+    (
+        TypicalPriceCategory.GROCERIES,
+        gettext_lazy("a bag of groceries"),
+        gettext_lazy("This bag of groceries costs"),
+    ),
 )
 ANCHOR_COUNT = 3
 
@@ -156,7 +163,7 @@ def build_money_feel(
     if basis > 0:
         amount = _short(basis * 2, home_minor_units, digits=1)
         back = _guess(
-            "You want to spend about",
+            _("You want to spend about"),
             amount,
             amount * units_per_home,
             minor_units=local_minor_units,

@@ -1,15 +1,18 @@
 {% extends "base.html" %}
-{% block title %}Create account · Cultural Currency Converter{% endblock %}
+{% load i18n %}
+{% block title %}
+  {% translate "Create account · Cultural Currency Converter" %}
+{% endblock %}
 {% block content %}
   <section class="qa-account-entry" aria-labelledby="account-signup-title">
     <div class="qa-account-entry__intro">
-      <p class="qa-foundation-kicker">Account</p>
-      <h1 id="account-signup-title">Create an account</h1>
-      <p class="qa-account-panel__lede">Optional. The converter works without one.</p>
+      <p class="qa-foundation-kicker">{% translate "Account" %}</p>
+      <h1 id="account-signup-title">{% translate "Create an account" %}</h1>
+      <p class="qa-account-panel__lede">{% translate "Optional. The converter works without one." %}</p>
       <ul class="qa-account-entry__benefits">
-        <li>Save a trip budget and see what is left as you spend.</li>
-        <li>Keep comparisons, places and currencies on every device.</li>
-        <li>Set your home currency once.</li>
+        <li>{% translate "Save a trip budget and see what is left as you spend." %}</li>
+        <li>{% translate "Keep comparisons, places and currencies on every device." %}</li>
+        <li>{% translate "Set your home currency once." %}</li>
       </ul>
       {% include "components/account/sync_note.html" %}
     </div>
@@ -31,12 +34,12 @@
           {% include "components/account/field.html" %}
         {% endfor %}
         {% if not email_recovery_enabled %}
-          <p class="qa-field__message">Keep this password safe. We cannot send a reset link by email yet.</p>
+          <p class="qa-field__message">{% translate "Keep this password safe. We cannot send a reset link by email yet." %}</p>
         {% endif %}
-        <button class="qa-primary-button" type="submit">Create account</button>
+        <button class="qa-primary-button" type="submit">{% translate "Create account" %}</button>
       </form>
       <p class="qa-account-panel__alternate">
-        Already have an account? <a href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Sign in</a>.
+        {% translate "Already have an account?" %} <a href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">{% translate "Sign in" %}</a>.
       </p>
     </div>
   </section>

@@ -12,10 +12,12 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.utils.cache import patch_vary_headers
+from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
-from apps.common.number_text import plain_amount
+from apps.common.country_text import in_place
+from apps.common.number_text import bare_amount, plain_amount
 from apps.exchange.cache import LatestQuoteGateway
 from apps.exchange.camera import MAX_CAMERA_CANDIDATES
 from apps.exchange.camera_service import build_camera_extraction_service
@@ -213,12 +215,14 @@ def price_check_photo_view(
                 amounts.append(amount)
         if amounts:
             first = price_check_url(amount=amounts[0], there=city.token, home=str(data["home"]))
-            read = "_".join(plain_amount(amount).replace("\u00a0", "") for amount in amounts)
+            read = "_".join(bare_amount(amount) for amount in amounts)
             return redirect(f"{first}&{urlencode({'read': read})}")
         upload.add_error(
             "image",
-            f"The photo shows no price in {city.currency.code}, the money of {city.city.name}. "
-            "Choose another place or type the price.",
+            _(
+                "The photo shows no price in %(code)s, the money %(place)s. Choose another place or type the price."
+            )
+            % {"code": city.currency.code, "place": in_place(city.city.name)},
         )
         status = 422
     context = _page_context(

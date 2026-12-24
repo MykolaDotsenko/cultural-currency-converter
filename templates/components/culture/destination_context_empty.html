@@ -1,5 +1,9 @@
+{% load country_names i18n %}
 {% if destination.country_code %}
-  {% include "components/product_state.html" with state="empty" label="Local context under review" title=destination.country_name|add:" context is being reviewed." detail="Your conversion is complete. We publish everyday-value and payment guidance only after source and freshness review, so no provisional guidance is shown here." %}
+  {% blocktranslate trimmed asvar empty_title with name=destination.country_name|local_name %}
+    {{ name }}: context is being reviewed.
+  {% endblocktranslate %}
+  {% include "components/product_state.html" with state="empty" label=_("Local context under review") title=empty_title detail=_("Your conversion is complete. We publish everyday-value and payment guidance only after source and freshness review, so no provisional guidance is shown here.") %}
 {% else %}
-  {% include "components/product_state.html" with state="not-applicable" label="Local context needs a destination" title="Choose a destination country to add local meaning." detail="Your currency conversion is complete. Add a destination country to unlock reviewed local prices and payment guidance when available." %}
+  {% include "components/product_state.html" with state="not-applicable" label=_("Local context needs a destination") title=_("Choose a destination country to add local meaning.") detail=_("Your currency conversion is complete. Add a destination country to unlock reviewed local prices and payment guidance when available.") %}
 {% endif %}

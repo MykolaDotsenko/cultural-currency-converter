@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
+from django.utils.translation import gettext as _
+
 
 def fact_sources(rows: Iterable[dict[str, object]]) -> tuple[dict[str, object], ...]:
     """Name each source once; say what it covers only when there are several."""
@@ -45,9 +47,7 @@ def build_economic_facts(economic: dict[str, object] | None) -> dict[str, object
             "source_name": metric["source_name"],
             "source_url": metric["source_url"],
             # A final figure needs no remark, an estimate or a preliminary one does.
-            "source_detail": str(metric["status"]).lower()
-            if metric["status"] in ("Estimate", "Preliminary")
-            else "",
+            "source_detail": "" if metric["is_final"] else str(metric["status"]).lower(),
         }
         for metric in metrics
     )
@@ -64,7 +64,9 @@ def build_holiday_facts(calendar: dict[str, object] | None) -> dict[str, object]
         {
             "label": holiday["name"],
             "note": ". ".join(
-                part for part in ("Today" if holiday["is_today"] else "", holiday["note"]) if part
+                part
+                for part in (_("Today") if holiday["is_today"] else "", holiday["note"])
+                if part
             ),
             "value": holiday["date"],
             "source_name": holiday["source_name"],

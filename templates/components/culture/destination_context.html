@@ -1,24 +1,29 @@
-{% load country_names %}
+{% load counts country_names i18n %}
 {% with destination_context=component %}
   <section class="qa-destination-context{% if destination_context.hero_image %} qa-destination-context--with-hero{% endif %}"
            aria-labelledby="{% if hide_heading %}everyday-value-title{% else %}destination-context-title{% endif %}">
     {% if not hide_heading %}
       <div class="qa-destination-context__heading">
         <div>
-          <h3 id="destination-context-title">What does this amount mean in {{ destination_context.country_name|in_sentence }}?</h3>
+          <h3 id="destination-context-title">
+            {% blocktranslate trimmed with in_country_name=destination_context.country_name|in_place %}
+              What does this amount mean {{ in_country_name }}?
+            {% endblocktranslate %}
+          </h3>
         </div>
         {% if destination_context.show_explore_nav %}
-          <nav class="qa-explore-nav" aria-label="Explore conversion context">
-            <a href="#everyday-value">Everyday value</a>
-            <a href="#payment-context">Payment context</a>
-            <a href="#money-culture-entry-title">Money &amp; culture</a>
+          <nav class="qa-explore-nav"
+               aria-label="{% translate 'Explore conversion context' %}">
+            <a href="#everyday-value">{% translate "Everyday value" %}</a>
+            <a href="#payment-context">{% translate "Payment context" %}</a>
+            <a href="#money-culture-entry-title">{% translate "Money &amp; culture" %}</a>
           </nav>
         {% endif %}
       </div>
     {% endif %}
     {% if destination_context.hero_image %}
       <div class="qa-destination-context__hero" data-media-role="country-hero">
-        <p class="qa-media-role-label">Reviewed destination photography</p>
+        <p class="qa-media-role-label">{% translate "Reviewed destination photography" %}</p>
         <div class="qa-destination-context__hero-media">
           {% include "components/media/image_frame.html" with image=destination_context.hero_image display_ratio="16 / 9" sizes="(max-width: 58rem) calc(100vw - 2rem), 58rem" %}
         </div>
@@ -32,38 +37,42 @@
                class="qa-context-section{% if destination_context.everyday_value_image %} qa-context-section--with-media{% endif %}"
                aria-labelledby="everyday-value-title">
         <div>
-          <p class="qa-foundation-kicker">Everyday value</p>
-          <h4 id="everyday-value-title">What this amount roughly buys</h4>
+          <p class="qa-foundation-kicker">{% translate "Everyday value" %}</p>
+          <h4 id="everyday-value-title">{% translate "What this amount roughly buys" %}</h4>
         </div>
         {% if destination_context.prices %}
           <div class="qa-context-section__layout">
             {% if destination_context.everyday_value_image %}
               <div class="qa-context-section__media" data-media-role="everyday-value">
-                <p class="qa-media-role-label">Reviewed local detail</p>
+                <p class="qa-media-role-label">{% translate "Reviewed local detail" %}</p>
                 {% include "components/media/image_frame.html" with image=destination_context.everyday_value_image display_ratio="4 / 5" sizes="(max-width: 58rem) calc(100vw - 2rem), 16rem" %}
               </div>
             {% endif %}
             <div class="qa-context-section__body">
               {% include "components/culture/price_list.html" with groups=destination_context.price_groups heading_level=5 %}
-              <p class="qa-context-disclaimer">Prices differ from place to place, so read these as a guide.</p>
+              <p class="qa-context-disclaimer">{% translate "Prices differ from place to place, so read these as a guide." %}</p>
             </div>
           </div>
         {% else %}
-          <p class="qa-context-empty">We have no checked prices for this place yet.</p>
+          <p class="qa-context-empty">{% translate "We have no checked prices for this place yet." %}</p>
         {% endif %}
       </section>
       <section id="payment-context"
                class="qa-context-section{% if destination_context.payment_culture_image %} qa-context-section--with-media{% endif %}"
                aria-labelledby="payment-context-title">
         <div>
-          <p class="qa-foundation-kicker">Payment</p>
-          <h4 id="payment-context-title">Paying in {{ destination_context.country_name|in_sentence }}</h4>
+          <p class="qa-foundation-kicker">{% translate "Payment" %}</p>
+          <h4 id="payment-context-title">
+            {% blocktranslate trimmed with in_country_name=destination_context.country_name|in_place %}
+              Paying {{ in_country_name }}
+            {% endblocktranslate %}
+          </h4>
         </div>
         {% if destination_context.payment %}
           <div class="qa-context-section__layout">
             {% if destination_context.payment_culture_image %}
               <div class="qa-context-section__media" data-media-role="payment-culture">
-                <p class="qa-media-role-label">Reviewed payment detail</p>
+                <p class="qa-media-role-label">{% translate "Reviewed payment detail" %}</p>
                 {% include "components/media/image_frame.html" with image=destination_context.payment_culture_image display_ratio="4 / 5" sizes="(max-width: 58rem) calc(100vw - 2rem), 14rem" %}
               </div>
             {% endif %}
@@ -82,13 +91,15 @@
                 {% endfor %}
               </dl>
               <p class="qa-context-source">
-                Verified {{ destination_context.payment.verified }} ·
+                {% blocktranslate trimmed with verified=destination_context.payment.verified %}
+                  Verified {{ verified }} ·
+                {% endblocktranslate %}
                 <a href="{{ destination_context.payment.source_url }}">{{ destination_context.payment.source_name }}</a>
               </p>
             </div>
           </div>
         {% else %}
-          <p class="qa-context-empty">We have no checked payment advice for this place yet.</p>
+          <p class="qa-context-empty">{% translate "We have no checked payment advice for this place yet." %}</p>
         {% endif %}
       </section>
       {% if destination_context.calendar %}
@@ -96,14 +107,13 @@
                  class="qa-context-section"
                  aria-labelledby="calendar-context-title">
           <div>
-            <p class="qa-foundation-kicker">Local calendar</p>
-            <h4 id="calendar-context-title">Public holidays that may affect your plans</h4>
+            <p class="qa-foundation-kicker">{% translate "Local calendar" %}</p>
+            <h4 id="calendar-context-title">{% translate "Public holidays that may affect your plans" %}</h4>
           </div>
           <div class="qa-context-section__body">
             {% include "components/culture/fact_list.html" with facts=destination_context.holiday_facts %}
             <p class="qa-context-disclaimer">
-              Banks, shops and transport can keep other hours on these days. Check the place before
-              you go.
+              {% translate "Banks, shops and transport can keep other hours on these days. Check the place before you go." %}
             </p>
           </div>
         </section>
@@ -113,68 +123,70 @@
                  class="qa-context-section"
                  aria-labelledby="economic-context-title">
           <div>
-            <p class="qa-foundation-kicker">Economic context</p>
-            <h4 id="economic-context-title">How prices are moving</h4>
+            <p class="qa-foundation-kicker">{% translate "Economic context" %}</p>
+            <h4 id="economic-context-title">{% translate "How prices are moving" %}</h4>
           </div>
           <div class="qa-context-section__body">
             {% include "components/culture/fact_list.html" with facts=destination_context.economic_facts %}
             <p class="qa-context-disclaimer">
-              Official figures for the whole country. They do not say what this amount buys today.
+              {% translate "Official figures for the whole country. They do not say what this amount buys today." %}
             </p>
           </div>
         </section>
       {% endif %}
     </div>
     <details class="qa-source-details qa-money-context-trust">
-      <summary>How fresh this is</summary>
+      <summary>{% translate "How fresh this is" %}</summary>
       <div class="qa-money-context-trust__grid">
         <div>
-          <strong>Put together</strong>
+          <strong>{% translate "Put together" %}</strong>
           <span>{{ destination_context.as_of }}</span>
         </div>
         <div>
-          <strong>Prices</strong>
-          <span>{{ destination_context.price_count }} checked example{{ destination_context.price_count|pluralize }}</span>
+          <strong>{% translate "Prices" %}</strong>
+          <span>{{ destination_context.price_count|examples_text }}</span>
         </div>
         <div>
-          <strong>Official figures</strong>
+          <strong>{% translate "Official figures" %}</strong>
           <span>
             {% if destination_context.economic %}
-              {{ destination_context.economic.metric_count }} figure{{ destination_context.economic.metric_count|pluralize }}
+              {{ destination_context.economic.metric_count|figures_text }}
             {% else %}
-              none recent
+              {% translate "none recent" %}
             {% endif %}
           </span>
         </div>
         <div>
-          <strong>Holidays</strong>
+          <strong>{% translate "Holidays" %}</strong>
           <span>
             {% if destination_context.calendar %}
-              national holidays listed
+              {% translate "national holidays listed" %}
             {% else %}
-              none coming up in our list
+              {% translate "none coming up in our list" %}
             {% endif %}
           </span>
         </div>
         <div>
-          <strong>Payment advice</strong>
+          <strong>{% translate "Payment advice" %}</strong>
           <span>
             {% if destination_context.payment_verified %}
-              checked {{ destination_context.payment_verified }}
+              {% blocktranslate trimmed with payment_verified=destination_context.payment_verified %}
+                checked {{ payment_verified }}
+              {% endblocktranslate %}
             {% else %}
-              none checked yet
+              {% translate "none checked yet" %}
             {% endif %}
           </span>
         </div>
         <div>
-          <strong>Your conversion</strong>
-          <span>These examples never change the exchange rate.</span>
+          <strong>{% translate "Your conversion" %}</strong>
+          <span>{% translate "These examples never change the exchange rate." %}</span>
         </div>
       </div>
     </details>
     {% if destination_context.local_detail_image %}
       <div class="qa-context-detail" data-media-role="local-detail">
-        <p class="qa-media-role-label">Reviewed local detail</p>
+        <p class="qa-media-role-label">{% translate "Reviewed local detail" %}</p>
         {% include "components/media/image_frame.html" with image=destination_context.local_detail_image display_ratio="3 / 2" sizes="(max-width: 58rem) calc(100vw - 2rem), 44rem" %}
       </div>
     {% endif %}

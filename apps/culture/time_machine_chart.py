@@ -6,6 +6,7 @@ import math
 from dataclasses import dataclass
 from decimal import Decimal
 
+from apps.common.data_text import local_text
 from apps.common.number_text import group_thousands
 from apps.culture.money_history import load_money_history
 from apps.culture.time_machine import TimeTrip
@@ -80,7 +81,8 @@ def _chart(trip: TimeTrip, values: dict[int, float], size: ChartSize) -> dict[st
         start = x(max(era.first_year, first))
         end = x(min(era.last_year + 1 if era.last_year else last, last))
         width = round(end - start - 2, 1)
-        label = era.name if len(era.name) * _CHARACTER_WIDTH + 8 <= width else ""
+        name = local_text(era.name)
+        label = name if len(name) * _CHARACTER_WIDTH + 8 <= width else ""
         bands.append(
             {
                 "x": start,

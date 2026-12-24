@@ -6,23 +6,49 @@ from collections.abc import Callable, Iterable
 from decimal import Decimal
 
 from django.utils.formats import date_format
+from django.utils.text import capfirst
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy, pgettext_lazy
 
-from apps.common.country_text import country_in_sentence
+from apps.common.country_text import in_place, of_place
 from apps.common.number_text import group_thousands
-from apps.culture.models import TypicalPriceSourceClass
+from apps.culture.models import (
+    TypicalPriceCategory,
+    TypicalPriceConfidence,
+    TypicalPriceSourceClass,
+)
 from apps.culture.services import PurchaseEquivalent, TypicalPriceContext
 
 _SOURCE_CLASS_TEXT = {
-    TypicalPriceSourceClass.AUTHORITATIVE: "official figure",
-    TypicalPriceSourceClass.CURATED_FACTUAL: "checked fact",
-    TypicalPriceSourceClass.APPROXIMATE_CONTEXTUAL: "approximate",
+    TypicalPriceSourceClass.AUTHORITATIVE: gettext_lazy("official figure"),
+    TypicalPriceSourceClass.CURATED_FACTUAL: gettext_lazy("checked fact"),
+    TypicalPriceSourceClass.APPROXIMATE_CONTEXTUAL: gettext_lazy("approximate"),
 }
+_CONFIDENCE_TEXT = {
+    TypicalPriceConfidence.LOW: pgettext_lazy("confidence", "Low"),
+    TypicalPriceConfidence.MEDIUM: pgettext_lazy("confidence", "Medium"),
+    TypicalPriceConfidence.HIGH: pgettext_lazy("confidence", "High"),
+}
+
+
+def category_name(category: str) -> str:
+    """What a kind of price is called."""
+
+    if category in TypicalPriceCategory.values:
+        return str(TypicalPriceCategory(category).label)
+    return category.replace("_", " ").capitalize()
+
+
+def confidence_text(confidence: str) -> str:
+    """How sure we are of a price, to stand before the word "confidence"."""
+
+    return str(_CONFIDENCE_TEXT.get(confidence, confidence))
 
 
 def source_quality_text(source_class: str) -> str:
     """How far to trust a price, in two words a reader already knows."""
 
-    return _SOURCE_CLASS_TEXT.get(source_class, "approximate")
+    return str(_SOURCE_CLASS_TEXT.get(source_class, _("approximate")))
 
 
 def price_amounts_text(price: TypicalPriceContext) -> str:
@@ -70,9 +96,10 @@ def build_price_groups(
             {
                 "is_national": is_national,
                 "title": (
-                    f"For the whole of {country_in_sentence(first.country_name)}"
+                    _("For the whole of %(country_in_sentence)s")
+                    % {"country_in_sentence": of_place(first.country_name)}
                     if is_national
-                    else f"In {first.city}"
+                    else capfirst(in_place(first.city))
                 ),
                 "prices": tuple(
                     {
@@ -90,9 +117,13 @@ def build_price_groups(
                         "covers": ", ".join(labels) if len(by_source) > 1 else "",
                         "name": name,
                         "url": url,
-                        "observed": date_format(observed_at, "j M Y"),
+                        "observed": date_format(observed_at, "SHORT_DATE_FORMAT"),
                         "quality": (
-                            f"{source_quality_text(source_class)}, {confidence} confidence"
+                            _("%(source_quality_text)s, %(confidence)s confidence")
+                            % {
+                                "source_quality_text": source_quality_text(source_class),
+                                "confidence": confidence_text(confidence).lower(),
+                            }
                         ),
                     }
                     for (

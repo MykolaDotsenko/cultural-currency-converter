@@ -1,3 +1,4 @@
+{% load country_names i18n %}
 <article class="qa-device-trip" data-device-trip>
   {% if card %}
     {% if card.scene %}
@@ -6,23 +7,38 @@
     <div class="qa-device-trip__body">
       <p class="qa-foundation-kicker">{{ card.when }}</p>
       <h3 id="device-trip-{{ card.id }}">{{ card.title }}</h3>
-      <p class="qa-device-trip__place">{{ card.place }}</p>
+      <p class="qa-device-trip__place">{{ card.place|local_name }}</p>
       {% if card.exact %}
         <p class="qa-device-trip__sum">{{ card.saved }}</p>
-        <p class="qa-saved-row__meta">Same currency at home and there, so there is nothing to exchange.</p>
+        <p class="qa-saved-row__meta">{% translate "Same currency at home and there, so there is nothing to exchange." %}</p>
       {% else %}
         <p class="qa-device-trip__sum">{{ card.amount }} = {{ card.saved }}</p>
-        <p class="qa-saved-row__meta">At the rate of {{ card.saved_on|date:"j M Y" }}, when you saved it.</p>
+        <p class="qa-saved-row__meta">
+          {% blocktranslate trimmed with saved_on=card.saved_on|date:"SHORT_DATE_FORMAT" %}
+            At the rate of {{ saved_on }}, when you saved it.
+          {% endblocktranslate %}
+        </p>
       {% endif %}
       <div class="qa-device-trip__latest" role="status" data-device-trip-latest>
         {% if card.latest %}
           <p>
-            <strong>Now {{ card.latest.amount }}</strong>
+            <strong>
+              {% blocktranslate trimmed with amount=card.latest.amount %}
+                Now {{ amount }}
+              {% endblocktranslate %}
+            </strong>
             {{ card.latest.change }}.
           </p>
           <p class="qa-saved-row__meta">
-            Rate of {{ card.latest.on|date:"j M Y" }}
-            {% if card.latest.stale %}, the last one we have{% endif %}
+            {% if card.latest.stale %}
+              {% blocktranslate trimmed with on=card.latest.on|date:"SHORT_DATE_FORMAT" %}
+                Rate of {{ on }}, the last one we have
+              {% endblocktranslate %}
+            {% else %}
+              {% blocktranslate trimmed with on=card.latest.on|date:"SHORT_DATE_FORMAT" %}
+                Rate of {{ on }}
+              {% endblocktranslate %}
+            {% endif %}
           </p>
         {% endif %}
       </div>
@@ -31,25 +47,25 @@
           <button class="qa-primary-button"
                   type="button"
                   data-device-trip-check
-                  aria-describedby="device-trip-{{ card.id }}">Check the rate now</button>
+                  aria-describedby="device-trip-{{ card.id }}">{% translate "Check the rate now" %}</button>
         {% endif %}
         <a class="qa-secondary-button"
            href="{{ card.convert_url }}"
-           aria-describedby="device-trip-{{ card.id }}">See local prices</a>
+           aria-describedby="device-trip-{{ card.id }}">{% translate "See local prices" %}</a>
         <button class="qa-secondary-button qa-destructive-button"
                 type="button"
                 data-device-trip-remove
-                aria-describedby="device-trip-{{ card.id }}">Remove</button>
+                aria-describedby="device-trip-{{ card.id }}">{% translate "Remove" %}</button>
       </div>
     </div>
   {% else %}
     <div class="qa-device-trip__body">
-      <h3>This trip can no longer be opened</h3>
-      <p class="qa-saved-row__meta">It was saved by an older version of the app. Convert again to save it anew.</p>
+      <h3>{% translate "This trip can no longer be opened" %}</h3>
+      <p class="qa-saved-row__meta">{% translate "It was saved by an older version of the app. Convert again to save it anew." %}</p>
       <div class="qa-device-trip__actions">
         <button class="qa-secondary-button qa-destructive-button"
                 type="button"
-                data-device-trip-remove>Remove it</button>
+                data-device-trip-remove>{% translate "Remove it" %}</button>
       </div>
     </div>
   {% endif %}

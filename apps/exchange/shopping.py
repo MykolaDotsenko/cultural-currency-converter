@@ -3,6 +3,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from decimal import ROUND_HALF_EVEN, Decimal, InvalidOperation, localcontext
 
+from django.utils.translation import gettext as _
+
 from apps.exchange.domain import ConversionResult
 
 MAX_SHOPPING_COMPONENT = Decimal("1000000000")
@@ -32,13 +34,14 @@ class ShoppingAssumptions:
     fx_markup_percent: Decimal = Decimal("0")
 
     def __post_init__(self) -> None:
-        _validate_component(self.item_price, label="Item price", allow_zero=False)
-        _validate_component(self.shipping, label="Shipping", allow_zero=True)
-        _validate_component(self.known_fees, label="Known fees", allow_zero=True)
-        _validate_component(self.fx_markup_percent, label="FX markup", allow_zero=True)
+        _validate_component(self.item_price, label=_("Item price"), allow_zero=False)
+        _validate_component(self.shipping, label=_("Shipping"), allow_zero=True)
+        _validate_component(self.known_fees, label=_("Known fees"), allow_zero=True)
+        _validate_component(self.fx_markup_percent, label=_("FX markup"), allow_zero=True)
         if self.fx_markup_percent > MAX_SHOPPING_FX_MARKUP_PERCENT:
             raise ShoppingCalculationError(
-                f"FX markup cannot exceed {MAX_SHOPPING_FX_MARKUP_PERCENT}%."
+                _("FX markup cannot exceed %(max_shopping_fx_markup_percent)s%%.")
+                % {"max_shopping_fx_markup_percent": MAX_SHOPPING_FX_MARKUP_PERCENT}
             )
 
     @property
@@ -48,9 +51,11 @@ class ShoppingAssumptions:
                 context.prec = 64
                 total = self.item_price + self.shipping + self.known_fees
         except InvalidOperation as exc:
-            raise ShoppingCalculationError("Shopping total cannot be represented safely.") from exc
+            raise ShoppingCalculationError(
+                _("Shopping total cannot be represented safely.")
+            ) from exc
         if not total.is_finite() or total <= 0 or total > MAX_SHOPPING_COMPONENT:
-            raise ShoppingCalculationError("Shopping total is outside supported bounds.")
+            raise ShoppingCalculationError(_("Shopping total is outside supported bounds."))
         return total
 
 
@@ -89,25 +94,27 @@ def calculate_shopping_estimate(
     """
 
     if not isinstance(assumptions, ShoppingAssumptions):
-        raise ShoppingCalculationError("Shopping assumptions are invalid.")
+        raise ShoppingCalculationError(_("Shopping assumptions are invalid."))
     if conversion.quote.historical:
-        raise ShoppingCalculationError("Shopping estimates require a current reference conversion.")
+        raise ShoppingCalculationError(
+            _("Shopping estimates require a current reference conversion.")
+        )
     if conversion.quote.base_currency == conversion.quote.quote_currency:
         raise ShoppingCalculationError(
-            "Shopping estimates require different purchase and home currencies."
+            _("Shopping estimates require different purchase and home currencies.")
         )
     if conversion.input_amount != assumptions.purchase_total:
         raise ShoppingCalculationError(
-            "Trusted conversion input must equal the explicit shopping total."
+            _("Trusted conversion input must equal the explicit shopping total.")
         )
     if (
         isinstance(home_minor_units, bool)
         or not isinstance(home_minor_units, int)
         or not 0 <= home_minor_units <= 6
     ):
-        raise ShoppingCalculationError("Home currency minor units must be between 0 and 6.")
+        raise ShoppingCalculationError(_("Home currency minor units must be between 0 and 6."))
     if not conversion.output_amount.is_finite() or conversion.output_amount < 0:
-        raise ShoppingCalculationError("Reference home-currency cost is invalid.")
+        raise ShoppingCalculationError(_("Reference home-currency cost is invalid."))
 
     reference, estimated, markup_cost = shopping_home_costs(
         reference_home_cost=conversion.output_amount,
@@ -137,12 +144,13 @@ def shopping_home_costs(
         or not isinstance(home_minor_units, int)
         or not 0 <= home_minor_units <= 6
     ):
-        raise ShoppingCalculationError("Home currency minor units must be between 0 and 6.")
-    _validate_component(reference_home_cost, label="Reference home cost", allow_zero=True)
-    _validate_component(fx_markup_percent, label="FX markup", allow_zero=True)
+        raise ShoppingCalculationError(_("Home currency minor units must be between 0 and 6."))
+    _validate_component(reference_home_cost, label=_("Reference home cost"), allow_zero=True)
+    _validate_component(fx_markup_percent, label=_("FX markup"), allow_zero=True)
     if fx_markup_percent > MAX_SHOPPING_FX_MARKUP_PERCENT:
         raise ShoppingCalculationError(
-            f"FX markup cannot exceed {MAX_SHOPPING_FX_MARKUP_PERCENT}%."
+            _("FX markup cannot exceed %(max_shopping_fx_markup_percent)s%%.")
+            % {"max_shopping_fx_markup_percent": MAX_SHOPPING_FX_MARKUP_PERCENT}
         )
 
     quantum = Decimal(1).scaleb(-home_minor_units)
@@ -161,21 +169,26 @@ def shopping_home_costs(
             )
     except InvalidOperation as exc:
         raise ShoppingCalculationError(
-            "Shopping estimate cannot be represented at the requested precision."
+            _("Shopping estimate cannot be represented at the requested precision.")
         ) from exc
 
     if estimated < reference or markup_cost < 0:
         raise ShoppingCalculationError(
-            "Non-negative shopping assumptions produced an invalid estimate."
+            _("Non-negative shopping assumptions produced an invalid estimate.")
         )
     return reference, estimated, markup_cost
 
 
 def _validate_component(value: Decimal, *, label: str, allow_zero: bool) -> None:
     if not isinstance(value, Decimal) or not value.is_finite():
-        raise ShoppingCalculationError(f"{label} must be a finite Decimal.")
+        raise ShoppingCalculationError(_("%(label)s must be a finite Decimal.") % {"label": label})
     if value < 0 or (not allow_zero and value == 0):
-        qualifier = "non-negative" if allow_zero else "greater than zero"
-        raise ShoppingCalculationError(f"{label} must be {qualifier}.")
+        qualifier = "non-negative" if allow_zero else _("greater than zero")
+        raise ShoppingCalculationError(
+            _("%(label)s must be %(qualifier)s.") % {"label": label, "qualifier": qualifier}
+        )
     if value > MAX_SHOPPING_COMPONENT:
-        raise ShoppingCalculationError(f"{label} must be no greater than {MAX_SHOPPING_COMPONENT}.")
+        raise ShoppingCalculationError(
+            _("%(label)s must be no greater than %(max_shopping_component)s.")
+            % {"label": label, "max_shopping_component": MAX_SHOPPING_COMPONENT}
+        )

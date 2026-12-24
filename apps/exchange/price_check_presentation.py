@@ -9,9 +9,11 @@ from urllib.parse import urlencode
 from django.urls import reverse
 from django.utils.formats import date_format
 from django.utils.text import capfirst
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
-from apps.common.country_text import country_in_sentence
-from apps.common.number_text import plain_amount
+from apps.common.country_text import country_in_sentence, in_place
+from apps.common.number_text import bare_amount, plain_amount
 from apps.countries.models import Currency
 from apps.countries.scene_presentation import city_scene_component, country_scene_component
 from apps.countries.theme_profiles import country_theme_key
@@ -24,14 +26,14 @@ from apps.exchange.usual_day import MoneyRange
 from apps.exchange.usual_day_presentation import range_text
 
 STANDING_WORDS: Mapping[PriceStanding, str] = {
-    PriceStanding.BELOW: "Below the usual range",
-    PriceStanding.WITHIN: "In the usual range",
-    PriceStanding.ABOVE: "Above the usual range",
-    PriceStanding.TOO_WIDE: "Prices vary too much here to say",
-    PriceStanding.LESS: "Less than the price we checked",
-    PriceStanding.SAME: "About the price we checked",
-    PriceStanding.MORE: "More than the price we checked",
-    PriceStanding.NO_PRICE: "We have no price for this yet",
+    PriceStanding.BELOW: gettext_lazy("Below the usual range"),
+    PriceStanding.WITHIN: gettext_lazy("In the usual range"),
+    PriceStanding.ABOVE: gettext_lazy("Above the usual range"),
+    PriceStanding.TOO_WIDE: gettext_lazy("Prices vary too much here to say"),
+    PriceStanding.LESS: gettext_lazy("Less than the price we checked"),
+    PriceStanding.SAME: gettext_lazy("About the price we checked"),
+    PriceStanding.MORE: gettext_lazy("More than the price we checked"),
+    PriceStanding.NO_PRICE: gettext_lazy("We have no price for this yet"),
 }
 # Drawing units of the scale. The picture is as wide as its place on the page.
 _SCALE_WIDTH = 600
@@ -41,7 +43,7 @@ _SCALE_MARGIN = 14
 def price_check_url(
     *, amount: Decimal, there: str, item: str = "", count: int = 1, home: str = ""
 ) -> str:
-    query: dict[str, object] = {"amount": plain_amount(amount).replace("\u00a0", "")}
+    query: dict[str, object] = {"amount": bare_amount(amount)}
     query["there"] = there
     if count != 1:
         query["count"] = count
@@ -59,8 +61,10 @@ def _local(value: Decimal, currency: Currency) -> str:
 
 def _where(price: TypicalPriceContext) -> str:
     if price.city_slug or price.city:
-        return f"in {price.city}"
-    return f"across {country_in_sentence(price.country_name)}"
+        return in_place(price.city)
+    return _("across %(country_in_sentence)s") % {
+        "country_in_sentence": country_in_sentence(price.country_name)
+    }
 
 
 def _note(check: PriceCheck, city: PricedCity) -> str:
@@ -68,35 +72,56 @@ def _note(check: PriceCheck, city: PricedCity) -> str:
 
     price, item = check.price, check.item
     if price is None:
-        return (
-            f"We have no checked price for {item.one} in {city.city.name}, so we do not guess. "
-            "You can still see what other things cost there below."
-        )
+        return _(
+            "We have no checked price for %(one)s %(name)s, so we do not guess. You can still "
+            "see what other things cost there below."
+        ) % {"one": item.one, "name": in_place(city.city.name)}
     amounts = f"{price_amounts_text(price)} {price.currency_code}"
-    this = "This one" if check.count == 1 else "Each of these"
+    this = _("This one") if check.count == 1 else _("Each of these")
     gap = _local(check.gap, city.currency)
     subject = capfirst(item.one)
     match check.standing:
         case PriceStanding.BELOW:
-            found = f"{this} is {gap} below the bottom of that range."
+            found = _("%(this)s is %(gap)s below the bottom of that range.") % {
+                "this": this,
+                "gap": gap,
+            }
         case PriceStanding.ABOVE:
-            found = f"{this} is {gap} above the top of that range."
+            found = _("%(this)s is %(gap)s above the top of that range.") % {
+                "this": this,
+                "gap": gap,
+            }
         case PriceStanding.WITHIN:
-            found = f"{this} is inside that range."
+            found = _("%(this)s is inside that range.") % {"this": this}
         case PriceStanding.TOO_WIDE:
-            return (
-                f"{subject} {_where(price)} costs anything from {amounts.replace('\u2013', ' to ')}. "
-                f"{this} is inside that range, but it is too wide to say more."
-            )
+            return _(
+                "%(subject)s %(where)s costs anything from %(replace)s. %(this)s is inside that "
+                "range, but it is too wide to say more."
+            ) % {
+                "subject": subject,
+                "where": _where(price),
+                "replace": amounts.replace("–", _(" to ")),
+                "this": this,
+            }
         case PriceStanding.LESS:
-            found = f"{this} costs {gap} less."
+            found = _("%(this)s costs %(gap)s less.") % {"this": this, "gap": gap}
         case PriceStanding.MORE:
-            found = f"{this} costs {gap} more."
+            found = _("%(this)s costs %(gap)s more.") % {"this": this, "gap": gap}
         case _:
-            found = f"{this} costs about the same."
+            found = _("%(this)s costs about the same.") % {"this": this}
     if check.standing in {PriceStanding.BELOW, PriceStanding.WITHIN, PriceStanding.ABOVE}:
-        return f"{subject} {_where(price)} usually costs {amounts}. {found}"
-    return f"We checked one price {_where(price)}: {price.label}, {amounts}. {found}"
+        return _("%(subject)s %(where)s usually costs %(amounts)s. %(found)s") % {
+            "subject": subject,
+            "where": _where(price),
+            "amounts": amounts,
+            "found": found,
+        }
+    return _("We checked one price %(where)s: %(label)s, %(amounts)s. %(found)s") % {
+        "where": _where(price),
+        "label": price.label,
+        "amounts": amounts,
+        "found": found,
+    }
 
 
 def _scale(check: PriceCheck) -> dict[str, object] | None:
@@ -188,10 +213,10 @@ def build_price_check(
         else {
             "name": price.source_name,
             "url": price.source_url,
-            "observed": date_format(price.observed_at, "j M Y"),
+            "observed": date_format(price.observed_at, "SHORT_DATE_FORMAT"),
         },
         "rate": {
-            "date": date_format(quote.effective_date, "j M Y"),
+            "date": date_format(quote.effective_date, "SHORT_DATE_FORMAT"),
             "source": ", ".join(key.upper() for key in quote.provider_keys),
         }
         if at_home and quote is not None

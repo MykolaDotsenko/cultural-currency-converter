@@ -4,9 +4,11 @@ from urllib.parse import urlencode
 
 from django.urls import reverse
 from django.utils.formats import date_format
+from django.utils.translation import gettext as _
 
 from apps.common.presentation.media_view_models import ImageViewModel
 from apps.exchange.domain import RateSeriesResult, ThenNowComparison
+from apps.exchange.period_text import grouping_text, period_text
 
 
 def _rate_text(value) -> str:
@@ -58,36 +60,50 @@ def build_then_now_component(
     historical_output = f"{historical.output_amount:.{quote_minor_units}f}"
     latest_output = f"{latest.output_amount:.{quote_minor_units}f}"
     if difference > 0:
-        difference_text = (
-            f"The {latest.quote.quote_currency} amount per {input_text} "
-            f"{latest.quote.base_currency} is about {magnitude}% higher in the latest "
-            "reference rate than in the selected historical observation."
-        )
+        difference_text = _(
+            "The %(quote_currency)s amount per %(input_text)s %(base_currency)s is about "
+            "%(magnitude)s%% higher in the latest reference rate than in the selected historical "
+            "observation."
+        ) % {
+            "quote_currency": latest.quote.quote_currency,
+            "input_text": input_text,
+            "base_currency": latest.quote.base_currency,
+            "magnitude": magnitude,
+        }
     elif difference < 0:
-        difference_text = (
-            f"The {latest.quote.quote_currency} amount per {input_text} "
-            f"{latest.quote.base_currency} is about {magnitude}% lower in the latest "
-            "reference rate than in the selected historical observation."
-        )
+        difference_text = _(
+            "The %(quote_currency)s amount per %(input_text)s %(base_currency)s is about "
+            "%(magnitude)s%% lower in the latest reference rate than in the selected historical "
+            "observation."
+        ) % {
+            "quote_currency": latest.quote.quote_currency,
+            "input_text": input_text,
+            "base_currency": latest.quote.base_currency,
+            "magnitude": magnitude,
+        }
     else:
-        difference_text = (
-            f"The latest and selected historical reference rates produce the same "
-            f"{latest.quote.quote_currency} amount per {input_text} "
-            f"{latest.quote.base_currency} at this display precision."
-        )
+        difference_text = _(
+            "The latest and selected historical reference rates produce the same "
+            "%(quote_currency)s amount per %(input_text)s %(base_currency)s at this display "
+            "precision."
+        ) % {
+            "quote_currency": latest.quote.quote_currency,
+            "input_text": input_text,
+            "base_currency": latest.quote.base_currency,
+        }
 
     return {
         "input_amount": input_text,
         "base_currency": historical.quote.base_currency,
         "quote_currency": historical.quote.quote_currency,
         "then": {
-            "date_label": date_format(historical.quote.effective_date, "j M Y"),
+            "date_label": date_format(historical.quote.effective_date, "SHORT_DATE_FORMAT"),
             "output_amount": historical_output,
             "rate": _rate_text(historical.quote.rate),
             "providers": ", ".join(key.upper() for key in historical.quote.provider_keys),
         },
         "latest": {
-            "date_label": date_format(latest.quote.effective_date, "j M Y"),
+            "date_label": date_format(latest.quote.effective_date, "SHORT_DATE_FORMAT"),
             "output_amount": latest_output,
             "rate": _rate_text(latest.quote.rate),
             "providers": ", ".join(key.upper() for key in latest.quote.provider_keys),
@@ -107,18 +123,18 @@ def _timeline_landmarks(points, selected_date) -> list[dict[str, object]]:
     for index, point in enumerate(points):
         roles = []
         if index == 0:
-            roles.append("Range start")
+            roles.append(_("Range start"))
         if point.observation_date == selected_date:
-            roles.append("Selected observation")
+            roles.append(_("Selected observation"))
         if index == last_index:
-            roles.append("Range end")
+            roles.append(_("Range end"))
         if not roles:
             continue
         landmarks.append(
             {
                 "label": " · ".join(roles),
                 "date": point.observation_date,
-                "date_label": date_format(point.observation_date, "j M Y"),
+                "date_label": date_format(point.observation_date, "SHORT_DATE_FORMAT"),
                 "date_iso": point.observation_date.isoformat(),
                 "rate": _rate_text(point.rate),
                 "selected": point.observation_date == selected_date,
@@ -145,7 +161,7 @@ def build_rate_series_component(
     points = [
         {
             "date": point.observation_date,
-            "date_label": date_format(point.observation_date, "j M Y"),
+            "date_label": date_format(point.observation_date, "SHORT_DATE_FORMAT"),
             "date_iso": point.observation_date.isoformat(),
             "rate": _rate_text(point.rate),
             "selected": point.observation_date == selected_date,
@@ -199,15 +215,25 @@ def build_rate_series_component(
         )
 
     summary = (
-        "No published observations are available in this range."
+        _("No published observations are available in this range.")
         if not series.points
         else (
-            f"{len(series.points)} published observations from "
-            f"{date_format(series.points[0].observation_date, 'j M Y')} to "
-            f"{date_format(series.points[-1].observation_date, 'j M Y')}. "
-            f"The observed range was {_rate_text(minimum.rate)} to "
-            f"{_rate_text(maximum.rate)} {series.quote_currency} per "
-            f"{series.base_currency}."
+            _(
+                "%(len)s published observations from %(date_format)s to %(date_format_2)s. The "
+                "observed range was %(rate_text)s to %(rate_text_2)s %(quote_currency)s per "
+                "%(base_currency)s."
+            )
+            % {
+                "len": len(series.points),
+                "date_format": date_format(series.points[0].observation_date, "SHORT_DATE_FORMAT"),
+                "date_format_2": date_format(
+                    series.points[-1].observation_date, "SHORT_DATE_FORMAT"
+                ),
+                "rate_text": _rate_text(minimum.rate),
+                "rate_text_2": _rate_text(maximum.rate),
+                "quote_currency": series.quote_currency,
+                "base_currency": series.base_currency,
+            }
         )
     )
 
@@ -217,10 +243,10 @@ def build_rate_series_component(
         "base_currency": series.base_currency,
         "quote_currency": series.quote_currency,
         "selected_date": selected_date,
-        "selected_date_label": date_format(selected_date, "j M Y"),
+        "selected_date_label": date_format(selected_date, "SHORT_DATE_FORMAT"),
         "requested_date": requested_date,
         "requested_date_label": (
-            date_format(requested_date, "j M Y") if requested_date is not None else None
+            date_format(requested_date, "SHORT_DATE_FORMAT") if requested_date is not None else None
         ),
         "period": period,
         "period_links": period_links,
@@ -229,8 +255,8 @@ def build_rate_series_component(
         "start_date_iso": series.start_date.isoformat(),
         "end_date": series.end_date,
         "end_date_iso": series.end_date.isoformat(),
-        "grouping": series.grouping.value.capitalize(),
-        "observation_granularity": series.observation_granularity.value.capitalize(),
+        "grouping": grouping_text(series.grouping),
+        "observation_granularity": period_text(series.observation_granularity),
         "stale": result.stale,
         "points": points,
         "point_count": len(points),
@@ -256,7 +282,7 @@ def build_rate_series_component(
         "historical_replay_url": historical_replay_url,
         "selected_point": (
             {
-                "date_label": date_format(selected_point.observation_date, "j M Y"),
+                "date_label": date_format(selected_point.observation_date, "SHORT_DATE_FORMAT"),
                 "rate": _rate_text(selected_point.rate),
             }
             if selected_point is not None
@@ -264,7 +290,7 @@ def build_rate_series_component(
         ),
         "last_point": (
             {
-                "date_label": date_format(last.observation_date, "j M Y"),
+                "date_label": date_format(last.observation_date, "SHORT_DATE_FORMAT"),
                 "rate": _rate_text(last.rate),
             }
             if last is not None
@@ -272,7 +298,7 @@ def build_rate_series_component(
         ),
         "minimum": (
             {
-                "date_label": date_format(minimum.observation_date, "j M Y"),
+                "date_label": date_format(minimum.observation_date, "SHORT_DATE_FORMAT"),
                 "rate": _rate_text(minimum.rate),
             }
             if minimum is not None
@@ -280,13 +306,13 @@ def build_rate_series_component(
         ),
         "maximum": (
             {
-                "date_label": date_format(maximum.observation_date, "j M Y"),
+                "date_label": date_format(maximum.observation_date, "SHORT_DATE_FORMAT"),
                 "rate": _rate_text(maximum.rate),
             }
             if maximum is not None
             else None
         ),
-        "providers": ", ".join(provider_keys) or "Provider attribution unavailable",
+        "providers": ", ".join(provider_keys) or _("Provider attribution unavailable"),
         "summary": summary,
         "custom_url": _series_url(
             base=series.base_currency,

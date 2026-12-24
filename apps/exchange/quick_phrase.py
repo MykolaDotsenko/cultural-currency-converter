@@ -11,11 +11,17 @@ import unicodedata
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 
+from django.utils.translation import gettext as _
+
+from apps.common.country_text import local_name
+from apps.exchange.ukrainian_words import in_english, is_cyrillic
+
 MAX_PHRASE_LENGTH = 120
 
 _AMOUNT = "#"
 _NUMBER_PATTERN = re.compile(r"-?\d(?:[\d .,\u00a0\u202f]*\d)?")
-_WORD_PATTERN = re.compile(r"[a-z]+|#")
+# Cyrillic words that were not understood stay words, so the answer can name them.
+_WORD_PATTERN = re.compile(r"[a-zа-яґєії']+|#")  # noqa: RUF001
 # Words that carry no choice. Any other unknown word stops the conversion instead of being ignored,
 # otherwise "100 pesos to yen" would quietly become euros.
 _FILLER_TEXT = """
@@ -100,7 +106,8 @@ class _Mention:
 
 def _fold(text: str) -> str:
     decomposed = unicodedata.normalize("NFKD", text.lower().replace("ł", "l"))
-    return "".join(char for char in decomposed if not unicodedata.combining(char))
+    bare = "".join(char for char in decomposed if not unicodedata.combining(char))
+    return bare if not is_cyrillic(text) else text.lower()
 
 
 def _words(text: str) -> tuple[str, ...]:
@@ -204,12 +211,12 @@ def interpret_quick_phrase(
 ) -> QuickConversion:
     """Return one unambiguous conversion, or raise ``QuickPhraseUnclear`` with the next question."""
 
-    text = _fold(phrase.strip())
+    text = _fold(in_english(phrase.strip()))
     numbers = list(_NUMBER_PATTERN.finditer(text))
     if not numbers:
-        raise QuickPhraseUnclear("How much? Add an amount, such as 100 euros in Tokyo.")
+        raise QuickPhraseUnclear(_("How much? Add an amount, such as 100 euros in Tokyo."))
     if len(numbers) > 1:
-        raise QuickPhraseUnclear("Use one amount at a time, such as 100 euros in Tokyo.")
+        raise QuickPhraseUnclear(_("Use one amount at a time, such as 100 euros in Tokyo."))
     number = numbers[0]
     amount_text = number.group()
 
@@ -226,7 +233,7 @@ def interpret_quick_phrase(
     for index, word in enumerate(words):
         if index not in known and word != _AMOUNT and word not in _FILLER_WORDS:
             raise QuickPhraseUnclear(
-                f"We do not know \u201c{word}\u201d yet. Try another place or currency."
+                _("We do not know “%(word)s” yet. Try another place or currency.") % {"word": word}
             )
     money = [mention for mention in mentions if mention.place is None]
     places = [mention for mention in mentions if mention.place is not None]
@@ -243,7 +250,7 @@ def interpret_quick_phrase(
         dict.fromkeys(item.place for item in places if item.place is not source_place)
     )
     if len(other_money) > 1 or len(other_places) > 1:
-        raise QuickPhraseUnclear("Name one place or currency to convert to, not several.")
+        raise QuickPhraseUnclear(_("Name one place or currency to convert to, not several."))
     place = other_places[0] if other_places else None
 
     def settle(mention: _Mention, hint: PhrasePlace | None) -> str:
@@ -252,10 +259,12 @@ def interpret_quick_phrase(
         if hint is not None and hint.currency_code in mention.codes:
             return hint.currency_code
         raise QuickPhraseUnclear(
-            f"Which {words[mention.end - 1]} do you mean?",
+            _("Which money do you mean?")
+            if is_cyrillic(phrase)
+            else _("Which %(end)s do you mean?") % {"end": words[mention.end - 1]},
             tuple(
                 PhraseChoice(
-                    label=vocabulary.currencies[code].name,
+                    label=local_name(vocabulary.currencies[code].name),
                     phrase=" ".join(
                         amount_text if word == _AMOUNT else word
                         for word in (
@@ -281,8 +290,11 @@ def interpret_quick_phrase(
         if place is not None and place.currency_code != destination:
             if place.currency_code != source or source_place is not None:
                 raise QuickPhraseUnclear(
-                    f"{place.name} does not use {vocabulary.currencies[destination].name}. "
-                    "Name the place or the currency, not both."
+                    _("%(name)s does not use %(name_2)s. Name the place or the currency, not both.")
+                    % {
+                        "name": local_name(place.name),
+                        "name_2": local_name(vocabulary.currencies[destination].name),
+                    }
                 )
             source_place, place = place, None
     elif place is not None and place.currency_code == source and source != home_currency:
@@ -293,10 +305,12 @@ def interpret_quick_phrase(
     elif source != home_currency:
         destination = home_currency
     else:
-        raise QuickPhraseUnclear("Where to? Add a place or a currency, such as in Tokyo or to yen.")
+        raise QuickPhraseUnclear(
+            _("Where to? Add a place or a currency, such as in Tokyo or to yen.")
+        )
 
     if source == destination and place is None:
-        raise QuickPhraseUnclear("Both sides use the same currency. Name another one.")
+        raise QuickPhraseUnclear(_("Both sides use the same currency. Name another one."))
 
     return QuickConversion(
         amount_text=amount_text,

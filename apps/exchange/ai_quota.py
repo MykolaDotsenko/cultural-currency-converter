@@ -17,6 +17,8 @@ from django.conf import settings
 from django.core.cache import cache
 from django.http import HttpRequest
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 
 from apps.exchange.api_quota import client_address
 
@@ -75,18 +77,22 @@ def consume_ai_quota(request: HttpRequest, surface: AIQuotaSurface) -> AIQuotaRe
         return AIQuotaRefusal(
             status=503,
             retry_after=60,
-            title="This optional AI step is paused for a moment.",
-            detail="Your numbers are not affected. Try again in about a minute.",
+            title=_("This optional AI step is paused for a moment."),
+            detail=_("Your numbers are not affected. Try again in about a minute."),
         )
 
     if count <= _LIMITS[surface]:
         return None
 
     minutes = max(1, -(-retry_after // 60))
-    unit = "minute" if minutes == 1 else "minutes"
     return AIQuotaRefusal(
         status=429,
         retry_after=retry_after,
-        title="You have reached the limit for now.",
-        detail=f"Your numbers are not affected. Try again in about {minutes} {unit}.",
+        title=_("You have reached the limit for now."),
+        detail=ngettext(
+            "Your numbers are not affected. Try again in about %(count)s minute.",
+            "Your numbers are not affected. Try again in about %(count)s minutes.",
+            minutes,
+        )
+        % {"count": minutes},
     )

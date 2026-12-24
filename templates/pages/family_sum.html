@@ -1,14 +1,15 @@
 {% extends "base.html" %}
-{% load vite %}
+{% load country_names i18n vite %}
 {% block title %}
-  A sum your family remembers · Cultural Currency
+  {% translate "A sum your family remembers · Cultural Currency" %}
 {% endblock %}
 {% block head_meta %}
   <meta name="description"
-        content="A first pay, a wedding gift, the price of a house: see what a sum your family remembers buys today, and keep it.">
-  <meta property="og:title" content="Is there a sum your family remembers?">
+        content="{% translate 'A first pay, a wedding gift, the price of a house: see what a sum your family remembers buys today, and keep it.' %}">
+  <meta property="og:title"
+        content="{% translate 'Is there a sum your family remembers?' %}">
   <meta property="og:description"
-        content="See what it buys today and keep it as a page or a picture.">
+        content="{% translate 'See what it buys today and keep it as a page or a picture.' %}">
   <meta property="og:type" content="website">
   {% include "components/media/social_preview_meta.html" %}
   {% vite_asset "frontend/src/styles/pages/time-stories.css" %}
@@ -16,17 +17,17 @@
 {% block content %}
   <div class="qa-story-page">
     <header class="qa-story-page__intro">
-      <h1>Is there a sum your family remembers?</h1>
-      <p class="qa-foundation-lede">A first pay, a wedding gift, the rent on the first flat. See what it buys today and keep it for the family.</p>
+      <h1>{% translate "Is there a sum your family remembers?" %}</h1>
+      <p class="qa-foundation-lede">{% translate "A first pay, a wedding gift, the rent on the first flat. See what it buys today and keep it for the family." %}</p>
     </header>
     {% if family %}
       {% if example %}
-        <p class="qa-story-page__note">An example. Put in your own sum below.</p>
+        <p class="qa-story-page__note">{% translate "An example. Put in your own sum below." %}</p>
       {% endif %}
       {% include "components/culture/family_keepsake.html" %}
     {% endif %}
     <section class="qa-story-page__card" aria-labelledby="family-sum-form-title">
-      <h2 id="family-sum-form-title">The sum</h2>
+      <h2 id="family-sum-form-title">{% translate "The sum" %}</h2>
       <form method="get"
             action="{% url 'family_sum' %}"
             class="qa-story-page__form">
@@ -34,7 +35,7 @@
           <div class="qa-inline-alert qa-inline-alert--error"
                id="family-sum-errors"
                role="alert">
-            <h3>Check these details</h3>
+            <h3>{% translate "Check these details" %}</h3>
             <ul>
               {% for field in form %}
                 {% for error in field.errors %}
@@ -54,13 +55,14 @@
             </label>
           {% endif %}
         {% endfor %}
-        <button class="qa-primary-button" type="submit">See what it buys today</button>
+        <button class="qa-primary-button"
+                type="submit">{% translate "See what it buys today" %}</button>
       </form>
     </section>
     {% if family %}
       <section class="qa-story-page__card" aria-labelledby="family-words-title">
-        <h2 id="family-words-title">The story behind it</h2>
-        <p>Both lines are optional. They stay in this browser until you choose to share them.</p>
+        <h2 id="family-words-title">{% translate "The story behind it" %}</h2>
+        <p>{% translate "Both lines are optional. They stay in this browser until you choose to share them." %}</p>
         <form method="post"
               action="{% url 'share_family_sum' %}"
               class="qa-story-page__form qa-story-page__form--words"
@@ -72,22 +74,27 @@
           <label class="qa-field">
             <span class="qa-field__label">{{ words_form.whose.label }}</span>
             {{ words_form.whose }}
-            <small>For example: Grandmother’s first pay</small>
+            <small>{% translate "For example: Grandmother’s first pay" %}</small>
           </label>
           <label class="qa-field">
             <span class="qa-field__label">{{ words_form.story.label }}</span>
             {{ words_form.story }}
-            <small>For example: A month at the weaving mill in Turin</small>
+            <small>{% translate "For example: A month at the weaving mill in Turin" %}</small>
           </label>
-          <button class="qa-primary-button" type="submit">See what others will see</button>
+          <button class="qa-primary-button"
+                  type="submit">{% translate "See what others will see" %}</button>
           <button class="qa-secondary-button"
                   type="button"
                   data-print-page
-                  hidden>Print this page</button>
+                  hidden>{% translate "Print this page" %}</button>
         </form>
       </section>
       <p class="qa-story-page__links">
-        <a href="{{ family.time_machine_url }}">More about money in {{ family.place }} in {{ family.year }}</a>
+        <a href="{{ family.time_machine_url }}">
+          {% blocktranslate trimmed with in_place=family.place|in_place year=family.year %}
+            More about money {{ in_place }} in {{ year }}
+          {% endblocktranslate %}
+        </a>
       </p>
     {% endif %}
   </div>

@@ -6,6 +6,7 @@ it uses the copies in `frontend/`.
 | Files | Face | Licence |
 |---|---|---|
 | `newsreader-display-latin-*.woff2` | Newsreader Display, the same files as `frontend/src/fonts/` | SIL OFL 1.1, `Newsreader-OFL.txt` |
+| `atlas-display-cyrillic.woff2` | the Cyrillic letters of Source Serif 4, drawn as in `frontend/src/fonts/` | SIL OFL 1.1, `SourceSerif-OFL.txt` |
 | `inter-*-wght-normal.woff2` | Inter 4, from `@fontsource-variable/inter` | SIL OFL 1.1, `Inter-LICENSE.txt` |
 | `noto-sans-tc-credits.woff2` | Noto Sans TC, four letters from `@fontsource-variable/noto-sans-tc` | SIL OFL 1.1, `NotoSansTC-OFL.txt` |
 

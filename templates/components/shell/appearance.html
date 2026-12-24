@@ -1,3 +1,4 @@
+{% load i18n %}
 <form class="qa-appearance"
       method="post"
       action="{% url 'appearance' %}"
@@ -5,18 +6,18 @@
   {% csrf_token %}
   <input type="hidden" name="next" value="{{ request.get_full_path }}">
   <fieldset>
-    <legend>Theme</legend>
+    <legend>{% translate "Theme" %}</legend>
     <button type="submit"
             name="theme"
             value="auto"
-            aria-pressed="{% if chosen_theme %}false{% else %}true{% endif %}">Device</button>
+            aria-pressed="{% if chosen_theme %}false{% else %}true{% endif %}">{% translate "Device" %}</button>
     <button type="submit"
             name="theme"
             value="light"
-            aria-pressed="{% if chosen_theme == 'light' %}true{% else %}false{% endif %}">Light</button>
+            aria-pressed="{% if chosen_theme == 'light' %}true{% else %}false{% endif %}">{% translate "Light" %}</button>
     <button type="submit"
             name="theme"
             value="dark"
-            aria-pressed="{% if chosen_theme == 'dark' %}true{% else %}false{% endif %}">Dark</button>
+            aria-pressed="{% if chosen_theme == 'dark' %}true{% else %}false{% endif %}">{% translate "Dark" %}</button>
   </fieldset>
 </form>

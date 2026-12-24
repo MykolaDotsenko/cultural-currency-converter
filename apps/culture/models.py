@@ -8,7 +8,10 @@ from django.core.validators import MaxLengthValidator, MaxValueValidator, MinVal
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
+from apps.common.country_text import local_name
 from apps.culture.price_quality import (
     TypicalPriceQualityInput,
     TypicalPriceUnit,
@@ -33,10 +36,10 @@ class StoryMomentCategory(models.TextChoices):
 
 
 class StorySourceKind(models.TextChoices):
-    OFFICIAL = "official", "Official public source"
-    INSTITUTION = "institution", "Institution / archive"
-    WIKIDATA = "wikidata", "Wikidata"
-    MANUAL = "manual", "Manual curated source"
+    OFFICIAL = "official", gettext_lazy("Official public source")
+    INSTITUTION = "institution", gettext_lazy("Institution / archive")
+    WIKIDATA = "wikidata", gettext_lazy("Wikidata")
+    MANUAL = "manual", gettext_lazy("Manual curated source")
 
 
 class StoryMomentStatus(models.TextChoices):
@@ -280,15 +283,15 @@ class CulturalProfile(models.Model):
 
 
 class TypicalPriceCategory(models.TextChoices):
-    COFFEE = "coffee", "Coffee"
-    CASUAL_MEAL = "casual_meal", "Casual meal"
-    BURGER = "burger", "Big Mac"
-    TRANSIT = "transit", "Transit"
-    GROCERIES = "groceries", "Groceries"
-    MUSEUM = "museum", "Museum"
-    TAXI = "taxi", "Taxi"
-    LODGING = "lodging", "Hotel night"
-    OTHER = "other", "Other"
+    COFFEE = "coffee", gettext_lazy("Coffee")
+    CASUAL_MEAL = "casual_meal", gettext_lazy("Casual meal")
+    BURGER = "burger", gettext_lazy("Big Mac")
+    TRANSIT = "transit", gettext_lazy("Transit")
+    GROCERIES = "groceries", gettext_lazy("Groceries")
+    MUSEUM = "museum", gettext_lazy("Museum")
+    TAXI = "taxi", gettext_lazy("Taxi")
+    LODGING = "lodging", gettext_lazy("Hotel night")
+    OTHER = "other", gettext_lazy("Other")
 
 
 class TypicalPriceConfidence(models.TextChoices):
@@ -517,8 +520,10 @@ class TypicalPrice(models.Model):
     @property
     def scope_label(self) -> str:
         if self.city_ref_id is not None:
-            return self.city_ref.name
-        return self.city or f"{self.country.name}, whole country"
+            return local_name(self.city_ref.name)
+        return local_name(self.city) or _("%(name)s, whole country") % {
+            "name": local_name(self.country.name)
+        }
 
     def __str__(self) -> str:
         return f"{self.country.iso2} · {self.label}"
@@ -540,9 +545,9 @@ class EconomicObservationFrequency(models.TextChoices):
 
 
 class EconomicObservationStatus(models.TextChoices):
-    FINAL = "final", "Final"
-    PRELIMINARY = "preliminary", "Preliminary"
-    ESTIMATE = "estimate", "Estimate"
+    FINAL = "final", gettext_lazy("Final")
+    PRELIMINARY = "preliminary", gettext_lazy("Preliminary")
+    ESTIMATE = "estimate", gettext_lazy("Estimate")
     UNKNOWN = "unknown", "Unknown"
 
 

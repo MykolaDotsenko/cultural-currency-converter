@@ -9,7 +9,11 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import ngettext, override
 
+from apps.common.counts import starts_text
+from apps.common.number_text import group_thousands
 from apps.exchange.config import FxConfigurationError
 from apps.exchange.domain import FxDomainError
 from apps.exchange.providers.base import FxProviderError
@@ -120,6 +124,11 @@ def _format_amount(value: Decimal, minor_units: int) -> str:
     return format(rounded, f".{minor_units}f") if minor_units else format(rounded, "f")
 
 
+def _sum_text(value: Decimal, scenario: SavedScenario) -> str:
+    currency = scenario.destination_currency
+    return f"{group_thousands(_format_amount(value, currency.minor_units))} {currency.code}"
+
+
 def _initial_observation(
     scenario: SavedScenario,
 ) -> SavedScenarioObservation | None:
@@ -157,18 +166,12 @@ def _pre_trip_candidate(
     if days < 0 or days > 7:
         return None
 
-    if days == 0:
-        timing = "today"
-    elif days == 1:
-        timing = "tomorrow"
-    else:
-        timing = f"in {days} days"
-
     return NotificationCandidate(
         preference_id=preference.pk,
         dedupe_key=f"pre-trip:{start.isoformat()}:{_period_token(preference, local_today=local_today)}",
-        title=f"{scenario.title or 'Saved trip'} starts {timing}",
-        body=(
+        title=_("%(trip)s. %(start)s")
+        % {"trip": scenario.title or _("Saved trip"), "start": starts_text(days)},
+        body=_(
             "See on one page what changed since you saved it, which holidays fall into your "
             "stay and how people pay there."
         ),
@@ -199,17 +202,25 @@ def _freshness_candidate(
     if not observation.stale and age_days < 7:
         return None
 
-    freshness = "not the newest one" if observation.stale else f"{age_days} days old"
     return NotificationCandidate(
         preference_id=preference.pk,
         dedupe_key=(
             f"context-freshness:{observation.pk}:"
             f"{_period_token(preference, local_today=local_today)}"
         ),
-        title=f"Check the rate for {scenario.title or 'your saved trip'}",
-        body=(
-            f"The newest rate you keep is {freshness}. Check it before you go, and save the "
-            "offline copy again if you use one."
+        title=_("Check the rate: %(trip)s") % {"trip": scenario.title or _("Saved trip")},
+        body=" ".join(
+            (
+                _("The rate you keep is not the newest one.")
+                if observation.stale
+                else ngettext(
+                    "The newest rate you keep is %(count)s day old.",
+                    "The newest rate you keep is %(count)s days old.",
+                    age_days,
+                )
+                % {"count": age_days},
+                _("Check it before you go, and save the offline copy again if you use one."),
+            )
         ),
         due_at=now,
     )
@@ -255,19 +266,14 @@ def _rate_alert_candidate(
         return None
 
     difference = probe.output_amount - initial.output_amount
-    direction = "more" if difference > 0 else "less" if difference < 0 else "the same amount"
-    amount_text = _format_amount(
-        abs(difference),
-        scenario.destination_currency.minor_units,
-    )
-    if difference == 0:
-        comparison_text = (
-            f"the same rounded {scenario.destination_currency.code} amount as when you saved it"
-        )
+    if difference > 0:
+        comparison = _("%(sum)s more than when you saved it")
+    elif difference < 0:
+        comparison = _("%(sum)s less than when you saved it")
     else:
-        comparison_text = (
-            f"{amount_text} {scenario.destination_currency.code} {direction} than when you saved it"
-        )
+        comparison = _("the same rounded sum as when you saved it")
+    if difference:
+        comparison %= {"sum": _sum_text(abs(difference), scenario)}
 
     return NotificationCandidate(
         preference_id=preference.pk,
@@ -275,15 +281,37 @@ def _rate_alert_candidate(
             f"rate-alert:{probe.effective_date.isoformat()}:{probe.rate}:"
             f"{_period_token(preference, local_today=local_today)}"
         ),
-        title=f"The rate for {scenario.title or 'your saved trip'} moved {abs(percent)}%",
-        body=(
-            f"The sum you saved is now worth "
-            f"{_format_amount(probe.output_amount, scenario.destination_currency.minor_units)} "
-            f"{scenario.destination_currency.code}, {comparison_text}. "
+        title=_("%(trip)s: the rate moved by %(percent)s%%")
+        % {
+            "trip": scenario.title or _("Saved trip"),
+            "percent": group_thousands(str(abs(percent))),
+        },
+        body=_(
+            "The sum you saved is now worth %(sum)s, %(comparison)s. "
             "This is information, not advice to exchange money."
-        ),
+        )
+        % {"sum": _sum_text(probe.output_amount, scenario), "comparison": comparison},
         due_at=now,
     )
+
+
+def _candidate(
+    preference: ScenarioNotificationPreference,
+    *,
+    now: datetime,
+    local_today: date,
+    rate_probe: RateProbe,
+) -> NotificationCandidate | None:
+    match preference.notification_type:
+        case ScenarioNotificationType.PRE_TRIP:
+            return _pre_trip_candidate(preference, now=now, local_today=local_today)
+        case ScenarioNotificationType.CONTEXT_FRESHNESS:
+            return _freshness_candidate(preference, now=now, local_today=local_today)
+        case ScenarioNotificationType.RATE_ALERT:
+            return _rate_alert_candidate(
+                preference, now=now, local_today=local_today, rate_probe=rate_probe
+            )
+    return None
 
 
 def collect_due_notification_candidates(
@@ -321,27 +349,10 @@ def collect_due_notification_candidates(
         if local_today is None or not _cadence_allows(preference, local_today=local_today):
             continue
 
-        if preference.notification_type == ScenarioNotificationType.PRE_TRIP:
-            candidate = _pre_trip_candidate(
-                preference,
-                now=selected_now,
-                local_today=local_today,
+        with override(preference.language):
+            candidate = _candidate(
+                preference, now=selected_now, local_today=local_today, rate_probe=probe
             )
-        elif preference.notification_type == ScenarioNotificationType.CONTEXT_FRESHNESS:
-            candidate = _freshness_candidate(
-                preference,
-                now=selected_now,
-                local_today=local_today,
-            )
-        elif preference.notification_type == ScenarioNotificationType.RATE_ALERT:
-            candidate = _rate_alert_candidate(
-                preference,
-                now=selected_now,
-                local_today=local_today,
-                rate_probe=probe,
-            )
-        else:
-            candidate = None
 
         if candidate is not None:
             candidates.append(candidate)

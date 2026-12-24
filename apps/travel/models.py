@@ -7,6 +7,8 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
 from apps.countries.models import City, Country, Currency
 from apps.countries.place_photos import chosen_photo
@@ -208,8 +210,8 @@ class SavedPlace(models.Model):
 
 class RecentConversion(models.Model):
     class RateMode(models.TextChoices):
-        LATEST = "latest", "Latest available"
-        HISTORICAL = "historical", "Historical"
+        LATEST = "latest", gettext_lazy("Latest available")
+        HISTORICAL = "historical", gettext_lazy("Historical")
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -438,14 +440,14 @@ class SavedComparisonBudgetItem(models.Model):
 
 
 class SavedScenarioKind(models.TextChoices):
-    TRIP = "trip", "Trip"
-    BUDGET = "budget", "Budget"
-    SHOPPING = "shopping", "Shopping"
+    TRIP = "trip", gettext_lazy("Trip")
+    BUDGET = "budget", gettext_lazy("Budget")
+    SHOPPING = "shopping", gettext_lazy("Shopping")
 
 
 class SavedScenarioBudgetBasis(models.TextChoices):
-    REFERENCE_CONVERSION = "reference_conversion", "Reference conversion"
-    PAYMENT_ESTIMATE = "payment_estimate", "Payment-adjusted estimate"
+    REFERENCE_CONVERSION = "reference_conversion", gettext_lazy("Reference conversion")
+    PAYMENT_ESTIMATE = "payment_estimate", gettext_lazy("Payment-adjusted estimate")
 
 
 class SavedScenario(models.Model):
@@ -700,15 +702,15 @@ class SavedScenarioPlanRevision(models.Model):
 
 
 class ScenarioNotificationType(models.TextChoices):
-    PRE_TRIP = "pre_trip", "Pre-trip reminder"
-    CONTEXT_FRESHNESS = "context_freshness", "Context/offline freshness"
-    RATE_ALERT = "rate_alert", "Scenario rate alert"
+    PRE_TRIP = "pre_trip", gettext_lazy("Pre-trip reminder")
+    CONTEXT_FRESHNESS = "context_freshness", gettext_lazy("Context/offline freshness")
+    RATE_ALERT = "rate_alert", gettext_lazy("Scenario rate alert")
 
 
 class ScenarioNotificationCadence(models.TextChoices):
-    ONCE = "once", "Once when due"
-    DAILY = "daily", "At most daily"
-    WEEKLY = "weekly", "At most weekly"
+    ONCE = "once", gettext_lazy("Once when due")
+    DAILY = "daily", gettext_lazy("At most daily")
+    WEEKLY = "weekly", gettext_lazy("At most weekly")
 
 
 class ScenarioNotificationDeliveryChannel(models.TextChoices):
@@ -734,6 +736,8 @@ class ScenarioNotificationPreference(models.Model):
     )
     enabled = models.BooleanField(default=False)
     timezone = models.CharField(max_length=64)
+    # A reminder is written when nobody is on a page, so it needs its own language.
+    language = models.CharField(max_length=8, default="en")
     cadence = models.CharField(
         max_length=16,
         choices=ScenarioNotificationCadence.choices,
@@ -874,7 +878,7 @@ class SavedScenarioShoppingAssumptions(models.Model):
             raise ValidationError({"scenario": "Shopping assumptions require a Shopping scenario."})
 
     def __str__(self) -> str:
-        return f"{self.scenario_id}: shopping assumptions"
+        return _("%(scenario_id)s: shopping assumptions") % {"scenario_id": self.scenario_id}
 
 
 class SavedScenarioBudgetItem(models.Model):
@@ -906,7 +910,7 @@ class SavedScenarioBudgetItem(models.Model):
 
 
 class SavedScenarioSpendSource(models.TextChoices):
-    MANUAL = "manual", "Manual entry"
+    MANUAL = "manual", gettext_lazy("Manual entry")
     CAMERA = "camera", "Camera-confirmed"
 
 
@@ -965,7 +969,7 @@ class SavedScenarioSpendEntry(models.Model):
 
 
 class SavedScenarioObservationKind(models.TextChoices):
-    INITIAL = "initial", "Initial save"
+    INITIAL = "initial", gettext_lazy("Initial save")
     RECHECK = "recheck", "Re-check"
 
 

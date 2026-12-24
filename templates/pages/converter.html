@@ -1,14 +1,17 @@
 {% extends "base.html" %}
-{% block title %}Cultural Currency Converter{% endblock %}
+{% load i18n %}
+{% block title %}
+  {% translate "Cultural Currency Converter" %}
+{% endblock %}
 {% block head_meta %}
   <meta name="description"
-        content="Convert a sum and see what it means there: the rate with its date, what it buys, how people pay and what the same money meant in another year.">
+        content="{% translate 'Convert a sum and see what it means there: the rate with its date, what it buys, how people pay and what the same money meant in another year.' %}">
 {% endblock %}
 {% block content %}
   <section class="qa-foundation-intro qa-product-intro"
            aria-labelledby="converter-page-title">
-    <h1 id="converter-page-title">See what your money means there.</h1>
-    <p class="qa-foundation-lede">The rate, what it buys and how people pay, before you travel.</p>
+    <h1 id="converter-page-title">{% translate "See what your money means there." %}</h1>
+    <p class="qa-foundation-lede">{% translate "The rate, what it buys and how people pay, before you travel." %}</p>
     {% if not returning_trip_home %}
       {% include "components/converter/quick_phrase.html" %}
     {% endif %}

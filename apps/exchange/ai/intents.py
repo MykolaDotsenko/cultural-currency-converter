@@ -3,6 +3,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 
+from django.utils.translation import gettext_lazy
+
 
 class ExplanationIntent(StrEnum):
     OVERVIEW = "overview"
@@ -28,7 +30,7 @@ class ExplanationIntentSpec:
 _SPECS = {
     ExplanationIntent.OVERVIEW: ExplanationIntentSpec(
         intent=ExplanationIntent.OVERVIEW,
-        label="Explain this",
+        label=gettext_lazy("Explain this"),
         question="What does this reference conversion mean?",
         focus_instruction=(
             "Summarize the displayed reference conversion, its observation timing and its "
@@ -38,7 +40,7 @@ _SPECS = {
     ),
     ExplanationIntent.RATE_MEANING: ExplanationIntentSpec(
         intent=ExplanationIntent.RATE_MEANING,
-        label="What does this rate mean?",
+        label=gettext_lazy("What does this rate mean?"),
         question="What does this reference rate mean?",
         focus_instruction=(
             "Explain what the displayed reference rate and effective observation date mean. "
@@ -48,7 +50,7 @@ _SPECS = {
     ),
     ExplanationIntent.PAYMENT_DIFFERENCE: ExplanationIntentSpec(
         intent=ExplanationIntent.PAYMENT_DIFFERENCE,
-        label="Why might my bank or card differ?",
+        label=gettext_lazy("Why might my bank or card differ?"),
         question="Why might my bank or card show a different result?",
         focus_instruction=(
             "Explain only the supplied limitation of the reference rate versus a payment-provider "
@@ -58,7 +60,7 @@ _SPECS = {
     ),
     ExplanationIntent.HISTORICAL_CONTEXT: ExplanationIntentSpec(
         intent=ExplanationIntent.HISTORICAL_CONTEXT,
-        label="What date does this historical rate represent?",
+        label=gettext_lazy("What date does this historical rate represent?"),
         question="What date does this historical reference rate represent?",
         focus_instruction=(
             "Explain the requested and effective historical dates using only the supplied "
@@ -68,7 +70,7 @@ _SPECS = {
     ),
     ExplanationIntent.STALE_REFERENCE: ExplanationIntentSpec(
         intent=ExplanationIntent.STALE_REFERENCE,
-        label="Why is this result marked cached?",
+        label=gettext_lazy("Why is this result marked cached?"),
         question="Why is this reference result marked cached?",
         focus_instruction=(
             "Explain only the supplied stale/cached-reference status and observation date. "

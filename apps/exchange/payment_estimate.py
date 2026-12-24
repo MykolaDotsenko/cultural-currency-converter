@@ -3,6 +3,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from decimal import ROUND_HALF_EVEN, Decimal, InvalidOperation, localcontext
 
+from django.utils.translation import gettext as _
+
 from apps.exchange.domain import ConversionResult, FxDomainError, validate_rate_decimal
 
 MAX_FX_MARKUP_PERCENT = Decimal("25")
@@ -56,15 +58,15 @@ def estimate_payment_value(
     currency and one in the destination currency.
     """
 
-    _validate_non_negative_decimal(source_budget, label="Source budget")
+    _validate_non_negative_decimal(source_budget, label=_("Source budget"))
     _validate_non_negative_decimal(
         reference_destination_amount,
-        label="Reference destination amount",
+        label=_("Reference destination amount"),
     )
     validate_rate_decimal(rate)
-    _validate_non_negative_decimal(fx_markup_percent, label="FX markup")
-    _validate_non_negative_decimal(source_fixed_fee, label="Source fixed fee")
-    _validate_non_negative_decimal(destination_fixed_fee, label="Destination fixed fee")
+    _validate_non_negative_decimal(fx_markup_percent, label=_("FX markup"))
+    _validate_non_negative_decimal(source_fixed_fee, label=_("Source fixed fee"))
+    _validate_non_negative_decimal(destination_fixed_fee, label=_("Destination fixed fee"))
 
     if fx_markup_percent > MAX_FX_MARKUP_PERCENT:
         raise PaymentEstimateError(f"FX markup cannot exceed {MAX_FX_MARKUP_PERCENT}%.")

@@ -1,3 +1,4 @@
+{% load i18n %}
 <div class="qa-price-list" data-fact-list>
   <dl class="qa-price-list__rows">
     {% for row in facts.rows %}
@@ -12,10 +13,10 @@
       </div>
     {% endfor %}
   </dl>
-  <ul class="qa-price-list__sources" aria-label="Sources">
+  <ul class="qa-price-list__sources" aria-label="{% translate 'Sources' %}">
     {% for source in facts.sources %}
       <li>
-        {% if source.covers %}{{ source.covers }}:{% else %}Source:{% endif %}
+        {% if source.covers %}{{ source.covers }}:{% else %}{% translate "Source:" %}{% endif %}
         <a href="{{ source.url }}">{{ source.name }}</a>{% if source.detail %}, {{ source.detail }}{% endif %}
       </li>
     {% endfor %}

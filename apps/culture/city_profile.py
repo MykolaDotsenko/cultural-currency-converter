@@ -8,7 +8,11 @@ from urllib.parse import urlencode
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
+from django.utils.translation import gettext as _
 
+from apps.common.country_text import local_name
+from apps.common.data_text import local_text
+from apps.common.number_text import group_thousands
 from apps.countries.models import City, CountryCurrency
 from apps.countries.scene_presentation import city_scene_component
 from apps.countries.theme_profiles import country_theme_key
@@ -17,7 +21,7 @@ from apps.culture.calendar import CalendarContext
 from apps.culture.economic import EconomicContext
 from apps.culture.fact_list import build_economic_facts, build_holiday_facts
 from apps.culture.presentation import economic_metric_component, holiday_calendar_component
-from apps.culture.price_list import build_price_groups
+from apps.culture.price_list import build_price_groups, confidence_text
 from apps.culture.price_quality import MAX_PRICE_KINDS
 from apps.culture.services import (
     PaymentContext,
@@ -50,7 +54,7 @@ class CityMoneyProfile:
 
     @property
     def scope_label(self) -> str:
-        return f"{self.city_name}, {self.country_name}"
+        return local_name(f"{self.city_name}, {self.country_name}")
 
     @property
     def has_national_fallback(self) -> bool:
@@ -132,7 +136,7 @@ def build_city_money_profile(
 
 
 def _money_text(value: Decimal, *, minor_units: int) -> str:
-    return f"{value:.{minor_units}f}"
+    return group_thousands(f"{value:.{minor_units}f}")
 
 
 def _profile_price_component(price: TypicalPriceContext) -> dict[str, object]:
@@ -149,9 +153,9 @@ def _profile_price_component(price: TypicalPriceContext) -> dict[str, object]:
         "price_text": price_text,
         "scope": price.scope_label,
         "is_city_scope": bool(price.city_slug),
-        "observed": date_format(price.observed_at, "j M Y"),
+        "observed": date_format(price.observed_at, "SHORT_DATE_FORMAT"),
         "source_class": price.source_class.replace("_", " ").capitalize(),
-        "confidence": price.confidence.capitalize(),
+        "confidence": confidence_text(price.confidence),
         "source_name": price.source_name,
         "source_url": price.source_url,
     }
@@ -173,18 +177,18 @@ def build_city_money_profile_component(profile: CityMoneyProfile) -> dict[str, o
     payment = None
     if profile.payment is not None:
         rows = (
-            ("Cards", profile.payment.payment_customs),
-            ("Cash", profile.payment.cash_usage),
-            ("ATMs", profile.payment.atm_notes),
-            ("Tipping", profile.payment.tipping),
-            ("Dynamic currency conversion", profile.payment.dcc_warning),
+            (_("Cards"), local_text(profile.payment.payment_customs)),
+            (_("Cash"), local_text(profile.payment.cash_usage)),
+            (_("Cash machines"), local_text(profile.payment.atm_notes)),
+            (_("Tipping"), local_text(profile.payment.tipping)),
+            (_("Dynamic currency conversion"), local_text(profile.payment.dcc_warning)),
         )
         payment = {
-            "summary": profile.payment.summary,
+            "summary": local_text(profile.payment.summary),
             "rows": tuple({"label": label, "text": text} for label, text in rows if text.strip()),
             "source_name": profile.payment.source_name,
             "source_url": profile.payment.source_url,
-            "verified": date_format(profile.payment.verified_at, "j M Y"),
+            "verified": date_format(profile.payment.verified_at, "SHORT_DATE_FORMAT"),
         }
 
     economic = None
@@ -225,9 +229,11 @@ def build_city_money_profile_component(profile: CityMoneyProfile) -> dict[str, o
         "direct_price_count": profile.direct_price_count,
         "national_fallback_count": profile.national_fallback_count,
         "has_national_fallback": profile.has_national_fallback,
-        "earliest_price_observed": date_format(profile.earliest_price_observed_at, "j M Y"),
-        "latest_price_observed": date_format(profile.latest_price_observed_at, "j M Y"),
-        "as_of": date_format(profile.as_of, "j M Y"),
+        "earliest_price_observed": date_format(
+            profile.earliest_price_observed_at, "SHORT_DATE_FORMAT"
+        ),
+        "latest_price_observed": date_format(profile.latest_price_observed_at, "SHORT_DATE_FORMAT"),
+        "as_of": date_format(profile.as_of, "SHORT_DATE_FORMAT"),
         "converter_url": f"{reverse('converter')}?{urlencode(converter_params)}",
         "budget_url": f"{reverse('destination_mode')}?{urlencode(plan_params)}",
         "compare_url": f"{reverse('destination_comparison')}?{urlencode(compare_params)}",

@@ -69,7 +69,7 @@ _LINK_PREVIEWS = (
     "TelegramBot",
     "WhatsApp",
 )
-_PRIVATE_PATHS = ("/accounts/", "/admin/", "/api/")
+_PRIVATE_PATHS = ("/accounts/", "/uk/accounts/", "/admin/", "/api/")
 
 
 @require_GET

@@ -6,7 +6,11 @@ from datetime import date
 from decimal import Decimal
 
 from django.utils.formats import date_format
+from django.utils.translation import gettext as _
 
+from apps.common.country_text import local_name
+from apps.common.counts import days_text
+from apps.common.data_text import local_text
 from apps.common.date_text import date_range_text
 from apps.common.number_text import group_thousands
 from apps.countries.place_photos import PlacePhoto
@@ -29,8 +33,10 @@ def _amount_text(amount: Decimal, code: str, minor_units: int) -> str:
 
 def cover_place(scenario: SavedScenario) -> str:
     assert scenario.destination_country is not None
-    country = scenario.destination_country.name
-    city = scenario.destination_city.name if scenario.destination_city is not None else ""
+    country = local_name(scenario.destination_country.name)
+    city = (
+        local_name(scenario.destination_city.name) if scenario.destination_city is not None else ""
+    )
     # Singapore, Singapore says it twice.
     return f"{city}, {country}" if city and city != country else country
 
@@ -53,7 +59,7 @@ def build_trip_cover(scenario: SavedScenario, photo: PlacePhoto) -> CoverPoster:
     lines = [travel_dates_text(scenario.travel_start_date, scenario.travel_end_date)]
     if not lines[0] and scenario.duration_days:
         days = scenario.duration_days
-        lines = [f"{days} day{'s' if days != 1 else ''}"]
+        lines = [days_text(days)]
     figure = note = ""
     if scenario.cover_shows_amount:
         home = scenario.source_currency
@@ -69,17 +75,18 @@ def build_trip_cover(scenario: SavedScenario, photo: PlacePhoto) -> CoverPoster:
         there = scenario.destination_currency
         if first is not None and there.code != home.code:
             local = _amount_text(first.output_amount, there.code, there.minor_units)
-            day = date_format(first.effective_date, "j F Y")
-            note = f"{local} at the rate of {day}"
+            day = date_format(first.effective_date, "j E Y")
+            note = _("%(local)s at the rate of %(day)s") % {"local": local, "day": day}
     profile = country_theme_profile(scenario.destination_country.iso2)
     return CoverPoster(
-        kicker=place if title != place else scenario.destination_country.name,
+        kicker=place if title != place else local_name(scenario.destination_country.name),
         title=title,
         lines=tuple(line for line in lines if line),
         ink=profile.note_hex if profile else DEFAULT_INK,
         currency_code=scenario.destination_currency.code,
         photo=photo.file,
-        photo_caption=f"{photo.title}. Photo: {photo.author_line}",
+        photo_caption=f"{local_text(photo.title)}. "
+        + _("Photo: %(author)s") % {"author": photo.author_line},
         figure=figure,
         figure_note=note,
     )

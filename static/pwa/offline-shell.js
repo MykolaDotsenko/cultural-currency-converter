@@ -28,8 +28,8 @@
       .filter(
         (item) =>
           /^\d+$/.test(item.scenarioId) &&
-          item.snapshotUrl === `/saved/scenarios/${item.scenarioId}/offline-snapshot/` &&
-          item.detailUrl === `/saved/scenarios/${item.scenarioId}/` &&
+          item.snapshotUrl.replace(/^\/uk(?=\/)/, "") === `/saved/scenarios/${item.scenarioId}/offline-snapshot/` &&
+          item.detailUrl.replace(/^\/uk(?=\/)/, "") === `/saved/scenarios/${item.scenarioId}/` &&
           Number.isFinite(Date.parse(item.generatedAt)),
       )
       .slice(0, 8);

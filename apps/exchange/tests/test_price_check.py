@@ -131,7 +131,7 @@ def test_what_cannot_be_compared_is_refused():
 def test_every_thing_and_every_answer_has_its_words():
     assert {item.category for item in CHECK_ITEMS} == set(TypicalPriceCategory.values) - {"other"}
     assert set(STANDING_WORDS) == set(PriceStanding)
-    text = " ".join(STANDING_WORDS.values()).lower()
+    text = " ".join(map(str, STANDING_WORDS.values())).lower()
     assert not {"overpriced", "scam", "tourist", "fair", "expensive", "cheap"} & set(text.split())
 
 
@@ -300,7 +300,7 @@ def test_a_photo_only_offers_amounts_to_confirm(photo, page):  # noqa: F811
 def test_a_photo_in_other_money_is_not_compared(photo):
     response, text = photo(_found(("30", "USD")))
     assert response.status_code == 422
-    assert "The photo shows no price in JPY, the money of Tokyo." in text
+    assert "The photo shows no price in JPY, the money in Tokyo." in text
 
 
 @pytest.mark.parametrize(

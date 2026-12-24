@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load country_names i18n %}
 {% block title %}{{ share_card.title }}{% endblock %}
 {% block head_meta %}
   <meta name="robots" content="noindex,nofollow">
@@ -14,38 +15,43 @@
     {% if share_card.kind_label %}<p class="qa-foundation-kicker">{{ share_card.kind_label }}</p>{% endif %}
     <h1 id="share-card-title">
       {% if share_card.scope_label %}
-        {{ share_card.scope_label }}
+        {{ share_card.scope_label|local_name }}
       {% else %}
         {{ share_card.input_text }} → {{ share_card.output_text }}
       {% endif %}
     </h1>
-    <p class="qa-foundation-lede">Someone sent you this sum. It keeps the rate of that day and does not change.</p>
+    <p class="qa-foundation-lede">{% translate "Someone sent you this sum. It keeps the rate of that day and does not change." %}</p>
   </section>
   <div class="qa-share-layout"
        data-share-card
        data-share-url="{{ share_url }}"
        data-share-title="{{ share_card.title }}"
        data-share-text="{{ share_card.description }}">
-    <section class="qa-share-preview" aria-label="The sum as a picture">
+    <section class="qa-share-preview"
+             aria-label="{% translate 'The sum as a picture' %}">
       <img class="qa-share-preview__image"
            src="{{ picture_url }}"
            width="1200"
            height="630"
-           alt="{% if share_card.scope_label %}{{ share_card.scope_label }}. {% endif %}{{ share_card.input_text }} {{ share_card.relation_label }} {{ share_card.output_text }}. {{ share_card.status_label }}, {{ share_card.effective_date_label }}.">
+           alt="{% if share_card.scope_label %}{{ share_card.scope_label|local_name }}. {% endif %}{{ share_card.input_text }} {{ share_card.relation_label }} {{ share_card.output_text }}. {{ share_card.status_label }}, {{ share_card.effective_date_label }}.">
       <div class="qa-share-actions">
-        <a class="qa-primary-button" href="{% url 'converter' %}">Convert your own sum</a>
-        <button class="qa-secondary-button" type="button" data-native-share hidden>Share</button>
+        <a class="qa-primary-button"
+           href="{% url 'converter' %}">{% translate "Convert your own sum" %}</a>
         <button class="qa-secondary-button"
                 type="button"
-                data-copy-share-link>Copy the link</button>
+                data-native-share
+                hidden>{% translate "Share" %}</button>
+        <button class="qa-secondary-button"
+                type="button"
+                data-copy-share-link>{% translate "Copy the link" %}</button>
         <a class="qa-secondary-button"
            href="{{ picture_url }}"
-           download="{{ picture_name }}">Save as a picture</a>
+           download="{{ picture_name }}">{% translate "Save as a picture" %}</a>
       </div>
       <p class="qa-share-line__status" data-share-status aria-live="polite"></p>
       <p class="qa-share-privacy">{{ privacy_note }}</p>
       <label class="qa-field qa-share-url-field">
-        <span class="qa-field__label">Link</span>
+        <span class="qa-field__label">{% translate "Link" %}</span>
         <input class="qa-text-input"
                type="text"
                readonly
@@ -54,7 +60,7 @@
       </label>
     </section>
     <section class="qa-share-facts" aria-labelledby="share-facts-title">
-      <h2 id="share-facts-title">Where the number comes from</h2>
+      <h2 id="share-facts-title">{% translate "Where the number comes from" %}</h2>
       <dl class="qa-context-facts">
         <div>
           <dt>{{ share_card.status_label }}</dt>
@@ -64,23 +70,25 @@
         </div>
         {% if share_card.requested_date_label %}
           <div>
-            <dt>Day asked for</dt>
+            <dt>{% translate "Day asked for" %}</dt>
             <dd>
               {{ share_card.requested_date_label }}
             </dd>
           </div>
         {% endif %}
         <div>
-          <dt>Rate of</dt>
+          <dt>{% translate "Rate of" %}</dt>
           <dd>
             {{ share_card.effective_date_label }}
           </dd>
         </div>
         {% if share_card.provider_label %}
           <div>
-            <dt>Source</dt>
+            <dt>{% translate "Source" %}</dt>
             <dd>
-              {{ share_card.provider_label }}, read {{ share_card.fetched_at_label }}
+              {% blocktranslate trimmed with provider_label=share_card.provider_label fetched_at_label=share_card.fetched_at_label %}
+                {{ provider_label }}, read {{ fetched_at_label }}
+              {% endblocktranslate %}
             </dd>
           </div>
         {% endif %}
@@ -88,8 +96,11 @@
       <p class="qa-context-freshness-note">{{ share_card.trust_note }}</p>
       {% if year_trip %}
         <p>
-          <a class="qa-secondary-button"
-             href="{{ year_trip.href }}">Take this trip in {{ year_trip.year }}</a>
+          <a class="qa-secondary-button" href="{{ year_trip.href }}">
+            {% blocktranslate trimmed with year=year_trip.year %}
+              Take this trip in {{ year }}
+            {% endblocktranslate %}
+          </a>
         </p>
       {% endif %}
     </section>

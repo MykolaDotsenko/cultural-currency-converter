@@ -50,6 +50,7 @@ Python/Django:
 ruff format --check apps config scripts manage.py
 ruff check apps config scripts manage.py
 djlint templates --check
+scripts/update_translations.sh --check  # needs GNU gettext
 python manage.py check
 python manage.py makemigrations --check --dry-run
 coverage run -m pytest -q

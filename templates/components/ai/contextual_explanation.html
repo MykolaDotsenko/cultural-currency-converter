@@ -1,3 +1,4 @@
+{% load data_text i18n %}
 {% if explanation_error %}
   <section class="qa-inline-alert qa-inline-alert--error"
            role="alert"
@@ -14,52 +15,67 @@
            aria-labelledby="contextual-explanation-title">
     <div>
       <p class="qa-foundation-kicker">
-        {% if explanation.result.generated %}AI explanation{% else %}Built-in explanation{% endif %}
+        {% if explanation.result.generated %}
+          {% translate "AI explanation" %}
+        {% else %}
+          {% translate "Built-in explanation" %}
+        {% endif %}
         · {{ explanation.surface_label }}
       </p>
       <p class="qa-field__message">{{ explanation.question }}</p>
-      <h3 id="contextual-explanation-title">{{ explanation.result.short_answer.text }}</h3>
+      <h3 id="contextual-explanation-title"
+          lang="{{ explanation.result.short_answer.text|text_language }}">{{ explanation.result.short_answer.text }}</h3>
     </div>
     <div>
-      <p class="qa-foundation-kicker">What matters most</p>
+      <p class="qa-foundation-kicker">{% translate "What matters most" %}</p>
       <ul class="qa-ai-explanation__bullets">
         {% for factor in explanation.result.key_factors %}
-          <li>{{ factor.text }}</li>
+          <li lang="{{ factor.text|text_language }}">{{ factor.text }}</li>
         {% endfor %}
       </ul>
     </div>
     <div>
-      <p class="qa-foundation-kicker">Keep in mind</p>
-      <p>{{ explanation.result.watch_out_for.text }}</p>
+      <p class="qa-foundation-kicker">{% translate "Keep in mind" %}</p>
+      <p lang="{{ explanation.result.watch_out_for.text|text_language }}">{{ explanation.result.watch_out_for.text }}</p>
     </div>
     <div>
-      <p class="qa-foundation-kicker">Where the numbers come from</p>
-      <p>{{ explanation.result.next_step.text }}</p>
+      <p class="qa-foundation-kicker">{% translate "Where the numbers come from" %}</p>
+      <p lang="{{ explanation.result.next_step.text|text_language }}">{{ explanation.result.next_step.text }}</p>
     </div>
     {% if explanation.facts_used %}
       <details class="qa-source-details qa-ai-explanation__facts">
-        <summary>Facts used · {{ explanation.facts_used|length }}</summary>
+        <summary>
+          {% blocktranslate trimmed with facts_used=explanation.facts_used|length %}
+            Facts used · {{ facts_used }}
+          {% endblocktranslate %}
+        </summary>
         <ul class="qa-ai-explanation__fact-list">
           {% for fact in explanation.facts_used %}
             <li>
-              <span>{{ fact.statement }}</span>
+              <span lang="{{ fact.statement|text_language }}">{{ fact.statement }}</span>
             </li>
           {% endfor %}
         </ul>
-        <p class="qa-field__message">The explanation may use only these facts.</p>
+        <p class="qa-field__message">{% translate "The explanation may use only these facts." %}</p>
       </details>
     {% endif %}
     <p class="qa-ai-explanation__meta">
       {{ explanation.result.source_label }}.
       {% if not explanation.result.generated %}
-        Live AI is unavailable; the result above is unchanged.
+        {% get_current_language as page_language %}
+        {% if page_language != "en" %}
+          {% translate "The facts above are recorded in English." %}
+        {% endif %}
+        {% translate "Live AI is unavailable; the result above is unchanged." %}
         {% if is_htmx_fragment %}
-          Choose the same question again to retry.
+          {% translate "Choose the same question again to retry." %}
         {% else %}
-          Return to {{ explanation.surface_label|lower }} and choose the same question again to retry.
+          {% blocktranslate trimmed with surface_label=explanation.surface_label|lower %}
+            Return to {{ surface_label }} and choose the same question again to retry.
+          {% endblocktranslate %}
         {% endif %}
       {% elif explanation.cache_status == "persistent_hit" %}
-        Written earlier for the same question and facts.
+        {% translate "Written earlier for the same question and facts." %}
       {% endif %}
     </p>
   </section>

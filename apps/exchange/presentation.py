@@ -9,7 +9,10 @@ from django.db import DatabaseError
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
+from django.utils.translation import gettext as _
 
+from apps.common.data_text import local_text
+from apps.common.dates import moment_text
 from apps.common.number_text import group_thousands, shorten_rate
 from apps.countries.scene_presentation import build_country_scene_map, country_scene_component
 from apps.countries.theme_profiles import country_theme_key, country_theme_profile
@@ -25,6 +28,7 @@ from apps.exchange.forms import (
     comparison_destination_handoff_supported,
 )
 from apps.exchange.money_context import MoneyContext
+from apps.exchange.period_text import period_text
 from apps.exchange.result_summary import build_paying_tips, build_smart_result_summary
 from apps.exchange.share_snapshot import build_conversion_share_token
 from apps.exchange.trusted_snapshot import build_trusted_conversion_snapshot_token
@@ -61,14 +65,14 @@ def _selection_context(form: CurrentConversionForm, side: str) -> dict[str, str]
 
     return {
         "country_code": country.iso2 if country else "",
-        "country_name": country.name if country else "No country context",
+        "country_name": country.name if country else _("No country context"),
         "currency_code": currency.code if currency else currency_code,
-        "currency_name": currency.name if currency else "Choose currency",
+        "currency_name": currency.name if currency else _("Choose currency"),
         "theme": country_theme_key(country.iso2) if country else "",
         "scene": country_scene_component(country.iso2) if country else None,
-        "atmosphere": theme_profile.atmosphere if theme_profile else "",
+        "atmosphere": local_text(theme_profile.atmosphere) if theme_profile else "",
         "editorial_cue": (
-            theme_profile.editorial_cues[0]
+            local_text(theme_profile.editorial_cues[0])
             if theme_profile is not None and theme_profile.editorial_cues
             else ""
         ),
@@ -94,7 +98,7 @@ def _current_result_next_steps(
         steps.append(
             {
                 "kind": "payment",
-                "label": "Add my card or ATM fees",
+                "label": _("Add my card or ATM fees"),
                 "href": "#payment-estimate-region",
             }
         )
@@ -102,7 +106,7 @@ def _current_result_next_steps(
         steps.append(
             {
                 "kind": "budget",
-                "label": "Plan a daily budget",
+                "label": _("Plan a daily budget"),
                 "href": "#budget-interpretation-region",
             }
         )
@@ -120,14 +124,14 @@ def _current_result_next_steps(
         steps.append(
             {
                 "kind": "compare",
-                "label": "Compare with another place",
+                "label": _("Compare with another place"),
                 "href": f"{reverse('destination_comparison')}?{urlencode(params)}",
             }
         )
     steps.append(
         {
             "kind": "shopping",
-            "label": "Work out an online purchase",
+            "label": _("Work out an online purchase"),
             "href": reverse("shopping_calculation"),
         }
     )
@@ -155,56 +159,66 @@ def build_result_component(
     }
     provider_keys = ", ".join(key.upper() for key in result.quote.provider_keys)
     if same_currency:
-        provider = "Exact same-currency rate"
-        data_class = "Historical exact 1:1" if historical else "Exact 1:1"
+        provider = _("Exact same-currency rate")
+        data_class = _("Historical exact 1:1") if historical else _("Exact 1:1")
         explanation = (
-            "The currencies are identical, so no external historical observation is required."
+            _("The currencies are identical, so no external historical observation is required.")
             if historical
-            else "The currencies are identical, so no external rate request is required."
+            else _("The currencies are identical, so no external rate request is required.")
         )
     else:
-        provider = "Frankfurter"
+        provider = _("Frankfurter")
         if provider_keys:
             provider = f"{provider} · {provider_keys}"
         if historical:
             if periodic_historical:
-                period_label = result.quote.observation_granularity.value.capitalize()
-                data_class = f"{period_label} historical observation"
-                explanation = (
-                    f"The selected provider publishes {period_label.lower()} observations. "
-                    "This rate stands for its published period and is not presented as daily precision."
-                )
+                period_label = period_text(result.quote.observation_granularity)
+                data_class = _("%(period_label)s historical observation") % {
+                    "period_label": period_label
+                }
+                explanation = _(
+                    "The selected provider publishes %(lower)s observations. This rate stands for its "
+                    "published period and is not presented as daily precision."
+                ) % {"lower": period_label.lower()}
             else:
                 data_class = (
-                    "Previous available observation" if used_previous else "Historical reference"
+                    _("Previous available observation")
+                    if used_previous
+                    else _("Historical reference")
                 )
                 explanation = (
-                    "The selected date had no accepted exact observation, so the nearest published "
-                    "observation on or before it was used within the seven-day policy."
+                    _(
+                        "The selected date had no accepted exact observation, so the nearest published "
+                        "observation on or before it was used within the seven-day policy."
+                    )
                     if used_previous
-                    else "Historical reference exchange-rate data for the selected date."
+                    else _("Historical reference exchange-rate data for the selected date.")
                 )
         else:
-            data_class = "Cached reference" if result.stale else "Reference rate"
+            data_class = _("Cached reference") if result.stale else _("Reference rate")
             explanation = (
-                "A cached reference quote is being used because a fresh provider response is "
-                "temporarily unavailable."
+                _(
+                    "A cached reference quote is being used because a fresh provider response is "
+                    "temporarily unavailable."
+                )
                 if result.stale
-                else "This is a reference rate. Your bank, card or cash machine may use another "
-                "rate or add fees."
+                else _(
+                    "This is a reference rate. Your bank, card or cash machine may use another "
+                    "rate or add fees."
+                )
             )
 
     requested_date = (
-        date_format(result.quote.requested_date, "j M Y")
+        date_format(result.quote.requested_date, "SHORT_DATE_FORMAT")
         if result.quote.requested_date is not None
         else None
     )
     effective_date = (
-        date_format(result.quote.effective_date, "j M Y")
+        date_format(result.quote.effective_date, "SHORT_DATE_FORMAT")
         if historical or not same_currency
         else None
     )
-    fetched_at = None if same_currency else result.quote.fetched_at.strftime("%d %b %Y · %H:%M UTC")
+    fetched_at = None if same_currency else moment_text(result.quote.fetched_at)
     input_text = _grouped_money_text(result.input_amount, minor_units=base_minor_units)
     output_text = _grouped_money_text(result.output_amount, minor_units=quote_minor_units)
     exact_rate = _decimal_text(result.quote.rate)
@@ -321,7 +335,7 @@ def build_result_component(
         },
         "share_conversion": {
             "href": share_href,
-            "label": "Share conversion",
+            "label": _("Share conversion"),
         },
         "time_machine": conversion_time_link(
             country_code=source_country_code,
@@ -350,7 +364,7 @@ def build_result_component(
         "ai_explanation": (
             {
                 "token": trusted_snapshot_token,
-                "label": "Optional AI explanation",
+                "label": _("Optional AI explanation"),
                 "prompts": tuple(
                     {
                         "id": spec.intent.value,
@@ -403,14 +417,14 @@ def build_result_component(
             else None
         ),
         "status": (
-            {"kind": "historical", "label": "Historical exact 1:1"}
+            {"kind": "historical", "label": _("Historical exact 1:1")}
             if historical and same_currency
             else (
                 {
                     "kind": "historical-period",
                     "label": (
-                        f"{result.quote.observation_granularity.value.capitalize()} "
-                        "historical observation"
+                        _("%(capitalize)s historical observation")
+                        % {"capitalize": period_text(result.quote.observation_granularity)}
                     ),
                 }
                 if periodic_historical
@@ -418,18 +432,18 @@ def build_result_component(
                     {
                         "kind": "historical-previous" if used_previous else "historical",
                         "label": (
-                            "Previous available observation"
+                            _("Previous available observation")
                             if used_previous
-                            else "Historical reference"
+                            else _("Historical reference")
                         ),
                     }
                     if historical
                     else (
-                        {"kind": "exact", "label": "Exact 1:1"}
+                        {"kind": "exact", "label": _("Exact 1:1")}
                         if same_currency
                         else {
                             "kind": "cached" if result.stale else "reference",
-                            "label": "Cached reference" if result.stale else "Reference rate",
+                            "label": _("Cached reference") if result.stale else _("Reference rate"),
                         }
                     )
                 )
@@ -443,11 +457,9 @@ def build_result_component(
             "data_class": data_class,
             "requested_date": requested_date,
             "effective_date": effective_date,
-            "effective_date_label": "Observation date" if historical else "Rate date",
+            "effective_date_label": _("Observation date") if historical else _("Rate date"),
             "observation_frequency": (
-                result.quote.observation_granularity.value.capitalize()
-                if periodic_historical
-                else None
+                period_text(result.quote.observation_granularity) if periodic_historical else None
             ),
             "provider": provider,
             "fetched_at": fetched_at,
@@ -455,34 +467,61 @@ def build_result_component(
         },
         "announcement": (
             (
-                f"{input_text} {result.quote.base_currency} remains "
-                f"{output_text} {result.quote.quote_currency}. "
+                (
+                    _(
+                        "%(input_text)s %(base_currency)s remains %(output_text)s %(quote_currency)s. "
+                    )
+                    % {
+                        "input_text": input_text,
+                        "base_currency": result.quote.base_currency,
+                        "output_text": output_text,
+                        "quote_currency": result.quote.quote_currency,
+                    }
+                )
                 + (
-                    f"Historical identity conversion for {requested_date}."
+                    _("Historical identity conversion for %(requested_date)s.")
+                    % {"requested_date": requested_date}
                     if historical
-                    else "No exchange-rate lookup was required."
+                    else _("No exchange-rate lookup was required.")
                 )
             )
             if same_currency
             else (
-                f"{input_text} {result.quote.base_currency} is approximately "
-                f"{output_text} {result.quote.quote_currency}. "
+                (
+                    _(
+                        "%(input_text)s %(base_currency)s is approximately %(output_text)s "
+                        "%(quote_currency)s. "
+                    )
+                    % {
+                        "input_text": input_text,
+                        "base_currency": result.quote.base_currency,
+                        "output_text": output_text,
+                        "quote_currency": result.quote.quote_currency,
+                    }
+                )
                 + (
                     (
-                        f"{result.quote.observation_granularity.value.capitalize()} historical "
-                        f"observation effective {effective_date}."
+                        _("%(capitalize)s historical observation effective %(effective_date)s.")
+                        % {
+                            "capitalize": period_text(result.quote.observation_granularity),
+                            "effective_date": effective_date,
+                        }
                     )
                     if periodic_historical
                     else (
                         (
-                            f"Requested {requested_date}; previous available observation "
-                            f"{effective_date}."
+                            _(
+                                "Requested %(requested_date)s; previous available observation %(effective_date)s."
+                            )
+                            % {"requested_date": requested_date, "effective_date": effective_date}
                         )
                         if used_previous
                         else (
-                            f"Historical observation {effective_date}."
+                            _("Historical observation %(effective_date)s.")
+                            % {"effective_date": effective_date}
                             if historical
-                            else f"Reference rate effective {effective_date}."
+                            else _("Reference rate effective %(effective_date)s.")
+                            % {"effective_date": effective_date}
                         )
                     )
                 )
@@ -503,7 +542,7 @@ def _build_error_summary(form: CurrentConversionForm) -> list[dict[str, str]]:
             summary.append(
                 {
                     "href": "#current-conversion-form",
-                    "label": "Conversion",
+                    "label": _("Conversion"),
                     "message": str(errors[0]),
                 }
             )

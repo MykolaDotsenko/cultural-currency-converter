@@ -1,6 +1,7 @@
-{% load money %}
+{% load country_names counts i18n money %}
+{% get_current_language as page_language %}
 <!DOCTYPE html>
-<html lang="en"
+<html lang="{{ page_language }}"
       data-offline-pack-version="{{ pack.schema_version }}"
       {% if pwa_snapshot %}data-offline-snapshot-revision="{{ snapshot_revision }}"{% endif %}>
   <head>
@@ -12,7 +13,11 @@
           content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
     <title>
       {{ pack.destination_label }} ·
-      {% if pwa_snapshot %}Offline app snapshot{% else %}Offline money pack{% endif %}
+      {% if pwa_snapshot %}
+        {% translate "Offline app snapshot" %}
+      {% else %}
+        {% translate "Offline money pack" %}
+      {% endif %}
     </title>
     <style>
       :root {
@@ -67,74 +72,109 @@
   <body>
     <main>
       <p class="eyebrow">
-        {% if pwa_snapshot %}Offline app snapshot{% else %}Offline destination pack{% endif %}
-        · format v{{ pack.schema_version }}
+        {% if pwa_snapshot %}
+          {% translate "Offline app snapshot" %}
+        {% else %}
+          {% translate "Offline destination pack" %}
+        {% endif %}
+        {% blocktranslate trimmed with schema_version=pack.schema_version %}
+          · format v{{ schema_version }}
+        {% endblocktranslate %}
       </p>
       <h1>{{ pack.destination_label }}</h1>
       <p class="lede">
-        A self-contained snapshot for {{ pack.scenario_title }}. It keeps the rate and the prices as
-        they were when this {% if pwa_snapshot %}device copy{% else %}file{% endif %} was made.
+        {% blocktranslate trimmed with scenario_title=pack.scenario_title %}
+          A self-contained snapshot for {{ scenario_title }}. It keeps the rate and the prices as they were when this
+        {% endblocktranslate %}
+        {% if pwa_snapshot %}
+          {% translate "device copy" %}
+        {% else %}
+          {% translate "file" %}
+        {% endif %}
+        {% translate "was made." %}
       </p>
       <div class="notice" role="note">
-        <strong>Offline means stored, not live.</strong>
-        This {% if pwa_snapshot %}offline app snapshot{% else %}file{% endif %} never refreshes itself.
-        The rate below is the one you saved, not the rate of today.
+        <strong>{% translate "Offline means stored, not live." %}</strong>
+        {% translate "This" %}
         {% if pwa_snapshot %}
-          Before you travel, connect and use Refresh offline copy.
+          {% translate "offline app snapshot" %}
         {% else %}
-          Before you travel, download it again.
+          {% translate "file" %}
+        {% endif %}
+        {% translate "never refreshes itself. The rate below is the one you saved, not the rate of today." %}
+        {% if pwa_snapshot %}
+          {% translate "Before you travel, connect and use Refresh offline copy." %}
+        {% else %}
+          {% translate "Before you travel, download it again." %}
         {% endif %}
       </div>
       <div class="grid">
         <section aria-labelledby="fx-title">
-          <p class="eyebrow">Your saved rate</p>
+          <p class="eyebrow">{% translate "Your saved rate" %}</p>
           <h2 id="fx-title">
             {{ pack.fx_reference.source_amount|amount }} {{ pack.fx_reference.source_currency }}
             → {{ pack.fx_reference.destination_amount|amount }} {{ pack.fx_reference.destination_currency }}
           </h2>
-          <p class="metric">Rate {{ pack.fx_reference.rate|short_rate }}</p>
+          <p class="metric">
+            {% blocktranslate trimmed with rate=pack.fx_reference.rate|short_rate %}
+              Rate {{ rate }}
+            {% endblocktranslate %}
+          </p>
           <p>
-            Effective {{ pack.fx_reference.effective_date|date:"j M Y" }}
+            {% blocktranslate trimmed with effective_date=pack.fx_reference.effective_date|date:"SHORT_DATE_FORMAT" %}
+              Effective {{ effective_date }}
+            {% endblocktranslate %}
             {% if pack.fx_reference.provider_keys %}
-              · provider {{ pack.fx_reference.provider_keys|join:", " }}
+              {% blocktranslate trimmed with provider_keys=pack.fx_reference.provider_keys|join:", " %}
+                · provider {{ provider_keys }}
+              {% endblocktranslate %}
             {% endif %}
           </p>
           <p class="muted">
-            {% if pack.fx_reference.stale_when_saved %}Marked stale when stored ·{% endif %}
-            fetched {{ pack.fx_reference.fetched_at|date:"j M Y, H:i T" }}
+            {% if pack.fx_reference.stale_when_saved %}
+              {% translate "Marked stale when stored ·" %}
+            {% endif %}
+            {% blocktranslate trimmed with fetched_at=pack.fx_reference.fetched_at|date:"SHORT_DATETIME_FORMAT" %}
+              fetched {{ fetched_at }} UTC
+            {% endblocktranslate %}
           </p>
         </section>
         <section aria-labelledby="budget-title">
           <p class="eyebrow">
             {% if pack.budget_basis == "payment_estimate" %}
-              Budget after fees
+              {% translate "Budget after fees" %}
             {% else %}
-              Trip budget
+              {% translate "Trip budget" %}
             {% endif %}
           </p>
           <h2 id="budget-title">
             {% if pack.trip_budget.is_over_reference %}
-              {{ pack.trip_budget.over_reference|amount }} {{ pack.fx_reference.destination_currency }} over budget
+              {% blocktranslate trimmed with over_reference=pack.trip_budget.over_reference|amount destination_currency=pack.fx_reference.destination_currency %}
+                {{ over_reference }} {{ destination_currency }} over budget
+              {% endblocktranslate %}
             {% else %}
-              {{ pack.trip_budget.remaining|amount }} {{ pack.fx_reference.destination_currency }} left
+              {% blocktranslate trimmed with remaining=pack.trip_budget.remaining|amount destination_currency=pack.fx_reference.destination_currency %}
+                {{ remaining }} {{ destination_currency }} left
+              {% endblocktranslate %}
             {% endif %}
           </h2>
           <p>
-            Budget {{ pack.trip_budget.reference_budget|amount }}
-            {{ pack.fx_reference.destination_currency }} · spent
-            {{ pack.trip_budget.confirmed_spend|amount }} {{ pack.fx_reference.destination_currency }}
+            {% blocktranslate trimmed with reference_budget=pack.trip_budget.reference_budget|amount destination_currency=pack.fx_reference.destination_currency confirmed_spend=pack.trip_budget.confirmed_spend|amount %}
+              Budget {{ reference_budget }} {{ destination_currency }} · spent {{ confirmed_spend }} {{ destination_currency }}
+            {% endblocktranslate %}
           </p>
           {% if pack.budget_basis == "payment_estimate" %}
             <p class="muted">
-              The budget is what stays after the fees you entered: {{ pack.fx_markup_percent|floatformat:"-2" }}% on the rate,
-              {{ pack.source_fixed_fee|amount }} {{ pack.fx_reference.source_currency }} at home and
-              {{ pack.destination_fixed_fee|amount }} {{ pack.fx_reference.destination_currency }} there.
+              {% blocktranslate trimmed with fx_markup_percent=pack.fx_markup_percent|floatformat:"-2" source_fixed_fee=pack.source_fixed_fee|amount source_currency=pack.fx_reference.source_currency destination_fixed_fee=pack.destination_fixed_fee|amount destination_currency=pack.fx_reference.destination_currency %}
+                The budget is what stays after the fees you entered: {{ fx_markup_percent }}% on the rate, {{ source_fixed_fee }} {{ source_currency }} at home and {{ destination_fixed_fee }} {{ destination_currency }} there.
+              {% endblocktranslate %}
             </p>
           {% endif %}
           {% if pack.trip_budget.remaining_per_day is not None %}
             <p class="muted">
-              About {{ pack.trip_budget.remaining_per_day|floatformat:minor_units|grouped }}
-              {{ pack.fx_reference.destination_currency }} a day for {{ pack.trip_budget.days }} day{{ pack.trip_budget.days|pluralize }}
+              {% blocktranslate trimmed with remaining_per_day=pack.trip_budget.remaining_per_day|floatformat:minor_units|grouped destination_currency=pack.fx_reference.destination_currency days=pack.trip_budget.days|days_text %}
+                About {{ remaining_per_day }} {{ destination_currency }} a day for {{ days }}
+              {% endblocktranslate %}
             </p>
           {% endif %}
         </section>
@@ -142,26 +182,35 @@
       {% if pack.head_rule %}
         {% with rule=pack.head_rule %}
           <section aria-labelledby="head-rule-title">
-            <p class="eyebrow">Without the phone</p>
-            <h2 id="head-rule-title">{{ rule.local_code }} to {{ rule.home_code }} in your head</h2>
+            <p class="eyebrow">{% translate "Without the phone" %}</p>
+            <h2 id="head-rule-title">
+              {% blocktranslate trimmed with local_code=rule.local_code home_code=rule.home_code %}
+                {{ local_code }} to {{ home_code }} in your head
+              {% endblocktranslate %}
+            </h2>
             {% if rule.sentence %}
               <p class="metric">{{ rule.sentence }}.</p>
               {% if rule.example %}
-                <p>{{ rule.example.walk }}, so {{ rule.example.local }} is about {{ rule.example.home }}.</p>
+                <p>
+                  {% blocktranslate trimmed with walk=rule.example.walk local=rule.example.local home=rule.example.home %}
+                    {{ walk }}, so {{ local }} is about {{ home }}.
+                  {% endblocktranslate %}
+                </p>
               {% endif %}
               <p class="muted">
-                {{ rule.error }} Worked out from the rate of {{ rule.rate_date }}. If the rate has moved by more than
-                {{ rule.drift }} since then, get a new copy.
+                {% blocktranslate trimmed with error=rule.error rate_date=rule.rate_date drift=rule.drift %}
+                  {{ error }} Worked out from the rate of {{ rate_date }}. If the rate has moved by more than {{ drift }} since then, get a new copy.
+                {% endblocktranslate %}
               </p>
             {% elif rule.same_money %}
-              <p>You pay in the same money as at home.</p>
+              <p>{% translate "You pay in the same money as at home." %}</p>
             {% else %}
-              <p>No easy rule comes close enough, so hold on to these prices.</p>
+              <p>{% translate "No easy rule comes close enough, so hold on to these prices." %}</p>
             {% endif %}
             <ul>
               {% for anchor in rule.anchors %}
                 <li>
-                  {{ anchor.name|capfirst }} is about <strong>{{ anchor.local }}</strong>{% if anchor.home %}, or {{ anchor.home }}{% endif %}
+                  {% blocktranslate trimmed with name=anchor.name|local_name|capfirst %}{{ name }} is about{% endblocktranslate %} <strong>{{ anchor.local }}</strong>{% if anchor.home %}{% blocktranslate trimmed with home=anchor.home %}, or {{ home }}{% endblocktranslate %}{% endif %}
                 </li>
               {% endfor %}
             </ul>
@@ -170,8 +219,8 @@
       {% endif %}
       {% if pack.holidays %}
         <section aria-labelledby="holidays-title">
-          <p class="eyebrow">Your dates</p>
-          <h2 id="holidays-title">Holidays while you are there</h2>
+          <p class="eyebrow">{% translate "Your dates" %}</p>
+          <h2 id="holidays-title">{% translate "Holidays while you are there" %}</h2>
           <p>{{ pack.holidays.text }}</p>
           {% for holiday in pack.holidays.facts.rows %}
             <div class="row">
@@ -185,48 +234,58 @@
           {% if pack.holidays.truncated %}<p class="muted">{{ pack.holidays.truncated }}</p>{% endif %}
           {% for source in pack.holidays.facts.sources %}
             <p class="source">
-              Source: <a href="{{ source.url }}" rel="noreferrer noopener">{{ source.name }}</a>
+              {% translate "Source:" %} <a href="{{ source.url }}"
+    rel="noreferrer noopener">{{ source.name }}</a>
             </p>
           {% endfor %}
         </section>
       {% endif %}
       <section aria-labelledby="scope-title">
-        <p class="eyebrow">Your trip</p>
+        <p class="eyebrow">{% translate "Your trip" %}</p>
         <h2 id="scope-title">{{ pack.destination_label }}</h2>
         <p>
-          Made on {{ pack.generated_at|date:"j M Y, H:i T" }} with the prices known on
-          {{ pack.context_as_of|date:"j M Y" }}.
+          {% blocktranslate trimmed with generated_at=pack.generated_at|date:"SHORT_DATETIME_FORMAT" context_as_of=pack.context_as_of|date:"SHORT_DATE_FORMAT" %}
+            Made on {{ generated_at }} UTC with the prices known on {{ context_as_of }}.
+          {% endblocktranslate %}
         </p>
         {% if pack.travel_start_date %}
           <p>
-            You travel {{ pack.travel_start_date|date:"j M Y" }}
-            {% if pack.travel_end_date %}→ {{ pack.travel_end_date|date:"j M Y" }}{% endif %}
-            {% if pack.duration_days %}· {{ pack.duration_days }} day{{ pack.duration_days|pluralize }}{% endif %}
-            · {{ pack.travelers }} traveler{{ pack.travelers|pluralize }}
+            {% blocktranslate trimmed with travel_start_date=pack.travel_start_date|date:"SHORT_DATE_FORMAT" %}
+              You travel {{ travel_start_date }}
+            {% endblocktranslate %}
+            {% if pack.travel_end_date %}→ {{ pack.travel_end_date|date:"SHORT_DATE_FORMAT" }}{% endif %}
+            {% if pack.duration_days %}
+              {% blocktranslate trimmed with duration_days=pack.duration_days|days_text %}
+                · {{ duration_days }}
+              {% endblocktranslate %}
+            {% endif %}
+            {% blocktranslate trimmed with travelers=pack.travelers|travelers_text %}
+              · {{ travelers }}
+            {% endblocktranslate %}
           </p>
         {% elif pack.duration_days %}
           <p>
-            You planned {{ pack.duration_days }} day{{ pack.duration_days|pluralize }}
-            · {{ pack.travelers }} traveler{{ pack.travelers|pluralize }}
+            {% blocktranslate trimmed with duration_days=pack.duration_days|days_text travelers=pack.travelers|travelers_text %}
+              You planned {{ duration_days }} · {{ travelers }}
+            {% endblocktranslate %}
           </p>
         {% endif %}
       </section>
       {% if pack.destination_context_state == "available" and pack.destination_context %}
         {% if pack.destination_context.prices %}
           <section aria-labelledby="value-title">
-            <p class="eyebrow">Everyday value</p>
-            <h2 id="value-title">What things cost</h2>
+            <p class="eyebrow">{% translate "Everyday value" %}</p>
+            <h2 id="value-title">{% translate "What things cost" %}</h2>
             {% for item in pack.destination_context.prices %}
               <article class="row">
                 <h3>{{ item.label }}</h3>
                 <p>
                   <strong>{{ item.amount_low|amount }}{% if item.amount_high and item.amount_high != item.amount_low %}–{{ item.amount_high|amount }}{% endif %} {{ item.currency_code }}</strong>
-                  · {{ item.scope_label }}
+                  · {{ item.scope_label|local_name }}
                   {% if item.detail %}<br>{{ item.detail }}{% endif %}
                 </p>
                 <p class="source">
-                  Seen {{ item.observed_at|date:"j M Y" }}: <a href="{{ item.source_url }}"
-    rel="noreferrer noopener">{{ item.source_name }}</a>
+                  {% blocktranslate trimmed with observed_at=item.observed_at|date:"SHORT_DATE_FORMAT" %}Seen {{ observed_at }}:{% endblocktranslate %} <a href="{{ item.source_url }}" rel="noreferrer noopener">{{ item.source_name }}</a>
                 </p>
               </article>
             {% endfor %}
@@ -234,47 +293,49 @@
         {% endif %}
         {% if pack.destination_context.payment %}
           <section aria-labelledby="payment-title">
-            <p class="eyebrow">Money use</p>
-            <h2 id="payment-title">How to pay</h2>
+            <p class="eyebrow">{% translate "Money use" %}</p>
+            <h2 id="payment-title">{% translate "How to pay" %}</h2>
             {% with payment=pack.destination_context.payment %}
               {% if payment.summary %}
                 <div class="row">
-                  <h3>Overview</h3>
+                  <h3>{% translate "Overview" %}</h3>
                   <p>{{ payment.summary }}</p>
                 </div>
               {% endif %}
               {% if payment.payment_customs %}
                 <div class="row">
-                  <h3>Payment customs</h3>
+                  <h3>{% translate "Payment customs" %}</h3>
                   <p>{{ payment.payment_customs }}</p>
                 </div>
               {% endif %}
               {% if payment.cash_usage %}
                 <div class="row">
-                  <h3>Cash</h3>
+                  <h3>{% translate "Cash" %}</h3>
                   <p>{{ payment.cash_usage }}</p>
                 </div>
               {% endif %}
               {% if payment.tipping %}
                 <div class="row">
-                  <h3>Tipping</h3>
+                  <h3>{% translate "Tipping" %}</h3>
                   <p>{{ payment.tipping }}</p>
                 </div>
               {% endif %}
               {% if payment.atm_notes %}
                 <div class="row">
-                  <h3>ATM</h3>
+                  <h3>{% translate "ATM" %}</h3>
                   <p>{{ payment.atm_notes }}</p>
                 </div>
               {% endif %}
               {% if payment.dcc_warning %}
                 <div class="row">
-                  <h3>DCC</h3>
+                  <h3>{% translate "DCC" %}</h3>
                   <p>{{ payment.dcc_warning }}</p>
                 </div>
               {% endif %}
               <p class="source">
-                Verified {{ payment.verified_at|date:"j M Y" }} · source:
+                {% blocktranslate trimmed with verified_at=payment.verified_at|date:"SHORT_DATE_FORMAT" %}
+                  Verified {{ verified_at }} · source:
+                {% endblocktranslate %}
                 <a href="{{ payment.source_url }}"
                    rel="noreferrer noopener">{{ payment.source_name }}</a>
               </p>
@@ -283,26 +344,24 @@
         {% endif %}
       {% elif pack.destination_context_state == "degraded" %}
         <section aria-labelledby="context-unavailable-title">
-          <p class="eyebrow">Destination context</p>
-          <h2 id="context-unavailable-title">Context was unavailable when this pack was generated</h2>
+          <p class="eyebrow">{% translate "Destination context" %}</p>
+          <h2 id="context-unavailable-title">{% translate "Context was unavailable when this pack was generated" %}</h2>
           <p>
-            The saved FX and trip-budget sections remain usable. No local-price or payment guidance
-            was guessed to fill the gap.
+            {% translate "The saved FX and trip-budget sections remain usable. No local-price or payment guidance was guessed to fill the gap." %}
           </p>
         </section>
       {% else %}
         <section aria-labelledby="context-empty-title">
-          <p class="eyebrow">Destination context</p>
-          <h2 id="context-empty-title">No reviewed destination context was available</h2>
-          <p>The pack keeps this section empty rather than inventing local prices or money guidance.</p>
+          <p class="eyebrow">{% translate "Destination context" %}</p>
+          <h2 id="context-empty-title">{% translate "No reviewed destination context was available" %}</h2>
+          <p>{% translate "The pack keeps this section empty rather than inventing local prices or money guidance." %}</p>
         </section>
       {% endif %}
       <footer>
         <p>
-          Keep this file private if your saved budget is sensitive. No receipt image, merchant
-          identity, account/card data or purchase description is included.
+          {% translate "Keep this file private if your saved budget is sensitive. No receipt image, merchant identity, account/card data or purchase description is included." %}
         </p>
-        <p>Cultural Currency Converter · Convert money. Understand local value. Discover culture.</p>
+        <p>{% translate "Cultural Currency Converter · Convert money. Understand local value. Discover culture." %}</p>
       </footer>
     </main>
   </body>

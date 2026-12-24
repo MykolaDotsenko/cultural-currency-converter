@@ -7,6 +7,7 @@ from django.conf import settings
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.utils.cache import patch_vary_headers
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods
 
 from apps.accounts.ai_preferences import explanation_preferences
@@ -43,8 +44,8 @@ def conversion_explanation_view(
     except TrustedSnapshotTokenError:
         response_status = 422
         explanation_error = {
-            "title": "This explanation request is no longer valid.",
-            "detail": "Run the conversion again, then choose one of the suggested questions.",
+            "title": _("This explanation request is no longer valid."),
+            "detail": _("Run the conversion again, then choose one of the suggested questions."),
         }
     else:
         try:
@@ -57,8 +58,8 @@ def conversion_explanation_view(
         except ExplanationIntentError:
             response_status = 422
             explanation_error = {
-                "title": "This explanation question is not available.",
-                "detail": "Choose one of the suggested questions for this conversion.",
+                "title": _("This explanation question is not available."),
+                "detail": _("Choose one of the suggested questions for this conversion."),
             }
         else:
             refusal = consume_ai_quota(request, AIQuotaSurface.EXPLANATION)

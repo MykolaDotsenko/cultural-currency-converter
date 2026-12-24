@@ -12,6 +12,7 @@ from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.utils.cache import patch_vary_headers
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
 from apps.accounts.preferences import home_currency_code
@@ -55,7 +56,7 @@ from apps.exchange.web.common import is_htmx
 logger = logging.getLogger("cultural_currency.exchange")
 
 LatestGatewayFactory = Callable[[], LatestQuoteGateway]
-ACCOUNT_DAY_NAME = "My usual day"
+ACCOUNT_DAY_NAME = _("My usual day")
 
 
 def starting_home(request: HttpRequest, cities: dict[str, PricedCity]) -> str:
@@ -236,7 +237,7 @@ def usual_day_view(
                 context["share_url"] = request.build_absolute_uri(component["url"])
                 context["social_preview"] = {
                     "url": request.build_absolute_uri(component["picture_url"]),
-                    "alt": "The same ordinary day priced in two cities",
+                    "alt": _("The same ordinary day priced in two cities"),
                     "width": 1200,
                     "height": 630,
                 }
@@ -302,5 +303,5 @@ def save_usual_day_view(request: HttpRequest) -> HttpResponse:
     except BudgetPresetError as exc:
         messages.error(request, str(exc))
     else:
-        messages.success(request, "Your usual day is saved. The budget tool can use it too.")
+        messages.success(request, _("Your usual day is saved. The budget tool can use it too."))
     return redirect(usual_day_url(day, form.cleaned_data["places"]))

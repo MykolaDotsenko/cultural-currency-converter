@@ -63,6 +63,12 @@ h3 {
   color: var(--color-brand);
 }
 
+.qa-language-link {
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-muted);
+}
+
 .qa-header-link:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 4px;

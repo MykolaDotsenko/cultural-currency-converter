@@ -1,14 +1,32 @@
 {% extends "base.html" %}
-{% load country_names engraving vite %}
+{% load country_names engraving i18n vite %}
 {% block title %}
-  {% if unavailable %}Currency stories{% else %}The story of the {{ stories.name }}{% endif %} · Cultural Currency
+  {% if unavailable %}
+    {% translate "Currency stories" %}
+  {% else %}
+    {% blocktranslate trimmed with name=stories.name|of_place %}
+      The story of the {{ name }}
+    {% endblocktranslate %}
+  {% endif %}
+  {% translate "· Cultural Currency" %}
 {% endblock %}
 {% block head_meta %}
   {% if not unavailable %}
-    <meta name="description"
-          content="{% if stories.lead %}{{ stories.lead.title }}. Where the name comes from, how it began and a fact worth retelling, each with its source.{% else %}The {{ stories.name }} and the places that use it.{% endif %}">
+    {% if stories.lead %}
+      {% blocktranslate trimmed with title=stories.lead.title asvar meta_description %}
+        {{ title }}. Where the name comes from, how it began and a fact worth retelling, each with its source.
+      {% endblocktranslate %}
+    {% else %}
+      {% blocktranslate trimmed with name=stories.name|local_name asvar meta_description %}
+        The {{ name }} and the places that use it.
+      {% endblocktranslate %}
+    {% endif %}
+    <meta name="description" content="{{ meta_description }}">
     <meta property="og:type" content="article">
-    <meta property="og:title" content="The story of the {{ stories.name }}">
+    {% blocktranslate trimmed with name=stories.name|of_place asvar meta_og_title %}
+      The story of the {{ name }}
+    {% endblocktranslate %}
+    <meta property="og:title" content="{{ meta_og_title }}">
     {% if stories.lead %}
       <meta property="og:description" content="{{ stories.lead.title }}">
     {% endif %}
@@ -19,9 +37,9 @@
 {% block content %}
   {% if unavailable %}
     <section class="qa-foundation-intro">
-      <h1>This story will not open right now.</h1>
-      <p class="qa-foundation-lede">Please try again in a moment. Converting money still works.</p>
-      <a class="qa-primary-button" href="{% url 'converter' %}">Convert money</a>
+      <h1>{% translate "This story will not open right now." %}</h1>
+      <p class="qa-foundation-lede">{% translate "Please try again in a moment. Converting money still works." %}</p>
+      <a class="qa-primary-button" href="{% url 'converter' %}">{% translate "Convert money" %}</a>
     </section>
   {% else %}
     <div class="qa-money-tale"
@@ -30,11 +48,19 @@
         <div class="qa-note-plate qa-money-tale__plate">
           {% engraving currency.code "note" %}
           <p class="qa-foundation-kicker">{{ currency.code }}</p>
-          <h1>The story of the {{ stories.name }}</h1>
+          <h1>
+            {% blocktranslate trimmed with name=stories.name|of_place %}
+              The story of the {{ name }}
+            {% endblocktranslate %}
+          </h1>
           {% if places %}
             <p>
-              {% if in_use %}Used in{% else %}Once used in{% endif %}
-              {% for item in places %}{{ item.name|in_sentence }}{% if not forloop.last %}{% if forloop.revcounter == 2 %} and {% else %}, {% endif %}{% endif %}{% endfor %}
+              {% if in_use %}
+                {% translate "Used in" %}
+              {% else %}
+                {% translate "Once used in" %}
+              {% endif %}
+              {% for item in places %}{{ item.name|in_sentence }}{% if not forloop.last %}{% if forloop.revcounter == 2 %} {% translate "and" %} {% else %}, {% endif %}{% endif %}{% endfor %}
             </p>
           {% endif %}
         </div>
@@ -45,26 +71,40 @@
       {% if stories.stories %}
         {% include "components/culture/currency_story_parts.html" %}
       {% else %}
-        <p class="qa-money-tale__empty">We have not checked a story about this money yet, so there is none here.</p>
+        <p class="qa-money-tale__empty">{% translate "We have not checked a story about this money yet, so there is none here." %}</p>
       {% endif %}
       {% if place %}
-        <nav class="qa-money-tale__next" aria-label="Use this money">
+        <nav class="qa-money-tale__next"
+             aria-label="{% translate 'Use this money' %}">
           {% if time_link %}
-            <a class="qa-primary-button"
-               href="{{ time_link.href }}">What {{ time_link.amount }} meant in {{ time_link.year }}</a>
+            <a class="qa-primary-button" href="{{ time_link.href }}">
+              {% blocktranslate trimmed with amount=time_link.amount year=time_link.year %}
+                What {{ amount }} meant in {{ year }}
+              {% endblocktranslate %}
+            </a>
           {% endif %}
           {% if in_use %}
+            <a class="qa-secondary-button" href="{{ converter_url }}">
+              {% blocktranslate trimmed with code=currency.code %}
+                Convert to {{ code }}
+              {% endblocktranslate %}
+            </a>
+            <a class="qa-secondary-button" href="{{ pair_url }}">
+              {% blocktranslate trimmed %}
+                What 100 {{ pair_from }} buys there
+              {% endblocktranslate %}
+            </a>
             <a class="qa-secondary-button"
-               href="{{ converter_url }}">Convert to {{ currency.code }}</a>
-            <a class="qa-secondary-button"
-               href="{{ pair_url }}">What 100 {{ pair_from }} buys there</a>
-            <a class="qa-secondary-button"
-               href="{% url 'country_money_profile' place.iso2 %}">Money in {{ place.name|in_sentence }}</a>
+               href="{% url 'country_money_profile' place.iso2 %}">
+              {% blocktranslate trimmed with in_name=place.name|in_place %}
+                Money {{ in_name }}
+              {% endblocktranslate %}
+            </a>
           {% endif %}
         </nav>
       {% endif %}
       <nav class="qa-money-tale__others" aria-labelledby="other-stories-title">
-        <h2 id="other-stories-title">Every currency has a story</h2>
+        <h2 id="other-stories-title">{% translate "Every currency has a story" %}</h2>
         <ul>
           {% for other in others %}
             <li>

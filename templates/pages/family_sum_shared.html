@@ -1,14 +1,20 @@
 {% extends "base.html" %}
-{% load vite %}
+{% load country_names i18n vite %}
 {% block title %}
-  {{ family.then }} in {{ family.place }}, {{ family.year }} · Cultural Currency
+  {% blocktranslate trimmed with then=family.then in_place=family.place|in_place year=family.year %}
+    {{ then }} {{ in_place }}, {{ year }} · Cultural Currency
+  {% endblocktranslate %}
 {% endblock %}
 {% block head_meta %}
   <meta name="robots" content="noindex, nofollow">
-  <meta property="og:title"
-        content="A sum our family remembers: {{ family.then }}, {{ family.year }}">
-  <meta property="og:description"
-        content="That is about what {{ family.now }} buys today.">
+  {% blocktranslate trimmed with then=family.then year=family.year asvar meta_og_title %}
+    A sum our family remembers: {{ then }}, {{ year }}
+  {% endblocktranslate %}
+  <meta property="og:title" content="{{ meta_og_title }}">
+  {% blocktranslate trimmed with now=family.now asvar meta_og_description %}
+    That is about what {{ now }} buys today.
+  {% endblocktranslate %}
+  <meta property="og:description" content="{{ meta_og_description }}">
   <meta property="og:type" content="website">
   {% include "components/media/social_preview_meta.html" %}
   {% vite_asset "frontend/src/styles/pages/time-stories.css" %}
@@ -17,56 +23,68 @@
   <div class="qa-story-page">
     <header class="qa-story-page__intro">
       {% if preview %}
-        <h1>This is exactly what others will see</h1>
+        <h1>{% translate "This is exactly what others will see" %}</h1>
         <p class="qa-foundation-lede">
-          Anyone with the link can open this page. The words live inside the link, not with us, so we cannot take
-          a link back once you have sent it.
+          {% translate "Anyone with the link can open this page. The words live inside the link, not with us, so we cannot take a link back once you have sent it." %}
         </p>
       {% else %}
-        <h1>A sum our family remembers</h1>
+        <h1>{% translate "A sum our family remembers" %}</h1>
       {% endif %}
       {% if too_many_reports %}
-        <p class="qa-inline-alert"
-           role="status">Too many reports came from this connection. Please try again in ten minutes.</p>
+        <p class="qa-inline-alert" role="status">{% translate "Too many reports came from this connection. Please try again in ten minutes." %}</p>
       {% elif reported %}
-        <p class="qa-inline-alert" role="status">Thank you. {% if words_hidden %}The words are hidden while we look at them.{% else %}We have looked at these words before and left them up. Your report is noted.{% endif %}</p>
+        <p class="qa-inline-alert" role="status">
+          {% translate "Thank you." %}
+          {% if words_hidden %}
+            {% translate "The words are hidden while we look at them." %}
+          {% else %}
+            {% translate "We have looked at these words before and left them up. Your report is noted." %}
+          {% endif %}
+        </p>
       {% elif words_hidden %}
-        <p class="qa-story-page__note">The words on this page are hidden while we look at them.</p>
+        <p class="qa-story-page__note">{% translate "The words on this page are hidden while we look at them." %}</p>
       {% endif %}
     </header>
     {% include "components/culture/family_keepsake.html" %}
     <div class="qa-story-page__actions">
-      {% include "components/share_actions.html" with share_title="A sum our family remembers" share_text=family.then picture_name="family-sum.jpg" %}
+      {% include "components/share_actions.html" with share_title=_("A sum our family remembers") share_text=family.then picture_name="family-sum.jpg" %}
       <button class="qa-secondary-button"
               type="button"
               data-print-page
-              hidden>Print this page</button>
-      {% if preview %}<a class="qa-secondary-button"
-   href="{{ family.url }}">Change it</a>{% endif %}
+              hidden>{% translate "Print this page" %}</button>
+      {% if preview %}
+        <a class="qa-secondary-button" href="{{ family.url }}">{% translate "Change it" %}</a>
+      {% endif %}
     </div>
     {% if preview %}
       <noscript>
         <p>
-          The link to send: <a href="{{ share_url }}">open the page</a> and copy its address.
+          {% translate "The link to send:" %} <a href="{{ share_url }}">{% translate "open the page" %}</a> {% translate "and copy its address." %}
         </p>
       </noscript>
     {% endif %}
     {% if not family.picture_words %}
-      <p class="qa-story-page__note">The picture leaves your words out, because it cannot draw all of these letters. This page shows them.</p>
+      <p class="qa-story-page__note">{% translate "The picture leaves your words out, because it cannot draw all of these letters. This page shows them." %}</p>
     {% endif %}
     {% if not preview %}
       <p class="qa-story-page__links">
-        <a class="qa-primary-button" href="{% url 'family_sum' %}">Try a sum from your family</a>
-        <a href="{{ family.time_machine_url }}">Money in {{ family.place }} in {{ family.year }}</a>
+        <a class="qa-primary-button"
+           href="{% url 'family_sum' %}">{% translate "Try a sum from your family" %}</a>
+        <a href="{{ family.time_machine_url }}">
+          {% blocktranslate trimmed with in_place=family.place|in_place year=family.year %}
+            Money {{ in_place }} in {{ year }}
+          {% endblocktranslate %}
+        </a>
       </p>
       {% if not reported and not words_hidden and family.whose or not reported and not words_hidden and family.story %}
         <details class="qa-story-page__report">
-          <summary>Something wrong with these words?</summary>
-          <p>If they are abusive or name someone who did not agree, report them. We hide them at once and keep this link so a person can look at it.</p>
+          <summary>{% translate "Something wrong with these words?" %}</summary>
+          <p>{% translate "If they are abusive or name someone who did not agree, report them. We hide them at once and keep this link so a person can look at it." %}</p>
           <form method="post" action="{% url 'report_family_sum' %}">
             {% csrf_token %}
             <input type="hidden" name="t" value="{{ token }}">
-            <button class="qa-secondary-button" type="submit">Report the words</button>
+            <button class="qa-secondary-button"
+                    type="submit">{% translate "Report the words" %}</button>
           </form>
         </details>
       {% endif %}

@@ -1,3 +1,4 @@
+import { t } from "../messages";
 import {
   accountFavouriteSyncAvailable,
   saveFavouriteToAccount,
@@ -77,9 +78,9 @@ function setAnonymousFavouriteButtonState(
   button.hidden = false;
   const saved = isFavourite(pair, state);
   button.setAttribute("aria-pressed", saved ? "true" : "false");
-  button.setAttribute("aria-label", saved ? "Remove saved pair" : "Save pair");
+  button.setAttribute("aria-label", saved ? t("Remove saved pair") : t("Save pair"));
   button.dataset.saved = saved ? "true" : "false";
-  label.textContent = saved ? "Saved" : "Save pair";
+  label.textContent = saved ? t("Saved") : t("Save pair");
 
   if (storageStatus === "unavailable") button.dataset.storageUnavailable = "true";
   else delete button.dataset.storageUnavailable;
@@ -91,11 +92,11 @@ function setAccountFavouriteButtonState(snapshot: HTMLElement, saved: boolean): 
   if (!button || !label) return;
 
   button.removeAttribute("aria-pressed");
-  button.setAttribute("aria-label", saved ? "Pair saved to account" : "Save pair to account");
+  button.setAttribute("aria-label", saved ? t("Pair saved to account") : t("Save pair to account"));
   button.dataset.saved = saved ? "true" : "false";
   button.disabled = saved;
   delete button.dataset.storageUnavailable;
-  label.textContent = saved ? "Saved to account" : "Save to account";
+  label.textContent = saved ? t("Saved to account") : t("Save to account");
 }
 
 function saveStatus(snapshot: HTMLElement, message: string): void {
@@ -109,19 +110,19 @@ async function saveAccountFavourite(snapshot: HTMLElement): Promise<void> {
   if (!pair || !button) return;
 
   button.disabled = true;
-  saveStatus(snapshot, "Saving pair to your account…");
+  saveStatus(snapshot, t("Saving pair to your account…"));
   try {
     const created = await saveFavouriteToAccount(pair);
     snapshot.dataset.accountSaved = "true";
     setAccountFavouriteButtonState(snapshot, true);
     saveStatus(
       snapshot,
-      created ? "Saved to your account." : "This pair is already saved to your account.",
+      created ? t("Saved to your account.") : t("This pair is already saved to your account."),
     );
   } catch {
     saveStatus(
       snapshot,
-      "The pair could not be saved to your account. Your conversion is unchanged.",
+      t("The pair could not be saved to your account. Your conversion is unchanged."),
     );
   } finally {
     button.disabled = snapshot.dataset.accountSaved === "true";
@@ -136,7 +137,7 @@ function toggleAnonymousFavourite(snapshot: HTMLElement): void {
   if (read.status === "unavailable") {
     saveStatus(
       snapshot,
-      "Saved pairs are unavailable because browser storage is blocked. Conversion still works.",
+      t("Saved pairs are unavailable because browser storage is blocked. Conversion still works."),
     );
     setAnonymousFavouriteButtonState(snapshot, read.state, read.status);
     return;
@@ -144,12 +145,12 @@ function toggleAnonymousFavourite(snapshot: HTMLElement): void {
 
   const toggled = toggleFavouriteInState(read.state, pair);
   if (!writeState(toggled.state)) {
-    saveStatus(snapshot, "The pair could not be saved because browser storage is unavailable.");
+    saveStatus(snapshot, t("The pair could not be saved because browser storage is unavailable."));
     return;
   }
 
   setAnonymousFavouriteButtonState(snapshot, toggled.state, "ok");
-  saveStatus(snapshot, toggled.saved ? "Saved in this browser." : "Removed from saved.");
+  saveStatus(snapshot, toggled.saved ? t("Saved in this browser.") : t("Removed from saved."));
 }
 
 function placeFromSurface(surface: HTMLElement): Omit<SavedPlace, "id" | "savedAt"> | null {
@@ -203,10 +204,12 @@ function setPlaceSurfaceState(
   button.setAttribute("aria-pressed", saved ? "true" : "false");
   button.setAttribute(
     "aria-label",
-    saved ? `Remove saved place: ${placeName}` : `Save place: ${placeName}`,
+    saved
+      ? t("Remove saved place: {place}", { place: placeName })
+      : t("Save place: {place}", { place: placeName }),
   );
   button.dataset.saved = saved ? "true" : "false";
-  label.textContent = saved ? "Saved" : "Save";
+  label.textContent = saved ? t("Saved") : t("Save");
 }
 
 function toggleSavedPlace(surface: HTMLElement): void {
@@ -217,21 +220,21 @@ function toggleSavedPlace(surface: HTMLElement): void {
   const read = readState();
   if (read.status === "unavailable") {
     setPlaceSurfaceState(surface, read.state, read.status);
-    placeStatus(surface, "My places is unavailable because browser storage is blocked.");
+    placeStatus(surface, t("My places is unavailable because browser storage is blocked."));
     return;
   }
 
   const toggled = togglePlaceInState(read.state, place);
   if (!writeState(toggled.state)) {
     setPlaceSurfaceState(surface, read.state, "unavailable");
-    placeStatus(surface, "Place could not be saved because browser storage is unavailable.");
+    placeStatus(surface, t("Place could not be saved because browser storage is unavailable."));
     return;
   }
 
   enhanceExploreSavedPlaces();
   placeStatus(
     surface,
-    toggled.saved ? "Place saved in this browser." : "Place removed from this browser.",
+    toggled.saved ? t("Place saved in this browser.") : t("Place removed from this browser."),
   );
 }
 
@@ -250,10 +253,12 @@ function setAccountPlaceSurfaceState(surface: HTMLElement, saved: boolean): void
   button.removeAttribute("aria-pressed");
   button.setAttribute(
     "aria-label",
-    saved ? `Place saved to account: ${placeName}` : `Save place to account: ${placeName}`,
+    saved
+      ? t("Place saved to account: {place}", { place: placeName })
+      : t("Save place to account: {place}", { place: placeName }),
   );
   button.dataset.saved = saved ? "true" : "false";
-  label.textContent = saved ? "Saved to account" : "Save to account";
+  label.textContent = saved ? t("Saved to account") : t("Save to account");
 }
 
 async function saveAccountPlace(surface: HTMLElement): Promise<void> {
@@ -262,21 +267,23 @@ async function saveAccountPlace(surface: HTMLElement): Promise<void> {
   if (!place || !button) return;
 
   button.disabled = true;
-  placeStatus(surface, "Saving place to your account…");
+  placeStatus(surface, t("Saving place to your account…"));
   try {
     const created = await savePlaceToAccount(place);
     surface.dataset.accountSaved = "true";
     setAccountPlaceSurfaceState(surface, true);
     placeStatus(
       surface,
-      created ? "Place saved to your account." : "This place is already saved to your account.",
+      created
+        ? t("Place saved to your account.")
+        : t("This place is already saved to your account."),
     );
     enhanceExploreSavedPlaces();
   } catch {
     setAccountPlaceSurfaceState(surface, false);
     placeStatus(
       surface,
-      "The place could not be saved to your account. Nothing was removed from this device.",
+      t("The place could not be saved to your account. Nothing was removed from this device."),
     );
   }
 }
@@ -382,8 +389,9 @@ function syncLocalAccountFavourites(): void {
         status.hidden = false;
         status.dataset.storageTone = "warning";
         status.setAttribute("aria-live", "polite");
-        status.textContent =
-          "Your browser-local saved pairs could not be synced. They remain on this device.";
+        status.textContent = t(
+          "Your browser-local saved pairs could not be synced. They remain on this device.",
+        );
       }
     });
 }

@@ -1,29 +1,37 @@
 {% extends "base.html" %}
-{% block title %}Notifications · Cultural Currency{% endblock %}
+{% load i18n %}
+{% block title %}
+  {% translate "Notifications · Cultural Currency" %}
+{% endblock %}
 {% block head_meta %}
   <meta name="robots" content="noindex">
   <meta name="description"
-        content="Reminders you turned on for your saved trips.">
+        content="{% translate 'Reminders you turned on for your saved trips.' %}">
 {% endblock %}
 {% block content %}
   <section class="qa-foundation-intro qa-saved-intro"
            aria-labelledby="notification-inbox-title">
-    <h1 id="notification-inbox-title">Notifications</h1>
+    <h1 id="notification-inbox-title">{% translate "Notifications" %}</h1>
     <p class="qa-foundation-lede">
-      Only from reminders you turned on for a saved trip. We never say when to exchange money.
+      {% translate "Only from reminders you turned on for a saved trip. We never say when to exchange money." %}
     </p>
   </section>
   <div class="qa-saved-state">
     <section class="qa-saved-section" aria-labelledby="notification-list-title">
       <div class="qa-saved-section__heading">
         <div>
-          <h2 id="notification-list-title">Your reminders</h2>
-          <p>{{ unread_count }} unread.</p>
+          <h2 id="notification-list-title">{% translate "Your reminders" %}</h2>
+          <p>
+            {% blocktranslate trimmed %}
+              {{ unread_count }} unread.
+            {% endblocktranslate %}
+          </p>
         </div>
         {% if unread_count %}
           <form method="post" action="{% url 'mark_all_notifications_read' %}">
             {% csrf_token %}
-            <button class="qa-secondary-button" type="submit">Mark all read</button>
+            <button class="qa-secondary-button"
+                    type="submit">{% translate "Mark all read" %}</button>
           </form>
         {% endif %}
       </div>
@@ -35,22 +43,23 @@
                 <h3>{{ delivery.title }}</h3>
                 <p>{{ delivery.body }}</p>
                 <p class="qa-saved-row__meta">
-                  {{ delivery.created_at|date:"j M Y, H:i" }}
+                  {{ delivery.created_at|date:"SHORT_DATETIME_FORMAT" }}
                   · {{ delivery.preference.scenario.title|default:delivery.preference.scenario.get_kind_display }}
                 </p>
               </div>
               <div class="qa-saved-row__actions">
                 {% if delivery.preference.scenario.destination_country_id and delivery.preference.scenario.kind != "shopping" %}
                   <a class="qa-secondary-button"
-                     href="{% url 'trip_check' delivery.preference.scenario_id %}">See what changed</a>
+                     href="{% url 'trip_check' delivery.preference.scenario_id %}">{% translate "See what changed" %}</a>
                 {% else %}
                   <a class="qa-secondary-button"
-                     href="{% url 'saved_scenario_detail' delivery.preference.scenario_id %}">Open it</a>
+                     href="{% url 'saved_scenario_detail' delivery.preference.scenario_id %}">{% translate "Open it" %}</a>
                 {% endif %}
                 {% if not delivery.read_at %}
                   <form method="post" action="{% url 'mark_notification_read' delivery.pk %}">
                     {% csrf_token %}
-                    <button class="qa-secondary-button" type="submit">Mark read</button>
+                    <button class="qa-secondary-button"
+                            type="submit">{% translate "Mark read" %}</button>
                   </form>
                 {% endif %}
               </div>
@@ -58,7 +67,7 @@
           {% endfor %}
         </div>
       {% else %}
-        <p class="qa-saved-empty">No notifications yet.</p>
+        <p class="qa-saved-empty">{% translate "No notifications yet." %}</p>
       {% endif %}
     </section>
   </div>

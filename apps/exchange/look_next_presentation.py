@@ -9,7 +9,9 @@ from urllib.parse import urlencode
 from django.urls import reverse
 from django.utils.formats import date_format
 from django.utils.text import capfirst
+from django.utils.translation import gettext as _
 
+from apps.common.country_text import in_place, local_name, of_place
 from apps.common.number_text import group_thousands
 from apps.countries.scene_presentation import place_scene_component
 from apps.countries.theme_profiles import country_theme_key
@@ -35,22 +37,31 @@ def _price_text(pair: PricePair, here: PricedCity) -> str:
         ours = _unbroken(f"{price_amounts_text(pair.here)} {code}")
     else:
         rough = range_text(pair.here_amount, code, minor_units=there.currency_minor_units)
-        ours = f"about {_unbroken(rough)}"
+        ours = _("about %(unbroken)s") % {"unbroken": _unbroken(rough)}
     what = capfirst(_ONE_OF[pair.category])
-    return f"{what} costs less: {theirs} there, {ours} in {here.city.name}."
+    return _("%(what)s costs less: %(theirs)s there, %(ours)s %(name)s.") % {
+        "what": what,
+        "theirs": theirs,
+        "ours": ours,
+        "name": in_place(here.city.name),
+    }
 
 
 def _reason_text(item: Suggestion, *, here: PricedCity, there: PricedCity) -> str:
     if item.price is not None:
         return _price_text(item.price, here)
     money = (
-        f"You pay with the same money there: {here.currency.name}."
+        _("You pay with the same money there: %(name)s.") % {"name": local_name(here.currency.name)}
         if there.currency.code == here.currency.code
-        else f"The money there: {there.currency.name}."
+        else _("The money there: %(name)s.") % {"name": local_name(there.currency.name)}
     )
     if item.reason is Reason.NEAR and item.distance is not None:
         kilometres = group_thousands(str(max(round(item.distance, -1), 10)))
-        return f"About {kilometres} km from {here.city.name} in a straight line. {money}"
+        return _("About %(kilometres)s km from %(name)s in a straight line. %(money)s") % {
+            "kilometres": kilometres,
+            "name": of_place(here.city.name),
+            "money": money,
+        }
     return money
 
 
@@ -69,7 +80,7 @@ def build_look_next_component(
         evidence = (
             [
                 {
-                    "label": f"{price.scope_label}, {date_format(price.observed_at, 'j M Y')}",
+                    "label": f"{price.scope_label}, {date_format(price.observed_at, 'SHORT_DATE_FORMAT')}",
                     "url": price.source_url,
                 }
                 for price in (item.price.there, item.price.here)
@@ -92,7 +103,8 @@ def build_look_next_component(
                 "scene": place_scene_component(country.iso2, there.city.slug),
                 "reason": _reason_text(item, here=here, there=there),
                 "evidence": evidence,
-                "label": f"Compare {here.city.name} and {there.city.name}",
+                "label": _("Compare %(name)s and %(name_2)s")
+                % {"name": local_name(here.city.name), "name_2": local_name(there.city.name)},
                 "url": f"{reverse('destination_comparison')}?{urlencode(query)}",
             }
         )

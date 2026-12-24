@@ -7,6 +7,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods
 
 from apps.accounts.forms import RecoveryEmailEnrollmentForm
@@ -39,7 +40,7 @@ def request_recovery_email(request: HttpRequest) -> HttpResponse:
     except RecoveryEmailError as exc:
         messages.error(request, str(exc))
         return redirect("profile")
-    messages.success(request, "Verification link sent. It expires in 30 minutes.")
+    messages.success(request, _("Verification link sent. It expires in 30 minutes."))
     return redirect("profile")
 
 
@@ -58,7 +59,7 @@ def confirm_recovery_email(request: HttpRequest, token: str) -> HttpResponse:
         except RecoveryEmailError:
             messages.error(request, "Verification link invalid or expired.")
             return redirect("profile")
-        messages.success(request, "Recovery email verified.")
+        messages.success(request, _("Recovery email verified."))
         return redirect("profile")
     response = render(request, "accounts/recovery_email_confirm.html")
     response["Referrer-Policy"] = PRIVATE_ADDRESS_POLICY

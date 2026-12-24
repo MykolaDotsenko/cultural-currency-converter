@@ -5,11 +5,14 @@ from urllib.parse import urlencode
 
 from django.urls import reverse
 from django.utils.formats import date_format
+from django.utils.translation import gettext as _
 
+from apps.common.data_text import local_text
 from apps.common.number_text import group_thousands, shorten_rate
 from apps.countries.scene_presentation import place_scene_component
 from apps.countries.theme_profiles import country_theme_key
 from apps.culture.presentation import purchase_count_text
+from apps.culture.price_list import confidence_text
 from apps.culture.services import TypicalPriceContext
 from apps.exchange.same_amount import SameAmountAcrossDestinations, SameAmountDestinationSnapshot
 
@@ -58,9 +61,9 @@ def _price_line(price: TypicalPriceContext) -> dict[str, str]:
         "price": f"{low}\u2013{high} {price.currency_code}"
         if high
         else f"{low} {price.currency_code}",
-        "scope": price.city or "Whole country",
-        "observed": date_format(price.observed_at, "M Y"),
-        "confidence": price.confidence,
+        "scope": price.city or _("Whole country"),
+        "observed": date_format(price.observed_at, "YEAR_MONTH_FORMAT"),
+        "confidence": confidence_text(price.confidence).lower(),
         "source_name": price.source_name,
         "source_url": price.source_url,
     }
@@ -97,24 +100,24 @@ def _destination_component(
         "output_amount": _sum_text(conversion.output_amount, minor_units=item.minor_units),
         "rate": shorten_rate(quote.rate),
         "theme": country_theme_key(item.country_code),
-        "effective_date": date_format(quote.effective_date, "j M Y"),
-        "provider": ", ".join(key.upper() for key in quote.provider_keys) or "Source not named",
+        "effective_date": date_format(quote.effective_date, "SHORT_DATE_FORMAT"),
+        "provider": ", ".join(key.upper() for key in quote.provider_keys) or _("Source not named"),
         "same_currency": quote.base_currency == quote.quote_currency,
         "stale": conversion.stale,
         "context_state": item.context.destination_state.value,
         "prices": prices,
-        "payment_summary": payment.summary if payment is not None else "",
-        "payment_customs": payment.payment_customs if payment is not None else "",
-        "cash_usage": payment.cash_usage if payment is not None else "",
-        "atm_notes": payment.atm_notes if payment is not None else "",
-        "tipping": payment.tipping if payment is not None else "",
-        "dcc_warning": payment.dcc_warning if payment is not None else "",
+        "payment_summary": local_text(payment.summary) if payment is not None else "",
+        "payment_customs": local_text(payment.payment_customs) if payment is not None else "",
+        "cash_usage": local_text(payment.cash_usage) if payment is not None else "",
+        "atm_notes": local_text(payment.atm_notes) if payment is not None else "",
+        "tipping": local_text(payment.tipping) if payment is not None else "",
+        "dcc_warning": local_text(payment.dcc_warning) if payment is not None else "",
         "payment_source_name": payment.source_name if payment is not None else "",
         "payment_source_url": payment.source_url if payment is not None else "",
         "payment_verified_at": (
-            date_format(payment.verified_at, "j M Y") if payment is not None else ""
+            date_format(payment.verified_at, "SHORT_DATE_FORMAT") if payment is not None else ""
         ),
-        "context_as_of": date_format(item.context.as_of, "j M Y"),
+        "context_as_of": date_format(item.context.as_of, "SHORT_DATE_FORMAT"),
         "converter_url": _converter_url(
             item,
             source_currency_code=source_currency_code,

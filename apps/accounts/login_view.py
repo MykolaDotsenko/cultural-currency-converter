@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from django.conf import settings
 from django.contrib.auth.views import LoginView
+from django.utils.translation import gettext as _
 
 from apps.accounts.auth_throttle import (
     AuthThrottleUnavailable,
@@ -24,9 +25,9 @@ class AccountLoginView(LoginView):
         form = QuietAuthenticationForm(request=self.request)
         context = self.get_context_data(form=form)
         context["auth_guard_error"] = (
-            "Too many sign-in attempts. Please try again later."
+            _("Too many sign-in attempts. Please try again later.")
             if status == 429
-            else "Sign-in is temporarily unavailable. Please try again later."
+            else _("Sign-in is temporarily unavailable. Please try again later.")
         )
         response = self.render_to_response(context, status=status)
         response["Cache-Control"] = "no-store"
