@@ -123,7 +123,7 @@
                         {% else %}
                           {% translate "Saved" %}
                         {% endif %}
-                        {% blocktranslate trimmed with latest_recorded_at=row.latest_recorded_at|date:"j M Y" latest_effective_date=row.latest_effective_date|date:"j M Y" %}
+                        {% blocktranslate trimmed with latest_recorded_at=row.latest_recorded_at|date:"SHORT_DATE_FORMAT" latest_effective_date=row.latest_effective_date|date:"SHORT_DATE_FORMAT" %}
                           {{ latest_recorded_at }} · rate of {{ latest_effective_date }}
                         {% endblocktranslate %}
                       {% else %}
@@ -307,15 +307,15 @@
                     </p>
                     <p class="qa-saved-row__meta">
                       {% if recent.rate_mode == "historical" %}
-                        {% blocktranslate trimmed with effective_date=recent.effective_date|date:"j M Y" %}
+                        {% blocktranslate trimmed with effective_date=recent.effective_date|date:"SHORT_DATE_FORMAT" %}
                           Past rate of {{ effective_date }}
                         {% endblocktranslate %}
                       {% else %}
-                        {% blocktranslate trimmed with effective_date=recent.effective_date|date:"j M Y" %}
+                        {% blocktranslate trimmed with effective_date=recent.effective_date|date:"SHORT_DATE_FORMAT" %}
                           Rate of {{ effective_date }}
                         {% endblocktranslate %}
                       {% endif %}
-                      · {{ recent.converted_at|date:"j M Y, H:i" }}
+                      · {{ recent.converted_at|date:"SHORT_DATETIME_FORMAT" }}
                     </p>
                   </div>
                   <div class="qa-saved-row__actions">
@@ -562,7 +562,7 @@
                       {% endif %}
                     </p>
                     <p class="qa-saved-row__meta">
-                      {% blocktranslate trimmed with created_at=favourite.created_at|date:"j M Y" %}
+                      {% blocktranslate trimmed with created_at=favourite.created_at|date:"SHORT_DATE_FORMAT" %}
                         Saved {{ created_at }}
                       {% endblocktranslate %}
                     </p>

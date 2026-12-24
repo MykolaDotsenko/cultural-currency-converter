@@ -43,7 +43,7 @@
                 <h3>{{ delivery.title }}</h3>
                 <p>{{ delivery.body }}</p>
                 <p class="qa-saved-row__meta">
-                  {{ delivery.created_at|date:"j M Y, H:i" }}
+                  {{ delivery.created_at|date:"SHORT_DATETIME_FORMAT" }}
                   · {{ delivery.preference.scenario.title|default:delivery.preference.scenario.get_kind_display }}
                 </p>
               </div>

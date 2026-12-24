@@ -117,7 +117,7 @@ def build_price_groups(
                         "covers": ", ".join(labels) if len(by_source) > 1 else "",
                         "name": name,
                         "url": url,
-                        "observed": date_format(observed_at, "j M Y"),
+                        "observed": date_format(observed_at, "SHORT_DATE_FORMAT"),
                         "quality": (
                             _("%(source_quality_text)s, %(confidence)s confidence")
                             % {

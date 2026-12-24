@@ -78,7 +78,7 @@
           <h3>{% translate "Since you saved it" %}</h3>
           <p>{{ returning_trip_home.rate_change_phrase }}</p>
           <p class="qa-saved-row__meta">
-            {% blocktranslate trimmed with rate_difference_percent=returning_trip_home.rate_comparison.rate_difference_percent|floatformat:"-1" effective_date=returning_trip_home.latest_observation.effective_date|date:"j M Y" %}
+            {% blocktranslate trimmed with rate_difference_percent=returning_trip_home.rate_comparison.rate_difference_percent|floatformat:"-1" effective_date=returning_trip_home.latest_observation.effective_date|date:"SHORT_DATE_FORMAT" %}
               {{ rate_difference_percent }}% · rate of {{ effective_date }}
             {% endblocktranslate %}
           </p>
@@ -93,7 +93,7 @@
             {{ returning_trip_home.scenario.destination_currency.code }}
           </p>
           <p class="qa-saved-row__meta">
-            {% blocktranslate trimmed with effective_date=returning_trip_home.initial_observation.effective_date|date:"j M Y" %}
+            {% blocktranslate trimmed with effective_date=returning_trip_home.initial_observation.effective_date|date:"SHORT_DATE_FORMAT" %}
               Rate of {{ effective_date }}, not checked since
             {% endblocktranslate %}
           </p>
@@ -113,13 +113,13 @@
           </p>
           <p class="qa-saved-row__meta">
             {% if returning_trip_home.latest_price_observed_at %}
-              {% blocktranslate trimmed with latest_price_observed_at=returning_trip_home.latest_price_observed_at|date:"j M Y" %}
+              {% blocktranslate trimmed with latest_price_observed_at=returning_trip_home.latest_price_observed_at|date:"SHORT_DATE_FORMAT" %}
                 Prices as of {{ latest_price_observed_at }}
               {% endblocktranslate %}
             {% endif %}
             {% if returning_trip_home.latest_price_observed_at and returning_trip_home.payment_verified_at %}·{% endif %}
             {% if returning_trip_home.payment_verified_at %}
-              {% blocktranslate trimmed with payment_verified_at=returning_trip_home.payment_verified_at|date:"j M Y" %}
+              {% blocktranslate trimmed with payment_verified_at=returning_trip_home.payment_verified_at|date:"SHORT_DATE_FORMAT" %}
                 payment advice checked {{ payment_verified_at }}
               {% endblocktranslate %}
             {% endif %}

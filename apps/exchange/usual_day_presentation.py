@@ -154,7 +154,7 @@ def build_usual_day_component(
             {
                 "pair": _("%(base_currency)s to %(quote_currency)s")
                 % {"base_currency": quote.base_currency, "quote_currency": quote.quote_currency},
-                "date": date_format(quote.effective_date, "j M Y"),
+                "date": date_format(quote.effective_date, "SHORT_DATE_FORMAT"),
                 "source": ", ".join(key.upper() for key in quote.provider_keys),
             }
             for quote in quotes

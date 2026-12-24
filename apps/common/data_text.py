@@ -29,3 +29,10 @@ def marked_text(text: str) -> str:
     if any("\u0400" <= letter <= "\u04ff" for letter in text):
         return text
     return format_html('<span lang="en">{}</span> <small>({})</small>', text, gettext("in English"))
+
+
+def text_language(text: str) -> str:
+    """The language a sentence is really in, for its ``lang`` attribute."""
+
+    cyrillic = any("\u0400" <= letter <= "\u04ff" for letter in str(text))
+    return page_language() if cyrillic else "en"

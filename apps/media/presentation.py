@@ -214,7 +214,7 @@ def _build_media_asset_image_view_model(
         rights_statement=asset.rights_statement,
         original_source_url=asset.source_media_url,
         retrieved_label=(
-            date_format(asset.source_retrieved_at, "j M Y")
+            date_format(asset.source_retrieved_at, "SHORT_DATE_FORMAT")
             if asset.source_retrieved_at is not None
             else ""
         ),

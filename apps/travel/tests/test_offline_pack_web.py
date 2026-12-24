@@ -415,6 +415,6 @@ def test_offline_copy_names_the_holidays_of_the_stay(client, offline_pack_scenar
 
     assert page.status_code == without.status_code == 200
     assert b"Coming of Age Day" in page.content
-    assert b"Monday, 11 Jan 2027" in page.content
+    assert b"Monday, 11 January 2027" in page.content
     assert b"may be closed or keep shorter hours" in page.content
     assert b"Holidays while you are there" not in without.content

@@ -7,7 +7,11 @@
       <div>
         <p class="qa-foundation-kicker">{% translate "Search" %}</p>
         <h2 id="{{ side }}-picker-title">
-          {% if side == "source" %}{% translate "Choose source country or currency" %}{% else %}{% translate "Choose destination country or currency" %}{% endif %}
+          {% if side == "source" %}
+            {% translate "Choose source country or currency" %}
+          {% else %}
+            {% translate "Choose destination country or currency" %}
+          {% endif %}
         </h2>
       </div>
       <button class="qa-picker-dialog__close"

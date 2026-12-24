@@ -197,7 +197,7 @@ def _conversion_error(
     historical: bool = False,
 ) -> dict[str, str]:
     if isinstance(exc, HistoricalOutOfCoverage):
-        boundary = date_format(exc.boundary, "j M Y")
+        boundary = date_format(exc.boundary, "SHORT_DATE_FORMAT")
         if exc.reason is HistoricalCoverageReason.CURRENCY_NOT_YET_ACTIVE:
             detail = _(
                 "%(currency_code)s was not yet active on the selected date. Known lifecycle starts "

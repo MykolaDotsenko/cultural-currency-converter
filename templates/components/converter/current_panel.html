@@ -91,7 +91,8 @@
                data-scene-country="{{ source.country_code }}"
                aria-labelledby="current-source-title">
         <div class="qa-country-plate">
-          <p class="qa-workspace__role" id="current-source-title">{% translate "Source" context "where the money comes from" %}</p>
+          <p class="qa-workspace__role"
+             id="current-source-title">{% translate "Source" context "where the money comes from" %}</p>
           <div class="qa-selection-fallback"
                data-native-selection="source"
                data-has-errors="{% if form.source_country.errors or form.source_currency.errors %}true{% else %}false{% endif %}">
@@ -281,7 +282,7 @@
             <div>
               <p class="qa-foundation-kicker">{% translate "Currency era" %}</p>
               <p class="qa-historical-suggestion__title">
-                {% blocktranslate trimmed with country_name=suggestion.country_name|local_name suggested_currency_name=suggestion.suggested_currency_name|local_name suggested_currency_code=suggestion.suggested_currency_code selected_date=suggestion.selected_date|date:"j M Y" %}
+                {% blocktranslate trimmed with country_name=suggestion.country_name|local_name suggested_currency_name=suggestion.suggested_currency_name|local_name suggested_currency_code=suggestion.suggested_currency_code selected_date=suggestion.selected_date|date:"SHORT_DATE_FORMAT" %}
                   {{ country_name }} used {{ suggested_currency_name }} ({{ suggested_currency_code }}) on {{ selected_date }}.
                 {% endblocktranslate %}
               </p>
@@ -296,7 +297,7 @@
                       type="submit"
                       name="historical_currency_action"
                       value="{{ side }}:{{ suggestion.suggested_currency_code }}">
-                {% blocktranslate trimmed with suggested_currency_code=suggestion.suggested_currency_code selected_date=suggestion.selected_date|date:"j M Y" %}
+                {% blocktranslate trimmed with suggested_currency_code=suggestion.suggested_currency_code selected_date=suggestion.selected_date|date:"SHORT_DATE_FORMAT" %}
                   Use {{ suggested_currency_code }} for {{ selected_date }}
                 {% endblocktranslate %}
               </button>

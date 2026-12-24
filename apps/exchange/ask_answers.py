@@ -236,7 +236,11 @@ def _payment_sources(context: DestinationContext) -> tuple[Source, ...]:
     if payment is None:
         return ()
     return (
-        Source(payment.source_name, payment.source_url, date_format(payment.verified_at, "j M Y")),
+        Source(
+            payment.source_name,
+            payment.source_url,
+            date_format(payment.verified_at, "SHORT_DATE_FORMAT"),
+        ),
     )
 
 
@@ -321,7 +325,11 @@ def _price(
         "note": _("About %(own)s.") % {"own": own} if own else "",
         "lines": tuple(line for line in lines if line),
         "sources": (
-            Source(price.source_name, price.source_url, date_format(price.observed_at, "j M Y")),
+            Source(
+                price.source_name,
+                price.source_url,
+                date_format(price.observed_at, "SHORT_DATE_FORMAT"),
+            ),
         ),
         "links": tuple(links),
     }

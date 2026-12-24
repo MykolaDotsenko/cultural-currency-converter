@@ -239,9 +239,7 @@
           {% endif %}
           {% if where.about.sources %}
             <details>
-              <summary>
-                {{ where.about.sources|length|sources_text }}
-              </summary>
+              <summary>{{ where.about.sources|length|sources_text }}</summary>
               <ul>
                 {% for source in where.about.sources %}
                   <li>

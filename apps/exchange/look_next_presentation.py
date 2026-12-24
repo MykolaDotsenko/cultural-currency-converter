@@ -80,7 +80,7 @@ def build_look_next_component(
         evidence = (
             [
                 {
-                    "label": f"{price.scope_label}, {date_format(price.observed_at, 'j M Y')}",
+                    "label": f"{price.scope_label}, {date_format(price.observed_at, 'SHORT_DATE_FORMAT')}",
                     "url": price.source_url,
                 }
                 for price in (item.price.there, item.price.here)

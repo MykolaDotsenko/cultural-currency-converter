@@ -249,7 +249,7 @@ def _head_rule(
         feel,
         home_code=home.code,
         local_code=local.code,
-        rate_date=date_format(observation.effective_date, "j M Y"),
+        rate_date=date_format(observation.effective_date, "SHORT_DATE_FORMAT"),
     )
     return component if component["anchors"] else None
 

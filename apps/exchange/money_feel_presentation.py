@@ -195,7 +195,7 @@ def build_money_feel_component(
             feel,
             home_code=home.currency.code,
             local_code=there.currency.code,
-            rate_date=date_format(quote.effective_date, "j M Y") if quote else "",
+            rate_date=date_format(quote.effective_date, "SHORT_DATE_FORMAT") if quote else "",
         ),
         "rate_source": ", ".join(key.upper() for key in quote.provider_keys) if quote else "",
         "question": _question(

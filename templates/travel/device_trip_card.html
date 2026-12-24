@@ -14,7 +14,7 @@
       {% else %}
         <p class="qa-device-trip__sum">{{ card.amount }} = {{ card.saved }}</p>
         <p class="qa-saved-row__meta">
-          {% blocktranslate trimmed with saved_on=card.saved_on|date:"j M Y" %}
+          {% blocktranslate trimmed with saved_on=card.saved_on|date:"SHORT_DATE_FORMAT" %}
             At the rate of {{ saved_on }}, when you saved it.
           {% endblocktranslate %}
         </p>
@@ -30,7 +30,7 @@
             {{ card.latest.change }}.
           </p>
           <p class="qa-saved-row__meta">
-            {% blocktranslate trimmed with on=card.latest.on|date:"j M Y" %}
+            {% blocktranslate trimmed with on=card.latest.on|date:"SHORT_DATE_FORMAT" %}
               Rate of {{ on }}
             {% endblocktranslate %}
             {% if card.latest.stale %}

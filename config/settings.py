@@ -145,6 +145,8 @@ LANGUAGE_CODE = "en"
 # Each name is written in its own language, for the person who looks for it.
 LANGUAGES = [("en", "English"), ("uk", "Українська")]
 # The first holds the wording of the pages, the second the names, prices and stories in the data.
+# Short dates of our own, one file per language.
+FORMAT_MODULE_PATH = ["config.formats"]
 LOCALE_PATHS = [BASE_DIR / "locale", BASE_DIR / "locale" / "content"]
 TIME_ZONE = "UTC"
 USE_I18N = True

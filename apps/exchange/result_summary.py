@@ -109,7 +109,7 @@ def build_paying_tips(
     payment = destination.payment
     if payment is not None:
         reviewed = _("Reviewed %(date_format)s · %(source_name)s") % {
-            "date_format": date_format(payment.verified_at, "j M Y"),
+            "date_format": date_format(payment.verified_at, "SHORT_DATE_FORMAT"),
             "source_name": payment.source_name,
         }
         summary = payment.summary.strip() or payment.payment_customs.strip()

@@ -165,9 +165,9 @@ def _about(group: Comparable, quotes: Iterable[RateQuote], *, stale: bool) -> di
         "total": len(group.cities) + sum(map(len, group.left_out.values())),
         "left_out": _left_out(group),
         "sources": _sources(group),
-        "oldest": date_format(group.oldest, "j M Y") if group.oldest else "",
-        "newest": date_format(group.newest, "j M Y") if group.newest else "",
-        "rate_date": date_format(min(quote.effective_date for quote in quotes), "j M Y")
+        "oldest": date_format(group.oldest, "SHORT_DATE_FORMAT") if group.oldest else "",
+        "newest": date_format(group.newest, "SHORT_DATE_FORMAT") if group.newest else "",
+        "rate_date": date_format(min(quote.effective_date for quote in quotes), "SHORT_DATE_FORMAT")
         if quotes
         else "",
         "stale": stale,
@@ -396,7 +396,7 @@ def build_cash_groups(profiles: Iterable[CulturalProfile], *, day: date) -> dict
                 "reason": _cash_reason(profile),
                 "source_name": profile.source_name,
                 "source_url": profile.source_url,
-                "checked": date_format(profile.verified_at, "j M Y"),
+                "checked": date_format(profile.verified_at, "SHORT_DATE_FORMAT"),
             }
         )
     return {

@@ -28,8 +28,8 @@
       <p class="qa-foundation-lede">
         {{ place_label }}
         {% if scenario.travel_start_date %}
-          · {{ scenario.travel_start_date|date:"j M Y" }}
-          {% if scenario.travel_end_date %}– {{ scenario.travel_end_date|date:"j M Y" }}{% endif %}
+          · {{ scenario.travel_start_date|date:"SHORT_DATE_FORMAT" }}
+          {% if scenario.travel_end_date %}– {{ scenario.travel_end_date|date:"SHORT_DATE_FORMAT" }}{% endif %}
         {% endif %}
       </p>
     {% endif %}
@@ -107,7 +107,7 @@
               {{ scenario.destination_currency.code }}
             </p>
             <p class="qa-trip-money-pass__note">
-              {% blocktranslate trimmed with effective_date=initial_observation.effective_date|date:"j M Y" %}
+              {% blocktranslate trimmed with effective_date=initial_observation.effective_date|date:"SHORT_DATE_FORMAT" %}
                 At the rate of {{ effective_date }}, when you saved it.
               {% endblocktranslate %}
               {% if rate_comparison %}
@@ -326,7 +326,7 @@
             {% for entry in spend_entries %}
               <li>
                 <strong>{{ entry.amount|amount }} {{ scenario.destination_currency.code }}</strong>
-                <span class="qa-saved-row__meta">{% if entry.source == "camera" %}{% translate "From a photo" %}{% else %}{% translate "Added by hand" %}{% endif %} · {{ entry.recorded_at|date:"j M Y, H:i" }}</span>
+                <span class="qa-saved-row__meta">{% if entry.source == "camera" %}{% translate "From a photo" %}{% else %}{% translate "Added by hand" %}{% endif %} · {{ entry.recorded_at|date:"SHORT_DATETIME_FORMAT" }}</span>
                 <form method="post"
                       action="{% url 'delete_saved_scenario_spend' scenario.pk entry.pk %}">
                   {% csrf_token %}
@@ -399,7 +399,7 @@
               <dd>
                 <strong>1 {{ scenario.source_currency.code }} = {{ initial_observation.rate|short_rate }} {{ scenario.destination_currency.code }}</strong>
                 <span class="qa-saved-row__meta">
-                  {% blocktranslate trimmed with effective_date=initial_observation.effective_date|date:"j M Y" %}
+                  {% blocktranslate trimmed with effective_date=initial_observation.effective_date|date:"SHORT_DATE_FORMAT" %}
                     Rate of {{ effective_date }}
                   {% endblocktranslate %}
                   {% if initial_observation.stale %}
@@ -414,7 +414,7 @@
                 <dd>
                   <strong>1 {{ scenario.source_currency.code }} = {{ latest_observation.rate|short_rate }} {{ scenario.destination_currency.code }}</strong>
                   <span class="qa-saved-row__meta">
-                    {% blocktranslate trimmed with effective_date=latest_observation.effective_date|date:"j M Y" %}
+                    {% blocktranslate trimmed with effective_date=latest_observation.effective_date|date:"SHORT_DATE_FORMAT" %}
                       Rate of {{ effective_date }}
                     {% endblocktranslate %}
                     {% if latest_observation.stale %}
@@ -455,7 +455,7 @@
                       {% if observation.kind == "initial" %}
                         {% translate "When you saved it" %}
                       {% else %}
-                        {% blocktranslate trimmed with recorded_at=observation.recorded_at|date:"j M Y, H:i" %}
+                        {% blocktranslate trimmed with recorded_at=observation.recorded_at|date:"SHORT_DATETIME_FORMAT" %}
                           Checked {{ recorded_at }}
                         {% endblocktranslate %}
                       {% endif %}
@@ -465,7 +465,7 @@
                       {{ observation.rate|exact_rate }} {{ scenario.destination_currency.code }}
                     </p>
                     <p class="qa-saved-row__meta">
-                      {% blocktranslate trimmed with effective_date=observation.effective_date|date:"j M Y" fetched_at=observation.fetched_at|date:"j M Y, H:i" %}
+                      {% blocktranslate trimmed with effective_date=observation.effective_date|date:"SHORT_DATE_FORMAT" fetched_at=observation.fetched_at|date:"SHORT_DATETIME_FORMAT" %}
                         Rate of {{ effective_date }} · fetched {{ fetched_at }}
                       {% endblocktranslate %}
                       {% if observation.provider_keys %}
@@ -514,7 +514,7 @@
           {% if local_context.state == "available" %}
             {% if local_context.component %}
               <p class="qa-context-freshness-note" role="note">
-                {% blocktranslate trimmed with amount=local_context.amount|grouped currency=local_context.currency observation_effective_date=local_context.observation_effective_date|date:"j M Y" %}
+                {% blocktranslate trimmed with amount=local_context.amount|grouped currency=local_context.currency observation_effective_date=local_context.observation_effective_date|date:"SHORT_DATE_FORMAT" %}
                   Examples use your {{ amount }} {{ currency }}, at the rate of {{ observation_effective_date }}.
                 {% endblocktranslate %}
               </p>
@@ -587,8 +587,8 @@
             <dt>{% translate "Dates" %}</dt>
             <dd>
               {% if scenario.travel_start_date %}
-                {{ scenario.travel_start_date|date:"j M Y" }}
-                {% if scenario.travel_end_date %}– {{ scenario.travel_end_date|date:"j M Y" }}{% endif %}
+                {{ scenario.travel_start_date|date:"SHORT_DATE_FORMAT" }}
+                {% if scenario.travel_end_date %}– {{ scenario.travel_end_date|date:"SHORT_DATE_FORMAT" }}{% endif %}
               {% else %}
                 {% translate "Not set" %}
               {% endif %}
@@ -618,7 +618,7 @@
         <div>
           <dt>{% translate "Saved" %}</dt>
           <dd>
-            {{ scenario.created_at|date:"j M Y, H:i" }}
+            {{ scenario.created_at|date:"SHORT_DATETIME_FORMAT" }}
           </dd>
         </div>
       </dl>
@@ -725,7 +725,7 @@
                   </form>
                   {% if row.preference.last_delivered_at %}
                     <p class="qa-saved-row__meta">
-                      {% blocktranslate trimmed with last_delivered_at=row.preference.last_delivered_at|date:"j M Y, H:i" %}
+                      {% blocktranslate trimmed with last_delivered_at=row.preference.last_delivered_at|date:"SHORT_DATETIME_FORMAT" %}
                         Last sent {{ last_delivered_at }}.
                       {% endblocktranslate %}
                     </p>

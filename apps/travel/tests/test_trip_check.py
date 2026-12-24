@@ -459,7 +459,7 @@ def test_holidays_of_the_region_count_for_a_trip_to_its_city(client, places, tri
     with patch.dict(CITY_HOLIDAY_REGIONS, {("JP", tokyo.slug): "JP-13"}):
         check, text = _open(client, trip)
     assert [row["label"] for row in check["holidays"]["facts"]["rows"]] == ["Regional day"]
-    assert "Monday, 5 Apr 2027" in text
+    assert "Monday, 5 April 2027" in text
 
     check, _text = _open(client, trip)
     assert check["holidays"]["facts"] is None

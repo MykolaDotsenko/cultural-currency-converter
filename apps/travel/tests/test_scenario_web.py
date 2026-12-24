@@ -1238,7 +1238,7 @@ def test_future_saved_trip_uses_reviewed_holidays_from_its_dates_without_provide
     assert [row["label"] for row in holidays["facts"]["rows"]] == [
         "Future reviewed national holiday"
     ]
-    assert b"Sunday, 6 Dec 2026" in response.content
+    assert b"Sunday, 6 December 2026" in response.content
     context_builder.assert_called_once()
     provider.assert_not_called()
 

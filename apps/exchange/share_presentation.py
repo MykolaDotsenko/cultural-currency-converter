@@ -81,9 +81,11 @@ def build_conversion_share_card(snapshot: ConversionShareSnapshot) -> Conversion
                 "Banks, cards and exchange offices use their own rates and may add fees."
             )
 
-    effective_date_label = date_format(snapshot.effective_date, "j M Y")
+    effective_date_label = date_format(snapshot.effective_date, "SHORT_DATE_FORMAT")
     requested_date_label = (
-        date_format(snapshot.requested_date, "j M Y") if snapshot.requested_date is not None else ""
+        date_format(snapshot.requested_date, "SHORT_DATE_FORMAT")
+        if snapshot.requested_date is not None
+        else ""
     )
     fetched_at_label = moment_text(snapshot.fetched_at)
     title = _("%(input_text)s → %(output_text)s · Cultural Currency") % {

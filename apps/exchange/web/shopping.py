@@ -78,7 +78,7 @@ def _product_component(identity: ProductIdentity) -> dict[str, object]:
         "categories": identity.categories,
         "source_name": identity.source_name,
         "source_url": identity.source_url,
-        "retrieved_at": date_format(identity.retrieved_at, "j M Y"),
+        "retrieved_at": date_format(identity.retrieved_at, "SHORT_DATE_FORMAT"),
     }
 
 
@@ -102,7 +102,7 @@ def _public_price_component(item: PublicPriceObservation) -> dict[str, object]:
     return {
         "amount": format(item.amount, "f"),
         "currency": item.currency,
-        "observed_at": date_format(item.observed_at, "j M Y"),
+        "observed_at": date_format(item.observed_at, "SHORT_DATE_FORMAT"),
         "country_code": item.country_code,
         "location": item.location_label,
         "discounted": item.discounted,
@@ -331,7 +331,7 @@ def shopping_calculation_view(
                     estimate.fx_markup_cost,
                     minor_units=home_currency.minor_units,
                 ),
-                "effective_date": date_format(conversion.quote.effective_date, "j M Y"),
+                "effective_date": date_format(conversion.quote.effective_date, "SHORT_DATE_FORMAT"),
                 "providers": (
                     ", ".join(key.upper() for key in conversion.quote.provider_keys)
                     or _("Provider attribution unavailable")

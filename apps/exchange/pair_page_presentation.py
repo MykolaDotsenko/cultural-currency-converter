@@ -68,7 +68,7 @@ def _rate_component(pair: CurrencyPair, rate: PairRate) -> dict[str, object]:
     exact = rate.quote is not None
     line = f"1 {pair.base.code} = {shorten_rate(rate.rate)} {pair.quote.code}"
     if rate.quote is not None:
-        day = date_format(rate.quote.effective_date, "j M Y")
+        day = date_format(rate.quote.effective_date, "SHORT_DATE_FORMAT")
         when = _("the rate of %(day)s") % {"day": day}
         source = ", ".join(key.upper() for key in rate.quote.provider_keys)
     else:

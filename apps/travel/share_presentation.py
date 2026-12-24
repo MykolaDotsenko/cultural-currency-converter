@@ -73,7 +73,7 @@ def build_scenario_share_card(snapshot: ScenarioShareSnapshot) -> ScenarioShareC
         status_label = _("Last rate we had") if snapshot.stale else _("Reference rate")
         trust_note = _("Banks, cards and exchange offices use their own rates and may add fees.")
 
-    effective_date_label = date_format(snapshot.effective_date, "j M Y")
+    effective_date_label = date_format(snapshot.effective_date, "SHORT_DATE_FORMAT")
     fetched_at_label = moment_text(snapshot.fetched_at)
     title = _("%(scope_label)s · %(kind_label)s · Cultural Currency") % {
         "scope_label": scope_label,

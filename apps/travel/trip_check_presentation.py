@@ -56,7 +56,7 @@ _NUMBER_WORDS = (
 
 
 def _day(value: date) -> str:
-    return date_format(value, "j M Y")
+    return date_format(value, "SHORT_DATE_FORMAT")
 
 
 def _amount(value: Decimal, minor_units: int) -> str:

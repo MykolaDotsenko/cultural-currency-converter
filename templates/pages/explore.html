@@ -247,7 +247,7 @@
                     <p class="qa-saved-row__meta">
                       {% translate "How to pay and what things cost" %}
                       {% if destination.latest_price_observed_at %}
-                        {% blocktranslate trimmed with latest_price_observed_at=destination.latest_price_observed_at|date:"j M Y" %}
+                        {% blocktranslate trimmed with latest_price_observed_at=destination.latest_price_observed_at|date:"SHORT_DATE_FORMAT" %}
                           · prices from {{ latest_price_observed_at }}
                         {% endblocktranslate %}
                       {% endif %}
@@ -299,7 +299,7 @@
           {% include "components/product_state.html" with state="empty" label=_("Nothing here yet") title=_("No places have been checked yet.") detail=_("We show a place only once its prices or payment advice have a source.") action_href=converter_url action_label=_("Open converter") %}
         {% endif %}
         <p class="qa-saved-state__privacy">
-          {% blocktranslate trimmed with explore_as_of=explore_as_of|date:"j M Y" %}
+          {% blocktranslate trimmed with explore_as_of=explore_as_of|date:"SHORT_DATE_FORMAT" %}
             As of {{ explore_as_of }}. A city price is an example from that city, not an average for the country.
           {% endblocktranslate %}
         </p>
@@ -424,7 +424,7 @@
                           {% if item.currency_codes %}{{ item.currency_codes|join:" · " }}{% endif %}
                           {% if item.reviewed_on %}
                             {% if item.currency_codes %}·{% endif %}
-                            {% blocktranslate trimmed with reviewed_on=item.reviewed_on|date:"j M Y" %}
+                            {% blocktranslate trimmed with reviewed_on=item.reviewed_on|date:"SHORT_DATE_FORMAT" %}
                               checked {{ reviewed_on }}
                             {% endblocktranslate %}
                           {% endif %}
@@ -432,14 +432,12 @@
                         <h4>{{ item.title }}</h4>
                         <p>{{ item.summary }}</p>
                         <details class="qa-saved-state__privacy qa-explore-evidence">
-                          <summary>
-                            {{ item.evidence|length|sources_text }}
-                          </summary>
+                          <summary>{{ item.evidence|length|sources_text }}</summary>
                           <ul>
                             {% for source in item.evidence %}
                               <li>
                                 <a href="{{ source.source_url }}">{{ source.source_name }}</a>
-                                {% if source.evidence_date %}<span>{{ source.evidence_date|date:"j M Y" }}</span>{% endif %}
+                                {% if source.evidence_date %}<span>{{ source.evidence_date|date:"SHORT_DATE_FORMAT" }}</span>{% endif %}
                               </li>
                             {% endfor %}
                           </ul>

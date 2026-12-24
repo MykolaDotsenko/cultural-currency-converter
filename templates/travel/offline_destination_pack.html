@@ -1,6 +1,7 @@
 {% load country_names counts i18n money %}
+{% get_current_language as page_language %}
 <!DOCTYPE html>
-<html lang="en"
+<html lang="{{ page_language }}"
       data-offline-pack-version="{{ pack.schema_version }}"
       {% if pwa_snapshot %}data-offline-snapshot-revision="{{ snapshot_revision }}"{% endif %}>
   <head>
@@ -120,7 +121,7 @@
             {% endblocktranslate %}
           </p>
           <p>
-            {% blocktranslate trimmed with effective_date=pack.fx_reference.effective_date|date:"j M Y" %}
+            {% blocktranslate trimmed with effective_date=pack.fx_reference.effective_date|date:"SHORT_DATE_FORMAT" %}
               Effective {{ effective_date }}
             {% endblocktranslate %}
             {% if pack.fx_reference.provider_keys %}
@@ -133,8 +134,8 @@
             {% if pack.fx_reference.stale_when_saved %}
               {% translate "Marked stale when stored ·" %}
             {% endif %}
-            {% blocktranslate trimmed with fetched_at=pack.fx_reference.fetched_at|date:"j M Y, H:i T" %}
-              fetched {{ fetched_at }}
+            {% blocktranslate trimmed with fetched_at=pack.fx_reference.fetched_at|date:"SHORT_DATETIME_FORMAT" %}
+              fetched {{ fetched_at }} UTC
             {% endblocktranslate %}
           </p>
         </section>
@@ -243,16 +244,16 @@
         <p class="eyebrow">{% translate "Your trip" %}</p>
         <h2 id="scope-title">{{ pack.destination_label }}</h2>
         <p>
-          {% blocktranslate trimmed with generated_at=pack.generated_at|date:"j M Y, H:i T" context_as_of=pack.context_as_of|date:"j M Y" %}
-            Made on {{ generated_at }} with the prices known on {{ context_as_of }}.
+          {% blocktranslate trimmed with generated_at=pack.generated_at|date:"SHORT_DATETIME_FORMAT" context_as_of=pack.context_as_of|date:"SHORT_DATE_FORMAT" %}
+            Made on {{ generated_at }} UTC with the prices known on {{ context_as_of }}.
           {% endblocktranslate %}
         </p>
         {% if pack.travel_start_date %}
           <p>
-            {% blocktranslate trimmed with travel_start_date=pack.travel_start_date|date:"j M Y" %}
+            {% blocktranslate trimmed with travel_start_date=pack.travel_start_date|date:"SHORT_DATE_FORMAT" %}
               You travel {{ travel_start_date }}
             {% endblocktranslate %}
-            {% if pack.travel_end_date %}→ {{ pack.travel_end_date|date:"j M Y" }}{% endif %}
+            {% if pack.travel_end_date %}→ {{ pack.travel_end_date|date:"SHORT_DATE_FORMAT" }}{% endif %}
             {% if pack.duration_days %}
               {% blocktranslate trimmed with duration_days=pack.duration_days|days_text %}
                 · {{ duration_days }}
@@ -284,7 +285,7 @@
                   {% if item.detail %}<br>{{ item.detail }}{% endif %}
                 </p>
                 <p class="source">
-                  {% blocktranslate trimmed with observed_at=item.observed_at|date:"j M Y" %}Seen {{ observed_at }}:{% endblocktranslate %} <a href="{{ item.source_url }}" rel="noreferrer noopener">{{ item.source_name }}</a>
+                  {% blocktranslate trimmed with observed_at=item.observed_at|date:"SHORT_DATE_FORMAT" %}Seen {{ observed_at }}:{% endblocktranslate %} <a href="{{ item.source_url }}" rel="noreferrer noopener">{{ item.source_name }}</a>
                 </p>
               </article>
             {% endfor %}
@@ -332,7 +333,7 @@
                 </div>
               {% endif %}
               <p class="source">
-                {% blocktranslate trimmed with verified_at=payment.verified_at|date:"j M Y" %}
+                {% blocktranslate trimmed with verified_at=payment.verified_at|date:"SHORT_DATE_FORMAT" %}
                   Verified {{ verified_at }} · source:
                 {% endblocktranslate %}
                 <a href="{{ payment.source_url }}"

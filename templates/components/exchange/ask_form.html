@@ -13,7 +13,7 @@
            required
            autocomplete="off"
            enterkeyhint="go"
-           placeholder="{{ placeholder|default:_('Do I need cash in Kyoto?') }}"
+           placeholder="{{ placeholder|default:_("Do I need cash in Kyoto?") }}"
            value="{{ form.question.value|default_if_none:'' }}"
            {% if form.question.errors %}aria-invalid="true" aria-describedby="ask-error"{% endif %}>
     <button class="qa-secondary-button" type="submit">{% translate "Ask" %}</button>

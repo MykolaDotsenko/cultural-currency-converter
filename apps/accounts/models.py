@@ -5,7 +5,6 @@ from uuid import uuid4
 from django.conf import settings
 from django.db import models
 from django.db.models.functions import Lower
-from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
 
@@ -70,10 +69,9 @@ class VerifiedRecoveryEmail(models.Model):
 
     def __str__(self) -> str:
         # Keep addresses out of admin/log reprs.
-        return _("User %(user_id)s: recovery email %(pending)s") % {
-            "user_id": self.user_id,
-            "pending": "verified" if self.is_verified else "pending",
-        }
+        return (
+            f"User {self.user_id}: recovery email {'verified' if self.is_verified else 'pending'}"
+        )
 
 
 class AccountPreferences(models.Model):
@@ -109,18 +107,11 @@ class AccountPreferences(models.Model):
 
     def __str__(self) -> str:
         home = self.home_currency_id or "unset"
-        return _(
-            "%(user_id)s: recent_history=%(sync_recent_history)s, home=%(home)s, "
-            "language=%(preferred_language)s, detail=%(answer_detail)s, "
-            "travel_style=%(travel_style)s"
-        ) % {
-            "user_id": self.user_id,
-            "sync_recent_history": self.sync_recent_history,
-            "home": home,
-            "preferred_language": self.preferred_language,
-            "answer_detail": self.answer_detail,
-            "travel_style": self.travel_style,
-        }
+        return (
+            f"{self.user_id}: recent_history={self.sync_recent_history}, home={home}, "
+            f"language={self.preferred_language}, detail={self.answer_detail}, "
+            f"travel_style={self.travel_style}"
+        )
 
 
 class PaymentFeeProfile(models.Model):

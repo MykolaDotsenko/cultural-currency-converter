@@ -341,7 +341,9 @@ def payment_estimate_view(request: HttpRequest) -> HttpResponse:
                                 estimate.destination_fixed_fee,
                                 minor_units=destination_currency.minor_units,
                             ),
-                            "effective_date": date_format(snapshot.effective_date, "j M Y"),
+                            "effective_date": date_format(
+                                snapshot.effective_date, "SHORT_DATE_FORMAT"
+                            ),
                             "provider": (
                                 ", ".join(key.upper() for key in snapshot.provider_keys)
                                 or _("Provider attribution unavailable")
@@ -368,7 +370,7 @@ def payment_estimate_view(request: HttpRequest) -> HttpResponse:
                             snapshot.output_amount,
                             minor_units=destination_currency.minor_units,
                         ),
-                        "effective_date": date_format(snapshot.effective_date, "j M Y"),
+                        "effective_date": date_format(snapshot.effective_date, "SHORT_DATE_FORMAT"),
                         "provider": (
                             ", ".join(key.upper() for key in snapshot.provider_keys)
                             or _("Provider attribution unavailable")

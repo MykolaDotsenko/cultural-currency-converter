@@ -147,7 +147,7 @@ def _story(part: StoryPart, moment: StoryMoment) -> CurrencyStory:
         text=local_text(moment.summary),
         year=_year(moment) if part is StoryPart.BEGINNING else "",
         sources=_sources(moment),
-        checked=date_format(moment.verified_at, "j M Y") if moment.verified_at else "",
+        checked=date_format(moment.verified_at, "SHORT_DATE_FORMAT") if moment.verified_at else "",
     )
 
 

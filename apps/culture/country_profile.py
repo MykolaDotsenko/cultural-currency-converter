@@ -140,7 +140,7 @@ def build_country_money_profile_component(profile: CountryMoneyProfile) -> dict[
                 ),
                 "scope": price.scope_label,
                 "is_national": is_national,
-                "observed": date_format(price.observed_at, "j M Y"),
+                "observed": date_format(price.observed_at, "SHORT_DATE_FORMAT"),
                 "source_class": price.source_class.replace("_", " ").capitalize(),
                 "confidence": confidence_text(price.confidence),
                 "source_name": price.source_name,
@@ -164,7 +164,7 @@ def build_country_money_profile_component(profile: CountryMoneyProfile) -> dict[
             ),
             "source_name": profile.payment.source_name,
             "source_url": profile.payment.source_url,
-            "verified": date_format(profile.payment.verified_at, "j M Y"),
+            "verified": date_format(profile.payment.verified_at, "SHORT_DATE_FORMAT"),
         }
 
     economic = None
@@ -199,7 +199,7 @@ def build_country_money_profile_component(profile: CountryMoneyProfile) -> dict[
         "theme": country_theme_key(destination),
         "scene": country_scene_component(destination),
         "photos": country_gallery_components(destination),
-        "as_of": date_format(profile.as_of, "j M Y"),
+        "as_of": date_format(profile.as_of, "SHORT_DATE_FORMAT"),
         "price_groups": build_price_groups(profile.prices),
         "prices": tuple(prices),
         "national_price_count": sum(int(row["is_national"]) for row in prices),

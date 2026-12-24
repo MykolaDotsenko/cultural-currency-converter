@@ -127,11 +127,11 @@ def _side_component(
         "currency_code": side.currency_code,
         "converted_amount": _money_text(side.converted_amount, minor_units=minor_units),
         "rate": shorten_rate(side.conversion.quote.rate),
-        "effective_date": date_format(side.conversion.quote.effective_date, "j M Y"),
+        "effective_date": date_format(side.conversion.quote.effective_date, "SHORT_DATE_FORMAT"),
         "providers": _provider_label(side),
         "stale": side.conversion.stale,
         "context_state": side.destination_state.value,
-        "context_as_of": date_format(side.context_as_of, "j M Y"),
+        "context_as_of": date_format(side.context_as_of, "SHORT_DATE_FORMAT"),
         **actions,
         "budget": {
             "complete": budget.state is BudgetInterpretationState.COMPLETE,
@@ -175,7 +175,7 @@ def _side_component(
                         line.per_person_daily_high,
                         minor_units=minor_units,
                     ),
-                    "observed_at": date_format(line.observed_at, "j M Y"),
+                    "observed_at": date_format(line.observed_at, "SHORT_DATE_FORMAT"),
                     "confidence": confidence_text(line.confidence),
                     "source_class": capfirst(source_quality_text(line.source_class)),
                     "source_name": line.source_name,
@@ -194,7 +194,7 @@ def _side_component(
                 "dcc_warning": local_text(payment.dcc_warning),
                 "source_name": payment.source_name,
                 "source_url": payment.source_url,
-                "verified_at": date_format(payment.verified_at, "j M Y"),
+                "verified_at": date_format(payment.verified_at, "SHORT_DATE_FORMAT"),
             }
             if payment is not None
             else None

@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load data_text i18n %}
 {% if explanation_error %}
   <section class="qa-inline-alert qa-inline-alert--error"
            role="alert"
@@ -23,23 +23,24 @@
         · {{ explanation.surface_label }}
       </p>
       <p class="qa-field__message">{{ explanation.question }}</p>
-      <h3 id="contextual-explanation-title">{{ explanation.result.short_answer.text }}</h3>
+      <h3 id="contextual-explanation-title"
+          lang="{{ explanation.result.short_answer.text|text_language }}">{{ explanation.result.short_answer.text }}</h3>
     </div>
     <div>
       <p class="qa-foundation-kicker">{% translate "What matters most" %}</p>
       <ul class="qa-ai-explanation__bullets">
         {% for factor in explanation.result.key_factors %}
-          <li>{{ factor.text }}</li>
+          <li lang="{{ factor.text|text_language }}">{{ factor.text }}</li>
         {% endfor %}
       </ul>
     </div>
     <div>
       <p class="qa-foundation-kicker">{% translate "Keep in mind" %}</p>
-      <p>{{ explanation.result.watch_out_for.text }}</p>
+      <p lang="{{ explanation.result.watch_out_for.text|text_language }}">{{ explanation.result.watch_out_for.text }}</p>
     </div>
     <div>
       <p class="qa-foundation-kicker">{% translate "Where the numbers come from" %}</p>
-      <p>{{ explanation.result.next_step.text }}</p>
+      <p lang="{{ explanation.result.next_step.text|text_language }}">{{ explanation.result.next_step.text }}</p>
     </div>
     {% if explanation.facts_used %}
       <details class="qa-source-details qa-ai-explanation__facts">
@@ -51,7 +52,7 @@
         <ul class="qa-ai-explanation__fact-list">
           {% for fact in explanation.facts_used %}
             <li>
-              <span>{{ fact.statement }}</span>
+              <span lang="{{ fact.statement|text_language }}">{{ fact.statement }}</span>
             </li>
           {% endfor %}
         </ul>
@@ -61,6 +62,10 @@
     <p class="qa-ai-explanation__meta">
       {{ explanation.result.source_label }}.
       {% if not explanation.result.generated %}
+        {% get_current_language as page_language %}
+        {% if page_language != "en" %}
+          {% translate "The facts above are recorded in English." %}
+        {% endif %}
         {% translate "Live AI is unavailable; the result above is unchanged." %}
         {% if is_htmx_fragment %}
           {% translate "Choose the same question again to retry." %}

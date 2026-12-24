@@ -90,7 +90,7 @@ def _guide(
         )
         or (f"Currency: {currency_name}",),
         footnote=_("Prices seen by %(date_format)s. %(BRAND)s")
-        % {"date_format": date_format(seen, "j M Y"), "BRAND": _BRAND}
+        % {"date_format": date_format(seen, "SHORT_DATE_FORMAT"), "BRAND": _BRAND}
         if seen
         else _BRAND,
         currency_code=currency_code,

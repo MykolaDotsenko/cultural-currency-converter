@@ -209,12 +209,12 @@ def build_result_component(
             )
 
     requested_date = (
-        date_format(result.quote.requested_date, "j M Y")
+        date_format(result.quote.requested_date, "SHORT_DATE_FORMAT")
         if result.quote.requested_date is not None
         else None
     )
     effective_date = (
-        date_format(result.quote.effective_date, "j M Y")
+        date_format(result.quote.effective_date, "SHORT_DATE_FORMAT")
         if historical or not same_currency
         else None
     )

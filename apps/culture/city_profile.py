@@ -152,7 +152,7 @@ def _profile_price_component(price: TypicalPriceContext) -> dict[str, object]:
         "price_text": price_text,
         "scope": price.scope_label,
         "is_city_scope": bool(price.city_slug),
-        "observed": date_format(price.observed_at, "j M Y"),
+        "observed": date_format(price.observed_at, "SHORT_DATE_FORMAT"),
         "source_class": price.source_class.replace("_", " ").capitalize(),
         "confidence": confidence_text(price.confidence),
         "source_name": price.source_name,
@@ -187,7 +187,7 @@ def build_city_money_profile_component(profile: CityMoneyProfile) -> dict[str, o
             "rows": tuple({"label": label, "text": text} for label, text in rows if text.strip()),
             "source_name": profile.payment.source_name,
             "source_url": profile.payment.source_url,
-            "verified": date_format(profile.payment.verified_at, "j M Y"),
+            "verified": date_format(profile.payment.verified_at, "SHORT_DATE_FORMAT"),
         }
 
     economic = None
@@ -228,9 +228,11 @@ def build_city_money_profile_component(profile: CityMoneyProfile) -> dict[str, o
         "direct_price_count": profile.direct_price_count,
         "national_fallback_count": profile.national_fallback_count,
         "has_national_fallback": profile.has_national_fallback,
-        "earliest_price_observed": date_format(profile.earliest_price_observed_at, "j M Y"),
-        "latest_price_observed": date_format(profile.latest_price_observed_at, "j M Y"),
-        "as_of": date_format(profile.as_of, "j M Y"),
+        "earliest_price_observed": date_format(
+            profile.earliest_price_observed_at, "SHORT_DATE_FORMAT"
+        ),
+        "latest_price_observed": date_format(profile.latest_price_observed_at, "SHORT_DATE_FORMAT"),
+        "as_of": date_format(profile.as_of, "SHORT_DATE_FORMAT"),
         "converter_url": f"{reverse('converter')}?{urlencode(converter_params)}",
         "budget_url": f"{reverse('destination_mode')}?{urlencode(plan_params)}",
         "compare_url": f"{reverse('destination_comparison')}?{urlencode(compare_params)}",

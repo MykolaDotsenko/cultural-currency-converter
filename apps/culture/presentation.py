@@ -73,7 +73,7 @@ def economic_metric_component(metric) -> dict[str, object]:
         "label": label,
         "value_text": value_text,
         "interpretation": interpretation,
-        "period": date_format(metric.period_start, "M Y")
+        "period": date_format(metric.period_start, "YEAR_MONTH_FORMAT")
         if metric.frequency == "monthly"
         else date_format(metric.period_start, "Y"),
         "status": str(EconomicObservationStatus(metric.observation_status).label),
@@ -132,7 +132,7 @@ def build_destination_context_component(
             ),
             "equivalent_text": purchase_count_text(price.equivalent),
             "scope": price.scope_label,
-            "observed": date_format(price.observed_at, "M Y"),
+            "observed": date_format(price.observed_at, "YEAR_MONTH_FORMAT"),
             "source_class": price.source_class.replace("_", " ").capitalize(),
             "confidence": confidence_text(price.confidence),
             "source_name": price.source_name,
@@ -178,14 +178,14 @@ def build_destination_context_component(
             "rows": [row for row in rows if row["text"].strip()],
             "source_name": context.payment.source_name,
             "source_url": context.payment.source_url,
-            "verified": date_format(context.payment.verified_at, "j M Y"),
+            "verified": date_format(context.payment.verified_at, "SHORT_DATE_FORMAT"),
         }
 
     return {
         "country_code": context.country_code,
         "country_name": context.country_name,
         "has_content": context.has_content,
-        "as_of": date_format(context.as_of, "j M Y"),
+        "as_of": date_format(context.as_of, "SHORT_DATE_FORMAT"),
         "price_count": len(prices),
         "payment_verified": payment["verified"] if payment is not None else "",
         "hero_image": hero_image,

@@ -99,7 +99,7 @@ def _price_line(
         ),
         price=f"{low}\u2013{high} {place.currency}" if high else f"{low} {place.currency}",
         scope=price.city or _("Whole country"),
-        observed=date_format(price.observed_at, "M Y"),
+        observed=date_format(price.observed_at, "YEAR_MONTH_FORMAT"),
         source_name=price.source_name,
         source_url=price.source_url,
     )
@@ -111,10 +111,12 @@ def _dates_line(places: tuple[SharedPlace, ...]) -> str:
         return _("The same currency everywhere, so nothing is exchanged")
     first, last = min(exchanged), max(exchanged)
     if first == last:
-        return _("Rates of %(date_format)s") % {"date_format": date_format(first, "j M Y")}
+        return _("Rates of %(date_format)s") % {
+            "date_format": date_format(first, "SHORT_DATE_FORMAT")
+        }
     return _("Rates of %(date_format)s to %(date_format_2)s") % {
-        "date_format": date_format(first, "j M Y"),
-        "date_format_2": date_format(last, "j M Y"),
+        "date_format": date_format(first, "SHORT_DATE_FORMAT"),
+        "date_format_2": date_format(last, "SHORT_DATE_FORMAT"),
     }
 
 
@@ -141,7 +143,7 @@ def build_places_share_card(snapshot: PlacesShareSnapshot) -> PlacesShareCard:
                     if same
                     else f"1 {snapshot.currency} = {shorten_rate(place.rate)} {place.currency}"
                 ),
-                rate_date="" if same else date_format(place.effective_date, "j M Y"),
+                rate_date="" if same else date_format(place.effective_date, "SHORT_DATE_FORMAT"),
                 providers=", ".join(key.upper() for key in place.provider_keys),
                 stale=place.stale,
                 prices=tuple(line for line in lines if line is not None),

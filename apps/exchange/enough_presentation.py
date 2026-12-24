@@ -238,7 +238,7 @@ def build_enough_component(
         if same_money
         else {
             "pair": _("%(code)s to %(code_2)s") % {"code": home.code, "code_2": there.code},
-            "date": date_format(quote.effective_date, "j M Y"),
+            "date": date_format(quote.effective_date, "SHORT_DATE_FORMAT"),
             "source": ", ".join(key.upper() for key in quote.provider_keys),
         },
         "stale": stale,

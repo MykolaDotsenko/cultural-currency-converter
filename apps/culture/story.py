@@ -287,17 +287,17 @@ def _moment_chapter(moment: StoryMoment) -> StoryChapter:
                 source_kind=moment.get_source_kind_display(),
                 external_id=moment.external_id,
                 published_label=(
-                    date_format(moment.source_published_at, "j M Y")
+                    date_format(moment.source_published_at, "SHORT_DATE_FORMAT")
                     if moment.source_published_at is not None
                     else ""
                 ),
                 retrieved_label=(
-                    date_format(moment.source_retrieved_at, "j M Y")
+                    date_format(moment.source_retrieved_at, "SHORT_DATE_FORMAT")
                     if moment.source_retrieved_at is not None
                     else ""
                 ),
                 verified_label=(
-                    date_format(moment.verified_at, "j M Y")
+                    date_format(moment.verified_at, "SHORT_DATE_FORMAT")
                     if moment.verified_at is not None
                     else ""
                 ),
@@ -318,7 +318,9 @@ def _moment_chapter(moment: StoryMoment) -> StoryChapter:
 def _range_text(start: date | None, end: date | None) -> str:
     if start and end:
         if start == end:
-            return _(" on %(date_format)s") % {"date_format": date_format(start, "j M Y")}
+            return _(" on %(date_format)s") % {
+                "date_format": date_format(start, "SHORT_DATE_FORMAT")
+            }
         return _(" from %(date_format)s until %(date_format_2)s") % {
             "date_format": date_format(start, "j E Y"),
             "date_format_2": date_format(end, "j E Y"),
@@ -349,7 +351,7 @@ def _format_temporal_date(value: date, *, precision: str) -> str:
         return date_format(value, "F Y")
     if precision == StoryDatePrecision.ERA:
         return str(value.year)
-    return date_format(value, "j M Y")
+    return date_format(value, "SHORT_DATE_FORMAT")
 
 
 def _temporal_scope(

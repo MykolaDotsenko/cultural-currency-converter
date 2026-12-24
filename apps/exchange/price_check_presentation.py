@@ -213,10 +213,10 @@ def build_price_check(
         else {
             "name": price.source_name,
             "url": price.source_url,
-            "observed": date_format(price.observed_at, "j M Y"),
+            "observed": date_format(price.observed_at, "SHORT_DATE_FORMAT"),
         },
         "rate": {
-            "date": date_format(quote.effective_date, "j M Y"),
+            "date": date_format(quote.effective_date, "SHORT_DATE_FORMAT"),
             "source": ", ".join(key.upper() for key in quote.provider_keys),
         }
         if at_home and quote is not None

@@ -70,7 +70,7 @@
             {% else %}
               <span>{% translate "· Duration not specified" %}</span>
             {% endif %}
-            <span>· {{ item.recorded_at|date:"j M Y, H:i" }}</span>
+            <span>· {{ item.recorded_at|date:"SHORT_DATETIME_FORMAT" }}</span>
             {% if item.category_snapshot %}
               <ul>
                 {% for category in item.category_snapshot %}

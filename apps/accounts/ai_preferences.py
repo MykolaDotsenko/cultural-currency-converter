@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from django.db import DatabaseError
 
@@ -10,6 +10,7 @@ from apps.accounts.models import (
     PreferredLanguage,
     TravelStyle,
 )
+from apps.common.language import page_language
 
 
 @dataclass(frozen=True, slots=True)
@@ -48,6 +49,13 @@ class ExplanationPreferences:
 
 
 def explanation_preferences(user) -> ExplanationPreferences:
+    """How this person wants answers written. On a translated page the page decides the language."""
+
+    chosen = _stored_preferences(user)
+    return chosen if page_language() == "en" else replace(chosen, locale=page_language())
+
+
+def _stored_preferences(user) -> ExplanationPreferences:
     if not getattr(user, "is_authenticated", False):
         return ExplanationPreferences()
 

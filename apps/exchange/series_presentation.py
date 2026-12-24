@@ -97,13 +97,13 @@ def build_then_now_component(
         "base_currency": historical.quote.base_currency,
         "quote_currency": historical.quote.quote_currency,
         "then": {
-            "date_label": date_format(historical.quote.effective_date, "j M Y"),
+            "date_label": date_format(historical.quote.effective_date, "SHORT_DATE_FORMAT"),
             "output_amount": historical_output,
             "rate": _rate_text(historical.quote.rate),
             "providers": ", ".join(key.upper() for key in historical.quote.provider_keys),
         },
         "latest": {
-            "date_label": date_format(latest.quote.effective_date, "j M Y"),
+            "date_label": date_format(latest.quote.effective_date, "SHORT_DATE_FORMAT"),
             "output_amount": latest_output,
             "rate": _rate_text(latest.quote.rate),
             "providers": ", ".join(key.upper() for key in latest.quote.provider_keys),
@@ -134,7 +134,7 @@ def _timeline_landmarks(points, selected_date) -> list[dict[str, object]]:
             {
                 "label": " · ".join(roles),
                 "date": point.observation_date,
-                "date_label": date_format(point.observation_date, "j M Y"),
+                "date_label": date_format(point.observation_date, "SHORT_DATE_FORMAT"),
                 "date_iso": point.observation_date.isoformat(),
                 "rate": _rate_text(point.rate),
                 "selected": point.observation_date == selected_date,
@@ -161,7 +161,7 @@ def build_rate_series_component(
     points = [
         {
             "date": point.observation_date,
-            "date_label": date_format(point.observation_date, "j M Y"),
+            "date_label": date_format(point.observation_date, "SHORT_DATE_FORMAT"),
             "date_iso": point.observation_date.isoformat(),
             "rate": _rate_text(point.rate),
             "selected": point.observation_date == selected_date,
@@ -225,8 +225,10 @@ def build_rate_series_component(
             )
             % {
                 "len": len(series.points),
-                "date_format": date_format(series.points[0].observation_date, "j M Y"),
-                "date_format_2": date_format(series.points[-1].observation_date, "j M Y"),
+                "date_format": date_format(series.points[0].observation_date, "SHORT_DATE_FORMAT"),
+                "date_format_2": date_format(
+                    series.points[-1].observation_date, "SHORT_DATE_FORMAT"
+                ),
                 "rate_text": _rate_text(minimum.rate),
                 "rate_text_2": _rate_text(maximum.rate),
                 "quote_currency": series.quote_currency,
@@ -241,10 +243,10 @@ def build_rate_series_component(
         "base_currency": series.base_currency,
         "quote_currency": series.quote_currency,
         "selected_date": selected_date,
-        "selected_date_label": date_format(selected_date, "j M Y"),
+        "selected_date_label": date_format(selected_date, "SHORT_DATE_FORMAT"),
         "requested_date": requested_date,
         "requested_date_label": (
-            date_format(requested_date, "j M Y") if requested_date is not None else None
+            date_format(requested_date, "SHORT_DATE_FORMAT") if requested_date is not None else None
         ),
         "period": period,
         "period_links": period_links,
@@ -280,7 +282,7 @@ def build_rate_series_component(
         "historical_replay_url": historical_replay_url,
         "selected_point": (
             {
-                "date_label": date_format(selected_point.observation_date, "j M Y"),
+                "date_label": date_format(selected_point.observation_date, "SHORT_DATE_FORMAT"),
                 "rate": _rate_text(selected_point.rate),
             }
             if selected_point is not None
@@ -288,7 +290,7 @@ def build_rate_series_component(
         ),
         "last_point": (
             {
-                "date_label": date_format(last.observation_date, "j M Y"),
+                "date_label": date_format(last.observation_date, "SHORT_DATE_FORMAT"),
                 "rate": _rate_text(last.rate),
             }
             if last is not None
@@ -296,7 +298,7 @@ def build_rate_series_component(
         ),
         "minimum": (
             {
-                "date_label": date_format(minimum.observation_date, "j M Y"),
+                "date_label": date_format(minimum.observation_date, "SHORT_DATE_FORMAT"),
                 "rate": _rate_text(minimum.rate),
             }
             if minimum is not None
@@ -304,7 +306,7 @@ def build_rate_series_component(
         ),
         "maximum": (
             {
-                "date_label": date_format(maximum.observation_date, "j M Y"),
+                "date_label": date_format(maximum.observation_date, "SHORT_DATE_FORMAT"),
                 "rate": _rate_text(maximum.rate),
             }
             if maximum is not None

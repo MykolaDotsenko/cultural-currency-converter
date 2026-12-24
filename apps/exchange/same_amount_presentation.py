@@ -62,7 +62,7 @@ def _price_line(price: TypicalPriceContext) -> dict[str, str]:
         if high
         else f"{low} {price.currency_code}",
         "scope": price.city or _("Whole country"),
-        "observed": date_format(price.observed_at, "M Y"),
+        "observed": date_format(price.observed_at, "YEAR_MONTH_FORMAT"),
         "confidence": confidence_text(price.confidence).lower(),
         "source_name": price.source_name,
         "source_url": price.source_url,
@@ -100,7 +100,7 @@ def _destination_component(
         "output_amount": _sum_text(conversion.output_amount, minor_units=item.minor_units),
         "rate": shorten_rate(quote.rate),
         "theme": country_theme_key(item.country_code),
-        "effective_date": date_format(quote.effective_date, "j M Y"),
+        "effective_date": date_format(quote.effective_date, "SHORT_DATE_FORMAT"),
         "provider": ", ".join(key.upper() for key in quote.provider_keys) or _("Source not named"),
         "same_currency": quote.base_currency == quote.quote_currency,
         "stale": conversion.stale,
@@ -115,9 +115,9 @@ def _destination_component(
         "payment_source_name": payment.source_name if payment is not None else "",
         "payment_source_url": payment.source_url if payment is not None else "",
         "payment_verified_at": (
-            date_format(payment.verified_at, "j M Y") if payment is not None else ""
+            date_format(payment.verified_at, "SHORT_DATE_FORMAT") if payment is not None else ""
         ),
-        "context_as_of": date_format(item.context.as_of, "j M Y"),
+        "context_as_of": date_format(item.context.as_of, "SHORT_DATE_FORMAT"),
         "converter_url": _converter_url(
             item,
             source_currency_code=source_currency_code,
