@@ -30,6 +30,7 @@ from apps.exchange.domain import (
 from apps.exchange.everyday_value import build_everyday_rows
 from apps.exchange.fee_profiles import fee_profiles_for_pair
 from apps.exchange.forms import RATE_MODE_HISTORICAL, CurrentConversionForm
+from apps.exchange.pair_page import round_sum
 from apps.exchange.presentation import build_converter_context
 from apps.exchange.providers.base import (
     FxProviderError,
@@ -59,7 +60,6 @@ def country_for_currency(currency_code: str, *, preferred: str = "") -> str:
 
 def _loaded_pair_initial(query) -> dict[str, str]:
     initial = _default_initial()
-    initial["amount"] = ""
 
     for side in ("source", "destination"):
         currency_code = str(query.get(f"{side}_currency") or "").upper().strip()
@@ -79,6 +79,9 @@ def _loaded_pair_initial(query) -> dict[str, str]:
             currency__code=currency_code,
         )
         initial[f"{side}_country"] = country_code if associated.exists() else ""
+
+    # A link names a place, not a sum. An empty field would turn the first press into an error.
+    initial["amount"] = format(round_sum(initial["source_currency"]), "f")
 
     destination_country = initial.get("destination_country", "")
     city_slug = str(query.get("destination_city_slug") or "").strip().lower()

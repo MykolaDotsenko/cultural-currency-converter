@@ -310,6 +310,7 @@ def build_trip_check(
     return {
         "scenario": scenario,
         "theme": country_theme_key(country.iso2),
+        "country_code": country.iso2,
         "currency": there.code,
         "place": place,
         "place_short": (

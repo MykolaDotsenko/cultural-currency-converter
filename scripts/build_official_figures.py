@@ -31,7 +31,7 @@ COUNTRIES = {
     "CZ": "CZE", "DE": "DEU", "DK": "DNK", "ES": "ESP", "FI": "FIN", "FR": "FRA",
     "GB": "GBR", "ID": "IDN", "IN": "IND", "IT": "ITA", "JP": "JPN", "KR": "KOR",
     "MX": "MEX", "NL": "NLD", "NO": "NOR", "NZ": "NZL", "PL": "POL", "PT": "PRT",
-    "SE": "SWE", "SG": "SGP", "TH": "THA", "TR": "TUR", "US": "USA", "ZA": "ZAF",
+    "SE": "SWE", "SG": "SGP", "TH": "THA", "TR": "TUR", "UA": "UKR", "US": "USA", "ZA": "ZAF",
 }  # fmt: skip
 
 

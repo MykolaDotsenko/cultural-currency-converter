@@ -31,6 +31,7 @@ const SURFACES = [
   { name: "same-amount", path: "/explore/same-amount/" },
   { name: "city-money-profile", path: "/city/JP/tokyo/" },
   { name: "country-money-guide", path: "/country/JP/" },
+  { name: "country-at-war", path: "/country/UA/" },
   {
     name: "money-culture-story",
     path: "/story/?source_country=FI&source_currency=EUR&destination_country=JP&destination_currency=JPY&selected_date=2026-09-21&historical=0",

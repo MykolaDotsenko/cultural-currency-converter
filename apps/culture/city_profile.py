@@ -12,6 +12,7 @@ from django.utils.formats import date_format
 from apps.countries.models import City, CountryCurrency
 from apps.countries.scene_presentation import city_scene_component
 from apps.countries.theme_profiles import country_theme_key
+from apps.countries.travel_notice import holidays_note
 from apps.culture.calendar import CalendarContext
 from apps.culture.economic import EconomicContext
 from apps.culture.fact_list import build_economic_facts, build_holiday_facts
@@ -218,6 +219,7 @@ def build_city_money_profile_component(profile: CityMoneyProfile) -> dict[str, o
         "economic_facts": build_economic_facts(economic),
         "calendar": calendar,
         "holiday_facts": build_holiday_facts(calendar),
+        "holidays_note": holidays_note(profile.country_code),
         "direct_price_count": profile.direct_price_count,
         "national_fallback_count": profile.national_fallback_count,
         "has_national_fallback": profile.has_national_fallback,

@@ -380,7 +380,12 @@
   --qa-tone-soft: #f2eee7;
 }
 
-/* Countries outside the curated 30-country release keep a stable generic
+[data-country-theme="ua"] {
+  --qa-tone: #66704f;
+  --qa-tone-soft: #eff0e8;
+}
+
+/* Countries outside the curated 31-country release keep a stable generic
    atmosphere instead of receiving an invented country-specific identity. */
 [data-country-theme="atlas-fjord"] {
   --qa-tone: #4f7180;

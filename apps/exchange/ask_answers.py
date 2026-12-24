@@ -13,6 +13,7 @@ from django.utils.formats import date_format
 
 from apps.common.country_text import country_in_sentence
 from apps.common.number_text import plain_amount
+from apps.countries.travel_notice import holidays_note
 from apps.culture.calendar import PublicHolidayContextItem
 from apps.culture.currency_stories import spoken_name, story_url
 from apps.culture.models import CashLevel
@@ -132,7 +133,7 @@ def topic_links(
         About.TIPPING: bool(_tipping(context)),
         About.PRICE: bool(context.prices),
         About.DAY: bool(context.prices),
-        About.HOLIDAYS: context.calendar is not None,
+        About.HOLIDAYS: context.calendar is not None or bool(holidays_note(context.country_code)),
         About.CURRENCY: True,
         About.MACHINES: bool(_machines(context)),
     }
@@ -325,6 +326,8 @@ def _day_text(holiday: PublicHolidayContextItem) -> str:
 
 
 def _holidays(context: DestinationContext) -> dict[str, object]:
+    if note := holidays_note(context.country_code):
+        return {"lead": "No day off right now", "note": note}
     calendar = context.calendar
     if calendar is None:
         return {}

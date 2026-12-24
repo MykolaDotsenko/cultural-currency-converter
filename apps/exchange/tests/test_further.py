@@ -82,6 +82,7 @@ def test_only_like_prices_are_compared_and_the_rest_is_counted():
         LeftOut.OTHER_SOURCE: ("other",),
         LeftOut.OLDER: ("old",),
         LeftOut.NO_RATE: ("abroad",),
+        LeftOut.NOT_SUGGESTED: (),
     }
     assert (group.oldest, group.newest) == (date(2025, 12, 1), date(2026, 12, 1))
 
@@ -235,7 +236,7 @@ def test_countries_are_grouped_by_what_their_source_says(client, priced_places):
 
 def test_every_level_rests_on_a_sentence_about_cash():
     levels = {spec.country_code: spec for spec in _PAYMENT_PROFILES if spec.cash_level}
-    assert len(levels) == 19
+    assert len(levels) == 20
     for spec in levels.values():
         assert spec.cash_level in CashLevel.values
         assert "cash" in f"{spec.summary} {spec.cash_usage}".lower(), spec.country_code

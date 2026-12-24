@@ -513,6 +513,23 @@ creates **no Render Cron Job**, subscription, credentials or billing changes.
 Actual automated freshness is unverified until a real scheduled execution
 and audit trail exist.
 
+## Travel warnings before every release
+
+`apps/countries/travel_notice.py` holds what the product says about a country at war. Open the
+official page it links, compare the wording and update both dates. If the advice has been
+lifted, remove the entry: the warning disappears and the country may be suggested again.
+
+An installation that already runs gets a new country from the ordinary seeds, once:
+
+```bash
+python manage.py seed_reference_data
+python manage.py seed_story_data
+python manage.py seed_destination_context
+python manage.py check_reference_catalog
+```
+
+They create what is missing and do not replace a newer editorial review.
+
 ## Public holidays every autumn
 
 The holidays are a file in the release. A new installation gets them, together with the

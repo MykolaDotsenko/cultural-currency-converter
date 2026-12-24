@@ -12,7 +12,7 @@ from apps.culture.trip_in_year import build_trip_in_year, suggested_year
 from apps.culture.trip_in_year_presentation import country_using, trip_in_year_link
 
 # The Federal Reserve publishes no yearly rate for these three.
-_WITHOUT_RATES = {"CZ", "PL", "TR"}
+_WITHOUT_RATES = {"CZ", "PL", "TR", "UA"}
 
 
 @pytest.fixture(autouse=True)

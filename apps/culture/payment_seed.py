@@ -582,6 +582,25 @@ _PAYMENT_PROFILES: tuple[_PaymentSpec, ...] = (
         ),
         verified_at=_VERIFIED_DEC_23,
     ),
+    _PaymentSpec(
+        country_code="UA",
+        cash_level="some",
+        summary=(
+            "Bank cards are widely used in Ukrainian cities, but keep enough hryvnia in cash: "
+            "during power cuts card terminals may not work."
+        ),
+        cash_usage=(
+            "US dollars and euros are the easiest to exchange. Use an official exchange booth and "
+            "keep the receipt: you need it to change money back when you leave."
+        ),
+        atm_notes=(
+            "Cash machines may be empty or stop during a power cut, and some bank cards may not be "
+            "accepted. Do not let your card out of your sight, because card copying is common."
+        ),
+        source_name="UK Foreign, Commonwealth & Development Office",
+        source_url="https://www.gov.uk/foreign-travel-advice/ukraine/safety-and-security",
+        verified_at=_VERIFIED_DEC_23,
+    ),
 )
 
 PAYMENT_PROFILE_COUNTRIES = frozenset(spec.country_code for spec in _PAYMENT_PROFILES)

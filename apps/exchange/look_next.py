@@ -13,6 +13,7 @@ from decimal import Decimal
 from enum import StrEnum
 
 from apps.countries.city_positions import distance_km
+from apps.countries.travel_notice import may_be_suggested
 from apps.culture.models import TypicalPriceCategory
 from apps.culture.services import TypicalPriceContext
 from apps.exchange.usual_day import MoneyRange
@@ -112,7 +113,12 @@ def suggest_places(
         return (km := distance(option)) is not None and km <= NEAR_KM
 
     left = sorted(
-        (item for item in options if item.country_code not in {here.country_code, home_country}),
+        (
+            item
+            for item in options
+            if item.country_code not in {here.country_code, home_country}
+            and may_be_suggested(item.country_code)
+        ),
         key=order,
     )
     chosen: list[Suggestion] = []

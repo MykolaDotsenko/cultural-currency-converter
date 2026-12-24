@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load engraving vite %}
+{% load engraving travel_notices vite %}
 {% block title %}
   {% if answer %}{{ answer.question }} · Cultural Currency{% elif refusal %}{{ refusal.title }} · Cultural Currency{% else %}Ask about money in a place · Cultural Currency{% endif %}
 {% endblock %}
@@ -34,6 +34,7 @@
           {% endif %}
         </header>
         <div class="qa-ask__body">
+          {% travel_notice place.country_code %}
           {% for line in answer.lines %}<p>{{ line }}</p>{% endfor %}
           {% if answer.rows %}
             <dl class="qa-ask__rows">

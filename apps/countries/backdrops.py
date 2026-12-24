@@ -309,6 +309,15 @@ _BACKDROPS: tuple[CountryBackdrop, ...] = (
         licence="CC BY-SA 4.0",
         source_url=_commons("Cape Town Table Mountain 10.jpg"),
     ),
+    CountryBackdrop(
+        country_code="UA",
+        landmark="Kyiv Pechersk Lavra",
+        slug="kyiv-pechersk-lavra",
+        city_slug="kyiv",
+        creator="Ввласенко",
+        licence="CC BY 4.0",
+        source_url=_commons("Kyiv Pechersk Lavra - View from the Dnieper River.jpg"),
+    ),
 )
 
 COUNTRY_BACKDROPS: dict[str, CountryBackdrop] = {item.country_code: item for item in _BACKDROPS}

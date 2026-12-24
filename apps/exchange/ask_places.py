@@ -42,6 +42,8 @@ CITY_NAMES: Mapping[str, tuple[str, str]] = {
     "zurich": ("CH", "zurich"),
     "bangkok": ("TH", "bangkok"),
     "istanbul": ("TR", "istanbul"),
+    "kyiv": ("UA", "kyiv"),
+    "kiev": ("UA", "kyiv"),
     "dubai": ("AE", "dubai"),
     "london": ("GB", "london"),
     "new york": ("US", "new-york"),
@@ -76,6 +78,7 @@ OTHER_PLACES: Mapping[str, tuple[str, ...]] = {
     "SE": ("gothenburg", "malmo", "kiruna"),
     "TH": ("phuket", "chiang mai", "krabi", "pattaya", "koh samui"),
     "TR": ("ankara", "antalya", "cappadocia", "izmir", "bodrum"),
+    "UA": ("lviv", "odesa", "odessa", "kharkiv", "dnipro", "chernivtsi", "uzhhorod"),
     "US": (
         "los angeles",
         "san francisco",
@@ -119,6 +122,7 @@ COUNTRY_NAMES: Mapping[str, tuple[str, ...]] = {
     "SG": (),
     "TH": ("thailand",),
     "TR": ("turkiye", "turkey"),
+    "UA": ("ukraine",),
     "US": ("united states", "usa", "america", "the states"),
     "ZA": ("south africa",),
 }
@@ -152,6 +156,7 @@ PEOPLE_NAMES: Mapping[str, tuple[str, ...]] = {
     "SG": ("singaporean",),
     "TH": ("thai",),
     "TR": ("turkish",),
+    "UA": ("ukrainian",),
     "US": ("american",),
     "ZA": ("south african",),
 }
@@ -175,6 +180,7 @@ CURRENCY_NAMES: Mapping[str, tuple[str, ...]] = {
     "SEK": ("krona", "kronor", "swedish crowns"),
     "THB": ("baht", "bahts"),
     "TRY": ("lira", "liras"),
+    "UAH": ("hryvnia", "hryvnias", "hryvna", "hryven", "grivna"),
     "ZAR": ("rand",),
 }
 # Words that several countries share. The place decides, and then the first one listed.
@@ -189,6 +195,7 @@ SYMBOLS: Mapping[str, str] = {
     "\u20a9": "KRW",
     "\u0e3f": "THB",
     "\u20ba": "TRY",
+    "\u20b4": "UAH",
     "\u20b9": "INR",
     "us$": "USD",
     "r$": "BRL",

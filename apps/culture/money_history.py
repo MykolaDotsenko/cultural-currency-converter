@@ -424,6 +424,27 @@ _COUNTRIES = (
         ),
     ),
     MoneyCountry(
+        "UA",
+        "Ukraine",
+        (
+            CurrencyEra(
+                "UAH",
+                "hryvnia",
+                "hryvnias",
+                "₴{}",
+                1997,
+                None,
+                sample_amount=100,
+                note=(
+                    "The hryvnia replaced the karbovanets in September 1996: 100 000 karbovanets "
+                    "became 1 hryvnia. We start with its first full year."
+                ),
+                source_label="National Bank of Ukraine",
+                source_url="https://bank.gov.ua/en/uah/uah-history",
+            ),
+        ),
+    ),
+    MoneyCountry(
         "CZ",
         "Czechia",
         (

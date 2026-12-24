@@ -930,6 +930,34 @@ _WAVE_SIX_CITIES: tuple[_CitySpec, ...] = (
 )
 
 
+_WAVE_SEVEN_OBSERVED_AT = date(2026, 12, 23)
+_WAVE_SEVEN_VERIFIED_AT = datetime(2026, 12, 23, 23, 0, tzinfo=UTC)
+
+# Read and scaled the same way as wave six. The page counted 173 contributors in twelve months.
+_WAVE_SEVEN_CITIES: tuple[_CitySpec, ...] = (
+    _CitySpec(
+        country_code="UA",
+        currency_code="UAH",
+        slug="kyiv",
+        name="Kyiv",
+        prices=_city_prices(
+            city_name="Kyiv",
+            source_url="https://www.numbeo.com/cost-of-living/in/Kiev",
+            coffee=("55.00", "120.00"),
+            meal=("300.00", "600.00"),
+            groceries=("177.00", "350.33"),
+            reviewed_on="2026-12-23",
+            transit=_context_transit(
+                city_name="Kyiv",
+                source_url="https://www.numbeo.com/cost-of-living/in/Kiev",
+                low="30.00",
+                high=None,
+            ),
+        ),
+    ),
+)
+
+
 def _seed_curated_city_prices(
     *,
     cities: tuple[_CitySpec, ...],
@@ -1046,4 +1074,14 @@ def seed_curated_city_prices_wave6() -> tuple[int, int]:
         cities=_WAVE_SIX_CITIES,
         observed_at=_WAVE_SIX_OBSERVED_AT,
         verified_at=_WAVE_SIX_VERIFIED_AT,
+    )
+
+
+def seed_curated_city_prices_wave7() -> tuple[int, int]:
+    """Seed everyday anchors for Kyiv, added together with Ukraine and the hryvnia."""
+
+    return _seed_curated_city_prices(
+        cities=_WAVE_SEVEN_CITIES,
+        observed_at=_WAVE_SEVEN_OBSERVED_AT,
+        verified_at=_WAVE_SEVEN_VERIFIED_AT,
     )

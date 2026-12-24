@@ -214,6 +214,10 @@ h2,
   --qa-note: #3a2d17;
 }
 
+[data-country-theme="ua"] {
+  --qa-note: #28321c;
+}
+
 .qa-note-plate {
   --qa-note-ink: #f7f1e3;
   --color-ink: var(--qa-note-ink);

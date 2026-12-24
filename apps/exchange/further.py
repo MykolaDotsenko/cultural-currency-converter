@@ -7,7 +7,7 @@ twelve months of each other. A city that cannot be compared is left out and coun
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal
@@ -28,6 +28,7 @@ class LeftOut(StrEnum):
     OTHER_SOURCE = "other_source"
     OLDER = "older"
     NO_RATE = "no_rate"
+    NOT_SUGGESTED = "not_suggested"
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,12 +64,16 @@ def comparable_prices(
     names: Mapping[str, str],
     prices: Mapping[str, Mapping[str, TypicalPriceContext]],
     units_per_home: Mapping[str, Decimal],
+    not_suggested: Collection[str] = (),
 ) -> Comparable:
     """Keep the prices that can stand side by side, and say why the others cannot."""
 
     left_out: dict[LeftOut, list[str]] = {reason: [] for reason in LeftOut}
     found: dict[str, TypicalPriceContext] = {}
     for token, name in names.items():
+        if token in not_suggested:
+            left_out[LeftOut.NOT_SUGGESTED].append(name)
+            continue
         price = prices.get(token, {}).get(item.category)
         if price is None or price_ends(price)[0] <= 0:
             left_out[LeftOut.NO_PRICE].append(name)

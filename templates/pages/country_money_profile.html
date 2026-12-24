@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load country_names engraving vite %}
+{% load country_names engraving travel_notices vite %}
 {% block title %}
   {% if country_profile %}{{ country_profile.country_name }} money guide · Cultural Currency Converter{% else %}Country money guide · Cultural Currency Converter{% endif %}
 {% endblock %}
@@ -51,6 +51,7 @@
            href="{{ country_profile.compare_url }}">Compare destinations</a>
       </div>
     </section>
+    {% travel_notice country_profile.country_code %}
     <nav class="qa-guide-map"
          data-guide-evidence-map="country"
          aria-labelledby="country-guide-map-title">
@@ -231,6 +232,17 @@
           <p class="qa-context-disclaimer">
             Holidays may affect bank, shop and transport hours. We do not know whether a particular place is open, so check with it first.
           </p>
+        </section>
+      {% elif country_profile.holidays_note %}
+        <section class="qa-saved-section"
+                 aria-labelledby="country-profile-calendar-title">
+          <div class="qa-saved-section__heading">
+            <div>
+              <p class="qa-foundation-kicker">National calendar</p>
+              <h2 id="country-profile-calendar-title">Public holidays are working days now</h2>
+              <p>{{ country_profile.holidays_note }}</p>
+            </div>
+          </div>
         </section>
       {% endif %}
       <section class="qa-saved-section" aria-labelledby="country-profile-next-title">

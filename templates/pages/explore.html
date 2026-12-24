@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load country_names %}
+{% load country_names travel_notices %}
 {% block title %}
   Explore travel money · Cultural Currency Converter
 {% endblock %}
@@ -131,6 +131,7 @@
                                   data-save-place-status></span>
                           {% endif %}
                         </div>
+                        {% travel_notice_line country.country_code %}
                         {% if country.cities %}
                           <div class="qa-saved-list qa-explore-city-list"
                                aria-label="Cities in {{ country.country_name|in_sentence }}">

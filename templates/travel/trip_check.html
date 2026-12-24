@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load engraving vite %}
+{% load engraving travel_notices vite %}
 {% block title %}Before you go to {{ check.place_short }} · Cultural Currency{% endblock %}
 {% block head_meta %}
   <meta name="robots" content="noindex">
@@ -30,6 +30,7 @@
       {% endif %}
     </header>
     {% if not check.ended %}
+      {% travel_notice check.country_code %}
       <section class="qa-check__news" aria-labelledby="check-news-title">
         <h2 id="check-news-title"
             {% if not check.changes %}class="qa-visually-hidden"{% endif %}>Since you saved it</h2>

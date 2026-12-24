@@ -41,6 +41,7 @@ CURRENCY_OF = {
     "SG": "SGD",
     "TH": "THB",
     "TR": "TRY",
+    "UA": "UAH",
     "US": "USD",
     "ZA": "ZAR",
 }

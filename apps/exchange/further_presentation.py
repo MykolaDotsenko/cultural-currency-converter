@@ -50,6 +50,10 @@ _LEFT_OUT_TEXT: Mapping[LeftOut, tuple[str, str]] = {
         "has no exchange rate right now",
         "have no exchange rate right now",
     ),
+    LeftOut.NOT_SUGGESTED: (
+        "is in a country at war, and we do not suggest going there",
+        "are in a country at war, and we do not suggest going there",
+    ),
 }
 _BAR_WIDTH = 300
 

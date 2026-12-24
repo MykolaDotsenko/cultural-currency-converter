@@ -37,12 +37,15 @@ EXPECTED_CURATED_COUNTRY_CODES = {
     "TR",
     "US",
     "ZA",
+    "UA",
 }
 
 
-def test_curated_country_theme_release_has_exactly_thirty_explicit_profiles():
+def test_curated_country_theme_release_has_exactly_the_expected_explicit_profiles():
     assert set(COUNTRY_THEME_PROFILES) == EXPECTED_CURATED_COUNTRY_CODES
-    assert len({profile.theme_key for profile in COUNTRY_THEME_PROFILES.values()}) == 30
+    assert len({profile.theme_key for profile in COUNTRY_THEME_PROFILES.values()}) == len(
+        EXPECTED_CURATED_COUNTRY_CODES
+    )
 
 
 def test_country_theme_profiles_have_bounded_presentation_metadata():

@@ -873,6 +873,24 @@
       "city": "cape-town",
       "category": "lodging",
       "reason": "Only the growth in per cent is published, not an amount."
+    },
+    {
+      "country": "UA",
+      "city": "kyiv",
+      "category": "museum",
+      "reason": "The site of the National Museum of the History of Ukraine opens, but its page shows no ticket price."
+    },
+    {
+      "country": "UA",
+      "city": "kyiv",
+      "category": "taxi",
+      "reason": "No published tariff of the city was found. Rides are ordered in apps that set their own prices."
+    },
+    {
+      "country": "UA",
+      "city": "kyiv",
+      "category": "lodging",
+      "reason": "No average price of a night from a statistics office was found."
     }
   ]
 }

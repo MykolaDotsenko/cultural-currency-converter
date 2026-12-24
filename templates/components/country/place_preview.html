@@ -1,4 +1,4 @@
-{% load engraving static %}
+{% load engraving static travel_notices %}
 <div class="qa-place-preview{% if order %} qa-place-preview--half{% endif %}"
      {% if place %}data-country-theme="{{ place.theme }}" data-place-currency="{{ place.currency_code }}"{% endif %}>
   {% if place %}
@@ -17,6 +17,7 @@
         </p>
       </div>
     {% endif %}
+    {% travel_notice place.country_code %}
   {% elif order %}
     <div class="qa-note-plate qa-place-preview__plate qa-place-preview__plate--waiting">
       {% engraving "CCC" "note" %}

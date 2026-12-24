@@ -42,6 +42,7 @@ _REFERENCE_PER_EUR = {
     "SGD": Decimal("1.39"),
     "THB": Decimal("36.4"),
     "TRY": Decimal("55"),
+    "UAH": Decimal("48.2"),
     "ZAR": Decimal("19"),
     "FIM": Decimal("5.94573"),
 }

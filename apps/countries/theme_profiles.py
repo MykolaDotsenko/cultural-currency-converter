@@ -60,6 +60,7 @@ _NOTE_HEX = {
     "MX": "#42201B",
     "BR": "#143926",
     "ZA": "#3A2D17",
+    "UA": "#28321C",
 }
 
 
@@ -384,6 +385,16 @@ COUNTRY_THEME_PROFILES: dict[str, CountryThemeProfile] = {
         "stone, concrete and warm light",
         "urban street rhythm",
         "market and café detail",
+    ),
+    "UA": _profile(
+        "UA",
+        "resilient daily life + green river city",
+        "#66704F",
+        "#EFF0E8",
+        "steady, unhurried transition",
+        "pale brick, plaster and gilded domes",
+        "metro and boulevard rhythm",
+        "coffee kiosk and bakery detail",
     ),
 }
 

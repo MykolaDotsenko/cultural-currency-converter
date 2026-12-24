@@ -40,6 +40,7 @@ _CITY_CENTRES: dict[str, tuple[float, float]] = {
     "SG:singapore": (1.35, 103.82),
     "TH:bangkok": (13.76, 100.50),
     "TR:istanbul": (41.01, 28.98),
+    "UA:kyiv": (50.45, 30.52),
     "US:new-york": (40.71, -74.01),
     "ZA:cape-town": (-33.92, 18.42),
 }

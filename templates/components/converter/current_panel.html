@@ -1,4 +1,4 @@
-{% load country_names engraving partials %}
+{% load country_names engraving partials travel_notices %}
 <section id="converter-panel"
          class="qa-workspace qa-current-converter"
          aria-labelledby="current-converter-title">
@@ -367,6 +367,7 @@
             {% include "components/converter/primitives.html#conversion-result" %}
           {% endwith %}
         </div>
+        {% travel_notice destination.country_code %}
         {% if everyday_rows or enough or usual_day or year_trip or result_component.paying_tips %}
           {% include "components/converter/place_value.html" %}
         {% endif %}

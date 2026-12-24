@@ -8,6 +8,7 @@ from django.utils import timezone
 from django.utils.cache import patch_vary_headers
 from django.views.decorators.http import require_GET
 
+from apps.countries.travel_notice import may_be_suggested
 from apps.culture.models import CulturalProfile
 from apps.culture.provenance import is_valid_provenance_url
 from apps.culture.services import TypicalPriceContext
@@ -92,9 +93,19 @@ def further_view(
             gateway=latest_gateway_factory(),
         )
         names = {token: city.city.name for token, city in cities.items()}
+        # Somebody who lives there still compares other cities with home.
+        not_suggested = {
+            token
+            for token, city in cities.items()
+            if token != cleaned["home"] and not may_be_suggested(city.city.country.iso2)
+        }
         groups = {
             item.key: comparable_prices(
-                item, names=names, prices=prices, units_per_home=rates.units_per_home
+                item,
+                names=names,
+                prices=prices,
+                units_per_home=rates.units_per_home,
+                not_suggested=not_suggested,
             )
             for item in ORDERED_ITEMS
             if dearer or item.key == cleaned["item"]

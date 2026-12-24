@@ -9,6 +9,7 @@ from apps.culture.city_seed import (
     seed_curated_city_prices_wave4,
     seed_curated_city_prices_wave5,
     seed_curated_city_prices_wave6,
+    seed_curated_city_prices_wave7,
 )
 from apps.culture.economic_seed import seed_official_figures
 from apps.culture.payment_seed import PAYMENT_PROFILE_COUNTRIES, seed_reviewed_payment_profiles
@@ -19,7 +20,7 @@ from apps.culture.visitor_prices import load_visitor_prices
 _REQUIRED_COUNTRIES = PAYMENT_PROFILE_COUNTRIES | {"JP", "NZ"}
 _REQUIRED_CURRENCIES = frozenset(
     {"JPY", "EUR", "SEK", "DKK", "NOK", "SGD", "CAD", "NZD", "CHF", "PLN", "USD", "GBP", "AUD"}
-    | {"CZK", "TRY", "KRW", "THB", "AED", "CNY", "INR", "IDR", "MXN", "BRL", "ZAR"}
+    | {"CZK", "TRY", "KRW", "THB", "AED", "CNY", "INR", "IDR", "MXN", "BRL", "ZAR", "UAH"}
 )
 
 
@@ -47,6 +48,7 @@ class Command(BaseCommand):
         wave_four_created, wave_four_existing = seed_curated_city_prices_wave4()
         wave_five_created, wave_five_existing = seed_curated_city_prices_wave5()
         wave_six_created, wave_six_existing = seed_curated_city_prices_wave6()
+        wave_seven_created, wave_seven_existing = seed_curated_city_prices_wave7()
         visitor_created, visitor_existing = load_visitor_prices()
         payment_created, payment_existing = seed_reviewed_payment_profiles()
         holidays = load_public_holidays()
@@ -110,6 +112,12 @@ class Command(BaseCommand):
             self.style.SUCCESS(
                 "City price wave 6 is ready: "
                 f"created={wave_six_created}, existing={wave_six_existing}."
+            )
+        )
+        self.stdout.write(
+            self.style.SUCCESS(
+                "City price wave 7 (Kyiv) is ready: "
+                f"created={wave_seven_created}, existing={wave_seven_existing}."
             )
         )
         self.stdout.write(

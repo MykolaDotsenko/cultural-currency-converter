@@ -42,22 +42,24 @@ The normalized `EconomicObservation` contract stores country scope, indicator/ca
 Current selection rules are deliberately semantic rather than “newest number wins”:
 
 - Eurostat HICP is preferred for recent year-over-year inflation where available; World Bank CPI inflation is the global fallback.
-- the price level is the World Bank index of what households buy, with the United States as 100. It covers all 30 countries on one basis and is shown as "31% lower, compared with the United States". The United States itself has no such line.
+- the price level is the World Bank index of what households buy, with the United States as 100. It covers all 31 countries on one basis and is shown as "31% lower, compared with the United States". The United States itself has no such line.
 - bounded freshness windows suppress old macro rows instead of presenting them as current context. A yearly figure ages from the end of its year. In December 2026 the United States has no inflation figure that is recent enough.
 
 These indicators are broad statistical context only. They must not replace reviewed merchant-price observations, executable payment quotes, FX truth, cost-of-living rankings or historical purchasing-power evidence.
 
 ## Museum, taxi and hotel prices
 
-`apps/culture/data/visitor_prices.json` holds 51 prices read from official pages on 23 December 2026 and 39 named gaps, together one entry for each of the 30 countries and three kinds. Nothing is fetched at run time. `load_visitor_prices` works out the taxi fares from the tariffs, checks every row by the same rules as other prices and never replaces a row that an editor changed.
+`apps/culture/data/visitor_prices.json` holds 51 prices read from official pages on 23 December 2026 and 42 named gaps, together one entry for each of the 31 countries and three kinds. Nothing is fetched at run time. `load_visitor_prices` works out the taxi fares from the tariffs, checks every row by the same rules as other prices and never replaces a row that an editor changed.
 
 - A page of a city, a ministry, a statistics office or the museum itself makes an "official figure". The price list of one taxi company is a "checked fact" and names the company.
 - A site that refuses automated reading is not worked around. Its city stays a gap with the reason, and `report_city_coverage` prints it.
-- Hotel figures are averages of a statistics office and state their month or season. Most offices publish only the number of nights, not the price, so 21 countries have a gap. Booking sites are not a source.
+- Hotel figures are averages of a statistics office and state their month or season. Most offices publish only the number of nights, not the price, so 22 countries have a gap. Booking sites are not a source.
 
 ## Public holiday context
 
-The holidays of all 30 countries come with the release as `apps/culture/data/public_holidays.json`, at present for 2026 and 2027. `scripts/build_public_holidays.py` writes the file from the open `holidays` package (MIT licence), which is needed only for that step. No page and no scheduled task asks an outside service ([ADR-032](09_ADR_LOG.md#adr-032--public-holidays-come-with-the-release)).
+The holidays of 30 countries come with the release as `apps/culture/data/public_holidays.json`, at present for 2026 and 2027. `scripts/build_public_holidays.py` writes the file from the open `holidays` package (MIT licence), which is needed only for that step. No page and no scheduled task asks an outside service ([ADR-032](09_ADR_LOG.md#adr-032--public-holidays-come-with-the-release)).
+
+Ukraine is left out on purpose. Under martial law its holidays are ordinary working days, so the pages say that instead of naming days off. The sentence is in `apps/countries/travel_notice.py`. When martial law ends, empty the sentence and add `UA` to the build script.
 
 `sync_public_holidays` checks the whole file before it writes, makes the stored rows match it and leaves rows that an editor added from another source. It then fails with the names of countries that have no list for this year or, from October, for the next one.
 

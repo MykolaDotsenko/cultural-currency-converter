@@ -62,6 +62,7 @@ SPOKEN_NAMES: dict[str, str] = {
     "SGD": "Singapore dollar",
     "THB": "baht",
     "TRY": "Turkish lira",
+    "UAH": "hryvnia",
     "USD": "US dollar",
     "ZAR": "rand",
 }

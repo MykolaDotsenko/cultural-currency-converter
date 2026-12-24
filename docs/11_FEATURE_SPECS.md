@@ -28,13 +28,12 @@ Scores (0–100) are the review's judgement of how much a feature adds to distin
 | T-06 | More cities | 90 | supports | sources, photographs |
 | T-07 | Push and email reminders | 89 | keeps up | T-01, scheduler |
 | T-11 | Ukrainian and other languages | 84 | keeps up | Cyrillic typeface |
-| T-13 | Ukraine and the hryvnia | 81 | raises slightly | five photographs, sources |
 | T-17 | Privacy-conscious measurement | 75 | none | T-01 |
 | T-18 | Sign in with Google or Apple | 70 | none | T-01, provider accounts |
 | T-19 | Travel Pro | 68 | none | T-17, T-18 |
 | T-23 | Partner links | 45 | none | T-19 |
 
-Suggested order: T-01 → T-17 → T-07 → T-06, T-13 → T-11 → the rest.
+Suggested order: T-01 → T-17 → T-07 → T-06 → T-11 → the rest.
 
 ---
 
@@ -52,7 +51,7 @@ Suggested order: T-01 → T-17 → T-07 → T-06, T-13 → T-11 → the rest.
 
 **Outcome:** Kyoto and Osaka as well as Tokyo.
 
-**Today:** 31 cities for 30 countries, so nearly every country has one.
+**Today:** 32 cities for 31 countries, so nearly every country has one.
 
 **Build:** at least two more cities in each of the ten countries with the strongest demand (from T-17, or the owner's list before that). Each city needs prices in every category, a reviewed photograph and a source per price. `report_city_coverage` is the check.
 
@@ -81,18 +80,6 @@ Suggested order: T-01 → T-17 → T-07 → T-06, T-13 → T-11 → the rest.
 **Watch:** ADR-028 asks for a new look at the serif when a language it does not cover arrives; check Newsreader for Cyrillic before starting. Ukrainian text is often longer, so every page needs the 320 px check again.
 
 **Done when:** no mixed-language sentence on main journeys; plural forms are tested; a check fails on missing translations.
-
-## T-13 — Ukraine and the hryvnia
-
-**Outcome:** Ukraine is a country in the product like any other.
-
-**Today:** neither the country nor UAH is supported.
-
-**Build:** country and currency records, landmark and four more photographs, Kyiv prices, payment advice from the National Bank of Ukraine and other official sources, the story of the hryvnia, the time machine from the first full year of the hryvnia.
-
-**Check first:** that the rate provider serves UAH (`report_fx_reference_coverage`), how old a rate can be, and the price index for recent years. The guide links dated official travel advice and does not present the country as an ordinary holiday destination during the war.
-
-**Done when:** `check_reference_catalog` covers it; every page that lists countries includes it; a missing rate is stated plainly.
 
 ## T-17 — Privacy-conscious measurement
 

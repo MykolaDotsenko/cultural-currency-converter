@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load engraving vite %}
+{% load engraving travel_notices vite %}
 {% block title %}
   {% if enough %}Is {{ enough.amount }} enough for {{ enough.city }}? · Cultural Currency{% else %}Is it enough? · Cultural Currency{% endif %}
 {% endblock %}
@@ -79,6 +79,7 @@
               </dd>
             </div>
           </dl>
+          {% travel_notice enough.country_code %}
           {% if enough.scale %}
             {% include "components/exchange/enough_scale.html" with scale=enough.scale %}
           {% endif %}

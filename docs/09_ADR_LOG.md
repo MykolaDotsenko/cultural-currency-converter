@@ -427,6 +427,25 @@ The OECD price level is gone for a similar reason. It covered fewer countries an
 
 **Revisit when:** more than one short-notice holiday a year has to be added by hand.
 
+## ADR-033 — A country at war is covered, and never suggested
+
+**Status:** active
+
+Ukrainians, their families abroad and people who work there need the hryvnia, Kyiv prices and the history of their money as much as anyone. At the same time most of the country is under official advice against all travel. A page that offers Kyiv as a cheap city break would be wrong and could put somebody in danger.
+
+**Decision:** `apps/countries/travel_notice.py` names such countries, with a dated official source.
+
+- The country keeps everything: rate, prices, payment advice, story, time machine, photographs, questions in one's own words.
+- The warning stands before the prices on every page about the country: guides, plan, conversion result, answers, "Is it enough?", saved trip and the check before it.
+- The product does not bring the country up by itself. It is left out of the places to look at next, the trip of the day, the discovery collections and the order of cities where money goes further. That last page names the city it left out and says why. A person who lives there can still compare other cities with home.
+- Under martial law public holidays are working days, so the product says that and lists no days off.
+
+**What this costs:** someone reads the official advice again before each release and updates the date. The warning quotes one government; a person is asked to read their own.
+
+**Rejected:** leaving the country out, which would fail the people who live there; a small note at the bottom, which is read after the decision.
+
+**Revisit when:** the official advice changes, or a second country needs a notice.
+
 ## Adding/changing a decision
 
 Create or update an ADR when a change affects a durable project-wide choice.

@@ -807,5 +807,31 @@
   "ask": "Tarvitsenko käteistä Tokiossa?",
   "about": null,
   "place": ""
+ },
+ {
+  "ask": "Do I need cash in Kyiv?",
+  "about": "cash",
+  "place": "UA:kyiv"
+ },
+ {
+  "ask": "are banks closed for holidays in Lviv",
+  "about": "holidays",
+  "place": "UA"
+ },
+ {
+  "ask": "What does a coffee cost in Kiev?",
+  "about": "price",
+  "place": "UA:kyiv",
+  "item": "coffee"
+ },
+ {
+  "ask": "What was a hryvnia worth in 2005?",
+  "about": "past",
+  "place": "UA"
+ },
+ {
+  "ask": "is it safe in ukraine",
+  "about": "safety",
+  "place": "UA"
  }
 ]

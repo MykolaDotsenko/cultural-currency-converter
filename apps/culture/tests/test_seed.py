@@ -578,7 +578,7 @@ def test_payment_seed_never_overwrites_a_newer_editorial_review():
     france = CulturalProfile.objects.get(country__iso2="FR")
     assert france.summary == "Edited by a reviewer."
     assert france.verified_at == newer
-    assert "Reviewed payment guidance is ready: created=0, existing=29." in output.getvalue()
+    assert "Reviewed payment guidance is ready: created=0, existing=30." in output.getvalue()
 
 
 @pytest.mark.django_db
@@ -606,6 +606,7 @@ def test_payment_advice_leaves_an_unsupported_tipping_claim_blank():
         "PL",
         "TH",
         "ID",
+        "UA",
     }
     for code, source in {"NZ": "studywithnewzealand.govt.nz", "TR": "ticaret.gov.tr"}.items():
         assert source in profiles[code].source_notes

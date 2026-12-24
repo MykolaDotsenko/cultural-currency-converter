@@ -1,0 +1,10 @@
+{% if notice %}
+  <aside class="qa-inline-alert qa-inline-alert--error"
+         aria-label="Travel warning"
+         data-travel-notice="{{ notice.country_code }}">
+    <p>
+      <strong>{{ notice.title }}</strong> {{ notice.detail }}
+      <a href="{{ notice.source_url }}">{{ notice.source_name }}</a>, updated {{ notice.source_updated_on|date:"j F Y" }}.
+    </p>
+  </aside>
+{% endif %}

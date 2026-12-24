@@ -36,5 +36,6 @@ Every file here is a derivative of a Wikimedia Commons photograph: cropped to 4:
 | MX | El Castillo, Chichén Itzá | Daniel Schwen | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Chichen_Itza_3.jpg) |
 | BR | Corcovado and Rio de Janeiro | Wilfredo Rodríguez (Wilfredor) | CC0 | [original](https://commons.wikimedia.org/wiki/File:Rio_de_Janeiro_skyline_and_Sugarloaf_Mountain_at_sunset%2C_Brazil_3.jpg) |
 | ZA | Table Mountain, Cape Town | Ad Meskens | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Cape_Town_Table_Mountain_10.jpg) |
+| UA | Kyiv Pechersk Lavra | Ввласенко | CC BY 4.0 | [original](https://commons.wikimedia.org/wiki/File:Kyiv_Pechersk_Lavra_-_View_from_the_Dnieper_River.jpg) |
 
 To add a country: check the licence on the source page, prefer daylight and a landmark in the upper half (the country plate covers the lower part), add both sizes, a registry entry and a row here. Tests check that all of them agree.
