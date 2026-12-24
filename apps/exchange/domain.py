@@ -289,7 +289,7 @@ class RateSeries:
         base = normalize_currency_code(self.base_currency)
         quote = normalize_currency_code(self.quote_currency)
         if self.end_date < self.start_date:
-            raise RateSeriesRangeError("FX series end date cannot precede start date.")
+            raise RateSeriesRangeError("The end date cannot be before the start date.")
         if not isinstance(self.grouping, RateSeriesGrouping):
             raise FxDomainError("FX series grouping must be a RateSeriesGrouping.")
         if not isinstance(self.observation_granularity, ObservationGranularity):

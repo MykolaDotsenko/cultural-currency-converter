@@ -270,12 +270,7 @@ def shopping_calculation_view(
             status = 503
             error = {
                 "title": _("Shopping reference rate is temporarily unavailable."),
-                "detail": (
-                    _(
-                        "Your purchase assumptions are still visible below. "
-                        "Try the reference-rate calculation again in a moment."
-                    )
-                ),
+                "detail": (_("What you entered is still below. Try again in a moment.")),
             }
         except (FxDomainError, ShoppingCalculationError) as exc:
             logger.warning(

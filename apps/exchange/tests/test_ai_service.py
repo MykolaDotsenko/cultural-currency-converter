@@ -78,7 +78,7 @@ def _payload():
             "supporting_fact_ids": ["reference_scope"],
         },
         "next_step": {
-            "text": "Use this reference observation as a comparison point for any provider quote.",
+            "text": "Compare any offer from a bank or payment service with this rate.",
             "supporting_fact_ids": ["reference_scope"],
         },
     }
@@ -255,7 +255,7 @@ def test_historical_fallback_keeps_purchasing_power_boundary():
 
     assert delivery.result.generated is False
     assert delivery.result.watch_out_for.text == (
-        "Historical FX does not describe historical purchasing power."
+        "A rate from the past does not show what the money could buy then."
     )
     assert delivery.result.watch_out_for.supporting_fact_ids == ("historical_scope",)
     assert delivery.result.next_step.supporting_fact_ids == (

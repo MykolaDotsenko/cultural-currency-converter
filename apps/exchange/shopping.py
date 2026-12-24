@@ -37,7 +37,7 @@ class ShoppingAssumptions:
         _validate_component(self.item_price, label=_("Item price"), allow_zero=False)
         _validate_component(self.shipping, label=_("Shipping"), allow_zero=True)
         _validate_component(self.known_fees, label=_("Known fees"), allow_zero=True)
-        _validate_component(self.fx_markup_percent, label=_("FX markup"), allow_zero=True)
+        _validate_component(self.fx_markup_percent, label=_("Card markup"), allow_zero=True)
         if self.fx_markup_percent > MAX_SHOPPING_FX_MARKUP_PERCENT:
             raise ShoppingCalculationError(
                 _("The card markup cannot be above %(max_shopping_fx_markup_percent)s%%.")
@@ -146,7 +146,7 @@ def shopping_home_costs(
     ):
         raise ShoppingCalculationError(_("Home currency minor units must be between 0 and 6."))
     _validate_component(reference_home_cost, label=_("Reference home cost"), allow_zero=True)
-    _validate_component(fx_markup_percent, label=_("FX markup"), allow_zero=True)
+    _validate_component(fx_markup_percent, label=_("Card markup"), allow_zero=True)
     if fx_markup_percent > MAX_SHOPPING_FX_MARKUP_PERCENT:
         raise ShoppingCalculationError(
             _("The card markup cannot be above %(max_shopping_fx_markup_percent)s%%.")

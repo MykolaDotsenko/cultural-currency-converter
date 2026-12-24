@@ -642,7 +642,7 @@ def test_monthly_historical_observation_never_claims_daily_precision(client, ref
         )
 
     assert response.status_code == 200
-    assert b"Monthly historical observation" in response.content
+    assert b"Monthly rate from the past" in response.content
     assert b"How often it is published" in response.content
     assert b"Monthly" in response.content
     assert b"Nearest earlier rate" not in response.content
@@ -662,8 +662,8 @@ def test_archived_currency_in_latest_mode_gets_transition_guidance_without_provi
         )
 
     assert response.status_code == 200
-    assert b"Finnish markka (FIM) is archived" in response.content
-    assert b"Switch Rate date to Historical date" in response.content
+    assert b"Finnish markka (FIM) is no longer in use" in response.content
+    assert b"to use it." in response.content
     factory.assert_not_called()
 
 
@@ -679,7 +679,7 @@ def test_archived_currency_in_latest_mode_post_is_422_and_never_builds_provider(
         )
 
     assert response.status_code == 422
-    assert b"Finnish markka (FIM) is archived" in response.content
+    assert b"Finnish markka (FIM) is no longer in use" in response.content
     factory.assert_not_called()
 
 

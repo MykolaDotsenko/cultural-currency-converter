@@ -32,7 +32,7 @@
     {% if budget_interpretation.payment_estimate %}
       <div class="qa-context-freshness-note" role="status">
         {% blocktranslate trimmed with fx_markup_percent=budget_interpretation.payment_estimate.fx_markup_percent source_fixed_fee=budget_interpretation.payment_estimate.source_fixed_fee source_currency=budget_interpretation.payment_estimate.source_currency destination_fixed_fee=budget_interpretation.payment_estimate.destination_fixed_fee currency_code=budget_interpretation.currency_code %}
-          Planning uses your signed payment assumptions: {{ fx_markup_percent }}% FX markup · {{ source_fixed_fee }} {{ source_currency }} source fee · {{ destination_fixed_fee }} {{ currency_code }} destination fee. The reference FX result remains unchanged.
+          Your card or bank fees are counted here: {{ fx_markup_percent }}% on the rate · {{ source_fixed_fee }} {{ source_currency }} at the start · {{ destination_fixed_fee }} {{ currency_code }} at the end. The conversion above stays the same.
         {% endblocktranslate %}
       </div>
     {% endif %}

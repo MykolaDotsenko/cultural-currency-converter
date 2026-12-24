@@ -158,7 +158,7 @@ def delete_payment_fee_profile(user, *, profile_id: int) -> bool:
 
 def _validate_assumptions(assumptions: PaymentEstimateAssumptions) -> None:
     values = (
-        (_("FX markup"), assumptions.fx_markup_percent, MAX_FX_MARKUP_PERCENT),
+        (_("Card markup"), assumptions.fx_markup_percent, MAX_FX_MARKUP_PERCENT),
         (_("Source fixed fee"), assumptions.source_fixed_fee, MAX_PROFILE_FIXED_FEE),
         (
             _("Destination fixed fee"),

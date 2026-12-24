@@ -294,9 +294,7 @@ def record_scenario_recheck(
 
         if locked.observations.count() >= MAX_SCENARIO_OBSERVATIONS:
             raise SavedScenarioError(
-                _(
-                    "A saved scenario may store at most %(max_scenario_observations)s FX observations."
-                )
+                _("A trip can keep at most %(max_scenario_observations)s rate checks.")
                 % {"max_scenario_observations": MAX_SCENARIO_OBSERVATIONS}
             )
 

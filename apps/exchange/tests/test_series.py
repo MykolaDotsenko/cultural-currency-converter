@@ -186,9 +186,9 @@ def test_explicit_series_grouping_is_preserved():
 @pytest.mark.parametrize(
     ("start_date", "end_date", "message"),
     [
-        (date(2026, 9, 20), date(2026, 9, 19), "cannot precede"),
+        (date(2026, 9, 20), date(2026, 9, 19), "cannot be before"),
         (date(2026, 9, 20), date(2026, 9, 21), "future"),
-        (date(2010, 1, 1), date(2026, 9, 20), "cannot exceed"),
+        (date(2010, 1, 1), date(2026, 9, 20), "cannot be longer"),
     ],
 )
 def test_invalid_series_ranges_fail_before_gateway_construction(start_date, end_date, message):

@@ -77,7 +77,7 @@ def load_payment_budget_handoff_token(
     budget_context_token = _budget_context_token(payload["budget_context_token"])
     fx_markup_percent = _decimal(
         payload["fx_markup_percent"],
-        field="FX markup",
+        field="Card markup",
         maximum=MAX_FX_MARKUP_PERCENT,
     )
     source_fixed_fee = _decimal(payload["source_fixed_fee"], field="source fixed fee")

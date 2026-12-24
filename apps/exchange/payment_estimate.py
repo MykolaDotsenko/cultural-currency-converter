@@ -64,7 +64,7 @@ def estimate_payment_value(
         label=_("Reference destination amount"),
     )
     validate_rate_decimal(rate)
-    _validate_non_negative_decimal(fx_markup_percent, label=_("FX markup"))
+    _validate_non_negative_decimal(fx_markup_percent, label=_("Card markup"))
     _validate_non_negative_decimal(source_fixed_fee, label=_("Source fixed fee"))
     _validate_non_negative_decimal(destination_fixed_fee, label=_("Destination fixed fee"))
 

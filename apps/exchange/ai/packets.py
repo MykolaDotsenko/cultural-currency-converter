@@ -57,13 +57,13 @@ def build_explanation_packet(
         facts.append(
             GroundedFact(
                 id="historical_status",
-                statement="This is a historical reference observation, not a current market quote.",
+                statement="This is the reference rate of a past day, not of today.",
             )
         )
         facts.append(
             GroundedFact(
                 id="historical_scope",
-                statement="Historical FX does not describe historical purchasing power.",
+                statement="A rate from the past does not show what the money could buy then.",
             )
         )
 

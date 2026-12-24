@@ -158,7 +158,7 @@ def test_fee_profile_rejects_same_currency_and_out_of_range_assumptions(fee_prof
             assumptions=_assumptions(),
         )
 
-    with pytest.raises(PaymentFeeProfileError, match="FX markup exceeds"):
+    with pytest.raises(PaymentFeeProfileError, match="Card markup exceeds"):
         upsert_payment_fee_profile(
             user,
             name="Invalid markup",

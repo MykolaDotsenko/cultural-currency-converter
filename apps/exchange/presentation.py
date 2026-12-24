@@ -177,7 +177,7 @@ def build_result_component(
         if historical:
             if periodic_historical:
                 period_label = period_text(result.quote.observation_granularity)
-                data_class = _("%(period_label)s historical observation") % {
+                data_class = _("%(period_label)s rate from the past") % {
                     "period_label": period_label
                 }
                 explanation = _(
@@ -430,7 +430,7 @@ def build_result_component(
                 {
                     "kind": "historical-period",
                     "label": (
-                        _("%(capitalize)s historical observation")
+                        _("%(capitalize)s rate from the past")
                         % {"capitalize": period_text(result.quote.observation_granularity)}
                     ),
                 }
@@ -508,7 +508,7 @@ def build_result_component(
                 )
                 + (
                     (
-                        _("%(capitalize)s historical observation effective %(effective_date)s.")
+                        _("%(capitalize)s rate from the past, %(effective_date)s.")
                         % {
                             "capitalize": period_text(result.quote.observation_granularity),
                             "effective_date": effective_date,
@@ -528,7 +528,7 @@ def build_result_component(
                             _("The rate of %(effective_date)s.")
                             % {"effective_date": effective_date}
                             if historical
-                            else _("Reference rate effective %(effective_date)s.")
+                            else _("Reference rate of %(effective_date)s.")
                             % {"effective_date": effective_date}
                         )
                     )

@@ -171,7 +171,7 @@ def test_owner_downloads_self_contained_offline_pack_with_saved_freshness_semant
     assert "600 EUR → 120 000 JPY" in text
     assert "Rate 200" in text
     assert "Effective 1 Oct 2026" in text
-    assert "provider ecb" in text
+    assert "source ecb" in text
     # Remaining budget deliberately stays anchored to the immutable initial output.
     assert "100 000 JPY left" in text
     assert "Budget 104 700 JPY" in text

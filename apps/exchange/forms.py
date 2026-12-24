@@ -481,8 +481,8 @@ class CurrentConversionForm(forms.Form):
                     self.add_error(
                         f"{side}_currency",
                         _(
-                            "%(name)s (%(code)s) is archived and has no current-market interpretation. Switch "
-                            "Rate date to Historical date to use it."
+                            "%(name)s (%(code)s) is no longer in use, so it has no rate for "
+                            "today. Choose “Historical date” to use it."
                         )
                         % {"name": local_name(currency.name), "code": currency.code},
                     )
@@ -562,7 +562,7 @@ class PaymentEstimateForm(forms.Form):
         max_digits=5,
         decimal_places=2,
         initial=Decimal("0"),
-        label=gettext_lazy("FX markup"),
+        label=gettext_lazy("Card markup"),
         widget=forms.NumberInput(
             attrs={
                 "class": "qa-text-input",

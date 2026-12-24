@@ -57,6 +57,7 @@
 .qa-same-amount__destination-fieldset {
   min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--qa-space-4);
   padding: 0;
   border: 0;
@@ -71,7 +72,13 @@
   list-style: none;
 }
 
+.qa-same-amount__places li {
+  max-inline-size: 100%;
+}
+
 .qa-same-amount__places label {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
   min-block-size: 2.75rem;
   display: inline-flex;
   align-items: center;
