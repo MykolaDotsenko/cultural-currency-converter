@@ -1,4 +1,4 @@
-{% load i18n public_pages static vite %}
+{% load browser_messages i18n public_pages static vite %}
 <!DOCTYPE html>
 <html lang="{% block html_lang %}{{ page_language|default:'en' }}{% endblock %}"
       {% if chosen_theme %} data-theme="{{ chosen_theme }}"{% endif %}>
@@ -117,5 +117,6 @@
         {% include "components/shell/appearance.html" %}
       </div>
     </footer>
+    {% browser_messages %}
   </body>
 </html>

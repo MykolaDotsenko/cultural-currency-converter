@@ -352,7 +352,9 @@ Rendered next to each other, every screen used the system font and the same ligh
 
 **Rejected:** Bodoni, whose hairlines vanish at text sizes; Playfair Display, whose default figures are old-style and uneven in sums; Source Serif, which looked ordinary at display size; photographs of banknotes, because of reproduction rules and clutter.
 
-**Revisit when:** the interface gets a language whose letters the face does not cover, or measurements show the font delaying the first paint for real users.
+**Revisit when:** measurements show the font delaying the first paint for real users.
+
+*Cyrillic, which Newsreader lacks, was settled in ADR-035.*
 
 ## ADR-029 — Every country ships at least five real photographs
 
@@ -466,6 +468,24 @@ Ukrainians, their families abroad and people who work there need the hryvnia, Ky
 **Rejected:** a paid licence, for now, because of its price; asking for permission, because the answer is uncertain; guessing a meal from a burger, because it would be an invented number.
 
 **Revisit when:** another office opens its averages, or there are enough notes from travellers (P-01).
+
+## ADR-035 — The address holds the language, and Cyrillic gets its own face
+
+**Status:** active
+
+The product owner asked for the whole product in Ukrainian.
+
+**Decision on addresses:** English keeps `/explore/`, Ukrainian is `/uk/explore/`, and each page names the other with `hreflang`. A cookie remembers the last language and is read only for the bare start page. A shared link therefore opens as it was sent, search engines see both versions, and caches need no extra rule. The language of the device is not guessed.
+
+**Decision on texts:** English stays the source in code and database. Interface and reviewed data have separate catalogues, so a change of prices never touches the wording of buttons. A data text without a translation is shown in English and marked so. A missing one stops the build.
+
+**Decision on the face:** Newsreader has no Cyrillic. Those letters come from Source Serif 4 (SIL Open Font License) at a display size, with its weights shifted so that letters and digits in one heading look equally dark. ADR-028 rejected this face for the Latin brand; as a companion it was the closest match we rendered.
+
+**What this costs:** every new text needs a translation before it can ship. Titles of a brand and names of sources stay in Latin letters.
+
+**Rejected:** a cookie or an account setting alone, because one address would show two languages; machine translation when a page is opened, because nobody would have read it before the visitor; a second serif for both alphabets, which would replace the brand.
+
+**Revisit when:** a language needs another script or direction, or real use shows people landing in the wrong language.
 
 ## Adding/changing a decision
 

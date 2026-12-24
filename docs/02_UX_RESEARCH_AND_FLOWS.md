@@ -523,7 +523,7 @@ Prefer:
 - containers that can wrap and reflow;
 - full-screen or roomy picker treatment on compact devices when it improves usability.
 
-Test the real interaction on narrow widths rather than only inspecting screenshots.
+Test the real interaction on narrow widths rather than only inspecting screenshots. Ukrainian texts are often longer, so check them at 320 px and with 200% text as well.
 
 ## UX change policy
 

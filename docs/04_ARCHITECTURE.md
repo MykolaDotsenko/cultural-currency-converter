@@ -35,6 +35,22 @@ Current web ownership:
 
 Avoid turning the web product into a client SPA unless a future requirement demonstrates a clear benefit.
 
+### Languages
+
+The address decides ([ADR-035](09_ADR_LOG.md)): `/explore/` is English, `/uk/explore/` Ukrainian. `apps/common/language.py` holds the rules and the cookie that opens the bare start page in the last language. The API, admin, sitemap and service worker have one address and speak English.
+
+| Text | Where its translation lives |
+| --- | --- |
+| Templates and Python | `locale/uk`, through gettext |
+| Reviewed data: places, prices, advice, stories, holidays | `locale/content/uk`; the database keeps English |
+| Texts written by TypeScript | `locale/uk/browser_messages.json`, sent inside the page |
+
+- Mark a whole sentence, never pieces: the order of words differs.
+- A place inside a sentence goes through `apps/common/country_text.py` (`in_place`, `of_place`), because its form changes. Counted things use plural forms.
+- Reviewed data goes through `local_text`; where a text may still be English, `marked_text` adds `lang="en"`.
+- Dates use the named formats of `config/formats`; sums use `apps/common/number_text.py`. Coordinates of a drawing stand inside `{% localize off %}`, or a decimal comma breaks them.
+- After changing a text run `scripts/update_translations.sh`. After changing reviewed data run `python manage.py content_messages` on a freshly seeded database. Compiled catalogues are committed, because the host has no gettext.
+
 ### Pages for search engines and link previews
 
 `apps/common/public_pages.py` names the pages search engines may list and the one spelling of each address; `{% canonical_link %}` in the base template writes it. An open page with a query holds somebody's shared answer, so it gets no canonical link: some messengers would otherwise preview the bare page. `config/sitemaps.py` lists only pages that open and always have a number to show; it is kept for an hour.

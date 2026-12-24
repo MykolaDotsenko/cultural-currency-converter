@@ -64,6 +64,8 @@ def _texts() -> Iterator[str]:
     for title, summary in StoryMoment.objects.order_by("pk").values_list("title", "summary"):
         yield from (title, summary)
     yield from PublicHolidayObservation.objects.order_by("name").values_list("name", flat=True)
+    holidays = PublicHolidayObservation.objects.order_by("source_name")
+    yield from holidays.values_list("source_name", flat=True).distinct()
     for country in MONEY_COUNTRIES.values():
         yield country.caution
         for era in country.eras:

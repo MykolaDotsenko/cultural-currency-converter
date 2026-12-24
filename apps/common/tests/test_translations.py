@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import json
 import re
+from typing import Any
 
 import polib
 import pytest
 from django.conf import settings
 from django.core.management import call_command
+from django.test import Client
 from django.utils.translation import ngettext, override
 
 from apps.culture.content_words import content_messages
@@ -93,3 +96,13 @@ def test_long_texts_are_really_in_ukrainian():
     ]
 
     assert not copied
+
+
+@pytest.mark.django_db
+def test_browser_texts_travel_with_a_ukrainian_page(client: Client, settings: Any) -> None:
+    settings.VITE_DEV_SERVER_ENABLED = True
+    page = client.get("/uk/how-it-works/").content.decode()
+    found = re.search(r'<script id="browser-messages" type="application/json">(.*?)</script>', page)
+    assert found
+    assert json.loads(found[1])["AI explanation ready."] == "Пояснення від ШІ готове."
+    assert "browser-messages" not in client.get("/how-it-works/").content.decode()

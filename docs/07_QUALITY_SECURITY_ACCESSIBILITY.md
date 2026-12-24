@@ -17,6 +17,7 @@ ruff format --check apps config scripts manage.py
 ruff check apps config scripts manage.py
 mypy apps/culture/price_quality.py apps/culture/city_health.py apps/exchange/domain.py apps/exchange/budget.py apps/exchange/comparison.py apps/exchange/head_rule.py apps/exchange/money_context.py apps/exchange/payment_estimate.py apps/exchange/result_summary.py apps/exchange/providers/base.py apps/exchange/providers/frankfurter.py apps/travel/scenarios.py config/environment.py config/database.py config/cache.py config/csp.py config/ai.py integrations/gemini/client.py
 djlint templates --check
+scripts/update_translations.sh --check  # needs GNU gettext
 python manage.py check
 python manage.py makemigrations --check --dry-run
 coverage run -m pytest -q
@@ -90,6 +91,7 @@ A dimension omitted from a row is not silently waived. It is either not meaningf
 | Surface | Required dimensions | Primary automated evidence | Browser evidence | Current release-readiness note |
 | --- | --- | --- | --- | --- |
 | Open Food Facts product identity | H E I F O K X R C PG | `integrations/product_data/tests/test_open_food_facts.py`, `apps/exchange/tests/test_product_context.py`, `test_shopping_product_context.py` | Shopping browser flow remains usable without product identity; barcode context is optional | Explicit lookup only, bounded response/parser, positive/negative cache, shared 12/min local guard, signed carry-forward token, ODbL attribution and no product-price inference. Provider/tamper failures leave explicit Shopping price/FX truth usable. |
+| Ukrainian | H E S X R C FF W | `apps/common/tests/test_translations.py`, `frontend/scripts/test-messages.mjs`, `scripts/update_translations.sh --check` in CI | `ukrainian-converter`, `ukrainian-guide` and `ukrainian-time-machine`: no English sentence outside `lang="en"`, no overflow, contrast, the same request and layout budgets; the converter also runs in Firefox and WebKit | A missing text, plural form or value stops the build, in the interface, the reviewed data and the browser messages. No test can judge style: a native reader should. |
 | Travel warning | H E X R | `apps/countries/tests/test_travel_notice.py` | rendered on guides, plan and result | Every notice names a dated official source. Pages warn before prices; discovery rules never offer the country. |
 | Public holiday context | H E I F O K X R C PG | `apps/culture/tests/test_public_holidays.py`, `test_calendar_context.py`, `apps/travel/tests/test_trip_check.py`, `test_offline_pack_web.py` | rendered inside the existing Money Context Lens browser flow | Community v4 payload is size/shape/scope validated and reconciled by country/year. Generic destination UI exposes national holidays only; subdivision-only records are retained but not inferred onto cities. Copy never claims entity-specific opening hours. |
 | Economic Context | H E I F O K X R C PG | `integrations/economic_data/tests/test_clients.py`, `apps/culture/tests/test_economic_context.py`, `test_sync_economic_context_command.py` | rendered inside the existing Money Context Lens browser flow | World Bank/Eurostat/OECD payloads are normalized and size-bounded; multi-source sync fetches before DB writes and publishes atomically. Source-specific benchmark meaning and freshness are preserved; macro evidence cannot change FX or merchant-price truth. |
@@ -286,7 +288,9 @@ The 2026-10-02 green production build after the demand-loading and Saved-continu
 - application stylesheet: about 20.66 kB gzip.
 
 The preloaded display font adds one request of about 36 kB to every page. A second file of about 21 kB
-loads only when a page shows letters outside Latin-1. Both are served from our own origin.
+loads only when a page shows letters outside Latin-1. A Ukrainian page preloads a third file of about
+24 kB with Cyrillic letters. All are served from our own origin. The browser messages of a language
+travel inside the page (about 6 kB compressed), so a Ukrainian page keeps to the same eight requests.
 
 A page may load one extra stylesheet of its own, named `page-*` and limited to 3 KiB gzip. It keeps a
 distinctive page such as the time machine from adding weight to every other page.

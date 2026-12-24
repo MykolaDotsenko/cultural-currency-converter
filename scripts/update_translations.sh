@@ -14,8 +14,10 @@ python manage.py makemessages --locale uk --no-location --no-obsolete \
   --ignore frontend --ignore scripts --ignore "locale/content/*" --ignore staticfiles
 
 if [[ "${1:-}" == "--check" ]]; then
-  # The date of the last run changes on its own and says nothing about the texts.
-  git diff --exit-code --ignore-matching-lines='^"POT-Creation-Date' -- locale/uk
+  # Versions of gettext order the texts differently, and the date changes on every run.
+  texts() { msgcat --sort-output --no-wrap - | grep -v '^"POT-Creation-Date'; }
+  catalogue=locale/uk/LC_MESSAGES/django.po
+  diff --unified <(git show "HEAD:$catalogue" | texts) <(texts < "$catalogue")
 fi
 
 for folder in locale/uk locale/content/uk; do

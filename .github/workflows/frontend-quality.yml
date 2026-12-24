@@ -5,6 +5,7 @@ on:
     paths:
       - "frontend/**"
       - "apps/common/templatetags/vite.py"
+      - "locale/uk/browser_messages.json"
       - "config/settings.py"
       - ".nvmrc"
       - ".github/workflows/frontend-quality.yml"
@@ -14,6 +15,7 @@ on:
     paths:
       - "frontend/**"
       - "apps/common/templatetags/vite.py"
+      - "locale/uk/browser_messages.json"
       - "config/settings.py"
       - ".nvmrc"
       - ".github/workflows/frontend-quality.yml"
@@ -85,10 +87,10 @@ jobs:
                 match[1].replace(/^['\"']|['\"']$/g, ''),
               );
             });
-            // ADR-028 allows one self-hosted display face in two small files and nothing else.
-            const allowed = /^\/static\/build\/assets\/newsreader-display-latin-(?:core|ext)-[\w-]+\.woff2\$/;
+            // ADR-028 allows one display face in two small files, ADR-035 one more for Cyrillic.
+            const allowed = /^\/static\/build\/assets\/(?:newsreader-display-latin-(?:core|ext)|source-serif-display-cyrillic)-[\w-]+\.woff2\$/;
             const unexpected = fontUrls.filter((url) => !allowed.test(url));
-            if (unexpected.length > 0 || fontUrls.length !== 2) {
+            if (unexpected.length > 0 || fontUrls.length !== 3) {
               throw new Error('Unexpected webfonts in production CSS: ' + fontUrls.join(', '));
             }
             for (const url of fontUrls) {

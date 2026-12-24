@@ -160,7 +160,7 @@ def build_paying_tips(
                             ),
                         }
                     ),
-                    evidence_label=holiday.source_name,
+                    evidence_label=local_text(holiday.source_name),
                     evidence_url=holiday.source_url,
                 )
             )

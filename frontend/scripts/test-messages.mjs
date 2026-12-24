@@ -9,12 +9,8 @@ const source = join(dirname(fileURLToPath(import.meta.url)), "../src");
 const files = readdirSync(source, { recursive: true, encoding: "utf8" })
   .filter((file) => file.endsWith(".ts") && !file.startsWith("messages"))
   .map((file) => join(source, file));
-const code = readFileSync(join(source, "messages.uk.ts"), "utf8");
-const { outputText } = ts.transpileModule(code, {
-  compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ESNext },
-});
-const { UKRAINIAN } = await import(
-  `data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`
+const UKRAINIAN = JSON.parse(
+  readFileSync(join(source, "../../locale/uk/browser_messages.json"), "utf8"),
 );
 
 /** Every English text given to t() and every plural pair given to tn(). */

@@ -109,7 +109,7 @@ def build_trip_holidays(scenario: SavedScenario, *, as_of: date) -> dict[str, ob
             "value": date_range_text(item.date, item.end_date, month="M")
             if item.end_date
             else date_format(item.date, "l, j E Y"),
-            "source_name": item.source_name,
+            "source_name": local_text(item.source_name),
             "source_url": item.source_url,
         }
         for item in found

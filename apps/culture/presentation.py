@@ -95,7 +95,7 @@ def holiday_calendar_component(calendar: CalendarContext | None) -> dict[str, ob
             "date": date_range_text(item.date, item.end_date, month="M"),
             "is_today": item.date == calendar.as_of,
             "note": item.note,
-            "source_name": item.source_name,
+            "source_name": local_text(item.source_name),
             "source_url": item.source_url,
         }
 
