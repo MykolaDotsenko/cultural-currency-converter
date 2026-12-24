@@ -73,7 +73,11 @@ The same photographs identify a place elsewhere: country cards in Explore, the c
 
 With 31 countries the Explore directory is long, so it opens with a plain index: one row per region, every country a direct link to its guide. The region name jumps to its photo cards further down. It is ordinary HTML, works without JavaScript and names no country as better or cheaper. A card offers Convert and Compare next to the city whose prices were checked; the country itself keeps only its guide and Save.
 
-On a phone the index keeps only the region names, because the cards follow right below. The cards stand two in a row there and three or four on a wide screen; when a region would end in a gap, its first country takes the free space. A card is a photograph, a name and one row per city. The whole photograph opens the guide, saving is one round mark with its full name for screen readers, and photo credits are listed once under the directory.
+On a phone the index becomes a row of tabs, one per region with its number of countries, and the page shows one region at a time. It opens the region with the most guides; "All" shows every card. The tabs are plain links to the regions, so they work without JavaScript, Back returns to the last region and a shared address opens the same one. The tabs stay on the screen after a tap.
+
+The cards stand two in a row on a phone and three or four on a wide screen; when a region would end in a gap, its first country takes the free space. A card is a photograph, a name and one row per city. The whole photograph opens the guide, saving is one round mark with its full name for screen readers, and photo credits are listed once under the directory. A phone card leaves Convert and Compare to the guide, where they are the first buttons, and shows one save mark: for the city with its own prices, or for the country when it has none.
+
+Below the cards a phone lists each tool as a title and one short line. Collections start closed everywhere, so the page reads as a menu. The browser suite keeps the phone page under 7000 pixels.
 
 ### Place beside a form
 

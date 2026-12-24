@@ -89,6 +89,8 @@ def build_explore_region_components(
     regions: tuple[ExploreRegionNode, ...],
 ) -> tuple[dict[str, object], ...]:
     components: list[dict[str, object]] = []
+    # A phone opens one region at a time and starts with the one that has the most guides.
+    opens_first = max(regions, key=lambda region: len(region.countries), default=None)
     for region in regions:
         countries: list[dict[str, object]] = []
         for country in region.countries:
@@ -160,6 +162,7 @@ def build_explore_region_components(
                 "slug": region.slug,
                 "name": region.name,
                 "countries": tuple(countries),
+                "opens_first": region is opens_first,
             }
         )
     return tuple(components)

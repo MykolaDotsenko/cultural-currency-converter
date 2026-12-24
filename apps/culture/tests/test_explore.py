@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from datetime import date, timedelta
 from decimal import Decimal
 from io import StringIO
@@ -244,6 +245,12 @@ def test_explore_page_is_provider_free_and_links_back_to_canonical_converter(
     assert response.content.count(b"data-landmark-deferred") == response.content.count(
         b"<noscript>"
     )
+    # On a phone each region is a tab: every link has a section to open, and one starts open.
+    page = response.content.decode()
+    tabs = re.findall(r'href="#(region-[a-z-]+|all-regions)"', page)
+    assert len(tabs) > 1
+    assert all(f'id="{tab}"' in page for tab in tabs)
+    assert page.count("data-opens-first") == 2
     assert b"No popularity or" in response.content
     assert b"destination_city_slug=tokyo" in response.content
     assert b"load=1" in response.content
