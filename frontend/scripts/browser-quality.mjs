@@ -3949,31 +3949,30 @@ async function assertTripShareFlow(page, tripPath) {
   await page.goto(new URL(tripPath, BASE_URL).toString(), { waitUntil: "networkidle" });
 }
 
-/** Drop a "truncated" report only for a photograph that this page then loads in full. */
+/**
+ * Drop a "truncated" report only for a WebP photograph that the server sends in full.
+ * The page that cut it off may show other photographs, so the reported file itself is read.
+ */
 async function forgetInterruptedPhotographs(page, consoleErrors, startIndex) {
-  const loaded = await page.evaluate(async () => {
-    const images = [...document.images].filter((image) => image.currentSrc);
-    const decoded = await Promise.all(
-      images.map((image) => {
-        image.loading = "eager";
-        return image.decode().then(
-          () => image.currentSrc,
-          () => "",
-        );
-      }),
-    );
-    return decoded.filter(Boolean);
-  });
-  const kept = consoleErrors
-    .slice(startIndex)
-    .filter(
-      (text) =>
-        !(
-          text.includes("Image corrupt or truncated") &&
-          loaded.some((address) => text.includes(`"${address}"`))
-        ),
-    );
+  const kept = [];
+  for (const text of consoleErrors.slice(startIndex)) {
+    const address = /Image corrupt or truncated.*?file: "([^"]+)"/.exec(text)?.[1];
+    if (!address || !(await isWholeWebp(page, address))) kept.push(text);
+  }
   consoleErrors.splice(startIndex, consoleErrors.length, ...kept);
+}
+
+async function isWholeWebp(page, address) {
+  const response = await page.request.get(address);
+  if (!response.ok()) return false;
+  const file = await response.body();
+  // A WebP file names its own length, without the first eight bytes.
+  return (
+    file.length > 12 &&
+    file.toString("latin1", 0, 4) === "RIFF" &&
+    file.toString("latin1", 8, 12) === "WEBP" &&
+    file.readUInt32LE(4) + 8 === file.length
+  );
 }
 
 async function assertEnoughFlow(page, consoleErrors) {
@@ -4161,10 +4160,10 @@ async function assertUsualDayFlow(page, consoleErrors) {
   await page.goto(`${BASE_URL}/my-day/?there=NZ`, { waitUntil: "load" });
   await page.waitForURL(/coffee=3/);
   await title.getByText("3 coffees").waitFor();
-  await forgetInterruptedPhotographs(page, consoleErrors, reopened);
   await page.locator("[data-usual-day-forget]").click();
   await page.getByText("Forgotten.", { exact: false }).waitFor();
   await waitForSettledPage(page);
+  await forgetInterruptedPhotographs(page, consoleErrors, reopened);
 }
 
 async function assertMoneyFeelFlow(page) {
