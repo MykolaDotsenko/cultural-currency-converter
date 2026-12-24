@@ -149,6 +149,7 @@
   font-size: clamp(1.5rem, 4vw, 1.9rem);
   font-variant-numeric: lining-nums;
   text-align: end;
+  white-space: nowrap;
 }
 
 .qa-where__bar {
@@ -174,7 +175,14 @@
   color: var(--color-muted);
 }
 
+.qa-shell .qa-where__change {
+  max-inline-size: 46rem;
+  margin-block: 0 var(--qa-space-5);
+  font-size: 1.1rem;
+}
+
 .qa-where__why strong {
+  display: block;
   color: var(--color-ink);
   font-weight: 600;
 }

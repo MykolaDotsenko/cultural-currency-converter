@@ -82,6 +82,7 @@ from apps.exchange.views import (
     where_cash,
     where_dearer,
     where_further,
+    where_working_time,
 )
 from apps.travel.camera_web import add_confirmed_camera_spend, camera_scan_saved_scenario
 from apps.travel.cover_web import trip_cover, trip_cover_picture
@@ -200,6 +201,7 @@ urlpatterns += i18n_patterns(
     path("ask/", ask, name="ask"),
     path("where/further/", where_further, name="where_further"),
     path("where/more/", where_dearer, name="where_dearer"),
+    path("where/working-time/", where_working_time, name="where_working_time"),
     path("where/cash/", where_cash, name="where_cash"),
     path("price-check/", price_check, name="price_check"),
     path("price-check/photo/", price_check_photo, name="price_check_photo"),

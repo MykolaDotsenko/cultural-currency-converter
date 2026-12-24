@@ -1560,9 +1560,10 @@ class FurtherForm(forms.Form):
         self._cities = cities
         self.fields["home"].choices = _city_choices(cities)
         self.fields["home"].widget.attrs["class"] = "qa-native-select"
-        self.fields["amount"].widget.attrs.update(
-            {"class": "qa-text-input", "inputmode": "decimal", "autocomplete": "off"}
-        )
+        if "amount" in self.fields:
+            self.fields["amount"].widget.attrs.update(
+                {"class": "qa-text-input", "inputmode": "decimal", "autocomplete": "off"}
+            )
 
     def clean(self):
         cleaned = super().clean()
@@ -1577,6 +1578,12 @@ class FurtherForm(forms.Form):
                 if not amount:
                     self.add_error("amount", _("Enter more than zero."))
         return cleaned
+
+
+class WorkingTimeForm(FurtherForm):
+    """The same home and thing, without a sum."""
+
+    amount = None
 
 
 class PriceCheckForm(forms.Form):

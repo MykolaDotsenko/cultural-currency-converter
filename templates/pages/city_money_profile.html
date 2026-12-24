@@ -183,6 +183,10 @@
                href="{% url 'money_feel' %}?there={{ city_profile.country_code }}:{{ city_profile.city_slug }}">{% translate "Read these prices in your head" %}</a>
             <a class="qa-secondary-button"
                href="{% url 'where_further' %}?home={{ city_profile.country_code }}:{{ city_profile.city_slug }}">{% translate "Where this money goes further" %}</a>
+            {% if has_pay %}
+              <a class="qa-secondary-button"
+                 href="{% url 'where_working_time' %}?home={{ city_profile.country_code }}:{{ city_profile.city_slug }}">{% translate "How long people work for this" %}</a>
+            {% endif %}
           </nav>
         {% endif %}
         {% if city_profile.has_national_fallback %}

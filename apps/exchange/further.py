@@ -33,6 +33,8 @@ class LeftOut(StrEnum):
     OLDER = "older"
     NO_RATE = "no_rate"
     NOT_SUGGESTED = "not_suggested"
+    NO_PAY = "no_pay"
+    TOO_FAST = "too_fast"
 
 
 @dataclass(frozen=True, slots=True)

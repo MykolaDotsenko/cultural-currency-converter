@@ -47,6 +47,7 @@ const SURFACES = [
   { name: "price-check", path: "/price-check/?there=JP:tokyo&home=EUR" },
   { name: "where-further", path: "/where/further/?home=FI:helsinki&amount=100&item=burger" },
   { name: "where-dearer", path: "/where/more/?home=IT:rome&item=burger" },
+  { name: "where-working-time", path: "/where/working-time/?home=FI:helsinki&item=burger" },
   { name: "where-cash", path: "/where/cash/" },
   { name: "ask", path: "/ask/?about=holidays&place=GB:london" },
   { name: "money-feel", path: "/money-feel/?home=FI:helsinki&there=JP:tokyo" },
@@ -4125,6 +4126,26 @@ async function assertAskFlow(page) {
   await waitForSettledPage(page);
 }
 
+async function assertWorkingTimeFlow(page) {
+  const title = page.locator("#where-view h1");
+  const rows = page.locator("[data-where-row]");
+  await title.getByText("Where a Big Mac takes the least work").waitFor();
+  const places = await rows.count();
+  assert(places >= 20, `where-working-time: only ${places} countries are compared`);
+  await page.locator(".qa-where__more > summary").click();
+  await assertAxe(page, "where-working-time/all");
+
+  // A home without a pay figure is said, and the list stays.
+  await page.locator("[name=home]").selectOption("CA:toronto");
+  await page.getByText("We cannot say it for your home").waitFor();
+  assert((await rows.count()) === places, "where-working-time: the list changed with the home");
+  await waitForSettledPage(page);
+  await page.locator("#where-item-taxi").click();
+  await title.getByText("a taxi ride").waitFor();
+  await assertAxe(page, "where-working-time/no-home");
+  await waitForSettledPage(page);
+}
+
 async function assertWhereFlow(page, consoleErrors) {
   const title = page.locator("#where-view h1");
   const rows = page.locator("[data-where-row]");
@@ -5128,6 +5149,7 @@ try {
         if (surface.name === "usual-day") await assertUsualDayFlow(page, consoleErrors);
         if (surface.name === "enough") await assertEnoughFlow(page, consoleErrors);
         if (surface.name === "price-check") await assertPriceCheckFlow(page, consoleErrors);
+        if (surface.name === "where-working-time") await assertWorkingTimeFlow(page);
         if (surface.name === "where-further") await assertWhereFlow(page, consoleErrors);
         if (surface.name === "ask") await assertAskFlow(page);
         if (surface.name === "money-feel") await assertMoneyFeelFlow(page);

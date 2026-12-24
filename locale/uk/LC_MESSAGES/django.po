@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cultural Currency Converter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 10:19+0000\n"
+"POT-Creation-Date: 2026-12-24 11:37+0000\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1974,6 +1974,18 @@ msgstr "у країні, де йде війна: ми не радимо туди
 msgid "are in a country at war, and we do not suggest going there"
 msgstr "у країні, де йде війна: ми не радимо туди їхати"
 
+msgid "has no pay figure of the same kind"
+msgstr "без порівнюваної зарплати"
+
+msgid "have no pay figure of the same kind"
+msgstr "без порівнюваної зарплати"
+
+msgid "has prices and pay that change too fast to compare"
+msgstr "із надто швидкими змінами цін і зарплат"
+
+msgid "have prices and pay that change too fast to compare"
+msgstr "із надто швидкими змінами цін і зарплат"
+
 msgid "None"
 msgstr "Менше ніж 1"
 
@@ -1986,6 +1998,9 @@ msgstr "Вистачить на більше"
 
 msgid "Costs more"
 msgstr "Дорожче"
+
+msgid "In working time"
+msgstr "У робочому часі"
 
 msgid "Bring cash"
 msgstr "Візьміть готівку"
@@ -3562,6 +3577,60 @@ msgstr "Той самий звичайний день за цінами двох
 
 msgid "Your usual day is saved. The budget tool can use it too."
 msgstr "Ваш звичайний день збережено. Ним може користуватися і бюджет."
+
+#, python-format
+msgid "%(minutes)s min"
+msgstr "%(minutes)s хв"
+
+#, python-format
+msgid "%(hours)s h"
+msgstr "%(hours)s год"
+
+#, python-format
+msgid "%(hours)s h %(minutes)s min"
+msgstr "%(hours)s год %(minutes)s хв"
+
+#, python-format
+msgid "%(low)s–%(high)s min"
+msgstr "%(low)s–%(high)s хв"
+
+#, python-format
+msgid "%(count)s minute"
+msgid_plural "%(count)s minutes"
+msgstr[0] "%(count)s хвилина"
+msgstr[1] "%(count)s хвилини"
+msgstr[2] "%(count)s хвилин"
+
+#, python-format
+msgid "In %(year)s it took %(before)s."
+msgstr "У %(year)s році — %(before)s."
+
+#, python-format
+msgid ""
+"The biggest change is %(place)s: %(one)s took %(before)s of work in %(year)s "
+"and %(after)s in %(until)s."
+msgstr ""
+"Найбільше змінилося %(place)s: у %(year)s році %(one)s — це %(before)s "
+"роботи, у %(until)s — %(after)s."
+
+#, python-format
+msgid "%(price)s · an hour pays %(pay)s"
+msgstr "%(price)s · за годину платять %(pay)s"
+
+#, python-format
+msgid "%(first)s of average pay. %(last_place)s it takes %(last)s."
+msgstr "%(first)s роботи за середньої зарплати. %(last_place)s — %(last)s."
+
+#, python-format
+msgid " At home %(name)s it takes %(work)s."
+msgstr " Удома, %(name)s, — %(work)s."
+
+#, python-format
+msgid "Where %(one)s takes the least work"
+msgstr "Де на це заробляють найшвидше: %(one)s"
+
+msgid "of work"
+msgstr "роботи"
 
 #, python-format
 msgid "%(format_date)s onward"
@@ -7341,6 +7410,9 @@ msgstr "Рахувати ці ціни подумки"
 msgid "Where this money goes further"
 msgstr "Де за ці гроші можна купити більше"
 
+msgid "How long people work for this"
+msgstr "Скільки на це працюють"
+
 msgid ""
 "Where we have no checked price from the city, we show the price for the "
 "whole country and say so."
@@ -8334,6 +8406,12 @@ msgstr "Що дорожче, ніж удома"
 
 msgid "A cheap city can still have a dear coffee. See where."
 msgstr "І в дешевому місті кава буває дорогою. Подивіться де."
+
+msgid "What it costs in working time"
+msgstr "Ціна в робочому часі"
+
+msgid "How many minutes people work for the same Big Mac in each country."
+msgstr "Скільки хвилин люди працюють на той самий Біг Мак у кожній країні."
 
 msgid "Where to bring cash"
 msgstr "Куди брати готівку"
@@ -9613,6 +9691,72 @@ msgid ""
 msgstr ""
 "Ще %(countries)s без чіткої відповіді. У джерелах не сказано, скільки "
 "готівки потрібно, тож ми не вгадуємо:"
+
+msgid "What it costs in working time · Cultural Currency"
+msgstr "Ціна в робочому часі · Cultural Currency"
+
+msgid ""
+"How many minutes people work for a Big Mac where they live, from average pay "
+"and a checked price in each country."
+msgstr ""
+"Скільки хвилин люди працюють на Біг Мак там, де живуть: за середньою "
+"зарплатою й перевіреною ціною кожної країни."
+
+msgid ""
+"We have too few prices and pay figures of the same kind to compare countries "
+"right now."
+msgstr "Зараз у нас замало цін і зарплат одного виду, щоб порівняти країни."
+
+msgid "Check your choice"
+msgstr "Перевірте вибір"
+
+#, python-format
+msgid "How long people work for %(thing)s"
+msgstr "Скільки на це працюють: %(thing)s"
+
+#, python-format
+msgid ""
+"We cannot say it for your home: we have no price and pay of this kind "
+"%(in_home)s."
+msgstr ""
+"Для вашого дому відповіді немає: %(in_home)s у нас бракує такої ціни або "
+"зарплати."
+
+msgid ""
+"We divide the price by the average pay for an hour in the same country. No "
+"exchange rate takes part, so a strong or a weak currency changes nothing."
+msgstr ""
+"Ділимо ціну на середню зарплату за годину в тій самій країні. Курс валют тут "
+"не потрібен, тож сильна чи слабка валюта нічого не змінює."
+
+#, python-format
+msgid ""
+"The pay is before tax, for a full-time job, in %(years)s: the average yearly "
+"wage divided by 52 weeks of usual hours. What people take home is less, so "
+"for them it takes longer."
+msgstr ""
+"Це зарплата до сплати податків за повну зайнятість, дані за %(years)s: "
+"середня річна зарплата, поділена на 52 тижні звичайних годин. На руки люди "
+"отримують менше, тож насправді працюють довше."
+
+msgid "Hours of everyone who works full time, not of employees alone:"
+msgstr "Години всіх, хто працює повний день, а не лише найманих працівників:"
+
+msgid "Hours worked, not usual hours:"
+msgstr "Відпрацьовані, а не звичайні години:"
+
+msgid ""
+"It is about people who work there, not about your own pay, and an average "
+"hides both low and high pay."
+msgstr ""
+"Це про людей, які там працюють, а не про вашу зарплату. За середнім числом "
+"не видно ні низьких, ні високих зарплат."
+
+msgid "A past year takes the price and the pay of that same year."
+msgstr "Для минулого року взято ціну й зарплату того самого року."
+
+msgid "Pay"
+msgstr "Зарплата"
 
 msgid ""
 "Offline fallback for Cultural Currency without cached private financial "

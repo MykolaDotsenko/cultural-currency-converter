@@ -210,6 +210,10 @@
               </a>
               <a class="qa-secondary-button"
                  href="{% url 'money_feel' %}?there={{ country_profile.country_code }}">{% translate "Read these prices in your head" %}</a>
+              {% if has_pay %}
+                <a class="qa-secondary-button"
+                   href="{% url 'where_working_time' %}?home={{ country_profile.country_code }}">{% translate "How long people work for this" %}</a>
+              {% endif %}
             </nav>
           {% endif %}
         {% else %}
