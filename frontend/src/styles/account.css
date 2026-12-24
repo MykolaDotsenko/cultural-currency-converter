@@ -60,15 +60,6 @@
   align-items: center;
 }
 
-/* Signing in: the reason on one side, the form on the other. */
-.qa-account-entry {
-  display: grid;
-  gap: var(--qa-space-6);
-  width: min(100%, 64rem);
-  margin-inline: auto;
-}
-
-.qa-account-entry h1,
 .qa-account-home h1,
 .qa-account-panel h1 {
   margin-block: var(--qa-space-2) var(--qa-space-4);
@@ -76,21 +67,35 @@
   overflow-wrap: anywhere;
 }
 
-.qa-account-entry .qa-account-panel__lede {
-  margin-block-end: var(--qa-space-4);
+.qa-password {
+  position: relative;
+  container-type: inline-size;
 }
 
-.qa-account-entry__benefits {
-  display: grid;
-  gap: var(--qa-space-2);
-  margin-block: 0 var(--qa-space-5);
-  padding-inline-start: 1.1rem;
-  list-style: disc;
+.qa-password:has(> button:not([hidden])) > input {
+  padding-inline-end: 7rem;
 }
 
-.qa-account-entry .qa-field__message ul {
-  padding-inline-start: 1.1rem;
-  list-style: disc;
+.qa-password > button {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  min-inline-size: 5.5rem;
+  color: var(--color-brand);
+  font-size: var(--text-body-sm);
+  font-weight: 650;
+}
+
+/* With enlarged text the button goes under the field instead of over it. */
+@container (max-width: 13rem) {
+  .qa-password > button {
+    position: static;
+    min-block-size: 2.75rem;
+  }
+
+  .qa-password:has(> button:not([hidden])) > input {
+    padding-inline-end: var(--qa-space-4);
+  }
 }
 
 .qa-account-home {
@@ -156,12 +161,6 @@
 }
 
 @media (min-width: 52rem) {
-  .qa-account-entry {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    gap: clamp(2rem, 6vw, 5rem);
-    align-items: start;
-  }
-
   .qa-account-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

@@ -62,6 +62,7 @@ from apps.travel.models import (
     ScenarioNotificationType,
 )
 from apps.travel.notification_preferences import notification_preferences_for_scenario
+from apps.travel.notification_texts import REMINDER_TEXTS
 from apps.travel.offline_snapshot import build_offline_snapshot_revision
 from apps.travel.scenario_comparison import (
     ScenarioRateDirection,
@@ -576,29 +577,24 @@ def _scenario_detail_context(
     notification_specs = (
         (
             ScenarioNotificationType.PRE_TRIP,
-            _("Before you leave"),
-            _("A nudge to check the rate again when your departure is close."),
             ScenarioNotificationCadence.ONCE,
             scenario.travel_start_date is not None,
         ),
         (
             ScenarioNotificationType.CONTEXT_FRESHNESS,
-            _("When the saved rate gets old"),
-            _("Before the trip, when the rate you keep needs a new check."),
             ScenarioNotificationCadence.WEEKLY,
             scenario.kind in (SavedScenarioKind.TRIP, SavedScenarioKind.BUDGET)
             and scenario.destination_country is not None,
         ),
         (
             ScenarioNotificationType.RATE_ALERT,
-            _("When the rate moves"),
-            _("When it differs from your saved rate by as much as you choose."),
             ScenarioNotificationCadence.DAILY,
             initial_observation is not None,
         ),
     )
     notification_rows = []
-    for notification_type, label, help_text, default_cadence, available in notification_specs:
+    for notification_type, default_cadence, available in notification_specs:
+        label, help_text = REMINDER_TEXTS[notification_type]
         preference = saved_notification_preferences.get(notification_type)
         notification_rows.append(
             {

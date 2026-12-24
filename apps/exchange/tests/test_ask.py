@@ -388,3 +388,30 @@ def test_the_converter_field_takes_a_question_too(client, world):
     conversion = client.post(url, {"phrase": "100 EUR in Tokyo"})
     assert conversion.status_code == 303, conversion.context["phrase_message"]
     assert conversion["Location"].startswith("/?convert=1&amount=100")
+
+
+def test_the_empty_page_shows_the_examples_with_their_places(client, world):
+    page = client.get(reverse("ask"))
+    body = page.content.decode()
+
+    assert page.context["examples"]
+    for example in page.context["examples"]:
+        assert example.question in body
+        assert example.scene["credit"] in body.replace("&#x27;", "'")
+    # The photograph of the day is not one that an example already shows.
+    assert page.context["scene"]["src"] not in {
+        one.scene["src"] for one in page.context["examples"]
+    }
+
+
+def test_a_known_place_shows_its_own_photograph(client, world):
+    page = client.get(reverse("ask"), {"place": "JP"})
+
+    assert page.context["scene"]["landmark"] in page.content.decode()
+    assert "examples" not in page.context
+
+
+def test_the_list_of_places_is_translated(client, world):
+    body = client.get("/uk/ask/", {"about": "cash"}).content.decode()
+
+    assert '<optgroup label="Міста">' in body

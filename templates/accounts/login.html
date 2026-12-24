@@ -1,43 +1,52 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n scenes vite %}
 {% block title %}
   {% translate "Sign in · Cultural Currency Converter" %}
 {% endblock %}
+{% block head_meta %}
+  {% vite_asset "frontend/src/styles/pages/account-entry.css" %}
+{% endblock %}
 {% block content %}
   <section class="qa-account-entry" aria-labelledby="account-login-title">
-    <div class="qa-account-entry__intro">
-      <p class="qa-foundation-kicker">{% translate "Account" %}</p>
-      <h1 id="account-login-title">{% translate "Sign in" %}</h1>
-      <p class="qa-account-panel__lede">{% translate "Your trips, comparisons and places, on every device you use." %}</p>
-      {% include "components/account/sync_note.html" %}
-    </div>
-    <div class="qa-tool-panel qa-account-entry__form">
-      <form class="qa-account-form" method="post">
-        {% csrf_token %}
-        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-        {% if auth_guard_error %}
-          <div class="qa-inline-alert qa-inline-alert--error" role="alert">
-            <p>{{ auth_guard_error }}</p>
-          </div>
+    {% landmark_of_the_day as scene %}
+    {% if scene %}
+      {% include "components/country/landmark_cover.html" with modifier="entry" sizes="(min-width: 60rem) 36rem, 100vw" %}
+    {% endif %}
+    <div class="qa-account-entry__desk">
+      <div class="qa-account-entry__intro">
+        <p class="qa-foundation-kicker">{% translate "Account" %}</p>
+        <h1 id="account-login-title">{% translate "Sign in" %}</h1>
+        <p class="qa-account-panel__lede">{% translate "Your trips, comparisons and places, on every device you use." %}</p>
+      </div>
+      <div class="qa-account-entry__form">
+        <form class="qa-account-form" method="post">
+          {% csrf_token %}
+          {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+          {% if auth_guard_error %}
+            <div class="qa-inline-alert qa-inline-alert--error" role="alert">
+              <p>{{ auth_guard_error }}</p>
+            </div>
+          {% endif %}
+          {% if form.non_field_errors %}
+            <div class="qa-inline-alert qa-inline-alert--error" role="alert">
+              <p>{{ form.non_field_errors.0 }}</p>
+            </div>
+          {% endif %}
+          {% for field in form %}
+            {% include "components/account/field.html" %}
+          {% endfor %}
+          <button class="qa-primary-button" type="submit">{% translate "Sign in" %}</button>
+        </form>
+        {% if email_recovery_enabled %}
+          <p class="qa-account-panel__alternate">
+            <a href="{% url 'password_reset_request' %}">{% translate "Forgot password?" %}</a>
+          </p>
         {% endif %}
-        {% if form.non_field_errors %}
-          <div class="qa-inline-alert qa-inline-alert--error" role="alert">
-            <p>{{ form.non_field_errors.0 }}</p>
-          </div>
-        {% endif %}
-        {% for field in form %}
-          {% include "components/account/field.html" %}
-        {% endfor %}
-        <button class="qa-primary-button" type="submit">{% translate "Sign in" %}</button>
-      </form>
-      {% if email_recovery_enabled %}
         <p class="qa-account-panel__alternate">
-          <a href="{% url 'password_reset_request' %}">{% translate "Forgot password?" %}</a>
+          {% translate "New here?" %} <a href="{% url 'signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">{% translate "Create an account" %}</a>.
         </p>
-      {% endif %}
-      <p class="qa-account-panel__alternate">
-        {% translate "New here?" %} <a href="{% url 'signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">{% translate "Create an account" %}</a>.
-      </p>
+        {% include "components/account/sync_note.html" %}
+      </div>
     </div>
   </section>
 {% endblock %}

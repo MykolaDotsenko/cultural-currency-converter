@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n scenes vite %}
 {% block title %}
   {% translate "Notifications · Cultural Currency" %}
 {% endblock %}
@@ -7,68 +7,151 @@
   <meta name="robots" content="noindex">
   <meta name="description"
         content="{% translate 'Reminders you turned on for your saved trips.' %}">
+  {% vite_asset "frontend/src/styles/pages/notifications.css" %}
 {% endblock %}
 {% block content %}
-  <section class="qa-foundation-intro qa-saved-intro"
-           aria-labelledby="notification-inbox-title">
-    <h1 id="notification-inbox-title">{% translate "Notifications" %}</h1>
-    <p class="qa-foundation-lede">
-      {% translate "Only from reminders you turned on for a saved trip. We never say when to exchange money." %}
-    </p>
-  </section>
-  <div class="qa-saved-state">
-    <section class="qa-saved-section" aria-labelledby="notification-list-title">
-      <div class="qa-saved-section__heading">
-        <div>
-          <h2 id="notification-list-title">{% translate "Your reminders" %}</h2>
-          <p>
-            {% blocktranslate trimmed %}
-              {{ unread_count }} unread.
-            {% endblocktranslate %}
-          </p>
+  <div class="qa-inbox">
+    <header class="qa-inbox__intro">
+      <h1>{% translate "Notifications" %}</h1>
+      <p class="qa-foundation-lede">
+        {% translate "Only from reminders you turned on for a saved trip. We never say when to exchange money." %}
+      </p>
+    </header>
+    {% if deliveries %}
+      <section aria-labelledby="notification-list-title">
+        <div class="qa-inbox__heading">
+          <h2 id="notification-list-title">
+            {% if unread_count %}
+              {% blocktranslate trimmed %}
+                {{ unread_count }} unread
+              {% endblocktranslate %}
+            {% else %}
+              {% translate "All read" %}
+            {% endif %}
+          </h2>
+          {% if unread_count %}
+            <form method="post" action="{% url 'mark_all_notifications_read' %}">
+              {% csrf_token %}
+              <button class="qa-secondary-button"
+                      type="submit">{% translate "Mark all read" %}</button>
+            </form>
+          {% endif %}
         </div>
-        {% if unread_count %}
-          <form method="post" action="{% url 'mark_all_notifications_read' %}">
-            {% csrf_token %}
-            <button class="qa-secondary-button"
-                    type="submit">{% translate "Mark all read" %}</button>
-          </form>
+        <ul class="qa-inbox__list">
+          {% for delivery in deliveries %}
+            {% with scenario=delivery.preference.scenario %}
+              <li class="qa-inbox__item{% if not delivery.read_at %} qa-inbox__item--unread{% endif %}">
+                {% with scene=scenario.cover_scene %}
+                  {% if scene %}
+                    <img src="{{ scene.src }}"
+                         srcset="{{ scene.srcset }}"
+                         sizes="(min-width: 48rem) 11rem, 5rem"
+                         width="1200"
+                         height="900"
+                         alt=""
+                         loading="lazy"
+                         decoding="async">
+                  {% endif %}
+                {% endwith %}
+                <div class="qa-inbox__copy">
+                  <p class="qa-inbox__meta">
+                    {% if not delivery.read_at %}
+                      <strong>{% translate "New" context "a notification" %}</strong>
+                    {% endif %}
+                    <time datetime="{{ delivery.created_at|date:'c' }}">{{ delivery.created_at|date:"SHORT_DATETIME_FORMAT" }}</time>
+                  </p>
+                  <h3>{{ delivery.title }}</h3>
+                  <p>{{ delivery.body }}</p>
+                  <div class="qa-inbox__actions">
+                    {% if scenario.destination_country_id and scenario.kind != "shopping" %}
+                      <a class="qa-secondary-button"
+                         href="{% url 'trip_check' scenario.pk %}">{% translate "See what changed" %}</a>
+                    {% else %}
+                      <a class="qa-secondary-button"
+                         href="{% url 'saved_scenario_detail' scenario.pk %}">{% translate "Open it" %}</a>
+                    {% endif %}
+                    {% if not delivery.read_at %}
+                      <form method="post" action="{% url 'mark_notification_read' delivery.pk %}">
+                        {% csrf_token %}
+                        <button class="qa-saved-row__text-action"
+                                type="submit">{% translate "Mark read" %}</button>
+                      </form>
+                    {% endif %}
+                  </div>
+                </div>
+              </li>
+            {% endwith %}
+          {% endfor %}
+        </ul>
+      </section>
+    {% else %}
+      {% landmark_of_the_day as scene %}
+      <section class="qa-saved-welcome qa-saved-welcome--page"
+               aria-labelledby="notifications-empty-title">
+        {% if scene %}
+          {% include "components/country/landmark_cover.html" with modifier="welcome" lazy=True sizes="(min-width: 60rem) 36rem, 100vw" %}
+        {% endif %}
+        <div class="qa-saved-welcome__copy">
+          <h2 id="notifications-empty-title">{% translate "No notifications yet." %}</h2>
+          <p>
+            {% if active_reminders %}
+              {% translate "Your reminders are on. The first message will wait here." %}
+            {% else %}
+              {% translate "Turn on a reminder in a saved trip, and its messages will wait here." %}
+            {% endif %}
+          </p>
+          <dl class="qa-inbox__kinds">
+            {% for label, detail in reminder_texts %}
+              <div>
+                <dt>{{ label }}</dt>
+                <dd>
+                  {{ detail }}
+                </dd>
+              </div>
+            {% endfor %}
+          </dl>
+          {% if not active_reminders and not plans_without_reminders %}
+            <a class="qa-primary-button"
+               href="{% url 'destination_mode' %}">{% translate "Plan a trip" %}</a>
+          {% endif %}
+        </div>
+      </section>
+    {% endif %}
+    {% if active_reminders or plans_without_reminders %}
+      <div class="qa-inbox__plans">
+        {% if active_reminders %}
+          <section aria-labelledby="active-reminders-title">
+            <h2 id="active-reminders-title">{% translate "Your reminders" %}</h2>
+            <ul>
+              {% for row in active_reminders %}
+                <li>
+                  <a href="{% url 'saved_scenario_detail' row.scenario.pk %}#scenario-notifications-title">
+                    <strong>{{ row.scenario.title|default:row.scenario.get_kind_display }}</strong>
+                    <span>
+                      {% for kind in row.kinds %}{{ kind }}{% if not forloop.last %} · {% endif %}{% endfor %}
+                    </span>
+                  </a>
+                </li>
+              {% endfor %}
+            </ul>
+          </section>
+        {% endif %}
+        {% if plans_without_reminders %}
+          <section aria-labelledby="more-reminders-title">
+            <h2 id="more-reminders-title">{% translate "Choose reminders for" %}</h2>
+            <ul>
+              {% for scenario in plans_without_reminders %}
+                <li>
+                  <a href="{% url 'saved_scenario_detail' scenario.pk %}#scenario-notifications-title">
+                    <strong>{{ scenario.title|default:scenario.get_kind_display }}</strong>
+                    {% if scenario.travel_start_date %}<span>{{ scenario.travel_start_date|date:"DATE_FORMAT" }}</span>{% endif %}
+                  </a>
+                </li>
+              {% endfor %}
+            </ul>
+          </section>
         {% endif %}
       </div>
-      {% if deliveries %}
-        <div class="qa-saved-list">
-          {% for delivery in deliveries %}
-            <article class="qa-saved-row{% if not delivery.read_at %} qa-saved-row--active{% endif %}">
-              <div class="qa-saved-row__copy">
-                <h3>{{ delivery.title }}</h3>
-                <p>{{ delivery.body }}</p>
-                <p class="qa-saved-row__meta">
-                  {{ delivery.created_at|date:"SHORT_DATETIME_FORMAT" }}
-                  · {{ delivery.preference.scenario.title|default:delivery.preference.scenario.get_kind_display }}
-                </p>
-              </div>
-              <div class="qa-saved-row__actions">
-                {% if delivery.preference.scenario.destination_country_id and delivery.preference.scenario.kind != "shopping" %}
-                  <a class="qa-secondary-button"
-                     href="{% url 'trip_check' delivery.preference.scenario_id %}">{% translate "See what changed" %}</a>
-                {% else %}
-                  <a class="qa-secondary-button"
-                     href="{% url 'saved_scenario_detail' delivery.preference.scenario_id %}">{% translate "Open it" %}</a>
-                {% endif %}
-                {% if not delivery.read_at %}
-                  <form method="post" action="{% url 'mark_notification_read' delivery.pk %}">
-                    {% csrf_token %}
-                    <button class="qa-secondary-button"
-                            type="submit">{% translate "Mark read" %}</button>
-                  </form>
-                {% endif %}
-              </div>
-            </article>
-          {% endfor %}
-        </div>
-      {% else %}
-        <p class="qa-saved-empty">{% translate "No notifications yet." %}</p>
-      {% endif %}
-    </section>
+    {% endif %}
   </div>
 {% endblock %}

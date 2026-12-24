@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
+from unittest.mock import patch
 
 import pytest
 from django.contrib.auth import get_user_model
@@ -22,6 +23,7 @@ from apps.travel.notification_delivery import (
     RateAlertProbe,
     generate_due_notifications,
 )
+from apps.travel.notification_inbox import plans_without_reminders
 from apps.travel.notification_preferences import (
     ScenarioNotificationPreferenceError,
     upsert_scenario_notification_preference,
@@ -278,3 +280,48 @@ def test_notification_configuration_post_persists_explicit_rate_threshold(
     )
     assert preference.enabled is True
     assert preference.rate_change_threshold_percent == Decimal("2.50")
+
+
+@pytest.mark.django_db
+def test_inbox_names_active_reminders_and_plans_without_any(
+    client,
+    notification_delivery_scenario,
+):
+    owner, scenario = notification_delivery_scenario
+    client.force_login(owner)
+    trip_reminders = (
+        reverse("saved_scenario_detail", args=(scenario.pk,)) + "#scenario-notifications-title"
+    )
+
+    with patch(
+        "apps.travel.notification_web.timezone.localdate", return_value=scenario.travel_start_date
+    ):
+        before = client.get(reverse("notification_inbox"))
+        assert before.context["plans_without_reminders"] == (scenario,)
+        assert before.context["active_reminders"] == ()
+        assert b"No notifications yet." in before.content
+        assert b"unread" not in before.content
+        assert trip_reminders.encode() in before.content
+
+        upsert_scenario_notification_preference(
+            owner,
+            scenario_id=scenario.pk,
+            notification_type=ScenarioNotificationType.PRE_TRIP,
+            enabled=True,
+            timezone_name="Europe/Helsinki",
+            cadence=ScenarioNotificationCadence.ONCE,
+        )
+        after = client.get(reverse("notification_inbox"))
+
+    assert after.context["plans_without_reminders"] == ()
+    (row,) = after.context["active_reminders"]
+    assert (row.scenario, [str(kind) for kind in row.kinds]) == (scenario, ["Before you leave"])
+
+
+@pytest.mark.django_db
+def test_inbox_suggests_no_plan_that_is_over(notification_delivery_scenario):
+    owner, scenario = notification_delivery_scenario
+    last_day = scenario.travel_end_date or scenario.travel_start_date
+
+    assert plans_without_reminders(owner, today=last_day) == (scenario,)
+    assert plans_without_reminders(owner, today=last_day + timedelta(days=1)) == ()

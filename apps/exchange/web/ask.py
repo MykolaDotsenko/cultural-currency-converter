@@ -14,7 +14,7 @@ from django.views.decorators.http import require_http_methods
 
 from apps.common.country_text import place_label
 from apps.countries.models import City, Country, CountryCurrency
-from apps.countries.scene_presentation import place_scene_component
+from apps.countries.scene_presentation import landmarks_of_the_day, place_scene_component
 from apps.countries.theme_profiles import country_theme_key
 from apps.culture.models import CulturalProfile
 from apps.culture.services import DestinationContext, build_destination_context
@@ -24,7 +24,6 @@ from apps.exchange.ask_ai import build_question_sorter, sort_question
 from apps.exchange.ask_answers import (
     HOLIDAY_WINDOW_DAYS,
     Answer,
-    Link,
     Place,
     ask_url,
     build_answer,
@@ -56,6 +55,13 @@ EXAMPLES = (
     (gettext_lazy("What does a coffee cost in Tokyo?"), About.PRICE, "JP:tokyo", "coffee"),
     (gettext_lazy("When is the next public holiday in Spain?"), About.HOLIDAYS, "ES", ""),
 )
+
+
+@dataclass(frozen=True, slots=True)
+class Example:
+    question: str
+    url: str
+    scene: dict[str, str] | None
 
 
 def _places() -> dict[str, Place]:
@@ -291,6 +297,28 @@ def question_address(
     )
 
 
+def _examples(places: Mapping[str, Place]) -> tuple[Example, ...]:
+    """The example questions about known places, each with a photograph of its place."""
+
+    return tuple(
+        Example(
+            str(text),
+            ask_url(about, place=token, item=item),
+            place_scene_component(places[token].country_code, places[token].city_slug),
+        )
+        for text, about, token, item in EXAMPLES
+        if token in places
+    )
+
+
+def _welcome_scene(examples: tuple[Example, ...]) -> dict[str, str] | None:
+    """A photograph of the day that no example below already shows."""
+
+    shown = {example.scene["src"] for example in examples if example.scene}
+    day = landmarks_of_the_day(timezone.localdate(), len(EXAMPLES) + 1)
+    return next((scene for scene in day if scene["src"] not in shown), None)
+
+
 def _see_other(url: str) -> HttpResponse:
     response = HttpResponseRedirect(url)
     response.status_code = 303
@@ -364,10 +392,7 @@ def ask_view(request: HttpRequest, *, latest_gateway_factory: LatestGatewayFacto
             "currency_code": world.currency(asked)[0],
             "topics": topic_links(place, facts, without=asked.about),
         }
-    elif "choose_place" not in context:
-        context["topics"] = tuple(
-            Link(str(text), ask_url(about, place=token, item=item))
-            for text, about, token, item in EXAMPLES
-            if token in world.places
-        )
+    else:
+        examples = () if "choose_place" in context else _examples(world.places)
+        context |= {"examples": examples, "scene": _welcome_scene(examples)}
     return render(request, "pages/ask.html", context, status=status)

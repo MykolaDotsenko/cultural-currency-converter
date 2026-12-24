@@ -415,7 +415,8 @@ def notifications_for_user(user, *, limit: int = 50):
         )
         .select_related(
             "preference",
-            "preference__scenario",
+            "preference__scenario__destination_country",
+            "preference__scenario__destination_city",
         )
         .order_by("-created_at", "-id")[:limit]
     )

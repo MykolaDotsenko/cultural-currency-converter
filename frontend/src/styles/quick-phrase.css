@@ -5,12 +5,13 @@
 
 .qa-quick-phrase__row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--qa-space-2);
   margin-block-start: var(--qa-space-2);
   padding: var(--qa-space-1) var(--qa-space-1) var(--qa-space-1) var(--qa-space-4);
   border: 1px solid var(--color-border-control);
-  border-radius: var(--radius-pill);
+  border-radius: 1.75rem;
   background: var(--color-surface);
 }
 
@@ -20,7 +21,7 @@
 }
 
 .qa-quick-phrase__input {
-  flex: 1 1 auto;
+  flex: 1 1 7rem;
   min-inline-size: 0;
   min-block-size: 2.75rem;
   border: 0;

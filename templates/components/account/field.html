@@ -1,7 +1,23 @@
+{% load i18n %}
 {# Ids match the aria-describedby that Django renders on the control. #}
 <div class="qa-field{% if field.errors %} qa-field--error{% endif %}">
   <label class="qa-field__label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-  {{ field }}
+  {% if field.widget_type == "password" %}
+    <div class="qa-password">
+      {{ field }}
+      <button type="button"
+              hidden
+              data-password-toggle
+              data-show="{% translate "Show" context "a password" %}"
+              data-hide="{% translate "Hide" context "a password" %}"
+              aria-controls="{{ field.id_for_label }}"
+              data-show-label="{% translate 'Show password' %}"
+              data-hide-label="{% translate 'Hide password' %}"
+              aria-label="{% translate 'Show password' %}">{% translate "Show" context "a password" %}</button>
+    </div>
+  {% else %}
+    {{ field }}
+  {% endif %}
   {% if field.help_text %}
     <div class="qa-field__message"
          id="{{ field.auto_id }}_helptext">{{ field.help_text|safe }}</div>
