@@ -170,12 +170,15 @@
               </div>
               {% if result_component.money_culture_story %}
                 <a class="qa-cultural-portal-trigger"
-                   href="{{ result_component.money_culture_story.href }}"
-                   hx-get="{{ result_component.money_culture_story.href }}"
-                   hx-target="#money-culture-story-slot"
+                   href="{{ result_component.money_culture_story.source_href }}"
+                   hx-get="{{ result_component.money_culture_story.source_href }}"
+                   hx-target="#culture-panel-body"
                    hx-swap="innerHTML"
-                   hx-sync="#money-culture-story-slot:replace"
-                   aria-label="{% translate 'Open culture and currency insight' %}">
+                   hx-sync="#culture-panel-body:replace"
+                   hx-indicator="#culture-panel-wait"
+                   data-culture-open
+                   aria-haspopup="dialog"
+                   aria-label="{% translate "Culture" %}: {% if source.country_code %}{{ source.country_name|local_name }}{% else %}{{ source.currency_name|local_name }}{% endif %}">
                   <span aria-hidden="true">?</span>
                   <span>{% translate "Culture" %}</span>
                 </a>
@@ -256,12 +259,15 @@
               </div>
               {% if result_component.money_culture_story %}
                 <a class="qa-cultural-portal-trigger"
-                   href="{{ result_component.money_culture_story.href }}"
-                   hx-get="{{ result_component.money_culture_story.href }}"
-                   hx-target="#money-culture-story-slot"
+                   href="{{ result_component.money_culture_story.destination_href }}"
+                   hx-get="{{ result_component.money_culture_story.destination_href }}"
+                   hx-target="#culture-panel-body"
                    hx-swap="innerHTML"
-                   hx-sync="#money-culture-story-slot:replace"
-                   aria-label="{% translate 'Open culture and currency insight' %}">
+                   hx-sync="#culture-panel-body:replace"
+                   hx-indicator="#culture-panel-wait"
+                   data-culture-open
+                   aria-haspopup="dialog"
+                   aria-label="{% translate "Culture" %}: {% if destination.country_code %}{{ destination.country_name|local_name }}{% else %}{{ destination.currency_name|local_name }}{% endif %}">
                   <span aria-hidden="true">?</span>
                   <span>{% translate "Culture" %}</span>
                 </a>
@@ -504,6 +510,7 @@
                href="{{ result_component.money_culture_story.href }}"
                hx-get="{{ result_component.money_culture_story.href }}"
                hx-target="#money-culture-story-slot"
+               hx-indicator="this"
                hx-swap="innerHTML"
                hx-sync="#money-culture-story-slot:replace">{% translate "More about this money" %}</a>
           </section>
@@ -522,6 +529,7 @@
                  href="{% url 'historical_series' %}?base={{ trend.base_currency }}&quote={{ trend.quote_currency }}&selected_date={{ trend.selected_date_iso }}&requested_date={{ trend.requested_date_iso }}&amount={{ trend.amount }}&period=1y"
                  hx-get="{% url 'historical_series' %}?base={{ trend.base_currency }}&quote={{ trend.quote_currency }}&selected_date={{ trend.selected_date_iso }}&requested_date={{ trend.requested_date_iso }}&amount={{ trend.amount }}&period=1y"
                  hx-target="#historical-trend-slot"
+                 hx-indicator="this"
                  hx-swap="innerHTML"
                  hx-sync="#historical-trend-slot:replace">{% translate "Show the chart" %}</a>
             </section>
@@ -547,6 +555,7 @@
                  href="{{ current_context.href }}"
                  hx-get="{{ current_context.href }}"
                  hx-target="#current-destination-context-slot"
+                 hx-indicator="this"
                  hx-swap="innerHTML"
                  hx-sync="#current-destination-context-slot:replace">{% translate "See today’s prices" %}</a>
             </section>
@@ -650,6 +659,9 @@
   {% endif %}
   {% include "components/converter/picker_dialog.html" with side="source" %}
   {% include "components/converter/picker_dialog.html" with side="destination" %}
+  {% if result_component.money_culture_story %}
+    {% include "components/culture/culture_panel.html" %}
+  {% endif %}
   {% if money_studio_visible %}
     {% include "components/culture/birth_year_card.html" %}
     {% include "components/converter/money_studio.html" %}

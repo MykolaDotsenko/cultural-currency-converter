@@ -5,18 +5,21 @@
     <p>{{ story_error.detail }}</p>
   </section>
 {% elif story %}
-  <section class="qa-story-surface" aria-labelledby="money-culture-story-title">
-    <h2 class="qa-visually-hidden" id="money-culture-story-title">
-      {% if on_story_page %}
-        {% translate "Stories and dates" %}
-      {% else %}
-        {{ story.title }}
-      {% endif %}
-    </h2>
+  <section class="qa-story-surface"
+           aria-labelledby="{% if in_panel %}culture-panel-title{% else %}money-culture-story-title{% endif %}">
+    {% if not in_panel %}
+      <h2 class="qa-visually-hidden" id="money-culture-story-title">
+        {% if on_story_page %}
+          {% translate "Stories and dates" %}
+        {% else %}
+          {{ story.title }}
+        {% endif %}
+      </h2>
+    {% endif %}
     {% if story.status == "unavailable" %}
       <p>{% translate "We have not checked a story about this money yet, so there is none here." %}</p>
     {% endif %}
-    {% if story_media %}
+    {% if story_media and not in_panel %}
       {% include "components/media/image_frame.html" with image=story_media.image loading="lazy" sizes="(max-width: 72rem) calc(100vw - 2rem), 72rem" %}
     {% endif %}
     {% for currency in story.told %}
@@ -24,9 +27,10 @@
                aria-labelledby="story-currency-{{ currency.code }}">
         <div class="qa-story-currency__heading">
           <h3 id="story-currency-{{ currency.code }}">
-            {% blocktranslate trimmed with name=currency.name|local_name %}
+            {% blocktranslate trimmed asvar heading with name=currency.name|local_name %}
               The {{ name }}
             {% endblocktranslate %}
+            {{ heading|capfirst }}
           </h3>
           <a href="{{ currency.url }}">
             {% blocktranslate trimmed with name=currency.name|local_name %}
