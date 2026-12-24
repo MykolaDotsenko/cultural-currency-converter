@@ -14,7 +14,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
 from apps.accounts.ai_preferences import explanation_preferences
-from apps.common.country_text import in_place
+from apps.common.country_text import in_place, place_label
 from apps.common.presentation.media_view_models import ImageViewModel
 from apps.countries.models import Country, Currency
 from apps.countries.scene_presentation import country_scene_component
@@ -419,7 +419,7 @@ def explore_explanation(request: HttpRequest) -> HttpResponse:
                         fact for fact in packet.facts if fact.id in supporting_fact_ids
                     ),
                     "destination_label": (
-                        f"{context.city_name}, {context.country_name}"
+                        place_label(context.city_name, context.country_name)
                         if context.city_name
                         else context.country_name
                     ),

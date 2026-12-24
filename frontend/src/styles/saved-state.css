@@ -616,12 +616,16 @@ button.qa-saved-row__text-action {
   display: grid;
 }
 
+.qa-saved-welcome--page {
+  display: grid;
+}
+
 .qa-saved-welcome__copy {
   align-self: center;
   padding: clamp(1.25rem, 4vw, 3rem);
 }
 
-.qa-shell .qa-saved-welcome__copy h2 {
+.qa-shell .qa-saved-welcome__copy :is(h1, h2) {
   margin: 0;
   font-size: clamp(1.7rem, 3.4vw, 2.6rem);
 }
@@ -633,7 +637,12 @@ button.qa-saved-row__text-action {
 }
 
 .qa-saved-welcome .qa-saved-row__actions {
+  align-items: center;
   justify-content: flex-start;
+}
+
+.qa-saved-welcome .qa-secondary-button {
+  text-align: center;
 }
 
 .qa-landmark-cover--welcome {

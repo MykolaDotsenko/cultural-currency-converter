@@ -50,13 +50,13 @@ def build_smart_result_summary(conversion: ConversionResult) -> SmartResultSumma
             kind=SmartResultSummaryKind.HISTORICAL,
             text=(
                 _(
-                    "This is an exact 1:1 historical identity conversion; "
-                    "it does not describe historical purchasing power."
+                    "The same currency on both sides, so the sum stays the same. What it "
+                    "could buy then is another question."
                 )
                 if same_currency
                 else _(
-                    "This is a historical FX reference observation, not a measure of historical "
-                    "purchasing power."
+                    "This shows what the sum was in the other currency that day, not what"
+                    " it could buy."
                 )
             ),
         )
@@ -74,12 +74,7 @@ def build_smart_result_summary(conversion: ConversionResult) -> SmartResultSumma
     if conversion.stale:
         return SmartResultSummary(
             kind=SmartResultSummaryKind.CACHED,
-            text=(
-                _(
-                    "Fresh provider data was unavailable, so this result uses a labelled cached "
-                    "reference observation."
-                )
-            ),
+            text=(_("The newest rate could not be loaded, so this uses the last one we saved.")),
         )
     return None
 

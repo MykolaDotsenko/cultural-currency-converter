@@ -138,7 +138,7 @@ def _route_name(request: HttpRequest) -> str:
 
 def _policy_for_request(request: HttpRequest) -> str:
     route_name = _route_name(request)
-    if route_name == "offline_shell":
+    if route_name == "offline_shell" or getattr(request, "is_plain_page", False):
         return OFFLINE_SHELL_CONTENT_SECURITY_POLICY
     if route_name in {"offline_trip_snapshot", "download_offline_destination_pack"}:
         return OFFLINE_DOCUMENT_CONTENT_SECURITY_POLICY

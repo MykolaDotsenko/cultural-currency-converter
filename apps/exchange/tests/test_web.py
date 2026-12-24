@@ -192,7 +192,8 @@ def test_initial_page_does_not_request_rate(client, reference_data):
         response = client.get(reverse("converter"))
 
     assert response.status_code == 200
-    assert b"Ready when you are" in response.content
+    assert b'id="conversion-result-region"' in response.content
+    assert b"Two countries. Two worlds." in response.content
     factory.assert_not_called()
 
 
@@ -320,9 +321,8 @@ def test_stale_result_is_explicitly_labelled(client, reference_data):
     ):
         response = client.post(reverse("converter"), payload(), HTTP_HX_REQUEST="true")
 
-    assert b"Cached reference" in response.content
-    assert b"temporarily unavailable" in response.content
-    assert b"labelled cached reference observation" in response.content
+    assert b"Last saved rate" in response.content
+    assert b"so this uses the last one we saved" in response.content
     assert b"Retry reference rate" in response.content
 
 
@@ -496,11 +496,11 @@ def test_historical_htmx_conversion_preserves_requested_and_observation_dates(
 
     assert response.status_code == 200
     assert b"Historical reference" in response.content
-    assert b"historical FX reference observation" in response.content
-    assert b"historical purchasing power" in response.content
-    assert b"Requested date" in response.content
+    assert b"not what it could buy" in response.content
+    # The rate is of the very day that was asked for, so the day is named once.
+    assert b"You asked for" not in response.content
     assert b"15 Jun 1998" in response.content
-    assert b"Observation date" in response.content
+    assert b"Date of the rate" in response.content
     assert "rate_mode=historical" in response["HX-Push-Url"]
     assert "requested_date=1998-06-15" in response["HX-Push-Url"]
     assert gateway.calls[0][2] == date(1998, 6, 15)
@@ -520,7 +520,7 @@ def test_historical_previous_observation_is_explicit(client, reference_data):
         )
 
     assert response.status_code == 200
-    assert b"Previous available observation" in response.content
+    assert b"Nearest earlier rate" in response.content
     assert b"14 Jun 1998" in response.content
     assert b"12 Jun 1998" in response.content
 
@@ -624,7 +624,7 @@ def test_provider_coverage_start_blocks_request_before_provider_call(client, ref
         )
 
     assert response.status_code == 422
-    assert b"Known provider coverage starts 1 Jan 2000" in response.content
+    assert b"They start on 1 Jan 2000" in response.content
     factory.assert_not_called()
 
 
@@ -643,9 +643,9 @@ def test_monthly_historical_observation_never_claims_daily_precision(client, ref
 
     assert response.status_code == 200
     assert b"Monthly historical observation" in response.content
-    assert b"Observation frequency" in response.content
+    assert b"How often it is published" in response.content
     assert b"Monthly" in response.content
-    assert b"Previous available observation" not in response.content
+    assert b"Nearest earlier rate" not in response.content
 
 
 @pytest.mark.django_db
@@ -706,7 +706,7 @@ def test_historical_deep_link_reproduces_requested_state(client, reference_data)
     assert b"Finnish markka" in response.content
     assert b"15 Jun 1998" in response.content
     assert b"12 Jun 1998" in response.content
-    assert b"Previous available observation" in response.content
+    assert b"Nearest earlier rate" in response.content
     assert gateway.calls == [("FIM", "JPY", date(1998, 6, 15), DEFAULT_SOURCE_POLICY)]
 
 
@@ -757,7 +757,7 @@ def test_historical_htmx_and_full_get_render_equivalent_numeric_semantics(client
         assert b"17450" in response.content
         assert b"15 Jun 1998" in response.content
         assert b"12 Jun 1998" in response.content
-        assert b"Previous available observation" in response.content
+        assert b"Nearest earlier rate" in response.content
 
 
 @pytest.mark.django_db
@@ -798,7 +798,7 @@ def test_current_conversion_distinguishes_degraded_context_from_empty_context(
     assert response.status_code == 200
     assert b'id="current-conversion-result"' in response.content
     assert b"Local money context is temporarily unavailable." in response.content
-    assert b"no missing context has been inferred" in response.content
+    assert b"we do not guess them" in response.content
     assert b"context is being reviewed" not in response.content
 
 
@@ -900,8 +900,8 @@ def test_historical_series_observation_gap_is_a_validation_state(client, referen
         )
 
     assert response.status_code == 422
-    assert b"cannot confirm the selected observation" in response.content
-    assert b"single-date conversion remains intact" in response.content
+    assert b"The chart cannot be shown for this date." in response.content
+    assert b"Your conversion is not changed." in response.content
 
 
 @pytest.mark.django_db
@@ -1064,7 +1064,7 @@ def test_historical_series_amount_builds_then_now_from_series_observation(client
         )
 
     assert response.status_code == 200
-    assert b"Same amount, two reference observations" in response.content
+    assert b"The same sum, then and now" in response.content
     assert b"Latest reference" in response.content
     assert len(latest_gateway.calls) == 1
     historical_factory.assert_not_called()
@@ -1162,7 +1162,7 @@ def test_historical_series_then_now_renders_scoped_archival_media(client, refere
         )
 
     assert response.status_code == 200
-    assert b"Same amount, two reference observations" in response.content
+    assert b"The same sum, then and now" in response.content
     assert b"A sourced archival street photograph from Tokyo in 1998." in response.content
     assert b"A sourced contemporary street photograph from Tokyo." in response.content
     assert b"A sourced historical timeline photograph from Tokyo in 1998." in response.content
@@ -1202,7 +1202,7 @@ def test_historical_series_media_failure_does_not_break_then_now(client, referen
         )
 
     assert response.status_code == 200
-    assert b"Same amount, two reference observations" in response.content
+    assert b"The same sum, then and now" in response.content
     assert b"Historical rate trend" in response.content
 
 
@@ -1400,5 +1400,5 @@ def test_historical_series_missing_exact_selected_point_degrades_to_notice(clien
         )
 
     assert response.status_code == 200
-    assert b"selected observation is not present in the loaded series" in response.content
+    assert b"the chosen date is not in this chart" in response.content
     latest_factory.assert_not_called()

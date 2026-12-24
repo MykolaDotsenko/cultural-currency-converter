@@ -1,16 +1,15 @@
 from __future__ import annotations
 
 import logging
-from urllib.parse import urlencode
 
 from django.core.exceptions import ValidationError
 from django.db import DatabaseError
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
-from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
 from apps.accounts.preferences import home_currency_code
+from apps.common.result_link import result_url
 from apps.exchange.forms import DestinationModeForm, parse_amount_text
 from apps.exchange.web.place_preview import describe_place, suggested_places
 
@@ -80,7 +79,7 @@ def destination_mode_view(request: HttpRequest) -> HttpResponse:
         city_slug = str(cleaned.get("destination_city_slug") or "")
         if city_slug:
             params["destination_city_slug"] = city_slug
-        return redirect(f"{reverse('converter')}?{urlencode(params)}")
+        return redirect(result_url(params))
 
     return render(
         request,

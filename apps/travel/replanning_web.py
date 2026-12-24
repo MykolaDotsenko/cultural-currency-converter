@@ -10,6 +10,7 @@ from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
@@ -20,11 +21,13 @@ from apps.travel.replanning import ReplanningConflict, ReplanningError, replan_b
 
 class BudgetReplanningForm(forms.Form):
     travelers = forms.IntegerField(
+        label=gettext_lazy("Travellers"),
         min_value=1,
         max_value=20,
         widget=forms.NumberInput(attrs={"min": "1", "max": "20", "class": "qa-text-input"}),
     )
     duration_days = forms.IntegerField(
+        label=gettext_lazy("Days"),
         min_value=1,
         max_value=365,
         required=False,
@@ -37,8 +40,7 @@ class BudgetReplanningForm(forms.Form):
         for item in budget_items:
             field_name = f"budget_item_{item.pk}"
             self.fields[field_name] = forms.DecimalField(
-                label=_("%(title)s units per traveler per day")
-                % {"title": category_name(item.category)},
+                label=_("%(title)s, per person a day") % {"title": category_name(item.category)},
                 min_value=Decimal("0.01"),
                 max_value=Decimal("100"),
                 decimal_places=2,
@@ -49,6 +51,25 @@ class BudgetReplanningForm(forms.Form):
                     attrs={"class": "qa-text-input", "step": "0.01", "min": "0.01", "max": "100"}
                 ),
             )
+
+
+def _earlier_plans(scenario: SavedScenario) -> list[dict[str, object]]:
+    return [
+        {
+            "revision": plan.revision,
+            "travelers": plan.travelers,
+            "duration_days": plan.duration_days,
+            "recorded_at": plan.recorded_at,
+            "categories": [
+                {
+                    "name": category_name(row["category"]),
+                    "units_per_person_per_day": row["units_per_person_per_day"],
+                }
+                for row in plan.category_snapshot or ()
+            ],
+        }
+        for plan in scenario.plan_revisions.order_by("-revision")[:21]
+    ]
 
 
 def _render(
@@ -66,12 +87,12 @@ def _render(
             "scenario": scenario,
             "form": form,
             "version": scenario.updated_at.isoformat(),
-            "revisions": tuple(scenario.plan_revisions.order_by("-revision")[:21]),
+            "revisions": _earlier_plans(scenario),
             "error": error,
         },
         status=status,
     )
-    response["X-Robots-Tag"] = _("noindex, nofollow")
+    response["X-Robots-Tag"] = "noindex, nofollow"
     return response
 
 

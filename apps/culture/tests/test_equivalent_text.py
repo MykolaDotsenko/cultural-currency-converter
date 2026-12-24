@@ -13,6 +13,8 @@ from apps.culture.services import PurchaseEquivalent
     [
         ("24", "43.7", "About 24–43"),
         ("50", "149.9", "About 50–149"),
+        # Both ends read the same once they are whole, so there is no range to show.
+        ("48.06", "48.8", "About 48"),
         ("50", "150", "At least 50"),
         ("174.5", "1047", "At least 174"),
     ],

@@ -250,7 +250,7 @@ def test_historical_series_form_rejects_requested_date_before_selected_observati
 
     assert not form.is_valid()
     assert form.errors["requested_date"] == [
-        "Requested date cannot be before the selected observation date."
+        "The date you asked for cannot be before the date of the rate."
     ]
 
 

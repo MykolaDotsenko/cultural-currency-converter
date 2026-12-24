@@ -9,6 +9,7 @@ from django.utils.translation import gettext as _
 
 from apps.common.data_text import local_text
 from apps.common.number_text import group_thousands, shorten_rate
+from apps.common.result_link import result_url
 from apps.countries.scene_presentation import place_scene_component
 from apps.countries.theme_profiles import country_theme_key
 from apps.culture.presentation import purchase_count_text
@@ -41,7 +42,7 @@ def _converter_url(
     }
     if item.city_slug:
         params["destination_city_slug"] = item.city_slug
-    return f"{reverse('converter')}?{urlencode(params)}"
+    return result_url(params)
 
 
 def _budget_url(item: SameAmountDestinationSnapshot) -> str:

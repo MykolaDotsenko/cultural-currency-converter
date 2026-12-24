@@ -1,10 +1,15 @@
 from __future__ import annotations
 
+from itertools import count
+
 from django import template
 
 from apps.countries.engraving import VIEW_RADIUS, currency_engraving
 
 register = template.Library()
+
+# A page can hold several rosettes, and each one refers to its own lines by id.
+_numbers = count(1)
 
 
 def _context(code: str, placement: str) -> dict[str, object]:
@@ -15,6 +20,7 @@ def _context(code: str, placement: str) -> dict[str, object]:
     return {
         "rosette": rosette,
         "placement": placement,
+        "number": next(_numbers) % 100_000,
         "radius": VIEW_RADIUS,
         "size": VIEW_RADIUS * 2,
     }

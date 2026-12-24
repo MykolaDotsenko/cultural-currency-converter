@@ -71,8 +71,41 @@
           </div>
           <fieldset class="qa-same-amount__destination-fieldset{% if form.destinations.errors %} qa-field--error{% endif %}">
             <legend class="qa-field__label">{{ form.destinations.label }}</legend>
-            <p class="qa-field__message">{% translate "Choose a city for its own prices, or a whole country." %}</p>
-            <div class="qa-same-amount__choice-panel">{{ form.destinations }}</div>
+            <p class="qa-field__message">{% translate "A city has its own prices. A whole country stands for a trip around it." %}</p>
+            {% with groups=form.place_groups %}
+              <ul class="qa-same-amount__places">
+                {% for place in groups.cities %}
+                  <li>
+                    <label>
+                      <input type="checkbox"
+                             name="destinations"
+                             value="{{ place.token }}"
+                             {% if place.chosen %}checked{% endif %}
+                             {% if form.destinations.errors %}aria-invalid="true" aria-describedby="destinations-error"{% endif %}>
+                      <span>{{ place.name|local_name }} <small>{{ place.detail|local_name }}</small></span>
+                    </label>
+                  </li>
+                {% endfor %}
+              </ul>
+              <details class="qa-same-amount__countries"
+                       {% if form.has_chosen_country %}open{% endif %}>
+                <summary>{% translate "Whole countries" %}</summary>
+                <ul class="qa-same-amount__places">
+                  {% for place in groups.countries %}
+                    <li>
+                      <label>
+                        <input type="checkbox"
+                               name="destinations"
+                               value="{{ place.token }}"
+                               {% if place.chosen %}checked{% endif %}
+                               {% if form.destinations.errors %}aria-invalid="true" aria-describedby="destinations-error"{% endif %}>
+                        <span>{{ place.name|local_name }} <small>{{ place.detail|local_name }}</small></span>
+                      </label>
+                    </li>
+                  {% endfor %}
+                </ul>
+              </details>
+            {% endwith %}
             {% if form.destinations.errors %}
               <p class="qa-field__message qa-field__message--error"
                  id="destinations-error">{{ form.destinations.errors.0 }}</p>
@@ -86,7 +119,7 @@
         </form>
       {% else %}
         {% url 'explore' as explore_url %}
-        {% include "components/product_state.html" with state="unavailable" label=_("Reference data unavailable") title=_("Destination reference data is unavailable.") detail=_("This view needs at least two current destination scopes.") action_href=explore_url action_label=_("Back to Explore") %}
+        {% include "components/product_state.html" with state="unavailable" label=_("Not available right now") title=_("The list of places could not be loaded.") detail=_("We need at least two places to compare.") action_href=explore_url action_label=_("Back to Explore") %}
       {% endif %}
     </details>
   </section>

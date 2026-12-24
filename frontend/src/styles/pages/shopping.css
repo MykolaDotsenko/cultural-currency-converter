@@ -181,16 +181,6 @@
   font-weight: 650;
 }
 
-.qa-shop-form__extra > summary::after {
-  color: var(--color-brand);
-  content: "+";
-  font-size: 1.4rem;
-}
-
-.qa-shop-form__extra[open] > summary::after {
-  content: "\2212";
-}
-
 .qa-shop-form__extra > .qa-plan__money {
   padding-block: var(--qa-space-3) var(--qa-space-5);
 }

@@ -115,16 +115,16 @@ def payment_estimate_view(request: HttpRequest) -> HttpResponse:
                 "title": _("Payment estimates use current reference conversions only."),
                 "detail": (
                     _(
-                        "Historical FX does not establish historical card, ATM or merchant fees. "
-                        "Run a current conversion to estimate explicit payment assumptions."
+                        "We do not know what cards and cash machines charged in the past. "
+                        "Convert at the newest rate to add fees."
                     )
                 ),
             }
         elif snapshot.base_currency == snapshot.quote_currency:
             response_status = 422
             estimate_error = {
-                "title": _("No FX payment estimate is needed for an exact 1:1 conversion."),
-                "detail": _("Choose two different currencies to estimate FX markup or fixed fees."),
+                "title": _("The currency is the same, so there are no exchange fees."),
+                "detail": _("Choose two different currencies to add fees."),
             }
         else:
             try:
@@ -154,8 +154,8 @@ def payment_estimate_view(request: HttpRequest) -> HttpResponse:
             if estimate_error is None and (source_currency is None or destination_currency is None):
                 response_status = 422
                 estimate_error = {
-                    "title": _("Currency precision metadata is unavailable."),
-                    "detail": _("Run the conversion again after reference data is restored."),
+                    "title": _("We cannot count this right now."),
+                    "detail": _("Convert again in a few minutes."),
                 }
             elif estimate_error is None:
                 fee_profiles = ()
@@ -346,7 +346,7 @@ def payment_estimate_view(request: HttpRequest) -> HttpResponse:
                             ),
                             "provider": (
                                 ", ".join(key.upper() for key in snapshot.provider_keys)
-                                or _("Provider attribution unavailable")
+                                or _("Source not named")
                             ),
                             "stale": snapshot.stale,
                         }
@@ -373,7 +373,7 @@ def payment_estimate_view(request: HttpRequest) -> HttpResponse:
                         "effective_date": date_format(snapshot.effective_date, "SHORT_DATE_FORMAT"),
                         "provider": (
                             ", ".join(key.upper() for key in snapshot.provider_keys)
-                            or _("Provider attribution unavailable")
+                            or _("Source not named")
                         ),
                         "stale": snapshot.stale,
                     }

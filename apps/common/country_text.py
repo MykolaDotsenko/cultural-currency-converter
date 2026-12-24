@@ -22,6 +22,12 @@ def with_article(name: str) -> str:
     return f"the {name}" if name.startswith("United ") or name in _NEEDS_ARTICLE else name
 
 
+def place_label(city: str, country: str) -> str:
+    """The English "Tokyo, Japan"; "Singapore" once, because the city is the country."""
+
+    return f"{city}, {country}" if city and city != country else country
+
+
 def local_name(name: str) -> str:
     """A country, city or currency on its own, in the reader's language.
 

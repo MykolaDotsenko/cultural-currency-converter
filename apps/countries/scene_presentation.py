@@ -40,6 +40,15 @@ def landmark_of_the_day(day: date) -> dict[str, str] | None:
     return country_scene_component(codes[day.toordinal() % len(codes)]) if codes else None
 
 
+def landmarks_of_the_day(day: date, count: int) -> list[dict[str, str]]:
+    """Several different landmarks for one day, taken from all over the list."""
+
+    codes = sorted(COUNTRY_BACKDROPS)
+    step = max(1, len(codes) // count)
+    chosen = (codes[(day.toordinal() + index * step) % len(codes)] for index in range(count))
+    return [scene for code in chosen if (scene := country_scene_component(code)) is not None]
+
+
 def city_scene_component(country_code: str, city_slug: str) -> dict[str, str] | None:
     """Return a photograph taken in this very city: the landmark, or one from the gallery."""
 

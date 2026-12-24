@@ -1,18 +1,17 @@
 from __future__ import annotations
 
 import logging
-from urllib.parse import urlencode
 
 from django import forms
 from django.db import DatabaseError
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 from django.shortcuts import render
-from django.urls import reverse
 from django.utils.cache import patch_cache_control
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods
 
 from apps.accounts.preferences import home_currency_code
+from apps.common.result_link import result_url
 from apps.exchange.forms import (
     parse_amount_text,
     phrase_reference_data,
@@ -72,7 +71,7 @@ def _conversion_url(phrase: str, *, home_currency: str) -> str:
     }
     if request.destination_city_slug:
         params["destination_city_slug"] = request.destination_city_slug
-    return f"{reverse('converter')}?{urlencode(params)}"
+    return result_url(params)
 
 
 @require_http_methods(["GET", "POST"])

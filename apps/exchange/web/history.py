@@ -81,7 +81,7 @@ def _build_then_now_enrichment(
     compare_historical_to_latest_fn,
 ):
     if base_currency is None or quote_currency is None:
-        return None, _("Latest comparison is unavailable because currency metadata is incomplete.")
+        return None, _("We cannot compare this with the newest rate yet.")
 
     amount = cleaned.get("amount_decimal")
     comparison_amount_error = cleaned.get("comparison_amount_error")
@@ -99,10 +99,7 @@ def _build_then_now_enrichment(
     if exact_series_point is None:
         return (
             None,
-            _(
-                "Then & Now comparison is unavailable because the selected observation "
-                "is not present in the loaded series."
-            ),
+            _("We cannot compare then and now, because the chosen date is not in this chart."),
         )
 
     historical_quote = RateQuote(
@@ -197,12 +194,9 @@ def _build_then_now_enrichment(
 def _series_error(exc: Exception) -> tuple[int, dict[str, str]]:
     if isinstance(exc, HistoricalObservationUnavailable):
         return 422, {
-            "title": _("Historical trend cannot confirm the selected observation."),
+            "title": _("The chart cannot be shown for this date."),
             "detail": (
-                _(
-                    "The selected observation falls outside the accepted observation window. "
-                    "The original single-date conversion remains intact."
-                )
+                _("This date is too far from a published rate. Your conversion is not changed.")
             ),
         }
     if isinstance(exc, (RateSeriesRangeError, HistoricalOutOfCoverage)):
@@ -213,9 +207,7 @@ def _series_error(exc: Exception) -> tuple[int, dict[str, str]]:
     if isinstance(exc, FxProviderUnsupportedPair):
         return 422, {
             "title": _("Historical series is unavailable for this pair."),
-            "detail": _(
-                "Single-date conversion remains available when the selected observation is supported."
-            ),
+            "detail": _("You can still convert money for one date."),
         }
     if isinstance(exc, FxProviderInvalidPayload):
         return 502, {
@@ -316,7 +308,7 @@ def historical_series_view(
         response_status = 422
         error = {
             "title": _("Choose a valid historical trend range."),
-            "detail": _("Check the pair, selected observation date and range controls."),
+            "detail": _("Check the two currencies, the date and the range."),
         }
 
     context = {

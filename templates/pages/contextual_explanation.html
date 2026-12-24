@@ -6,7 +6,7 @@
 {% block head_meta %}
   <meta name="robots" content="noindex">
   <meta name="description"
-        content="{% translate 'A bounded explanation generated only from server-signed travel-money facts.' %}">
+        content="{% translate 'A short explanation written from the numbers on this page.' %}">
 {% endblock %}
 {% block content %}
   <section class="qa-foundation-intro"
@@ -18,7 +18,7 @@
     </p>
     <h1 id="contextual-explanation-page-title">{% translate "Trusted facts first. Explanation second." %}</h1>
     <p class="qa-foundation-lede">
-      {% translate "This optional explanation can only use the server-signed structured facts from the deterministic result. It cannot change rates, prices, basket totals, coverage or destination scope." %}
+      {% translate "The AI uses only the numbers we already showed you. It cannot change them." %}
     </p>
   </section>
   {% include "components/ai/contextual_explanation.html" %}

@@ -11,6 +11,7 @@ from django.utils.translation import gettext as _
 
 from apps.common.data_text import local_text
 from apps.common.number_text import group_thousands, shorten_rate
+from apps.common.result_link import result_url
 from apps.countries.scene_presentation import place_scene_component
 from apps.countries.theme_profiles import country_theme_key
 from apps.culture.models import TypicalPriceCategory
@@ -63,9 +64,7 @@ def _provider_label(side: DestinationComparisonSide) -> str:
     quote = side.conversion.quote
     if quote.base_currency == quote.quote_currency:
         return _("Same currency, no exchange needed")
-    return ", ".join(key.upper() for key in quote.provider_keys) or _(
-        "Provider attribution unavailable"
-    )
+    return ", ".join(key.upper() for key in quote.provider_keys) or _("Source not named")
 
 
 def _destination_token(side: DestinationComparisonSide) -> str:
@@ -101,7 +100,7 @@ def _side_action_urls(side: DestinationComparisonSide) -> dict[str, str]:
         )
 
     return {
-        "converter_url": f"{reverse('converter')}?{urlencode(converter_params)}",
+        "converter_url": result_url(converter_params),
         "budget_url": (f"{reverse('destination_mode')}?{urlencode({'destination': token})}"),
         "city_profile_url": city_profile_url,
     }

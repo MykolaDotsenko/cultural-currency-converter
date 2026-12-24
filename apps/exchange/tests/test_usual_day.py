@@ -304,3 +304,16 @@ def test_a_verdict_needs_a_gap_people_can_see(home, there, expected):
 
     assert priced is not None
     assert priced.difference(priced.others[0]) is expected
+
+
+def test_the_first_day_counts_only_what_both_cities_have_a_price_for(page):
+    TypicalPrice.objects.filter(category="coffee", city_ref__slug=next(iter(_PLACES))).delete()
+
+    response, _text = page()
+
+    first = response.context["form"].data
+    assert first["coffee"] == "0"
+    assert int(first["rides"]) > 0
+    # A person who asks for coffee still gets the honest answer that there is no price.
+    asked, _text = page(coffee="2", rides="2")
+    assert asked.context["form"].data["coffee"] == "2"

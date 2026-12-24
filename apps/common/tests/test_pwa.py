@@ -62,10 +62,7 @@ class PwaSurfaceTests(SimpleTestCase):
         html = response.content.decode("utf-8")
         normalized = " ".join(html.split())
         assert "You\u2019re offline." in normalized
-        assert (
-            "Private account pages and saved-scenario HTML are never cached automatically."
-            in normalized
-        )
+        assert "Your account pages are never stored on this device." in normalized
         assert "Trips saved on this device" in normalized
         assert 'src="/static/pwa/offline-shell.js"' in html
         assert 'rel="stylesheet"' not in html.lower()

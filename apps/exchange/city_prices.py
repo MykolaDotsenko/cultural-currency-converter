@@ -9,7 +9,7 @@ from decimal import Decimal
 
 from django.db.models import Prefetch, Q
 
-from apps.common.country_text import local_name
+from apps.common.country_text import local_name, place_label
 from apps.countries.main_city import main_city_slug
 from apps.countries.models import City, CountryCurrency, Currency
 from apps.culture.models import TypicalPrice
@@ -34,7 +34,7 @@ class PricedCity:
 
     @property
     def label(self) -> str:
-        return local_name(f"{self.city.name}, {self.city.country.name}")
+        return local_name(place_label(self.city.name, self.city.country.name))
 
 
 def priced_cities(*, as_of: date) -> dict[str, PricedCity]:

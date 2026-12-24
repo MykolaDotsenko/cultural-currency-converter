@@ -40,7 +40,7 @@ class ShoppingAssumptions:
         _validate_component(self.fx_markup_percent, label=_("FX markup"), allow_zero=True)
         if self.fx_markup_percent > MAX_SHOPPING_FX_MARKUP_PERCENT:
             raise ShoppingCalculationError(
-                _("FX markup cannot exceed %(max_shopping_fx_markup_percent)s%%.")
+                _("The card markup cannot be above %(max_shopping_fx_markup_percent)s%%.")
                 % {"max_shopping_fx_markup_percent": MAX_SHOPPING_FX_MARKUP_PERCENT}
             )
 
@@ -149,7 +149,7 @@ def shopping_home_costs(
     _validate_component(fx_markup_percent, label=_("FX markup"), allow_zero=True)
     if fx_markup_percent > MAX_SHOPPING_FX_MARKUP_PERCENT:
         raise ShoppingCalculationError(
-            _("FX markup cannot exceed %(max_shopping_fx_markup_percent)s%%.")
+            _("The card markup cannot be above %(max_shopping_fx_markup_percent)s%%.")
             % {"max_shopping_fx_markup_percent": MAX_SHOPPING_FX_MARKUP_PERCENT}
         )
 

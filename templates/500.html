@@ -1,0 +1,23 @@
+{% load i18n %}
+<!DOCTYPE html>
+<html lang="{{ page_language|default:'en' }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="robots" content="noindex">
+    <title>{% translate "Something broke · Cultural Currency" %}</title>
+    {% include "components/shell/plain_page_style.html" %}
+  </head>
+  <body>
+    <main>
+      <p class="brand">
+        {% include "components/icons/brand_mark.html" %}
+        {% translate "Cultural Currency" %}
+      </p>
+      <h1>{% translate "Something broke on our side." %}</h1>
+      <p>{% translate "It is not your fault, and what you saved is safe. Wait a minute and open the page again." %}</p>
+      <a href="{{ home_url|default:'/' }}">{% translate "Go to the converter" %}</a>
+    </main>
+  </body>
+</html>

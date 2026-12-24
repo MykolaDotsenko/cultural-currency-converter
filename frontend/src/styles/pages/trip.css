@@ -144,11 +144,6 @@
 .qa-shell .qa-trip-spend__row .qa-text-input {
   flex: 1 1 10rem;
   max-inline-size: 18rem;
-  min-block-size: 3rem;
-  padding: 0.65rem 0.8rem;
-  border: 1px solid var(--color-border-control);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
 }
 
 .qa-trip-entries {
@@ -205,7 +200,6 @@
 .qa-trip-details > summary,
 .qa-reference-history > summary {
   min-block-size: 2.75rem;
-  display: list-item;
   padding-block: var(--qa-space-3);
   color: var(--color-brand);
   font-weight: 600;
@@ -309,10 +303,6 @@
   list-style: none;
 }
 
-.qa-trip-reminder > summary::-webkit-details-marker {
-  display: none;
-}
-
 .qa-trip-reminder .qa-saved-row__meta {
   display: block;
   margin: var(--qa-space-1) 0 0;
@@ -322,14 +312,6 @@
   flex: 0 0 auto;
   color: var(--color-brand);
   font-weight: 600;
-}
-
-.qa-trip-reminder__state::after {
-  content: " +";
-}
-
-.qa-trip-reminder[open] .qa-trip-reminder__state::after {
-  content: " −";
 }
 
 .qa-trip-reminder__form {
@@ -442,6 +424,10 @@
 
 .qa-shell .qa-before-you-go > * {
   margin: 0;
+}
+
+.qa-shell .qa-before-you-go > p {
+  justify-content: flex-start;
 }
 
 .qa-shell .qa-before-you-go > h2 {

@@ -337,27 +337,12 @@
   cursor: pointer;
   font-size: 0.98rem;
   font-weight: 650;
-  list-style: none;
-}
-
-.qa-explore-more-cities > summary::-webkit-details-marker {
-  display: none;
 }
 
 .qa-explore-more-cities > summary::after {
   grid-column: 2;
   grid-row: 1 / span 2;
-  inline-size: 0.5rem;
-  block-size: 0.5rem;
   margin-inline: 0.5rem 0.4rem;
-  border: solid var(--color-brand);
-  border-width: 0 2px 2px 0;
-  rotate: 45deg;
-  content: "";
-}
-
-.qa-explore-more-cities[open] > summary::after {
-  rotate: 225deg;
 }
 
 .qa-explore-more-cities small {
@@ -582,25 +567,12 @@
   position: relative;
   padding: var(--qa-space-4) 2.5rem var(--qa-space-4) 0;
   cursor: pointer;
-  list-style: none;
-}
-
-.qa-explore-collection > summary::-webkit-details-marker {
-  display: none;
 }
 
 .qa-explore-collection > summary::after {
   position: absolute;
-  inset-block-start: var(--qa-space-4);
-  inset-inline-end: var(--qa-space-2);
-  color: var(--color-brand);
-  font-size: 1.5rem;
-  line-height: 1.2;
-  content: "+";
-}
-
-.qa-explore-collection[open] > summary::after {
-  content: "\2212";
+  inset-block-start: 1.6rem;
+  inset-inline-end: var(--qa-space-3);
 }
 
 .qa-explore-collection > summary h3 {

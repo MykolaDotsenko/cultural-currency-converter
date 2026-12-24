@@ -36,14 +36,15 @@ def purchase_count_text(value: PurchaseEquivalent) -> str:
         return _("Less than 1")
     if value.status == "up_to":
         return _("Up to %(count_text)s") % {"count_text": _count_text(value.maximum_count)}
-    if value.status == "single":
-        return _("About %(count_text)s") % {"count_text": _count_text(value.maximum_count)}
+    lowest, highest = _count_text(value.minimum_count), _count_text(value.maximum_count)
+    if value.status == "single" or lowest == highest:
+        return _("About %(count_text)s") % {"count_text": highest}
     # "174–1047 coffees" reads as noise. The lower end alone is true and easy to picture.
     if value.maximum_count >= value.minimum_count * WIDE_RANGE_RATIO:
-        return _("At least %(count_text)s") % {"count_text": _count_text(value.minimum_count)}
+        return _("At least %(count_text)s") % {"count_text": lowest}
     return _("About %(count_text)s–%(count_text_2)s") % {
-        "count_text": _count_text(value.minimum_count),
-        "count_text_2": _count_text(value.maximum_count),
+        "count_text": lowest,
+        "count_text_2": highest,
     }
 
 

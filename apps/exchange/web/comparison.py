@@ -186,12 +186,13 @@ def destination_comparison_view(
                     destination_country=cleaned["left_destination_country"],
                     destination_currency=cleaned["left_destination_currency"],
                     destination_city_slug=cleaned["left_destination_city_slug"],
+                    for_planning=True,
                 ),
                 latest_gateway_factory=shared_gateway_factory,
                 historical_gateway_factory=_historical_gateway_not_allowed,
                 context_as_of=context_as_of,
             )
-            if left_submission.error is not None or left_submission.money_context is None:
+            if left_submission.error is not None or left_submission.planning_context is None:
                 comparison_error = _provider_error(_("Destination A"))
                 status = 503
             else:
@@ -203,19 +204,20 @@ def destination_comparison_view(
                         destination_country=cleaned["right_destination_country"],
                         destination_currency=cleaned["right_destination_currency"],
                         destination_city_slug=cleaned["right_destination_city_slug"],
+                        for_planning=True,
                     ),
                     latest_gateway_factory=shared_gateway_factory,
                     historical_gateway_factory=_historical_gateway_not_allowed,
                     context_as_of=context_as_of,
                 )
-                if right_submission.error is not None or right_submission.money_context is None:
+                if right_submission.error is not None or right_submission.planning_context is None:
                     comparison_error = _provider_error(_("Destination B"))
                     status = 503
                 else:
                     try:
                         comparison = compare_destinations(
-                            left_submission.money_context,
-                            right_submission.money_context,
+                            left_submission.planning_context,
+                            right_submission.planning_context,
                             assumptions=cleaned["budget_assumptions"],
                             left_minor_units=cleaned["left_destination_minor_units"],
                             right_minor_units=cleaned["right_destination_minor_units"],
@@ -227,8 +229,9 @@ def destination_comparison_view(
                         }
                         status = 422
                     else:
-                        left_context = left_submission.money_context.destination_context
-                        right_context = right_submission.money_context.destination_context
+                        # Every checked price: a short list would call a known one missing.
+                        left_context = left_submission.planning_context.destination_context
+                        right_context = right_submission.planning_context.destination_context
                         comparison_component = build_destination_comparison_component(
                             comparison,
                             left_destination_name=cleaned["left_destination_name"],

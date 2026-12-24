@@ -1359,7 +1359,7 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
     "current-converter: requested historical date is missing",
   );
   assert(
-    historicalText.includes("Observation date"),
+    historicalText.includes("Date of the rate"),
     "current-converter: historical observation date is missing",
   );
   const historicalSummary = historicalResult.locator(".qa-result-summary");

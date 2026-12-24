@@ -18,9 +18,10 @@ from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
-from apps.common.country_text import local_name
+from apps.common.country_text import local_name, place_label
 from apps.common.counts import starts_text
 from apps.common.number_text import group_thousands
+from apps.common.result_link import result_url
 from apps.countries.models import City, Country, Currency
 from apps.culture.presentation import build_destination_context_component
 from apps.culture.price_list import category_name
@@ -105,7 +106,7 @@ def _scenario_converter_url(scenario: SavedScenario) -> str:
         params["destination_country"] = scenario.destination_country.iso2
     if scenario.destination_city is not None:
         params["destination_city_slug"] = scenario.destination_city.slug
-    return f"{reverse('converter')}?{urlencode(params)}"
+    return result_url(params)
 
 
 def _scenario_reopen_url(scenario: SavedScenario) -> str:
@@ -619,17 +620,17 @@ def _scenario_detail_context(
         )
 
     if scenario.destination_country is None:
-        place_label = _("No place chosen")
+        place_text = _("No place chosen")
     elif scenario.destination_city is None:
-        place_label = local_name(scenario.destination_country.name)
+        place_text = local_name(scenario.destination_country.name)
     else:
-        place_label = local_name(
-            f"{scenario.destination_city.name}, {scenario.destination_country.name}"
+        place_text = local_name(
+            place_label(scenario.destination_city.name, scenario.destination_country.name)
         )
 
     return {
         "scenario": scenario,
-        "place_label": place_label,
+        "place_label": place_text,
         "same_currency": scenario.source_currency_id == scenario.destination_currency_id,
         "budget_item_rows": budget_item_rows,
         "initial_observation": initial_observation,

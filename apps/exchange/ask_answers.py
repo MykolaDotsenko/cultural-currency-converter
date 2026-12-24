@@ -17,6 +17,7 @@ from django.utils.translation import gettext_lazy
 from apps.common.country_text import in_place, local_name, of_place, with_article
 from apps.common.data_text import local_text
 from apps.common.number_text import bare_amount, plain_amount
+from apps.common.result_link import result_url
 from apps.countries.travel_notice import holidays_note
 from apps.culture.calendar import PublicHolidayContextItem
 from apps.culture.currency_stories import spoken_name, story_url
@@ -172,7 +173,7 @@ def _rate_url(asked: Asked, *, place_currency: str, home_currency: str) -> str:
         "source_currency": source,
         "destination_currency": into,
     }
-    return f"{reverse('converter')}?{urlencode(query)}"
+    return result_url(query)
 
 
 def page_url(

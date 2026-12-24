@@ -693,7 +693,7 @@
   text-decoration: none;
 }
 
-.qa-primary-nav__link[aria-current="page"] {
+.qa-primary-nav__link[aria-current] {
   border-block-end-color: var(--color-brand);
   color: var(--color-brand);
   font-weight: 750;
@@ -918,7 +918,7 @@
 }
 
 @media (forced-colors: active) {
-  .qa-primary-nav__link[aria-current="page"] {
+  .qa-primary-nav__link[aria-current] {
     border-block-end-color: LinkText;
     color: LinkText;
   }

@@ -125,7 +125,7 @@ def _timeline_landmarks(points, selected_date) -> list[dict[str, object]]:
         if index == 0:
             roles.append(_("Range start"))
         if point.observation_date == selected_date:
-            roles.append(_("Selected observation"))
+            roles.append(_("Chosen date"))
         if index == last_index:
             roles.append(_("Range end"))
         if not roles:
@@ -215,7 +215,7 @@ def build_rate_series_component(
         )
 
     summary = (
-        _("No published observations are available in this range.")
+        _("No rates were published in this range.")
         if not series.points
         else (
             _(
@@ -312,7 +312,7 @@ def build_rate_series_component(
             if maximum is not None
             else None
         ),
-        "providers": ", ".join(provider_keys) or _("Provider attribution unavailable"),
+        "providers": ", ".join(provider_keys) or _("Source not named"),
         "summary": summary,
         "custom_url": _series_url(
             base=series.base_currency,

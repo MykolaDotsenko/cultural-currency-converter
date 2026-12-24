@@ -367,7 +367,7 @@ def test_same_destination_is_rejected_before_any_rate_request(
         )
 
     assert response.status_code == 422
-    assert b"Choose a different destination scope." in response.content
+    assert b"Choose a different place." in response.content
     provider_factory.assert_not_called()
 
 

@@ -80,7 +80,7 @@
       {% if component.requested_date %}
         <span class="qa-rate-meta__date">
           {% blocktranslate trimmed with requested_date=component.requested_date %}
-            Requested date {{ requested_date }}
+            You asked for {{ requested_date }}
           {% endblocktranslate %}
         </span>
       {% endif %}
@@ -97,7 +97,7 @@
         </div>
         {% if component.observation_frequency %}
           <div>
-            <dt>{% translate "Observation frequency" %}</dt>
+            <dt>{% translate "How often it is published" %}</dt>
             <dd>
               {{ component.observation_frequency }}
             </dd>

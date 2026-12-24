@@ -199,7 +199,7 @@ def test_rate_series_component_exposes_chart_state_and_optional_query_context():
     assert "rate" not in parse_qs(replay.query)
     assert [item["label"] for item in component["timeline_landmarks"]] == [
         "Range start",
-        "Selected observation",
+        "Chosen date",
         "Range end",
     ]
     assert [item["rate"] for item in component["timeline_landmarks"]] == [
@@ -251,9 +251,9 @@ def test_rate_series_component_handles_empty_series_without_inventing_values():
     assert component["last_point"] is None
     assert component["minimum"] is None
     assert component["maximum"] is None
-    assert component["providers"] == "Provider attribution unavailable"
+    assert component["providers"] == "Source not named"
     assert component["chart_payload"]["selectedIndex"] is None
-    assert component["summary"] == "No published observations are available in this range."
+    assert component["summary"] == "No rates were published in this range."
 
 
 @pytest.mark.parametrize(

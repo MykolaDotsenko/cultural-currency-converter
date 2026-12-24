@@ -6,15 +6,15 @@
 {% block head_meta %}
   <meta name="robots" content="noindex">
   <meta name="description"
-        content="{% translate 'Current destination payment and everyday-value context, kept separate from historical FX results.' %}">
+        content="{% translate 'How people pay in this place and what everyday things cost there today.' %}">
 {% endblock %}
 {% block content %}
   <section class="qa-foundation-intro"
            aria-labelledby="current-context-page-title">
     <p class="qa-foundation-kicker">{% translate "Today’s travel context" %}</p>
-    <h1 id="current-context-page-title">{% translate "Current context, separate from historical FX." %}</h1>
+    <h1 id="current-context-page-title">{% translate "Prices and paying today" %}</h1>
     <p class="qa-foundation-lede">
-      {% translate "These observations describe current destination context. They do not reconstruct historical purchasing power or historical payment customs." %}
+      {% translate "This is how it is today. Prices and habits were different in the past." %}
     </p>
   </section>
   {% include "components/culture/current_destination_context.html" %}

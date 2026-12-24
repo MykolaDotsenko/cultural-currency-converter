@@ -1,0 +1,112 @@
+{# For pages that must work without the site's own files: offline, and after a failure. #}
+<style>
+  :root {
+    color-scheme: light dark;
+    --page: #f5f2eb;
+    --ink: #171b19;
+    --line: #dcd6cb;
+    --card: #fffdf9;
+    --metal: #7a623d;
+    --soft: #666861;
+    --edge: #aaa399;
+    --brand: #173f36;
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--page);
+    color: var(--ink);
+  }
+  * { box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    padding: 1rem;
+    background: var(--page);
+  }
+  main {
+    width: min(100%, 42rem);
+    padding: clamp(1.5rem, 6vw, 3.5rem);
+    border: 1px solid var(--line);
+    border-radius: 1.125rem;
+    background: var(--card);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    margin: 0 0 2.5rem;
+    color: var(--ink);
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+    font-size: 1.15rem;
+  }
+  .brand path:last-child { stroke: var(--metal); }
+  h1 {
+    max-width: 14ch;
+    margin: 0;
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+    font-size: clamp(2.4rem, 9vw, 4rem);
+    font-weight: 400;
+    letter-spacing: -.025em;
+    line-height: 1.04;
+  }
+  p {
+    max-width: 60ch;
+    margin: 1.25rem 0 0;
+    color: var(--soft);
+    line-height: 1.7;
+  }
+  .offline-trips {
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+  .offline-trips h2 { margin: 0; font-size: 1.05rem; }
+  .offline-trip-list { display: grid; gap: .75rem; margin-top: 1rem; }
+  .offline-trip-link {
+    min-height: 2.75rem;
+    display: grid;
+    align-items: center;
+    margin: 0;
+    padding: .75rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: .625rem;
+    background: var(--card);
+  }
+  .offline-trip-link span {
+    color: var(--soft);
+    font-size: .82rem;
+    font-weight: 500;
+  }
+  .trust {
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+    color: var(--ink);
+    font-size: .9rem;
+  }
+  a {
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    margin-top: 1.75rem;
+    padding: .6rem 1rem;
+    border: 1px solid var(--edge);
+    border-radius: .375rem;
+    color: var(--brand);
+    font-weight: 650;
+    text-decoration: none;
+  }
+  a:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+  @media screen and (prefers-color-scheme: dark) {
+    :root {
+      --page: #111513;
+      --ink: #f2ede1;
+      --line: #333b36;
+      --card: #1a1f1c;
+      --metal: #d3b67d;
+      --soft: #b6b3a8;
+      --edge: #737b75;
+      --brand: #93cbb7;
+    }
+  }
+</style>

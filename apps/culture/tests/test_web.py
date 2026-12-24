@@ -201,7 +201,7 @@ def test_current_destination_context_without_javascript_is_full_page(client, ref
 
     assert response.status_code == 200
     assert b"<html" in response.content
-    assert b"Current context, separate from historical FX" in response.content
+    assert b"Prices and paying today" in response.content
     assert b"Back to converter" in response.content
 
 

@@ -5,16 +5,14 @@
 {% endblock %}
 {% block head_meta %}
   <meta name="description"
-        content="{% translate 'Inspect a bounded historical reference-rate series with source, grouping and accessible tabular data.' %}">
+        content="{% translate 'How the exchange rate changed over time, as a chart and as a table.' %}">
 {% endblock %}
 {% block content %}
   <section class="qa-foundation-intro qa-product-intro qa-historical-page__intro"
            aria-labelledby="historical-series-page-title">
-    <p class="qa-foundation-kicker">{% translate "Historical reference data" %}</p>
+    <p class="qa-foundation-kicker">{% translate "Rates of the past" %}</p>
     <h1 id="historical-series-page-title">{% translate "Historical rate trend" %}</h1>
-    <p class="qa-foundation-lede">
-      {% translate "Inspect published reference-rate observations without turning the converter into a trading tool." %}
-    </p>
+    <p class="qa-foundation-lede">{% translate "See how the rate changed over time." %}</p>
     <div class="qa-historical-page__actions">
       <a class="qa-primary-button"
          href="{% url 'converter' %}">{% translate "Back to converter" %}</a>

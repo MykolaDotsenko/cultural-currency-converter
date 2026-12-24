@@ -50,9 +50,8 @@
 }
 
 .qa-same-amount__money .qa-text-input {
-  font-size: clamp(2rem, 5vw, 3.25rem);
-  font-weight: 450;
-  letter-spacing: var(--qa-track-display);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
 }
 
 .qa-same-amount__destination-fieldset {
@@ -63,56 +62,80 @@
   border: 0;
 }
 
-.qa-same-amount__choice-panel {
-  padding-block: var(--qa-space-4);
-  border-block: 1px solid var(--qa-hairline);
-}
-
-.qa-same-amount__choice-panel > div,
-.qa-same-amount__choice-panel .qa-same-amount__choices {
-  display: grid;
-  gap: var(--qa-space-5);
-}
-
-.qa-same-amount__choice-panel fieldset,
-.qa-same-amount__choice-panel > div > div {
-  min-width: 0;
-  display: grid;
-  /* Sixty places: as many columns as the text allows, two of them on a phone. */
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
-  gap: 0 clamp(1rem, 3vw, 2rem);
+.qa-same-amount__places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qa-space-2);
   margin: 0;
   padding: 0;
-  border: 0;
+  list-style: none;
 }
 
-.qa-same-amount__choice-panel legend,
-.qa-same-amount__choice-panel > div > div > label:first-child:not(:has(input)) {
-  grid-column: 1 / -1;
-  color: var(--color-tertiary);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-}
-
-.qa-same-amount__choice-panel label {
-  min-height: 3rem;
-  display: flex;
+.qa-same-amount__places label {
+  min-block-size: 2.75rem;
+  display: inline-flex;
   align-items: center;
-  gap: var(--qa-space-3);
-  padding-block: var(--qa-space-3);
-  border-block-start: 1px solid var(--qa-hairline);
-  color: var(--color-ink);
+  gap: 0.5rem;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
   cursor: pointer;
-  font-size: 0.88rem;
+  font-weight: 600;
 }
 
-.qa-same-amount__choice-panel input[type="checkbox"] {
+.qa-same-amount__places small {
+  color: var(--color-muted);
+  font-size: 0.8rem;
+  font-weight: 450;
+}
+
+/* On a phone the city alone keeps two or three choices on a line. */
+@media (max-width: 40rem) {
+  .qa-same-amount__places small {
+    position: absolute;
+    overflow: hidden;
+    inline-size: 1px;
+    block-size: 1px;
+    clip-path: inset(50%);
+  }
+
+  .qa-same-amount__places label {
+    padding-inline: 0.75rem;
+  }
+}
+
+.qa-same-amount__places input {
   inline-size: 1.05rem;
   block-size: 1.05rem;
-  flex: 0 0 auto;
+  flex: none;
   accent-color: var(--color-brand);
+}
+
+.qa-same-amount__places label:hover {
+  border-color: var(--color-brand);
+}
+
+.qa-same-amount__places label:has(:checked) {
+  border-color: var(--color-brand);
+  background: var(--color-brand-soft);
+  box-shadow: inset 0 0 0 1px var(--color-brand);
+}
+
+.qa-same-amount__places label:has(:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.qa-same-amount__countries > summary {
+  min-block-size: 2.75rem;
+  align-content: center;
+  color: var(--color-brand);
+  font-weight: 600;
+}
+
+.qa-same-amount__countries[open] > summary {
+  margin-block-end: var(--qa-space-3);
 }
 
 .qa-same-amount__action {

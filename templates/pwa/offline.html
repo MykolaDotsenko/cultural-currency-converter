@@ -1,6 +1,6 @@
 {% load i18n static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ page_language|default:'en' }}">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,135 +13,33 @@
           media="(prefers-color-scheme: dark)">
     <meta name="robots" content="noindex,nofollow">
     <meta name="description"
-          content="{% translate 'Offline fallback for Cultural Currency without cached private financial pages.' %}">
+          content="{% translate 'You are offline. Trips you saved on this device still open.' %}">
     <title>{% translate "Offline · Cultural Currency" %}</title>
-    <style>
-      :root {
-        color-scheme: light dark;
-        --page: #f5f2eb;
-        --ink: #171b19;
-        --line: #dcd6cb;
-        --card: #fffdf9;
-        --metal: #7a623d;
-        --soft: #666861;
-        --edge: #aaa399;
-        --brand: #173f36;
-        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        background: var(--page);
-        color: var(--ink);
-      }
-      * { box-sizing: border-box; }
-      body {
-        min-height: 100vh;
-        display: grid;
-        place-items: center;
-        margin: 0;
-        padding: 1rem;
-        background: var(--page);
-      }
-      main {
-        width: min(100%, 42rem);
-        padding: clamp(1.5rem, 6vw, 3.5rem);
-        border: 1px solid var(--line);
-        border-radius: 1.125rem;
-        background: var(--card);
-      }
-      .kicker {
-        margin: 0 0 1rem;
-        color: var(--metal);
-        font-size: .75rem;
-        font-weight: 700;
-        letter-spacing: .12em;
-        text-transform: uppercase;
-      }
-      h1 {
-        max-width: 10ch;
-        margin: 0;
-        font-size: clamp(2.4rem, 10vw, 4.75rem);
-        font-weight: 500;
-        letter-spacing: -.055em;
-        line-height: .98;
-      }
-      p {
-        max-width: 60ch;
-        margin: 1.25rem 0 0;
-        color: var(--soft);
-        line-height: 1.7;
-      }
-      .offline-trips {
-        margin-top: 2rem;
-        padding-top: 1.25rem;
-        border-top: 1px solid var(--line);
-      }
-      .offline-trips h2 { margin: 0; font-size: 1.05rem; }
-      .offline-trip-list { display: grid; gap: .75rem; margin-top: 1rem; }
-      .offline-trip-link {
-        min-height: 2.75rem;
-        display: grid;
-        align-items: center;
-        margin: 0;
-        padding: .75rem 1rem;
-        border: 1px solid var(--line);
-        border-radius: .625rem;
-        background: var(--card);
-      }
-      .offline-trip-link span {
-        color: var(--soft);
-        font-size: .82rem;
-        font-weight: 500;
-      }
-      .trust {
-        margin-top: 2rem;
-        padding-top: 1.25rem;
-        border-top: 1px solid var(--line);
-        color: var(--ink);
-        font-size: .9rem;
-      }
-      a {
-        min-height: 2.75rem;
-        display: inline-flex;
-        align-items: center;
-        margin-top: 1.75rem;
-        padding: .6rem 1rem;
-        border: 1px solid var(--edge);
-        border-radius: .375rem;
-        color: var(--brand);
-        font-weight: 650;
-        text-decoration: none;
-      }
-      a:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
-      @media screen and (prefers-color-scheme: dark) {
-        :root {
-          --page: #111513;
-          --ink: #f2ede1;
-          --line: #333b36;
-          --card: #1a1f1c;
-          --metal: #d3b67d;
-          --soft: #b6b3a8;
-          --edge: #737b75;
-          --brand: #93cbb7;
-        }
-      }
-    </style>
+    {% include "components/shell/plain_page_style.html" %}
   </head>
   <body>
     <main>
-      <p class="kicker">{% translate "Offline · stored means stored" %}</p>
+      <p class="brand">
+        {% include "components/icons/brand_mark.html" %}
+        {% translate "Cultural Currency" %}
+      </p>
       <h1>{% translate "You’re offline." %}</h1>
       <p>
-        {% translate "Cultural Currency cannot refresh reference rates or reviewed destination context without a connection. Reconnect before treating any previously seen financial value as current." %}
-      </p>
-      <p class="trust">
-        {% translate "Private account pages and saved-scenario HTML are never cached automatically. A trip appears below only when you explicitly saved a private app snapshot on this device." %}
+        {% translate "New rates and prices need a connection. A number you saw earlier may be out of date by now." %}
       </p>
       <section class="offline-trips"
                data-offline-trip-list
+               data-unnamed-trip="{% translate 'Saved trip' %}"
+               data-stored-note="{% translate 'A copy from this device. The rate is the saved one.' %}"
                aria-labelledby="offline-trip-list-title"
                hidden>
         <h2 id="offline-trip-list-title">{% translate "Trips saved on this device" %}</h2>
         <div class="offline-trip-list" data-offline-trip-items></div>
       </section>
-      <a href="/">{% translate "Try the connection again" %}</a>
+      <p class="trust">
+        {% translate "Only trips you chose to keep offline open here. Your account pages are never stored on this device." %}
+      </p>
+      <a href="{% url 'converter' %}">{% translate "Try the connection again" %}</a>
     </main>
     <script src="{% static 'pwa/offline-shell.js' %}" defer></script>
   </body>

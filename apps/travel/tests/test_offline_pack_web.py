@@ -181,7 +181,7 @@ def test_owner_downloads_self_contained_offline_pack_with_saved_freshness_semant
     assert "Tokyo price source" in text
     assert "How to pay" in text
     assert "Japan travel payment source" in text
-    assert "No receipt image, merchant identity, account/card data or purchase description" in text
+    assert "It has no receipts, shops or card numbers." in text
 
     html = response.content.decode("utf-8").lower()
     assert "<script" not in html
@@ -253,7 +253,7 @@ def test_offline_pack_destination_context_failure_degrades_without_losing_saved_
     assert "600 EUR → 120 000 JPY" in text
     assert "100 000 JPY left" in text
     assert "Context was unavailable when this pack was generated" in text
-    assert "No local-price or payment guidance was guessed" in text
+    assert "We did not guess the missing prices or advice." in text
 
 
 @pytest.mark.django_db

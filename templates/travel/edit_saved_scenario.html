@@ -44,9 +44,11 @@
           {% endif %}
         </div>
       {% endfor %}
-      <button type="submit" class="qa-primary-button">{% translate "Save" %}</button>
-      <a class="qa-secondary-button"
-         href="{% url 'saved_scenario_detail' scenario.pk %}">{% translate "Cancel" %}</a>
+      <div class="qa-account-actions">
+        <button type="submit" class="qa-primary-button">{% translate "Save" %}</button>
+        <a class="qa-secondary-button"
+           href="{% url 'saved_scenario_detail' scenario.pk %}">{% translate "Cancel" %}</a>
+      </div>
     </form>
   </section>
 {% endblock %}

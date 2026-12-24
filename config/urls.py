@@ -140,6 +140,9 @@ from apps.travel.views import (
 )
 from config.sitemaps import SITEMAPS
 
+handler404 = "apps.common.error_pages.page_not_found"
+handler500 = "apps.common.error_pages.server_error"
+
 # One address in every language: programs read these, or they hold no words.
 urlpatterns = [
     path("api/v1/", api_v1_root, name="api_v1_root"),
@@ -162,7 +165,6 @@ urlpatterns = [
     path("favicon.ico", favicon, name="favicon"),
     path("manifest.webmanifest", web_app_manifest, name="web_app_manifest"),
     path("service-worker.js", service_worker, name="service_worker"),
-    path("offline/", offline_shell, name="offline_shell"),
     path("health/live/", health_live, name="health_live"),
     path("health/ready/", health_ready, name="health_ready"),
     path("health/revision/", health_revision, name="health_revision"),
@@ -177,6 +179,7 @@ urlpatterns = [
 # Pages for people. The default language keeps the short address.
 urlpatterns += i18n_patterns(
     path("", converter, name="converter"),
+    path("offline/", offline_shell, name="offline_shell"),
     path("say/", quick_phrase, name="quick_phrase"),
     path("destination/", destination_mode, name="destination_mode"),
     path("destination/place/", place_preview, name="place_preview"),
