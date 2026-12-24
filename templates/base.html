@@ -54,16 +54,16 @@
           {% with route=request.resolver_match.url_name %}
             <a class="qa-primary-nav__link"
                href="{% url 'converter' %}"
-               {% if route == 'converter' %}aria-current="page"{% endif %}>{% translate "Convert" %}</a>
+               {% if route == 'converter' %}aria-current="page"{% endif %}>{% translate "Convert" context "menu" %}</a>
             <a class="qa-primary-nav__link"
                href="{% url 'destination_mode' %}"
                {% if route == 'destination_mode' %}aria-current="page"{% endif %}>{% translate "Plan" %}</a>
             <a class="qa-primary-nav__link"
                href="{% url 'destination_comparison' %}"
-               {% if route == 'destination_comparison' %}aria-current="page"{% endif %}>{% translate "Compare" %}</a>
+               {% if route == 'destination_comparison' %}aria-current="page"{% endif %}>{% translate "Compare" context "menu" %}</a>
             <a class="qa-primary-nav__link"
                href="{% url 'price_check' %}"
-               {% if route == 'price_check' %}aria-current="page"{% endif %}>{% translate "Check" %}</a>
+               {% if route == 'price_check' %}aria-current="page"{% endif %}>{% translate "Check" context "menu" %}</a>
             <a class="qa-primary-nav__link"
                href="{% url 'explore' %}"
                {% if route == 'explore' %}aria-current="page"{% endif %}>{% translate "Explore" %}</a>

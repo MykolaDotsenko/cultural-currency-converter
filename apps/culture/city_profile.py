@@ -12,6 +12,7 @@ from django.utils.translation import gettext as _
 
 from apps.common.country_text import local_name
 from apps.common.data_text import local_text
+from apps.common.number_text import group_thousands
 from apps.countries.models import City, CountryCurrency
 from apps.countries.scene_presentation import city_scene_component
 from apps.countries.theme_profiles import country_theme_key
@@ -135,7 +136,7 @@ def build_city_money_profile(
 
 
 def _money_text(value: Decimal, *, minor_units: int) -> str:
-    return f"{value:.{minor_units}f}"
+    return group_thousands(f"{value:.{minor_units}f}")
 
 
 def _profile_price_component(price: TypicalPriceContext) -> dict[str, object]:

@@ -23,7 +23,7 @@ def local_text(text: str) -> str:
 def marked_text(text: str) -> str:
     """The same for a page. English that stays English says so, to eyes and to screen readers."""
 
-    text = str(text)
+    text = local_text(text)
     if not text.strip() or page_language() == "en":
         return text
     if any("\u0400" <= letter <= "\u04ff" for letter in text):

@@ -90,5 +90,7 @@ def content_messages() -> tuple[tuple[str, str], ...]:
     found |= dict.fromkeys(("", text) for text in _texts())
     # A bare number, a year or a price pattern such as "€{}" reads the same everywhere.
     return tuple(
-        (context, text) for context, text in found if any(letter.isalpha() for letter in text)
+        (context, text)
+        for context, text in found
+        if "{}" in text or any(letter.isalpha() for letter in text)
     )

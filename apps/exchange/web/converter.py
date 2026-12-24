@@ -16,6 +16,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods
 
 from apps.accounts.preferences import home_currency_code
+from apps.common.number_text import group_thousands
 from apps.countries.models import City, CountryCurrency, Currency
 from apps.culture.media import select_destination_media
 from apps.culture.presentation import build_destination_context_component
@@ -106,7 +107,7 @@ def _default_initial(*, preferred_source_currency: str = "") -> dict[str, str]:
         Currency.objects.filter(is_active=True).order_by("code").values_list("code", flat=True)
     )
     if not currency_codes:
-        return {"amount": "100.00"}
+        return {"amount": group_thousands("100.00")}
 
     source_currency = (
         preferred_source_currency
@@ -121,7 +122,7 @@ def _default_initial(*, preferred_source_currency: str = "") -> dict[str, str]:
         else next((code for code in currency_codes if code != source_currency), source_currency)
     )
     return {
-        "amount": "100.00",
+        "amount": group_thousands("100.00"),
         "source_country": country_for_currency(source_currency, preferred="FI"),
         "source_currency": source_currency,
         "destination_country": country_for_currency(destination_currency, preferred="JP"),

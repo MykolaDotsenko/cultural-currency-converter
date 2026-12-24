@@ -18,7 +18,7 @@ from apps.culture.services import DestinationContext, PurchaseEquivalent
 
 
 def _money_text(value: Decimal, *, minor_units: int) -> str:
-    return f"{value:.{minor_units}f}"
+    return group_thousands(f"{value:.{minor_units}f}")
 
 
 def _whole_count(value: Decimal) -> int:

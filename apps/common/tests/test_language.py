@@ -4,6 +4,7 @@ import pytest
 from django.urls import reverse
 from django.utils.translation import override
 
+from apps.common.data_text import marked_text
 from apps.common.language import LANGUAGE_COOKIE, address_in, split_language
 from apps.common.middleware import safe_access_path
 
@@ -107,3 +108,20 @@ def test_the_sitemap_lists_both_languages(client):
     assert "<loc>http://testserver/explore/</loc>" in text
     assert "<loc>http://testserver/uk/explore/</loc>" in text
     assert 'hreflang="uk" href="http://testserver/uk/explore/"' in text
+
+
+def test_a_drawing_keeps_numbers_that_a_browser_can_read(client):
+    """Ukrainian text writes 12,5. In a drawing that comma would make the line disappear."""
+
+    page = client.get("/uk/time-machine/", {"country": "FI", "year": "1980", "amount": "100"})
+    drawings = "".join(re.findall(r"<svg.*?</svg>", page.content.decode(), flags=re.S))
+
+    assert "<polyline" in drawings
+    assert not re.search(r'="-?\d+,\d+"', drawings)
+
+
+def test_reviewed_prose_is_translated_and_the_rest_says_it_is_english():
+    with override("uk"):
+        assert marked_text("Ukraine is at war.") == "В Україні триває війна."  # noqa: RUF001
+        assert marked_text("Nobody translated this.").startswith('<span lang="en">')
+    assert marked_text("Ukraine is at war.") == "Ukraine is at war."

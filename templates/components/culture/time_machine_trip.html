@@ -112,11 +112,9 @@
       </p>
       {% if trip.burger.first_year %}
         <p class="qa-tm-card__note">
-          {% translate "For one real price tag," %} <a href="{{ trip.burger.url }}">
-          {% blocktranslate trimmed with first_year=trip.burger.first_year %}
-            jump to {{ first_year }}
+          {% blocktranslate trimmed with first_year=trip.burger.first_year url=trip.burger.url %}
+            For one real price tag, <a href="{{ url }}">jump to {{ first_year }}</a>, the first year we have a Big Mac price here.
           {% endblocktranslate %}
-          </a>{% translate ", the first year we have a Big Mac price here." %}
         </p>
       {% endif %}
     {% endif %}

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cultural Currency Converter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 10:04+0000\n"
+"POT-Creation-Date: 2026-12-24 10:11+0000\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -780,15 +780,15 @@ msgstr "приблизно"
 
 msgctxt "confidence"
 msgid "Low"
-msgstr "Низька"
+msgstr "низька"
 
 msgctxt "confidence"
 msgid "Medium"
-msgstr "Середня"
+msgstr "середня"
 
 msgctxt "confidence"
 msgid "High"
-msgstr "Висока"
+msgstr "висока"
 
 #, python-format
 msgid "For the whole of %(country_in_sentence)s"
@@ -981,7 +981,7 @@ msgstr "Тоді на такі самі покупки йшла приблизн
 
 #, python-format
 msgid "%(then)s’s income per person"
-msgstr "%(then)s доходу на людину"
+msgstr "%(then)s на людину"
 
 #, python-format
 msgid "%(then)s of income per person"
@@ -4762,14 +4762,20 @@ msgstr "Cultural Currency — відкрити конвертер"
 msgid "Primary navigation"
 msgstr "Головна навігація"
 
+msgctxt "menu"
+msgid "Convert"
+msgstr "Курс"
+
 msgid "Plan"
 msgstr "План"
 
+msgctxt "menu"
 msgid "Compare"
-msgstr "Порівняння"
+msgstr "Порівняти"
 
+msgctxt "menu"
 msgid "Check"
-msgstr "Перевірка"
+msgstr "Ціна"
 
 msgid "Explore"
 msgstr "Огляд"
@@ -6425,15 +6431,13 @@ msgstr "Покупки на %(now)s коштували %(then)s"
 msgid "That is ordinary shopping today, at the prices of %(year)s."
 msgstr "Це звичайні сьогоднішні покупки за цінами %(year)s року."
 
-msgid "For one real price tag,"
-msgstr "Щоб побачити справжній цінник,"
-
 #, python-format
-msgid "jump to %(first_year)s"
-msgstr "перейдіть до %(first_year)s року"
-
-msgid ", the first year we have a Big Mac price here."
-msgstr ", першого, за який у нас є ціна Біг Мака."
+msgid ""
+"For one real price tag, <a href=\"%(url)s\">jump to %(first_year)s</a>, the "
+"first year we have a Big Mac price here."
+msgstr ""
+"Щоб побачити справжній цінник, <a href=\"%(url)s\">перейдіть до "
+"%(first_year)s року</a>, першого, за який у нас є ціна Біг Мака."
 
 msgid "Against the country’s income"
 msgstr "Порівняно з доходом у країні"
@@ -6635,8 +6639,9 @@ msgstr "Відповіді ще немає"
 msgid "for %(stay)s %(in_city)s"
 msgstr "на %(stay)s %(in_city)s"
 
-msgid ", without your hotel"
-msgstr ", без готелю"
+#, python-format
+msgid "for %(stay)s %(in_city)s, without your hotel"
+msgstr "на %(stay)s %(in_city)s, без готелю"
 
 #, python-format
 msgid "We have no checked price for %(missing)s there, so we do not guess."
@@ -7502,11 +7507,11 @@ msgstr "Порівняти місця"
 
 #, python-format
 msgid "%(national_price_count)s for the whole country"
-msgstr "%(national_price_count)s по всій країні"
+msgstr "%(national_price_count)s для всієї країни"
 
 #, python-format
 msgid "%(city_example_count)s from cities"
-msgstr "%(city_example_count)s з міст"
+msgstr "%(city_example_count)s для міст"
 
 msgid "National calendar"
 msgstr "Національний календар"
@@ -8185,6 +8190,9 @@ msgstr "Зберегти"
 #, python-format
 msgid "Cities %(in_country_name)s"
 msgstr "Міста %(in_country_name)s"
+
+msgid "Compare"
+msgstr "Порівняння"
 
 msgid "Who took these photographs"
 msgstr "Хто зробив ці фото"

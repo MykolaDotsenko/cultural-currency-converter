@@ -1,4 +1,4 @@
-{% load country_names i18n %}
+{% load country_names i18n l10n %}
 <figure class="qa-tm-chart" aria-labelledby="time-machine-chart-title">
   <figcaption>
     <h2 id="time-machine-chart-title">
@@ -16,45 +16,47 @@
     </p>
   </figcaption>
   {% for chart in trip.charts %}
-    <svg class="qa-tm-chart__svg qa-tm-chart__svg--{{ chart.name }}"
-         viewBox="0 0 {{ chart.width }} {{ chart.height }}"
-         aria-hidden="true"
-         focusable="false">
-      {% for tick in chart.ticks %}
-        <line class="qa-tm-chart__grid" x1="{{ chart.left }}" x2="{{ chart.right }}" y1="{{ tick.y }}" y2="{{ tick.y }}" />
-        <text class="qa-tm-chart__label" x="{{ chart.left|add:-8 }}" y="{{ tick.y }}" dy="4" text-anchor="end">{{ tick.label }}</text>
-      {% endfor %}
-      {% for year in chart.years %}
-        <text class="qa-tm-chart__label" x="{{ year.x }}" y="{{ chart.axis_y }}" text-anchor="middle">{{ year.label }}</text>
-      {% endfor %}
-      {% for band in chart.bands %}
-        <rect class="qa-tm-chart__band" x="{{ band.x }}" y="{{ chart.band_y }}" width="{{ band.width }}" height="20" rx="3" />
-        {% if band.label %}
-          <text class="qa-tm-chart__band-label" x="{{ band.middle }}" y="{{ chart.band_text_y }}" text-anchor="middle">{{ band.label }}</text>
-        {% endif %}
-      {% endfor %}
-      <polygon class="qa-tm-chart__area" points="{{ chart.area }}" />
-      <polyline class="qa-tm-chart__line" points="{{ chart.line }}" />
-      <line class="qa-tm-chart__now" x1="{{ chart.marker.x }}" x2="{{ chart.marker.x }}" y1="{{ chart.top }}" y2="{{ chart.baseline }}" />
-      <circle class="qa-tm-chart__dot" cx="{{ chart.end.x }}" cy="{{ chart.end.y }}" r="5" />
-      <circle class="qa-tm-chart__dot" cx="{{ chart.marker.x }}" cy="{{ chart.marker.y }}" r="6" />
-      <text class="qa-tm-chart__marker" x="{{ chart.marker.text_x }}" y="{{ chart.top }}" dy="-8" text-anchor="{{ chart.marker.anchor }}">{{ trip.year }}: {{ trip.marker_text }}</text>
-      {% if chart.slots %}
-        <g hx-target="#time-machine-view" hx-select="#time-machine-view" hx-select-oob="#time-machine-status:innerHTML" hx-swap="outerHTML transition:true show:none" hx-push-url="true">
-        {% for slot in chart.slots %}
-          <g class="qa-tm-chart__slot" hx-get="{{ slot.url }}">
-          <title>
-            {% blocktranslate trimmed with year=slot.year %}
-              Go to {{ year }}
-            {% endblocktranslate %}
-          </title>
-          <rect x="{{ slot.x }}" y="{{ chart.top }}" width="{{ slot.width }}" height="{{ chart.height_plot }}" />
-          <circle cx="{{ slot.cx }}" cy="{{ slot.cy }}" r="5" />
-          </g>
+    {% localize off %}
+      <svg class="qa-tm-chart__svg qa-tm-chart__svg--{{ chart.name }}"
+           viewBox="0 0 {{ chart.width }} {{ chart.height }}"
+           aria-hidden="true"
+           focusable="false">
+        {% for tick in chart.ticks %}
+          <line class="qa-tm-chart__grid" x1="{{ chart.left }}" x2="{{ chart.right }}" y1="{{ tick.y }}" y2="{{ tick.y }}" />
+          <text class="qa-tm-chart__label" x="{{ chart.left|add:-8 }}" y="{{ tick.y }}" dy="4" text-anchor="end">{{ tick.label }}</text>
         {% endfor %}
-        </g>
-      {% endif %}
-    </svg>
+        {% for year in chart.years %}
+          <text class="qa-tm-chart__label" x="{{ year.x }}" y="{{ chart.axis_y }}" text-anchor="middle">{{ year.label }}</text>
+        {% endfor %}
+        {% for band in chart.bands %}
+          <rect class="qa-tm-chart__band" x="{{ band.x }}" y="{{ chart.band_y }}" width="{{ band.width }}" height="20" rx="3" />
+          {% if band.label %}
+            <text class="qa-tm-chart__band-label" x="{{ band.middle }}" y="{{ chart.band_text_y }}" text-anchor="middle">{{ band.label }}</text>
+          {% endif %}
+        {% endfor %}
+        <polygon class="qa-tm-chart__area" points="{{ chart.area }}" />
+        <polyline class="qa-tm-chart__line" points="{{ chart.line }}" />
+        <line class="qa-tm-chart__now" x1="{{ chart.marker.x }}" x2="{{ chart.marker.x }}" y1="{{ chart.top }}" y2="{{ chart.baseline }}" />
+        <circle class="qa-tm-chart__dot" cx="{{ chart.end.x }}" cy="{{ chart.end.y }}" r="5" />
+        <circle class="qa-tm-chart__dot" cx="{{ chart.marker.x }}" cy="{{ chart.marker.y }}" r="6" />
+        <text class="qa-tm-chart__marker" x="{{ chart.marker.text_x }}" y="{{ chart.top }}" dy="-8" text-anchor="{{ chart.marker.anchor }}">{{ trip.year }}: {{ trip.marker_text }}</text>
+        {% if chart.slots %}
+          <g hx-target="#time-machine-view" hx-select="#time-machine-view" hx-select-oob="#time-machine-status:innerHTML" hx-swap="outerHTML transition:true show:none" hx-push-url="true">
+          {% for slot in chart.slots %}
+            <g class="qa-tm-chart__slot" hx-get="{{ slot.url }}">
+            <title>
+              {% blocktranslate trimmed with year=slot.year %}
+                Go to {{ year }}
+              {% endblocktranslate %}
+            </title>
+            <rect x="{{ slot.x }}" y="{{ chart.top }}" width="{{ slot.width }}" height="{{ chart.height_plot }}" />
+            <circle cx="{{ slot.cx }}" cy="{{ slot.cy }}" r="5" />
+            </g>
+          {% endfor %}
+          </g>
+        {% endif %}
+      </svg>
+    {% endlocalize %}
   {% endfor %}
   <details class="qa-tm-chart__table">
     <summary class="qa-tool-panel__toggle">{% translate "See the numbers by decade" %}</summary>

@@ -7,11 +7,14 @@
     <h4>{% translate "Is it enough?" %}</h4>
     <p class="qa-enough-short__answer" role="status">
       <strong>{{ enough.word|default:_("No answer yet") }}</strong>
-      {% blocktranslate trimmed with stay=enough.stay in_city=enough.city|in_place %}
-        for {{ stay }} {{ in_city }}
-      {% endblocktranslate %}
-      {% if not enough.aside %}
-        {% translate ", without your hotel" %}
+      {% if enough.aside %}
+        {% blocktranslate trimmed with stay=enough.stay in_city=enough.city|in_place %}
+          for {{ stay }} {{ in_city }}
+        {% endblocktranslate %}
+      {% else %}
+        {% blocktranslate trimmed with stay=enough.stay in_city=enough.city|in_place %}
+          for {{ stay }} {{ in_city }}, without your hotel
+        {% endblocktranslate %}
       {% endif %}
     </p>
     <p>

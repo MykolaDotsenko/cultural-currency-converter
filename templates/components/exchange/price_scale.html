@@ -1,13 +1,15 @@
-{% load i18n %}
+{% load i18n l10n %}
 {# One line from zero. The words under it say the same, so the drawing is hidden from screen readers. #}
 <figure class="qa-price-scale">
-  <svg viewBox="0 0 {{ scale.width }} 44"
-       aria-hidden="true"
-       focusable="false">
-    <rect class="qa-price-scale__track" x="{{ scale.track_start }}" y="21" width="{{ scale.track_width }}" height="2" />
-    <rect class="qa-price-scale__range" x="{{ scale.range_start }}" y="14" width="{{ scale.range_width }}" height="16" rx="4" />
-    <circle class="qa-price-scale__price" cx="{{ scale.price }}" cy="22" r="10" />
-  </svg>
+  {% localize off %}
+    <svg viewBox="0 0 {{ scale.width }} 44"
+         aria-hidden="true"
+         focusable="false">
+      <rect class="qa-price-scale__track" x="{{ scale.track_start }}" y="21" width="{{ scale.track_width }}" height="2" />
+      <rect class="qa-price-scale__range" x="{{ scale.range_start }}" y="14" width="{{ scale.range_width }}" height="16" rx="4" />
+      <circle class="qa-price-scale__price" cx="{{ scale.price }}" cy="22" r="10" />
+    </svg>
+  {% endlocalize %}
   <figcaption>
     <span class="qa-price-scale__key qa-price-scale__key--range">
       {% if scale.is_range %}{% translate "Checked prices" %}{% else %}{% translate "Checked price" %}{% endif %}: {{ scale.range_text }}
