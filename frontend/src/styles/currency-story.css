@@ -162,3 +162,53 @@
   font-variant-numeric: lining-nums;
   line-height: 1.2;
 }
+
+/* The Culture button: a side panel on a wide screen, a sheet from below on a phone. */
+.qa-picker-dialog.qa-culture-panel {
+  inline-size: min(36rem, 100%);
+  max-inline-size: none;
+  block-size: 100dvh;
+  max-block-size: none;
+  margin: 0 0 0 auto;
+  border-width: 0;
+  border-radius: 0;
+  overscroll-behavior: contain;
+}
+
+.qa-culture-panel .qa-picker-dialog__header {
+  position: sticky;
+  z-index: 1;
+  inset-block-start: 0;
+  align-items: center;
+  padding-block: var(--qa-space-3);
+  background: var(--color-surface);
+}
+
+.qa-culture-panel .qa-story-surface {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.qa-culture-panel__body {
+  display: grid;
+  gap: var(--qa-space-8);
+}
+
+.qa-landmark-cover--panel {
+  block-size: 15rem;
+  border-radius: var(--radius-md);
+}
+
+#culture-panel-wait:not(.htmx-request) {
+  display: none;
+}
+
+@media (max-width: 40rem) {
+  .qa-picker-dialog.qa-culture-panel {
+    inline-size: 100%;
+    block-size: 88dvh;
+    margin-block-start: auto;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+}

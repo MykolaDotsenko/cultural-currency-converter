@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cultural Currency Converter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 20:13+0000\n"
+"POT-Creation-Date: 2026-12-24 21:26+0000\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -5299,9 +5299,6 @@ msgstr ""
 msgid "Place atmosphere"
 msgstr "Атмосфера місця"
 
-msgid "Open culture and currency insight"
-msgstr "Відкрити розповідь про культуру й валюту"
-
 msgid "Culture"
 msgstr "Культура"
 
@@ -6100,6 +6097,18 @@ msgstr ""
 msgctxt "in time"
 msgid "Go back"
 msgstr "У минуле"
+
+msgid "Money and culture"
+msgstr "Гроші й культура"
+
+msgid "Opening the story…"
+msgstr "Відкриваємо історію…"
+
+msgid "The story did not load."
+msgstr "Історія не завантажилася."
+
+msgid "Open it as a page"
+msgstr "Відкрити окремою сторінкою"
 
 #, python-format
 msgid "What does this amount mean %(in_country_name)s?"

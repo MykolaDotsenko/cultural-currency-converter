@@ -728,6 +728,37 @@ async function openPlanningTool(page, kind) {
   await region.waitFor({ state: "visible" });
 }
 
+/** The Culture button of a country opens its own story where the person is looking. */
+async function assertCultureButtons(page) {
+  const buttons = page.locator("[data-culture-open]");
+  assert((await buttons.count()) === 2, "current-converter: a country has no Culture button");
+  // On a phone the photographs stay in sight, and the answer below opens the story.
+  if (!(await buttons.first().isVisible())) return;
+
+  const panel = page.locator("[data-culture-panel]");
+  const told = [];
+  for (const button of await buttons.all()) {
+    await button.click();
+    await panel.locator(".qa-story-surface").waitFor();
+    const box = await panel.boundingBox();
+    const height = await page.evaluate(() => innerHeight);
+    assert(box && box.y >= 0 && box.y < height / 2, "current-converter: Culture opened off screen");
+    assert(
+      !(await page.locator("#conversion-loading").isVisible()),
+      "current-converter: opening a story claims that the rate is updating",
+    );
+    told.push(await panel.locator("h3").first().innerText());
+    if (told.length === 1) await assertAxe(page, "current-converter/culture-panel");
+    await page.keyboard.press("Escape");
+    assert(!(await panel.isVisible()), "current-converter: Escape did not close Culture");
+    assert(
+      await button.evaluate((element) => element === document.activeElement),
+      "current-converter: focus did not return to the Culture button",
+    );
+  }
+  assert(told[0] !== told[1], `current-converter: both countries tell the same: ${told[0]}`);
+}
+
 async function assertCurrentConverterFlow(page, consoleErrors) {
   const waitForPost = () =>
     page.waitForResponse(
@@ -824,6 +855,7 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
       .count()) === 1,
     "current-converter: bilateral connector must remain decorative for assistive technology",
   );
+  await assertCultureButtons(page);
   await assertAiExplanationReliability(page, consoleErrors);
 
   const shareHref = await page

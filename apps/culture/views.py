@@ -61,6 +61,8 @@ from apps.media.presentation import (
 )
 
 logger = logging.getLogger("cultural_currency.culture")
+# The dialog that the Culture button of a country fills.
+CULTURE_PANEL = "culture-panel-body"
 
 
 @require_GET
@@ -455,6 +457,7 @@ def money_culture_story(request: HttpRequest) -> HttpResponse:
     story_media = None
     story_social_preview = None
     story_timeline = ()
+    country = None
     response_status = 200
 
     if not form.is_valid():
@@ -465,6 +468,8 @@ def money_culture_story(request: HttpRequest) -> HttpResponse:
         }
     else:
         story_request = form.to_story_request()
+        # A Culture button asks about its own half of the converter, so one side may be empty.
+        place_code = story_request.destination_country or story_request.source_country
         try:
             story = compose_story(story_request)
         except DatabaseError:
@@ -485,8 +490,10 @@ def money_culture_story(request: HttpRequest) -> HttpResponse:
                 {"chapter": chapter, "media": None} for chapter in story.timeline
             )
             try:
-                country = _country_for_story(story_request.destination_country)
-                currency = _currency_for_story(story_request.destination_currency)
+                country = _country_for_story(place_code)
+                currency = _currency_for_story(
+                    story_request.destination_currency or story_request.source_currency
+                )
             except DatabaseError as exc:
                 logger.warning(
                     "Money and culture story media metadata unavailable",
@@ -575,22 +582,28 @@ def money_culture_story(request: HttpRequest) -> HttpResponse:
         ),
     }
     fragment = bool(request.htmx)
-    if story is not None and fragment:
+    in_panel = fragment and request.htmx.target == CULTURE_PANEL
+    if story is not None and in_panel:
+        context |= {
+            "scene": country_scene_component(place_code),
+            "place": country if country is not None and country.is_active else None,
+        }
+    elif story is not None and fragment:
         # Below a result, the card that asked for this has just told the destination's first story.
         context["told_above"] = story_request.destination_currency
     elif story is not None:
-        scene = country_scene_component(story_request.destination_country)
-        context |= {"scene": scene, "theme": country_theme_key(story_request.destination_country)}
+        scene = country_scene_component(place_code)
+        context |= {"scene": scene, "theme": country_theme_key(place_code)}
         if scene is not None and context["social_preview"] is None:
             context["social_preview"] = {
-                "url": request.build_absolute_uri(
-                    landmark_picture_url(story_request.destination_country)
-                ),
+                "url": request.build_absolute_uri(landmark_picture_url(place_code)),
                 "alt": scene["landmark"],
             }
-    template = "components/culture/story.html" if fragment else "pages/money_culture_story.html"
+    template = "pages/money_culture_story.html"
+    if fragment:
+        template = f"components/culture/{'story_panel' if in_panel else 'story'}.html"
     response = render(request, template, context, status=response_status)
-    patch_vary_headers(response, ["HX-Request"])
+    patch_vary_headers(response, ["HX-Request", "HX-Target"])
     return response
 
 

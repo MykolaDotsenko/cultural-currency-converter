@@ -1,3 +1,4 @@
+import { listenToCultureButtons } from "./culture-panel";
 import { enhanceCurrentConverterBehavior, listenToConverter } from "./current-converter";
 import { enhanceCurrentConverter } from "./picker";
 
@@ -11,4 +12,5 @@ export function enhanceConverterSurface(): void {
   // These change how a refused request is shown, so no other page may get them.
   listening = true;
   listenToConverter();
+  listenToCultureButtons();
 }
