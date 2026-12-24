@@ -90,7 +90,7 @@ The owner's four concept documents were compared with the code and the running a
 
 | Wave | Tasks | Why now |
 | --- | --- | --- |
-| 0 | T-01 launch on a persistent database | nothing reaches users without it |
+| 0 | T-01 launch on a persistent database, and a [licence for everyday prices](RELEASE_RUNBOOK.md#the-licence-of-everyday-prices-before-any-public-or-commercial-launch) | nothing reaches users without the first; the second must come before anything is sold |
 | 1 | T-17 measurement | we learn what people use |
 | 2 | T-07 push and email, P-01 traveller price notes | reasons to return, and data of our own |
 | 3 | T-06 more cities, T-11 languages, P-03 price in working time | wider reach |

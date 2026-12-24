@@ -470,6 +470,27 @@ excerpts of official pages, so open each stored source link once before importin
 these rows into a persistent database. Tipping stays empty where no official page
 supported it.
 
+## The licence of everyday prices, before any public or commercial launch
+
+**Open. The owner has to decide.** On 24 December 2026 we read the
+[terms of use of Numbeo](https://www.numbeo.com/common/terms_of_use.jsp). They allow free
+personal use, websites included, with a link back. A company needs a paid data licence.
+Collecting data automatically is forbidden without written permission.
+
+Of the 181 prices in a fresh installation, 115 come from Numbeo: coffee, a simple meal and
+groceries in 32 of 33 cities, and 19 fares. Pages were read by script for several of the
+price waves above, before anybody had checked the terms. The answers to "Is it enough?", the usual day,
+the price check and the ranking of cities all rest on these prices.
+
+Until this is settled:
+
+- do not read Numbeo by script, and do not add or refresh prices from it;
+- do not sell anything that shows these prices.
+
+Ways to settle it: written permission from Numbeo, its data licence, or other sources such as
+the average prices that some statistics offices publish. Some kinds of price would then be
+missing in some cities, and the pages already say so when that happens.
+
 ## Museum, taxi and hotel prices once a year
 
 A new installation gets them from `seed_destination_context`. An installation that already

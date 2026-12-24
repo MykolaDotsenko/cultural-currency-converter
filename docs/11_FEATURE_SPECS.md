@@ -25,7 +25,7 @@ Scores (0–100) are the review's judgement of how much a feature adds to distin
 | ID | Feature | Score | Effect on uniqueness | Needs first |
 | --- | --- | --- | --- | --- |
 | T-01 | Launch on a persistent database | 100 | none, but nothing counts without it | owner access to Render |
-| T-06 | More cities | 90 | supports | sources, photographs |
+| T-06 | More cities | 90 | supports | a price source with a suitable licence, photographs |
 | T-07 | Push and email reminders | 89 | keeps up | T-01, scheduler |
 | T-11 | Ukrainian and other languages | 84 | keeps up | Cyrillic typeface |
 | T-17 | Privacy-conscious measurement | 75 | none | T-01 |
@@ -52,6 +52,8 @@ Suggested order: T-01 → T-17 → T-07 → T-06 → T-11 → the rest.
 **Outcome:** Kyoto and Osaka as well as Tokyo.
 
 **Today:** 32 cities for 31 countries, so nearly every country has one.
+
+**Blocked:** the everyday prices need a source we are allowed to use. See [the licence of everyday prices](RELEASE_RUNBOOK.md#the-licence-of-everyday-prices-before-any-public-or-commercial-launch).
 
 **Build:** at least two more cities in each of the ten countries with the strongest demand (from T-17, or the owner's list before that). Each city needs prices in every category, a reviewed photograph and a source per price. `report_city_coverage` is the check.
 
