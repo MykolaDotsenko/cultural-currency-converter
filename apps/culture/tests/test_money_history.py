@@ -7,6 +7,7 @@ from itertools import pairwise
 import pytest
 
 from apps.culture.money_history import MONEY_COUNTRIES, load_money_history
+from apps.culture.period_photos import period_photo
 from apps.culture.time_machine import (
     DIRECTION_NOW,
     DIRECTION_THEN,
@@ -182,6 +183,7 @@ def test_the_daily_trip_is_shared_by_everyone_and_moves_on_the_next_day():
         assert trip.answer in trip.options
         assert list(trip.options) == sorted(set(trip.options)), trip
         assert trip.country.iso2 != "PL" or trip.year >= 1991
+        assert period_photo(trip.country.iso2, trip.year), trip
     # The right answer is not always in the same place.
     assert {trip.options.index(trip.answer) for trip in days} == {0, 1, 2}
 

@@ -88,7 +88,7 @@ def build_conversion_share_card(snapshot: ConversionShareSnapshot) -> Conversion
         else ""
     )
     fetched_at_label = moment_text(snapshot.fetched_at)
-    title = _("%(input_text)s → %(output_text)s · Cultural Currency") % {
+    title = _("%(input_text)s → %(output_text)s · Cultural Currency Converter") % {
         "input_text": input_text,
         "output_text": output_text,
     }
@@ -116,7 +116,7 @@ def build_conversion_share_card(snapshot: ConversionShareSnapshot) -> Conversion
 
 def build_conversion_share_picture(card: ConversionShareCard) -> SharePicture:
     return SharePicture(
-        kicker=_("Cultural Currency"),
+        kicker=_("Cultural Currency Converter"),
         title=(_("%(amount)s is") if card.relation_symbol == "=" else _("%(amount)s is about"))
         % {"amount": card.input_text},
         figure=card.output_text,

@@ -150,7 +150,7 @@ def build_trip_in_year_picture(view: TripInYear) -> SharePicture:
             % {"estimate_text": estimate_text(journey.exchanged_then_today, there.current_era)},
             reach_text(view.reach),
         ),
-        footnote=_("An estimate from yearly prices and rates. Cultural Currency"),
+        footnote=_("An estimate from yearly prices and rates. Cultural Currency Converter"),
         ink=profile.note_hex if profile else DEFAULT_INK,
         currency_code=there.current_era.code,
         photo=photo_file(photo) if photo else None,

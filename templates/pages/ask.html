@@ -3,14 +3,14 @@
 {% block title %}
   {% if answer %}
     {% blocktranslate trimmed with question=answer.question %}
-      {{ question }} · Cultural Currency
+      {{ question }} · Cultural Currency Converter
     {% endblocktranslate %}
   {% elif refusal %}
     {% blocktranslate trimmed with title=refusal.title %}
-      {{ title }} · Cultural Currency
+      {{ title }} · Cultural Currency Converter
     {% endblocktranslate %}
   {% else %}
-    {% translate "Ask about money in a place · Cultural Currency" %}
+    {% translate "Ask about money in a place · Cultural Currency Converter" %}
   {% endif %}
 {% endblock %}
 {% block head_meta %}

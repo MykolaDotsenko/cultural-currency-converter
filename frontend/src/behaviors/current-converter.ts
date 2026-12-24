@@ -162,98 +162,100 @@ export function enhanceCurrentConverterBehavior(): void {
   if (form) enhanceAutoRefresh(form);
 }
 
-document.addEventListener("click", (event) => {
-  const target = event.target;
-  if (!(target instanceof Element)) return;
-  const swap = target.closest<HTMLButtonElement>("#swap-contexts");
-  if (swap) restoreFocusId = swap.id;
-});
+/** Requests and answers of the converter. Called once, and only on a page that has one. */
+export function listenToConverter(): void {
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const swap = target.closest<HTMLButtonElement>("#swap-contexts");
+    if (swap) restoreFocusId = swap.id;
+  });
 
-document.addEventListener("htmx:beforeRequest", (event) => {
-  const target = event.target;
-  if (!(target instanceof HTMLFormElement) || !target.matches("[data-current-conversion-form]")) {
-    return;
-  }
+  document.addEventListener("htmx:beforeRequest", (event) => {
+    const target = event.target;
+    if (!(target instanceof HTMLFormElement) || !target.matches("[data-current-conversion-form]")) {
+      return;
+    }
 
-  const note = document.querySelector<HTMLElement>("[data-previous-result-note]");
-  if (note) {
-    note.hidden = false;
-    note.textContent = t("Updating — this result still belongs to the previous inputs.");
-  }
-});
+    const note = document.querySelector<HTMLElement>("[data-previous-result-note]");
+    if (note) {
+      note.hidden = false;
+      note.textContent = t("Updating — this result still belongs to the previous inputs.");
+    }
+  });
 
-document.addEventListener("htmx:beforeSwap", (event) => {
-  const detail = (
-    event as CustomEvent<{
-      xhr: XMLHttpRequest;
-      shouldSwap: boolean;
-      isError: boolean;
-      target?: Element;
-    }>
-  ).detail;
+  document.addEventListener("htmx:beforeSwap", (event) => {
+    const detail = (
+      event as CustomEvent<{
+        xhr: XMLHttpRequest;
+        shouldSwap: boolean;
+        isError: boolean;
+        target?: Element;
+      }>
+    ).detail;
 
-  if (![422, 429, 502, 503].includes(detail.xhr.status)) return;
+    if (![422, 429, 502, 503].includes(detail.xhr.status)) return;
 
-  // Validation/degraded fragments are intentionally renderable. Only converter
-  // failures should mark the previous conversion as preserved; other progressive
-  // surfaces (for example payment estimates) have their own error UI.
-  detail.shouldSwap = true;
-  detail.isError = false;
-  if (detail.target?.id !== "converter-panel") return;
+    // Validation/degraded fragments are intentionally renderable. Only converter
+    // failures should mark the previous conversion as preserved; other progressive
+    // surfaces (for example payment estimates) have their own error UI.
+    detail.shouldSwap = true;
+    detail.isError = false;
+    if (detail.target?.id !== "converter-panel") return;
 
-  const note = document
-    .getElementById("conversion-result-region")
-    ?.querySelector<HTMLElement>("[data-previous-result-note]");
-  if (note) {
-    note.hidden = false;
-    note.textContent =
-      detail.xhr.status === 422
-        ? t("Previous result — fix the changed inputs to update it.")
-        : t("Previous result — the new rate could not be loaded.");
-  }
-});
+    const note = document
+      .getElementById("conversion-result-region")
+      ?.querySelector<HTMLElement>("[data-previous-result-note]");
+    if (note) {
+      note.hidden = false;
+      note.textContent =
+        detail.xhr.status === 422
+          ? t("Previous result — fix the changed inputs to update it.")
+          : t("Previous result — the new rate could not be loaded.");
+    }
+  });
 
-document.addEventListener("DOMContentLoaded", enhanceCurrentConverterBehavior);
-document.addEventListener("htmx:afterSwap", (event) => {
-  enhanceCurrentConverterBehavior();
-  const detail = (event as CustomEvent<{ xhr?: XMLHttpRequest }>).detail;
-  const status = detail.xhr?.status;
-  announceConversionResult(event.target, status);
+  document.addEventListener("htmx:afterSwap", (event) => {
+    enhanceCurrentConverterBehavior();
+    const detail = (event as CustomEvent<{ xhr?: XMLHttpRequest }>).detail;
+    const status = detail.xhr?.status;
+    announceConversionResult(event.target, status);
 
-  const target = event.target;
-  const convertedPanel = target instanceof Element && target.id === "converter-panel";
-  if (convertedPanel && revealResultAfterSwap) revealConversionOutcome(status === 200);
-  if (convertedPanel) revealResultAfterSwap = false;
-  if (convertedPanel && tradePlacesAfterSwap) tradePlaces();
-  if (convertedPanel) tradePlacesAfterSwap = false;
+    const target = event.target;
+    const convertedPanel = target instanceof Element && target.id === "converter-panel";
+    if (convertedPanel && revealResultAfterSwap) revealConversionOutcome(status === 200);
+    if (convertedPanel) revealResultAfterSwap = false;
+    if (convertedPanel && tradePlacesAfterSwap) tradePlaces();
+    if (convertedPanel) tradePlacesAfterSwap = false;
 
-  // One mistake has no summary, so the person is taken straight to the field that needs fixing.
-  const problem = convertedPanel
-    ? (target.querySelector<HTMLElement>("#conversion-error-summary") ?? visibleInvalidField())
-    : null;
-  if (status === 422 && focusValidationSummaryAfterSwap && problem) {
-    problem.focus();
+    // One mistake has no summary, so the person is taken straight to the field that needs fixing.
+    const problem = convertedPanel
+      ? (target.querySelector<HTMLElement>("#conversion-error-summary") ?? visibleInvalidField())
+      : null;
+    if (status === 422 && focusValidationSummaryAfterSwap && problem) {
+      problem.focus();
+      focusValidationSummaryAfterSwap = false;
+      restoreFocusId = null;
+      return;
+    }
+
+    focusValidationSummaryAfterSwap = false;
+    if (!restoreFocusId) return;
+    document.getElementById(restoreFocusId)?.focus();
+    restoreFocusId = null;
+  });
+
+  document.addEventListener("htmx:responseError", () => {
+    revealResultAfterSwap = false;
+    tradePlacesAfterSwap = false;
     focusValidationSummaryAfterSwap = false;
     restoreFocusId = null;
-    return;
-  }
+  });
 
-  focusValidationSummaryAfterSwap = false;
-  if (!restoreFocusId) return;
-  document.getElementById(restoreFocusId)?.focus();
-  restoreFocusId = null;
-});
-
-document.addEventListener("htmx:responseError", () => {
-  revealResultAfterSwap = false;
-  tradePlacesAfterSwap = false;
-  focusValidationSummaryAfterSwap = false;
-  restoreFocusId = null;
-});
-
-document.addEventListener("htmx:sendError", () => {
-  revealResultAfterSwap = false;
-  tradePlacesAfterSwap = false;
-  focusValidationSummaryAfterSwap = false;
-  restoreFocusId = null;
-});
+  document.addEventListener("htmx:sendError", () => {
+    revealResultAfterSwap = false;
+    tradePlacesAfterSwap = false;
+    focusValidationSummaryAfterSwap = false;
+    restoreFocusId = null;
+  });
+}

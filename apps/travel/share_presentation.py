@@ -75,7 +75,7 @@ def build_scenario_share_card(snapshot: ScenarioShareSnapshot) -> ScenarioShareC
 
     effective_date_label = date_format(snapshot.effective_date, "SHORT_DATE_FORMAT")
     fetched_at_label = moment_text(snapshot.fetched_at)
-    title = _("%(scope_label)s · %(kind_label)s · Cultural Currency") % {
+    title = _("%(scope_label)s · %(kind_label)s · Cultural Currency Converter") % {
         "scope_label": scope_label,
         "kind_label": kind_label,
     }
@@ -110,7 +110,7 @@ def build_scenario_share_picture(card: ScenarioShareCard) -> SharePicture:
         % {"amount": card.input_text},
         figure=card.output_text,
         lines=(card.rate_line, f"{card.status_label}, {card.effective_date_label}"),
-        footnote=_("%(trust_note)s Cultural Currency") % {"trust_note": card.trust_note},
+        footnote=_("%(trust_note)s Cultural Currency Converter") % {"trust_note": card.trust_note},
         ink=DEFAULT_INK,
         currency_code=card.output_currency,
     )

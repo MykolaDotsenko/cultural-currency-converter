@@ -50,7 +50,7 @@
   color: var(--color-brand);
 }
 
-.qa-brand__bridge {
+.qa-brand__accent {
   stroke: var(--qa-accent-metal);
 }
 

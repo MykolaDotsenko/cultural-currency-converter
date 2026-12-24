@@ -1,4 +1,5 @@
 import { enhanceAppearance } from "./behaviors/appearance";
+import { enhanceConverterSurface } from "./behaviors/converter-enhancements";
 import { enhanceDeferredLandmarks } from "./behaviors/deferred-landmarks";
 import { fillDeviceTimeZone } from "./behaviors/device-time-zone";
 import { enhancePasswordReveal } from "./behaviors/password-reveal";
@@ -9,9 +10,6 @@ import { enhanceVoicePhrases } from "./behaviors/voice-phrase";
 
 type EnhancementRoot = Document | Element;
 
-let converterEnhancementsModule: Promise<
-  typeof import("./behaviors/converter-enhancements")
-> | null = null;
 let localSavedStateModule: Promise<typeof import("./behaviors/local-saved-state")> | null = null;
 let offlineTripModule: Promise<typeof import("./behaviors/offline-trip")> | null = null;
 let deviceTripsModule: Promise<typeof import("./behaviors/device-trips")> | null = null;
@@ -30,13 +28,10 @@ function reportEnhancementFailure(label: string, error: unknown): void {
   console.error(`${label} enhancement failed to load.`, error);
 }
 
-function loadCurrentConverter(root: EnhancementRoot): void {
-  if (!contains(root, "[data-picker-dialog], [data-current-conversion-form]")) return;
-
-  converterEnhancementsModule ??= import("./behaviors/converter-enhancements");
-  void converterEnhancementsModule
-    .then((module) => module.enhanceConverterSurface())
-    .catch((error: unknown) => reportEnhancementFailure("Converter", error));
+function enhanceCurrentConverter(root: EnhancementRoot): void {
+  // Part of the main file: the first screen needs it at once, and a request costs more than its bytes.
+  if (contains(root, "[data-picker-dialog], [data-current-conversion-form]"))
+    enhanceConverterSurface();
 }
 
 function loadLocalSavedState(root: EnhancementRoot): void {
@@ -118,7 +113,7 @@ export function loadEnhancements(root: EnhancementRoot = document): void {
   enhanceAppearance();
   enhancePlacePicks();
   enhancePasswordReveal();
-  loadCurrentConverter(root);
+  enhanceCurrentConverter(root);
   loadLocalSavedState(root);
   loadDeviceTrips(root);
   loadOfflineTrip(root);

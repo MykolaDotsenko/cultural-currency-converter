@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load country_names engraving i18n vite %}
+{% load country_names engraving i18n public_pages vite %}
 {% block title %}
   {% if unavailable %}
     {% translate "Currency stories" %}
@@ -8,7 +8,7 @@
       The story of the {{ name }}
     {% endblocktranslate %}
   {% endif %}
-  {% translate "· Cultural Currency" %}
+  {% translate "· Cultural Currency Converter" %}
 {% endblock %}
 {% block head_meta %}
   {% if not unavailable %}
@@ -31,6 +31,10 @@
       <meta property="og:description" content="{{ stories.lead.title }}">
     {% endif %}
     {% include "components/media/social_preview_meta.html" %}
+    {% url 'explore' as explore_url %}
+    {% url 'currency_story' currency_code=stories.code as story_url %}
+    {% translate "Explore" as explore_name %}
+    {% page_trail explore_name explore_url meta_og_title story_url %}
   {% endif %}
   {% vite_asset "frontend/src/styles/pages/currency-story.css" %}
 {% endblock %}

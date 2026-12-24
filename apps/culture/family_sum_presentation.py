@@ -76,7 +76,7 @@ def build_family_sum_picture(family: FamilySum) -> SharePicture:
         else _("A sum our family remembers: %(then)s") % {"then": then},
         figure=estimate_text(trip.amount_now, country.current_era),
         lines=(_("is about what it buys in today’s shops."), *((story,) if story else ())),  # noqa: RUF001
-        footnote=_("An estimate from yearly shop prices. Cultural Currency"),
+        footnote=_("An estimate from yearly shop prices. Cultural Currency Converter"),
         ink=profile.note_hex if profile else DEFAULT_INK,
         currency_code=country.current_era.code,
         photo=photo_file(photo) if photo else None,

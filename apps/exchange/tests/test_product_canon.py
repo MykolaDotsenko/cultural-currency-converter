@@ -25,7 +25,7 @@ def test_current_conversion_surfaces_canon_decision_layer_and_cultural_portal(
     assert response.status_code == 200
     body = response.content.decode()
 
-    assert "See what your money means there." not in body  # HTMX returns only the converter panel.
+    assert "qa-home-hero" not in body  # HTMX returns only the converter panel.
     # Nothing reviewed exists for this destination, so the page does not claim a meaning.
     assert "What does this money mean there?" not in body
     assert "We have no reviewed everyday prices or payment advice for Japan yet." in body
@@ -50,9 +50,12 @@ def test_full_converter_page_uses_market_promise_and_progressive_paths(client, r
 
     assert response.status_code == 200
     body = response.content.decode()
-    assert "See what your money means there." in body
+    assert "Your money, <em>there</em> and <em>then</em>." in body
+    # The first screen shows the past too: a country, a year and a street of that time.
+    assert 'class="qa-then-card"' in body
+    assert "images/period-photos/" in body
     assert "Two countries. Two worlds. One conversion experience." in body
     # One set of links to the other tools, not two saying the same thing.
     assert body.count('data-money-studio-action="destination"') == 1
     assert body.count('data-money-studio-action="shopping"') == 1
-    assert "More ways to use Cultural Currency" not in body
+    assert "More ways to use Cultural Currency Converter" not in body

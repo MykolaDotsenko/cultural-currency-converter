@@ -106,7 +106,7 @@ def _assert_preview_integrity(page: Page, *, viewport_width: int) -> None:
     # Shared header contract: brand, five primary routes, then account action.
     # Keep each keyboard stop explicit so navigation regressions remain visible.
     for expected_text in (
-        "Cultural Currency",
+        "Cultural Currency Converter",
         "Convert",
         "Plan",
         "Compare",

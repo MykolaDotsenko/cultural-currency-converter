@@ -86,7 +86,7 @@ export function enhanceShareCards(): void {
       nativeButton.addEventListener("click", () => {
         void navigator
           .share({
-            title: root.dataset.shareTitle ?? t("Cultural Currency"),
+            title: root.dataset.shareTitle ?? t("Cultural Currency Converter"),
             text: root.dataset.shareText ?? "",
             url,
           })

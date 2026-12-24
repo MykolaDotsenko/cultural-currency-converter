@@ -3,10 +3,10 @@
 {% block title %}
   {% if enough %}
     {% blocktranslate trimmed with amount=enough.amount city=enough.city|of_place %}
-      Is {{ amount }} enough for {{ city }}? · Cultural Currency
+      Is {{ amount }} enough for {{ city }}? · Cultural Currency Converter
     {% endblocktranslate %}
   {% else %}
-    {% translate "Is it enough? · Cultural Currency" %}
+    {% translate "Is it enough? · Cultural Currency Converter" %}
   {% endif %}
 {% endblock %}
 {% block head_meta %}

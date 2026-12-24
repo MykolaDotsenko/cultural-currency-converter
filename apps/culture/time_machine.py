@@ -11,6 +11,7 @@ import hashlib
 from dataclasses import dataclass
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
+from functools import lru_cache
 
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
@@ -26,12 +27,13 @@ from apps.culture.money_history import (
     MoneyCountry,
     load_money_history,
 )
+from apps.culture.period_photos import PERIOD_PHOTOS
 
 DIRECTION_THEN = "then"
 DIRECTION_NOW = "now"
 # Guesses travel in links, so they stay short whole numbers.
 MAX_GUESS = 1_000_000_000
-_DAILY_LAST_YEAR = 2005
+# Before 1991 the zloty lost its value too fast for a sum to be guessed.
 _DAILY_FIRST_YEAR = {"PL": 1991}
 
 
@@ -337,14 +339,25 @@ def _pick(seed: object, purpose: str, size: int) -> int:
     return int.from_bytes(digest[:8]) % size
 
 
+@lru_cache(maxsize=1)
+def _daily_stages() -> tuple[tuple[MoneyCountry, int, int], ...]:
+    """Countries and the years a photograph of ours really shows, so the past is seen as well."""
+
+    stages = []
+    for photo in PERIOD_PHOTOS:
+        first = max(photo.first_year, year_range(photo.country_code)[0])
+        first = max(first, _DAILY_FIRST_YEAR.get(photo.country_code, first))
+        if first <= photo.last_year and may_be_suggested(photo.country_code):
+            stages.append((MONEY_COUNTRIES[photo.country_code], first, photo.last_year))
+    return tuple(stages)
+
+
 def daily_trip(day: date) -> DailyTrip:
     """The same trip for everyone on one day, and another country the next day."""
 
-    countries = tuple(item for item in MONEY_COUNTRIES.values() if may_be_suggested(item.iso2))
-    country = countries[day.toordinal() % len(countries)]
-    first, _last = year_range(country.iso2)
-    first = _DAILY_FIRST_YEAR.get(country.iso2, first)
-    year = first + _pick(day, "year", _DAILY_LAST_YEAR - first + 1)
+    stages = _daily_stages()
+    country, first, last = stages[day.toordinal() % len(stages)]
+    year = first + _pick(day, "year", last - first + 1)
     amount = Decimal(country.era(year).sample_amount)
     return sample_trip(country, year, amount, shape=_pick(day, "options", 3))
 

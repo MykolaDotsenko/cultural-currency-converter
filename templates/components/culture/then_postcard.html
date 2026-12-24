@@ -1,0 +1,21 @@
+{% load country_names i18n %}
+{# The first screen shows the past as well: today's country, year and sum, with a street of those years. Its author is named in the photo line below. #}
+<a class="qa-then-card" href="{% url 'time_machine' %}">
+  <img class="qa-then-card__photo"
+       src="{{ daily_trip.scene.src }}"
+       srcset="{{ daily_trip.scene.srcset }}"
+       sizes="(min-width: 60rem) 13rem, 6rem"
+       width="1200"
+       height="{{ daily_trip.scene.height|default:900 }}"
+       alt="{{ daily_trip.scene.landmark }}"
+       decoding="async">
+  <span class="qa-then-card__copy">
+    <span class="qa-foundation-kicker">{% translate "Time machine" %}</span>
+    <strong class="qa-then-card__title">{{ daily_trip.country_name|local_name }}, {{ daily_trip.year }}</strong>
+    <span class="qa-then-card__question">
+      {% blocktranslate trimmed with amount=daily_trip.amount %}
+        {{ amount }} in your pocket. How much is that today?
+      {% endblocktranslate %}
+    </span>
+  </span>
+</a>

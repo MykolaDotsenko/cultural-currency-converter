@@ -15,6 +15,7 @@ from config.cache import load_cache_config
 from config.csp import load_csp_config
 from config.database import load_database_config
 from config.environment import HttpsMode, load_runtime_config
+from config.search import load_site_verification
 from config.storage import load_media_storage_config
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -24,6 +25,7 @@ APP_ENV = RUNTIME_CONFIG.environment.value
 SECRET_KEY = RUNTIME_CONFIG.secret_key
 DEBUG = RUNTIME_CONFIG.debug
 ALLOWED_HOSTS = list(RUNTIME_CONFIG.allowed_hosts)
+SITE_VERIFICATION = load_site_verification(os.environ)
 
 INSTALLED_APPS = [
     "django.contrib.admin",

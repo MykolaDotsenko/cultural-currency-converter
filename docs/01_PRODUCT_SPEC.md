@@ -117,29 +117,24 @@ The product should preserve the original **“Bridging cultures through currency
 
 The product should keep one recognizable brand voice while adapting the message to the surface. Messaging should emphasize useful travel-money context rather than making unsupported claims about executable rates, exact fees or guaranteed savings.
 
-### Canonical brand tagline
+### Name and slogan
 
-**Convert money. Understand local value. Discover culture.**
+The name is **Cultural Currency Converter**, in full, on every surface and in every language. Do not shorten it to "Cultural Currency": that phrase is a common marketing term, so nobody can find us by it.
 
-Use this as the stable brand-level line in repository/product identity surfaces unless there is a deliberate brand decision to replace it.
+**Your money, there and then.** In Ukrainian: **Ваші гроші там і тоді.**
 
-### Primary market-facing hero
+"There" is another country today; "then" is another year. It is an everyday idiom, it names both halves of the product, and we found nobody else using it. It is the headline of the first screen, the line in the footer and the words on the picture of a shared link. In colour, "there" takes the green of the brand and "then" its metal accent. ADR-038 has the reasoning.
 
-**Convert money. Understand local value. Travel smarter.** — **96/100**
+The line that explains it: **See what a sum buys in another country today, and what it meant in another year.**
 
-Alternative core value-proposition line:
+### The earlier lines
 
-**Convert money. Understand what it means there.** — **96/100**
+"Convert money. Understand local value. Discover culture." and "Convert money. Understand local value. Travel smarter." described only the first half and sounded like many other converters. They stay usable as a description inside a longer text, never as a second slogan beside the first.
 
-Use this when the product needs to foreground its strongest differentiation: translating an amount into local meaning rather than merely displaying an exchange result.
+Further lines for a single feature or campaign:
 
-Use this when the first job is to communicate practical travel value quickly. It preserves the product's local-value proposition while making the traveller benefit explicit.
-
-Recommended supporting line:
-
-**More than exchange rates — understand what your money means there.** — **95/100**
-
-This is the strongest explanatory hero/subheadline because it states the product gap directly without implying that reference FX equals an executable bank/card rate.
+- **More than exchange rates: understand what your money means there.**
+- **Convert money. Understand what it means there.**
 
 ### Product-positioning line
 
@@ -224,13 +219,11 @@ Avoid or qualify copy that can overstate financial precision.
 - Avoid generic “smart” or “AI-powered” language without immediately showing the practical capability it refers to.
 - Keep culture as a meaningful differentiator, but do not let cultural copy obscure the primary travel-money task.
 
-### Recommended banner composition
+### The first screen and the shared link
 
-**Headline:** Convert money. Understand local value. Travel smarter.
+The first screen holds, in this order: the slogan, the line that explains it, the field for a question in one's own words, one postcard from the time machine, and the converter. The postcard shows a real street of the years it asks about and changes every day. The converter must stay the first thing a person can finish, so nothing else joins this screen without something leaving it.
 
-**Subheadline:** See reference exchange rates, local buying power, money tips and cultural context in one clear travel-money experience.
-
-The subheadline deliberately says **reference exchange rates**, not “real exchange rates”, to remain aligned with the product trust model.
+A shared link shows one place at two times: Japan today and Tokyo in 1971. `scripts/build_brand_images.py` draws it in both languages.
 
 ## Core experience
 
@@ -295,7 +288,7 @@ The web product currently supports:
 - browser-local My Places with versioned, validated, deduplicated and retention-bounded storage plus owner-scoped durable My Places with explicit local→account import and current-currency re-resolution;
 - SavedComparison persistence for canonical inputs/explicit basket assumptions only, with provider-free Reopen and explicit canonical Re-check;
 - a page of short sourced stories for each currency (why it has its name, how it began, something worth retelling), also met under a result, in country guides and in Explore; Historical Series chronology and reviewed currency-era / previous-currency exploration while keeping historical FX separate from historical purchasing power; dated events can carry independently selected date-scoped photographs;
-- a **Time machine** that says what a sum meant in one of 28 countries in a past year, from 1960 where the record allows: today’s equivalent, how many days of the country’s income per person it was, a real Big Mac price where one exists, what the money became across a border, the currency people paid with, a shared trip of the day with a guess, period street photographs, and a link that asks a friend the same question. Estimates follow ADR-024 and ADR-025 and make no claim about wages, living standards or cheaper countries;
+- a **Time machine** that says what a sum meant in one of 28 countries in a past year, from 1960 where the record allows: today’s equivalent, how many days of the country’s income per person it was, a real Big Mac price where one exists, what the money became across a border, the currency people paid with, a shared trip of the day with a guess, which opens from the first screen, a start from the year a person was born, period street photographs, and a link that asks a friend the same question. Estimates follow ADR-024 and ADR-025 and make no claim about wages, living standards or cheaper countries;
 - **Museum, taxi and hotel prices**: an adult ticket to one named major museum (23 countries), a taxi ride of 5 km on a weekday, worked out from the published tariff (19), and a hotel night as a statistics office reports it, with its month or season (9). They stand in the city and country guides, and a budget offers them as empty fields. Each missing price has a written reason, and no booking site is read;
 - **Ukrainian**: every page, message, price label, payment tip and story, share pictures and questions typed in one's own words, with Ukrainian dates, numbers and place names in the right case. The header switches the language and opens the same page. Each language has its own address, `/uk/…`, so a shared link keeps its language, and the browser remembers the choice without an account. Names of sources, authors and shops stay as they write themselves. A text without a translation is marked as English and never passed off as Ukrainian;
 - **Is it enough?** (`/enough/`): one plain answer for a sum, a number of days and people, and a city: not enough, tight, moderate or comfortable, and how many such days the money covers. It compares the money with one visible day of a visitor (a coffee, two meals out, two rides and a bag of groceries to start with), which the reader can change in place. A coffee, a ride or groceries without a reviewed price are left out of the first day, and the page says so. A meal is never left out: without its price there is no level, and one tap counts Big Macs instead, which have a price in every country. Code decides under ADR-030; no AI takes part. The answer always says that a hotel, flights and shopping are not counted, or that the reader set a sum aside for them; where a hotel price is reviewed the page shows it beside that field. A part the reader added without a reviewed price also means no level, and the page names it. The short answer stands under a current conversion, in "Before you go", in a budget and on both sides of a comparison. It is a rough guide and not financial advice;
@@ -431,23 +424,25 @@ Affiliate or partner revenue may be explored only when it does not bias factual 
 
 ## Market position
 
-Reviewed on 23 December 2026 from search results only. Competitor pages could not be opened from the working environment, so their claims are second-hand and unverified. Repeat this review with the products in hand before using it in public claims.
+Reviewed on 23 December 2026, and again on 24 December, from search results only. Competitor pages could not be opened from the working environment, so their claims are second-hand and unverified. Repeat this review with the products in hand before using it in public claims.
 
 | Idea | Already offered by others | What we add |
 | --- | --- | --- |
 | What a sum buys abroad | [EZ Currency Calculator](https://ezcurrencycalculator.com/world) for 28 countries, [Pack Lightly](https://pack-lightly.com/tool/currency-converter/) with days a budget lasts, [Timm's Travel](https://timmstravel.com/tools/currency-converter) | home and destination in pairs, each price with source and date |
 | How to pay and tip | [Cash by Country](https://cashbycountry.com/), [Convertz](https://convertz.app/countries) for 49 countries | the advice sits beside the person's own sum and trip |
-| Is this price fair | [Fair Price](https://fairprice.tech/), from an AI estimate and traveller reports | shipped: a dated published range or one checked price, no AI estimate |
+| Is this price fair | [TruePrice](https://apps.apple.com/us/app/id6762357469), local and tourist prices in 60 countries, offline, with an AI price check in the paid plan; [Monary](https://apps.apple.com/us/app/monary/id6758604297) by city; [Fair Price](https://fairprice.tech/), from an AI estimate and traveller reports | shipped: a dated published range or one checked price, no AI estimate |
 | Money in the past | [navid.me](https://navid.me/free-tools/inflation-calculator) for 187 countries, [RealWorth](https://www.realworth.io/) with salaries | 28 countries, but across a border, with period photographs and a game |
 | Rules for converting in the head | [calcurate](https://calcurate.app/blog/mental-math-currency-conversion/), [worldmentalcalculation.com](https://worldmentalcalculation.com/fast-currency-conversion-in-your-head-without-a-calculator/) with a rule generator | planned (P-05): practice with real local prices |
 | An everyday habit in other cities | [RoutineSum](https://routinesum.com/) for coffee in nine cities, [Numbeo](https://www.numbeo.com/cost-of-living/comparison.jsp) for averages | planned (P-04): the person's own day, home and there |
 | Daily trip cost | [TravelBudget](https://travelbudget.co/) for 68 cities | planned (T-02): an answer for the person's own sum |
 
+**What we lead with:** the past. A price check is no longer rare, and TruePrice covers about twice as many countries. A trip across a border and into another year, a family's own sum and a person's own usual day were not found elsewhere. They open the story; the converter and the prices prove it is useful.
+
 **Reading:** no single idea is unique. We found nobody joining present value, value at home, value in the past, payment advice and a saved trip around one sum. That join is the position.
 
 | Judgement, 0–100 | Now | After T-01–T-23 | With P-01–P-06 as well |
 | --- | --- | --- | --- |
-| Uniqueness of the whole | 72 | 82 | 93 |
+| Uniqueness of the whole | 82 (24 December, with P-02 to P-06 shipped) | 82 | 93 |
 | Appeal and usefulness | 75 | 90 | 96 |
 | Hard to copy | 45 | 60 | 80 |
 

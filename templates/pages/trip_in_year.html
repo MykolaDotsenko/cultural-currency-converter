@@ -3,10 +3,10 @@
 {% block title %}
   {% if trip %}
     {% blocktranslate trimmed with amount=trip.amount there_place=trip.there_place|of_place year=trip.year %}
-      {{ amount }} to {{ there_place }} in {{ year }} · Cultural Currency
+      {{ amount }} to {{ there_place }} in {{ year }} · Cultural Currency Converter
     {% endblocktranslate %}
   {% else %}
-    {% translate "Your trip in another year · Cultural Currency" %}
+    {% translate "Your trip in another year · Cultural Currency Converter" %}
   {% endif %}
 {% endblock %}
 {% block head_meta %}

@@ -235,10 +235,12 @@ def build_money_feel_picture(component: dict[str, object], country_code: str) ->
             *((rule["error"],) if rule["error"] else ()),
         ),
         footnote=(
-            _("A rule for the head, not an exact rate. Based on %(rule)s. Cultural Currency")
+            _(
+                "A rule for the head, not an exact rate. Based on %(rule)s. Cultural Currency Converter"
+            )
             % {"rule": rule["rate_date"]}
             if rule["rate_date"]
-            else _("Prices as we saw them. Cultural Currency")
+            else _("Prices as we saw them. Cultural Currency Converter")
         ),
         ink=profile.note_hex if profile else DEFAULT_INK,
         currency_code=there["code"],

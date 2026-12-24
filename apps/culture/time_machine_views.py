@@ -1,9 +1,10 @@
 from __future__ import annotations
 
+import re
 import secrets
 from typing import Any
 
-from django.http import HttpRequest, HttpResponse
+from django.http import HttpRequest, HttpResponse, QueryDict
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.utils.cache import add_never_cache_headers
@@ -31,7 +32,7 @@ def time_machine(request: HttpRequest) -> HttpResponse:
 
     context: dict[str, Any] = {}
     if "country" in request.GET:
-        form = TimeMachineForm(request.GET)
+        form = TimeMachineForm(_with_usual_sum(request.GET))
         if form.is_valid():
             data = form.cleaned_data
             trip = build_trip(
@@ -66,6 +67,21 @@ def time_machine(request: HttpRequest) -> HttpResponse:
         }
     status = 400 if form.is_bound and form.errors else 200
     return render(request, "pages/time_machine.html", context | {"form": form}, status=status)
+
+
+def _with_usual_sum(query: QueryDict) -> QueryDict:
+    """A country and a year are enough to travel: the sum is then a usual one of that year."""
+
+    country = MONEY_COUNTRIES.get(query.get("country", ""))
+    year = query.get("year", "")
+    if "amount" in query or country is None or not re.fullmatch(r"[0-9]{4}", year):
+        return query
+    first, last = year_range(country.iso2)
+    if not first <= int(year) <= last:
+        return query
+    filled = query.copy()
+    filled["amount"] = f"{sample_amount(country, int(year)):f}"
+    return filled
 
 
 def _guess(text: str) -> int | None:

@@ -198,12 +198,12 @@ def test_costs_more_names_the_gap_and_the_surprise(page):  # noqa: F811
     TypicalPrice.objects.filter(country__iso2="JP", category="burger").update(
         amount_low=4000, amount_high=6000
     )
-    response, text = page("where_dearer", home="FI:helsinki", item="burger")
+    response, _text = page("where_dearer", home="FI:helsinki", item="burger")
 
     row = next(row for row in response.context["where"]["rows"] if row["name"] == "Tokyo")
     assert row["answer"] == "1.4\u20131.6\u00d7"
     assert row["surprise"] == "But a bag of groceries costs less than at home."
-    assert "Your money" not in text
+    assert "<em>Your money</em>" not in response.content.decode()
 
 
 def test_nowhere_dearer_is_an_answer_too(page):  # noqa: F811

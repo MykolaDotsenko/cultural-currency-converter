@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% load i18n vite %}
 {% block title %}
-  {% translate "Plan by destination · Cultural Currency Converter" %}
+  {% translate "Plan your travel money: currency, prices and how to pay · Cultural Currency Converter" %}
 {% endblock %}
 {% block head_meta %}
   <meta name="description"
-        content="{% translate 'Start with a destination and let Cultural Currency Converter find the local currency, what the money buys and how to pay.' %}">
+        content="{% translate 'Pick a country or city and see its currency, what your money buys there and how people pay.' %}">
   {% vite_asset "frontend/src/styles/pages/plan.css" %}
 {% endblock %}
 {% block content %}

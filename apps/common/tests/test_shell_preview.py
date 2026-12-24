@@ -48,7 +48,7 @@ class QuietAtlasShellPreviewTests(SimpleTestCase):
         html = response.content.decode()
 
         self.assertEqual(html.count('aria-label="Primary navigation"'), 1)
-        self.assertIn('aria-label="Cultural Currency — open converter"', html)
+        self.assertIn('aria-label="Cultural Currency Converter — open converter"', html)
         for path in ("/", "/destination/", "/compare/", "/explore/", "/saved/"):
             self.assertIn(f'href="{path}"', html)
         for label in ("Convert", "Plan", "Compare", "Explore", "Saved"):

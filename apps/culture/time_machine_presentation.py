@@ -15,8 +15,9 @@ from apps.common.counts import times_text
 from apps.common.data_text import local_text
 from apps.countries.scene_presentation import country_scene_component
 from apps.countries.theme_profiles import country_theme_key
+from apps.culture.forms import TimeMachineForm
 from apps.culture.money_history import MONEY_COUNTRIES, CurrencyEra, MoneyCountry
-from apps.culture.period_photos import period_photo_component
+from apps.culture.period_photos import PERIOD_PHOTOS, period_photo_component
 from apps.culture.time_machine import (
     DIRECTION_NOW,
     DIRECTION_THEN,
@@ -94,6 +95,23 @@ def default_destination(home: str) -> str:
 def daily_trip_component(day: date) -> dict[str, object]:
     trip = daily_trip(day)
     return _question_component(trip) | {"date": date_format(day, "j E")}
+
+
+def birth_year_component(home: str, *, seen: str) -> dict[str, object]:
+    """A short way in for the year someone was born, beside a street of their own country.
+
+    ``seen`` is the country already pictured on the same page.
+    """
+
+    country = home if home in MONEY_COUNTRIES else "FI"
+    pictured = [photo for photo in PERIOD_PHOTOS if photo.country_code != seen]
+    photo = next((photo for photo in pictured if photo.country_code == country), pictured[0])
+    form = TimeMachineForm(initial={"country": country}, auto_id="birth-year-%s")
+    form.fields["year"].widget.attrs["placeholder"] = "1985"
+    return {
+        "form": form,
+        "scene": period_photo_component(photo.country_code, photo.first_year),
+    }
 
 
 def friend_question_component(trip: TimeTrip) -> dict[str, object] | None:

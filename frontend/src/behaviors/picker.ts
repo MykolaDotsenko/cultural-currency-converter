@@ -135,6 +135,3 @@ export function enhanceCurrentConverter(): void {
     enhanceDialog(dialog);
   }
 }
-
-document.addEventListener("DOMContentLoaded", enhanceCurrentConverter);
-document.addEventListener("htmx:afterSwap", enhanceCurrentConverter);

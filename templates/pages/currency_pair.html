@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% load country_names engraving i18n vite %}
 {% block title %}
-  {% blocktranslate trimmed with amount=pair.amount quote=pair.quote base_name=pair.base_name|local_name quote_name=pair.quote_name|of_place %}
-    {{ amount }} in {{ quote }}: {{ base_name }} to {{ quote_name }} · Cultural Currency
+  {% blocktranslate trimmed with amount=pair.amount quote=pair.quote in_city=pair.city|in_place %}
+    {{ amount }} to {{ quote }} and what it buys {{ in_city }} · Cultural Currency Converter
   {% endblocktranslate %}
 {% endblock %}
 {% block head_meta %}
