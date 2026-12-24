@@ -1,6 +1,6 @@
 {% load public_pages static vite %}
 <!DOCTYPE html>
-<html lang="{% block html_lang %}en{% endblock %}"
+<html lang="{% block html_lang %}{{ page_language|default:'en' }}{% endblock %}"
       {% if chosen_theme %} data-theme="{{ chosen_theme }}"{% endif %}>
   <head>
     <meta charset="utf-8">
@@ -69,6 +69,14 @@
         </nav>
         <div class="qa-header-actions">
           {% block header_context_actions %}{% endblock %}
+          {% for language in other_languages %}
+            <a class="qa-header-link qa-language-link"
+               href="{{ language.url }}"
+               hreflang="{{ language.code }}"
+               lang="{{ language.code }}"
+               data-language-prefix="{{ language.prefix }}"
+               {% if request.method != 'GET' %}data-language-fixed{% endif %}>{{ language.name }}</a>
+          {% endfor %}
           {% if user.is_authenticated %}
             <a class="qa-header-link" href="{% url 'profile' %}">Account</a>
             <form method="post" action="{% url 'logout' %}">

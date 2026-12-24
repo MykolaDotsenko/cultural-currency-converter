@@ -1,3 +1,5 @@
+import { barePath } from "../language";
+
 // Each shareable page with the parameter it cannot work without.
 const SHAREABLE_PATHS = new Map([
   ["/share/conversion/", "snapshot"],
@@ -13,7 +15,7 @@ const SHAREABLE_PATHS = new Map([
 function sameOriginShareUrl(raw: string): string | null {
   try {
     const url = new URL(raw, window.location.origin);
-    const required = SHAREABLE_PATHS.get(url.pathname);
+    const required = SHAREABLE_PATHS.get(barePath(url.pathname));
     if (url.origin !== window.location.origin || !required) return null;
     return url.searchParams.get(required) ? url.toString() : null;
   } catch {

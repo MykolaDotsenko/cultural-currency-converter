@@ -6,6 +6,7 @@ from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.common.language import address_in, page_language
 from apps.common.public_pages import OPEN_PAGES
 from apps.countries.models import Country
 from apps.culture.country_profile import build_country_money_profile
@@ -16,10 +17,17 @@ from apps.exchange.pair_page_presentation import pair_url
 
 
 class PageSitemap(Sitemap):
-    """Every section lists ready addresses, so nothing has to be looked up twice."""
+    """Every section lists ready addresses, so nothing has to be looked up twice.
+
+    Each page appears once per language, beside links to its other languages.
+    """
+
+    i18n = True
+    alternates = True
+    x_default = True
 
     def location(self, item: str) -> str:
-        return item
+        return address_in(item, page_language())
 
 
 class OpenPages(PageSitemap):

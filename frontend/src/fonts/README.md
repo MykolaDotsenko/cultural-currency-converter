@@ -6,3 +6,10 @@ fixed at 72 (the display cut) and the weight axis is limited to 400–600.
 
 - `newsreader-display-latin-core.woff2` is preloaded on every page.
 - `newsreader-display-latin-ext.woff2` loads only when a page shows letters outside Latin-1.
+
+Newsreader has no Cyrillic, so those letters come from Source Serif 4 by Adobe, under the same
+licence (`OFL-source-serif.txt`), from `@fontsource-variable/source-serif-4` 5.3.2, cut to the
+Cyrillic letters, optical size 60 and weights 400–600.
+
+- `source-serif-display-cyrillic.woff2` is preloaded on Ukrainian pages and loads elsewhere only
+  when a page shows Cyrillic letters.

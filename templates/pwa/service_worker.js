@@ -41,21 +41,23 @@ function isPublicStaticPath(url) {
   );
 }
 
-function offlineSnapshotPathForNavigation(pathname) {
-  const detail = pathname.match(/^\/saved\/scenarios\/(\d+)\/$/);
-  if (detail) return `/saved/scenarios/${detail[1]}/offline-snapshot/`;
-
-  const snapshot = pathname.match(/^\/saved\/scenarios\/(\d+)\/offline-snapshot\/$/);
-  return snapshot ? pathname : null;
+function offlineSnapshotPathsForNavigation(pathname) {
+  const trip = pathname.match(/^(\/uk)?\/saved\/scenarios\/(\d+)\/(?:offline-snapshot\/)?$/);
+  if (!trip) return [];
+  // The copy may have been saved in another language than the one that is open now.
+  const languages = trip[1] ? ["/uk", ""] : ["", "/uk"];
+  return languages.map((prefix) => `${prefix}/saved/scenarios/${trip[2]}/offline-snapshot/`);
 }
 
 async function offlineNavigationResponse(url) {
-  const snapshotPath = offlineSnapshotPathForNavigation(url.pathname);
-  if (snapshotPath) {
+  const snapshotPaths = offlineSnapshotPathsForNavigation(url.pathname);
+  if (snapshotPaths.length > 0) {
     const privateCache = await caches.open(PRIVATE_TRIP_CACHE);
-    const snapshotUrl = new URL(snapshotPath, self.location.origin).toString();
-    const privateSnapshot = await privateCache.match(snapshotUrl);
-    if (privateSnapshot) return privateSnapshot;
+    for (const path of snapshotPaths) {
+      const snapshotUrl = new URL(path, self.location.origin).toString();
+      const privateSnapshot = await privateCache.match(snapshotUrl);
+      if (privateSnapshot) return privateSnapshot;
+    }
   }
 
   const shell = await caches.match(OFFLINE_URL);

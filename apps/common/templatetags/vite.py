@@ -13,9 +13,14 @@ from django.templatetags.static import static
 from django.utils.html import format_html, format_html_join
 from django.utils.safestring import SafeString
 
+from apps.common.language import page_language
+
 register = template.Library()
 
-_PRELOADED_FONT_PREFIX = "newsreader-display-latin-core"
+_PRELOADED_FONT_PREFIXES = {
+    "en": ("newsreader-display-latin-core",),
+    "uk": ("newsreader-display-latin-core", "source-serif-display-cyrillic"),
+}
 
 
 class ViteManifestError(ImproperlyConfigured):
@@ -182,7 +187,7 @@ def _render_production_asset(entry: str) -> SafeString:
     font_urls = [
         _static_asset_url(file_name)
         for file_name in _string_list(entry_chunk, "assets", chunk_key=entry)
-        if PurePosixPath(file_name).name.startswith(_PRELOADED_FONT_PREFIX)
+        if PurePosixPath(file_name).name.startswith(_PRELOADED_FONT_PREFIXES[page_language()])
         and file_name.endswith(".woff2")
     ]
     font_tags = format_html_join(

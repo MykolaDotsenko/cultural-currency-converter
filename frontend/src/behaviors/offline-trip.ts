@@ -1,3 +1,5 @@
+import { barePath } from "../language";
+
 const PRIVATE_TRIP_CACHE = "cultural-currency-private-trip-v1";
 const OFFLINE_TRIP_STORAGE_KEY = "cultural-currency.offline-trips.v1";
 const REFRESH_RECOMMENDED_AFTER_MS = 24 * 60 * 60 * 1000;
@@ -36,11 +38,11 @@ function safeStorage(): Storage | null {
 }
 
 function isSnapshotUrl(value: string, scenarioId: string): boolean {
-  return value === `/saved/scenarios/${scenarioId}/offline-snapshot/`;
+  return barePath(value) === `/saved/scenarios/${scenarioId}/offline-snapshot/`;
 }
 
 function isDetailUrl(value: string, scenarioId: string): boolean {
-  return value === `/saved/scenarios/${scenarioId}/`;
+  return barePath(value) === `/saved/scenarios/${scenarioId}/`;
 }
 
 function loadMetadata(storage: Storage): OfflineTripMetadata[] {

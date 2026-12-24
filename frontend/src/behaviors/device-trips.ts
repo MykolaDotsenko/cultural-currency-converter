@@ -1,3 +1,4 @@
+import { localPath } from "../language";
 import {
   DEVICE_TRIPS_KEY,
   MAX_DEVICE_TRIPS,
@@ -67,7 +68,7 @@ function wireForm(form: HTMLFormElement): void {
           throw new TripError("This browser has no room left to save the trip.");
         }
         const link = document.createElement("a");
-        link.href = form.dataset.savedUrl ?? "/saved/";
+        link.href = form.dataset.savedUrl ?? localPath("/saved/");
         link.textContent = "Open it in Saved";
         status.replaceChildren("Trip saved on this device. ", link, ".");
         button.textContent = "Saved";

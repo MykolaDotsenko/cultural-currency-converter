@@ -1,3 +1,4 @@
+import { localPath } from "../language";
 import { accountCurrencySyncAvailable, importLocalCurrenciesToAccount } from "./account-currencies";
 import { accountPlaceSyncAvailable, importLocalPlacesToAccount } from "./account-places";
 import {
@@ -279,7 +280,7 @@ function renderFavourites(
             actionLink(
               "Compare",
               destinationComparisonUrl(
-                page.dataset.comparisonUrl ?? "/compare/",
+                page.dataset.comparisonUrl ?? localPath("/compare/"),
                 favourite.destinationCountry,
               ),
               `Compare destination: ${countryLabel(
@@ -359,7 +360,7 @@ function renderPlaces(
     empty,
     "No saved places yet. Save a country or city from Explore.",
     "Explore destinations",
-    page.dataset.exploreUrl ?? "/explore/",
+    page.dataset.exploreUrl ?? localPath("/explore/"),
   );
   empty.hidden = state.places.length > 0;
 
@@ -396,7 +397,10 @@ function renderPlaces(
       ),
       actionLink(
         "Plan",
-        destinationPlanUrl(page.dataset.destinationModeUrl ?? "/destination/", place.token),
+        destinationPlanUrl(
+          page.dataset.destinationModeUrl ?? localPath("/destination/"),
+          place.token,
+        ),
         `Plan destination: ${placeLabel(place)}`,
       ),
     );
@@ -404,7 +408,9 @@ function renderPlaces(
       actions.append(
         actionLink(
           "City profile",
-          `/city/${encodeURIComponent(place.countryCode)}/${encodeURIComponent(place.citySlug)}/`,
+          localPath(
+            `/city/${encodeURIComponent(place.countryCode)}/${encodeURIComponent(place.citySlug)}/`,
+          ),
           `Open city profile: ${placeLabel(place)}`,
           "tertiary",
         ),
@@ -491,7 +497,7 @@ function renderRecents(page: HTMLElement, state: LocalPreferencesV1, converterUr
             actionLink(
               "Compare",
               destinationComparisonUrl(
-                page.dataset.comparisonUrl ?? "/compare/",
+                page.dataset.comparisonUrl ?? localPath("/compare/"),
                 recent.destinationCountry,
               ),
               `Compare destination: ${countryLabel(
@@ -502,7 +508,7 @@ function renderRecents(page: HTMLElement, state: LocalPreferencesV1, converterUr
             actionLink(
               "Plan again",
               destinationPlanUrl(
-                page.dataset.destinationModeUrl ?? "/destination/",
+                page.dataset.destinationModeUrl ?? localPath("/destination/"),
                 recent.destinationCountry,
                 recent,
               ),
@@ -592,7 +598,7 @@ function renderSavedPage(overrideMessage = ""): void {
 
   const read = readState();
   const converterUrl = page.dataset.converterUrl ?? "/";
-  const comparisonUrl = page.dataset.comparisonUrl ?? "/compare/";
+  const comparisonUrl = page.dataset.comparisonUrl ?? localPath("/compare/");
   setStorageStatus(page, read, overrideMessage);
 
   const clearCurrencies = page.querySelector<HTMLButtonElement>("[data-clear-currencies]");
