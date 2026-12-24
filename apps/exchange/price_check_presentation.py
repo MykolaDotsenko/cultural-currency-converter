@@ -14,6 +14,7 @@ from django.utils.translation import gettext_lazy
 
 from apps.common.country_text import country_in_sentence, in_place
 from apps.common.number_text import bare_amount, plain_amount
+from apps.common.rate_sources import rate_sources_text
 from apps.countries.models import Currency
 from apps.countries.scene_presentation import city_scene_component, country_scene_component
 from apps.countries.theme_profiles import country_theme_key
@@ -217,7 +218,7 @@ def build_price_check(
         },
         "rate": {
             "date": date_format(quote.effective_date, "SHORT_DATE_FORMAT"),
-            "source": ", ".join(key.upper() for key in quote.provider_keys),
+            "source": rate_sources_text(quote.provider_keys),
         }
         if at_home and quote is not None
         else None,

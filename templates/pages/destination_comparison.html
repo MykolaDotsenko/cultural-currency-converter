@@ -208,7 +208,7 @@
                     {% include "components/converter/place_value_price.html" with price=row.left side="left" place=comparison.left.destination_name %}
                   {% else %}
                     <p class="qa-place-value__empty">
-                      {% blocktranslate trimmed with destination_name=comparison.left.destination_name|of_place %}
+                      {% blocktranslate trimmed with destination_name=comparison.left.place_name|of_place %}
                         No checked price for {{ destination_name }} yet.
                       {% endblocktranslate %}
                     </p>
@@ -217,7 +217,7 @@
                     {% include "components/converter/place_value_price.html" with price=row.right side="right" place=comparison.right.destination_name %}
                   {% else %}
                     <p class="qa-place-value__empty">
-                      {% blocktranslate trimmed with destination_name=comparison.right.destination_name|of_place %}
+                      {% blocktranslate trimmed with destination_name=comparison.right.place_name|of_place %}
                         No checked price for {{ destination_name }} yet.
                       {% endblocktranslate %}
                     </p>
@@ -242,15 +242,9 @@
       </section>
       <div class="qa-destination-comparison__day">
         <h3>{% translate "Your day in each place" %}</h3>
-        <p aria-label="{% translate 'Shared comparison assumptions' %}"
-           role="note">
-          {% translate "Counted the same way on both sides, for one person:" %}
-          {% for item in comparison.selected_categories %}
-            <span>{{ item.label }} × {{ item.units }}{% if not forloop.last %},{% endif %}</span>
-          {% endfor %}
-        </p>
+        <p>{% translate "The same day for one person on both sides." %}</p>
         {% if not comparison.coverage_complete %}
-          <p>{% translate "Coverage is partial. Missing prices are marked, not estimated." %}</p>
+          <p>{% translate "Some prices are not checked yet. We say where, and we never guess them." %}</p>
         {% endif %}
       </div>
       <div class="qa-destination-comparison__grid">

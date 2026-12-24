@@ -266,7 +266,7 @@ def build_budget_component(
                 prompts.append(
                     {
                         "id": spec.intent_id,
-                        "label": spec.label,
+                        "label": str(spec.label),
                         "question": spec.question,
                         "token": build_grounded_packet_token(
                             packet,

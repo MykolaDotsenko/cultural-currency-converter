@@ -10,6 +10,7 @@ from django.utils.translation import gettext as _
 from apps.common.country_text import in_place, local_name
 from apps.common.data_text import local_text
 from apps.common.number_text import group_thousands, shorten_rate
+from apps.common.rate_sources import rate_sources_text
 from apps.countries.models import Currency
 from apps.countries.place_photos import chosen_photo
 from apps.countries.scene_presentation import place_scene_component
@@ -70,7 +71,7 @@ def _rate_component(pair: CurrencyPair, rate: PairRate) -> dict[str, object]:
     if rate.quote is not None:
         day = date_format(rate.quote.effective_date, "SHORT_DATE_FORMAT")
         when = _("the rate of %(day)s") % {"day": day}
-        source = ", ".join(key.upper() for key in rate.quote.provider_keys)
+        source = rate_sources_text(rate.quote.provider_keys)
     else:
         line = _("1 %(code)s was %(shorten_rate)s %(code_2)s") % {
             "code": pair.base.code,

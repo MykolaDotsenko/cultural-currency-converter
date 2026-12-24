@@ -12,6 +12,7 @@ from django.views.decorators.http import require_POST
 
 from apps.accounts.forms import PaymentFeeProfileNameForm
 from apps.common.number_text import group_thousands
+from apps.common.rate_sources import rate_sources_text
 from apps.countries.models import Currency
 from apps.exchange.budget_snapshot import (
     BudgetContextTokenError,
@@ -345,8 +346,7 @@ def payment_estimate_view(request: HttpRequest) -> HttpResponse:
                                 snapshot.effective_date, "SHORT_DATE_FORMAT"
                             ),
                             "provider": (
-                                ", ".join(key.upper() for key in snapshot.provider_keys)
-                                or _("Source not named")
+                                rate_sources_text(snapshot.provider_keys) or _("Source not named")
                             ),
                             "stale": snapshot.stale,
                         }
@@ -372,8 +372,7 @@ def payment_estimate_view(request: HttpRequest) -> HttpResponse:
                         ),
                         "effective_date": date_format(snapshot.effective_date, "SHORT_DATE_FORMAT"),
                         "provider": (
-                            ", ".join(key.upper() for key in snapshot.provider_keys)
-                            or _("Source not named")
+                            rate_sources_text(snapshot.provider_keys) or _("Source not named")
                         ),
                         "stale": snapshot.stale,
                     }

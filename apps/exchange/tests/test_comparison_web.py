@@ -350,7 +350,8 @@ def test_comparison_partial_coverage_keeps_known_rows_and_names_missing_category
         response = client.post(reverse("destination_comparison"), _payload())
 
     assert response.status_code == 200
-    assert b"Coverage is partial." in response.content
+    assert b"Some prices are not checked yet." in response.content
+    assert b"There is no total, because we do not know every price yet." in response.content
     assert b"No checked price for Norway yet." in response.content
     assert b"Norway price source" in response.content
 
@@ -697,9 +698,54 @@ def test_country_without_national_prices_offers_its_city_instead_of_a_zero_baske
     right = response.context["comparison"]["right"]
     assert right["budget"]["lines"] == ()
     assert "0.00–0.00" not in body
-    assert "No country-wide prices for this basket yet" in body
+    # A price shown at the top of the page is never called missing further down.
+    rows = {row["label"]: row for row in right["budget"]["rows"]}
+    assert rows["Transit"]["amount"] == "80.00\u2013120.00"
+    assert rows["Transit"]["note"] == "Oslo only"
+    assert "A price from Oslo is not a price for the whole country" in body
+    assert "not checked yet </dd>" not in " ".join(body.split())
+    assert "This day costs" in body.split("A day in Norway")[0]
+    assert "This day costs" not in body.split("A day in Norway")[1]
     assert "Compare with Oslo instead" in body
     params = parse_qs(urlparse(right["city_example"]["url"]).query)
     assert params["right_destination"] == ["NO:oslo"]
     assert params["left_destination"] == ["JP:tokyo"]
     assert response.context["comparison"]["left"]["city_example"] is None
+
+
+@pytest.mark.django_db
+def test_a_city_without_a_price_says_so_beside_that_purchase(client, comparison_reference_data):
+    TypicalPrice.objects.filter(
+        country=comparison_reference_data["jp"], category="casual_meal"
+    ).update(city_ref=None, city="")
+    TypicalPrice.objects.filter(
+        country=comparison_reference_data["jp"], category="transit"
+    ).delete()
+
+    with patch(
+        "apps.exchange.views.build_latest_quote_gateway",
+        return_value=ComparisonGateway(),
+    ):
+        response = client.post(reverse("destination_comparison"), _payload())
+
+    left = response.context["comparison"]["left"]
+    rows = {row["label"]: (row["amount"], row["note"]) for row in left["budget"]["rows"]}
+    assert rows["Coffee"] == ("500\u2013700", "")
+    assert rows["Casual meal"] == ("2400\u20133600", "price for the whole country")
+    assert rows["Transit"] == ("", "")
+    body = " ".join(response.content.decode().split())
+    assert body.count("not checked yet </dd>") == 1
+    # The sentence is about the city alone.
+    assert "<h3> A day in Tokyo </h3>" in body
+
+
+@pytest.mark.django_db
+def test_a_new_day_has_a_big_mac_and_a_kept_day_stays_as_it_was(client, comparison_reference_data):
+    form = client.get(reverse("destination_comparison")).context["form"]
+    assert str(form["units_burger"].value()) == "1"
+    assert str(form["units_casual_meal"].value()) == "1"
+
+    kept = client.get(reverse("destination_comparison"), {"units_coffee": "2"}).context["form"]
+    assert kept["units_coffee"].value() == "2"
+    assert kept["units_burger"].value() == ""
+    assert kept["units_transit"].value() == ""

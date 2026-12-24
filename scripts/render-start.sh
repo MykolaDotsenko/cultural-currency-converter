@@ -28,6 +28,12 @@ if [[ "$bootstrap" == "true" ]]; then
   fi
 fi
 
+load_release_data="${RENDER_LOAD_RELEASE_DATA-false}"
+if [[ "$load_release_data" != "false" && "$load_release_data" != "true" ]]; then
+  echo "Invalid RENDER_LOAD_RELEASE_DATA (expected true or false)." >&2
+  exit 64
+fi
+
 python manage.py migrate --noinput
 
 if [[ "$bootstrap" == "true" ]]; then
@@ -42,6 +48,16 @@ if [[ "$bootstrap" == "true" ]]; then
     # A partial catalog or any existing account causes a hard failure.
     python manage.py bootstrap_empty_deployment --confirm-empty
   fi
+fi
+
+# Facts that ship with the release: countries, stories, prices, payment advice, holidays.
+# Off unless the owner asks for it. The loaders touch no account, trip or saved comparison,
+# and a catalog that is missing is an installation, not an update, so it still fails closed.
+if [[ "$load_release_data" == "true" ]]; then
+  python manage.py check_reference_catalog
+  python manage.py seed_reference_data
+  python manage.py seed_story_data
+  python manage.py seed_destination_context
 fi
 
 # Never run automatically seeded writes in ordinary deploys or restarts.

@@ -63,6 +63,10 @@ def _comparison_initial_from_query(request: HttpRequest) -> dict[str, str] | Non
         for field_name in _COMPARISON_REOPEN_FIELDS
         if str(request.GET.get(field_name) or "").strip()
     }
+    units = [name for name in _COMPARISON_REOPEN_FIELDS if name.startswith("units_")]
+    if any(name in initial for name in units):
+        # A kept day holds only what the person counted, so nothing joins it on the way back.
+        initial = {**dict.fromkeys(units, ""), **initial}
     return initial or None
 
 

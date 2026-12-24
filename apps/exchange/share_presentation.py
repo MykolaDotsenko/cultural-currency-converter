@@ -9,6 +9,7 @@ from django.utils.translation import pgettext
 
 from apps.common.dates import moment_text
 from apps.common.number_text import group_thousands, shorten_rate
+from apps.common.rate_sources import rate_sources_text
 from apps.countries.share_picture import DEFAULT_INK, SharePicture
 from apps.exchange.domain import ObservationGranularity
 from apps.exchange.period_text import period_text
@@ -61,7 +62,7 @@ def build_conversion_share_card(snapshot: ConversionShareSnapshot) -> Conversion
         provider_label = ""
         trust_note = _("Both sides use the same currency, so nothing is exchanged.")
     else:
-        provider_label = ", ".join(key.upper() for key in snapshot.provider_keys)
+        provider_label = rate_sources_text(snapshot.provider_keys)
         if snapshot.historical:
             if periodic:
                 period = period_text(snapshot.observation_granularity)

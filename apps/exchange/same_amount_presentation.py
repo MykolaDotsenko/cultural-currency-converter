@@ -9,6 +9,7 @@ from django.utils.translation import gettext as _
 
 from apps.common.data_text import local_text
 from apps.common.number_text import group_thousands, shorten_rate
+from apps.common.rate_sources import rate_sources_text
 from apps.common.result_link import result_url
 from apps.countries.scene_presentation import place_scene_component
 from apps.countries.theme_profiles import country_theme_key
@@ -102,7 +103,7 @@ def _destination_component(
         "rate": shorten_rate(quote.rate),
         "theme": country_theme_key(item.country_code),
         "effective_date": date_format(quote.effective_date, "SHORT_DATE_FORMAT"),
-        "provider": ", ".join(key.upper() for key in quote.provider_keys) or _("Source not named"),
+        "provider": rate_sources_text(quote.provider_keys) or _("Source not named"),
         "same_currency": quote.base_currency == quote.quote_currency,
         "stale": conversion.stale,
         "context_state": item.context.destination_state.value,

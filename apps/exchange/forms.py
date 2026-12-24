@@ -1176,6 +1176,9 @@ class DestinationComparisonForm(BudgetInterpretationForm):
                 continue
             self.fields[field_name].label = labels[category]
             self.fields[field_name].widget.attrs["aria-describedby"] = "comparison-day-hint"
+        # A Big Mac is the one price we have in every country, so any two places share a line.
+        for category in (TypicalPriceCategory.CASUAL_MEAL, TypicalPriceCategory.BURGER):
+            self.fields[self.units_field_name(category)].initial = Decimal("1")
 
         self.fields["amount"].widget.attrs.update(
             {

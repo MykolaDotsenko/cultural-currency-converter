@@ -4823,21 +4823,21 @@ async function assertDestinationComparisonQuality(page) {
     (await page.getByRole("link", { name: "Explore", exact: true }).count()) === 1,
     "destination-comparison: Explore discovery handoff is missing",
   );
-  const assumptionNote = results.getByLabel("Shared comparison assumptions");
-  await assumptionNote.waitFor();
-  const assumptionText = await assumptionNote.innerText();
-  assert(
-    /Coffee × 1/.test(assumptionText) &&
-      /Casual meal × 2/.test(assumptionText) &&
-      /Transit × 2/.test(assumptionText),
-    `destination-comparison: explicit shared basket assumptions are incomplete: ${assumptionText}`,
-  );
   const sides = results.locator(".qa-destination-comparison-side");
   assert(
     (await sides.count()) === 2,
     `destination-comparison: expected two result sides, found ${await sides.count()}`,
   );
   for (const side of await sides.all()) {
+    // Both cards count the same day, and each purchase says its price or that we have none.
+    const day = await side.locator(".qa-destination-comparison-side__facts").innerText();
+    for (const line of ["Coffee × 1", "Casual meal × 1", "Big Mac × 1", "Transit × 2"]) {
+      const after = day.split(line)[1]?.trim() ?? "";
+      assert(
+        /^(\d|not checked yet)/.test(after),
+        `destination-comparison: ${line} has neither a price nor a reason: ${day}`,
+      );
+    }
     assert(
       (await side.locator(".qa-context-freshness-note").count()) === 1,
       "destination-comparison: local-context availability/freshness is not explicit per side",

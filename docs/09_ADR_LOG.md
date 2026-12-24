@@ -536,6 +536,18 @@ The product owner asked for the whole product in Ukrainian.
 
 **Revisit when:** measurements show that people miss the converter, or a name check by a lawyer finds a conflict. We searched the web only.
 
+## ADR-039 — A setting loads the facts of a release
+
+**Status:** accepted, 24 December 2026.
+
+**Context:** an ordinary start of the server changes the shape of the database and nothing else. Migration `culture.0013` removed the old prices from the live site, and the new ones waited for a command that nobody could run: the free plan has no console. Pages then said that a price was missing while the release held it.
+
+**Decision:** `RENDER_LOAD_RELEASE_DATA=true` makes every start run `seed_reference_data`, `seed_story_data` and `seed_destination_context`. The default stays off. The loaders can run many times, write no account, trip or saved comparison, and keep a payment profile that an editor reviewed later. A database without a catalog still stops the start: that is an installation and has its own guarded way.
+
+**What this costs:** a few seconds at each start. An editor who changes a price or a country that also stands in the release file gets the value of the file back.
+
+**Revisit when:** editors change release facts in the admin, or the site gets a console or a job runner.
+
 ## Adding/changing a decision
 
 Create or update an ADR when a change affects a durable project-wide choice.

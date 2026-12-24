@@ -11,6 +11,7 @@ from django.utils.translation import gettext as _
 from apps.common.country_text import country_in_sentence, local_name
 from apps.common.data_text import local_text
 from apps.common.number_text import group_thousands, shorten_rate
+from apps.common.rate_sources import rate_sources_text
 from apps.countries.place_photos import chosen_photo
 from apps.countries.share_picture import DEFAULT_INK, PlacePlate, PlacesPicture, PlateLine
 from apps.countries.theme_profiles import country_theme_key, country_theme_profile
@@ -144,7 +145,7 @@ def build_places_share_card(snapshot: PlacesShareSnapshot) -> PlacesShareCard:
                     else f"1 {snapshot.currency} = {shorten_rate(place.rate)} {place.currency}"
                 ),
                 rate_date="" if same else date_format(place.effective_date, "SHORT_DATE_FORMAT"),
-                providers=", ".join(key.upper() for key in place.provider_keys),
+                providers=rate_sources_text(place.provider_keys),
                 stale=place.stale,
                 prices=tuple(line for line in lines if line is not None),
             )

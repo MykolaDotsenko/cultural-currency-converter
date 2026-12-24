@@ -10,6 +10,7 @@ from django.utils.translation import gettext as _
 
 from apps.common.country_text import in_place
 from apps.common.number_text import group_thousands
+from apps.common.rate_sources import rate_sources_text
 from apps.countries.scene_presentation import city_scene_component, country_scene_component
 from apps.countries.share_picture import DEFAULT_INK, SharePicture
 from apps.countries.theme_profiles import country_theme_key, country_theme_profile
@@ -197,7 +198,7 @@ def build_money_feel_component(
             local_code=there.currency.code,
             rate_date=date_format(quote.effective_date, "SHORT_DATE_FORMAT") if quote else "",
         ),
-        "rate_source": ", ".join(key.upper() for key in quote.provider_keys) if quote else "",
+        "rate_source": rate_sources_text(quote.provider_keys) if quote else "",
         "question": _question(
             feel.guesses[len(given)], len(given) + 1, total, home=home, there=there, answers=kept
         )

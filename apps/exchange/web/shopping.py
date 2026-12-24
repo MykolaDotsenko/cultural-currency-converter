@@ -15,6 +15,7 @@ from django.views.decorators.http import require_http_methods
 
 from apps.common.country_text import local_name
 from apps.common.number_text import group_thousands
+from apps.common.rate_sources import rate_sources_text
 from apps.countries.scene_presentation import place_scene_component
 from apps.countries.theme_profiles import country_theme_key
 from apps.exchange.cache import LatestQuoteGateway
@@ -328,8 +329,7 @@ def shopping_calculation_view(
                 ),
                 "effective_date": date_format(conversion.quote.effective_date, "SHORT_DATE_FORMAT"),
                 "providers": (
-                    ", ".join(key.upper() for key in conversion.quote.provider_keys)
-                    or _("Source not named")
+                    rate_sources_text(conversion.quote.provider_keys) or _("Source not named")
                 ),
                 "stale": conversion.stale,
                 "unknown_costs": tuple(
