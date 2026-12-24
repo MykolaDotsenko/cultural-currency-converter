@@ -27,13 +27,12 @@ Scores (0–100) are the review's judgement of how much a feature adds to distin
 | T-01 | Launch on a persistent database | 100 | none, but nothing counts without it | owner access to Render |
 | T-06 | More cities | 90 | supports | open prices per city, photographs |
 | T-07 | Push and email reminders | 89 | keeps up | T-01, scheduler |
-| T-11 | Finnish, after Ukrainian | 60 | keeps up | a native reader for each language |
 | T-17 | Privacy-conscious measurement | 75 | none | T-01 |
 | T-18 | Sign in with Google or Apple | 70 | none | T-01, provider accounts |
 | T-19 | Travel Pro | 68 | none | T-17, T-18 |
 | T-23 | Partner links | 45 | none | T-19 |
 
-Suggested order: T-01 → T-17 → T-07 → T-06 → T-11 → the rest.
+Suggested order: T-01 → T-17 → T-07 → T-06 → the rest.
 
 ---
 
@@ -44,6 +43,8 @@ Suggested order: T-01 → T-17 → T-07 → T-06 → T-11 → the rest.
 **Today:** the release tools exist, but Render logs from October show initial migrations running on two releases in a row, which suggests a new database each time (#302). The cause is not confirmed.
 
 **Build:** follow the runbook. The owner confirms that `DATABASE_URL` is set and points to persistent PostgreSQL, without sharing its value. Then run the persistence drill with a disposable account.
+
+**Before launch:** a native speaker reads the Ukrainian texts. They were translated with care but not by a professional.
 
 **Done when:** a test trip survives a restart and a second release; initial migrations do not repeat; backup and restore are proven; the deployed revision equals `master`.
 
@@ -70,18 +71,6 @@ Suggested order: T-01 → T-17 → T-07 → T-06 → T-11 → the rest.
 **Needs:** T-01; a scheduled job that runs `scripts/render-notification-job.sh`, a paid Render resource the owner must approve; an email provider and push keys as secrets.
 
 **Done when:** a real scheduled run delivered one message; retries do not duplicate; a lock-screen text shows no amounts unless the person allowed it.
-
-## T-11 — Finnish, after Ukrainian
-
-**Outcome:** the whole product in Finnish too.
-
-**Today:** English and Ukrainian ([ADR-035](09_ADR_LOG.md)). A new language needs no new code for pages, addresses or checks.
-
-**Build:** add `fi` to `LANGUAGES`; an interface catalogue, a catalogue of the reviewed data with the case forms Finnish uses for "in" and "of" a place, `browser_messages.json` and `config/formats/fi`; words for the questions people ask in their own words, as `apps/exchange/ukrainian_words.py` does.
-
-**Watch:** Finnish words are long, so every page needs the 320 px check again. The checks for missing texts name Ukrainian by hand; extend them. A native speaker should read the Ukrainian texts before launch: they were translated with care but not by a professional.
-
-**Done when:** the same checks that guard Ukrainian pass for Finnish.
 
 ## T-17 — Privacy-conscious measurement
 
@@ -149,3 +138,5 @@ Order: P-01 after T-01.
 ## Not planned
 
 National anthems and background audio, a 3D globe, pictures generated while browsing, full itinerary planning, a social network, financial forecasts. The concept documents advise against them. The stack named there (Next.js, Prisma) is not adopted either: ADR-001 stands, and a rewrite gives users nothing.
+
+Finnish: the owner decided on 24 December 2026 to keep English and Ukrainian only. A new language needs no new code for pages, addresses or checks ([ADR-035](09_ADR_LOG.md)), so this can change later.
