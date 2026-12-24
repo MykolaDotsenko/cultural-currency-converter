@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cultural Currency Converter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 21:46+0000\n"
+"POT-Creation-Date: 2026-12-24 22:08+0000\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3612,6 +3612,63 @@ msgstr "Де на це заробляють найшвидше: %(one)s"
 msgid "of work"
 msgstr "роботи"
 
+msgid "Visits"
+msgstr "Відвідування"
+
+msgid "First conversions of a visit"
+msgstr "Перші конвертації за відвідування"
+
+msgid "Country and city guides opened"
+msgstr "Відкриті путівники країнами й містами"
+
+msgid "Comparisons of two places"
+msgstr "Порівняння двох місць"
+
+msgid "Answers about another year"
+msgstr "Відповіді про інший рік"
+
+msgid "Trips and sums saved to an account"
+msgstr "Поїздки й суми, збережені в акаунті"
+
+msgid "Trips kept on the device"
+msgstr "Поїздки, збережені на пристрої"
+
+msgid "Saved trips opened again before departure"
+msgstr "Збережені поїздки, відкриті ще раз до від’їзду"
+
+msgid "Saved trips opened during the trip"
+msgstr "Збережені поїздки, відкриті під час подорожі"
+
+msgid "Other saved plans opened again"
+msgstr "Інші збережені плани, відкриті ще раз"
+
+msgid "AI explanations"
+msgstr "Пояснення від ШІ"
+
+msgid "Pictures to share prepared"
+msgstr "Підготовлені картинки, щоб поділитися"
+
+msgid "Shared links opened"
+msgstr "Відкриті посилання, якими поділилися"
+
+msgid "Start"
+msgstr "Початок"
+
+msgid "first conversions for every 100 visits"
+msgstr "перших конвертацій на кожні 100 відвідувань"
+
+msgid "Saving"
+msgstr "Збереження"
+
+msgid "saved trips for every 100 first conversions"
+msgstr "збережених поїздок на кожні 100 перших конвертацій"
+
+msgid "Come back"
+msgstr "Повернення"
+
+msgid "returns to a plan for every 100 saved to an account"
+msgstr "повернень до плану на кожні 100 збережених в акаунті"
+
 #, python-format
 msgid "%(format_date)s onward"
 msgstr "від %(format_date)s"
@@ -4857,6 +4914,9 @@ msgstr ""
 
 msgid "Create account"
 msgstr "Створити акаунт"
+
+msgid "What we keep and how to delete it"
+msgstr "Що ми зберігаємо і як це видалити"
 
 msgid "Already have an account?"
 msgstr "Уже маєте акаунт?"
@@ -8770,6 +8830,76 @@ msgstr "Переглянути країни"
 msgid "Photographs, prices and customs."
 msgstr "Фото, ціни та звичаї."
 
+msgid "Is the site useful? · Cultural Currency Converter"
+msgstr "Чи корисний сайт? · Cultural Currency Converter"
+
+msgid "Is the site useful?"
+msgstr "Чи корисний сайт?"
+
+msgid "These are counts of actions, not of people."
+msgstr "Тут пораховано дії, а не людей."
+
+msgid "Period"
+msgstr "Період"
+
+#, python-format
+msgid "%(number)s day"
+msgid_plural "%(number)s days"
+msgstr[0] "%(number)s день"
+msgstr[1] "%(number)s дні"
+msgstr[2] "%(number)s днів"
+
+msgid "Counting is off. Set PRODUCT_MEASUREMENT_ENABLED to true to start it."
+msgstr ""
+"Підрахунок вимкнено. Щоб почати, задайте PRODUCT_MEASUREMENT_ENABLED "
+"значення true."
+
+msgid "Nothing has been counted in this period yet."
+msgstr "За цей період ще нічого не пораховано."
+
+msgid "Three questions"
+msgstr "Три запитання"
+
+msgid "Too few yet"
+msgstr "Ще замало"
+
+#, python-format
+msgid "%(part)s for %(whole)s"
+msgstr "%(part)s на %(whole)s"
+
+#, python-format
+msgid ""
+"We show a share only from %(enough)s upwards. One person can visit or save "
+"several times, so a figure can pass 100."
+msgstr ""
+"Частку показуємо, коли є щонайменше %(enough)s. Одна людина може прийти або "
+"зберегти кілька разів, тому число буває й більше за 100."
+
+msgid "Visits each day"
+msgstr "Відвідування за днями"
+
+#, python-format
+msgid "The busiest day had %(most)s."
+msgstr "Найбільше за день: %(most)s."
+
+msgid "The same numbers in a table"
+msgstr "Ті самі числа в таблиці"
+
+msgid "Day"
+msgstr "День"
+
+msgid "Everything we count"
+msgstr "Усе, що ми рахуємо"
+
+msgid "Action"
+msgstr "Дія"
+
+msgid "Now"
+msgstr "Зараз"
+
+msgid "Period before"
+msgstr "Попередній період"
+
 msgid "Money stories"
 msgstr "Історії грошей"
 
@@ -9002,6 +9132,235 @@ msgstr "Усі ціни, які ми перевірили: %(city_name)s"
 
 msgid "Prices we checked"
 msgstr "Ціни, які ми перевірили"
+
+msgid "Privacy: what this site knows about you · Cultural Currency Converter"
+msgstr "Приватність: що цей сайт знає про вас · Cultural Currency Converter"
+
+msgid ""
+"What this site keeps, where it keeps it, who else receives it and how to "
+"delete it. In plain words."
+msgstr ""
+"Що цей сайт зберігає, де саме, хто ще це отримує і як усе видалити. Простими "
+"словами."
+
+msgid "What this site knows about you"
+msgstr "Що цей сайт знає про вас"
+
+msgid "What this site keeps, who else receives it and how to delete it."
+msgstr "Що цей сайт зберігає, хто ще це отримує і як усе видалити."
+
+msgid ""
+"Without an account, almost nothing. You can convert, compare and travel in "
+"time without telling us who you are."
+msgstr ""
+"Без акаунта майже нічого. Конвертувати, порівнювати й подорожувати в часі "
+"можна, не кажучи нам, хто ви."
+
+msgid "Without an account"
+msgstr "Без акаунта"
+
+msgid ""
+"The sum and the places you choose reach our server so that it can work out "
+"the answer. We do not store them."
+msgstr ""
+"Сума й вибрані місця потрапляють на наш сервер, щоб він порахував відповідь. "
+"Ми їх не зберігаємо."
+
+msgid ""
+"They also stand in the address of the page. That makes a link worth sending, "
+"and it means your browser history holds them too."
+msgstr ""
+"Вони також є в адресі сторінки. Тому відповідь можна надіслати посиланням, "
+"але вона лишається і в історії вашого браузера."
+
+msgid ""
+"Favourites, recent sums, your usual day and trips you keep on this device "
+"stay in this browser. You can clear them in Saved or in the browser settings."
+msgstr ""
+"Обране, останні суми, ваш звичайний день і поїздки, збережені на пристрої, "
+"лишаються в цьому браузері. Їх можна стерти в розділі «Збережене» або в "
+"налаштуваннях браузера."
+
+msgid ""
+"To stop abuse, we remember a scrambled form of your connection's address for "
+"up to 15 minutes."
+msgstr ""
+"Щоб зупиняти зловживання, ми до 15 хвилин пам’ятаємо адресу вашого з’єднання "
+"в зашифрованому вигляді."
+
+msgid "With an account"
+msgstr "З акаунтом"
+
+msgid ""
+"We keep your username, a scrambled form of your password, your preferences "
+"and what you save: trips with dates and spending, comparisons, places and "
+"currencies."
+msgstr ""
+"Ми зберігаємо ім’я користувача, пароль у зашифрованому вигляді, ваші "
+"налаштування і те, що ви зберегли: поїздки з датами й витратами, порівняння, "
+"місця та валюти."
+
+msgid "An email address is optional and helps only to get back in."
+msgstr ""
+"Електронна адреса необов’язкова й потрібна лише для відновлення доступу."
+
+msgid ""
+"Recent conversions reach the account only after you turn that on in your "
+"profile."
+msgstr ""
+"Останні конвертації потрапляють в акаунт, лише якщо ви ввімкнете це у "
+"профілі."
+
+msgid ""
+"Delete the account in your profile and all of this goes with it at once. "
+"Copies in database backups disappear later, when the backups expire."
+msgstr ""
+"Видаліть акаунт у профілі, і все це одразу зникне разом із ним. З резервних "
+"копій бази дані зникнуть пізніше, коли мине строк їх зберігання."
+
+msgid "Who else receives something"
+msgstr "Хто ще щось отримує"
+
+msgid ""
+"The company that hosts this site, because it runs on their computers. Our "
+"technical logs there hold the address of your connection, the page and the "
+"time, but not the sum."
+msgstr ""
+"Компанія, на серверах якої працює сайт. Там наші технічні журнали зберігають "
+"адресу вашого з’єднання, сторінку й час, але не суму."
+
+msgid ""
+"The rate service. Our server asks it for two currencies and a date. It never "
+"learns about you or your sum."
+msgstr ""
+"Сервіс курсів. Наш сервер запитує в нього дві валюти й дату. Про вас і вашу "
+"суму він не дізнається."
+
+msgid ""
+"Open Food Facts, when you look up a product in Shopping. It receives the "
+"barcode from our server and nothing else."
+msgstr ""
+"Open Food Facts, коли ви шукаєте товар у «Покупках». Він отримує від нашого "
+"сервера лише штрихкод."
+
+msgid ""
+"Our email service, when you confirm an address or reset a password. It "
+"receives that address."
+msgstr ""
+"Наш поштовий сервіс, коли ви підтверджуєте адресу або скидаєте пароль. Він "
+"отримує цю адресу."
+
+msgid ""
+"Google Gemini, when you press an AI question or our own rules cannot read "
+"what you typed in Ask. It receives the numbers on the page or your words, "
+"never your name. We keep an answer about numbers so that nobody has to ask "
+"twice, without noting who asked."
+msgstr ""
+"Google Gemini, коли ви натискаєте запитання до ШІ або коли наші правила не "
+"можуть прочитати те, що ви написали в «Запитати». Він отримує числа зі "
+"сторінки або ваші слова, але не ваше ім’я. Відповідь про числа ми "
+"зберігаємо, щоб не питати двічі, і не записуємо, хто питав."
+
+msgid ""
+"Google Gemini, when you send a photo of a price. It reads the amount. We do "
+"not keep the photo."
+msgstr ""
+"Google Gemini, коли ви надсилаєте фото ціни. Він читає суму. Фото ми не "
+"зберігаємо."
+
+msgid ""
+"There are no advertisements here and no trackers from other companies. We do "
+"not sell data."
+msgstr "Тут немає реклами й стеження від інших компаній. Ми не продаємо дані."
+
+msgid ""
+"A link you share holds what it shows. Whoever has the link can open it, and "
+"we cannot take it back. If somebody reports a shared family sum, we keep "
+"that link to look at it."
+msgstr ""
+"Посилання, яким ви ділитеся, містить усе, що на ньому видно. Його відкриє "
+"кожен, хто його має, і відкликати його ми не можемо. Якщо хтось поскаржиться "
+"на сімейну суму, ми збережемо це посилання, щоб перевірити його."
+
+msgid "What we count"
+msgstr "Що ми рахуємо"
+
+msgid ""
+"We want to know whether the site is useful, not who uses it. So each day has "
+"one number for each action below, and that is all we write down."
+msgstr ""
+"Ми хочемо знати, чи корисний сайт, а не хто ним користується. Тому для "
+"кожного дня є одне число на кожну дію зі списку, і більше ми нічого не "
+"записуємо."
+
+#, python-format
+msgid ""
+"No address, account, sum or place is kept with a number, and nothing is "
+"stored in your browser for it. We delete the numbers after %(days)s day."
+msgid_plural ""
+"No address, account, sum or place is kept with a number, and nothing is "
+"stored in your browser for it. We delete the numbers after %(days)s days."
+msgstr[0] ""
+"Поруч із числом немає ні адреси, ні акаунта, ні суми, ні місця, і у вашому "
+"браузері для цього нічого не зберігається. Числа ми видаляємо через %(days)s "
+"день."
+msgstr[1] ""
+"Поруч із числом немає ні адреси, ні акаунта, ні суми, ні місця, і у вашому "
+"браузері для цього нічого не зберігається. Числа ми видаляємо через %(days)s "
+"дні."
+msgstr[2] ""
+"Поруч із числом немає ні адреси, ні акаунта, ні суми, ні місця, і у вашому "
+"браузері для цього нічого не зберігається. Числа ми видаляємо через %(days)s "
+"днів."
+
+msgid "We do not count this browser."
+msgstr "Цей браузер ми не рахуємо."
+
+msgid "To remember that, the browser keeps one small cookie."
+msgstr "Щоб це пам’ятати, у браузері лежить один маленький файл cookie."
+
+msgid "Count me again"
+msgstr "Рахувати знову"
+
+msgid "It asks every site not to track it, and we take that as a no."
+msgstr "Він просить усі сайти не стежити, і для нас це відмова."
+
+msgid "Do not count me"
+msgstr "Не рахувати мене"
+
+msgid "Nothing. We do not measure visits or what people do here."
+msgstr ""
+"Нічого. Ми не вимірюємо відвідування й не рахуємо, що тут роблять люди."
+
+msgid "Cookies"
+msgstr "Файли cookie"
+
+msgid "Each one has a job on this site. None follows you to other sites."
+msgstr ""
+"Кожен має свою роботу на цьому сайті. Жоден не стежить за вами на інших."
+
+msgid "Protects forms from being sent by another site. One year."
+msgstr "Не дає іншому сайту надіслати форму від вашого імені. Один рік."
+
+msgid "Keeps you signed in. Two weeks, only with an account."
+msgstr "Пам’ятає, що ви увійшли. Два тижні, лише з акаунтом."
+
+msgid "Carries a short notice, such as “Trip saved”, to the next page."
+msgstr ""
+"Переносить коротке повідомлення, як-от «Поїздку збережено», на наступну "
+"сторінку."
+
+msgid "Remember the language and the light or dark page you chose. One year."
+msgstr "Пам’ятають вибрану мову та світлу чи темну тему. Один рік."
+
+msgid "Remembers that you do not want to be counted. One year."
+msgstr "Пам’ятає, що ви не хочете, щоб вас рахували. Один рік."
+
+msgid "Questions about your data"
+msgstr "Запитання про ваші дані"
+
+msgid "Write to us:"
+msgstr "Напишіть нам:"
 
 msgid "Say it your way · Cultural Currency Converter"
 msgstr "Скажіть по-своєму · Cultural Currency Converter"

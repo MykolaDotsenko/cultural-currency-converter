@@ -11,6 +11,7 @@ from django.views.decorators.http import require_GET
 from apps.common.security import PRIVATE_ADDRESS_POLICY
 from apps.countries.share_picture import draw_share_picture, picture_response
 from apps.culture.trip_in_year_presentation import country_using, trip_in_year_link
+from apps.measurement.counting import note_share_page
 from apps.travel.models import SavedScenarioKind
 from apps.travel.share_presentation import build_scenario_share_card, build_scenario_share_picture
 from apps.travel.share_snapshot import ScenarioShareTokenError, load_scenario_share_token
@@ -41,6 +42,7 @@ def _picture_name(snapshot) -> str:
 @require_GET
 def scenario_share_card(request: HttpRequest) -> HttpResponse:
     token, snapshot = _share_snapshot(request)
+    note_share_page(request)
     card = build_scenario_share_card(snapshot)
     query = urlencode({"snapshot": token})
     relative_share_url = f"{reverse('share_scenario_card')}?{query}"

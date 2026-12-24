@@ -15,6 +15,7 @@ from config.cache import load_cache_config
 from config.csp import load_csp_config
 from config.database import load_database_config
 from config.environment import HttpsMode, load_runtime_config
+from config.measurement import load_measurement_config
 from config.search import load_site_verification
 from config.storage import load_media_storage_config
 
@@ -26,6 +27,10 @@ SECRET_KEY = RUNTIME_CONFIG.secret_key
 DEBUG = RUNTIME_CONFIG.debug
 ALLOWED_HOSTS = list(RUNTIME_CONFIG.allowed_hosts)
 SITE_VERIFICATION = load_site_verification(os.environ)
+MEASUREMENT_CONFIG = load_measurement_config(os.environ)
+PRODUCT_MEASUREMENT_ENABLED = MEASUREMENT_CONFIG.enabled
+PRODUCT_MEASUREMENT_READERS = MEASUREMENT_CONFIG.readers
+PRIVACY_CONTACT = MEASUREMENT_CONFIG.contact
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -42,6 +47,7 @@ INSTALLED_APPS = [
     "apps.countries",
     "apps.culture",
     "apps.exchange",
+    "apps.measurement",
     "apps.media",
     "apps.travel",
 ]
@@ -51,6 +57,7 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "apps.common.security.ContentSecurityPolicyMiddleware",
+    "apps.measurement.counting.MeasurementMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "apps.common.language.RememberLanguageMiddleware",
     "django.middleware.locale.LocaleMiddleware",

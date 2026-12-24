@@ -22,6 +22,8 @@ from apps.exchange.trusted_snapshot import (
     load_trusted_conversion_snapshot_token,
 )
 from apps.exchange.web.common import is_htmx
+from apps.measurement.counting import note
+from apps.measurement.models import Event
 
 
 @require_http_methods(["POST"])
@@ -75,6 +77,7 @@ def conversion_explanation_view(
                         locale=preferences.locale,
                         focus_instruction_suffix=preferences.focus_instruction_suffix,
                     )
+                note(request, Event.AI_ANSWER)
                 explanation = {
                     "result": delivery.result,
                     "cache_status": delivery.cache_status,

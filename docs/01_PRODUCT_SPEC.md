@@ -379,7 +379,15 @@ In Ukrainian the product says “ви”, uses everyday words and never a word-f
 
 ## Product measurement
 
-When product analytics are introduced, prefer a small privacy-conscious measurement set tied to real user value rather than vanity events.
+The product counts useful actions, not people ([ADR-040](09_ADR_LOG.md)). Each day has one number for each of thirteen actions: a visit, the first conversion of a visit, a guide opened, a comparison, an answer about another year, a trip saved to an account or kept on the device, a saved plan opened again before, during or outside the trip, an AI explanation, a picture prepared to share and a shared link opened. Counting is off until the owner turns it on, `/privacy/` lists it in plain words, and one press there stops it for a browser. The owner reads the numbers on `/measurement/`:
+
+- **Start:** first conversions for every 100 visits;
+- **Saving:** saved trips for every 100 first conversions;
+- **Come back:** returns to a plan for every 100 saved to an account.
+
+There are no targets yet: the first four weeks after launch set the starting point. Return after 1, 7 or 30 days is not measured, because that needs recognising a person.
+
+Any new measure stays small, privacy-conscious and tied to real user value rather than vanity events.
 
 Useful candidate measures include:
 

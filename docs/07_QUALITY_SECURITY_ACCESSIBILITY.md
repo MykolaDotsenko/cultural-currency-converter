@@ -276,6 +276,12 @@ The repository-level `render.yaml` is the deployment configuration source of tru
 
 Structured operational events should expose only bounded fields needed for diagnosis/aggregation. Current provider signals include operation, outcome, attempts and latency; AI signals also expose model and token counts. Stale FX fallback is logged explicitly as a degraded-but-successful path. Do not add raw provider URLs, query parameters, payloads, user conversion values or AI packet hashes to routine telemetry.
 
+## Privacy
+
+`/privacy/` says what this installation keeps, and its text follows the settings: AI, photos, email and counting appear only when they are on. A test signs in, uses the site and fails when a cookie is missing from the page. Change the page together with any code that stores something, sends something to another service or adds a log field.
+
+`apps/measurement` may never gain a field that says who, where or how much; a test fixes the fields of its table. It ignores programs, prefetches and every browser that sends `Sec-GPC` or `DNT` or chose "Do not count me".
+
 ## Performance
 
 Performance work is evidence-driven. Deterministic growth budgets are merge gates; noisy lab timings remain recorded evidence until the CI environment can support a stable threshold.

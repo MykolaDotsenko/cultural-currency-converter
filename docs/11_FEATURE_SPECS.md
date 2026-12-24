@@ -27,12 +27,11 @@ Scores (0–100) are the review's judgement of how much a feature adds to distin
 | T-01 | Launch on a persistent database | 100 | none, but nothing counts without it | owner access to Render |
 | T-06 | More cities | 90 | supports | open prices per city, photographs |
 | T-07 | Push and email reminders | 89 | keeps up | T-01, scheduler |
-| T-17 | Privacy-conscious measurement | 75 | none | T-01 |
 | T-18 | Sign in with Google or Apple | 70 | none | T-01, provider accounts |
-| T-19 | Travel Pro | 68 | none | T-17, T-18 |
+| T-19 | Travel Pro | 68 | none | numbers from real use, T-18 |
 | T-23 | Partner links | 45 | none | T-19 |
 
-Suggested order: T-01 → T-17 → T-07 → T-06 → the rest.
+Suggested order: T-01 → turn on [measurement](01_PRODUCT_SPEC.md#product-measurement) → T-07 → T-06 → the rest.
 
 ---
 
@@ -56,7 +55,7 @@ Suggested order: T-01 → T-17 → T-07 → T-06 → the rest.
 
 **Prices:** only sources that allow commercial reuse ([ADR-034](09_ADR_LOG.md)). The Japanese table prices about eighty cities one by one, so another Japanese city needs only fares, a museum, a taxi tariff and a photograph. Most other countries have only a price for the whole country, so a second city there would show the same prices as the first.
 
-**Build:** at least two more cities in each of the ten countries with the strongest demand (from T-17, or the owner's list before that). Each city needs at least one price of its own, a reviewed photograph and a source per price. `report_city_coverage` is the check.
+**Build:** at least two more cities in each of the ten countries with the strongest demand (from the owner's page of numbers and Search Console, or the owner's list before that). Each city needs at least one price of its own, a reviewed photograph and a source per price. `report_city_coverage` is the check.
 
 **Done when:** a city page never opens empty; city and national figures stay apart; comparing two cities of one country works.
 
@@ -71,14 +70,6 @@ Suggested order: T-01 → T-17 → T-07 → T-06 → the rest.
 **Needs:** T-01; a scheduled job that runs `scripts/render-notification-job.sh`, a paid Render resource the owner must approve; an email provider and push keys as secrets.
 
 **Done when:** a real scheduled run delivered one message; retries do not duplicate; a lock-screen text shows no amounts unless the person allowed it.
-
-## T-17 — Privacy-conscious measurement
-
-**Outcome:** decisions rest on what people do: the first conversion, opening local prices, saving, returning before a trip.
-
-**Build:** a small list of named events counted on our side, without third-party scripts, amounts, places or typed text. The events and goals are in [Product](01_PRODUCT_SPEC.md#product-measurement). State what is counted on a privacy page, keep raw events a short time, respect opt-out.
-
-**Done when:** a test fails if an event carries a field outside its list; one internal page shows activation, save rate and trip return.
 
 ## T-18 — Sign in with Google or Apple
 
@@ -98,7 +89,7 @@ Suggested order: T-01 → T-17 → T-07 → T-06 → the rest.
 
 **Boundaries:** conversion, sources, dates and warnings stay free. Cancelling keeps the person's data readable.
 
-**Start only when:** T-17 shows people return. Legal texts, tax and the price are the owner's decisions.
+**Start only when:** the numbers show that people return. Legal texts, tax and the price are the owner's decisions.
 
 ## T-23 — Partner links
 

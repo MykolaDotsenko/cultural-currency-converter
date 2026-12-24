@@ -504,6 +504,14 @@ creates **no Render Cron Job**, subscription, credentials or billing changes.
 Actual automated freshness is unverified until a real scheduled execution
 and audit trail exist.
 
+## Turn on measurement and the privacy contact
+
+1. Create your own account on the site first. Whoever holds the name can read the totals.
+2. Set `PRODUCT_MEASUREMENT_ENABLED=true`, `PRODUCT_MEASUREMENT_READERS=<that username>` and `PRIVACY_CONTACT=<an address for questions about data>`, then deploy.
+3. Read `/privacy/` on the live site. It must match what you do; add your company's details if the law of your country asks for them. We are not lawyers.
+4. Press "Do not count me" there in your own browsers, so that your visits stay out of the numbers.
+5. Open `/measurement/`. Everyone else gets "not found".
+
 ## Travel warnings before every release
 
 `apps/countries/travel_notice.py` holds what the product says about a country at war. Open the

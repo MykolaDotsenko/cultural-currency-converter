@@ -548,6 +548,20 @@ The product owner asked for the whole product in Ukrainian.
 
 **Revisit when:** editors change release facts in the admin, or the site gets a console or a job runner.
 
+## ADR-040 — Count actions, not people
+
+**Status:** accepted, 25 December 2026. Counting is off until the owner turns it on.
+
+**Context:** decisions about cities, reminders and a paid plan need to know what people use. Usual analytics recognise a visitor by a cookie or by an address, which needs consent and a promise we would have to keep. Behind the proxy of our host all visitors also share one address, so counting people by it would be wrong.
+
+**Decision:** keep one number for each day and action, and nothing else. No cookie, address, account, sum, place or typed text takes part. A visit is a page opened from outside the site; a first conversion is an answer asked from a page that shows none; a return is a saved plan opened on a later day from another page. The browser sends all of this with the request, and we keep none of it. Numbers leave after 400 days. A person can switch counting off, and `Sec-GPC` or `DNT` counts as no.
+
+**What this costs:** the numbers are actions. One person can visit twice, a reload can count again, and we cannot say how many people return after a week. Somebody could inflate a number on purpose; nothing depends on it.
+
+**Rejected:** a third-party script, against our content policy and our promise; a visitor number in a cookie; a daily hash of address and browser, which still handles personal data and fails behind the proxy.
+
+**Revisit when:** a decision truly needs to follow people, and then only with consent.
+
 ## Adding/changing a decision
 
 Create or update an ADR when a change affects a durable project-wide choice.

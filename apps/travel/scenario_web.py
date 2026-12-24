@@ -50,6 +50,8 @@ from apps.exchange.shopping_snapshot import (
     load_shopping_context_snapshot_token,
 )
 from apps.exchange.web.gateways import build_latest_quote_gateway
+from apps.measurement.counting import note, note_saved_plan
+from apps.measurement.models import Event
 from apps.travel.forms import SavedScenarioPlanningForm, SavedScenarioSpendForm
 from apps.travel.models import (
     SavedScenario,
@@ -846,6 +848,7 @@ def save_trip_scenario(request: HttpRequest) -> HttpResponse:
         return redirect("converter")
 
     messages.success(request, _("Trip saved to your account."))
+    note(request, Event.TRIP_SAVED)
     return redirect("saved_scenario_detail", scenario_id=scenario.pk)
 
 
@@ -1062,6 +1065,7 @@ def save_budget_scenario(request: HttpRequest) -> HttpResponse:
         return redirect("converter")
 
     messages.success(request, _("Budget saved to your account."))
+    note(request, Event.TRIP_SAVED)
     return redirect("saved_scenario_detail", scenario_id=scenario.pk)
 
 
@@ -1161,6 +1165,7 @@ def save_shopping_scenario(request: HttpRequest) -> HttpResponse:
         return redirect("shopping_calculation")
 
     messages.success(request, _("Shopping estimate saved to your account."))
+    note(request, Event.TRIP_SAVED)
     return redirect("saved_scenario_detail", scenario_id=scenario.pk)
 
 
@@ -1238,6 +1243,12 @@ def review_shopping_spend(request: HttpRequest, scenario_id: int) -> HttpRespons
 @require_GET
 def saved_scenario_detail(request: HttpRequest, scenario_id: int) -> HttpResponse:
     scenario = _owned_scenario_for_detail(request, scenario_id)
+    note_saved_plan(
+        request,
+        saved_on=timezone.localtime(scenario.created_at).date(),
+        start=scenario.travel_start_date,
+        end=scenario.travel_end_date,
+    )
     return render(
         request,
         "travel/saved_scenario_detail.html",

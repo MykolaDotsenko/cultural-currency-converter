@@ -27,6 +27,8 @@ from apps.exchange.domain import ConversionResult, FxDomainError
 from apps.exchange.providers.base import FxProviderError
 from apps.exchange.services import quote_conversion
 from apps.exchange.web.gateways import build_latest_quote_gateway
+from apps.measurement.counting import note
+from apps.measurement.models import Event
 from apps.travel.device_trips import (
     MAX_DEVICE_TRIP_TOKEN_LENGTH,
     MAX_DEVICE_TRIPS,
@@ -63,6 +65,7 @@ def create_device_trip(request: HttpRequest) -> JsonResponse:
         )
     except DeviceTripTokenError:
         return _error(_("This result is too old to save. Convert again, then save the trip."))
+    note(request, Event.TRIP_KEPT)
     return JsonResponse({"id": str(trip_id), "token": token})
 
 

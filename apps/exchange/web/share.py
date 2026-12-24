@@ -15,6 +15,7 @@ from apps.exchange.share_presentation import (
     build_conversion_share_picture,
 )
 from apps.exchange.share_snapshot import ConversionShareTokenError, load_conversion_share_token
+from apps.measurement.counting import note_share_page
 
 
 def _share_snapshot(request: HttpRequest):
@@ -42,6 +43,7 @@ def _picture_name(snapshot) -> str:
 @require_GET
 def conversion_share_card_view(request: HttpRequest) -> HttpResponse:
     token, snapshot = _share_snapshot(request)
+    note_share_page(request)
     card = build_conversion_share_card(snapshot)
     query = urlencode({"snapshot": token})
     relative_share_url = f"{reverse('share_conversion_card')}?{query}"

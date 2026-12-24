@@ -22,6 +22,7 @@ from apps.exchange.places_share_snapshot import (
     share_token_or_blank,
 )
 from apps.exchange.web.share import private_share_headers
+from apps.measurement.counting import note_share_page
 
 PICTURE_NAME = "cultural-currency-places.jpg"
 
@@ -65,6 +66,7 @@ def _fresh_comparison(snapshot: PlacesShareSnapshot) -> dict[str, object]:
 @require_GET
 def places_share_card_view(request: HttpRequest) -> HttpResponse:
     token, snapshot = _snapshot(request)
+    note_share_page(request)
     card = build_places_share_card(snapshot)
     query = urlencode({"snapshot": token})
     picture_url = f"{reverse('share_places_card_picture')}?{query}"

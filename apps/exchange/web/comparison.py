@@ -29,6 +29,8 @@ from apps.exchange.forms import DestinationComparisonForm
 from apps.exchange.places_share_snapshot import PlaceToShare
 from apps.exchange.web.place_preview import describe_place
 from apps.exchange.web.places_share import places_share_url
+from apps.measurement.counting import note
+from apps.measurement.models import Event
 
 LatestGatewayFactory = Callable[[], LatestQuoteGateway]
 
@@ -248,6 +250,7 @@ def destination_comparison_view(
                             ai_locale=ai_preferences.locale,
                             ai_focus_instruction_suffix=ai_preferences.focus_instruction_suffix,
                         )
+                        note(request, Event.COMPARISON)
                         comparison_save_token = build_saved_comparison_token(
                             source_amount=cleaned["amount_decimal"],
                             source_currency_code=cleaned["source_currency"],

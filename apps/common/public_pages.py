@@ -29,6 +29,7 @@ OPEN_PAGES = (
     "trip_in_year",
     "family_sum",
     "how_it_works",
+    "privacy",
 )
 # Pages named by their address. The functions give the one spelling we use.
 NAMED_PAGES: Mapping[str, Mapping[str, Callable[[str], str]]] = {

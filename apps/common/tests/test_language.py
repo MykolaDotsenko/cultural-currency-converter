@@ -125,3 +125,23 @@ def test_reviewed_prose_is_translated_and_the_rest_says_it_is_english():
         assert marked_text("Ukraine is at war.") == "В Україні триває війна."  # noqa: RUF001
         assert marked_text("Nobody translated this.").startswith('<span lang="en">')
     assert marked_text("Ukraine is at war.") == "Ukraine is at war."
+
+
+@pytest.mark.django_db
+def test_the_language_is_remembered_when_the_service_worker_repeats_the_request(client):
+    worker = {
+        "Sec-Fetch-Dest": "empty",
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-Site": "same-origin",
+    }
+    client.get("/uk/explore/", headers=worker | {"Referer": "http://testserver/explore/"})
+    assert client.cookies["language"].value == "uk"
+
+    typed = client.get("/", headers=worker)
+    assert typed.status_code == 302
+    assert typed.url == "/uk/"
+
+    # The link to English stays a choice.
+    chosen = client.get("/", headers=worker | {"Referer": "http://testserver/uk/"})
+    assert chosen.status_code == 200
+    assert client.cookies["language"].value == "en"

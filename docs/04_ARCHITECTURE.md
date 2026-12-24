@@ -37,7 +37,7 @@ Avoid turning the web product into a client SPA unless a future requirement demo
 
 ### Languages
 
-The address decides ([ADR-035](09_ADR_LOG.md)): `/explore/` is English, `/uk/explore/` Ukrainian. `apps/common/language.py` holds the rules and the cookie that opens the bare start page in the last language. The API, admin, sitemap and service worker have one address and speak English.
+The address decides ([ADR-035](09_ADR_LOG.md)): `/explore/` is English, `/uk/explore/` Ukrainian. `apps/common/language.py` holds the rules and the cookie that opens the bare start page in the last language. Whether a request opens a page, and whether it came from our own link, is decided only in `apps/common/navigation.py`: our service worker repeats requests with other `Sec-Fetch-*` headers. The API, admin, sitemap and service worker have one address and speak English.
 
 | Text | Where its translation lives |
 | --- | --- |
@@ -295,6 +295,8 @@ Health semantics are intentionally separated:
 - readiness treats PostgreSQL as a hard serving dependency;
 - shared-cache failure is reported as degraded readiness rather than removing the instance from service because cache use is fail-open by design;
 - FX and AI providers are never probed from health endpoints, so a third-party incident cannot create health-check traffic or make the whole application unready.
+
+`apps/measurement` counts useful actions ([ADR-040](09_ADR_LOG.md)). A view calls `note(request, Event.…)` after the action succeeded; `MeasurementMiddleware` adds one to the number of that day after the answer is ready. The list of events is closed in the model and in the database, and `DailyCount` holds a day, an event and a number. Other apps may call it; it imports none of them. A failed write is logged and the page stays as it was.
 
 Provider/cache telemetry uses a small allowlist of operational fields such as provider, operation, outcome, attempt count, latency, cache status and AI token counts. Do not log provider URLs/query strings, raw payloads, conversion inputs or AI packet hashes merely for correlation.
 

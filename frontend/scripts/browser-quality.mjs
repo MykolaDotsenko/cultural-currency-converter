@@ -54,6 +54,7 @@ const SURFACES = [
   { name: "trip-in-year", path: "/time-machine/trip/?from=FI&to=JP&amount=600&year=1971" },
   { name: "family-sum", path: "/time-machine/family/?country=IT&year=1965&amount=80000" },
   { name: "how-it-works", path: "/how-it-works/" },
+  { name: "privacy", path: "/privacy/" },
   { name: "ukrainian-converter", path: "/uk/" },
   { name: "ukrainian-guide", path: "/uk/country/UA/" },
   { name: "ukrainian-time-machine", path: "/uk/time-machine/?country=FI&year=1980&amount=100" },
@@ -4116,6 +4117,31 @@ async function assertUkrainianConverterFlow(page) {
       !page.url().includes("/uk/"),
     "ukrainian-converter: the language link did not open the English page",
   );
+  if (BROWSER_ENGINE === "chromium") await assertLanguageOutlivesTheWorker();
+}
+
+/** The service worker repeats page requests with other headers; the choice must survive that. */
+async function assertLanguageOutlivesTheWorker() {
+  const context = await browser.newContext();
+  try {
+    const page = await context.newPage();
+    await page.goto(`${BASE_URL}/explore/`);
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.register("/service-worker.js", { scope: "/" });
+      await navigator.serviceWorker.ready;
+    });
+    await page.goto(`${BASE_URL}/explore/`);
+    await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+    await page.locator("a[hreflang=uk][lang=uk]").first().click();
+    await page.waitForURL("**/uk/explore/");
+    await page.goto(`${BASE_URL}/`);
+    assert(
+      new URL(page.url()).pathname === "/uk/",
+      `ukrainian-converter: the start page forgot the language: ${page.url()}`,
+    );
+  } finally {
+    await context.close();
+  }
 }
 
 async function assertEnoughFlow(page, consoleErrors) {

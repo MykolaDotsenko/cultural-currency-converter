@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% load i18n vite %}
+{% block title %}
+  {% translate "Privacy: what this site knows about you · Cultural Currency Converter" %}
+{% endblock %}
+{% block head_meta %}
+  <meta name="description"
+        content="{% translate 'What this site keeps, where it keeps it, who else receives it and how to delete it. In plain words.' %}">
+  <meta property="og:type" content="website">
+  <meta property="og:title"
+        content="{% translate 'What this site knows about you' %}">
+  <meta property="og:description"
+        content="{% translate 'What this site keeps, who else receives it and how to delete it.' %}">
+  {% include "components/media/social_preview_meta.html" %}
+  {% vite_asset "frontend/src/styles/pages/privacy.css" %}
+{% endblock %}
+{% block content %}
+  <article class="qa-privacy">
+    <header>
+      <h1>{% translate "What this site knows about you" %}</h1>
+      <p class="qa-foundation-lede">
+        {% translate "Without an account, almost nothing. You can convert, compare and travel in time without telling us who you are." %}
+      </p>
+    </header>
+    <section aria-labelledby="privacy-open-title">
+      <h2 id="privacy-open-title">{% translate "Without an account" %}</h2>
+      <p>
+        {% translate "The sum and the places you choose reach our server so that it can work out the answer. We do not store them." %}
+      </p>
+      <p>
+        {% translate "They also stand in the address of the page. That makes a link worth sending, and it means your browser history holds them too." %}
+      </p>
+      <p>
+        {% translate "Favourites, recent sums, your usual day and trips you keep on this device stay in this browser. You can clear them in Saved or in the browser settings." %}
+      </p>
+      <p>
+        {% translate "To stop abuse, we remember a scrambled form of your connection's address for up to 15 minutes." %}
+      </p>
+    </section>
+    <section aria-labelledby="privacy-account-title">
+      <h2 id="privacy-account-title">{% translate "With an account" %}</h2>
+      <p>
+        {% translate "We keep your username, a scrambled form of your password, your preferences and what you save: trips with dates and spending, comparisons, places and currencies." %}
+        {% if sends_mail %}
+          {% translate "An email address is optional and helps only to get back in." %}
+        {% endif %}
+      </p>
+      <p>
+        {% translate "Recent conversions reach the account only after you turn that on in your profile." %}
+      </p>
+      <p>
+        {% translate "Delete the account in your profile and all of this goes with it at once. Copies in database backups disappear later, when the backups expire." %}
+      </p>
+    </section>
+    <section aria-labelledby="privacy-others-title">
+      <h2 id="privacy-others-title">{% translate "Who else receives something" %}</h2>
+      <ul>
+        <li>
+          {% translate "The company that hosts this site, because it runs on their computers. Our technical logs there hold the address of your connection, the page and the time, but not the sum." %}
+        </li>
+        <li>
+          {% translate "The rate service. Our server asks it for two currencies and a date. It never learns about you or your sum." %}
+        </li>
+        <li>
+          {% translate "Open Food Facts, when you look up a product in Shopping. It receives the barcode from our server and nothing else." %}
+        </li>
+        {% if sends_mail %}
+          <li>
+            {% translate "Our email service, when you confirm an address or reset a password. It receives that address." %}
+          </li>
+        {% endif %}
+        {% if uses_ai %}
+          <li>
+            {% translate "Google Gemini, when you press an AI question or our own rules cannot read what you typed in Ask. It receives the numbers on the page or your words, never your name. We keep an answer about numbers so that nobody has to ask twice, without noting who asked." %}
+          </li>
+        {% endif %}
+        {% if reads_photos %}
+          <li>
+            {% translate "Google Gemini, when you send a photo of a price. It reads the amount. We do not keep the photo." %}
+          </li>
+        {% endif %}
+      </ul>
+      <p>{% translate "There are no advertisements here and no trackers from other companies. We do not sell data." %}</p>
+      <p>
+        {% translate "A link you share holds what it shows. Whoever has the link can open it, and we cannot take it back. If somebody reports a shared family sum, we keep that link to look at it." %}
+      </p>
+    </section>
+    <section id="counting" aria-labelledby="privacy-counting-title">
+      <h2 id="privacy-counting-title">{% translate "What we count" %}</h2>
+      {% if counting %}
+        <p>
+          {% translate "We want to know whether the site is useful, not who uses it. So each day has one number for each action below, and that is all we write down." %}
+        </p>
+        <ul class="qa-privacy__events">
+          {% for event in counted_events %}<li>{{ event }}</li>{% endfor %}
+        </ul>
+        <p>
+          {% blocktranslate trimmed count days=keep_days %}
+            No address, account, sum or place is kept with a number, and nothing is stored in your browser for it. We delete the numbers after {{ days }} day.
+          {% plural %}
+            No address, account, sum or place is kept with a number, and nothing is stored in your browser for it. We delete the numbers after {{ days }} days.
+          {% endblocktranslate %}
+        </p>
+        <form class="qa-privacy__choice"
+              method="post"
+              action="{% url 'set_counting' %}">
+          {% csrf_token %}
+          {% if chose_not_to_be_counted %}
+            <p>
+              <strong>{% translate "We do not count this browser." %}</strong>
+              {% translate "To remember that, the browser keeps one small cookie." %}
+            </p>
+            <button class="qa-secondary-button" type="submit" name="count" value="yes">
+              {% translate "Count me again" %}
+            </button>
+          {% elif not_counted %}
+            <p>
+              <strong>{% translate "We do not count this browser." %}</strong>
+              {% translate "It asks every site not to track it, and we take that as a no." %}
+            </p>
+          {% else %}
+            <button class="qa-secondary-button" type="submit" name="count" value="no">
+              {% translate "Do not count me" %}
+            </button>
+          {% endif %}
+        </form>
+      {% else %}
+        <p>{% translate "Nothing. We do not measure visits or what people do here." %}</p>
+      {% endif %}
+    </section>
+    <section aria-labelledby="privacy-cookies-title">
+      <h2 id="privacy-cookies-title">{% translate "Cookies" %}</h2>
+      <p>{% translate "Each one has a job on this site. None follows you to other sites." %}</p>
+      <dl class="qa-privacy__cookies">
+        <div>
+          <dt>csrftoken</dt>
+          <dd>
+            {% translate "Protects forms from being sent by another site. One year." %}
+          </dd>
+        </div>
+        <div>
+          <dt>sessionid</dt>
+          <dd>
+            {% translate "Keeps you signed in. Two weeks, only with an account." %}
+          </dd>
+        </div>
+        <div>
+          <dt>messages</dt>
+          <dd>
+            {% translate "Carries a short notice, such as “Trip saved”, to the next page." %}
+          </dd>
+        </div>
+        <div>
+          <dt>language, theme</dt>
+          <dd>
+            {% translate "Remember the language and the light or dark page you chose. One year." %}
+          </dd>
+        </div>
+        {% if counting %}
+          <div>
+            <dt>no-count</dt>
+            <dd>
+              {% translate "Remembers that you do not want to be counted. One year." %}
+            </dd>
+          </div>
+        {% endif %}
+      </dl>
+    </section>
+    {% if contact %}
+      <section aria-labelledby="privacy-contact-title">
+        <h2 id="privacy-contact-title">{% translate "Questions about your data" %}</h2>
+        <p>
+          {% translate "Write to us:" %} <a href="mailto:{{ contact }}">{{ contact }}</a>
+        </p>
+      </section>
+    {% endif %}
+  </article>
+{% endblock %}
