@@ -58,6 +58,8 @@ MIDDLEWARE = [
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "apps.common.security.ContentSecurityPolicyMiddleware",
     "apps.measurement.counting.MeasurementMiddleware",
+    # Below the counting, whose days stay the same for everyone.
+    "apps.common.device_time.DeviceTimeZoneMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "apps.common.language.RememberLanguageMiddleware",
     "django.middleware.locale.LocaleMiddleware",

@@ -131,21 +131,3 @@ export function enhanceUsualDay(): void {
     }
   });
 }
-
-// A form with a mistake comes back as the same page with the mistake named, and has to be shown.
-const FORM_PAGES = new Set(["usual-day-view", "enough-view", "price-check-view", "where-view"]);
-if (typeof document !== "undefined") {
-  document.addEventListener("htmx:beforeSwap", (event) => {
-    const detail = (
-      event as CustomEvent<{
-        xhr: XMLHttpRequest;
-        shouldSwap: boolean;
-        isError: boolean;
-        target?: Element;
-      }>
-    ).detail;
-    if (detail.xhr.status !== 422 || !FORM_PAGES.has(detail.target?.id ?? "")) return;
-    detail.shouldSwap = true;
-    detail.isError = false;
-  });
-}

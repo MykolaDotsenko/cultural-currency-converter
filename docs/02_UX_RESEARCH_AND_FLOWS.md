@@ -200,6 +200,12 @@ People meet the stories where they already are:
 
 The shipped historical-series surface exposes **1 year / 5 years / 10 years** plus a custom range when provider coverage supports it.
 
+One year is drawn by days, five years by weeks and ten by months. A week or a month is the average of its days, and the page says so in the summary, the table and the label ("Week of 22 Jun 2026", "Jun 2026"). "Then and now" asks for the rate of the chosen day itself and never takes an average for it.
+
+A sum that rounds to nothing is shown as "< 0.01 EUR", never as "≈ 0.00 EUR".
+
+When a request is lost, one message at the foot of the screen says why (no connection, the site is starting up, a newer version) and what to do. The earlier result stays and is named as the earlier one.
+
 Current presentation includes:
 
 - the normalized chart;

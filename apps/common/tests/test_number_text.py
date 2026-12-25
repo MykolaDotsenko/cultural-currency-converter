@@ -4,7 +4,7 @@ from decimal import Decimal
 
 import pytest
 
-from apps.common.number_text import group_thousands, plain_amount, shorten_rate
+from apps.common.number_text import group_thousands, lost_in_rounding, plain_amount, shorten_rate
 
 
 @pytest.mark.parametrize(
@@ -56,3 +56,16 @@ def test_rates_keep_six_useful_digits(rate, text):
 )
 def test_a_stored_amount_drops_the_zeros_of_its_column(stored, text):
     assert plain_amount(Decimal(stored)) == text
+
+
+@pytest.mark.parametrize(
+    ("given", "result", "text"),
+    [
+        ("10", "0.00", "0.01"),
+        ("1", "0", "1"),
+        ("10", "0.01", ""),
+        ("0", "0.00", ""),
+    ],
+)
+def test_a_sum_that_rounds_to_nothing_names_the_smallest_coin(given, result, text):
+    assert lost_in_rounding(Decimal(given), Decimal(result)) == text

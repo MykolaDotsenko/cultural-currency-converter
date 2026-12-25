@@ -137,7 +137,7 @@
             <p class="qa-foundation-kicker">{% translate "Chart" %}</p>
             <h3 id="historical-rate-chart-title">{% translate "How the rate moved" %}</h3>
           </div>
-          {% if series_component.selected_point %}
+          {% if series_component.chart_payload.selectedIndex is not None %}
             <span class="qa-rate-chart__selected-key">
               <span aria-hidden="true"></span>
               {% translate "Chosen date" %}
@@ -251,7 +251,7 @@
               {% endif %}
               <p class="qa-then-now__amount">
                 {{ comparison.input_amount }} {{ comparison.base_currency }}
-                ≈ {{ comparison.then.output_amount }} {{ comparison.quote_currency }}
+                {{ comparison.then.output_amount }} {{ comparison.quote_currency }}
               </p>
               <p class="qa-field__message">
                 1 {{ comparison.base_currency }} = {{ comparison.then.rate }} {{ comparison.quote_currency }}
@@ -274,7 +274,7 @@
               {% endif %}
               <p class="qa-then-now__amount">
                 {{ comparison.input_amount }} {{ comparison.base_currency }}
-                ≈ {{ comparison.latest.output_amount }} {{ comparison.quote_currency }}
+                {{ comparison.latest.output_amount }} {{ comparison.quote_currency }}
               </p>
               <p class="qa-field__message">
                 1 {{ comparison.base_currency }} = {{ comparison.latest.rate }} {{ comparison.quote_currency }}
@@ -314,16 +314,26 @@
             </caption>
             <thead>
               <tr>
-                <th scope="col">{% translate "Date of the rate" %}</th>
+                <th scope="col">
+                  {% if series_component.daily %}
+                    {% translate "Date of the rate" %}
+                  {% else %}
+                    {% translate "Average of" %}
+                  {% endif %}
+                </th>
                 <th scope="col">{% translate "Rate" %}</th>
-                <th scope="col">{% translate "Source" %}</th>
+                {% if series_component.names_sources %}
+                  <th scope="col">{% translate "Source" %}</th>
+                {% endif %}
               </tr>
             </thead>
             <tbody>
               {% for point in series_component.points %}
                 <tr{% if point.selected %} class="is-selected"{% endif %}>
                   <td data-label="{% translate 'Date of the rate' %}">
-                    <span class="qa-mobile-table-cell-label">{% translate "Date of the rate:" %}</span>
+                    {% if series_component.daily %}
+                      <span class="qa-mobile-table-cell-label">{% translate "Date of the rate:" %}</span>
+                    {% endif %}
                     {{ point.date_label }}
                     {% if point.selected %}
                       <span class="qa-status-badge qa-status-badge--historical">{% translate "Selected" %}</span>
@@ -335,10 +345,12 @@
                       {{ rate }} {{ quote_currency }} per {{ base_currency }}
                     {% endblocktranslate %}
                   </td>
-                  <td data-label="{% translate 'Source' %}">
-                    <span class="qa-mobile-table-cell-label">{% translate "Source:" %}</span>
-                    {{ point.provider_keys|default:"—" }}
-                  </td>
+                  {% if series_component.names_sources %}
+                    <td data-label="{% translate 'Source' %}">
+                      <span class="qa-mobile-table-cell-label">{% translate "Source:" %}</span>
+                      {{ point.provider_keys|default:"—" }}
+                    </td>
+                  {% endif %}
                 </tr>
               {% endfor %}
             </tbody>

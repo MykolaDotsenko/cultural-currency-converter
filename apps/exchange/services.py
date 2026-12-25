@@ -28,7 +28,7 @@ from apps.exchange.domain import (
     same_currency_quote,
     validate_historical_currency_metadata,
 )
-from apps.exchange.old_rates import MONTHLY_POLICY, monthly_rate_possible
+from apps.exchange.old_rates import MONTHLY_POLICY, daily_policy, monthly_rate_possible
 from apps.exchange.providers.base import FxProviderUnsupportedPair
 
 logger = logging.getLogger("cultural_currency.exchange")
@@ -150,13 +150,18 @@ def quote_historical_conversion(
             current_date=current_date,
         )
 
+    base_code = normalize_currency_code(base_currency)
+    quote_code = normalize_currency_code(quote_currency)
+    usual = policy
+    if policy == DEFAULT_SOURCE_POLICY:
+        usual = daily_policy(
+            base_code, quote_code, requested_date, requested_date, otherwise=policy
+        )
     try:
-        return quote_with(policy, daily=True)
+        return quote_with(usual, daily=True)
     except (HistoricalOutOfCoverage, HistoricalObservationUnavailable, FxProviderUnsupportedPair):
         if policy != DEFAULT_SOURCE_POLICY or not monthly_rate_possible(
-            normalize_currency_code(base_currency),
-            normalize_currency_code(quote_currency),
-            requested_date,
+            base_code, quote_code, requested_date
         ):
             raise
         try:
@@ -209,6 +214,8 @@ def get_rate_series(
     base_code = normalize_currency_code(base_currency)
     quote_code = normalize_currency_code(quote_currency)
     resolved_grouping = grouping or select_rate_series_grouping(start_date, end_date)
+    if policy == DEFAULT_SOURCE_POLICY:
+        policy = daily_policy(base_code, quote_code, start_date, end_date, otherwise=policy)
     resolved_gateway = gateway() if callable(gateway) else gateway
     series, stale = resolved_gateway.get(
         base_code,

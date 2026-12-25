@@ -417,6 +417,53 @@ def test_series_payload_sorts_observations_and_preserves_missing_dates():
     ]
 
 
+def _series(rows, start, end, grouping):
+    return parse_series_payload(
+        [{"date": day, "base": "EUR", "quote": "JPY", "rate": rate} for day, rate in rows],
+        expected_base="EUR",
+        expected_quote="JPY",
+        start_date=start,
+        end_date=end,
+        grouping=grouping,
+        policy=DEFAULT_SOURCE_POLICY,
+        fetched_at=datetime(2026, 12, 25, tzinfo=UTC),
+    )
+
+
+def test_a_series_that_starts_on_a_day_without_a_rate_opens():
+    """The service answers with the rate in force on that day, dated before the range."""
+
+    result = _series(
+        [("1986-12-31", 158.3), ("1987-01-02", 158.1)],
+        date(1987, 1, 1),
+        date(1987, 1, 3),
+        RateSeriesGrouping.DAILY,
+    )
+
+    assert [point.observation_date for point in result.points] == [date(1987, 1, 2)]
+
+
+@pytest.mark.parametrize(
+    ("grouping", "rows", "start"),
+    [
+        (
+            RateSeriesGrouping.WEEK,
+            [("2021-12-20", 128.73), ("2021-12-27", 130.1), ("2021-12-27", 130.1)],
+            date(2021, 12, 25),
+        ),
+        (
+            RateSeriesGrouping.MONTH,
+            [("2016-12-01", 122.42), ("2017-01-01", 122.3), ("2017-01-01", 122.3)],
+            date(2016, 12, 25),
+        ),
+    ],
+)
+def test_weeks_and_months_are_dated_by_their_first_day_and_one_comes_twice(grouping, rows, start):
+    result = _series(rows, start, date(2026, 12, 25), grouping)
+
+    assert [point.observation_date.isoformat() for point in result.points] == [rows[1][0]]
+
+
 def test_series_payload_rejects_unbounded_numeric_representation():
     with pytest.raises(FxProviderInvalidPayload, match="representation limits"):
         parse_series_payload(
@@ -474,7 +521,7 @@ def test_series_payload_rejects_duplicate_observation_date():
     "payload",
     [
         [{"date": "2026-01-02", "base": "USD", "quote": "JPY", "rate": 180}],
-        [{"date": "2025-12-31", "base": "EUR", "quote": "JPY", "rate": 180}],
+        [{"date": "2026-01-08", "base": "EUR", "quote": "JPY", "rate": 180}],
         [{"date": "2026-01-02", "base": "EUR", "quote": "JPY", "rate": 0}],
         [{"date": "bad-date", "base": "EUR", "quote": "JPY", "rate": 180}],
     ],
@@ -516,7 +563,8 @@ def test_rate_series_builds_bounded_monthly_query():
     assert "base=EUR" in request.full_url
     assert "quotes=JPY" in request.full_url
     assert "group=month" in request.full_url
-    assert "expand=providers" in request.full_url
+    # A year of rates with their sources is 2 MB and starts after our time limit.
+    assert "expand" not in request.full_url
     assert result.grouping is RateSeriesGrouping.MONTH
 
 

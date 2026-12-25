@@ -317,6 +317,21 @@ class RateSeries:
         object.__setattr__(self, "base_currency", base)
         object.__setattr__(self, "quote_currency", quote)
 
+    def point_covering(self, day: date) -> RateSeriesPoint | None:
+        """The point ``day`` belongs to: that day, or the week or month it is averaged into."""
+
+        for point in self.points:
+            start = point.observation_date
+            if self.grouping is RateSeriesGrouping.WEEK:
+                inside = start <= day < start + timedelta(days=7)
+            elif self.grouping is RateSeriesGrouping.MONTH:
+                inside = (start.year, start.month) == (day.year, day.month)
+            else:
+                inside = start == day
+            if inside:
+                return point
+        return None
+
     @property
     def minimum_point(self) -> RateSeriesPoint | None:
         return min(self.points, key=lambda point: point.rate, default=None)

@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Literal
 
 from django.utils import timezone
 
+from apps.common.device_time import last_day_with_a_rate
 from apps.countries.models import Currency
 from apps.countries.services import HistoricalCurrencySuggestion, historical_currency_suggestion
 from apps.culture.price_quality import MAX_PRICE_KINDS
@@ -150,7 +151,7 @@ def run_converter_submission(
                 gateway=historical_gateway_factory,
                 base_metadata=historical_currency_metadata(source_currency),
                 quote_metadata=historical_currency_metadata(destination_currency),
-                current_date=request_local_date,
+                current_date=last_day_with_a_rate(),
             )
         else:
             conversion = quote_conversion(

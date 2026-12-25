@@ -65,9 +65,12 @@ def test_deterministic_test_provider_builds_bounded_series():
 
     assert series.start_date == date(2026, 1, 1)
     assert series.end_date == date(2026, 2, 1)
-    assert series.points[0].observation_date == date(2026, 1, 1)
-    assert series.points[-1].observation_date == date(2026, 2, 1)
-    assert 2 <= len(series.points) <= 7
+    assert [point.observation_date for point in series.points] == [
+        date(2026, 1, 5),
+        date(2026, 1, 12),
+        date(2026, 1, 19),
+        date(2026, 1, 26),
+    ]
     assert all(point.rate > 0 for point in series.points)
 
 

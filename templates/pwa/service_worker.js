@@ -1,6 +1,7 @@
 {% load static %}
 const CACHE_PREFIX = "cultural-currency-shell-";
-const CACHE_VERSION = "v2";
+// Changes with every build, so a new version of the site drops the files of the old one.
+const CACHE_VERSION = "{{ cache_version|escapejs }}";
 const SHELL_CACHE = `${CACHE_PREFIX}${CACHE_VERSION}`;
 const PRIVATE_TRIP_CACHE = "cultural-currency-private-trip-v1";
 const OFFLINE_URL = "{{ offline_url|escapejs }}";
@@ -16,7 +17,10 @@ const PRECACHE_URLS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(SHELL_CACHE).then((cache) => cache.addAll(PRECACHE_URLS)).then(() => self.skipWaiting()),
+    caches.open(SHELL_CACHE).then((cache) =>
+      // Past the browser's own copy, which may still hold the page of the version before.
+      cache.addAll(PRECACHE_URLS.map((url) => new Request(url, { cache: "reload" }))),
+    ).then(() => self.skipWaiting()),
   );
 });
 

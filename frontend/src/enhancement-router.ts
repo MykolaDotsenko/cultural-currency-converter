@@ -2,6 +2,7 @@ import { enhanceAppearance } from "./behaviors/appearance";
 import { enhanceConverterSurface } from "./behaviors/converter-enhancements";
 import { enhanceDeferredLandmarks } from "./behaviors/deferred-landmarks";
 import { fillDeviceTimeZone } from "./behaviors/device-time-zone";
+import { tellMissingPart } from "./behaviors/failures";
 import { enhancePasswordReveal } from "./behaviors/password-reveal";
 import { enhancePlacePicks } from "./behaviors/place-picks";
 import { enhanceShareCards } from "./behaviors/share-card";
@@ -10,22 +11,40 @@ import { enhanceVoicePhrases } from "./behaviors/voice-phrase";
 
 type EnhancementRoot = Document | Element;
 
-let localSavedStateModule: Promise<typeof import("./behaviors/local-saved-state")> | null = null;
-let offlineTripModule: Promise<typeof import("./behaviors/offline-trip")> | null = null;
-let deviceTripsModule: Promise<typeof import("./behaviors/device-trips")> | null = null;
-let rateChartModule: Promise<typeof import("./behaviors/rate-chart")> | null = null;
-let barcodeScannerModule: Promise<typeof import("./behaviors/shopping-barcode-scanner")> | null =
-  null;
-let pricePhotoModule: Promise<typeof import("./behaviors/price-photo")> | null = null;
-let keepsakeModule: Promise<typeof import("./behaviors/keepsake")> | null = null;
+/** Files that come only with the part of a page that needs them. */
+const parts = {
+  "Saved state": () => import("./behaviors/local-saved-state"),
+  "Device trips": () => import("./behaviors/device-trips"),
+  "Offline trip": () => import("./behaviors/offline-trip"),
+  "Shopping barcode scanner": () => import("./behaviors/shopping-barcode-scanner"),
+  "Price photo": () => import("./behaviors/price-photo"),
+  Keepsake: () => import("./behaviors/keepsake"),
+  "Rate chart": () => import("./behaviors/rate-chart"),
+} as const;
+
+type Part = keyof typeof parts;
+type PartModule<Name extends Part> = Awaited<ReturnType<(typeof parts)[Name]>>;
+
+const arrived = new Map<Part, Promise<unknown>>();
+
+function withPart<Name extends Part>(name: Name, use: (part: PartModule<Name>) => void): void {
+  const part = (arrived.get(name) ?? parts[name]()) as Promise<PartModule<Name>>;
+  arrived.set(name, part);
+  const failed = (error: unknown): void =>
+    console.error(`${name} enhancement failed to load.`, error);
+  void part
+    .then(use, (error: unknown) => {
+      // Asked for again with the next part of the page: the connection may be back by then.
+      arrived.delete(name);
+      failed(error);
+      tellMissingPart();
+    })
+    .catch(failed);
+}
 
 function contains(root: EnhancementRoot, selector: string): boolean {
   if (root instanceof Element && root.matches(selector)) return true;
   return root.querySelector(selector) !== null;
-}
-
-function reportEnhancementFailure(label: string, error: unknown): void {
-  console.error(`${label} enhancement failed to load.`, error);
 }
 
 function enhanceCurrentConverter(root: EnhancementRoot): void {
@@ -43,64 +62,43 @@ function loadLocalSavedState(root: EnhancementRoot): void {
     );
   if (!needsLocalState) return;
 
-  localSavedStateModule ??= import("./behaviors/local-saved-state");
-  void localSavedStateModule
-    .then((module) => module.enhanceLocalSavedState())
-    .catch((error: unknown) => reportEnhancementFailure("Saved state", error));
+  withPart("Saved state", (part) => part.enhanceLocalSavedState());
 }
 
 function loadDeviceTrips(root: EnhancementRoot): void {
   if (!contains(root, "[data-device-trip-form], [data-device-trips], [data-trip-draft-prefill]"))
     return;
-  deviceTripsModule ??= import("./behaviors/device-trips");
-  void deviceTripsModule
-    .then((module) => module.enhanceDeviceTrips())
-    .catch((error: unknown) => reportEnhancementFailure("Device trips", error));
+  withPart("Device trips", (part) => part.enhanceDeviceTrips());
 }
 
 function loadOfflineTrip(root: EnhancementRoot): void {
   if (!contains(root, "[data-offline-trip-control]")) return;
 
-  offlineTripModule ??= import("./behaviors/offline-trip");
-  void offlineTripModule
-    .then((module) => module.enhanceOfflineTripControls())
-    .catch((error: unknown) => reportEnhancementFailure("Offline trip", error));
+  withPart("Offline trip", (part) => part.enhanceOfflineTripControls());
 }
 
 function loadShoppingBarcodeScanner(root: EnhancementRoot): void {
   if (!contains(root, "[data-shopping-barcode-scanner]")) return;
 
-  barcodeScannerModule ??= import("./behaviors/shopping-barcode-scanner");
-  void barcodeScannerModule
-    .then((module) => module.enhanceShoppingBarcodeScanner())
-    .catch((error: unknown) => reportEnhancementFailure("Shopping barcode scanner", error));
+  withPart("Shopping barcode scanner", (part) => part.enhanceShoppingBarcodeScanner());
 }
 
 function loadPricePhotos(root: EnhancementRoot): void {
   if (!contains(root, "form[data-price-photo]")) return;
 
-  pricePhotoModule ??= import("./behaviors/price-photo");
-  void pricePhotoModule
-    .then((module) => module.enhancePricePhotos())
-    .catch((error: unknown) => reportEnhancementFailure("Price photo", error));
+  withPart("Price photo", (part) => part.enhancePricePhotos());
 }
 
 function loadKeepsake(root: EnhancementRoot): void {
   if (!contains(root, "[data-family-words], [data-print-page], [data-share-picture]")) return;
 
-  keepsakeModule ??= import("./behaviors/keepsake");
-  void keepsakeModule
-    .then((module) => module.enhanceKeepsake())
-    .catch((error: unknown) => reportEnhancementFailure("Keepsake", error));
+  withPart("Keepsake", (part) => part.enhanceKeepsake());
 }
 
 function loadRateCharts(root: EnhancementRoot): void {
   if (!contains(root, "[data-rate-chart]")) return;
 
-  rateChartModule ??= import("./behaviors/rate-chart");
-  void rateChartModule
-    .then((module) => module.enhanceRateCharts(document))
-    .catch((error: unknown) => reportEnhancementFailure("Rate chart", error));
+  withPart("Rate chart", (part) => part.enhanceRateCharts(document));
 }
 
 export function loadEnhancements(root: EnhancementRoot = document): void {
@@ -133,11 +131,11 @@ document.addEventListener("htmx:afterSwap", () => {
 document.addEventListener("htmx:historyRestore", () => loadEnhancements(document));
 
 document.addEventListener("htmx:beforeCleanupElement", (event) => {
-  if (!rateChartModule) return;
+  if (!arrived.has("Rate chart")) return;
 
   const detail = (event as CustomEvent<{ elt?: Element }>).detail;
   const target = detail?.elt ?? (event.target instanceof Element ? event.target : null);
   if (!target) return;
 
-  void rateChartModule.then((module) => module.destroyRateCharts(target));
+  withPart("Rate chart", (part) => part.destroyRateCharts(target));
 });

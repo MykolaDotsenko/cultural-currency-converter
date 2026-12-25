@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cultural Currency Converter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 23:43+0000\n"
+"POT-Creation-Date: 2026-12-25 08:48+0000\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2401,12 +2401,16 @@ msgid "One day"
 msgstr "Один день"
 
 msgctxt "grouping"
-msgid "One week"
-msgstr "Один тиждень"
+msgid "The average of a week"
+msgstr "Середнє за тиждень"
 
 msgctxt "grouping"
-msgid "One month"
-msgstr "Один місяць"
+msgid "The average of a month"
+msgstr "Середнє за місяць"
+
+#, python-format
+msgid "Week of %(day)s"
+msgstr "Тиждень від %(day)s"
 
 #, python-format
 msgid "%(value)s or %(names)s"
@@ -2543,6 +2547,14 @@ msgstr "Та сама валюта з обох боків, %(requested_date)s."
 
 msgid "No exchange-rate lookup was required."
 msgstr "Запитувати курс не довелося."
+
+#, python-format
+msgid ""
+"%(input_text)s %(base_currency)s is less than %(output_text)s "
+"%(quote_currency)s. "
+msgstr ""
+"%(input_text)s %(base_currency)s — це менше ніж %(output_text)s "
+"%(quote_currency)s. "
 
 #, python-format
 msgid ""
@@ -2899,6 +2911,9 @@ msgstr ""
 msgid "First day"
 msgstr "Перший день"
 
+msgid "Start"
+msgstr "Початок"
+
 msgid "Chosen date"
 msgstr "Вибрана дата"
 
@@ -2911,14 +2926,8 @@ msgstr "Найвищий"
 msgid "Last day"
 msgstr "Останній день"
 
-msgid "1 year"
-msgstr "1 рік"
-
-msgid "5 years"
-msgstr "5 років"
-
-msgid "10 years"
-msgstr "10 років"
+msgid "End"
+msgstr "Кінець"
 
 msgid "No rates were published in this range."
 msgstr "За цей проміжок курсів не публікували."
@@ -2930,6 +2939,26 @@ msgid ""
 msgstr ""
 "Від %(date_format)s до %(date_format_2)s один %(base_currency)s коштував від "
 "%(rate_text)s до %(rate_text_2)s %(quote_currency)s."
+
+#, python-format
+msgid ""
+"From %(date_format)s to %(date_format_2)s one %(base_currency)s was on "
+"average worth %(rate_text)s to %(rate_text_2)s %(quote_currency)s."
+msgstr ""
+"Від %(date_format)s до %(date_format_2)s один %(base_currency)s коштував у "
+"середньому від %(rate_text)s до %(rate_text_2)s %(quote_currency)s."
+
+msgid "Frankfurter: the average of what central banks publish"
+msgstr "Frankfurter: середнє з того, що публікують центральні банки"
+
+msgid "1 year"
+msgstr "1 рік"
+
+msgid "5 years"
+msgstr "5 років"
+
+msgid "10 years"
+msgstr "10 років"
 
 msgid "The end date cannot be before the start date."
 msgstr "Кінець періоду не може бути раніше за початок."
@@ -2948,6 +2977,10 @@ msgstr "дорівнює"
 msgctxt "sum"
 msgid "approximately"
 msgstr "приблизно"
+
+msgctxt "sum"
+msgid "less than"
+msgstr "менше ніж"
 
 msgid "Same currency"
 msgstr "Та сама валюта"
@@ -2985,6 +3018,10 @@ msgstr "%(input_text)s → %(output_text)s · Cultural Currency Converter"
 #, python-format
 msgid "%(amount)s is"
 msgstr "%(amount)s — це"
+
+#, python-format
+msgid "%(amount)s is less than"
+msgstr "%(amount)s — це менше ніж"
 
 #, python-format
 msgid "%(amount)s is about"
@@ -3316,6 +3353,9 @@ msgstr "Виберіть одне із запропонованих запита
 msgid "We cannot compare this with the newest rate yet."
 msgstr "Порівняти з найновішим курсом поки не можна."
 
+msgid "We cannot compare then and now right now. The chart is still correct."
+msgstr "Зараз не вдалося порівняти тоді й тепер. Сам графік правильний."
+
 msgid ""
 "We cannot compare then and now, because the chosen date is not in this chart."
 msgstr ""
@@ -3549,9 +3589,6 @@ msgstr ""
 msgid "%(name)s saved budget"
 msgstr "%(name)s: збережений бюджет"
 
-msgid "Cookie"
-msgstr "Cookie"
-
 msgid "My usual day"
 msgstr "Мій звичайний день"
 
@@ -3653,9 +3690,6 @@ msgstr "Підготовлені картинки, щоб поділитися"
 
 msgid "Shared links opened"
 msgstr "Відкриті посилання, якими поділилися"
-
-msgid "Start"
-msgstr "Початок"
 
 msgid "first conversions for every 100 visits"
 msgstr "перших конвертацій на кожні 100 відвідувань"
@@ -5885,6 +5919,9 @@ msgstr "Останнє оновлення"
 msgid "Conversion result"
 msgstr "Результат конвертації"
 
+msgid "less than"
+msgstr "менше ніж"
+
 msgid "equals"
 msgstr "дорівнює"
 
@@ -6044,6 +6081,9 @@ msgstr "Курси за датами"
 #, python-format
 msgid "%(pair)s rates by date"
 msgstr "Курси %(pair)s за датами"
+
+msgid "Average of"
+msgstr "Середнє за"
 
 msgid "Rate"
 msgstr "Курс"
@@ -9354,6 +9394,9 @@ msgstr ""
 
 msgid "Remember the language and the light or dark page you chose. One year."
 msgstr "Пам’ятають вибрану мову та світлу чи темну тему. Один рік."
+
+msgid "Tells us which day it is where you are. One year."
+msgstr "Каже нам, який день там, де ви є. Один рік."
 
 msgid "Remembers that you do not want to be counted. One year."
 msgstr "Пам’ятає, що ви не хочете, щоб вас рахували. Один рік."

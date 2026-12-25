@@ -1,17 +1,18 @@
 from __future__ import annotations
 
 import logging
+from dataclasses import replace
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
 from django.db import DatabaseError
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
-from django.utils import timezone
 from django.utils.cache import patch_vary_headers
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET
 
+from apps.common.device_time import last_day_with_a_rate
 from apps.countries.models import Currency
 from apps.exchange.domain import (
     ConversionRepresentationError,
@@ -19,6 +20,7 @@ from apps.exchange.domain import (
     HistoricalObservationUnavailable,
     HistoricalOutOfCoverage,
     RateQuote,
+    RateSeriesGrouping,
     RateSeriesRangeError,
     convert_amount,
 )
@@ -32,6 +34,7 @@ from apps.exchange.series_presentation import (
     build_rate_series_component,
     build_then_now_component,
 )
+from apps.exchange.services import quote_historical_conversion
 from apps.exchange.web.common import is_htmx
 from apps.media.models import MediaRole
 from apps.media.presentation import select_media_for_display
@@ -77,6 +80,7 @@ def _build_then_now_enrichment(
     base_currency: Currency | None,
     quote_currency: Currency | None,
     latest_gateway_factory,
+    historical_gateway_factory,
     quote_conversion_fn,
     compare_historical_to_latest_fn,
 ):
@@ -88,14 +92,34 @@ def _build_then_now_enrichment(
 
     historical_amount = amount if amount is not None else Decimal("1")
     requested_date = cleaned.get("requested_date") or cleaned["selected_date"]
-    exact_series_point = next(
-        (
-            point
-            for point in series_result.series.points
-            if point.observation_date == cleaned["selected_date"]
-        ),
-        None,
-    )
+    series = series_result.series
+    if series.grouping is not RateSeriesGrouping.DAILY:
+        if amount is None:
+            return None, comparison_amount_error
+        # The chart shows averages. The day itself needs its own rate.
+        try:
+            historical = quote_historical_conversion(
+                amount=amount,
+                base_currency=series.base_currency,
+                quote_currency=series.quote_currency,
+                quote_minor_units=quote_currency.minor_units,
+                requested_date=cleaned["selected_date"],
+                gateway=historical_gateway_factory,
+                current_date=last_day_with_a_rate(),
+            )
+        except (FxProviderError, HistoricalObservationUnavailable, ConversionRepresentationError):
+            return None, _("We cannot compare then and now right now. The chart is still correct.")
+        return _compare_with_today(
+            cleaned,
+            historical,
+            base_currency=base_currency,
+            quote_currency=quote_currency,
+            latest_gateway_factory=latest_gateway_factory,
+            quote_conversion_fn=quote_conversion_fn,
+            compare_historical_to_latest_fn=compare_historical_to_latest_fn,
+        )
+
+    exact_series_point = series.point_covering(cleaned["selected_date"])
     if exact_series_point is None:
         return (
             None,
@@ -103,16 +127,17 @@ def _build_then_now_enrichment(
         )
 
     historical_quote = RateQuote(
-        base_currency=series_result.series.base_currency,
-        quote_currency=series_result.series.quote_currency,
+        base_currency=series.base_currency,
+        quote_currency=series.quote_currency,
         rate=exact_series_point.rate,
         requested_date=requested_date,
         effective_date=exact_series_point.observation_date,
-        fetched_at=series_result.series.fetched_at,
-        provider_policy=series_result.series.provider_policy,
+        fetched_at=series.fetched_at,
+        # The points of a series do not carry their sources.
+        provider_policy=replace(series.provider_policy, include_attribution=False),
         provider_keys=exact_series_point.provider_keys,
         historical=True,
-        observation_granularity=series_result.series.observation_granularity,
+        observation_granularity=series.observation_granularity,
     )
     try:
         historical_output = convert_amount(
@@ -137,7 +162,27 @@ def _build_then_now_enrichment(
         return None, comparison_amount_error
     if amount is None:
         return None, None
+    return _compare_with_today(
+        cleaned,
+        historical,
+        base_currency=base_currency,
+        quote_currency=quote_currency,
+        latest_gateway_factory=latest_gateway_factory,
+        quote_conversion_fn=quote_conversion_fn,
+        compare_historical_to_latest_fn=compare_historical_to_latest_fn,
+    )
 
+
+def _compare_with_today(
+    cleaned,
+    historical: ConversionResult,
+    *,
+    base_currency: Currency,
+    quote_currency: Currency,
+    latest_gateway_factory,
+    quote_conversion_fn,
+    compare_historical_to_latest_fn,
+):
     inactive = [
         currency.code for currency in (base_currency, quote_currency) if not currency.is_active
     ]
@@ -151,7 +196,7 @@ def _build_then_now_enrichment(
 
     try:
         latest = quote_conversion_fn(
-            amount=amount,
+            amount=historical.input_amount,
             base_currency=cleaned["base"],
             quote_currency=cleaned["quote"],
             quote_minor_units=quote_currency.minor_units,
@@ -214,6 +259,7 @@ def historical_series_view(
     *,
     series_gateway_factory,
     latest_gateway_factory,
+    historical_gateway_factory,
     get_rate_series_fn,
     quote_conversion_fn,
     compare_historical_to_latest_fn,
@@ -232,7 +278,7 @@ def historical_series_view(
                 start_date=cleaned["start_date_resolved"],
                 end_date=cleaned["end_date_resolved"],
                 gateway=series_gateway_factory,
-                current_date=timezone.localdate(),
+                current_date=last_day_with_a_rate(),
             )
             currencies = {
                 currency.code: currency
@@ -248,6 +294,7 @@ def historical_series_view(
                 base_currency=base_currency,
                 quote_currency=quote_currency,
                 latest_gateway_factory=latest_gateway_factory,
+                historical_gateway_factory=historical_gateway_factory,
                 quote_conversion_fn=quote_conversion_fn,
                 compare_historical_to_latest_fn=compare_historical_to_latest_fn,
             )

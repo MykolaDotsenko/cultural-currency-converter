@@ -5,8 +5,8 @@ from datetime import date, datetime
 from typing import Any
 
 from django.core import signing
-from django.utils import timezone
 
+from apps.common.device_time import last_day_with_a_rate
 from apps.exchange.domain import (
     ConversionResult,
     FxSourcePolicy,
@@ -90,7 +90,7 @@ def load_budget_context_snapshot_token(
 
     if city_slug and not country_code:
         raise BudgetContextTokenError("Budget context city requires a destination country.")
-    if as_of > timezone.localdate():
+    if as_of > last_day_with_a_rate():
         raise BudgetContextTokenError("Budget context date cannot be in the future.")
     if not isinstance(include_attribution, bool):
         raise BudgetContextTokenError("Budget context provider policy is invalid.")

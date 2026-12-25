@@ -11,10 +11,10 @@ from apps.exchange.domain import (
     RateQuote,
     RateSeries,
     RateSeriesGrouping,
-    RateSeriesPoint,
     normalize_currency_code,
 )
 from apps.exchange.providers.base import FxProviderUnsupportedPair
+from apps.exchange.providers.frankfurter import parse_series_payload
 
 # Deterministic browser-quality fixture values expressed as units per EUR.
 # This provider is enabled only through FX_TEST_FIXTURE_ENABLED in APP_ENV=test.
@@ -133,46 +133,46 @@ class DeterministicTestFxProvider:
         grouping: RateSeriesGrouping,
         policy: FxSourcePolicy,
     ) -> RateSeries:
-        cadence = {
-            RateSeriesGrouping.DAILY: timedelta(days=1),
-            RateSeriesGrouping.WEEK: timedelta(days=7),
-            RateSeriesGrouping.MONTH: timedelta(days=30),
-        }[grouping]
+        """The same rows the real service sends, read by the same code.
+
+        A series starts with the rate in force before the range, a week or a month carries its
+        first day, and one of them comes twice. An earlier version of this fixture did none of
+        that, and hid a chart that never opened.
+        """
+
         baseline = _rate(base, quote)
-        points: list[RateSeriesPoint] = []
-        observation_date = start_date
-        index = 0
-        while observation_date <= end_date:
+        if grouping is RateSeriesGrouping.MONTH:
+            day = start_date.replace(day=1)
+        elif grouping is RateSeriesGrouping.WEEK:
+            day = start_date - timedelta(days=start_date.weekday())
+        else:
+            day = start_date - timedelta(days=1)
+        rows: list[dict[str, object]] = []
+        while day <= end_date:
             # Small deterministic movement exercises chart variation without
             # pretending this fixture is real market data.
-            multiplier = Decimal("1") + Decimal(index % 9) / Decimal("1000")
-            points.append(
-                RateSeriesPoint(
-                    observation_date=observation_date,
-                    rate=baseline * multiplier,
-                    provider_keys=_provider_keys(policy),
-                )
+            multiplier = Decimal("1") + Decimal(len(rows) % 9) / Decimal("1000")
+            rows.append(
+                {
+                    "date": day.isoformat(),
+                    "base": base,
+                    "quote": quote,
+                    "rate": baseline * multiplier,
+                }
             )
-            observation_date += cadence
-            index += 1
-
-        if not points or points[-1].observation_date != end_date:
-            points.append(
-                RateSeriesPoint(
-                    observation_date=end_date,
-                    rate=baseline,
-                    provider_keys=_provider_keys(policy),
-                )
-            )
-
-        return RateSeries(
-            base_currency=base,
-            quote_currency=quote,
+            if grouping is RateSeriesGrouping.MONTH:
+                day = (day + timedelta(days=31)).replace(day=1)
+            else:
+                day += timedelta(days=7 if grouping is RateSeriesGrouping.WEEK else 1)
+        if grouping is not RateSeriesGrouping.DAILY:
+            rows.append(rows[len(rows) // 2])
+        return parse_series_payload(
+            rows,
+            expected_base=base,
+            expected_quote=quote,
             start_date=start_date,
             end_date=end_date,
             grouping=grouping,
-            points=tuple(points),
+            policy=policy,
             fetched_at=datetime.now(UTC),
-            provider_policy=policy,
-            observation_granularity=ObservationGranularity.DAILY,
         )

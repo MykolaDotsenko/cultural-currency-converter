@@ -178,11 +178,9 @@ function renderRateChart(canvas: HTMLCanvasElement): void {
     if (status) {
       status.textContent =
         payload.selectedIndex === null
-          ? t(
-              "Visual chart ready. The selected exact observation is not represented by this aggregated series; use the table and summary for exact semantics.",
-            )
+          ? t("The chart is ready. The chosen day has no point on it. The table lists every rate.")
           : t(
-              "Visual chart ready. The selected historical observation is marked on the line; the table contains the same series data.",
+              "The chart is ready. The chosen day is marked on the line. The table lists every rate.",
             );
     }
   } catch {

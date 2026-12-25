@@ -36,6 +36,24 @@ _MONTHLY_SINCE = {
 }
 
 
+# One of the sources gives the escudo of 1986 as 0.41 per US dollar instead of 150, so the mix of
+# that year is half of the true rate. The Bundesbank series has it right (read on 25 December
+# 2026, and close to the yearly average of the time machine).
+_ESCUDO_POLICY = FxSourcePolicy(mode=ProviderPolicyMode.PINNED, provider_key="bbk")
+_ESCUDO_WRONG = (date(1986, 1, 1), date(1986, 12, 31))
+
+
+def daily_policy(
+    base: str, quote: str, start: date, end: date, *, otherwise: FxSourcePolicy
+) -> FxSourcePolicy:
+    """The usual mix of sources, except where we know that it is wrong."""
+
+    first, last = _ESCUDO_WRONG
+    if "PTE" in (base, quote) and start <= last and end >= first:
+        return _ESCUDO_POLICY
+    return otherwise
+
+
 def _monthly_since(base: str, quote: str) -> date | None:
     first, second = _MONTHLY_SINCE.get(base), _MONTHLY_SINCE.get(quote)
     return max(first, second) if first and second else None

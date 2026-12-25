@@ -14,7 +14,7 @@ from apps.exchange.domain import (
     ObservationGranularity,
     RateQuote,
 )
-from apps.exchange.old_rates import MONTHLY_POLICY, rate_expected, rates_since
+from apps.exchange.old_rates import MONTHLY_POLICY, daily_policy, rate_expected, rates_since
 from apps.exchange.providers.base import FxProviderUnsupportedPair
 from apps.exchange.services import quote_historical_conversion
 
@@ -76,6 +76,32 @@ def test_a_month_end_rate_stands_in_when_daily_rates_start_later():
 
     assert result.quote.observation_granularity is ObservationGranularity.MONTHLY
     assert gateway.calls == [("GBP", "JPY", MONTHLY_POLICY)]
+
+
+@pytest.mark.parametrize(
+    ("base", "quote", "day", "source"),
+    [
+        ("PTE", "USD", date(1986, 6, 10), "bbk"),
+        ("DEM", "PTE", date(1986, 1, 2), "bbk"),
+        ("PTE", "USD", date(1985, 12, 31), None),
+        ("PTE", "USD", date(1987, 1, 2), None),
+        ("ESP", "USD", date(1986, 6, 10), None),
+    ],
+)
+def test_the_escudo_of_1986_comes_from_the_source_that_has_it_right(base, quote, day, source):
+    """The usual mix of that year halves it: one bank reported another unit."""
+
+    policy = daily_policy(base, quote, day, day, otherwise=DEFAULT_SOURCE_POLICY)
+
+    assert policy.provider_key == source
+
+
+def test_a_chart_that_touches_1986_uses_one_source_for_the_whole_line():
+    start, end = date(1984, 1, 1), date(1988, 12, 31)
+
+    policy = daily_policy("PTE", "USD", start, end, otherwise=DEFAULT_SOURCE_POLICY)
+
+    assert policy.provider_key == "bbk"
 
 
 def test_a_daily_rate_is_always_preferred():

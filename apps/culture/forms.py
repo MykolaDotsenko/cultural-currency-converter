@@ -8,6 +8,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
 from apps.common.country_text import local_name, spelled_order
+from apps.common.device_time import last_day_with_a_rate
 from apps.countries.models import Country, Currency
 from apps.culture.explore_ai import available_explore_explanation_intents
 from apps.culture.family_sum import MAX_STORY, MAX_WHOSE, clean_words
@@ -70,7 +71,7 @@ class StoryRequestForm(forms.Form):
             if code and not Currency.objects.filter(code=code).exists():
                 self.add_error(field_name, _("Unknown currency code."))
 
-        if cleaned["selected_date"] > timezone.localdate():
+        if cleaned["selected_date"] > last_day_with_a_rate():
             self.add_error("selected_date", _("Story date cannot be in the future."))
 
         if cleaned.get("historical") == "0":

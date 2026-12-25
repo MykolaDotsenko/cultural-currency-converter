@@ -1,4 +1,5 @@
 import re
+from dataclasses import replace
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from unittest.mock import patch
@@ -9,6 +10,7 @@ from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
 from apps.countries.models import City, Country, CountryCurrency, Currency
+from apps.exchange.cache import HistoricalSeriesGateway
 from apps.exchange.domain import (
     DEFAULT_SOURCE_POLICY,
     HistoricalObservationUnavailable,
@@ -20,6 +22,7 @@ from apps.exchange.domain import (
 )
 from apps.exchange.money_context import MoneyContext, MoneyContextState
 from apps.exchange.providers.base import FxProviderUnavailable
+from apps.exchange.providers.deterministic_test import DeterministicTestFxProvider
 from apps.media.models import (
     DatePrecision,
     MediaAsset,
@@ -902,6 +905,70 @@ def test_historical_series_observation_gap_is_a_validation_state(client, referen
     assert response.status_code == 422
     assert b"The chart cannot be shown for this date." in response.content
     assert b"Your conversion is not changed." in response.content
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("period", "unit"), [("5y", "The average of a week"), ("10y", "The average of a month")]
+)
+def test_a_long_chart_shows_averages_and_the_day_keeps_its_own_rate(
+    client, reference_data, period, unit
+):
+    """The point of a week is not the rate of a day, so "then" asks for that day itself."""
+
+    historical = FakeHistoricalGateway()
+    with (
+        patch(
+            "apps.exchange.views.build_historical_series_gateway",
+            return_value=HistoricalSeriesGateway(DeterministicTestFxProvider()),
+        ),
+        patch("apps.exchange.views.build_historical_quote_gateway", return_value=historical),
+        patch("apps.exchange.views.build_latest_quote_gateway", return_value=FakeGateway()),
+    ):
+        response = client.get(
+            reverse("historical_series"),
+            {
+                "base": "EUR",
+                "quote": "JPY",
+                "selected_date": "2026-09-18",
+                "period": period,
+                "amount": "100",
+            },
+        )
+
+    page = response.content.decode()
+    assert response.status_code == 200
+    assert unit in page
+    assert "was on average" in page
+    assert "it has no exact rate for that day" in page
+    assert "The same sum, then and now" in page
+    assert [call[2].isoformat() for call in historical.calls] == ["2026-09-18"]
+
+
+@pytest.mark.django_db
+def test_a_sum_below_the_smallest_coin_is_not_shown_as_nothing(client, reference_data):
+    class SmallCoins(FakeGateway):
+        def get(self, *args, **kwargs):
+            quote, stale = super().get(*args, **kwargs)
+            return replace(quote, rate=Decimal("0.0007")), stale
+
+    with patch("apps.exchange.views.build_latest_quote_gateway", return_value=SmallCoins()):
+        response = client.post(
+            reverse("converter"),
+            {
+                "amount": "1",
+                "source_country": "JP",
+                "source_currency": "JPY",
+                "destination_country": "FI",
+                "destination_currency": "EUR",
+                "rate_mode": "latest",
+            },
+            HTTP_HX_REQUEST="true",
+        )
+
+    page = " ".join(response.content.decode().split())
+    assert "1 JPY is less than 0.01 EUR." in page
+    assert "0.00 EUR" not in page
 
 
 @pytest.mark.django_db

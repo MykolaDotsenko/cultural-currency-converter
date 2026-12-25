@@ -4,6 +4,7 @@ import json
 import logging
 import time
 from collections.abc import Sequence
+from dataclasses import replace
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from http.client import HTTPException
@@ -186,8 +187,10 @@ def parse_series_payload(
     if not isinstance(payload, list):
         raise FxProviderInvalidPayload("Frankfurter series response must be an array.")
 
+    # The request leaves the sources out, so a pinned series names the one it asked for.
+    attribution = replace(policy, include_attribution=False)
     points: list[RateSeriesPoint] = []
-    seen_dates: set[date] = set()
+    seen: dict[date, Decimal] = {}
     for row in payload:
         if not isinstance(row, dict):
             raise FxProviderInvalidPayload("Frankfurter series row must be an object.")
@@ -201,20 +204,28 @@ def parse_series_payload(
             raise FxProviderInvalidPayload(
                 "Frankfurter series returned an invalid observation date."
             ) from exc
-        if not start_date <= observation_date <= end_date:
+        if observation_date < start_date:
+            # The service adds the rate that was in force when the range began, and dates a week
+            # or a month by its first day. Both lie before the range and are left out.
+            continue
+        if observation_date > end_date:
             raise FxProviderInvalidPayload(
                 "Frankfurter series returned an observation outside the requested range."
             )
-        if observation_date in seen_dates:
-            raise FxProviderInvalidPayload(
-                "Frankfurter series returned duplicate observation dates."
-            )
-        seen_dates.add(observation_date)
+        rate = _rate_decimal(row.get("rate"))
+        if observation_date in seen:
+            if seen[observation_date] != rate:
+                raise FxProviderInvalidPayload(
+                    "Frankfurter series returned duplicate observation dates."
+                )
+            # Every weekly and monthly series we checked repeats one row with the same number.
+            continue
+        seen[observation_date] = rate
         points.append(
             RateSeriesPoint(
                 observation_date=observation_date,
-                rate=_rate_decimal(row.get("rate")),
-                provider_keys=_provider_keys(row, policy),
+                rate=rate,
+                provider_keys=_provider_keys(row, attribution),
             )
         )
 
@@ -346,8 +357,8 @@ class FrankfurterProvider:
             params["group"] = grouping.value
         if policy.mode is ProviderPolicyMode.PINNED:
             params["providers"] = policy.provider_key or ""
-        if policy.include_attribution:
-            params["expand"] = "providers"
+        # Never ask for the sources of every point: a year of them is 2 MB instead of 23 KB, and
+        # the first byte comes later than our time limit.
 
         request = Request(
             f"{self.base_url}/rates?{urlencode(params)}",

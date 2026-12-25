@@ -1460,6 +1460,9 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
   await assertAxe(page, "current-converter/historical-current-context");
 
   await assertOldMoney();
+  await assertLostConnection();
+  await assertOldVersionOfThePage();
+  await assertTodayOfTheReader();
 
   const latestPost = waitForPost();
   await page.locator("#id_rate_mode_0").check();
@@ -4103,6 +4106,107 @@ async function assertNoForgottenEnglish(page, label) {
 }
 
 /** Euros in 1976: the page says why there is no rate and one press uses the money of that day. */
+const RESULT_PAGE =
+  "/?convert=1&amount=100&source_country=FI&source_currency=EUR&destination_country=JP&destination_currency=JPY";
+
+/** A request that never arrives, or is answered by the hosting, must say so and change nothing. */
+async function assertLostConnection() {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    serviceWorkers: "block",
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto(`${BASE_URL}${RESULT_PAGE}`);
+    const convert = async (amount) => {
+      await page.locator("#id_amount").fill(amount);
+      await page.locator("[data-current-conversion-form] button.qa-primary-button").click();
+    };
+    const notice = page.locator("#page-notice");
+
+    await context.setOffline(true);
+    await convert("250");
+    await notice.getByText("No connection. Nothing has changed.").waitFor();
+    assert(
+      (await page.locator("[data-previous-result-note]").first().innerText()).startsWith(
+        "Previous result",
+      ),
+      "current-converter: a lost request still says that it is updating",
+    );
+    await assertAxe(page, "current-converter/offline");
+    await context.setOffline(false);
+
+    const waking = "**/*";
+    await page.route(waking, (route) =>
+      route.request().headers()["hx-request"]
+        ? route.fulfill({
+            status: 502,
+            contentType: "text/html",
+            body: "<!DOCTYPE html><html><body><h1>Bad Gateway</h1></body></html>",
+          })
+        : route.continue(),
+    );
+    await convert("300");
+    await notice.getByText("The site is starting up.").waitFor();
+    assert(
+      (await page.getByText("Bad Gateway").count()) === 0,
+      "current-converter: the hosting's own error page landed inside the converter",
+    );
+    await page.unroute(waking);
+    await convert("300");
+    await page.locator(".qa-result__input").getByText("300").waitFor();
+    assert((await notice.count()) === 0, "current-converter: the message outlived the problem");
+  } finally {
+    await context.close();
+  }
+}
+
+/** A page opened before a release asks for a file that the release has replaced. */
+async function assertOldVersionOfThePage() {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    serviceWorkers: "block",
+  });
+  try {
+    const page = await context.newPage();
+    await page.route("**/rate-chart-*.js", (route) => route.fulfill({ status: 404, body: "" }));
+    await page.goto(
+      `${BASE_URL}/historical/series/?base=EUR&quote=JPY&selected_date=2026-06-24&period=10y&amount=100`,
+    );
+    const notice = page.locator("#page-notice");
+    await notice.getByText("The site has a new version.").waitFor();
+    await page.unroute("**/rate-chart-*.js");
+    await notice.getByRole("button", { name: "Reload the page" }).click();
+    await page.locator("[data-rate-chart][data-rate-chart-enhanced=true]").waitFor();
+    // Ten years are drawn as months, and a month never pretends to be a day.
+    assert(
+      (await page.getByText("was on average worth").count()) === 1,
+      "historical-series: ten years do not say that they are averages",
+    );
+  } finally {
+    await context.close();
+  }
+}
+
+/** The day of the person, and not the day in London, ends the calendar. */
+async function assertTodayOfTheReader() {
+  for (const timezoneId of ["Pacific/Kiritimati", "Pacific/Pago_Pago"]) {
+    const context = await browser.newContext({ timezoneId, serviceWorkers: "block" });
+    try {
+      const page = await context.newPage();
+      const lastDay = () => page.locator("#id_requested_date").getAttribute("max");
+      const today = () =>
+        new Intl.DateTimeFormat("en-CA", { timeZone: timezoneId }).format(new Date());
+      await page.goto(`${BASE_URL}/`);
+      assert((await lastDay()) === today(), `current-converter: ${timezoneId}: first page`);
+      await page.reload();
+      assert((await lastDay()) === today(), `current-converter: ${timezoneId}: next page`);
+    } finally {
+      await context.close();
+    }
+  }
+}
+
 async function assertOldMoney() {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   try {

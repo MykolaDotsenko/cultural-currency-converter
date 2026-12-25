@@ -246,7 +246,7 @@ def test_historical_submission_uses_request_local_date_for_future_boundary(refer
 
     with (
         patch(
-            "apps.exchange.application.timezone.localdate",
+            "apps.exchange.application.last_day_with_a_rate",
             return_value=date(2026, 9, 21),
         ),
         patch(

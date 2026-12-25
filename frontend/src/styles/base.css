@@ -149,3 +149,13 @@ details[open] > summary::after {
   rotate: 225deg;
   translate: 0 0.12em;
 }
+
+.qa-page-notice {
+  position: fixed;
+  z-index: 90;
+  inset: auto var(--qa-space-4) max(var(--qa-space-4), env(safe-area-inset-bottom));
+  max-inline-size: 30rem;
+  margin: 0 auto;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-overlay, 0 0.75rem 2.5rem rgb(0 0 0 / 0.25));
+}
