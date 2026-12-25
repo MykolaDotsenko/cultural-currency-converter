@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cultural Currency Converter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 11:13+0000\n"
+"POT-Creation-Date: 2026-12-25 11:39+0000\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1789,6 +1789,43 @@ msgid "This day is paid for, and at least half as much is left over."
 msgstr ""
 "На такий день вистачить, і ще залишиться щонайменше половина його вартості."
 
+msgid "Enough for simple days"
+msgstr "Вистачить на прості дні"
+
+msgid "Enough"
+msgstr "Вистачить"
+
+#, python-format
+msgid "Even %(simple)s a day cost more."
+msgstr "Навіть %(simple)s на день коштують більше."
+
+#, python-format
+msgid ""
+"It covers %(simple)s a day. That is %(percent)s%% of what Finland allows its "
+"people for food and small costs on such a day of a work trip."
+msgstr ""
+"На день вистачить на %(simple)s. Це %(percent)s%% суми, яку Фінляндія "
+"дозволяє своїм людям на такий день у відрядженні."
+
+msgid ""
+"It covers food and small costs as Finland allows them to its people on a "
+"work trip."
+msgstr ""
+"Вистачить на їжу й дрібні витрати в межах, які Фінляндія дозволяє своїм "
+"людям у відрядженні."
+
+#, python-format
+msgid ""
+"A simple day costs one person %(simple)s, a day at the work-trip level "
+"%(work_trip)s."
+msgstr ""
+"Простий день коштує одній людині %(simple)s, день на рівні відрядження — "
+"%(work_trip)s."
+
+#, python-format
+msgid "Not counted, because we have no checked price: %(things)s."
+msgstr "Не враховано, бо немає перевіреної ціни: %(things)s."
+
 #, python-format
 msgid "%(days)s and %(people)s"
 msgstr "%(days)s, %(people)s"
@@ -1848,16 +1885,16 @@ msgstr "Не рахуючи відкладених %(aside)s."
 msgid "Your hotel and flights are not counted."
 msgstr "Готель і перельоти не враховано."
 
+#, python-format
+msgid "A day of %(component)s costs %(component_2)s."
+msgstr "День коштує %(component_2)s: %(component)s."
+
 msgid "Is it enough?"
 msgstr "Чи вистачить?"
 
 #, python-format
 msgid "%(component)s for %(component_2)s in %(component_3)s:"
 msgstr "%(component_3)s, %(component)s на %(component_2)s:"
-
-#, python-format
-msgid "A day of %(component)s costs %(component_2)s."
-msgstr "День коштує %(component_2)s: %(component)s."
 
 #, python-format
 msgid "%(note)sEveryday prices, not a promise. Cultural Currency Converter"
@@ -7096,8 +7133,76 @@ msgstr ""
 "Якщо наші правила його не розпізнають, тему вибирає Google Gemini, тому не "
 "пишіть особистих даних. Відповідь він ніколи не складає."
 
-msgid "The four levels for this stay"
-msgstr "Чотири рівні для цієї поїздки"
+msgid "The day line by line"
+msgstr "День по рядках"
+
+#, python-format
+msgid "What one person’s day costs %(in_city)s"
+msgstr "Скільки коштує день однієї людини %(in_city)s"
+
+msgid "The day"
+msgstr "День"
+
+msgid "Simple"
+msgstr "Простий день"
+
+msgid "Work trip"
+msgstr "Відрядження"
+
+msgid "Food"
+msgstr "Їжа"
+
+#, python-format
+msgid "%(burgers)s, or %(allowance)s"
+msgstr "%(burgers)s або %(allowance)s"
+
+msgid "How we work this out"
+msgstr "Як ми це рахуємо"
+
+#, python-format
+msgid ""
+"Each year Finland says how much an employer may pay its people for food and "
+"small costs on a work trip, without tax. For %(year)s it is %(allowance)s a "
+"day here. Hotels and transport are not in it. It is a limit for work trips, "
+"not an average price: many people spend less."
+msgstr ""
+"Щороку Фінляндія визначає, скільки роботодавець може без податку платити "
+"людям на їжу й дрібні витрати у відрядженні. На %(year)s рік для цього місця "
+"це %(allowance)s на день. Житла й дороги в цій сумі немає. Це межа для "
+"відряджень, а не середня ціна: багато хто витрачає менше."
+
+#, python-format
+msgid ""
+"The Big Mac price is for all of %(country)s. The work-trip sum is for this "
+"city."
+msgstr ""
+"Ціна Біг Мака загальна для %(country)s. Сума для відрядження — саме для "
+"цього міста."
+
+#, python-format
+msgid ""
+"The Big Mac price and the work-trip sum are for all of %(country)s, not for "
+"one city."
+msgstr ""
+"Ціна Біг Мака й сума для відрядження загальні для %(country)s, а не для "
+"одного міста."
+
+msgid "This is a rough guide, not financial advice."
+msgstr "Це приблизний орієнтир, а не фінансова порада."
+
+#, python-format
+msgid ""
+"%(pair)s: reference rate of %(date)s, %(source)s. Your bank may use another."
+msgstr ""
+"%(pair)s: довідковий курс за %(date)s, %(source)s. Курс вашого банку може "
+"бути іншим."
+
+#, python-format
+msgid "Double room: %(detail)s"
+msgstr "Двомісний номер: %(detail)s"
+
+msgid "The levels for this stay"
+msgstr "Рівні для цієї поїздки"
 
 msgid "No answer yet"
 msgstr "Відповіді ще немає"
@@ -8508,6 +8613,12 @@ msgstr "Чому така відповідь"
 msgid "You have, for each person and day"
 msgstr "Ви маєте на людину на день"
 
+msgid "A simple day costs"
+msgstr "Простий день коштує"
+
+msgid "A day at the work-trip level"
+msgstr "День на рівні відрядження"
+
 msgid "This day costs one person"
 msgstr "Такий день коштує на одну людину"
 
@@ -8546,18 +8657,13 @@ msgstr "Залиште порожнім, якщо це вже оплачено."
 msgid "One person’s day there"
 msgstr "День однієї людини там"
 
-msgid "The day line by line"
-msgstr "День по рядках"
-
 #, python-format
-msgid "What one person’s day costs %(in_city)s"
-msgstr "Скільки коштує день однієї людини %(in_city)s"
-
-msgid "The day"
-msgstr "День"
-
-msgid "How we work this out"
-msgstr "Як ми це рахуємо"
+msgid ""
+"We have no checked price for %(missing)s %(in_city)s. So we take food as a "
+"whole from the two days above and count the rest one by one."
+msgstr ""
+"Перевіреної ціни %(in_city)s немає: %(missing)s. Тому їжу ми беремо цілою "
+"сумою з двох днів вище, а решту рахуємо окремо."
 
 msgid ""
 "Each price has a lower and a higher end. Below the lower end of your day the "
@@ -8578,17 +8684,6 @@ msgstr ""
 "Поїздка на таксі — це 5 км удень. Пакет основних продуктів — літр молока, "
 "буханець хліба, кілограм рису й 12 яєць. Це приблизний орієнтир, а не "
 "фінансова порада."
-
-#, python-format
-msgid ""
-"%(pair)s: reference rate of %(date)s, %(source)s. Your bank may use another."
-msgstr ""
-"%(pair)s: довідковий курс за %(date)s, %(source)s. Курс вашого банку може "
-"бути іншим."
-
-#, python-format
-msgid "Double room: %(detail)s"
-msgstr "Двомісний номер: %(detail)s"
 
 msgid ""
 "Money around the world: prices, cards, cash and tips · Cultural Currency "
@@ -11876,6 +11971,9 @@ msgstr "і %(travelers)s людей"
 #, python-format
 msgid "for everyday things %(in_city)s. %(note)s"
 msgstr "для повсякденних витрат %(in_city)s. %(note)s"
+
+msgid "Your hotel, flights and shopping are not counted."
+msgstr "Готель, перельоти й покупки не враховано."
 
 #, python-format
 msgid ""

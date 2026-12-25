@@ -133,7 +133,7 @@ The aggregate preserves submitted order and may contain both successful and fail
 - **moderate**: above the high end, up to and including 1.5 times it;
 - **comfortable**: above that. The factor 1.5 is a judgement, not a measurement.
 
-It also gives the whole days the money covers at the high and at the low end. A counted item without a reviewed price gives neither a level nor days. A sum the reader sets aside for a hotel, flights and shopping is taken off first. Days run from 1 to 365 and people from 1 to 20. Nothing is stored: the whole question lives in the address. Under a conversion the starting stay is three days for one person, or one day when the sum does not cover three cheap ones.
+It also gives the whole days the money covers at the high and at the low end. A counted item without a reviewed price gives neither a level nor days; then `apps/exchange/yardsticks.py` compares the stay with two marks (ADR-044): three Big Macs, and the work-trip allowance of `apps/culture/daily_allowance.py`, each with the priced rides, taxis and tickets of the day. A sum on a mark belongs to the higher level. The allowance is in euros and becomes local money at the rate already used, or at one more rate when neither side is the euro. A sum the reader sets aside for a hotel, flights and shopping is taken off first. Days run from 1 to 365 and people from 1 to 20. Nothing is stored: the whole question lives in the address. Under a conversion the starting stay is three days for one person, or one day when the sum does not cover three cheap ones.
 
 ## UsualDay
 

@@ -17,10 +17,14 @@
       {{ word }}: {{ amount }} for {{ stay }} {{ in_city }}
     {% endblocktranslate %}
     <meta property="og:title" content="{{ meta_og_title }}">
-    {% blocktranslate trimmed with day=enough.day cost=enough.cost asvar meta_og_description %}
-      A day of {{ day }} costs {{ cost }}.
-    {% endblocktranslate %}
-    <meta property="og:description" content="{{ meta_og_description }}">
+    {% if enough.marks %}
+      <meta property="og:description" content="{{ enough.marks.basis }}">
+    {% else %}
+      {% blocktranslate trimmed with day=enough.day cost=enough.cost asvar meta_og_description %}
+        A day of {{ day }} costs {{ cost }}.
+      {% endblocktranslate %}
+      <meta property="og:description" content="{{ meta_og_description }}">
+    {% endif %}
   {% endif %}
   <meta property="og:type" content="website">
   {% include "components/media/social_preview_meta.html" %}
@@ -95,19 +99,36 @@
                 {% if enough.have_local %}<small>{{ enough.have_local }}</small>{% endif %}
               </dd>
             </div>
-            <div>
-              <dt>
-                {% if enough.level %}
-                  {% translate "This day costs one person" %}
-                {% else %}
-                  {% translate "The part with checked prices" %}
-                {% endif %}
-              </dt>
-              <dd>
-                {{ enough.cost|default:_("No price yet") }}
-                {% if enough.cost_local %}<small>{{ enough.cost_local }}</small>{% endif %}
-              </dd>
-            </div>
+            {% if enough.marks %}
+              <div>
+                <dt>{% translate "A simple day costs" %}</dt>
+                <dd>
+                  {{ enough.marks.simple.sum }}
+                  {% if enough.marks.simple.local %}<small>{{ enough.marks.simple.local }}</small>{% endif %}
+                </dd>
+              </div>
+              <div>
+                <dt>{% translate "A day at the work-trip level" %}</dt>
+                <dd>
+                  {{ enough.marks.work_trip.sum }}
+                  {% if enough.marks.work_trip.local %}<small>{{ enough.marks.work_trip.local }}</small>{% endif %}
+                </dd>
+              </div>
+            {% else %}
+              <div>
+                <dt>
+                  {% if enough.level %}
+                    {% translate "This day costs one person" %}
+                  {% else %}
+                    {% translate "The part with checked prices" %}
+                  {% endif %}
+                </dt>
+                <dd>
+                  {{ enough.cost|default:_("No price yet") }}
+                  {% if enough.cost_local %}<small>{{ enough.cost_local }}</small>{% endif %}
+                </dd>
+              </div>
+            {% endif %}
           </dl>
           {% travel_notice enough.country_code %}
           {% if enough.scale %}
@@ -183,6 +204,13 @@
           {% endif %}
         </label>
         <h2 class="qa-day__heading">{% translate "One person’s day there" %}</h2>
+        {% if enough.marks %}
+          <p class="qa-enough__food">
+            {% blocktranslate trimmed with missing=enough.missing in_city=enough.city|in_place %}
+              We have no checked price for {{ missing }} {{ in_city }}. So we take food as a whole from the two days above and count the rest one by one.
+            {% endblocktranslate %}
+          </p>
+        {% endif %}
         <div class="qa-day__counters">
           {% for counter in form.counters %}
             {% include "components/exchange/stepper.html" %}
@@ -190,7 +218,9 @@
         </div>
         <button class="qa-primary-button" type="submit">{% translate "Is it enough?" %}</button>
       </form>
-      {% if enough.lines %}
+      {% if enough.marks %}
+        {% include "components/exchange/enough_marks.html" with marks=enough.marks %}
+      {% elif enough.lines %}
         <section class="qa-day__result"
                  aria-label="{% translate 'The day line by line' %}">
           <table class="qa-day__lines">

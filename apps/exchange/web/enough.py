@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from datetime import date
 from decimal import Decimal
 
@@ -14,6 +14,9 @@ from django.views.decorators.http import require_GET
 
 from apps.countries.models import Currency
 from apps.countries.share_picture import draw_share_picture, picture_response
+from apps.culture.daily_allowance import CURRENCY as ALLOWANCE_CURRENCY
+from apps.culture.daily_allowance import DailyAllowance, daily_allowance
+from apps.culture.services import TypicalPriceContext
 from apps.exchange.cache import LatestQuoteGateway
 from apps.exchange.city_prices import (
     PricedCity,
@@ -22,7 +25,7 @@ from apps.exchange.city_prices import (
     priced_cities,
     resolve_city_token,
 )
-from apps.exchange.domain import ConversionRepresentationError, ConversionResult
+from apps.exchange.domain import ConversionRepresentationError, ConversionResult, RateQuote
 from apps.exchange.enough import VISITOR_DAY, EnoughAnswer, is_it_enough
 from apps.exchange.enough_presentation import (
     build_enough_component,
@@ -36,6 +39,7 @@ from apps.exchange.services import quote_conversion
 from apps.exchange.usual_day import DAY_ITEMS
 from apps.exchange.web.common import is_htmx
 from apps.exchange.web.usual_day import other_city, starting_home, stepped
+from apps.exchange.yardsticks import YardAnswer, YardLevel, answer_by_yardsticks
 
 logger = logging.getLogger("cultural_currency.exchange")
 
@@ -70,12 +74,64 @@ def _form_data(request: HttpRequest, cities: dict[str, PricedCity]) -> dict[str,
     return data
 
 
+def _allowance_there(
+    allowance: DailyAllowance,
+    city: PricedCity,
+    quote: RateQuote,
+    gateway_factory: LatestGatewayFactory,
+) -> Decimal | None:
+    """The official daily sum in the money of the place, at the rate already used if it fits."""
+
+    code = city.currency.code
+    if code == ALLOWANCE_CURRENCY:
+        return allowance.amount
+    if quote.base_currency == ALLOWANCE_CURRENCY and quote.quote_currency == code:
+        return allowance.amount * quote.rate
+    try:
+        return quote_conversion(
+            amount=allowance.amount,
+            base_currency=ALLOWANCE_CURRENCY,
+            quote_currency=code,
+            quote_minor_units=city.currency.minor_units,
+            gateway=gateway_factory(),
+        ).output_amount
+    except (FxProviderError, ConversionRepresentationError) as exc:
+        logger.warning("enough_allowance_unavailable", extra={"error_code": exc.__class__.__name__})
+        return None
+
+
+def _by_yardsticks(
+    answer: EnoughAnswer,
+    *,
+    city: PricedCity,
+    prices: Mapping[str, TypicalPriceContext],
+    quote: RateQuote,
+    as_of: date,
+    gateway_factory: LatestGatewayFactory,
+) -> tuple[YardAnswer | None, DailyAllowance | None]:
+    """The second way to answer, for a day with a part that has no checked price."""
+
+    allowance = daily_allowance(city.city.country.iso2, city.city.slug, as_of=as_of)
+    if answer.level is not None or allowance is None:
+        return None, None
+    yard = answer_by_yardsticks(
+        answer.money,
+        days=answer.days,
+        people=answer.people,
+        cost=answer.cost,
+        prices=prices,
+        allowance=_allowance_there(allowance, city, quote, gateway_factory),
+    )
+    return yard, allowance
+
+
 def result_enough(
     result: ConversionResult,
     *,
     destination_country: str,
     destination_city_slug: str,
     as_of: date,
+    gateway_factory: LatestGatewayFactory,
 ) -> dict[str, object] | None:
     """The answer beside a conversion for a short stay, with the rate it already used."""
 
@@ -97,12 +153,29 @@ def result_enough(
             result.output_amount, days=days, people=1, day=VISITOR_DAY, prices=prices
         )
 
+    def marks(one: EnoughAnswer) -> tuple[YardAnswer | None, DailyAllowance | None]:
+        return _by_yardsticks(
+            one,
+            city=city,
+            prices=prices,
+            quote=result.quote,
+            as_of=as_of,
+            gateway_factory=gateway_factory,
+        )
+
     found = answer(STARTING_DAYS)
-    if found.lasts is None:
+    yard, allowance = marks(found)
+    if found.lasts is None and yard is None:
         return None
-    if found.lasts[1] < STARTING_DAYS:
+    too_little = (
+        found.lasts[1] < STARTING_DAYS
+        if found.lasts
+        else yard is not None and yard.level is YardLevel.NOT_ENOUGH
+    )
+    if too_little:
         # A small sum is first asked about a single day.
         found = answer(1)
+        yard, allowance = marks(found)
     return build_enough_component(
         found,
         city=city,
@@ -112,6 +185,8 @@ def result_enough(
         quote=result.quote,
         stale=result.stale,
         prices=prices,
+        yard=yard,
+        allowance=allowance,
     )
 
 
@@ -139,14 +214,23 @@ def _component(
         logger.warning("enough_rate_unavailable", extra={"error_code": exc.__class__.__name__})
         return None
     prices = place_prices(city, as_of=as_of)
+    answer = is_it_enough(
+        conversion.output_amount,
+        days=cleaned["days"],
+        people=cleaned["people"],
+        day=cleaned["day"],
+        prices=prices,
+    )
+    yard, allowance = _by_yardsticks(
+        answer,
+        city=city,
+        prices=prices,
+        quote=conversion.quote,
+        as_of=as_of,
+        gateway_factory=gateway_factory,
+    )
     return build_enough_component(
-        is_it_enough(
-            conversion.output_amount,
-            days=cleaned["days"],
-            people=cleaned["people"],
-            day=cleaned["day"],
-            prices=prices,
-        ),
+        answer,
         city=city,
         home=home,
         amount=amount,
@@ -154,6 +238,8 @@ def _component(
         quote=conversion.quote,
         stale=conversion.stale,
         prices=prices,
+        yard=yard,
+        allowance=allowance,
     )
 
 

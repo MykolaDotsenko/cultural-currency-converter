@@ -25,7 +25,10 @@ THINGS: Mapping[str, tuple[str, str]] = {
         gettext_lazy("Drinks"),
         r"cocktails?|drinks?|alcohol|spritz|whisk(?:e)?y|vodka|a night out|juice|cola|coke|tea",
     ),
-    "water": (gettext_lazy("Water"), r"(?:(?:a )?bottles? of )?(?:mineral |bottled )?(?<!tap )water"),
+    "water": (
+        gettext_lazy("Water"),
+        r"(?:(?:a )?bottles? of )?(?:mineral |bottled )?(?<!tap )water",
+    ),
     "sweets": (
         gettext_lazy("Ice cream and sweets"),
         r"ice ?creams?|gelato|pastr(?:y|ies)|croissants?|cakes?|desserts?|chocolates?|pastel de nata",

@@ -399,6 +399,7 @@ def converter_view(
                         destination_country=destination_country,
                         destination_city_slug=command.destination_city_slug,
                         as_of=money_context.as_of,
+                        gateway_factory=latest_gateway_factory,
                     )
                 except (DatabaseError, DecimalException, ValueError) as exc:
                     logger.warning(

@@ -1,7 +1,7 @@
 {% load i18n %}
-{# The four levels in order. The word and "your money" carry the meaning; colour only repeats it. #}
+{# The levels in order. The word and "your money" carry the meaning; colour only repeats it. #}
 <ol class="qa-enough-scale"
-    aria-label="{% translate 'The four levels for this stay' %}">
+    aria-label="{% translate 'The levels for this stay' %}">
   {% for step in scale %}
     <li {% if step.is_answer %}aria-current="true"{% endif %}>
       <strong>{{ step.word }}</strong>

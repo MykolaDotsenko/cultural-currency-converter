@@ -9,17 +9,20 @@ import pytest
 from django.urls import reverse
 from PIL import Image
 
+from apps.countries.city_positions import _CITY_CENTRES
 from apps.countries.models import Country
+from apps.culture.daily_allowance import daily_allowance
 from apps.culture.models import TypicalPrice, TypicalPriceCategory
 from apps.culture.services import PurchaseEquivalent, TypicalPriceContext
-from apps.exchange.enough import EnoughLevel, enough_level, is_it_enough
+from apps.exchange.enough import DayCost, EnoughLevel, enough_level, is_it_enough
 from apps.exchange.enough_presentation import lasts_text
 from apps.exchange.tests.test_usual_day import (  # noqa: F401
     _assets,
     page,
     priced_places,
 )
-from apps.exchange.usual_day import MoneyRange, UsualDay
+from apps.exchange.usual_day import DAY_ITEMS, MoneyRange, UsualDay
+from apps.exchange.yardsticks import YardLevel, answer_by_yardsticks
 
 
 def _price(category: str, low: str, high: str | None = None) -> TypicalPriceContext:
@@ -147,12 +150,123 @@ def test_money_set_aside_is_not_spent_twice(page):  # noqa: F811
     assert "aside=900" in response.context["enough"]["url"]
 
 
+def _without_big_macs() -> None:
+    TypicalPrice.objects.filter(category=TypicalPriceCategory.BURGER).delete()
+
+
 def test_a_gap_is_named_instead_of_guessed(page):  # noqa: F811
+    _without_big_macs()
     response, text = page("is_it_enough", amount="1000", currency="EUR", there="JP")
 
     assert response.context["enough"]["level"] == ""
     assert "We have no checked price for bags of groceries in Tokyo, so we do not guess." in text
-    assert 'aria-label="The four levels for this stay"' not in text
+    assert 'aria-label="The levels for this stay"' not in text
+
+
+@pytest.mark.parametrize(
+    ("amount", "level", "word"),
+    [
+        # Three Big Macs at 800 yen and two rides at 180 are 2760; 61 euros and two rides at 320
+        # are more than 11 000. A euro is 174.5 yen in the test rates.
+        ("15", "not_enough", "Not enough"),
+        ("17", "simple", "Enough for simple days"),
+        ("60", "simple", "Enough for simple days"),
+        ("70", "work_trip", "Enough"),
+    ],
+)
+def test_two_checked_marks_answer_where_a_price_is_missing(page, amount, level, word):  # noqa: F811
+    response, text = page("is_it_enough", amount=amount, currency="EUR", there="JP", days=1)
+    enough = response.context["enough"]
+
+    assert (enough["level"], enough["word"]) == (level, word)
+    assert enough["marks"]["simple"]["local"].endswith("JPY")
+    assert enough["marks"]["food_work_trip"]["sum"] == "61 EUR"
+    assert [step["is_answer"] for step in enough["scale"]].count(True) == 1
+    assert "3 Big Macs, or 61 EUR" in text
+    assert "It is a limit for work trips, not an average price" in text
+    assert "https://www.vero.fi/" in text
+    assert "We have no checked price for bags of groceries in Tokyo." in text
+    assert "Take it out of the day" not in text
+
+
+def test_marks_use_the_rate_of_the_place_when_the_money_is_not_euros(page):  # noqa: F811
+    response, _ = page("is_it_enough", amount="300", currency="PLN", there="JP", days=1)
+    marks = response.context["enough"]["marks"]
+    # The test provider gives one yen as 1/4.25 of a zloty, and the euro sum its own rate in yen.
+    assert marks["food_work_trip"]["local"] == "10\u00a0600 JPY"
+    assert response.context["enough"]["level"] == "not_enough"
+
+
+def test_a_part_without_a_price_is_left_out_by_name(page):  # noqa: F811
+    TypicalPrice.objects.filter(category=TypicalPriceCategory.TRANSIT).delete()
+    _, text = page("is_it_enough", amount="300", currency="EUR", there="JP")
+    assert "Not counted, because we have no checked price: rides." in text
+
+
+def test_a_day_without_food_is_not_answered_by_food(page):  # noqa: F811
+    response, _ = page("is_it_enough", amount="300", currency="EUR", there="JP", rides="2", taxi=1)
+    assert response.context["enough"]["marks"] is None
+    assert response.context["enough"]["level"] == ""
+
+
+def _cost(*missing: str) -> DayCost:
+    return DayCost(
+        day=UsualDay(coffee=1, rides=2), lines=(), missing=tuple(_ITEMS[key] for key in missing)
+    )
+
+
+_ITEMS = {item.key: item for item in DAY_ITEMS}
+BURGER = {"burger": _price("burger", "5")}
+
+
+@pytest.mark.parametrize(
+    ("money", "expected"),
+    [
+        ("89.99", YardLevel.NOT_ENOUGH),
+        ("90", YardLevel.SIMPLE),
+        ("359.99", YardLevel.SIMPLE),
+        ("360", YardLevel.WORK_TRIP),
+    ],
+)
+def test_each_mark_belongs_to_the_higher_level(money, expected):
+    # Three days for two people: a simple day is 15 and a work-trip day 60.
+    answer = answer_by_yardsticks(
+        Decimal(money),
+        days=3,
+        people=2,
+        cost=_cost("coffee", "rides"),
+        prices=BURGER,
+        allowance=Decimal(60),
+    )
+    assert answer is not None and answer.level is expected
+    assert [item.key for item in answer.left_out] == ["rides"]
+    assert answer.percent_of_work_trip == int(Decimal(money) / 360 * 100)
+
+
+@pytest.mark.parametrize(
+    ("prices", "allowance"), [({}, Decimal(60)), (BURGER, None), (BURGER, Decimal(10))]
+)
+def test_without_both_marks_in_order_there_is_no_answer(prices, allowance):
+    assert (
+        answer_by_yardsticks(
+            Decimal(100),
+            days=1,
+            people=1,
+            cost=_cost("coffee"),
+            prices=prices,
+            allowance=allowance,
+        )
+        is None
+    )
+
+
+def test_every_country_with_a_guide_has_an_allowance_until_its_year_ends():
+    for token in _CITY_CENTRES:
+        country, _, city = token.partition(":")
+        assert daily_allowance(country, city, as_of=date(2027, 12, 31)), token
+        assert daily_allowance(country, city, as_of=date(2028, 1, 1)) is None
+    london = daily_allowance("GB", "london", as_of=date(2027, 1, 1))
+    assert london is not None and (london.amount, london.for_the_city) == (92, True)
 
 
 @pytest.mark.parametrize(
@@ -207,6 +321,7 @@ def test_the_short_answer_replaces_only_itself(page, client):  # noqa: F811
 
 
 def test_a_picture_exists_only_for_an_answer(page):  # noqa: F811
+    _without_big_macs()
     query = {"amount": "500", "currency": "EUR"}
     response, _ = page("is_it_enough_picture", **query, there="PL")
     assert Image.open(BytesIO(response.content)).size == (1200, 630)
@@ -243,6 +358,8 @@ def test_a_conversion_says_nothing_when_a_price_is_missing(page):  # noqa: F811
     TypicalPrice.objects.filter(
         category=TypicalPriceCategory.TRANSIT, country=Country.objects.get(iso2="PL")
     ).delete()
+    _without_big_macs()
+    _without_big_macs()
     response, text = _convert(page, "300")
     assert response.status_code == 200
     assert response.context["enough"] is None

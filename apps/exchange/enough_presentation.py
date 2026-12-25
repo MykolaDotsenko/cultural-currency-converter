@@ -19,14 +19,16 @@ from apps.countries.models import Currency
 from apps.countries.scene_presentation import city_scene_component, country_scene_component
 from apps.countries.share_picture import DEFAULT_INK, SharePicture
 from apps.countries.theme_profiles import country_theme_key, country_theme_profile
+from apps.culture.daily_allowance import DailyAllowance
 from apps.culture.models import TypicalPriceCategory
 from apps.culture.price_list import build_price_groups, price_amounts_text
 from apps.culture.services import TypicalPriceContext
 from apps.exchange.city_prices import PricedCity
 from apps.exchange.domain import RateQuote
 from apps.exchange.enough import MAX_DAYS, EnoughAnswer, EnoughLevel
-from apps.exchange.usual_day import MoneyRange, UsualDay
+from apps.exchange.usual_day import DAY_ITEMS, DayItem, MoneyRange, UsualDay
 from apps.exchange.usual_day_presentation import range_text
+from apps.exchange.yardsticks import SIMPLE_MEALS, YardAnswer, YardLevel
 
 # Stays offered as one tap beside a short answer.
 QUICK_STAYS = (1, 3, 7, 14)
@@ -45,9 +47,54 @@ LEVEL_NOTES: Mapping[EnoughLevel, str] = {
     ),
 }
 
+YARD_WORDS: Mapping[YardLevel, str] = {
+    YardLevel.NOT_ENOUGH: LEVEL_WORDS[EnoughLevel.NOT_ENOUGH],
+    YardLevel.SIMPLE: gettext_lazy("Enough for simple days"),
+    YardLevel.WORK_TRIP: gettext_lazy("Enough"),
+}
+_BURGER = next(item for item in DAY_ITEMS if item.key == "burger")
+
 
 def level_text(level: EnoughLevel | None) -> str:
     return LEVEL_WORDS[level] if level is not None else ""
+
+
+def _simple_day_text(yard: YardAnswer, day: UsualDay) -> str:
+    """The lower mark in words, such as "3 Big Macs and 2 rides"."""
+
+    besides = [item.text(day.count(item)) for item, _price, _cost in yard.counted]
+    return join_words([_BURGER.text(SIMPLE_MEALS), *besides])
+
+
+def yard_note(yard: YardAnswer, day: UsualDay) -> str:
+    simple = _simple_day_text(yard, day)
+    match yard.level:
+        case YardLevel.NOT_ENOUGH:
+            return _("Even %(simple)s a day cost more.") % {"simple": simple}
+        case YardLevel.SIMPLE:
+            return _(
+                "It covers %(simple)s a day. That is %(percent)s%% of what Finland allows its "
+                "people for food and small costs on such a day of a work trip."
+            ) % {"simple": simple, "percent": yard.percent_of_work_trip}
+        case _:
+            return _(
+                "It covers food and small costs as Finland allows them to its people "
+                "on a work trip."
+            )
+
+
+def yard_basis(simple: str, work_trip: str) -> str:
+    return _(
+        "A simple day costs one person %(simple)s, a day at the work-trip level %(work_trip)s."
+    ) % {"simple": simple, "work_trip": work_trip}
+
+
+def left_out_text(items: tuple[DayItem, ...]) -> str:
+    if not items:
+        return ""
+    return _("Not counted, because we have no checked price: %(things)s.") % {
+        "things": join_words([item.many for item in items])
+    }
 
 
 def stay_text(answer: EnoughAnswer) -> str:
@@ -150,6 +197,28 @@ def _scale(answer: EnoughAnswer, money: Currency, rate: Decimal) -> list[dict[st
     ]
 
 
+def _yard_scale(yard: YardAnswer, money: Currency, rate: Decimal) -> list[dict[str, object]]:
+    def limit(level: YardLevel) -> str:
+        amount = yard.total_for(level) / rate
+        return range_text(MoneyRange(amount, amount), money.code, minor_units=money.minor_units)
+
+    simple, work_trip = limit(YardLevel.SIMPLE), limit(YardLevel.WORK_TRIP)
+    spans = {
+        YardLevel.NOT_ENOUGH: _("below %(tight)s") % {"tight": simple},
+        YardLevel.SIMPLE: _("from %(tight)s") % {"tight": simple},
+        YardLevel.WORK_TRIP: _("from %(tight)s") % {"tight": work_trip},
+    }
+    return [
+        {
+            "level": level.value,
+            "word": YARD_WORDS[level],
+            "span": span,
+            "is_answer": level is yard.level,
+        }
+        for level, span in spans.items()
+    ]
+
+
 def build_enough_component(
     answer: EnoughAnswer,
     *,
@@ -160,6 +229,8 @@ def build_enough_component(
     quote: RateQuote,
     stale: bool,
     prices: Mapping[str, TypicalPriceContext],
+    yard: YardAnswer | None = None,
+    allowance: DailyAllowance | None = None,
 ) -> dict[str, object]:
     there = city.currency
     same_money = home.code == there.code
@@ -186,7 +257,45 @@ def build_enough_component(
         "day": answer.cost.day,
     }
     url = enough_url(**link)
+    level = answer.level.value if answer.level else ""
+    word, note = level_text(answer.level), LEVEL_NOTES[answer.level] if answer.level else ""
+    scale = _scale(answer, home, rate) if answer.level else []
+    listed = [price for _item, price, _line in answer.cost.lines]
+    marks: dict[str, object] | None = None
+    if yard is not None and allowance is not None:
+        level, word = yard.level.value, YARD_WORDS[yard.level]
+        note = yard_note(yard, answer.cost.day)
+        scale = _yard_scale(yard, home, rate)
+        listed = [yard.burger, *(price for _item, price, _line in yard.counted)]
+
+        def one(value: Decimal) -> dict[str, str]:
+            return dict(zip(("sum", "local"), both(MoneyRange(value, value)), strict=True))
+
+        marks = {
+            "simple": one(yard.simple),
+            "work_trip": one(yard.work_trip),
+            "basis": yard_basis(one(yard.simple)["sum"], one(yard.work_trip)["sum"]),
+            "food_simple": one(yard.burger.amount_low * SIMPLE_MEALS),
+            "food_work_trip": one(yard.allowance),
+            "burgers": _BURGER.text(SIMPLE_MEALS),
+            "lines": [
+                {
+                    "label": item.text(answer.cost.day.count(item)),
+                    "simple": one(line.low),
+                    "work_trip": one(line.high),
+                }
+                for item, _price, line in yard.counted
+            ],
+            "left_out": left_out_text(yard.left_out),
+            "allowance": f"{plain_amount(allowance.amount)} EUR",
+            "year": str(allowance.year),
+            "for_the_city": allowance.for_the_city,
+            "source_name": allowance.source_name,
+            "source_url": allowance.source_url,
+        }
     return {
+        "marks": marks,
+        "country": country.name,
         "stays": [
             {
                 "days": days,
@@ -196,9 +305,9 @@ def build_enough_component(
             }
             for days in sorted({*QUICK_STAYS, answer.days})
         ],
-        "level": answer.level.value if answer.level else "",
-        "word": level_text(answer.level),
-        "note": LEVEL_NOTES[answer.level] if answer.level else "",
+        "level": level,
+        "word": word,
+        "note": note,
         "stay": stay_text(answer),
         "people": answer.people,
         "city": city.city.name,
@@ -214,7 +323,7 @@ def build_enough_component(
         "cost": cost,
         "cost_local": cost_local,
         "lasts": lasts_text(answer),
-        "scale": _scale(answer, home, rate) if answer.level else [],
+        "scale": scale,
         "day": day_items_text(answer.cost.day),
         "lines": [
             {
@@ -235,7 +344,7 @@ def build_enough_component(
         }
         if room is not None
         else None,
-        "price_groups": build_price_groups([price for _item, price, _line in answer.cost.lines]),
+        "price_groups": build_price_groups(listed),
         "rate": None
         if same_money
         else {
@@ -259,6 +368,13 @@ def build_enough_picture(component: dict[str, object]) -> SharePicture:
         if aside
         else _("Your hotel and flights are not counted.")
     )
+    marks = component["marks"]
+    basis = (
+        str(marks["basis"])
+        if isinstance(marks, dict)
+        else _("A day of %(component)s costs %(component_2)s.")
+        % {"component": component["day"], "component_2": component["cost"]}
+    )
     return SharePicture(
         kicker=_("Is it enough?"),
         title=_("%(component)s for %(component_2)s in %(component_3)s:")
@@ -269,8 +385,7 @@ def build_enough_picture(component: dict[str, object]) -> SharePicture:
         },
         figure=str(component["word"]),
         lines=(
-            _("A day of %(component)s costs %(component_2)s.")
-            % {"component": component["day"], "component_2": component["cost"]},
+            basis,
             covers,
         ),
         footnote=_("%(note)sEveryday prices, not a promise. Cultural Currency Converter")

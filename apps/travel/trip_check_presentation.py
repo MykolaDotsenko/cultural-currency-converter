@@ -17,19 +17,25 @@ from apps.common.counts import join_words, local_prices_text, starts_text
 from apps.common.data_text import local_text
 from apps.common.number_text import group_thousands
 from apps.countries.theme_profiles import country_theme_key
+from apps.culture.daily_allowance import CURRENCY as ALLOWANCE_CURRENCY
+from apps.culture.daily_allowance import daily_allowance
 from apps.culture.models import CulturalProfile
 from apps.culture.price_list import build_price_groups
 from apps.culture.provenance import is_valid_provenance_url
-from apps.exchange.city_prices import city_for_country, place_prices, priced_cities
+from apps.exchange.city_prices import PricedCity, city_for_country, place_prices, priced_cities
 from apps.exchange.enough import VISITOR_DAY, is_it_enough
 from apps.exchange.enough_presentation import (
     LEVEL_NOTES,
+    YARD_WORDS,
     day_items_text,
     enough_url,
     level_text,
+    yard_basis,
+    yard_note,
 )
 from apps.exchange.usual_day import MoneyRange
 from apps.exchange.usual_day_presentation import range_text
+from apps.exchange.yardsticks import answer_by_yardsticks
 from apps.travel.models import SavedScenario, SavedScenarioKind
 from apps.travel.offline_snapshot import build_offline_snapshot_revision
 from apps.travel.scenario_schedule import TripSchedule, TripScheduleState, evaluate_trip_schedule
@@ -72,7 +78,27 @@ def _span(low: Decimal, high: Decimal | None, code: str, minor_units: int) -> st
     return f"{first} {code}" if first == last else f"{first}\u2013{last} {code}"
 
 
-def _enough(scenario: SavedScenario, day: DayMoney | None, *, as_of: date) -> Component | None:
+def _allowance_there(
+    scenario: SavedScenario, city: PricedCity, rate: RateReview | None, *, as_of: date
+) -> Decimal | None:
+    """The official daily sum, only when this trip already holds the rate it needs."""
+
+    allowance = daily_allowance(city.city.country.iso2, city.city.slug, as_of=as_of)
+    if allowance is None:
+        return None
+    if scenario.destination_currency.code == ALLOWANCE_CURRENCY:
+        return allowance.amount
+    if scenario.source_currency.code != ALLOWANCE_CURRENCY or rate is None:
+        return None
+    latest = rate.latest
+    if not latest.input_amount or not latest.output_amount:
+        return None
+    return allowance.amount * latest.output_amount / latest.input_amount
+
+
+def _enough(
+    scenario: SavedScenario, day: DayMoney | None, rate: RateReview | None, *, as_of: date
+) -> Component | None:
     """Whether the money left covers a visitor's day in the city of the trip."""
 
     country, there = scenario.destination_country, scenario.destination_currency
@@ -94,12 +120,36 @@ def _enough(scenario: SavedScenario, day: DayMoney | None, *, as_of: date) -> Co
         day=VISITOR_DAY,
         prices=prices,
     )
-    if answer.level is None:
-        return None
+    found: Component
+    if answer.level is not None:
+        found = {
+            "level": answer.level.value,
+            "word": level_text(answer.level),
+            "note": LEVEL_NOTES[answer.level],
+        }
+    else:
+        yard = answer_by_yardsticks(
+            day.total,
+            days=day.days,
+            people=day.travelers,
+            cost=answer.cost,
+            prices=prices,
+            allowance=_allowance_there(scenario, city, rate, as_of=as_of),
+        )
+        if yard is None:
+            return None
+        simple, work_trip = (
+            range_text(MoneyRange(mark, mark), there.code, minor_units=there.minor_units)
+            for mark in (yard.simple, yard.work_trip)
+        )
+        found = {
+            "level": yard.level.value,
+            "word": YARD_WORDS[yard.level],
+            "note": yard_note(yard, VISITOR_DAY),
+            "basis": yard_basis(simple, work_trip),
+        }
     return {
-        "level": answer.level.value,
-        "word": level_text(answer.level),
-        "note": LEVEL_NOTES[answer.level],
+        **found,
         "city": city.city.name,
         "day": day_items_text(VISITOR_DAY),
         "cost": range_text(answer.cost.total, there.code, minor_units=there.minor_units),
@@ -312,7 +362,9 @@ def build_trip_check(
         ),
     )
 
-    enough = part(_("whether the money is enough"), lambda: _enough(scenario, day, as_of=as_of))
+    enough = part(
+        _("whether the money is enough"), lambda: _enough(scenario, day, rate, as_of=as_of)
+    )
 
     exchanged_rate = None if same_currency else rate
     changes: list[Component] = []

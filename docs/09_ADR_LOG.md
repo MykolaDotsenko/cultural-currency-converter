@@ -629,6 +629,29 @@ Four topics were added because people ask them and we have a source: average pay
 
 **Revisit when:** measured use shows which gaps people meet most.
 
+## ADR-044 — Two checked marks answer "Is it enough?" where meals have no price
+
+**Status:** active; changes one rule of ADR-030
+
+ADR-030 gives no level when a part of the day has no reviewed price. After ADR-034 that left 39 of 47 cities without an answer, among them every city in Europe, although this is the question people ask most.
+
+**Decision:** when the visible day cannot be priced in full, the sum is compared with two marks instead:
+
+- **a simple day:** three Big Macs, a price we have checked in every country;
+- **a day at the work-trip level:** what the Finnish Tax Administration lets an employer pay without tax for food and small costs on a work trip there. It covers every country with one definition, is renewed each year and leaves out hotels and transport.
+
+The rides, taxis and tickets of the reader's own day are added to both. The answer is then "Not enough", "Enough for simple days" with the share of the upper mark, or "Enough". What has no checked price is named and left out. `apps/exchange/yardsticks.py` holds the rule and `apps/culture/daily_allowance.py` the figures.
+
+**What stays:** a day with a price for every part still gets the four levels of ADR-030. A day without food gets no level from these marks. The page names the source, says that the upper mark is a limit and not an average price, and that both sums hold for a country unless the source has one for the city.
+
+**Terms:** the allowances are a decision of a public authority. Section 9 of the Finnish Copyright Act (404/1961) leaves such decisions, and their official translations, without copyright.
+
+**What this costs:** the space between the marks is wide, so the share of the upper mark says more than the word. Three Big Macs are a measure and not advice about food. The figures end with their year: without the decision for 2028 the marks disappear on 1 January 2028 and the page names the gap again.
+
+**Rejected:** the daily rates of the European Commission, one sum for hotel, food and transport; the overseas rates of the British tax office, unchanged since 2020; the German rates, because their site refuses automated reading; an average guessed from a burger.
+
+**Revisit when:** a meal price with open terms exists for most cities.
+
 ## Adding/changing a decision
 
 Create or update an ADR when a change affects a durable project-wide choice.

@@ -4294,6 +4294,17 @@ async function assertEnoughFlow(page, consoleErrors) {
   );
   await assertAxe(page, "enough/changed");
 
+  // Where meals have no checked price, two checked marks answer instead.
+  await page.locator("[name=there]").selectOption("DE:berlin");
+  await answer.getByText("in Berlin").waitFor();
+  await page.getByText("3 Big Macs, or 80 EUR").waitFor();
+  assert(
+    (await page.locator(".qa-enough-scale > li").count()) === 3,
+    "enough: the two marks do not give three levels",
+  );
+  await waitForSettledPage(page);
+  await assertAxe(page, "enough/two-marks");
+
   // A mistake is named in place of the old answer. The browser reports the 422 as an error.
   await page.locator("[name=amount]").fill("a lot");
   await page.locator("[name=amount]").press("Tab");
