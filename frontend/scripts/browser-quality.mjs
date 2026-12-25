@@ -4640,6 +4640,27 @@ async function assertUkrainianConverterFlow(page) {
   if (BROWSER_ENGINE === "chromium") await assertLanguageOutlivesTheWorker();
 }
 
+/** Nobody asked for the copy, so a copy that did not arrive, or a page left meanwhile, says nothing. */
+async function assertLostPocketCopyIsQuiet() {
+  const context = await browser.newContext({ serviceWorkers: "block" });
+  try {
+    const page = await context.newPage();
+    await page.route(/pocket-copies/, (route) => route.abort());
+    const lost = page.waitForEvent("requestfailed", (request) =>
+      request.url().includes("pocket-copies"),
+    );
+    await page.goto(`${BASE_URL}/city/JP/tokyo/`);
+    await lost;
+    await page.waitForTimeout(300);
+    assert(
+      (await page.locator("#page-notice").count()) === 0,
+      "pocket-guide: a lost copy in the background interrupts the person",
+    );
+  } finally {
+    await context.close();
+  }
+}
+
 /** A place that was looked at opens without a connection, and so does a conversion into its money. */
 async function assertPocketGuides() {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -6005,7 +6026,7 @@ try {
         viewport.name === "mobile-390" &&
         BROWSER_ENGINE === "chromium"
       ) {
-        await assertPocketGuides();
+        await Promise.all([assertPocketGuides(), assertLostPocketCopyIsQuiet()]);
       }
 
       if (viewport.name === "mobile-390") {
