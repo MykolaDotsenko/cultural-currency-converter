@@ -83,6 +83,16 @@
     {{ form.destination_city_slug }}
     {# Enter in the sum presses the first button of a form, and that must not be the swap. #}
     <button type="submit" hidden></button>
+    {# Today and then are two questions, so they are the two doors of the converter. #}
+    <fieldset class="qa-rate-date">
+      <legend class="qa-visually-hidden">{% translate "Rate date" %}</legend>
+      {% for option in form.rate_mode %}
+        <label class="qa-rate-date__choice">
+          {{ option.tag }}
+          <span>{{ option.choice_label }}</span>
+        </label>
+      {% endfor %}
+    </fieldset>
     <div class="qa-workspace__pair">
       <section class="qa-workspace__context qa-workspace__context--source"
                {% if source.theme %}data-country-theme="{{ source.theme }}"{% endif %}
@@ -90,6 +100,7 @@
                data-scene-country="{{ source.country_code }}"
                aria-labelledby="current-source-title">
         <div class="qa-country-plate">
+          {% include "components/converter/plate_mark.html" with side="source" code=source.currency_code %}
           <p class="qa-workspace__role"
              id="current-source-title">{% translate "Source" context "where the money comes from" %}</p>
           <div class="qa-selection-fallback"
@@ -205,6 +216,7 @@
                data-scene-country="{{ destination.country_code }}"
                aria-labelledby="current-destination-title">
         <div class="qa-country-plate">
+          {% include "components/converter/plate_mark.html" with side="destination" code=destination.currency_code %}
           <p class="qa-workspace__role"
              id="current-destination-title">{% translate "Destination" %}</p>
           <div class="qa-selection-fallback"
@@ -279,91 +291,80 @@
       </section>
     </div>
     {% include "components/converter/live_line.html" %}
-    <fieldset class="qa-rate-date">
-      <legend class="qa-field__label">{% translate "Rate date" %}</legend>
-      <div class="qa-rate-date__choices">
-        {% for option in form.rate_mode %}
-          <label class="qa-rate-date__choice">
-            {{ option.tag }}
-            <span>{{ option.choice_label }}</span>
-          </label>
-        {% endfor %}
-      </div>
-      <div class="qa-past" data-historical-date-field>
-        {# Without scripts only the exact day is here. The slider needs them, so they open it. #}
-        <div class="qa-past__years" data-past-years hidden>
-          <svg class="qa-past__line"
-               viewBox="0 0 300 56"
-               preserveAspectRatio="none"
-               aria-hidden="true"
-               focusable="false">
-            <polyline points="" vector-effect="non-scaling-stroke" />
-            <line y1="0" y2="56" vector-effect="non-scaling-stroke" />
-          </svg>
-          <div class="qa-rates-slider">
-            <input id="past-year-slider"
-                   type="range"
-                   name="year"
-                   min="1960"
-                   max="2025"
-                   value="{{ past_start_year }}"
-                   step="1"
-                   autocomplete="off"
-                   disabled>
-            <p>
-              <label for="past-year-slider">{% translate "Year" %}</label>
-              <button type="button"
-                      data-past-step="-1"
-                      aria-label="{% translate 'One year earlier' %}">
-                <span aria-hidden="true">−</span>
-              </button>
-              <output for="past-year-slider"
-                      aria-live="off"
-                      data-past-year>{{ past_start_year }}</output>
-              <button type="button"
-                      data-past-step="1"
-                      aria-label="{% translate 'One year later' %}">
-                <span aria-hidden="true">+</span>
-              </button>
-            </p>
-          </div>
+    <div class="qa-past" data-historical-date-field>
+      {# Without scripts only the exact day is here. The slider needs them, so they open it. #}
+      <div class="qa-past__years" data-past-years hidden>
+        <svg class="qa-past__line"
+             viewBox="0 0 300 56"
+             preserveAspectRatio="none"
+             aria-hidden="true"
+             focusable="false">
+          <polyline points="" vector-effect="non-scaling-stroke" />
+          <line y1="0" y2="56" vector-effect="non-scaling-stroke" />
+        </svg>
+        <div class="qa-rates-slider">
+          <input id="past-year-slider"
+                 type="range"
+                 name="year"
+                 min="1960"
+                 max="2025"
+                 value="{{ past_start_year }}"
+                 step="1"
+                 autocomplete="off"
+                 disabled>
+          <p>
+            <label for="past-year-slider">{% translate "Year" %}</label>
+            <button type="button"
+                    data-past-step="-1"
+                    aria-label="{% translate 'One year earlier' %}">
+              <span aria-hidden="true">−</span>
+            </button>
+            <output for="past-year-slider"
+                    aria-live="off"
+                    data-past-year>{{ past_start_year }}</output>
+            <button type="button"
+                    data-past-step="1"
+                    aria-label="{% translate 'One year later' %}">
+              <span aria-hidden="true">+</span>
+            </button>
+          </p>
         </div>
-        {% include "components/converter/past_year.html" %}
-        <details class="qa-past__day" data-exact-day open>
-          <summary>{% translate "Need an exact day?" %}</summary>
-          <div class="qa-field{% if form.requested_date.errors %} qa-field--error{% endif %}">
-            <label class="qa-field__label"
-                   for="{{ form.requested_date.id_for_label }}">{% translate "Which day" %}</label>
-            {{ form.requested_date }}
-            {% if form.requested_date.errors %}
-              <p class="qa-field__message qa-field__message--error"
-                 id="requested_date-error">{{ form.requested_date.errors.0 }}</p>
-            {% else %}
-              <p class="qa-field__message" id="requested-date-hint">
-                {% if rates_since %}
-                  {{ rates_since }}
-                {% else %}
-                  {% translate "Any past day." %}
-                {% endif %}
-              </p>
-            {% endif %}
-            <div data-years-ago hidden>
-              <p class="qa-field__message"
-                 id="years-ago-label">{% translate "Or today’s date in another year:" %}</p>
-              <div class="qa-result-actions"
-                   role="group"
-                   aria-labelledby="years-ago-label">
-                {% for jump in form.past_days %}
-                  <button class="qa-secondary-button"
-                          type="button"
-                          value="{{ jump.day }}">{{ jump.year }}</button>
-                {% endfor %}
-              </div>
+      </div>
+      {% include "components/converter/past_year.html" %}
+      <details class="qa-past__day" data-exact-day open>
+        <summary>{% translate "Need an exact day?" %}</summary>
+        <div class="qa-field{% if form.requested_date.errors %} qa-field--error{% endif %}">
+          <label class="qa-field__label"
+                 for="{{ form.requested_date.id_for_label }}">{% translate "Which day" %}</label>
+          {{ form.requested_date }}
+          {% if form.requested_date.errors %}
+            <p class="qa-field__message qa-field__message--error"
+               id="requested_date-error">{{ form.requested_date.errors.0 }}</p>
+          {% else %}
+            <p class="qa-field__message" id="requested-date-hint">
+              {% if rates_since %}
+                {{ rates_since }}
+              {% else %}
+                {% translate "Any past day." %}
+              {% endif %}
+            </p>
+          {% endif %}
+          <div data-years-ago hidden>
+            <p class="qa-field__message"
+               id="years-ago-label">{% translate "Or today’s date in another year:" %}</p>
+            <div class="qa-result-actions"
+                 role="group"
+                 aria-labelledby="years-ago-label">
+              {% for jump in form.past_days %}
+                <button class="qa-secondary-button"
+                        type="button"
+                        value="{{ jump.day }}">{{ jump.year }}</button>
+              {% endfor %}
             </div>
           </div>
-        </details>
-      </div>
-    </fieldset>
+        </div>
+      </details>
+    </div>
     {% if historical_currency_suggestions %}
       <div class="qa-historical-suggestions"
            aria-label="{% translate 'Historical currency suggestions' %}">

@@ -33,7 +33,7 @@ from apps.culture.rates_through_time_presentation import rates_url, what_it_boug
 from apps.culture.time_machine import number_text, rounded
 from apps.culture.time_machine_presentation import streets_over_years
 from apps.exchange.forms import parse_amount_text
-from apps.exchange.web.live_rate import chosen_places, rate_line, remember_pair
+from apps.exchange.web.live_rate import chosen_places, new_marks, rate_line, remember_pair
 from apps.exchange.web.old_money import first_day_text, money_then_text
 
 # The slider opens here: far enough to surprise, near enough that most people remember it.
@@ -192,7 +192,11 @@ def past_year_view(request: HttpRequest) -> HttpResponse:
             there,
             int(asked) if asked.isdecimal() and len(asked) == 4 else 0,
         )
-    response = render(request, "components/converter/past_year.html", {"past": past})
+    response = render(
+        request,
+        "components/converter/past_year.html",
+        {"past": past, "codes": new_marks(request, chosen)},
+    )
     response["Cache-Control"] = "private, no-store"
     if base is not None and there is not None and base.is_active and there.is_active:
         remember_pair(request, response, chosen)

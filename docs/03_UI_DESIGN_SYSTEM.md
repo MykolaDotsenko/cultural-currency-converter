@@ -218,6 +218,7 @@ Shipped motion lives in `frontend/src/styles/motion.css` and `tradePlaces()` in 
 - a new result settles into place, and the rows that explain it follow 60 ms apart (380 ms each);
 - the country picker, the culture story and the answer to a guess arrive with the same settle;
 - "copied" and "saved" messages use it too.
+- in the converter a new mark is engraved and catches the light once, today and then dissolve into each other, the marks turn with the years of the slider, the line of years draws itself, and a new photograph settles from slightly larger (ADR-051).
 
 One gesture, a fade with a rise of about 10 px, serves all of them. Content is complete and focusable before it starts, and nothing moves on scroll, with one exception.
 
@@ -303,9 +304,10 @@ The serif is self-hosted and preloaded. Its fallback has matching metrics, so th
 
 - Each currency has its own rosette of fine lines, drawn only from the letters of its ISO code. It borrows the craft of banknote engraving and never copies a real note, emblem or flag.
 - The result sits on one dark plate in the ink of the destination country (`note_hex` in `apps/countries/theme_profiles.py`). Every text colour on it keeps at least 7:1.
-- One plate per answer: one on a conversion result, and one for each place on Compare. The rosette may repeat as a faint watermark in a guide header and on a shared card. It is not a background pattern for other surfaces.
+- One plate per answer: one on a conversion result, and one for each place on Compare. The rosette may repeat as a faint watermark in a guide header, on a shared card and on the two plates of the converter. It is not a background pattern for other surfaces.
 - Saved sums and names use the display serif, like the answers they came from. Section notes use everyday words: no storage terms, record counts or ownership labels.
 - The rosette turns into place once when an answer arrives. It stays still under reduced motion and is hidden in forced colours.
+- In the converter each of the two plates carries the rosette of its own money as a watermark, with the sum in the ink of its country and a band of that ink along the top (ADR-051). The mark comes again only when the money changes.
 
 The free-tier Gemini runtime explanation remains part of the product. Premium visual direction does not imply paid AI infrastructure.
 

@@ -17,10 +17,6 @@
   padding-block-start: clamp(1rem, 2.5vw, 2rem);
 }
 
-.qa-workspace {
-  container-type: inline-size;
-}
-
 .qa-workspace__stage {
   --stage-pad: min(clamp(1.15rem, 4cqi, 2.25rem), 7vw);
   display: grid;
@@ -35,13 +31,12 @@
   box-shadow: var(--qa-shadow-premium);
 }
 
-/* The two countries are the top of the card, from edge to edge. */
+/* The two countries run from edge to edge, under the two doors of the card. */
 .qa-workspace__pair {
   position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: calc(-1 * var(--stage-pad));
-  margin-block-end: 0;
+  margin-inline: calc(-1 * var(--stage-pad));
 }
 
 .qa-workspace__context {
@@ -164,14 +159,46 @@
   display: none;
 }
 
+/* A plate is a banknote of its country: paper, one ink, a foil edge and the engraved mark of
+   the currency. */
 .qa-country-plate {
+  --ink: light-dark(
+    var(--qa-note, var(--color-brand)),
+    color-mix(in srgb, var(--qa-note, #173f36) 28%, #f2ede1)
+  );
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--qa-space-1);
   padding: min(var(--qa-space-3), 5vw);
-  border-block-end: 0.1875rem solid var(--qa-context-accent);
+  border-block-start: 0.25rem solid var(--ink);
   border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--qa-context-soft) 45%, var(--color-surface));
+}
+
+/* The mark covers its plate, so that the light it catches can cross all of it. */
+.qa-plate-mark {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.qa-engraving--plate {
+  inset-block-end: -4.25rem;
+  inset-inline-end: -4.25rem;
+  inline-size: 12rem;
+  block-size: 12rem;
+  color: var(--ink);
+  opacity: 0.22;
+}
+
+/* The mark turns with the years, like the dial of a safe. */
+[data-past="year"] .qa-engraving--plate {
+  rotate: calc(var(--turn, 0) * 1deg);
 }
 
 .qa-shell .qa-country-plate .qa-workspace__role {
@@ -236,7 +263,6 @@
   border-block-end: 0.125rem solid transparent;
   color: var(--color-ink);
   line-height: 1.5;
-  transition: opacity var(--qa-duration-fast) var(--qa-ease-standard);
 }
 
 .qa-live-sum:has(input) {
@@ -248,8 +274,9 @@
   box-shadow: 0 0.125rem 0 var(--color-focus);
 }
 
-.qa-live-sum--old {
-  opacity: 0.38;
+/* An answer for the sum before this one loses its ink, and stays readable. */
+.qa-live-sum--old > .qa-live-sum__figure {
+  color: var(--color-muted);
 }
 
 .qa-live-sum.qa-field--error {
@@ -259,7 +286,8 @@
 .qa-live-sum__input,
 .qa-live-sum__figure {
   min-inline-size: 0;
-  font-size: min(clamp(1.95rem, 4.4cqi, 2.9rem), 9.5vw);
+  color: var(--ink);
+  font-size: min(clamp(2.1rem, 5.6cqi, 3.9rem), 11.5vw);
   font-variant-numeric: lining-nums tabular-nums;
   font-weight: 460;
   letter-spacing: -0.025em;
@@ -273,7 +301,6 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: inherit;
 }
 
 .qa-live-sum__figure {
@@ -281,11 +308,11 @@
 }
 
 .qa-live-sum > [data-sum="long"] {
-  font-size: min(clamp(1.4rem, 3.4cqi, 2.3rem), 7.5vw);
+  font-size: min(clamp(1.4rem, 4.2cqi, 3rem), 8.4vw);
 }
 
 .qa-live-sum > [data-sum="very-long"] {
-  font-size: min(clamp(1rem, 2.6cqi, 1.75rem), 5vw);
+  font-size: min(clamp(1rem, 2.9cqi, 2.1rem), 5.8vw);
 }
 
 .qa-live-sum__sign,
@@ -297,6 +324,14 @@
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.06em;
+  line-height: 1.5;
+}
+
+/* The code stands in the corner of its plate, as a denomination does on a banknote. */
+.qa-country-plate .qa-live-sum__code {
+  position: absolute;
+  inset-block-start: min(var(--qa-space-3), 5vw);
+  inset-inline-end: min(var(--qa-space-3), 5vw);
 }
 
 .qa-live-line {
@@ -313,6 +348,12 @@
   gap: 0 var(--qa-space-4);
   align-items: baseline;
   font-variant-numeric: lining-nums tabular-nums;
+}
+
+.qa-live-line__rate strong {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 520;
 }
 
 .qa-live-line__rate span,
@@ -343,42 +384,50 @@
   visibility: hidden;
 }
 
+/* Today and then: two doors, in the two colours of the promise above them. */
 .qa-rate-date {
-  display: grid;
+  display: flex;
   min-inline-size: 0;
-  gap: var(--qa-space-3);
-  margin: 0;
+  gap: var(--qa-space-6);
+  margin: calc(-0.4 * var(--stage-pad)) 0 0;
   padding: 0;
   border: 0;
 }
 
-.qa-rate-date__choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--qa-space-5);
-}
-
 .qa-rate-date__choice {
+  position: relative;
   display: inline-flex;
-  min-inline-size: 0;
   min-block-size: 2.75rem;
   align-items: center;
-  gap: var(--qa-space-2);
+  border-block-end: 0.1875rem solid transparent;
   color: var(--color-muted);
-  font-size: min(0.92rem, 6vw);
-  font-weight: 570;
-  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: min(clamp(1.4rem, 3.6cqi, 1.8rem), 8vw);
 }
 
-.qa-rate-date__choice span {
-  min-inline-size: 0;
-  overflow-wrap: anywhere;
+.qa-rate-date__choice:has(:checked) {
+  border-block-end-color: var(--color-brand);
+  color: var(--color-ink);
 }
 
+.qa-rate-date__choice:last-child:has(:checked) {
+  border-block-end-color: var(--qa-accent-metal);
+}
+
+.qa-rate-date__choice:has(:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* The whole word is the control. */
 .qa-rate-date__choice input {
-  flex: 0 0 auto;
-  inline-size: 1.125rem;
-  block-size: 1.125rem;
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
 }
 
 .qa-country-preview {
@@ -467,13 +516,13 @@
     grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  .qa-workspace__stage > :not(.qa-rate-date, .qa-workspace__action),
-  [data-past="year"] > .qa-rate-date {
+  .qa-workspace__stage > :not(.qa-live-line, .qa-workspace__action),
+  :is([data-past="year"], [data-past="day"]) > .qa-live-line {
     grid-column: 1 / -1;
   }
 
   .qa-workspace__context {
-    min-block-size: clamp(21rem, 44vh, 30rem);
+    min-block-size: clamp(18.5rem, 38vh, 27rem);
     padding: var(--qa-space-5);
   }
 
@@ -481,25 +530,36 @@
     inset-block-start: 38%;
   }
 
+  /* A wide plate has the proportions of a banknote: the place on the left, the sum beside it. */
   .qa-country-plate {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+    column-gap: var(--qa-space-5);
     padding: var(--qa-space-3) var(--qa-space-4);
   }
 
-  .qa-live-line > .qa-live-today {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 0 var(--qa-space-5);
+  .qa-country-plate > * {
+    grid-column: 1;
   }
 
-  .qa-live-line {
-    min-block-size: 0;
-  }
-
-  .qa-workspace__action {
+  .qa-country-plate > .qa-live-sum {
+    grid-area: 1 / 2 / span 4;
     align-self: end;
-    justify-items: end;
+  }
+
+  .qa-country-plate > .qa-field__message {
+    grid-column: 1 / -1;
+  }
+
+  /* Room for the rate and its day, so their arrival moves nothing below. */
+  .qa-live-line {
+    min-block-size: 3.5rem;
+  }
+
+  /* The note about a rate on its way stands beside the button, not above it. */
+  .qa-workspace__action {
+    display: flex;
+    align-items: center;
+    align-self: center;
   }
 
   .qa-country-scene__caption {
@@ -510,11 +570,39 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .qa-country-scene__image {
-    transition: opacity 420ms var(--qa-ease-enter);
+    transition:
+      opacity 420ms var(--qa-ease-enter),
+      scale 1.4s var(--qa-ease-enter);
+  }
+
+  .qa-engraving--plate {
+    transition: rotate 700ms var(--qa-ease-enter);
+  }
+
+  /* New money on the plate catches the light once, the way a fresh note does. */
+  .qa-plate-mark::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      105deg,
+      transparent 42%,
+      rgb(255 255 255 / 0.55) 50%,
+      transparent 58%
+    );
+    content: "";
+    translate: -100%;
+    animation: qa-glint 1.1s var(--qa-ease-standard) 0.25s;
+  }
+
+  @keyframes qa-glint {
+    to {
+      translate: 100%;
+    }
   }
 
   .qa-country-scene[data-scene-state="loading"] .qa-country-scene__image {
     opacity: 0;
+    scale: 1.05;
     transition-duration: 0ms;
   }
 }

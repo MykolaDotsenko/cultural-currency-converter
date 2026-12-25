@@ -321,7 +321,8 @@ h2,
 
 @media (prefers-reduced-motion: no-preference) {
   /* The plate is pressed once when a new answer arrives; nothing keeps moving afterwards. */
-  .qa-engraving--note {
+  .qa-engraving--note,
+  .qa-engraving--plate {
     animation: qa-engrave 900ms var(--qa-ease-enter) both;
   }
 
@@ -368,8 +369,14 @@ h2,
     border: 1px solid CanvasText;
   }
 
-  .qa-engraving {
+  .qa-engraving,
+  .qa-plate-mark {
     display: none;
+  }
+
+  /* A line that is not there is drawn all the same here, so it takes the colour of the page. */
+  .qa-rate-date__choice:not(:has(:checked)) {
+    border-color: Canvas;
   }
 }
 
@@ -410,16 +417,4 @@ h2,
   font-family: var(--font-display);
   font-optical-sizing: none;
   font-weight: 480;
-}
-
-.qa-shell .qa-result--empty {
-  padding-block-end: 0;
-}
-
-.qa-shell .qa-result--empty p {
-  color: var(--color-ink);
-  font-family: var(--font-display);
-  font-optical-sizing: none;
-  font-size: 1.35rem;
-  margin-block-start: var(--qa-space-3);
 }

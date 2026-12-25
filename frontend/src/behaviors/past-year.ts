@@ -52,6 +52,11 @@ function show(form: HTMLFormElement): void {
   const row = figures?.years[slider.value];
   if (!figures || !row) return;
 
+  // The ruler under the slider and the engraved marks follow the year.
+  form.style.setProperty("--span", String(figures.last - figures.first));
+  form.style.setProperty("--lead", String((10 - (figures.first % 10)) % 10));
+  form.style.setProperty("--turn", String((year - figures.last) * 5));
+
   const mark = form.querySelector(".qa-past__line line");
   const x = String(((year - figures.first) / (figures.last - figures.first)) * 300);
   mark?.setAttribute("x1", x);

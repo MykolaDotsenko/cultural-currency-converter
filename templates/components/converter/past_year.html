@@ -8,7 +8,7 @@
      hx-swap="outerHTML"
      hx-sync="this:replace"
      hx-include="closest form"
-     hx-params="amount,source_currency,source_country,destination_currency,destination_country,year">
+     hx-params="amount,source_currency,source_country,destination_currency,destination_country,year,source_mark,destination_mark">
   {% if past.rate_line %}
     <p class="qa-live-line__rate">
       <strong>{{ past.rate_line }}</strong>
@@ -50,3 +50,8 @@
       hidden>{{ past.announcement }}</span>{% endif %}
   {% if past.figures %}{{ past.figures|json_script:"past-figures" }}{% endif %}
 </div>
+{# A place chosen while the past is open brings the mark of its money as well. #}
+{% if codes %}
+  {% include "components/converter/plate_mark.html" with swap_in=True side="source" code=codes.0 %}
+  {% include "components/converter/plate_mark.html" with swap_in=True side="destination" code=codes.1 %}
+{% endif %}

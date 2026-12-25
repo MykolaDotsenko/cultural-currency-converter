@@ -457,6 +457,8 @@ async function assertKeyboardFocus(page, surfaceName) {
         shortcut.locator("#quick-phrase-input"),
         shortcut.locator("[data-quick-phrase-voice]"),
         shortcut.locator("[type='submit']"),
+        // Today or then: one stop, and the arrows move between the two.
+        page.locator("[name='rate_mode']:checked"),
         page.locator("#source-picker-trigger"),
       ];
       for (const stop of stops) {
@@ -479,7 +481,7 @@ async function assertKeyboardFocus(page, surfaceName) {
   }
 
   if (surfaceName === "current-converter") {
-    for (const expectedId of ["swap-contexts", "destination-picker-trigger", "id_rate_mode_0"]) {
+    for (const expectedId of ["swap-contexts", "destination-picker-trigger"]) {
       await page.keyboard.press("Tab");
       const nextId = await page.evaluate(() => document.activeElement?.id ?? "");
       assert(
@@ -487,6 +489,12 @@ async function assertKeyboardFocus(page, surfaceName) {
         `current-converter: expected focus on ${expectedId}, got ${nextId}`,
       );
     }
+    // The date choice is above the two places now, so the button follows them.
+    await page.keyboard.press("Tab");
+    assert(
+      await page.evaluate(() => document.activeElement?.matches(".qa-workspace__action button")),
+      "current-converter: the button did not follow the two places",
+    );
   }
 }
 
@@ -4400,9 +4408,17 @@ async function assertLiveRate() {
     assert(lowest <= 844, `current-converter/live: the rate ends below the screen at ${lowest}`);
 
     // A tap selects the old sum, so typing replaces it. Nothing moves and nothing is pressed.
+    const mark = page.locator("#plate-mark-destination");
+    await mark.evaluate((plate) => {
+      plate.dataset.seen = "yes";
+    });
     await sum.click();
     await page.keyboard.type("20");
     await figure("3490", "typing did not bring the answer for the new sum");
+    assert(
+      (await mark.getAttribute("data-seen")) === "yes",
+      "current-converter/live: a new sum pressed the mark of the same money again",
+    );
     assert(
       (await sum.inputValue()) === "20",
       "current-converter/live: a tap did not select the sum",
@@ -4430,6 +4446,13 @@ async function assertLiveRate() {
     await figure("3490", "the answer did not come back");
     await page.locator("#swap-contexts").click();
     await figure("0.11", "the turned pair has no answer of its own");
+    await page.locator("#plate-mark-destination [data-engraving='EUR']").waitFor({
+      state: "attached",
+    });
+    assert(
+      (await mark.getAttribute("data-seen")) === null,
+      "current-converter/live: the plate kept the mark of the money it had before",
+    );
     await page.goto(`${BASE_URL}/`, { waitUntil: "networkidle" });
     assert(
       (await page.locator("#id_source_currency").inputValue()) === "JPY",
@@ -4444,7 +4467,7 @@ async function assertLiveRate() {
     const slider = page.locator("#past-year-slider");
     const money = page.locator("#amount-currency");
     const today = await page.locator("[data-scene-landmark]").last().innerText();
-    await page.getByLabel("Historical date").check();
+    await page.getByLabel("Then", { exact: true }).check();
     await slider.waitFor();
     await money.getByText("FIM").waitFor();
     await slider.focus();
@@ -4488,7 +4511,7 @@ async function assertLiveRate() {
     await context.setOffline(false);
 
     // Today brings back the present money, the present places and the newest rate.
-    await page.getByLabel("Latest available").check();
+    await page.getByLabel("Today", { exact: true }).check();
     await figure("3490", "today did not come back");
     assert(
       (await money.innerText()) === "EUR" &&

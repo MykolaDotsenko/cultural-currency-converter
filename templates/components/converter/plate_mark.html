@@ -1,0 +1,8 @@
+{% load engraving %}
+{# The engraved mark of the currency on its plate. The field tells the next answer which mark is shown. #}
+<span class="qa-plate-mark"
+      id="plate-mark-{{ side }}"
+      {% if swap_in %}hx-swap-oob="true"{% endif %}>
+  <input type="hidden" name="{{ side }}_mark" value="{{ code }}">
+  {% engraving code "plate" %}
+</span>

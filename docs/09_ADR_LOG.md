@@ -778,6 +778,33 @@ With "Historical date" chosen, the converter showed an empty answer and a date f
 
 **Revisit when:** people who choose the past open the exact day more often than they move the slider.
 
+## ADR-051 — Today and then are the two doors of the converter
+
+**Status:** active; amends ADR-049 and ADR-050
+
+The past was a radio button called "Historical date" under the two sums. A person who came for a rate of another year had to find it below the answer, and nothing on the first screen said that the converter knows other years at all.
+
+**Decision:** the same two choices stand at the top of the converter as two words, **Today** and **Then**, in the two colours of the slogan above them. They are still the two radio buttons of `rate_mode`, so the form, the addresses, the keyboard and a page without JavaScript work as before: one stop for Tab, and the arrows move between the two. What each door opens has not changed: today answers at once (ADR-049), then opens the slider of years, and an exact day is asked below it (ADR-050).
+
+**What left the first screen** to make room, as the rule in `docs/01_PRODUCT_SPEC.md` asks: the label above the field for a question in one's own words (the example inside the field says the same; the label stays for screen readers) and the row "Rate date" under the sums.
+
+**The plates are drawn as money.** Each one carries the engraved rosette of its currency (ADR-028) as a watermark, a band in the ink of its country along the top edge, the sum in that ink and the code in the corner. On a wide screen the place stands on the left of its plate and the sum beside it. The page tells each answer which two marks it shows, so a plate changes its mark with its money and not with every digit.
+
+**Motion** follows the rules of `docs/03_UI_DESIGN_SYSTEM.md` and stops under reduced motion:
+
+- a new mark is engraved once and catches the light once;
+- today and then dissolve into each other where the browser can do it;
+- the marks turn a little with every year of the slider, and the line of years draws itself when the past opens;
+- a photograph settles from slightly larger when a place or a year changes.
+
+**A stale answer loses its ink** and turns grey while the next one is on its way. It used to fade to 38 %, which could not be read when a lost connection left it there.
+
+**Rejected:**
+
+- Two separate pages. The sum and the places would be typed twice, and the past would again be somewhere else.
+- A third door for an exact day. Few people know a day, and it would make the common choice harder.
+- Dark glass, gradients and glow. They would look like any other product and not like money.
+
 ## Adding/changing a decision
 
 Create or update an ADR when a change affects a durable project-wide choice.

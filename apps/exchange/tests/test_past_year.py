@@ -152,3 +152,12 @@ def test_the_first_day_counts_the_money_before_the_euro(client):
 
     assert first_day_text(("FI", "EUR"), yen).startswith("FIM and JPY: rates since")
     assert first_day_text(("", "EUR"), yen).startswith("EUR and JPY: rates since")
+
+
+def test_a_place_chosen_in_the_past_brings_the_mark_of_its_money(client):
+    shown = {"source_mark": "EUR", "destination_mark": "JPY"}
+
+    assert "plate-mark" not in _ask(client, **shown)[0].content.decode()
+
+    response = _ask(client, destination_currency="USD", destination_country="US", **shown)[0]
+    assert 'name="destination_mark" value="USD"' in response.content.decode()

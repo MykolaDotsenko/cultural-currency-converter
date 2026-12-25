@@ -45,6 +45,12 @@
   margin-block-start: var(--qa-space-3);
 }
 
+/* The example in the field says what to write; the label stays for those who cannot see it. */
+.qa-home-hero .qa-quick-phrase > label {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
 .qa-then-card {
   position: relative;
   display: grid;
