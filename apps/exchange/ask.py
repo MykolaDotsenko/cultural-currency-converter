@@ -14,19 +14,32 @@ from decimal import Decimal, InvalidOperation
 from enum import StrEnum
 
 from apps.exchange.ask_places import (
+    AIRPORTS,
     CITY_NAMES,
     COUNTRY_NAMES,
     CURRENCY_NAMES,
+    OLD_MONEY,
+    OLD_MONEY_THERE,
+    OTHER_PLACE_NAMES,
     OTHER_PLACES,
+    OTHER_SIGHTS,
+    OUR_MUSEUMS,
     PEOPLE_NAMES,
     SHARED_CURRENCY_NAMES,
     SYMBOLS,
+    UNLISTED_COUNTRIES,
+    UNLISTED_MONEY,
+    UNLISTED_PEOPLE,
 )
+from apps.exchange.ask_things import SERVICES, SOMETHING_ELSE, THINGS
 from apps.exchange.ukrainian_words import in_english
 
 MAX_QUESTION_LENGTH = 200
-_MAX_DAYS = 365
-_MAX_PEOPLE = 20
+MAX_DAYS = 365
+MAX_PEOPLE = 20
+MOST_MONEY = Decimal(10) ** 12
+# The last whole year in which every country of the first euro group still used its own money.
+LAST_OLD_YEAR = 1998
 
 
 class About(StrEnum):
@@ -37,6 +50,8 @@ class About(StrEnum):
     PRICE = "price"
     HOLIDAYS = "holidays"
     CURRENCY = "currency"
+    PAY = "pay"
+    TERMINAL = "terminal"
     # Another page already holds the whole answer.
     ENOUGH = "enough"
     DAY = "day"
@@ -46,6 +61,10 @@ class About(StrEnum):
     PAST = "past"
     FURTHER = "further"
     DEARER = "dearer"
+    COMPARE = "compare"
+    WORK = "work"
+    # Only a place was typed.
+    GUIDE = "guide"
     # Never answered here.
     SAFETY = "safety"
     LAW = "law"
@@ -62,15 +81,19 @@ ANSWERED_HERE = frozenset(
         About.PRICE,
         About.HOLIDAYS,
         About.CURRENCY,
+        About.PAY,
+        About.TERMINAL,
     }
 )
 # These make no sense without a place.
-NEEDS_PLACE = ANSWERED_HERE | {
+NEEDS_PLACE = (ANSWERED_HERE - {About.TERMINAL}) | {
     About.ENOUGH,
     About.DAY,
     About.USUAL,
     About.STORY,
     About.PAST,
+    About.COMPARE,
+    About.WORK,
 }
 
 
@@ -88,6 +111,14 @@ class Asked:
     days: int = 0
     people: int = 0
     year: int = 0
+    # The day or the month of a question about days off: "12-25", "05" or "sunday".
+    on: str = ""
+    # What was asked about but is not ours to answer: a token from the closed lists, never the
+    # words of the question. `named` is a place without a guide, `thing` has no checked price.
+    named: str = ""
+    thing: str = ""
+    # The second of two places that are compared, as "CZ:prague".
+    other: str = ""
 
     @property
     def place(self) -> str:
@@ -120,6 +151,9 @@ def _word(pattern: str) -> re.Pattern[str]:
 _PLACES: dict[str, tuple[str, str]] = {
     **{name: (code, "") for code, names in OTHER_PLACES.items() for name in names},
     **{name: (code, "") for code, names in COUNTRY_NAMES.items() for name in names},
+    **AIRPORTS,
+    **OTHER_SIGHTS,
+    **OUR_MUSEUMS,
     **CITY_NAMES,
 }
 _PLACE_RE = _word(_any(_PLACES))
@@ -134,19 +168,88 @@ _NICE_RE = re.compile(
     r"(?:Nice\b|nice(?=\s*(?:$|[?!.,;:\d]|(?:for|with|on|and|or|per|is|now)\b)))"
     r"|^\s*[Nn]ice(?=,? [Ff]rance\b)"
 )
+_THE_US_RE = re.compile(r"\b(?:in|to|for|across|around) the us\b")
+_OWN_CARD_RE = re.compile(r"(?: \w+)? (?:cards?|banks?|passports?)\b")
 _TOWARDS_RE = re.compile(r"\b(?:in|to|for|at|around|visit|visiting|near)(?: the)? $")
 
 
-def _find_place(raw: str, text: str) -> tuple[str, str]:
-    found = [(match.start(), _PLACES[match[0]]) for match in _PLACE_RE.finditer(text)]
+@dataclass(frozen=True, slots=True)
+class _Named:
+    """One place as it stands in a question."""
+
+    start: int
+    end: int
+    country: str = ""
+    city: str = ""
+    # Set when we have no guide to it: a city of a country we know, or a whole unknown country.
+    token: str = ""
+
+    @property
+    def place(self) -> str:
+        return f"{self.country}:{self.city}" if self.city else self.country
+
+
+_UNLISTED = {
+    name: code
+    for code, (country, cities) in UNLISTED_COUNTRIES.items()
+    for name in (country.casefold(), *cities)
+}
+_UNLISTED_RE = _word(_any(_UNLISTED))
+
+
+def _find_places(raw: str, text: str) -> tuple[_Named, ...]:
+    found = []
+    for match in _PLACE_RE.finditer(text):
+        country, city = _PLACES[match[0]]
+        token = match[0].replace(" ", "-") if match[0] in OTHER_PLACE_NAMES else ""
+        found.append(_Named(match.start(), match.end(), country, city, token))
+    found += [
+        _Named(match.start(), match.end(), token=_UNLISTED[match[0]])
+        for match in _UNLISTED_RE.finditer(text)
+        # "Buenos Aires" once, and never inside a longer name we know.
+        if not any(one.start <= match.start() < one.end for one in found)
+    ]
     if found:
-        # "From Helsinki to Tokyo" is about Tokyo.
-        towards = [place for at, place in found if _TOWARDS_RE.search(text[:at])]
-        return towards[-1] if towards else found[0][1]
+        return tuple(sorted(found, key=lambda one: one.start))
     if _US_RE.search(raw):
-        return "US", ""
+        return (_Named(0, 0, "US"),)
+    if the_us := _THE_US_RE.search(text):
+        return (_Named(the_us.start(), the_us.end(), "US"),)
     people = _PEOPLE_RE.search(text)
-    return (_PEOPLE[people[0]], "") if people else ("", "")
+    if people and _OWN_CARD_RE.match(text, people.end()):
+        # "My Chinese card" says where the card is from, not where it will be used.
+        return ()
+    return (_Named(people.start(), people.start(), _PEOPLE[people[0]]),) if people else ()
+
+
+def _main_place(places: tuple[_Named, ...], text: str) -> _Named:
+    if not places:
+        return _Named(0, 0)
+    # "From Helsinki to Tokyo" is about Tokyo.
+    towards = [one for one in places if _TOWARDS_RE.search(text[: one.start])]
+    return towards[-1] if towards else places[0]
+
+
+_BETWEEN_TWO_RE = re.compile(r"\s*(?:,|/|or|and|vs\.?|versus|than|to|with|-)?(?: in| the)*\s*")
+_COMPARED_RE = re.compile(
+    r"\bcheaper\b|\bdearer\b|\b(?:more|less) (?:expensive|affordable|money)\b|\bthan\b|\bvs\b|\bversus\b"
+    r"|\bcompar|\bdifference\b|\bbetter\b|\bcosts? (?:more|less)\b"
+)
+
+
+def _two_places(places: tuple[_Named, ...], text: str) -> tuple[_Named, _Named] | None:
+    """Two different places set against each other, not the two ends of one journey."""
+
+    first = places[0] if places else None
+    second = next(
+        (one for one in places if first and (one.place, one.token) != (first.place, first.token)),
+        None,
+    )
+    if first is None or second is None:
+        return None
+    between = text[first.end : second.start]
+    side_by_side = _BETWEEN_TWO_RE.fullmatch(between) and between.strip() != "to"
+    return (first, second) if side_by_side or _COMPARED_RE.search(text) else None
 
 
 # --- Money --------------------------------------------------------------------------------------
@@ -154,6 +257,8 @@ def _find_place(raw: str, text: str) -> tuple[str, str]:
 _CODES = frozenset(CURRENCY_NAMES) | {"USD", "CAD", "AUD", "NZD", "SGD"}
 _NAMED = {name: code for code, names in CURRENCY_NAMES.items() for name in names}
 _NAMED |= SYMBOLS
+_NAMED |= {name: code for code, (_country, names) in OLD_MONEY.items() for name in names}
+_OLD_MONEY_OF = {code: country for code, (country, _names) in OLD_MONEY.items()}
 # "try" is an everyday word; the code for the lira counts only in capitals.
 _NAMED |= {code.lower(): code for code in _CODES if code != "TRY"}
 _NAMED |= {
@@ -205,7 +310,16 @@ def _number(text: str, times: str | None) -> Decimal | None:
         return None
     if times:
         value *= 1000 if times in {"k", "thousand"} else 1_000_000
-    return value if 0 < value < Decimal(10) ** 12 else None
+    return value if 0 < value < MOST_MONEY else None
+
+
+_UNLISTED_MONEY = {name: code for code, names in UNLISTED_MONEY.items() for name in names}
+_UNLISTED_PEOPLE = {name: code for code, names in UNLISTED_PEOPLE.items() for name in names}
+_UNLISTED_MONEY_RE = _word(
+    rf"(?P<money>{_any(_UNLISTED_MONEY)})|(?P<people>{_any(_UNLISTED_PEOPLE)}) "
+    r"(?:pounds?|dollars?|pesos?|dirhams?|dinars?|francs?|crowns?|kron[ae]r?|rupees?|riyals?"
+    r"|sc?hillings?|liras?|currency|money)"
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -214,6 +328,12 @@ class _Money:
     currency: str = ""
     into: str = ""
     rest: str = ""
+
+
+_BARE_SUM_RE = re.compile(
+    r"\b(?:charged|charging|paid|quoted|asked|asking|asks|wants?|cost me)(?: (?:me|us|for|about|around))*"
+    rf" (?P<number>{_NUMBER})(?! ?(?:days?|nights?|weeks?|months?|people|hours?|minutes?|%))"
+)
 
 
 def _find_money(text: str, country_currency: str) -> _Money:
@@ -225,6 +345,10 @@ def _find_money(text: str, country_currency: str) -> _Money:
             match["times1"] or match["times2"],
         )
         currency = _currency(name, country_currency)
+        rest = f"{text[: match.start()]} \u00b7 {text[match.end() :]}"
+    elif country_currency and (match := _BARE_SUM_RE.search(text)):
+        # "They charged me 6.50 in Rome" names no money, so it is the money of the place.
+        amount, currency = _number(match["number"], None), country_currency
         rest = f"{text[: match.start()]} \u00b7 {text[match.end() :]}"
     others = [_currency(found[0], country_currency) for found in _CURRENCY_RE.finditer(rest)]
     into = next((code for code in others if code != currency), "")
@@ -250,7 +374,9 @@ _COUNTS = {
     "ten": 10,
 }
 _COUNT = rf"(\d{{1,3}}|{_any(_COUNTS)})"
-_DAYS_RE = re.compile(rf"\b{_COUNT}[ -](?:\w+ )?(day|night|week|month)s?\b")
+_DAYS_RE = re.compile(
+    rf"\b{_COUNT}[ -](?:(?!(?:per|each|every|{_any(_COUNTS)}) )\w+ )?(day|night|week|month)s?\b"
+)
 _PER_DAY_RE = re.compile(r"\b(?:per|a|each|every) day\b|\bdaily\b")
 _PEOPLE_COUNT_RE = re.compile(
     rf"\b(?:{_COUNT} (?:people|persons|adults|friends|of us|travell?ers)|(?:family|group) of {_COUNT}"
@@ -258,6 +384,18 @@ _PEOPLE_COUNT_RE = re.compile(
 )
 _COUPLE_RE = re.compile(r"\b(?:couple|with my (?:wife|husband|partner|girlfriend|boyfriend))\b")
 _YEAR_RE = re.compile(r"\b(1[89]\d\d|20\d\d)\b|\b(?:the )?(?:19)?([2-9]0)'?s\b")
+
+
+# "A thousand dollars", "two hundred euros".
+_SPELLED_SUM_RE = re.compile(
+    rf"(?<!\d )(?<!\d)\b(?:(?P<count>{_any(_COUNTS)}) )?(?P<times>hundred|thousand)\b",
+    re.IGNORECASE,
+)
+
+
+def _spelled_sum(found: re.Match[str]) -> str:
+    count = _COUNTS[found["count"].lower()] if found["count"] else 1
+    return str(count * (100 if found["times"].lower() == "hundred" else 1000))
 
 
 def _count(text: str) -> int:
@@ -271,15 +409,64 @@ def _find_days(text: str) -> int:
         if match[0] == "a day" and not re.search(r"\bfor $", text[: match.start()]):
             continue
         days = _count(match[1]) * {"week": 7, "month": 30}.get(match[2], 1)
-        return days if 1 <= days <= _MAX_DAYS else 0
+        return days if 1 <= days <= MAX_DAYS else 0
     return 0
 
 
 def _find_people(text: str) -> int:
     if match := _PEOPLE_COUNT_RE.search(text):
         people = _count(next(group for group in match.groups() if group))
-        return people if 1 <= people <= _MAX_PEOPLE else 0
+        return people if 1 <= people <= MAX_PEOPLE else 0
     return 2 if _COUPLE_RE.search(text) else 0
+
+
+_MONTHS = [
+    "january",
+    "february",
+    "march",
+    "april",
+    "may",
+    "june",
+    "july",
+    "august",
+    "september",
+    "october",
+    "november",
+    "december",
+]
+_DATE_RE = re.compile(
+    rf"\b(?P<day>\d{{1,2}})(?:st|nd|rd|th)? (?:of )?(?P<month>{'|'.join(_MONTHS)})\b"
+    rf"|\b(?P<month2>{'|'.join(_MONTHS)}) (?:the )?(?P<day2>\d{{1,2}})(?:st|nd|rd|th)?\b"
+)
+_FEASTS = {
+    "good friday": "good-friday",
+    "easter": "easter",
+    "thanksgiving": "thanksgiving",
+    "christmas eve": "12-24",
+    "christmas": "12-25",
+    "new year": "01-01",
+    "boxing day": "12-26",
+}
+# "May" is also a verb.
+_MONTH_RE = re.compile(
+    rf"\b(?:in|early|late|mid|during|of|holidays|beginning)[ -](?P<in>{'|'.join(_MONTHS)})\b"
+    rf"|\b(?P<alone>{'|'.join(month for month in _MONTHS if month not in {'may', 'march'})})\b"
+    r"|\b(?P<dated>may|march) 20\d\d\b"
+)
+
+
+def _find_date(text: str) -> str:
+    if match := _DATE_RE.search(text):
+        month = _MONTHS.index(match["month"] or match["month2"]) + 1
+        day = int(match["day"] or match["day2"])
+        return f"{month:02d}-{day:02d}" if 1 <= day <= 31 else ""
+    for name, token in _FEASTS.items():
+        if re.search(rf"\b{name}", text):
+            return token
+    if match := _MONTH_RE.search(text):
+        name = match["in"] or match["alone"] or match["dated"]
+        return f"{_MONTHS.index(name) + 1:02d}"
+    return "sunday" if re.search(r"\bsundays?\b", text) else ""
 
 
 def _find_year(text: str, this_year: int) -> int:
@@ -293,7 +480,9 @@ def _find_year(text: str, this_year: int) -> int:
 
 _ITEMS: Mapping[str, re.Pattern[str]] = {
     "taxi": _word(r"taxis?|cabs?|uber|bolt"),
-    "night": _word(r"hotels?|hostels?|accommodation|a room|rooms|place to stay|airbnb"),
+    "night": _word(
+        r"hotels?|accommodation|a room|rooms|place to stay|airbnb|(?:a|per|each) night|riads?"
+    ),
     "museum": _word(r"museums?|galler(?:y|ies)"),
     "ride": _word(
         r"bus|buses|metro|subway|trams?|underground|tube|public transport|transit|transport"
@@ -308,8 +497,49 @@ _ITEMS: Mapping[str, re.Pattern[str]] = {
 }
 
 
-def _find_item(text: str) -> str:
-    return next((key for key, pattern in _ITEMS.items() if pattern.search(text)), "")
+_THINGS: Mapping[str, re.Pattern[str]] = {key: _word(rule) for key, (_n, rule) in THINGS.items()}
+_OUR_MUSEUM_RE = _word(_any(OUR_MUSEUMS))
+_SIGHT_RE = _word(_any(OTHER_SIGHTS))
+_AIRPORT_RE = _word(_any(AIRPORTS))
+_SERVICES: Mapping[str, re.Pattern[str]] = {
+    key: _word(rule) for key, (_n, rule) in SERVICES.items()
+}
+
+
+def _find_item(text: str) -> tuple[str, str, str]:
+    """The thing with a price, or the one without, and the question without the second.
+
+    The one named first is what the question is about. A longer name wins at the same place, so
+    "a taxi from the airport" is not a taxi across town.
+    """
+
+    if _OUR_MUSEUM_RE.search(text):
+        return "museum", "", text
+    items = [(found.start(), key) for key, rule in _ITEMS.items() if (found := rule.search(text))]
+    things = [(found, key) for key, rule in _THINGS.items() if (found := rule.search(text))]
+    item = min(items, key=lambda one: one[0], default=None)
+    # The way from an airport has its own price, wherever the taxi stands in the sentence, and a
+    # ticket for a train is not a ride across town.
+    longer = {key: found for found, key in things if key in {"transfer", "train", "flight"}}
+    if not longer and (airport := _AIRPORT_RE.search(text)):
+        longer = {"transfer": airport}
+    if item and item[1] in {"taxi", "ride"} and longer:
+        thing, found = next(iter(longer.items()))
+        return "", thing, f"{text[: found.start()]} \u00b7 {text[found.end() :]}"
+    ticket = item is None or item[1] in {"museum", "ride"}
+    if not things and ticket and (sight := _SIGHT_RE.search(text)):
+        return "", "sights", f"{text[: sight.start()]} \u00b7 {text[sight.end() :]}"
+    if not things:
+        return item[1] if item else "", "", text
+    found, thing = min(things, key=lambda one: (one[0].start(), -len(one[0][0])))
+    if item is not None and item[0] < found.start():
+        return item[1], "", text
+    # Every mention goes, or the card in "a SIM card" would be read as a bank card.
+    return "", thing, _THINGS[thing].sub(" \u00b7 ", text)
+
+
+def _find_service(text: str) -> str:
+    return next((key for key, rule in _SERVICES.items() if rule.search(text)), "")
 
 
 # --- What is asked ------------------------------------------------------------------------------
@@ -319,7 +549,7 @@ _REFUSALS: tuple[tuple[About, re.Pattern[str]], ...] = (
     (
         About.INVESTMENT,
         re.compile(
-            r"\binvest|\bcrypto|\bbitcoin|\bethereum|\bstocks?\b|\bshares\b|\bforex\b|\btrading\b"
+            r"\binvest|\bsavings?\b|\bcrypto|\bbitcoin|\bethereum|\bstocks?\b|\bshares\b|\bforex\b|\btrading\b"
             r"|\bforecast|\bpredict|\binterest rate|\bmortgage|\bloans?\b|\bsavings account"
             r"|\bprice of gold\b|\bbuy gold\b"
             rf"|\b(?:will|going to|expected to)\b.*\b(?:rise|fall|drop|crash|recover|strengthen"
@@ -334,7 +564,7 @@ _REFUSALS: tuple[tuple[About, re.Pattern[str]], ...] = (
         About.HEALTH,
         re.compile(
             r"\bvaccin|\bhospital|\bdoctors?\b|\bmedic|\bpharmac|\bsick\b|\ballerg|\bmalaria"
-            r"|\bhealth|\btap water|\bdrink the water|\bpregnan|\bcovid|\bdentist|\billness"
+            r"|\bhealth|\btap water|\bdrink the water|\bpregnan|\bcovid|\billness"
         ),
     ),
     (
@@ -344,24 +574,46 @@ _REFUSALS: tuple[tuple[About, re.Pattern[str]], ...] = (
             r"|\brefunds?\b|\bduty.free|\bdrugs?\b|\bweapon|\bdeclare\b|\bwork visa|\be-?visa\b"
             r"|\bvisa (?:free|requirement|application|on arrival|rules)|\bvisas\b"
             r"|\b(?:need|get|require|apply for) (?:a |an )(?:\w+ )?visa\b(?! card)"
-            r"|\bhow much (?:cash|money) (?:can|may|am) i (?:allowed to )?(?:bring|carry|take)\b"
+            r"|\bhow much (?:cash|money) (?:can|may|am) i (?:allowed to )?(?:bring|carry|take)\b(?! out)"
             r"|\b(?:across|over|through) (?:the )?(?:border|customs)\b"
         ),
     ),
     (
         About.SAFETY,
         re.compile(
-            r"\bsafe(?:ly|ty)?\b|\bdanger|\bcrime|\bpickpocket|\bscam|\brobb|\bmugg|\bwar\b"
+            r"\bsafe(?:ly|ty)?\b|\bdanger|\bcrime|\bpickpocket|\bscams?\b|\brobb|\bmugg|\bwar\b"
             r"|\bterror|\bearthquake|\brisky\b|\bstolen\b|\btheft\b"
         ),
     ),
 )
+_PAY_RE = re.compile(
+    r"\bsalar(?:y|ies)\b|\btake.?home\b|\b(?:net|gross|monthly|annual|hourly) (?:pay|income)\b|\bwages?\b|\bearn(?:s|ing|ings)?\b|\b(?:average|median|typical) (?:pay|income)\b"
+    r"|\bpaid (?:per|a|an) (?:hour|month|year)\b|\bhow much (?:do|does|can|would)\b.*\b(?:make|get paid)\b"
+)
+_WORK_RE = re.compile(
+    r"\b(?:hours?|minutes?|days|months|how long|how much(?: time)?|working time)\b.*\bwork(?:ed|ing)?\b|\bwork\b.*\b(?:hours?|minutes?)\b"
+)
+_TERMINAL_RE = re.compile(
+    r"\bdynamic currency\b|\bdcc\b|\bterminal\b"
+    r"|\b(?:(?:machine|atm|reader)s?|card)\b.*\b(?:asks?|asking|offers?|offered|offering|wants|says|shows)\b"
+    r"|\b(?:accept|decline|refuse)\b.*\bconversion\b|\bconversion\b.*\b(?:accept|decline|refuse|agree)"
+    rf"|\b(?:pay|paying|charged?) in (?:{_any(_WORDS)}) or\b"
+    r"|\b(?:local|own|home) (?:currency|money) or\b"
+    r"|\bor (?:in )?(?:the )?(?:local|my own|my home|my|home) (?:currency|money)\b"
+    r"|\b(?:pay|charged?|withdraw|choose)\b.*\b(?:my own|my home|my|home) (?:currency|money)\b"
+    r"|\b(?:what|which) currency\b.*\b(?:should i|do i|to) (?:pay|choose|press|pick|be charged)\b"
+)
 _ADVICE_RE = re.compile(
     r"\b(?:any|some|good|travel|money|saving|your) tips\b|\btips (?:on|about|to|for (?:sav|travel))"
 )
-_TIPPING_RE = re.compile(r"\btip(?:s|ping|ped)?\b|\bgratuit|\bservice charge|\bround(?:ing)? up\b")
+_TIPPING_RE = re.compile(
+    r"\b(?:leave|leaving|give|giving|pay)\b.*\b(?:waiters?|waitress|porters?|maids?|housekeep\w*|bellboy)\b"
+    r"|\b(?:waiters?|waitress|porters?|maids?|housekeep\w*|bellboy)\b.*\b(?:leave|leaving|give|giving|expect)\b"
+    r"|\bleav(?:e|ing) (?:some |extra |any |the )?(?:money|something|change|coins|extra)\b"
+    r"|\btip(?:s|ping|ped)?\b|\bgratuit|\bservice charge|\bround(?:ing)? up\b"
+)
 _STORY_RE = re.compile(
-    r"\bwhy\b.*\b(?:called|named?)\b|\bname\b.*\bcome from\b|\bhistory\b|\borigins?\b|\bstory\b"
+    r"\bdecimal|\bwhy\b.*\b(?:called|named?)\b|\bname\b.*\bcome from\b|\bhistory\b|\borigins?\b|\bstory\b"
     r"|\bwhen was\b.*\b(?:introduced|created|invented|born|first)\b|\bwho is on\b"
 )
 _PAST_RE = re.compile(
@@ -370,13 +622,38 @@ _PAST_RE = re.compile(
 _JUDGE_RE = re.compile(
     r"\ba lot\b|\bexpensive\b|\bnormal\b|\busual\b|\bfair\b|\btoo (?:much|high)\b|\brip.?off\b"
     r"|\boverpa|\bovercharg|\b(?:good|right|tourist|bad) (?:price|deal)\b|\breasonable\b|\bcheap\b"
-    r"|\bok(?:ay)?\b|\bpricey\b"
+    r"|\bok(?:ay)?\b|\bpricey\b|\bscam|\bripp?ed\b|\b(?:asks?|asking|asked|wants?|quoted|charged|charging) (?:me |us )?\W*\d"
 )
 _ENOUGH_RE = re.compile(
     r"\benough\b|\blast\b|\bsurvive\b|\bget by\b|\blive on\b|\bmanage\b|\bsuffic|\bbudget\b"
     r"|\bhow far\b|\bwhat can i (?:buy|get|do)\b|\bhow long\b|\bgo far\b"
 )
+# "When did Spain switch to the euro" and "what money before the euro" are about old money.
+_BEFORE_EURO_RE = re.compile(
+    r"\bbefore (?:the )?euros?\b|\b(?:switch|chang|mov|adopt|join|go|went|get|got|start)\w*\b.*\beuros?\b.*"
+    r"|\bold (?:money|currency|notes|coins)\b"
+)
+_LEFT_OUT_RE = re.compile(
+    r"\b(?:not (?:counting|including)|without|excluding|except(?: for)?|apart from|besides) (?:the |any |my |our )?"
+    r"(?:flights?|airfares?|hotels?|accommodation|lodging|rent|housing|tickets?|insurance|food|meals|transport)\b"
+)
+_TWO_MONEYS_RE = re.compile(rf"\b(?:{_any(_WORDS)}) or (?:in )?(?:the )?(?:{_any(_WORDS)}|local)\b")
+_WHICH_MONEY_RE = re.compile(
+    r"\b(?:what|which) (?:currency|money)\b"
+    r"|\b(?:accept|accepts|take|takes) (?:the )?(?:us )?(?:euros?|dollars?|pounds?)\b"
+    r"|\b(?:euros?|dollars?|pounds?|usd|eur|gbp)\b.*\baccept(?:ed)?\b"
+)
+_ON_A_DAY_RE = re.compile(
+    r"\bchristmas\b|\bthanksgiving\b|\bgood friday\b|\bnew year|\beaster\b|\bgolden week\b|\bsundays?\b"
+    r"|\b\d{1,2}(?:st|nd|rd|th)? (?:of )?(?:january|february|march|april|may|june|july|august|september"
+    r"|october|november|december)\b"
+    r"|\b(?:january|february|march|april|may|june|july|august|september|october|november|december) \d{1,2}\b"
+)
 _HOLIDAYS_RE = re.compile(
+    r"\bshut\b|\bthanksgiving\b|\b(?:when|which|what)\b.*\bweekends?\b.*\b(?:off|days?|public|january|february|march|april|may"
+    r"|june|july|august|september|october|november|december)\b|"
+    r"\b(?:shops?|banks?|stores?|supermarkets?|museums?)\b.*\b(?:work|working|open)\b"
+    r"|\b(?:work|working|open)\b.*\b(?:shops?|banks?|stores?|supermarkets?|museums?)\b|"
     r"\bholidays?\b(?! budget)|\bclosed?\b|\b(?:shops?|banks?|stores?|museums?|everything) (?:be )?open\b"
     r"|\bday off\b|\bopening hours\b|\bopen on\b"
 )
@@ -388,11 +665,12 @@ _DEARER_RE = re.compile(
     r"\bmost expensive\b|\bwhere\b.*\b(?:expensive|dearer|costs? more)\b|\bmore than at home\b"
 )
 _MACHINES_RE = re.compile(
-    r"\batms?\b|\bcash ?machines?\b|\bcash ?points?\b|\bwithdraw|\bcurrency exchange\b|\bbureau\b"
+    r"\batms?\b|\beuronet\b|\bcash ?machines?\b|\bcash ?points?\b|\bwithdraw|\bcurrency exchange\b|\bbureau\b"
     rf"|\b(?:where|how)\b.*\b(?:exchange|change)\b|\b(?:exchange|change) (?:\w+ )?(?:{_MONEY_WORDS})\b"
     r"|\bexchange office"
 )
 _CASH_RE = re.compile(
+    r"\b(?:pay|paying|accept|accepts|take|takes)\b.*\bphones?\b|\bphones?\b.*\b(?:pay|paying)\b|\bnfc\b|"
     r"\bcash(?:less)?\b|\bcards?\b|\bcontactless\b|\b(?:apple|google|we ?chat|samsung) ?pay\b"
     r"|\balipay\b|\bvisa\b|\bmastercard\b|\bamex\b|\bamerican express\b|\brevolut\b|\bcoins?\b"
     r"|\bbanknotes?\b|\b(?:pay|paying|paid) (?:by|with|in|using)\b|\bhow (?:do|to|can|should)\b.*\bpay\b"
@@ -409,38 +687,281 @@ _CURRENCY_ASKED_RE = re.compile(
 )
 _DAY_RE = re.compile(
     r"\b(?:per|a|each|every) day\b|\bdaily\b|\bhow (?:much|expensive|cheap)\b|\bcost of\b"
-    r"|\bexpensive\b|\bcheap\b|\bbudget\b|\bspend\b|\bdoes it cost\b|\bprices?\b"
+    r"|\bexpensive\b|\bcheap\b|\bbudget\b|\bspend\b|\bdoes it cost\b|\bprices?\b|\bcosts?\b"
+    r"|\bfees?\b|\bfares?\b|\bcharges?\b|\badmission\b|\bentry\b|\bentrance\b|\bset me back\b"
 )
+# Words about a whole stay. Without one of them a price question is about some single thing.
+_WHOLE_DAY_RE = re.compile(
+    r"\bdays?\b|\bdaily\b|\bbudget|\bspend|\bprices\b"
+    r"|\bliv(?:e|ing)\b|\blife\b|\btrips?\b|\bholidays?\b|\bvacation\b|\bweek|\bmonths?\b|\bnights?\b"
+    r"|\bstay|\bvisit|\btravel|\bmoney\b|\bcash\b|\bthings\b|\beverything\b|\bper person\b|\bcost of\b"
+)
+# What a question can hold beside the thing it is about.
+_LITTLE_WORDS = frozenset(
+    [
+        "a",
+        "about",
+        "actually",
+        "after",
+        "all",
+        "also",
+        "am",
+        "an",
+        "and",
+        "any",
+        "anywhere",
+        "approx",
+        "approximately",
+        "are",
+        "around",
+        "as",
+        "ask",
+        "at",
+        "average",
+        "avg",
+        "be",
+        "been",
+        "before",
+        "best",
+        "bit",
+        "buy",
+        "by",
+        "can",
+        "cheap",
+        "checked",
+        "city",
+        "common",
+        "could",
+        "costs",
+        "cost",
+        "currency",
+        "currently",
+        "did",
+        "do",
+        "does",
+        "euro",
+        "euros",
+        "exactly",
+        "expect",
+        "expensive",
+        "fair",
+        "for",
+        "from",
+        "get",
+        "give",
+        "go",
+        "going",
+        "good",
+        "got",
+        "have",
+        "hello",
+        "hey",
+        "hi",
+        "how",
+        "i",
+        "if",
+        "in",
+        "is",
+        "it",
+        "its",
+        "just",
+        "know",
+        "like",
+        "local",
+        "lot",
+        "many",
+        "me",
+        "mean",
+        "might",
+        "money",
+        "more",
+        "most",
+        "much",
+        "my",
+        "need",
+        "normal",
+        "normally",
+        "not",
+        "now",
+        "of",
+        "ok",
+        "okay",
+        "on",
+        "one",
+        "or",
+        "our",
+        "out",
+        "over",
+        "overpriced",
+        "pay",
+        "paid",
+        "per",
+        "please",
+        "food",
+        "island",
+        "cities",
+        "pretty",
+        "quite",
+        "super",
+        "living",
+        "live",
+        "trip",
+        "tourism",
+        "traveller",
+        "traveler",
+        "travel",
+        "visit",
+        "than",
+        "compare",
+        "compared",
+        "cheaper",
+        "dearer",
+        "pricier",
+        "town",
+        "country",
+        "place",
+        "really",
+        "visitors",
+        "tourists",
+        "people",
+        "price",
+        "prices",
+        "pricey",
+        "pricing",
+        "regular",
+        "right",
+        "roughly",
+        "say",
+        "should",
+        "so",
+        "some",
+        "something",
+        "standard",
+        "sum",
+        "tell",
+        "thanks",
+        "that",
+        "the",
+        "their",
+        "them",
+        "there",
+        "these",
+        "they",
+        "thing",
+        "this",
+        "to",
+        "today",
+        "too",
+        "total",
+        "tourist",
+        "typical",
+        "typically",
+        "under",
+        "us",
+        "usual",
+        "usually",
+        "very",
+        "want",
+        "was",
+        "we",
+        "were",
+        "what",
+        "whats",
+        "when",
+        "where",
+        "which",
+        "while",
+        "will",
+        "with",
+        "worth",
+        "would",
+        "year",
+        "you",
+        "your",
+    ]
+)
+_WORD_RE = re.compile(r"[^\W\d_]{2,}")
 
 
-def _choose_about(text: str, money: _Money, *, item: str, year: int, placed: bool) -> About | None:
+def _something_else(text: str, places: tuple[_Named, ...]) -> bool:
+    """Whether a price question names a thing that none of our lists hold."""
+
+    for one in sorted(places, key=lambda one: one.start, reverse=True):
+        text = f"{text[: one.start]} {text[one.end :]}"
+    words = _WORD_RE.findall(_CURRENCY_RE.sub(" ", text))
+    return any(word not in _LITTLE_WORDS and word not in _COUNTS for word in words)
+
+
+@dataclass(frozen=True, slots=True)
+class _Question:
+    """Everything the rules look at, read once."""
+
+    text: str
+    money: _Money
+    item: str
+    thing: str
+    service: str
+    year: int
+    places: tuple[_Named, ...]
+    two: tuple[_Named, _Named] | None
+    # A place was named, or the question was asked on the page of one.
+    placed: bool
+
+
+def _choose_about(asked: _Question) -> About | None:
     """The first rule that fits. The order matters: from narrow wording to broad."""
 
+    text, money = asked.text, asked.money
+    priced = bool(asked.item or asked.thing)
+    # "Change money without getting scammed" is about where to change it.
+    # and "they took 6.50, is it a scam" is about the price.
+    changing = re.search(r"\bscam", text) and (
+        money.amount is not None or _MACHINES_RE.search(text)
+    )
     for about, pattern in _REFUSALS:
-        if pattern.search(text):
+        if pattern.search(text) and not (about is About.SAFETY and changing):
             return about
     if _TIPPING_RE.search(text) and not _ADVICE_RE.search(text):
         return About.TIPPING
+    if _TERMINAL_RE.search(text):
+        return About.TERMINAL
     if _STORY_RE.search(text):
         return About.STORY
-    if year and _PAST_RE.search(text):
+    if asked.year and _PAST_RE.search(text):
         return About.PAST
+    if {money.currency, money.into} & set(_OLD_MONEY_OF):
+        return About.PAST
+    if _WORK_RE.search(text):
+        # Working time is known only for a few things that are the same everywhere.
+        unknown = not asked.item and _something_else(text, asked.places)
+        return About.PRICE if asked.thing or unknown else About.WORK
+    if _PAY_RE.search(text):
+        return About.PAY
+    against = asked.two and (_COMPARED_RE.search(text) or not priced)
+    if against and not asked.thing and money.amount is None and not _CASH_RE.search(text):
+        return About.COMPARE
     if money.amount is not None:
-        if _ENOUGH_RE.search(text) or (_find_days(text) and not item):
-            return About.ENOUGH
-        if _JUDGE_RE.search(text) or (item and not money.into):
+        by_the_day = not priced and _JUDGE_RE.search(text) and _PER_DAY_RE.search(text)
+        if _ENOUGH_RE.search(text) or by_the_day or (_find_days(text) and not priced):
+            return About.USUAL if asked.thing else About.ENOUGH
+        if _JUDGE_RE.search(text) or (priced and not money.into):
             return About.USUAL
-    if _HOLIDAYS_RE.search(text):
+    a_day_off = re.search(r"\bopen\b", text) and _ON_A_DAY_RE.search(text)
+    if (a_day_off or _HOLIDAYS_RE.search(text)) and not asked.service:
         return About.HOLIDAYS
-    if not placed or re.search(r"\bwhere\b", text):
+    if not asked.placed or re.search(r"\bwhere\b", text):
         if _DEARER_RE.search(text):
             return About.DEARER
         if _FURTHER_RE.search(text):
             return About.FURTHER
     if _MACHINES_RE.search(text) and "exchange rate" not in text:
         return About.MACHINES
-    if _CASH_RE.search(text) and not (money.amount is not None and money.into):
+    if _WHICH_MONEY_RE.search(text) and money.amount is None:
+        return About.CURRENCY
+    if (_CASH_RE.search(text) or asked.service) and not (money.amount is not None and money.into):
         return About.CASH
+    if asked.placed and money.amount is None and _TWO_MONEYS_RE.search(text):
+        return About.CURRENCY
     if (
         money.amount is not None or money.into or "rate" in text or "convert" in text
     ) and _RATE_RE.search(text):
@@ -449,10 +970,14 @@ def _choose_about(text: str, money: _Money, *, item: str, year: int, placed: boo
         return About.RATE
     if _CURRENCY_ASKED_RE.search(text):
         return About.CURRENCY
-    if item and (placed or _DAY_RE.search(text)):
+    if priced and (asked.placed or _DAY_RE.search(text)):
         return About.PRICE
     if _DAY_RE.search(text):
-        return About.DAY
+        if _WHOLE_DAY_RE.search(text) or not _something_else(text, asked.places):
+            return About.DAY
+        return About.PRICE
+    if asked.places and not _something_else(text, asked.places):
+        return About.GUIDE
     return None
 
 
@@ -465,18 +990,73 @@ def read_question(
 ) -> Asked:
     """Understand a question. ``place`` is where it was asked, used when it names no other."""
 
-    raw = in_english(question[:MAX_QUESTION_LENGTH])
+    raw = _SPELLED_SUM_RE.sub(_spelled_sum, in_english(question[:MAX_QUESTION_LENGTH]))
     raw = _NICE_RE.sub(lambda found: f"{found['before'] or ''}Nizza", raw)
-    text = plain_text(raw)
-    country, city = _find_place(raw, text)
-    named = bool(country)
-    if not country:
-        country, city = place
-    money = _find_money(text, currency_of.get(country, ""))
+    text = _LEFT_OUT_RE.sub(" ", plain_text(raw))
+    places = _find_places(raw, text)
+    main = _main_place(places, text)
+    foreign = _UNLISTED_MONEY_RE.search(text)
+    if foreign and not main.place:
+        # Forints name Hungary, unless the question is about another place.
+        code = _UNLISTED_MONEY.get(foreign["money"] or "") or _UNLISTED_PEOPLE[foreign["people"]]
+        main = _Named(foreign.start(), foreign.end(), token=code)
+    named = bool(main.country or main.token)
+    country, city = (main.country, main.city) if named else place
+    # Money we do not have must never be read as money of the same name that we do have.
+    text = _UNLISTED_MONEY_RE.sub(lambda found: " " * len(found[0]), text)
+    # "St Mark's Square" holds no German marks.
+    money = _find_money(
+        _SIGHT_RE.sub(lambda found: " " * len(found[0]), text), currency_of.get(country, "")
+    )
+    if old := OLD_MONEY_THERE.get((country, money.currency)):
+        money = replace(money, currency=old)
     year = _find_year(money.rest, this_year)
-    item = _find_item(text)
-    about = _choose_about(text, money, item=item, year=year, placed=named or bool(place[0]))
-    if not country and about in NEEDS_PLACE:
+    item, thing, plain = _find_item(text)
+    service = _find_service(text)
+    two = _two_places(places, text)
+    about = _choose_about(
+        _Question(
+            text=plain,
+            money=money,
+            item=item,
+            thing=thing,
+            service=service,
+            year=year,
+            places=places,
+            two=two,
+            placed=named or bool(place[0]),
+        )
+    )
+    old_country = _OLD_MONEY_OF.get(money.currency) or _OLD_MONEY_OF.get(money.into, "")
+    if about is About.PAST and old_country:
+        country, city, year = old_country, "", year or LAST_OLD_YEAR
+    elif (
+        country in _OLD_MONEY_OF.values()
+        and _BEFORE_EURO_RE.search(text)
+        and not money.amount
+        and about in {About.CURRENCY, About.RATE, About.CASH, None}
+    ):
+        about, city, year = About.PAST, "", LAST_OLD_YEAR
+    days = _find_days(text)
+    if about is About.ENOUGH and _PER_DAY_RE.search(text):
+        # A sum for each day is judged as one day, however long the stay.
+        days = 1
+    if foreign and about is None:
+        about = About.RATE
+    other = ""
+    if about is About.COMPARE and two:
+        # The unknown place of the two decides what can be said, so it is the one named.
+        main = next((one for one in two if one.token), two[0])
+        beside = two[1] if main is two[0] else two[0]
+        country, city, other = main.country, main.city, beside.place
+    if about in {About.PRICE, About.USUAL} and not item and not thing:
+        if _something_else(plain, places):
+            thing = SOMETHING_ELSE
+    elif about is About.CASH:
+        thing = service
+    elif about not in {About.PRICE, About.USUAL}:
+        thing = ""
+    if not named and not country and about in NEEDS_PLACE:
         # Yen without a place still means Japan. The euro names no country.
         codes = [code for code in (money.currency, money.into) if code and code != "EUR"]
         users = [land for land, code in currency_of.items() if code in codes]
@@ -489,9 +1069,13 @@ def read_question(
         amount=money.amount,
         currency=money.currency,
         into=money.into,
-        days=_find_days(text),
+        days=days,
         people=_find_people(text),
         year=year,
+        on=_find_date(text) if about is About.HOLIDAYS else "",
+        named=main.token,
+        thing=thing,
+        other=other,
     )
 
 
@@ -502,7 +1086,7 @@ def with_choice(asked: Asked, *, about: About | None, place: str, item: str) -> 
     return replace(
         asked,
         about=asked.about or about,
-        country=asked.country or country,
-        city=asked.city if asked.country else city,
+        country=asked.country or ("" if asked.named else country),
+        city=asked.city if asked.country or asked.named else city,
         item=asked.item or item,
     )

@@ -82,6 +82,51 @@
   color: var(--color-muted);
 }
 
+/* The answer is about a wider place than the one asked about, so this is read first. */
+.qa-shell .qa-ask__caveat {
+  padding: var(--qa-space-3) var(--qa-space-4);
+  border-inline-start: 3px solid var(--color-brand);
+  background: var(--color-surface);
+}
+
+.qa-ask__checked h2 {
+  margin: 0 0 var(--qa-space-3);
+}
+
+.qa-ask__checked ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  column-gap: var(--qa-space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qa-ask__checked a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--qa-space-1) var(--qa-space-4);
+  min-block-size: 3.25rem;
+  padding-block: var(--qa-space-2);
+  border-block-start: 1px solid var(--qa-hairline);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.qa-ask__checked a:hover span {
+  color: var(--color-brand);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.qa-ask__checked strong {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+
 .qa-ask__topics h2 {
   margin: 0 0 var(--qa-space-3);
 }

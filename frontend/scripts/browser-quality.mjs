@@ -4380,6 +4380,22 @@ async function assertAskFlow(page) {
   await page.getByRole("button", { name: "Show the answer" }).click();
   await title.getByText("Do I need cash in Tokyo?").waitFor();
 
+  // What we do not have is named, with what we do have beside it.
+  await ask("How much is a beer in Prague?");
+  await title.getByText("Beer in Prague: no checked price yet.").waitFor();
+  assert(page.url().includes("thing=beer"), `ask: the beer was forgotten at ${page.url()}`);
+  assert((await page.locator(".qa-ask__checked a").count()) >= 3, "ask: no checked prices shown");
+  await assertAxe(page, "ask/no-price");
+  await ask("Is 300 euros enough for 3 days in Munich?");
+  await title.getByText("Munich has no prices here yet.").waitFor();
+  await page.getByRole("link", { name: "See Berlin instead" }).waitFor();
+  await assertAxe(page, "ask/no-city");
+  await ask("Do I need cash in Vienna?");
+  await title.getByText("Austria is not in our list yet.").waitFor();
+  await ask("Should I pay in local currency or in euros on the terminal?");
+  await title.getByText("Local money or my own on the card terminal?").waitFor();
+  await assertAxe(page, "ask/terminal");
+
   await ask("Will the yen fall next month?");
   await title.getByText("We do not say where a rate will go").waitFor();
   await assertAxe(page, "ask/refusal");

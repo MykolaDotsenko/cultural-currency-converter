@@ -4,22 +4,34 @@ import logging
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
 from datetime import date
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 from django.shortcuts import render
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_http_methods
 
 from apps.common.country_text import place_label
-from apps.countries.models import City, Country, CountryCurrency
+from apps.common.number_text import plain_amount
+from apps.countries.models import City, Country, CountryCurrency, Currency
 from apps.countries.scene_presentation import landmarks_of_the_day, place_scene_component
 from apps.countries.theme_profiles import country_theme_key
 from apps.culture.models import CulturalProfile
 from apps.culture.services import DestinationContext, build_destination_context
 from apps.exchange.ai_quota import AIQuotaSurface, consume_ai_quota
-from apps.exchange.ask import ANSWERED_HERE, REFUSED, About, Asked, read_question, with_choice
+from apps.exchange.ask import (
+    ANSWERED_HERE,
+    MAX_DAYS,
+    MAX_PEOPLE,
+    MOST_MONEY,
+    REFUSED,
+    About,
+    Asked,
+    read_question,
+    with_choice,
+)
 from apps.exchange.ask_ai import build_question_sorter, sort_question
 from apps.exchange.ask_answers import (
     HOLIDAY_WINDOW_DAYS,
@@ -30,8 +42,13 @@ from apps.exchange.ask_answers import (
     lacks_place,
     page_url,
     refusal_for,
+    terminal_answer,
     topic_links,
 )
+from apps.exchange.ask_dates import find_days_off, known_date
+from apps.exchange.ask_gaps import Gap, build_gap, gap_url, has_gap
+from apps.exchange.ask_places import shown_name
+from apps.exchange.ask_things import SERVICES, SOMETHING_ELSE, THINGS
 from apps.exchange.cache import LatestQuoteGateway
 from apps.exchange.city_prices import (
     PricedCity,
@@ -91,16 +108,43 @@ def _known_place(token: str, places: Mapping[str, Place]) -> Place | None:
     return places.get(text) or places.get(text.partition(":")[0].upper())
 
 
+def _codes() -> set[str]:
+    return set(Currency.objects.values_list("code", flat=True))
+
+
+def _number_from_address(text: str) -> Decimal | None:
+    try:
+        value = Decimal(text)
+    except InvalidOperation:
+        return None
+    return value if value.is_finite() and 0 < value < MOST_MONEY else None
+
+
+def _count_from_address(text: str, most: int) -> int:
+    return int(text) if text.isascii() and text.isdigit() and 0 < int(text[:6]) <= most else 0
+
+
 def _asked_from_address(request: HttpRequest, places: Mapping[str, Place]) -> Asked:
     query = request.GET
     about = query.get("about", "")
     place = _known_place(query.get("place", ""), places)
-    item = query.get("item", "")
+    item, named, thing = (query.get(name, "") for name in ("item", "named", "thing"))
+    other = _known_place(query.get("other", ""), places)
+    currency = query.get("currency", "").upper()
+    amount = _number_from_address(query.get("amount", "")) if currency in _codes() else None
     return Asked(
         about=About(about) if about in set(About) else None,
         country=place.country_code if place else "",
         city=place.city_slug if place else "",
         item=item if item in ITEMS_BY_KEY else "",
+        on=known_date(query.get("on", "")),
+        named=named if shown_name(named) else "",
+        thing=thing if thing in THINGS or thing in SERVICES or thing == SOMETHING_ELSE else "",
+        other=other.token if other else "",
+        amount=amount,
+        currency=currency if amount is not None else "",
+        days=_count_from_address(query.get("days", ""), MAX_DAYS),
+        people=_count_from_address(query.get("people", ""), MAX_PEOPLE),
     )
 
 
@@ -123,7 +167,9 @@ def _local_amount(
 ) -> Decimal | None:
     """A price named in other money, in the money of the place, as a price tag would show it."""
 
-    if asked.amount is None or city is None or asked.about is not About.USUAL:
+    if asked.amount is None or city is None:
+        return None
+    if asked.about not in {About.USUAL, About.PRICE, About.PAY}:
         return None
     code = city.currency.code
     if asked.currency == code:
@@ -166,7 +212,7 @@ def _answer(
             asked = replace(asked, item="burger")
         price = prices.get(ITEMS_BY_KEY[asked.item or "meal"].category)
     rates: Mapping[str, Decimal] = {}
-    if city is not None and asked.about in {About.PRICE, About.CURRENCY}:
+    if city is not None and asked.about in {About.PRICE, About.CURRENCY, About.PAY}:
         rates = rates_from_home(
             home.currency, [city.currency], gateway=gateway_factory()
         ).units_per_home
@@ -187,6 +233,47 @@ def _answer(
         city=city,
         home=home,
         units_per_home=rates,
+        local_amount=_local_amount(asked, city=city, gateway_factory=gateway_factory)
+        if asked.about is About.PAY
+        else None,
+        days_off=find_days_off(
+            asked.on,
+            country_code=place.country_code,
+            city_slug=place.city_slug,
+            today=world.as_of,
+        )
+        if asked.about is About.HOLIDAYS
+        else None,
+    )
+
+
+def _gap(
+    request: HttpRequest, asked: Asked, world: _World, *, gateway_factory: LatestGatewayFactory
+) -> Gap:
+    """Name what we do not have, with the nearest thing that we do have beside it."""
+
+    city = world.city(asked)
+    near = replace(asked, named="", thing="")
+    onward = (
+        ""
+        if has_gap(near) or not near.country
+        else _answer_address(request, near, world, gateway_factory=gateway_factory)
+    )
+    local = _local_amount(asked, city=city, gateway_factory=gateway_factory)
+    worth = ""
+    if local is not None and city is not None and asked.currency != city.currency.code:
+        worth = _("%(amount)s is about %(local)s.") % {
+            "amount": f"{plain_amount(asked.amount or local)} {asked.currency}",
+            "local": f"{plain_amount(local)} {city.currency.code}",
+        }
+    return build_gap(
+        asked,
+        country_name=place.country_name if (place := world.places.get(asked.country)) else "",
+        city=city,
+        other=world.at(asked.other),
+        prices=place_prices(city, as_of=world.as_of) if city else {},
+        onward=onward,
+        worth=worth,
     )
 
 
@@ -243,10 +330,12 @@ class _World:
     def currency(self, asked: Asked) -> tuple[str, str]:
         return self.currencies.get(asked.country, ("", ""))
 
+    def at(self, token: str) -> PricedCity | None:
+        country = token.partition(":")[0]
+        return self.cities.get(token) or self.cities.get(city_for_country(self.cities, country))
+
     def city(self, asked: Asked) -> PricedCity | None:
-        return self.cities.get(asked.place) or self.cities.get(
-            city_for_country(self.cities, asked.country)
-        )
+        return self.at(asked.place)
 
     def known(self, asked: Asked) -> Asked:
         """A place we do not have yet is no place: the person then chooses one we do."""
@@ -261,16 +350,27 @@ def _answer_address(
 ) -> str:
     """Where a complete question is answered, or an empty string while something is missing."""
 
-    if asked.about is None or lacks_place(asked):
-        return ""
     if asked.about in REFUSED:
         return ask_url(asked.about, place=asked.place)
+    if has_gap(asked):
+        return gap_url(asked)
+    if asked.about is None or lacks_place(asked):
+        return ""
     home = world.cities.get(starting_home(request, world.cities))
     if home is None:
         return ""
     if asked.about in ANSWERED_HERE:
-        item = asked.item if asked.about is About.PRICE else ""
-        return ask_url(asked.about, place=asked.place, item=item)
+        with_sum = asked.about is About.PAY and asked.amount is not None
+        return ask_url(
+            asked.about,
+            place=asked.place if asked.about is not About.TERMINAL else "",
+            item=asked.item if asked.about is About.PRICE else "",
+            named=asked.named if asked.about is not About.TERMINAL else "",
+            thing=asked.thing,
+            on=asked.on,
+            amount=asked.amount if with_sum else None,
+            currency=asked.currency if with_sum else "",
+        )
     city = world.city(asked)
     return page_url(
         asked,
@@ -278,6 +378,7 @@ def _answer_address(
         place_currency=world.currency(asked)[0],
         home=home,
         local_amount=_local_amount(asked, city=city, gateway_factory=gateway_factory),
+        other=world.at(asked.other),
     )
 
 
@@ -290,7 +391,7 @@ def question_address(
     asked = world.known(
         read_question(question, this_year=world.as_of.year, currency_of=world.codes)
     )
-    if asked.about in {None, About.RATE}:
+    if asked.about in {None, About.RATE, About.GUIDE} and not has_gap(asked):
         return ""
     return _answer_address(request, asked, world, gateway_factory=gateway_factory) or ask_url(
         asked.about, item=asked.item
@@ -346,7 +447,7 @@ def ask_view(request: HttpRequest, *, latest_gateway_factory: LatestGatewayFacto
                 "question_read",
                 extra={"about": asked.about.value if asked.about else "none", "method": method},
             )
-            context["not_understood"] = asked.about is None
+            context["not_understood"] = asked.about is None and not has_gap(asked)
         else:
             asked, status = Asked(), 422
     else:
@@ -356,7 +457,8 @@ def ask_view(request: HttpRequest, *, latest_gateway_factory: LatestGatewayFacto
     asked = world.known(asked)
 
     url = _answer_address(request, asked, world, gateway_factory=latest_gateway_factory)
-    if url and (request.method == "POST" or asked.about not in REFUSED | ANSWERED_HERE):
+    gap = asked.about not in REFUSED and has_gap(asked)
+    if url and (request.method == "POST" or not (gap or asked.about in REFUSED | ANSWERED_HERE)):
         return _see_other(url)
 
     place = _known_place(asked.place, world.places)
@@ -365,6 +467,10 @@ def ask_view(request: HttpRequest, *, latest_gateway_factory: LatestGatewayFacto
         facts = _place_facts(place, world.currency(asked)[0], as_of=world.as_of)
     if asked.about in REFUSED:
         context["refusal"] = refusal_for(asked.about, asked.country)
+    elif gap:
+        context["gap"] = _gap(request, asked, world, gateway_factory=latest_gateway_factory)
+    elif asked.about is About.TERMINAL:
+        context["answer"] = terminal_answer()
     elif url and place is not None and facts is not None:
         context["answer"] = _answer(
             request,

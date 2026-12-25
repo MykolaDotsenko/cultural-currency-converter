@@ -611,6 +611,24 @@ The product owner asked for the whole product in Ukrainian.
 
 **Revisit when:** the service corrects the escudo, or offers short attribution for a series.
 
+## ADR-043 — A question we understand but cannot answer names the gap
+
+**Status:** active
+
+We asked the question page 120 questions written by someone who had not seen its rules. About two thirds got a useful answer. About one in five was answered about something else and did not say so: beer in Prague became the price of a day, and coffee in Vienna lost its city.
+
+**Decision:** the rules also recognise what we do not have: some 300 cities and countries, about 60 things and services, and an unknown noun after a price word. The page then names the gap and offers the nearest checked answer with the same numbers. An answer for a whole country says so when a city without a guide was named. The address holds only tokens of these closed lists, so the rule of ADR-030 stays: the typed words are never stored, logged or shown.
+
+Four topics were added because people ask them and we have a source: average pay, two places side by side, working time, and the currency of a payment terminal. The last rests on the answers of the European Commission about payments abroad.
+
+**What we measured:** three sets of about 120 questions, each new to the rules at its first run. On the third, about 81 of 100 answers were useful or honest, 12 said that we have no answer, and 7 were about something else. We then corrected those as well, so this is an estimate for new questions and not for the fixed set.
+
+**What this costs:** the lists are kept by hand, in two languages. When a city gets its own guide, its name has to leave the list of the others.
+
+**Rejected:** letting a model name the missing thing, because its words would reach the page; answering with the nearest city in silence.
+
+**Revisit when:** measured use shows which gaps people meet most.
+
 ## Adding/changing a decision
 
 Create or update an ADR when a change affects a durable project-wide choice.

@@ -23,6 +23,7 @@ from apps.culture.models import (
 )
 from apps.culture.money_history import MONEY_COUNTRIES
 from apps.culture.period_photos import PERIOD_PHOTOS
+from apps.exchange.ask_places import OTHER_PLACE_NAMES, UNLISTED_COUNTRIES
 from apps.media.curated import CURATED_MEDIA
 
 _PROFILE_FIELDS = (
@@ -43,6 +44,10 @@ def _names() -> Iterator[tuple[str, str]]:
     }
     for name in sorted(places):
         yield from (("", name), (IN_PLACE, name), (OF_PLACE, name))
+    # Named only as "not in our list yet" or "no guide yet", which needs no other form.
+    unlisted = {*OTHER_PLACE_NAMES.values(), *(name for name, _ in UNLISTED_COUNTRIES.values())}
+    for name in sorted(unlisted - places):
+        yield "", name
     money = {
         *Currency.objects.values_list("name", flat=True),
         *SPOKEN_NAMES.values(),

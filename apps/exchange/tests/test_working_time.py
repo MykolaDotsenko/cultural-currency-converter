@@ -26,7 +26,9 @@ BURGER = ITEMS_BY_KEY["burger"]
 
 
 def _pay(code, amount, *, year=2025, currency="EUR"):
-    return HourlyPay(code, currency, year, Decimal(amount), hours_of_everyone=False)
+    return HourlyPay(
+        code, currency, year, Decimal(amount), Decimal(amount) * 2080, hours_of_everyone=False
+    )
 
 
 def _work(places, table, *, home="AA"):

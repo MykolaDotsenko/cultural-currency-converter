@@ -47,6 +47,13 @@
         {% endif %}
       </header>
     {% endif %}
+    {% if asked_for %}
+      <p class="qa-where__instead">
+        {% blocktranslate trimmed %}
+          Every country counts its {{ asked_for }} in another way. A Big Mac is the same everywhere, so we compare that.
+        {% endblocktranslate %}
+      </p>
+    {% endif %}
     {% if not ready %}
       {% url 'explore' as explore_url %}
       {% include "components/product_state.html" with state="unavailable" label=_("Prices unavailable") title=_("City prices are not available right now.") detail=_("This page needs checked prices for at least two cities.") action_href=explore_url action_label=_("Go to Explore") %}

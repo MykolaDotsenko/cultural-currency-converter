@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cultural Currency Converter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 10:33+0000\n"
+"POT-Creation-Date: 2026-12-25 11:13+0000\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1347,6 +1347,10 @@ msgid "Which money do I need %(place)s?"
 msgstr "Які гроші потрібні %(place)s?"
 
 #, python-format
+msgid "What do people earn %(place)s?"
+msgstr "Скільки заробляють люди %(place)s?"
+
+#, python-format
 msgid "What does a day %(place)s cost?"
 msgstr "Скільки коштує день %(place)s?"
 
@@ -1366,6 +1370,62 @@ msgstr "%(place)s: звідки взялися тутешні гроші?"
 msgid "What was money worth %(place)s before?"
 msgstr "Чого раніше були варті гроші %(place)s?"
 
+msgid "European Commission: questions about paying across borders"
+msgstr "Європейська комісія: запитання про платежі за кордон"
+
+msgid "Local money or my own on the card terminal?"
+msgstr "Місцева валюта чи своя на платіжному терміналі?"
+
+msgid "You can choose the local money."
+msgstr "Можна вибрати місцеву валюту."
+
+msgid "Then your own bank converts the sum, at its own rate."
+msgstr "Тоді суму перерахує ваш банк за своїм курсом."
+
+msgid ""
+"If you choose your own currency, the shop or the cash machine converts the "
+"sum on the spot, for a fee. You see the final sum at once."
+msgstr ""
+"Якщо вибрати свою валюту, суму відразу перерахує магазин або банкомат і "
+"візьме за це плату. Зате остаточну суму видно одразу."
+
+msgid ""
+"In the European Union the screen has to show both sums and the mark-up over "
+"the rate of the European Central Bank. Compare it with what your own bank "
+"takes."
+msgstr ""
+"У Європейському Союзі на екрані мають бути обидві суми й націнка понад курс "
+"Європейського центрального банку. Порівняйте її з тим, скільки бере ваш банк."
+
+#, python-format
+msgid "That is about %(amount)s %(code)s a month."
+msgstr "Це приблизно %(amount)s %(code)s на місяць."
+
+#, python-format
+msgid "%(amount)s is about %(local)s."
+msgstr "%(amount)s — це приблизно %(local)s."
+
+#, python-format
+msgid ""
+"%(amount)s %(code)s a year. High pay pulls an average up, so many people "
+"earn less."
+msgstr ""
+"%(amount)s %(code)s на рік. Високі зарплати підіймають середню, тож багато "
+"людей заробляють менше."
+
+msgid "Prices in working time"
+msgstr "Ціни в робочому часі"
+
+#, python-format
+msgid "About %(amount)s %(code)s a month"
+msgstr "Близько %(amount)s %(code)s на місяць"
+
+#, python-format
+msgid "Average full-time pay across all jobs, before tax, %(year)s."
+msgstr ""
+"Середня зарплата в усіх професіях за повний робочий день, до податків, "
+"%(year)s рік."
+
 #, python-format
 msgid "This price is for all of %(country_in_sentence)s, not for one city."
 msgstr "Це ціна для %(country_in_sentence)s загалом, а не для одного міста."
@@ -1381,8 +1441,29 @@ msgstr "Де дорожче: %(one)s"
 msgid "About %(own)s."
 msgstr "Приблизно %(own)s."
 
-msgid "No day off right now"
-msgstr "Зараз без святкових вихідних"
+#, python-format
+msgid "Public holidays %(place)s: %(month)s"
+msgstr "Державні свята %(place)s: %(month)s"
+
+#, python-format
+msgid "%(count)s public holiday"
+msgid_plural "%(count)s public holidays"
+msgstr[0] "%(count)s державне свято"
+msgstr[1] "%(count)s державні свята"
+msgstr[2] "%(count)s державних свят"
+
+msgid "No public holidays"
+msgstr "Державних свят немає"
+
+#, python-format
+msgid "Is %(day)s a public holiday %(place)s?"
+msgstr "Чи %(day)s — державне свято %(place)s?"
+
+msgid "Yes"
+msgstr "Так"
+
+msgid "No"
+msgstr "Ні"
 
 msgid ""
 "Banks and many shops may be closed. We do not know the hours of a single "
@@ -1390,6 +1471,12 @@ msgid ""
 msgstr ""
 "Банки й багато магазинів можуть не працювати. Графіка окремих магазинів ми "
 "не знаємо."
+
+msgid "We do not know the opening hours of shops and museums."
+msgstr "Годин роботи магазинів і музеїв ми не знаємо."
+
+msgid "No day off right now"
+msgstr "Зараз без святкових вихідних"
 
 #, python-format
 msgid "%(amount)s %(code)s is about %(plain_amount)s %(code_2)s."
@@ -1402,6 +1489,20 @@ msgstr "%(code)s → %(code_2)s"
 #, python-format
 msgid "The %(name)s, %(code)s"
 msgstr "Це %(name)s, %(code)s"
+
+#, python-format
+msgid "We have not checked %(name)s itself. Ask your bank before you go."
+msgstr ""
+"Саме %(name)s ми не перевіряли. Запитайте у свого банку перед поїздкою."
+
+msgid ""
+"We do not know which shops open on Sundays. This is the next public holiday."
+msgstr ""
+"Ми не знаємо, які магазини працюють у неділю. Ось найближче державне свято."
+
+#, python-format
+msgid "%(name)s has no guide here yet, so this is about %(place)s."
+msgstr "%(name)s: окремого гіда ще немає, тому це відповідь для %(place)s."
 
 msgid "We do not answer questions about safety."
 msgstr "Ми не відповідаємо на запитання про безпеку."
@@ -1441,6 +1542,165 @@ msgstr ""
 
 msgid "European Commission: carrying cash across the EU border"
 msgstr "Європейська комісія: як перевозити готівку через кордон ЄС"
+
+#, python-format
+msgid "What a day %(place)s costs"
+msgstr "Скільки коштує день %(place)s"
+
+#, python-format
+msgid "%(name)s is not in our list yet."
+msgstr "%(name)s: цього місця ще немає в нашому списку."
+
+msgid ""
+"We answer only for places we have checked. We never show another country "
+"instead."
+msgstr ""
+"Ми відповідаємо лише про перевірені місця й ніколи не підставляємо іншу "
+"країну."
+
+msgid "We have no checked price for that yet."
+msgstr "Перевіреної ціни на це в нас ще немає."
+
+#, python-format
+msgid "%(thing)s %(place)s: no checked price yet."
+msgstr "%(thing)s %(place)s: перевіреної ціни ще немає."
+
+#, python-format
+msgid "%(thing)s: no checked price yet."
+msgstr "%(thing)s: перевіреної ціни ще немає."
+
+msgid "We do not guess."
+msgstr "Навмання ми цін не називаємо."
+
+#, python-format
+msgid "%(name)s has no prices here yet, so these are from %(city)s."
+msgstr "%(name)s: власних цін у нас ще немає, тому нижче ціни %(city)s."
+
+#, python-format
+msgid "Checked %(place)s"
+msgstr "Перевірені ціни %(place)s"
+
+#, python-format
+msgid "%(name)s has no prices here yet."
+msgstr "%(name)s: цін у нас ще немає."
+
+msgid "Another city of the same country can cost much more or much less."
+msgstr "Інше місто тієї самої країни може бути значно дорожчим або дешевшим."
+
+#, python-format
+msgid "See %(place)s instead"
+msgstr "Подивитися: %(place)s"
+
+msgid "Beer"
+msgstr "Пиво"
+
+msgid "Wine"
+msgstr "Вино"
+
+msgid "Drinks"
+msgstr "Напої"
+
+msgid "Water"
+msgstr "Вода"
+
+msgid "Ice cream and sweets"
+msgstr "Морозиво й солодощі"
+
+msgid "A haircut"
+msgstr "Стрижка"
+
+msgid "A beauty treatment"
+msgstr "Послуги салону краси"
+
+msgid "A hostel bed"
+msgstr "Місце в хостелі"
+
+msgid "A travel pass"
+msgstr "Проїзний"
+
+msgid "Luggage storage"
+msgstr "Камера схову"
+
+msgid "A rickshaw"
+msgstr "Рикша"
+
+msgid "A SIM card and mobile data"
+msgstr "Сім-картка й мобільний інтернет"
+
+msgid "Petrol"
+msgstr "Пальне"
+
+msgid "Rent for a home"
+msgstr "Оренда житла"
+
+msgid "Laundry"
+msgstr "Пральня"
+
+msgid "Parking"
+msgstr "Паркування"
+
+msgid "Car hire"
+msgstr "Оренда авто"
+
+msgid "Bike or scooter hire"
+msgstr "Прокат велосипеда чи самоката"
+
+msgid "A train between cities"
+msgstr "Потяг між містами"
+
+msgid "Flights"
+msgstr "Авіаквитки"
+
+msgid "The way from the airport"
+msgstr "Дорога з аеропорту"
+
+msgid "A boat trip"
+msgstr "Прогулянка на човні"
+
+msgid "This attraction"
+msgstr "Ця пам’ятка"
+
+msgid "Tours"
+msgstr "Екскурсії"
+
+msgid "The cinema"
+msgstr "Кіно"
+
+msgid "A ski pass"
+msgstr "Лижний абонемент"
+
+msgid "A massage"
+msgstr "Масаж"
+
+msgid "A sunbed"
+msgstr "Лежак"
+
+msgid "The dentist"
+msgstr "Стоматолог"
+
+msgid "A gym"
+msgstr "Спортзал"
+
+msgid "Clothes and shoes"
+msgstr "Одяг і взуття"
+
+msgid "Souvenirs"
+msgstr "Сувеніри"
+
+msgid "Electronics"
+msgstr "Електроніка"
+
+msgid "Cigarettes"
+msgstr "Сигарети"
+
+msgid "This food"
+msgstr "Цей продукт"
+
+msgid "Studies and child care"
+msgstr "Навчання й догляд за дітьми"
+
+msgid "Household bills"
+msgstr "Комунальні платежі"
 
 msgid "Less than this basket costs"
 msgstr "Менше, ніж коштує цей набір"
