@@ -191,14 +191,13 @@ def remember_pair(request: HttpRequest, response: HttpResponse, chosen: Mapping[
     )
 
 
-def new_marks(request: HttpRequest, chosen: Mapping[str, str]) -> tuple[str, ...]:
+def new_marks(request: HttpRequest, *codes: str) -> tuple[str, ...]:
     """The two currencies whose engraved marks the page does not show yet, or nothing.
 
     Each currency has its own mark. The page says which two it shows, so a plate changes its
     mark with its money, and not with every digit of a sum or every year of the slider.
     """
 
-    codes = chosen["source_currency"], chosen["destination_currency"]
     shown = request.GET.get("source_mark"), request.GET.get("destination_mark")
     return () if codes == shown else codes
 
@@ -247,7 +246,10 @@ def live_rate_view(
     response = render(
         request,
         "components/converter/live_rate.html",
-        {"live": live, "codes": new_marks(request, chosen)},
+        {
+            "live": live,
+            "codes": new_marks(request, chosen["source_currency"], chosen["destination_currency"]),
+        },
     )
     response["Cache-Control"] = "private, no-store"
     if base is not None and there is not None:

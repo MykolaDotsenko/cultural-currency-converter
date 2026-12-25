@@ -788,12 +788,13 @@ The past was a radio button called "Historical date" under the two sums. A perso
 
 **What left the first screen** to make room, as the rule in `docs/01_PRODUCT_SPEC.md` asks: the label above the field for a question in one's own words (the example inside the field says the same; the label stays for screen readers) and the row "Rate date" under the sums.
 
-**The plates are drawn as money.** Each one carries the engraved rosette of its currency (ADR-028) as a watermark, a band in the ink of its country along the top edge, the sum in that ink and the code in the corner. On a wide screen the place stands on the left of its plate and the sum beside it. The page tells each answer which two marks it shows, so a plate changes its mark with its money and not with every digit.
+**The plates are drawn as money.** Each one carries the engraved rosette of its currency (ADR-028) as a watermark, a band in the ink of its country along the top edge, the sum in that ink and the code in the corner. On a wide screen the place stands on the left of its plate and the sum beside it. The page tells each answer which two marks it shows, so a plate changes its mark with its money and not with every digit. In a past year that is the money of the year: a Finnish plate of 1972 has the mark of the markka.
+
+**On a wide screen the photographs take the height that is left**, from 16 to 31 rem, so the rate and its day stay on the first screen of a laptop of 1280 × 800.
 
 **Motion** follows the rules of `docs/03_UI_DESIGN_SYSTEM.md` and stops under reduced motion:
 
 - a new mark is engraved once and catches the light once;
-- today and then dissolve into each other where the browser can do it;
 - the marks turn a little with every year of the slider, and the line of years draws itself when the past opens;
 - a photograph settles from slightly larger when a place or a year changes.
 
@@ -803,6 +804,7 @@ The past was a radio button called "Historical date" under the two sums. A perso
 
 - Two separate pages. The sum and the places would be typed twice, and the past would again be somewhere else.
 - A third door for an exact day. Few people know a day, and it would make the common choice harder.
+- A dissolve of the whole page between today and then (View Transitions). The page takes no taps while it runs, so a quick second tap was lost, and the photographs already fade by themselves.
 - Dark glass, gradients and glow. They would look like any other product and not like money.
 
 ## Adding/changing a decision

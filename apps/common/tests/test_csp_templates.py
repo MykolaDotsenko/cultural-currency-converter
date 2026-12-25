@@ -65,3 +65,15 @@ def test_htmx_indicator_styles_are_externalized_for_strict_style_csp() -> None:
     assert "visibility: hidden" in converter_css
     assert ".htmx-request .htmx-indicator" in converter_css
     assert "visibility: visible" in converter_css
+
+
+def test_a_note_for_developers_never_reaches_a_page() -> None:
+    """Django ends a ``{# … #}`` note with its line, and prints a longer one to the visitor."""
+
+    printed = [
+        f"{path.name}:{number}"
+        for path in _project_templates()
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
+        if line.count("{#") != line.count("#}")
+    ]
+    assert not printed

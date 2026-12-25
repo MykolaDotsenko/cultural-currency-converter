@@ -218,7 +218,7 @@ Shipped motion lives in `frontend/src/styles/motion.css` and `tradePlaces()` in 
 - a new result settles into place, and the rows that explain it follow 60 ms apart (380 ms each);
 - the country picker, the culture story and the answer to a guess arrive with the same settle;
 - "copied" and "saved" messages use it too.
-- in the converter a new mark is engraved and catches the light once, today and then dissolve into each other, the marks turn with the years of the slider, the line of years draws itself, and a new photograph settles from slightly larger (ADR-051).
+- in the converter a new mark is engraved and catches the light once, the marks turn with the years of the slider, the line of years draws itself, and a new photograph settles from slightly larger (ADR-051).
 
 One gesture, a fade with a rise of about 10 px, serves all of them. Content is complete and focusable before it starts, and nothing moves on scroll, with one exception.
 

@@ -179,6 +179,8 @@
     100% / calc(100% - 27px) 0.35rem no-repeat;
   block-size: 3.4rem;
   padding-block-end: 0.65rem;
+  /* Reached by the keyboard, it stops a little above the edge of the screen. */
+  scroll-margin-block-end: var(--qa-space-3);
 }
 
 .qa-past__words {

@@ -266,6 +266,10 @@ def test_a_plate_changes_its_mark_with_its_money_and_not_with_the_sum(client, se
 
     assert "plate-mark" not in _text(_ask(client, amount="250", **shown))
 
+    # After a past year the plate still shows the markka, so today brings the euro back.
+    back = _text(_ask(client, **(shown | {"source_mark": "FIM"})))
+    assert 'name="source_mark" value="EUR"' in back
+
     text = _text(_ask(client, destination_currency="IDR", destination_country="ID", **shown))
     assert 'id="plate-mark-destination" hx-swap-oob="true"' in text
     assert 'name="destination_mark" value="IDR"' in text

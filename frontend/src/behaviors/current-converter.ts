@@ -167,11 +167,7 @@ function enhanceAutoRefresh(form: HTMLFormElement): void {
 
     if (target.name === "rate_mode" && target.value !== "historical")
       void import("./past-year").then(({ leavePastYear }) => leavePastYear(form), tellMissingPart);
-    const door = target.name === "rate_mode";
-    const show = (): void => refreshAnswer(form, door);
-    // Today and then dissolve into each other, like two exposures of one place.
-    if (door && !calm() && document.startViewTransition) document.startViewTransition(show);
-    else show();
+    refreshAnswer(form, target.name === "rate_mode");
   });
 }
 

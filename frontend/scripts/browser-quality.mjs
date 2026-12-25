@@ -4434,6 +4434,14 @@ async function assertLiveRate() {
     );
     assert(lowest <= 844, `current-converter/live: the rate ends below the screen at ${lowest}`);
 
+    // The same on a small laptop: a photograph never pushes the rate off the first screen.
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const laptop = await page.evaluate(
+      () => document.querySelector("#live-rate").getBoundingClientRect().bottom,
+    );
+    assert(laptop <= 800, `current-converter/live: on a laptop the rate ends at ${laptop}`);
+    await page.setViewportSize({ width: 390, height: 844 });
+
     // A tap selects the old sum, so typing replaces it. Nothing moves and nothing is pressed.
     const mark = page.locator("#plate-mark-destination");
     await mark.evaluate((plate) => {
@@ -4510,8 +4518,7 @@ async function assertLiveRate() {
       return [box("#id_amount").top, box("#past-year-slider").bottom];
     });
     assert(
-      // The browser scrolls by whole pixels, so the slider may end a part of one below the edge.
-      sumTop >= 0 && sliderBottom <= 845,
+      sumTop >= 0 && sliderBottom <= 844,
       `current-converter/live: the sum (top ${sumTop}) and the slider (bottom ${sliderBottom}) are not seen together`,
     );
     assert(
@@ -4549,6 +4556,37 @@ async function assertLiveRate() {
         (await page.locator("[data-scene-landmark]").last().innerText()) === today,
       "current-converter/live: the old money or the old street stayed",
     );
+
+    // Two quick taps are two choices: nothing covers the page after the first.
+    const [now, then] = await Promise.all(
+      ["Today", "Then"].map((name) => page.getByLabel(name, { exact: true }).boundingBox()),
+    );
+    for (const door of [then, now]) {
+      await page.mouse.click(door.x + door.width / 2, door.y + door.height / 2);
+      await page.waitForTimeout(60);
+    }
+    assert(
+      await page.getByLabel("Today", { exact: true }).isChecked(),
+      "current-converter/live: a quick second tap on the doors was lost",
+    );
+    await figure("3490", "today did not come back after two quick taps");
+
+    // With the full answer open every sum brings a new panel. The same money is not pressed again.
+    await page.locator(".qa-workspace__action button").click();
+    await page.locator(".qa-note-plate").first().waitFor();
+    await page.evaluate(() => {
+      document.addEventListener("animationstart", ({ target, animationName }) => {
+        if (target.closest(".qa-plate-mark")) document.body.dataset.pressed = animationName;
+      });
+    });
+    await sum.fill("200");
+    await figure("34900", "the full answer did not follow the sum");
+    await page.waitForTimeout(400);
+    assert(
+      (await page.evaluate(() => document.body.dataset.pressed)) === undefined,
+      "current-converter/live: a new sum pressed the marks of the same money again",
+    );
+    await page.goto(`${BASE_URL}/`, { waitUntil: "networkidle" });
 
     // Without a connection the figure for another sum leaves, and the reason is given.
     await context.setOffline(true);

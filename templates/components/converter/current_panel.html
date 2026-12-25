@@ -100,7 +100,7 @@
                data-scene-country="{{ source.country_code }}"
                aria-labelledby="current-source-title">
         <div class="qa-country-plate">
-          {% include "components/converter/plate_mark.html" with side="source" code=source.currency_code %}
+          {% include "components/converter/plate_mark.html" with side="source" code=source.currency_code shown=form.data.source_mark %}
           <p class="qa-workspace__role"
              id="current-source-title">{% translate "Source" context "where the money comes from" %}</p>
           <div class="qa-selection-fallback"
@@ -216,7 +216,7 @@
                data-scene-country="{{ destination.country_code }}"
                aria-labelledby="current-destination-title">
         <div class="qa-country-plate">
-          {% include "components/converter/plate_mark.html" with side="destination" code=destination.currency_code %}
+          {% include "components/converter/plate_mark.html" with side="destination" code=destination.currency_code shown=form.data.destination_mark %}
           <p class="qa-workspace__role"
              id="current-destination-title">{% translate "Destination" %}</p>
           <div class="qa-selection-fallback"
