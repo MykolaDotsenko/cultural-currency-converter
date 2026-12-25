@@ -4383,6 +4383,24 @@ msgstr "14 лютого 1961 року ранд замінив фунт: 1 фун
 msgid "R {}"
 msgstr "{} R"
 
+msgid "UAE dirhams"
+msgstr "дирхами ОАЕ"
+
+msgid "AED {}"
+msgstr "{} AED"
+
+msgid "Brazilian reais"
+msgstr "бразильські реали"
+
+msgid "R${}"
+msgstr "{} R$"
+
+msgid "Indonesian rupiahs"
+msgstr "індонезійські рупії"
+
+msgid "Rp {}"
+msgstr "{} Rp"
+
 msgid "City life"
 msgstr "Міське життя"
 

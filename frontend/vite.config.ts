@@ -60,6 +60,7 @@ const whereStyles = fileURLToPath(new URL("./src/styles/pages/where.css", import
 const tripCheckStyles = fileURLToPath(
   new URL("./src/styles/pages/trip-check.css", import.meta.url),
 );
+const ratesStyles = fileURLToPath(new URL("./src/styles/pages/rates.css", import.meta.url));
 const developmentOrigin = "http://127.0.0.1:5173";
 const productionAssetBase = "/static/build/";
 
@@ -97,6 +98,7 @@ export default defineConfig(({ command }) => ({
         "page-notifications": notificationStyles,
         "page-where": whereStyles,
         "page-explore": exploreStyles,
+        "page-rates": ratesStyles,
         "page-same-amount": sameAmountStyles,
         "page-share-places": sharePlacesStyles,
         "page-shopping": shoppingStyles,

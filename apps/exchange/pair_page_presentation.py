@@ -19,6 +19,7 @@ from apps.countries.theme_profiles import country_theme_key, country_theme_profi
 from apps.culture.currency_stories import CurrencyStories, spoken_name
 from apps.culture.presentation import purchase_count_text
 from apps.culture.price_list import build_price_groups
+from apps.culture.rate_teaser import build_rate_teaser, money_country
 from apps.culture.services import TypicalPriceContext
 from apps.exchange.money_feel import MoneyFeel
 from apps.exchange.money_feel_presentation import (
@@ -128,6 +129,12 @@ def build_pair_component(
         )
         if feel is not None and feel.rule is not None and rate_component
         else None,
+        "rate_teaser": build_rate_teaser(
+            home=money_country(base, prefer=[pair.home.city.country.iso2]),
+            there=money_country(quote, prefer=[country.iso2]),
+            amount=round_sum(base),
+            money=base,
+        ),
         "feel_url": money_feel_url(pair.home.token, pair.there.token),
         "stories": stories,
         "swap_url": pair_url(quote, base),

@@ -68,6 +68,13 @@
       <span>{% translate "Your own budget, the same country, 1985." %}</span>
     </a>
   </li>
+  <li>
+    <a class="qa-tm-card qa-tm-card--link"
+       href="{% url 'rates_through_time' %}">
+      <strong class="qa-tm-card__sum">{% translate "Take money across a border in any year" %}</strong>
+      <span>{% translate "Two countries, two years or both at once: every rate since 1960." %}</span>
+    </a>
+  </li>
 </ul>
 {% if featured_stops %}
   <section aria-labelledby="time-machine-stops-title">

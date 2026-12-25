@@ -31,6 +31,11 @@
                 name="historical_currency_action"
                 value="{{ conversion_error.switch.value }}">{{ conversion_error.switch.label }}</button>
       {% endif %}
+      {% if conversion_error.rates_link %}
+        <p>
+          <a href="{{ conversion_error.rates_link.href }}">{{ conversion_error.rates_link.label }}</a>
+        </p>
+      {% endif %}
       {% if conversion_error.year_link %}
         <p>
           <a href="{{ conversion_error.year_link.href }}">{{ conversion_error.year_link.label }}</a>
@@ -134,6 +139,19 @@
             {% endif %}
           </p>
         {% endif %}
+        <div data-years-ago hidden>
+          <p class="qa-field__message"
+             id="years-ago-label">{% translate "Or the same day, this many years ago:" %}</p>
+          <div class="qa-result-actions"
+               role="group"
+               aria-labelledby="years-ago-label">
+            {% for jump in form.past_days %}
+              <button class="qa-secondary-button"
+                      type="button"
+                      value="{{ jump.day }}">{{ jump.years }}</button>
+            {% endfor %}
+          </div>
+        </div>
       </div>
     </fieldset>
     <div class="qa-workspace__pair">
@@ -383,6 +401,16 @@
         <p class="qa-result-update-note"
            data-previous-result-note
            hidden>{% translate "Previous result — waiting for a successful update." %}</p>
+        {% if old_money %}
+          <div class="qa-inline-alert" data-old-money>
+            {% for line in old_money.lines %}<p>{{ line }}</p>{% endfor %}
+            {% if old_money.link %}
+              <p>
+                <a href="{{ old_money.link.href }}">{{ old_money.link.label }}</a>
+              </p>
+            {% endif %}
+          </div>
+        {% endif %}
         <div class="qa-note-plate"
              {% if destination.theme %}data-country-theme="{{ destination.theme }}"{% endif %}>
           {% engraving destination.currency_code "note" %}
@@ -426,6 +454,9 @@
                  href="{{ step.href }}">{{ step.label }}</a>
             {% endfor %}
           </nav>
+        {% endif %}
+        {% if rate_teaser %}
+          {% include "components/culture/rate_teaser.html" with teaser=rate_teaser %}
         {% endif %}
         {% if not result_component.historical %}
           {% if destination_context_component %}
@@ -567,7 +598,7 @@
         {% endif %}
         {% if result_component.current_destination_context %}
           {% with current_context=result_component.current_destination_context %}
-            <section class="qa-current-context-entry"
+            <section class="qa-historical-trend-entry"
                      aria-labelledby="current-destination-context-entry-title">
               <div>
                 <p class="qa-foundation-kicker">{% translate "Today" %}</p>

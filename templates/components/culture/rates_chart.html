@@ -1,0 +1,116 @@
+{% load country_names engraving i18n l10n %}
+<figure class="qa-rates-chart" aria-labelledby="rates-chart-title">
+  {% engraving rates.engraving_code "rates" %}
+  <figcaption>
+    <h2 id="rates-chart-title">
+      {% if rates.view == "both" %}
+        {% blocktranslate trimmed with crossed=rates.crossed year=rates.year in_place=rates.there_place|in_place %}
+          What {{ crossed }} bought {{ in_place }} in {{ year }}, priced every year
+        {% endblocktranslate %}
+      {% else %}
+        {% blocktranslate trimmed with amount=rates.amount in_place=rates.there_place|in_place %}
+          {{ amount }} {{ in_place }}, year by year
+        {% endblocktranslate %}
+      {% endif %}
+    </h2>
+    <p>
+      {{ rates.unit_text }}
+      {% if rates.charts.0.log %}
+        {% translate "The change is so large that every line stands for many times the one below." %}
+      {% endif %}
+    </p>
+  </figcaption>
+  <div class="qa-rates-chart__plot">
+    {% for chart in rates.charts %}
+      {% localize off %}
+        <svg class="qa-rates-svg qa-rates-svg--{{ chart.name }}"
+             viewBox="0 0 {{ chart.width }} {{ chart.height }}"
+             data-rates-chart
+             aria-hidden="true"
+             focusable="false">
+          {% for tick in chart.ticks %}
+            <line class="qa-rates-svg__grid" x1="{{ chart.left }}" x2="{{ chart.right }}" y1="{{ tick.y }}" y2="{{ tick.y }}" />
+            <text x="{{ chart.left }}" y="{{ tick.y }}" dy="-5">{{ tick.label }}</text>
+          {% endfor %}
+          {% for year in chart.years %}
+            <text x="{{ year.x }}" y="{{ chart.axis_y }}" text-anchor="middle">{{ year.label }}</text>
+          {% endfor %}
+          {% for row in chart.bands %}
+            {% for band in row.parts %}
+              <rect class="qa-rates-svg__band" x="{{ band.x }}" y="{{ row.y }}" width="{{ band.width }}" height="20" rx="3" />
+              {% if band.label %}<text class="qa-rates-svg__money" x="{{ band.middle }}" y="{{ row.text_y }}" text-anchor="middle">{{ band.label }}</text>{% endif %}
+            {% endfor %}
+          {% endfor %}
+          <polygon class="qa-rates-svg__area" points="{{ chart.area }}" />
+          <polyline class="qa-rates-svg__line" points="{{ chart.line }}" />
+          {% for mark in chart.marks %}
+            <g data-rates-mark="{{ mark.name }}">
+            <line class="qa-rates-svg__now" x1="{{ mark.x }}" x2="{{ mark.x }}" y1="{{ chart.top }}" y2="{{ chart.baseline }}" />
+            <circle class="qa-rates-svg__dot" cx="{{ mark.x }}" cy="{{ mark.y }}" r="6" />
+            </g>
+          {% endfor %}
+        </svg>
+      {% endlocalize %}
+    {% endfor %}
+    {% for step in rates.steps %}
+      {% localize off %}
+        <div class="qa-rates-slider"
+             hx-target="#rates-view"
+             hx-select="#rates-view"
+             hx-select-oob="#rates-status:innerHTML"
+             hx-swap="outerHTML transition:true show:none"
+             hx-replace-url="true">
+          <input id="rates-{{ step.name }}"
+                 type="range"
+                 name="{{ step.name }}"
+                 min="{{ step.min }}"
+                 max="{{ step.max }}"
+                 value="{{ step.year }}"
+                 step="1"
+                 autocomplete="off"
+                 aria-valuetext="{{ step.year }}">
+          <p>
+            <label for="rates-{{ step.name }}">{{ step.label }}</label>
+            {% if step.previous %}
+              <a id="rates-{{ step.name }}-previous"
+                 href="{{ step.previous.url }}"
+                 hx-get="{{ step.previous.url }}"
+                 aria-label="{% blocktranslate trimmed with year=step.previous.year %}Go to {{ year }}{% endblocktranslate %}"><span aria-hidden="true">−</span></a>
+            {% else %}
+              <span class="qa-rates-slider__edge"></span>
+            {% endif %}
+            <output for="rates-{{ step.name }}"
+                    data-rates-year="{{ step.name }}">{{ step.year }}</output>
+            {% if step.next %}
+              <a id="rates-{{ step.name }}-next"
+                 href="{{ step.next.url }}"
+                 hx-get="{{ step.next.url }}"
+                 aria-label="{% blocktranslate trimmed with year=step.next.year %}Go to {{ year }}{% endblocktranslate %}"><span aria-hidden="true">+</span></a>
+            {% else %}
+              <span class="qa-rates-slider__edge"></span>
+            {% endif %}
+          </p>
+        </div>
+      {% endlocalize %}
+    {% endfor %}
+  </div>
+  <details class="qa-rates-chart__table">
+    <summary>{% translate "See the numbers in a table" %}</summary>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{% translate "Year" %}</th>
+          <th scope="col">{{ rates.table_title }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rates.table %}
+          <tr>
+            <th scope="row">{{ row.year }}</th>
+            <td>{{ row.text }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </details>
+</figure>

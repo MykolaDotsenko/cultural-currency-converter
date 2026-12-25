@@ -22,6 +22,10 @@ from apps.culture.link_pictures import (
     currency_picture,
     landmark_picture,
 )
+from apps.culture.rates_through_time_views import (
+    rates_through_time,
+    rates_through_time_picture,
+)
 from apps.culture.time_machine_views import time_machine
 from apps.culture.time_story_views import (
     family_sum,
@@ -262,6 +266,8 @@ urlpatterns += i18n_patterns(
     path("budget/interpret/", budget_interpretation, name="budget_interpretation"),
     path("budget/explain/", budget_explanation, name="budget_explanation"),
     path("riddle/", daily_riddle, name="daily_riddle"),
+    path("rates/", rates_through_time, name="rates_through_time"),
+    path("rates/picture.jpg", rates_through_time_picture, name="rates_through_time_picture"),
     path("time-machine/", time_machine, name="time_machine"),
     path("time-machine/trip/", trip_in_year, name="trip_in_year"),
     path("time-machine/trip/picture.jpg", trip_in_year_picture, name="trip_in_year_picture"),

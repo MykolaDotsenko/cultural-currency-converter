@@ -1047,6 +1047,18 @@ def _choose_about(asked: _Question) -> About | None:
     return None
 
 
+def _between_two_moneys(money: _Money, country: str, currency_of: Mapping[str, str]) -> bool:
+    if money.currency and money.into:
+        return money.currency != money.into
+    if money.currency in _OLD_MONEY_OF or money.into in _OLD_MONEY_OF:
+        # Marks name their own country, wherever the question was asked.
+        return False
+    local = {currency_of.get(country, ""), OLD_MONEY_THERE.get((country, "EUR"), "")} - {""}
+    own = local | {code for code, land in _OLD_MONEY_OF.items() if land == country}
+    named = money.currency or money.into
+    return bool(named and local) and named not in own
+
+
 def read_question(
     question: str,
     *,
@@ -1099,6 +1111,12 @@ def read_question(
             placed=named or bool(place[0]),
         )
     )
+    if about in {About.PAST, None} and year and _between_two_moneys(money, country, currency_of):
+        # "100 marks in yen in 1985" crosses a border, so it asks for a rate, not for prices.
+        about = About.RATE
+    elif about is About.RATE and year and money.amount and not money.into:
+        # "100 dollars in the USA in 1985" never leaves the country.
+        about = About.PAST if money.currency == currency_of.get(country) else about
     old_country = _OLD_MONEY_OF.get(money.currency) or _OLD_MONEY_OF.get(money.into, "")
     if about is About.PAST and old_country:
         country, city, year = old_country, "", year or LAST_OLD_YEAR

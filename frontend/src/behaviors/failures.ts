@@ -18,6 +18,7 @@ const NAMED_MISTAKE = new Set([
   "price-check-view",
   "where-view",
   "riddle-view",
+  "rates-view",
   "historical-trend",
 ]);
 

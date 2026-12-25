@@ -33,6 +33,7 @@ Those boundaries are more important to this project than adding another conversi
 - the whole product in English and Ukrainian, each language with its own addresses;
 - visible source/effective-date meaning;
 - bilateral country/currency context with smart current/historical picker filtering;
+- yearly rates of 31 countries since 1960 on one page: two countries, two years or both at once, with a slider and the money of those years;
 - historical charts with 1Y / 5Y / 10Y / custom ranges, anchor observations, date-scoped historical evidence and symmetric Then & Now media when reviewed assets exist;
 - explicit-assumption Real Payment Estimate for known FX markup and fixed fees, with exact-pair account fee profiles and a signed handoff into payment-adjusted Budget Interpretation;
 - foreign-purchase Shopping estimate with explicit item price, shipping, known purchase-currency fees and optional user-entered FX markup, preserving current reference-rate provider/effective-date semantics while leaving unknown duties/taxes/issuer costs explicitly unknown;

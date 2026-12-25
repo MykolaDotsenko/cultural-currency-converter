@@ -3,11 +3,12 @@ from __future__ import annotations
 import logging
 from collections.abc import Callable
 from decimal import DecimalException
+from functools import partial
 from urllib.parse import urlencode
 
 from django.conf import settings
 from django.db import DatabaseError
-from django.http import HttpRequest, HttpResponse
+from django.http import HttpRequest, HttpResponse, QueryDict
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.cache import patch_vary_headers
@@ -21,9 +22,14 @@ from apps.countries.models import City, CountryCurrency, Currency
 from apps.culture.media import select_destination_media
 from apps.culture.presentation import build_destination_context_component
 from apps.culture.price_quality import MAX_PRICE_KINDS
+from apps.culture.rate_teaser import build_rate_teaser, money_country
 from apps.culture.services import build_destination_context
 from apps.culture.trip_in_year_presentation import trip_in_year_link
-from apps.exchange.application import ConverterSubmissionCommand, run_converter_submission
+from apps.exchange.application import (
+    ConverterSubmissionCommand,
+    ConverterSubmissionResult,
+    run_converter_submission,
+)
 from apps.exchange.budget_presets import budget_presets_for_categories
 from apps.exchange.cache import HistoricalQuoteGateway, LatestQuoteGateway
 from apps.exchange.domain import (
@@ -45,7 +51,11 @@ from apps.exchange.providers.base import (
 from apps.exchange.web.common import is_history_restore, is_htmx
 from apps.exchange.web.enough import result_enough
 from apps.exchange.web.look_next import result_look_next
-from apps.exchange.web.old_money import historical_way_out, rates_since_text
+from apps.exchange.web.old_money import (
+    historical_way_out,
+    old_money_notes,
+    rates_since_text,
+)
 from apps.exchange.web.usual_day import result_day
 from apps.measurement.counting import note_conversion
 from apps.travel.home import build_returning_trip_home
@@ -167,14 +177,39 @@ def _converter_submission_command(form: CurrentConversionForm) -> ConverterSubmi
     )
 
 
-def _historical_currency_payload(request: HttpRequest):
-    payload = request.POST.copy()
-    # One press may change both sides: "source:FIM,destination:DEM".
-    for change in request.POST.get("historical_currency_action", "").split(",")[:2]:
+def _with_currencies(data: QueryDict, changes: str) -> QueryDict:
+    payload = data.copy()
+    # One change may touch both sides: "source:FIM,destination:DEM".
+    for change in changes.split(",")[:2]:
         side, _separator, currency_code = change.partition(":")
         if side in {"source", "destination"} and currency_code:
             payload[f"{side}_currency"] = currency_code.upper()
     return payload
+
+
+def _answer_in_old_money(
+    data: QueryDict,
+    asked: ConverterSubmissionCommand,
+    submission: ConverterSubmissionResult,
+    *,
+    amount_text: str,
+    run: Callable[[ConverterSubmissionCommand], ConverterSubmissionResult],
+) -> tuple[CurrentConversionForm, ConverterSubmissionResult, dict[str, object]] | None:
+    """Ask again in the money of that day, when that money is known and has a rate."""
+
+    if not asked.historical or not isinstance(submission.error, HistoricalOutOfCoverage):
+        return None
+    suggestions = submission.historical_suggestions
+    switch = historical_way_out(asked, suggestions, amount_text=amount_text)["switch"]
+    if not isinstance(switch, dict):
+        return None
+    form = CurrentConversionForm(_with_currencies(data, str(switch["value"])))
+    if not form.is_valid():
+        return None
+    answer = run(_converter_submission_command(form))
+    if answer.error is not None:
+        return None
+    return form, answer, old_money_notes(asked, suggestions, amount_text=amount_text)
 
 
 def _swap_payload(request: HttpRequest):
@@ -267,24 +302,26 @@ def converter_view(
     convert_requested = False
     load_pair_requested = False
     conversion_active = False
+    data = request.POST
 
     if request.method == "POST":
         swapping = request.POST.get("action") == "swap"
         using_historical_currency = bool(request.POST.get("historical_currency_action"))
         conversion_active = request.POST.get("conversion_active") == "1"
         if using_historical_currency:
-            data = _historical_currency_payload(request)
+            data = _with_currencies(
+                request.POST, request.POST.get("historical_currency_action", "")
+            )
         elif swapping:
             data = _swap_payload(request)
-        else:
-            data = request.POST
         form = CurrentConversionForm(data)
         convert_requested = using_historical_currency or not swapping or conversion_active
     else:
         convert_requested = request.GET.get("convert") == "1"
         load_pair_requested = request.GET.get("load") == "1"
         if convert_requested:
-            form = CurrentConversionForm(request.GET)
+            data = request.GET
+            form = CurrentConversionForm(data)
         elif load_pair_requested:
             form = CurrentConversionForm(initial=_loaded_pair_initial(request.GET))
         else:
@@ -314,15 +351,27 @@ def converter_view(
     year_trip = None
     money_context = None
     planning_context = None
+    old_money: dict[str, object] | None = None
     response_status = 200
     form_valid = form.is_valid() if convert_requested else False
     if form_valid:
         command = _converter_submission_command(form)
-        submission = run_converter_submission(
-            command,
+        run = partial(
+            run_converter_submission,
             latest_gateway_factory=latest_gateway_factory,
             historical_gateway_factory=historical_gateway_factory,
         )
+        submission = run(command)
+        in_old_money = _answer_in_old_money(
+            data,
+            command,
+            submission,
+            amount_text=str(form.cleaned_data["amount"]).strip(),
+            run=run,
+        )
+        if in_old_money is not None:
+            form, submission, old_money = in_old_money
+            command = _converter_submission_command(form)
         historical_suggestions = [
             (item.side, item.suggestion) for item in submission.historical_suggestions
         ]
@@ -550,6 +599,16 @@ def converter_view(
         form.currency_for_code(str(form["source_currency"].value() or "")),
         form.currency_for_code(str(form["destination_currency"].value() or "")),
     )
+    context["old_money"] = old_money
+    if result is not None:
+        quote = result.quote
+        context["rate_teaser"] = build_rate_teaser(
+            home=money_country(quote.base_currency, prefer=[command.source_country]),
+            there=money_country(quote.quote_currency, prefer=[command.destination_country]),
+            amount=result.input_amount,
+            money=quote.base_currency,
+            year=quote.effective_date.year if quote.historical else 0,
+        )
     context["enough"] = enough
     context["year_trip"] = year_trip
     context["look_next"] = look_next

@@ -21,8 +21,8 @@ from apps.culture.models import (
     StoryMoment,
     TypicalPrice,
 )
-from apps.culture.money_history import MONEY_COUNTRIES
 from apps.culture.period_photos import PERIOD_PHOTOS
+from apps.culture.rate_history import RATE_COUNTRIES
 from apps.exchange.ask_places import OTHER_PLACE_NAMES, UNLISTED_COUNTRIES
 from apps.media.curated import CURATED_MEDIA
 
@@ -40,7 +40,7 @@ def _names() -> Iterator[tuple[str, str]]:
     places = {
         *Country.objects.filter(is_active=True).values_list("name", flat=True),
         *City.objects.filter(is_active=True).values_list("name", flat=True),
-        *(country.name for country in MONEY_COUNTRIES.values()),
+        *(country.name for country in RATE_COUNTRIES.values()),
     }
     for name in sorted(places):
         yield from (("", name), (IN_PLACE, name), (OF_PLACE, name))
@@ -51,7 +51,7 @@ def _names() -> Iterator[tuple[str, str]]:
     money = {
         *Currency.objects.values_list("name", flat=True),
         *SPOKEN_NAMES.values(),
-        *(era.name for country in MONEY_COUNTRIES.values() for era in country.eras),
+        *(era.name for country in RATE_COUNTRIES.values() for era in country.eras),
     }
     for name in sorted(money):
         yield from (("", name), (OF_PLACE, name))
@@ -71,7 +71,7 @@ def _texts() -> Iterator[str]:
     yield from PublicHolidayObservation.objects.order_by("name").values_list("name", flat=True)
     holidays = PublicHolidayObservation.objects.order_by("source_name")
     yield from holidays.values_list("source_name", flat=True).distinct()
-    for country in MONEY_COUNTRIES.values():
+    for country in RATE_COUNTRIES.values():
         yield country.caution
         for era in country.eras:
             yield from (era.plural, era.template, era.note)

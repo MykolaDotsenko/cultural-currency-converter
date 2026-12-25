@@ -152,6 +152,9 @@
         </p>
       </section>
     {% endif %}
+    {% if pair.rate_teaser %}
+      {% include "components/culture/rate_teaser.html" with teaser=pair.rate_teaser %}
+    {% endif %}
     {% if pair.rule or pair.stories.lead %}
       <div class="qa-pair__more">
         {% if pair.rule %}

@@ -5,6 +5,7 @@ import { fillDeviceTimeZone } from "./behaviors/device-time-zone";
 import { tellMissingPart } from "./behaviors/failures";
 import { enhancePasswordReveal } from "./behaviors/password-reveal";
 import { enhancePlacePicks } from "./behaviors/place-picks";
+import { enhanceRatesThroughTime } from "./behaviors/rates-through-time";
 import { enhanceShareCards } from "./behaviors/share-card";
 import { enhanceUsualDay } from "./behaviors/usual-day";
 import { enhanceVoicePhrases } from "./behaviors/voice-phrase";
@@ -135,6 +136,7 @@ export function loadEnhancements(root: EnhancementRoot = document): void {
   enhanceAppearance();
   enhancePlacePicks();
   enhancePasswordReveal();
+  enhanceRatesThroughTime();
   enhanceCurrentConverter(root);
   loadLocalSavedState(root);
   loadDeviceTrips(root);

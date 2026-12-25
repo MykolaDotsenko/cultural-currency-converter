@@ -404,7 +404,8 @@ h2,
 }
 
 /* The two invitations under a result speak in the same voice as the rest of the page. */
-.qa-shell :is(.qa-ai-explanation-entry h3, #money-culture-entry-title) {
+.qa-shell
+:is(.qa-ai-explanation-entry h3, .qa-historical-trend-entry h3, #money-culture-entry-title) {
   font-family: var(--font-display);
   font-optical-sizing: none;
   font-weight: 480;
