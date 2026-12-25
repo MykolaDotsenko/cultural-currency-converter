@@ -330,7 +330,8 @@ export function listenToConverter(): void {
       return;
     }
 
-    focusValidationSummaryAfterSwap = false;
+    // The rate under the sums may answer first. Only the answer to Convert ends what it asked for.
+    if (convertedPanel) focusValidationSummaryAfterSwap = false;
     if (!restoreFocusId) return;
     document.getElementById(restoreFocusId)?.focus();
     restoreFocusId = null;

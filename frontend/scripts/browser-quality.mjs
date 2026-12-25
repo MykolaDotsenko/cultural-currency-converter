@@ -797,15 +797,42 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
   );
   await page.getByText("Enter zero or a positive amount.").waitFor();
   // A single mistake must be on screen and focused, or Convert looks like it did nothing.
-  await page.waitForFunction(() => {
-    const box = document.getElementById("amount-error")?.getBoundingClientRect();
-    return (
-      document.activeElement?.id === "id_amount" &&
-      box !== undefined &&
-      box.top >= 0 &&
-      box.bottom <= window.innerHeight
-    );
+  await page
+    .waitForFunction(() => {
+      const box = document.getElementById("amount-error")?.getBoundingClientRect();
+      return (
+        document.activeElement?.id === "id_amount" &&
+        box !== undefined &&
+        box.top >= 0 &&
+        box.bottom <= window.innerHeight
+      );
+    })
+    .catch(async () => {
+      const seen = await page.evaluate(() => {
+        const box = document.getElementById("amount-error")?.getBoundingClientRect();
+        const focused = document.activeElement;
+        return `focus on ${focused?.id || focused?.tagName}, message from ${box?.top} to ${box?.bottom} of ${window.innerHeight}`;
+      });
+      throw new Error(`current-converter: a wrong sum is not focused and on screen: ${seen}`);
+    });
+
+  // The rate under the sums may answer before a slow Convert. The mistake is still focused.
+  await page.locator("#id_amount").fill("-2");
+  await page.route("**/", async (route) => {
+    if (route.request().method() === "POST") await new Promise((done) => setTimeout(done, 900));
+    await route.continue();
   });
+  const slowSubmit = waitForPost();
+  await page.locator(".qa-primary-button").click();
+  await slowSubmit;
+  await page.unroute("**/");
+  await page
+    .waitForFunction(() => document.activeElement?.id === "id_amount")
+    .catch(() => {
+      throw new Error(
+        "current-converter: a rate that answered first took the focus from the mistake",
+      );
+    });
 
   await page.locator("#id_source_currency").evaluate((element) => {
     if (!(element instanceof HTMLSelectElement)) {
