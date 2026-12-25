@@ -215,6 +215,20 @@ function consumeExpectedConsoleErrors(
   consoleErrors.splice(startIndex, newErrors.length);
 }
 
+/**
+ * A newer question gives up the older one, and htmx writes each of those down as an error. It always
+ * writes this pair; a request that was really lost is written down as `htmx:sendError` and stays.
+ */
+function dropCancelledRequests(consoleErrors) {
+  for (let index = consoleErrors.length - 2; index >= 0; index -= 1) {
+    if (
+      consoleErrors[index].startsWith("htmx:afterRequest") &&
+      consoleErrors[index + 1]?.startsWith("htmx:sendAbort")
+    )
+      consoleErrors.splice(index, 2);
+  }
+}
+
 async function waitForStableLayout(page) {
   await page.evaluate(async () => {
     // Without a limit a font that never settles would hold the whole run until the job times out.
@@ -5894,6 +5908,7 @@ try {
         await assertTextExpansion(page, `${surface.name}/${viewport.name}`);
       }
 
+      dropCancelledRequests(consoleErrors);
       assert(
         consoleErrors.length === 0,
         `${surface.name}/${viewport.name}: console errors: ${consoleErrors.join(" | ")}`,
