@@ -10,13 +10,14 @@ from django.utils import timezone
 from django.utils.cache import add_never_cache_headers
 from django.views.decorators.http import require_GET
 
+from apps.culture.daily_riddle import riddle_of
+from apps.culture.daily_riddle_presentation import riddle_question
 from apps.culture.forms import TimeMachineForm
 from apps.culture.link_pictures import landmark_picture_url
 from apps.culture.money_history import MONEY_COUNTRIES
 from apps.culture.time_machine import MAX_GUESS, build_trip, sample_amount, year_range
 from apps.culture.time_machine_presentation import (
     build_trip_component,
-    daily_trip_component,
     featured_stop_components,
     friend_question_component,
     trip_url,
@@ -54,12 +55,12 @@ def time_machine(request: HttpRequest) -> HttpResponse:
                 )
     else:
         day = timezone.localdate()
-        context["question"] = daily_trip_component(day)
+        context["riddle"] = riddle_question(riddle_of(day))
         context["featured_stops"] = featured_stop_components()
         form = TimeMachineForm(
             initial={"country": "FI", "year": 1972, "amount": "100", "direction": "then"}
         )
-    shown = context.get("trip") or context.get("question") or {}
+    shown = context.get("trip") or context.get("question") or context.get("riddle") or {}
     context["theme"] = shown.get("theme", "")
     if scene := shown.get("scene"):
         context["social_preview"] = {

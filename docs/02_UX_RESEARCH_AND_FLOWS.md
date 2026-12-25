@@ -92,7 +92,9 @@ Historical charts and Then & Now are explanatory features, not trading/investmen
 
 ### Time machine
 
-The time machine starts with a question, not a form: today’s trip names a country, a year and a sum, and offers three guesses. The answer leads with one number in today’s money; prices, the border crossing, the currency and the price line follow. Every step onward is one tap: the next year, another decade, another country, a surprise. A trip can also be sent to a friend as a question, with the answer hidden until they choose. All trips are plain links, so they work without JavaScript and can be shared. There are no streaks, scores or reminders; the reason to return is a new trip each day.
+The time machine starts with a question, not a form: the riddle of the day names a country, a year and a sum. The answer leads with one number in today’s money; prices, the border crossing, the currency and the price line follow. Every step onward is one tap: the next year, another decade, another country, a surprise. A trip can also be sent to a friend as a question, with the answer hidden until they choose. All trips are plain links, so they work without JavaScript and can be shared. There are no streaks, points or reminders; the reason to return is a new riddle each day.
+
+**Riddle of the day** (`/riddle/`, ADR-046). One field and one button. After each guess the page says how near it was in words, with a colour beside them, and whether the sum was more or less. A slip of the finger costs no guess and keeps what was typed. After the right guess, or the fifth, the answer takes the focus, then come the way to send the result and the link to the whole story. A person who leaves and comes back on the same day goes on with the same game. An earlier day can still be played; tomorrow’s riddle cannot be opened.
 
 ### From a person's own life
 

@@ -26,6 +26,7 @@ OPEN_PAGES = (
     "money_feel",
     "shopping_calculation",
     "time_machine",
+    "daily_riddle",
     "trip_in_year",
     "family_sum",
     "how_it_works",

@@ -51,6 +51,7 @@ const SURFACES = [
   { name: "where-cash", path: "/where/cash/" },
   { name: "ask", path: "/ask/?about=holidays&place=GB:london" },
   { name: "money-feel", path: "/money-feel/?home=FI:helsinki&there=JP:tokyo" },
+  { name: "daily-riddle", path: "/riddle/" },
   { name: "trip-in-year", path: "/time-machine/trip/?from=FI&to=JP&amount=600&year=1971" },
   { name: "family-sum", path: "/time-machine/family/?country=IT&year=1965&amount=80000" },
   { name: "how-it-works", path: "/how-it-works/" },
@@ -3885,12 +3886,78 @@ async function assertCountryMoneyGuideQuality(page) {
   await assertAxe(page, "country-guide/interactive");
 }
 
+async function assertDailyRiddle(page, consoleErrors) {
+  const field = page.locator("#riddle-guess");
+  const guess = async (sum, tries) => {
+    await field.fill(sum);
+    await page.getByRole("button", { name: "Guess", exact: true }).click();
+    await page.locator(`.qa-riddle-tries li:nth-child(${tries})`).waitFor();
+  };
+  await page.goto(`${BASE_URL}/riddle/`, { waitUntil: "networkidle" });
+  await guess("999999999", 1);
+  assert(
+    /far\. It was less\. 4 guesses left/.test(
+      (await page.locator("#riddle-status").textContent()).replace(/\s+/g, " "),
+    ),
+    "riddle: a guess is not announced",
+  );
+  await field.fill("soon");
+  await page.getByRole("button", { name: "Guess", exact: true }).click();
+  await page.locator("#riddle-error").waitFor();
+  assert((await field.inputValue()) === "soon", "riddle: a mistake lost what was typed");
+  await assertAxe(page, "riddle/error");
+  // The browser reports the refused sum, which is what this step asked for.
+  const refused = consoleErrors.findIndex((entry) => entry.includes("422"));
+  if (refused >= 0) consoleErrors.splice(refused, 1);
+
+  // Leaving and coming back on the same day goes on with the same game.
+  await page.goto(`${BASE_URL}/riddle/`, { waitUntil: "load" });
+  await page.waitForURL(/tried=999999999/);
+  await page.waitForLoadState("networkidle");
+  for (const [tries, sum] of ["0.01", "0.02", "0.03", "0.04"].entries())
+    await guess(sum, tries + 2);
+  await page.getByText("Not this time", { exact: false }).last().waitFor();
+  assert(
+    await page.evaluate(() => document.activeElement?.hasAttribute("data-riddle-answer")),
+    "riddle: the answer did not take the focus of the field that went away",
+  );
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: async (text) => {
+          window.__copiedResult = text;
+        },
+      },
+    });
+  });
+  await page.getByRole("button", { name: "Copy the result" }).click();
+  await page.getByText("Result copied.").waitFor();
+  const copied = await page.evaluate(() => window.__copiedResult ?? "");
+  const country = await page
+    .locator("#riddle-title")
+    .evaluate((title) => title.firstChild?.textContent?.trim() || "no country");
+  assert(
+    copied.includes("X/5") &&
+      copied.includes("/riddle/?day=") &&
+      !copied.includes("tried") &&
+      !copied.includes(country),
+    `riddle: the shared result gives the answer away: ${copied}`,
+  );
+  await assertAxe(page, "riddle/answer");
+  await assertNoHorizontalOverflow(page, "riddle/answer");
+}
+
 async function assertTimeMachineFlow(page, consoleErrors) {
   // Leaving while a module still loads makes Firefox report the cancelled import as an error.
   await page.goto(`${BASE_URL}/time-machine/`, { waitUntil: "networkidle" });
-  await page.getByText("trip of the day", { exact: false }).first().waitFor();
+  await page.getByRole("link", { name: "Guess the sum" }).waitFor();
+  await assertAxe(page, "time-machine/start");
+  await page.goto(`${BASE_URL}/time-machine/?country=FI&year=1972&amount=100&ask=1`, {
+    waitUntil: "networkidle",
+  });
   const guesses = page.locator('a[href*="guess="]');
-  assert((await guesses.count()) === 3, "time-machine: the daily question needs three answers");
+  assert((await guesses.count()) === 3, "time-machine: a friend's question needs three answers");
   await guesses.nth(1).click();
   await page.getByText("You guessed", { exact: false }).waitFor();
   await page.waitForLoadState("networkidle");
@@ -5364,6 +5431,7 @@ const activeSurfaces =
           "explore",
           "city-money-profile",
           "time-machine",
+          "daily-riddle",
           "usual-day",
           "enough",
           "price-check",
@@ -5489,6 +5557,7 @@ try {
       if (["wide-1440", "mobile-390"].includes(viewport.name)) {
         if (surface.name === "destination-mode") await assertPlanFlow(page);
         if (surface.name === "shopping") await assertShoppingFlow(page);
+        if (surface.name === "daily-riddle") await assertDailyRiddle(page, consoleErrors);
         if (surface.name === "usual-day") await assertUsualDayFlow(page, consoleErrors);
         if (surface.name === "enough") await assertEnoughFlow(page, consoleErrors);
         if (surface.name === "price-check") await assertPriceCheckFlow(page, consoleErrors);

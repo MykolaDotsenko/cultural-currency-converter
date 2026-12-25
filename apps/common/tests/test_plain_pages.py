@@ -69,6 +69,7 @@ def test_every_page_with_share_buttons_may_copy_its_link():
 
     # Each of these pages shows "Copy the link"; the script refuses an address it does not know.
     assert {
+        "/riddle/",
         "/enough/",
         "/price-check/",
         "/my-day/",

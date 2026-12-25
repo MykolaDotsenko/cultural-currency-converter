@@ -37,9 +37,9 @@ def test_the_start_page_asks_the_question_of_the_day_without_giving_it_away(visi
     response, text = visit()
 
     assert response.status_code == 200
-    assert "trip of the day" in text
-    assert "What is that in today" in text and "money?" in text
-    assert text.count("guess=") == 3
+    assert "Riddle of the day" in text
+    assert "Guess the sum" in text
+    assert "guess=" not in text
     assert "Years when money itself changed" in text
 
 
@@ -149,11 +149,11 @@ def test_country_names_read_naturally_inside_sentences(visit):
 
 @pytest.mark.django_db
 def test_the_home_page_asks_the_same_question_as_the_time_machine(client):
-    home = client.get("/").context["daily_trip"]
-    start = client.get(reverse("time_machine")).context["question"]
+    home = client.get("/").context["riddle"]
+    start = client.get(reverse("time_machine")).context["riddle"]
 
-    assert home["options"] == start["options"]
-    assert client.get(home["options"][0]["url"]).status_code == 200
+    assert home == start
+    assert client.get(home["url"]).status_code == 200
 
 
 @pytest.mark.django_db

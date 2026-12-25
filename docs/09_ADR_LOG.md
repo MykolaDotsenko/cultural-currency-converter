@@ -528,7 +528,7 @@ The product owner asked for the whole product in Ukrainian.
 
 **Decision:** the slogan is "Your money, there and then." / "Ваші гроші там і тоді." The first screen shows one postcard from the past beside the words. The mark is one C that is also a coin and a clock, on the bridge the app icon already had. The name is always written in full.
 
-- The trip of the day now visits only countries and years for which we hold a photograph of that time. Fewer countries take turns, and every turn shows the past instead of a modern view.
+- The trip of the day (now the riddle of the day, ADR-046) visits only countries and years for which we hold a photograph of that time. Fewer countries take turns, and every turn shows the past instead of a modern view.
 - The card below the converter asks about the year a person was born. A country and a year are enough; the sum is then a usual one of that year.
 - The page keeps its limit of eight requests. The styles of the first screen therefore live in the shared file, and styles that only the guides need moved to the sheet of the guides. The script of the converter is part of the main file, under the same limit of 32 KiB for it, and still acts only on a page with a converter. The card below has a quiet button: Convert stays the only strong one.
 
@@ -669,6 +669,22 @@ A traveller needs prices and a rate most when there is no connection: undergroun
 **Why not keep the pages themselves:** they hold the account menu, forms with tokens and links to files of one release. A page of its own stays readable after any release.
 
 **Revisit when:** people ask to choose the places themselves, or a copy grows beyond text.
+
+## ADR-046 — One riddle a day, shared without its answer
+
+**Status:** active
+
+The time machine had a question of the day with three ready answers. One tap ended it, one in three was right by luck, and there was nothing to tell a friend.
+
+**Decision:** `/riddle/` asks for a sum in five guesses. The country, the year and the photograph come from the daily choice that already existed, so everybody has the same riddle on a day. Even days bring an old sum to today, odd days take a sum of today back. After a guess the page says *right* (within 10 %), *very close* (within 1.25 times), *warm* (within 2 times) or *far*, and whether the answer is more or less. The limits are ours: the answer is an estimate from a yearly price index, and asking for it to the cent would claim more than ADR-024 allows. A sum whose answer would be under 2 is made ten times larger.
+
+**Where the game lives:** the guesses travel in the address. The server stores nothing and reads no account; the browser remembers the guesses of the current day only, and the privacy page says so. The game works without JavaScript.
+
+**What a shared result may say:** the date, the number of guesses and one square for each. Never the country, the year, the sum or a guess. The link opens the riddle of that day from the start.
+
+**What we do not do:** no count of days in a row, points, tables of players or reminders. The product specification rules out manufactured return visits; a new question is reason enough. Tomorrow’s riddle cannot be opened early.
+
+**Revisit when:** measured visits show that people do not finish, or more dated photographs allow more countries to take turns (19 now).
 
 ## Adding/changing a decision
 

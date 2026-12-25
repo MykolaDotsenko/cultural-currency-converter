@@ -87,6 +87,66 @@
   background: var(--color-surface);
 }
 
+.qa-riddle-tries {
+  display: grid;
+  margin: var(--qa-space-4) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qa-riddle-tries li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--qa-space-3);
+  padding: 0.6rem 0.85rem;
+  border-block-end: 1px solid var(--qa-hairline);
+  border-inline-start: 4px solid var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.qa-riddle-tries li[data-closeness="warm"] {
+  border-inline-start-color: #c2632c;
+}
+
+.qa-riddle-tries li[data-closeness="close"] {
+  border-inline-start-color: #c9a227;
+}
+
+.qa-riddle-tries li[data-closeness="hit"] {
+  border-inline-start-color: #2f8559;
+}
+
+.qa-riddle-tries span {
+  text-align: end;
+}
+
+.qa-riddle-tries small {
+  display: block;
+  color: var(--color-muted);
+  font-size: var(--text-body-sm);
+}
+
+.qa-riddle-form {
+  display: grid;
+  max-inline-size: 26rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--qa-space-3);
+}
+
+.qa-riddle-form > p {
+  grid-column: 1 / -1;
+}
+
+.qa-riddle-share {
+  margin-block-start: var(--qa-space-4);
+}
+
+.qa-tm-sum:focus {
+  outline: none;
+}
+
 .qa-tm-hero__fact,
 .qa-tm-card__note,
 .qa-tm-chart figcaption p {

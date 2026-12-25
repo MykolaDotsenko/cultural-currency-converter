@@ -29,7 +29,6 @@ from apps.culture.time_machine import (
     build_income_view,
     build_journey,
     build_trip,
-    daily_trip,
     estimate_text,
     exact_text,
     first_burger_year,
@@ -81,7 +80,7 @@ def trip_url(
     return f"{reverse('time_machine')}?{urlencode(query)}"
 
 
-def _scene(country: str, year: int) -> dict[str, object]:
+def place_scene(country: str, year: int) -> dict[str, object]:
     """A street of those years when one is on file, otherwise the landmark as it looks today."""
 
     period = period_photo_component(country, year)
@@ -90,11 +89,6 @@ def _scene(country: str, year: int) -> dict[str, object]:
 
 def default_destination(home: str) -> str:
     return "US" if home == "JP" else "JP"
-
-
-def daily_trip_component(day: date) -> dict[str, object]:
-    trip = daily_trip(day)
-    return _question_component(trip) | {"date": date_format(day, "j E")}
 
 
 def birth_year_component(home: str, *, seen: str) -> dict[str, object]:
@@ -129,7 +123,7 @@ def _question_component(trip: DailyTrip) -> dict[str, object]:
         "place": trip.country.place,
         "country_code": trip.country.iso2,
         "theme": country_theme_key(trip.country.iso2),
-        **_scene(trip.country.iso2, trip.year),
+        **place_scene(trip.country.iso2, trip.year),
         "year": trip.year,
         "amount": exact_text(trip.amount, era),
         "options": [
@@ -182,7 +176,7 @@ def build_trip_component(trip: TimeTrip, *, to: str, guess: int | None) -> dict[
         "place": country.place,
         "country_code": country.iso2,
         "theme": country_theme_key(country.iso2),
-        **_scene(country.iso2, trip.year),
+        **place_scene(country.iso2, trip.year),
         "year": trip.year,
         "today_year": trip.today_year,
         "from_now": from_now,

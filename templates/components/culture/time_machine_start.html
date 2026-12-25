@@ -6,14 +6,7 @@
     {% endif %}
     <div class="qa-tm-hero__body">
       <p class="qa-foundation-kicker">
-        {% translate "Time machine ·" %}
-        {% if question.date %}
-          {% blocktranslate trimmed with date=question.date %}
-            trip of the day, {{ date }}
-          {% endblocktranslate %}
-        {% else %}
-          {% translate "can you guess?" %}
-        {% endif %}
+        {% translate "Time machine ·" %} {% translate "can you guess?" %}
       </p>
       <h1 id="time-machine-title">{{ question.country_name|local_name }} <span class="qa-tm-year">{{ question.year }}</span></h1>
       <p class="qa-tm-question">
@@ -26,6 +19,26 @@
       </ul>
       <p class="qa-tm-links">
         <a href="{{ question.url }}">{% translate "Just show me" %}</a>
+        <a href="{% url 'time_machine' %}?surprise=1"
+           rel="nofollow">{% translate "Surprise me instead" %}</a>
+      </p>
+    </div>
+  </section>
+{% elif riddle %}
+  <section class="qa-tm-hero" aria-labelledby="time-machine-title">
+    {% if riddle.scene %}
+      {% include "components/country/landmark_cover.html" with scene=riddle.scene modern_photo=riddle.modern_photo modifier="tm" sizes="(min-width: 64rem) 34rem, 100vw" %}
+    {% endif %}
+    <div class="qa-tm-hero__body">
+      <p class="qa-foundation-kicker">
+        {% blocktranslate trimmed with date=riddle.date %}
+          Riddle of the day · {{ date }}
+        {% endblocktranslate %}
+      </p>
+      <h1 id="time-machine-title">{{ riddle.country_name|local_name }} <span class="qa-tm-year">{{ riddle.year }}</span></h1>
+      <p class="qa-tm-question">{{ riddle.question }}</p>
+      <p class="qa-tm-links">
+        <a class="qa-secondary-button" href="{{ riddle.url }}">{% translate "Guess the sum" %}</a>
         <a href="{% url 'time_machine' %}?surprise=1"
            rel="nofollow">{% translate "Surprise me instead" %}</a>
       </p>

@@ -6,6 +6,7 @@ const SHAREABLE_PATHS = new Map([
   ["/share/conversion/", "snapshot"],
   ["/share/places/", "snapshot"],
   ["/share/travel/", "snapshot"],
+  ["/riddle/", "day"],
   ["/time-machine/", "ask"],
   ["/time-machine/trip/", "year"],
   ["/time-machine/family/kept/", "t"],
@@ -37,9 +38,11 @@ function setStatus(root: HTMLElement, message: string, tone: string): void {
 }
 
 async function copyShareUrl(root: HTMLElement, url: string): Promise<void> {
+  // A result is worth little without its words, so these pages copy both.
+  const withText = root.dataset.shareCopyText !== undefined;
   try {
     if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(withText ? `${root.dataset.shareText}\n${url}` : url);
     } else {
       const input = root.querySelector<HTMLInputElement>("[data-share-url-input]");
       if (!input) throw new Error("copy fallback unavailable");
@@ -47,7 +50,7 @@ async function copyShareUrl(root: HTMLElement, url: string): Promise<void> {
       input.select();
       if (!document.execCommand("copy")) throw new Error("copy fallback failed");
     }
-    setStatus(root, t("Link copied."), "feedback");
+    setStatus(root, withText ? t("Result copied.") : t("Link copied."), "feedback");
   } catch {
     setStatus(
       root,

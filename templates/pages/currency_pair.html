@@ -23,7 +23,7 @@
       <div class="qa-note-plate qa-answer-hero__plate">
         {% engraving pair.quote "note" %}
         <p class="qa-foundation-kicker">
-          {% blocktranslate trimmed with base_name=pair.base_name|local_name|capfirst quote_name=pair.quote_name|of_place %}
+          {% blocktranslate trimmed with base_name=pair.base_name|local_name|capfirst quote_name=pair.to_quote %}
             {{ base_name }} to {{ quote_name }}
           {% endblocktranslate %}
         </p>
@@ -176,7 +176,7 @@
         {% if pair.stories.lead %}
           <section aria-labelledby="pair-story-title">
             <h2 id="pair-story-title">
-              {% blocktranslate trimmed with quote_name=pair.quote_name|of_place %}
+              {% blocktranslate trimmed with quote_name=pair.to_quote %}
                 The story of the {{ quote_name }}
               {% endblocktranslate %}
             </h2>

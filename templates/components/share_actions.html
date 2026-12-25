@@ -4,15 +4,19 @@
      data-share-card
      data-share-url="{{ share_url }}"
      data-share-title="{{ share_title }}"
-     data-share-text="{{ share_text }}">
+     data-share-text="{{ share_text }}"
+     {% if copy_with_text %}data-share-copy-text{% endif %}>
   <button class="qa-secondary-button"
           type="button"
           data-native-share
           hidden>{% translate "Share" %}</button>
-  <button class="qa-secondary-button"
-          type="button"
-          data-copy-share-link
-          hidden>{% translate "Copy the link" %}</button>
+  <button class="qa-secondary-button" type="button" data-copy-share-link hidden>
+    {% if copy_with_text %}
+      {% translate "Copy the result" %}
+    {% else %}
+      {% translate "Copy the link" %}
+    {% endif %}
+  </button>
   {% if picture_url %}
     <a class="qa-secondary-button"
        href="{{ picture_url }}"
