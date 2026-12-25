@@ -16,7 +16,8 @@ def use_vite_dev_mode(settings):
 
 @pytest.mark.django_db
 def test_idle_money_studio_links_existing_tools_without_requesting_fx(client, reference_data):
-    with patch("apps.exchange.views.build_latest_quote_gateway") as rate_factory:
+    gateway = FakeGateway()
+    with patch("apps.exchange.views.build_latest_quote_gateway", return_value=gateway):
         response = client.get(reverse("converter"))
 
     assert response.status_code == 200
@@ -33,7 +34,7 @@ def test_idle_money_studio_links_existing_tools_without_requesting_fx(client, re
         assert f'href="{reverse(route)}"' in body
     assert f'href="{reverse("saved_state")}"' in body
     assert body.index('id="converter-panel"') < body.index("data-money-studio")
-    rate_factory.assert_not_called()
+    assert gateway.calls == []
 
 
 @pytest.mark.django_db
@@ -53,7 +54,8 @@ def test_money_studio_is_not_duplicate_of_results_or_htmx(client, reference_data
 
 @pytest.mark.django_db
 def test_replay_and_invalid_post_keep_money_studio_hidden(client, reference_data):
-    with patch("apps.exchange.views.build_latest_quote_gateway") as rate_factory:
+    gateway = FakeGateway()
+    with patch("apps.exchange.views.build_latest_quote_gateway", return_value=gateway):
         replay = client.get(
             reverse("converter"),
             {"load": "1", "source_currency": "EUR", "destination_currency": "JPY"},
@@ -64,4 +66,4 @@ def test_replay_and_invalid_post_keep_money_studio_hidden(client, reference_data
     assert invalid.status_code == 422
     assert b"data-money-studio" not in replay.content
     assert b"data-money-studio" not in invalid.content
-    rate_factory.assert_not_called()
+    assert gateway.calls == []

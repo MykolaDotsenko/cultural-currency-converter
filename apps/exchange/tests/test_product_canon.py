@@ -54,7 +54,8 @@ def test_full_converter_page_uses_market_promise_and_progressive_paths(client, r
     # The first screen shows the past too: a country, a year and a street of that time.
     assert 'class="qa-then-card"' in body
     assert "images/period-photos/" in body
-    assert "Two countries. Two worlds. One conversion experience." in body
+    # The converter comes before the postcard, so on a phone nothing stands above the sum.
+    assert body.index('id="converter-panel"') < body.index('class="qa-then-card"')
     # One set of links to the other tools, not two saying the same thing.
     assert body.count('data-money-studio-action="destination"') == 1
     assert body.count('data-money-studio-action="shopping"') == 1

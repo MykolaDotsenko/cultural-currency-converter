@@ -2,6 +2,7 @@ import re
 from dataclasses import replace
 from datetime import UTC, date, datetime
 from decimal import Decimal
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
@@ -38,6 +39,11 @@ class FakeGateway:
         self.stale = stale
         self.calls = []
 
+    def stored(self, base, quote, policy, *, now):
+        """Nothing is kept yet, so the page shows no figure until the newest rate comes."""
+
+        return None
+
     def get(self, base, quote, policy, *, now):
         self.calls.append((base, quote, policy))
         return (
@@ -57,11 +63,17 @@ class FakeGateway:
 
 
 class UnavailableGateway:
+    def stored(self, base, quote, policy, *, now):
+        return None
+
     def get(self, *args, **kwargs):
         raise FxProviderUnavailable("down")
 
 
 class UnrepresentableGateway:
+    def stored(self, base, quote, policy, *, now):
+        return None
+
     def get(self, base, quote, policy, *, now):
         return (
             RateQuote(
@@ -191,13 +203,15 @@ def payload(**overrides):
 
 @pytest.mark.django_db
 def test_initial_page_does_not_request_rate(client, reference_data):
-    with patch("apps.exchange.views.build_latest_quote_gateway") as factory:
+    gateway = FakeGateway()
+    with patch("apps.exchange.views.build_latest_quote_gateway", return_value=gateway):
         response = client.get(reverse("converter"))
 
     assert response.status_code == 200
     assert b'id="conversion-result-region"' in response.content
-    assert b"Two countries. Two worlds." in response.content
-    factory.assert_not_called()
+    # The page asks for the newest rate itself, once it has been drawn.
+    assert b'hx-trigger="live-rate, load"' in response.content
+    assert gateway.calls == []
 
 
 @pytest.mark.django_db
@@ -216,14 +230,17 @@ def test_context_identity_is_presented_once_before_enhancement(client, reference
 @pytest.mark.django_db
 def test_initial_converter_page_has_bounded_query_count(client, reference_data):
     with (
-        patch("apps.exchange.views.build_latest_quote_gateway") as factory,
+        patch(
+            "apps.exchange.web.gateways.load_fx_runtime_config",
+            return_value=SimpleNamespace(build_provider=lambda: None),
+        ),
         CaptureQueriesContext(connection) as captured,
     ):
         response = client.get(reverse("converter"))
 
     assert response.status_code == 200
-    assert len(captured) <= 6
-    factory.assert_not_called()
+    # Six for the places, two for the rate that is kept here.
+    assert len(captured) <= 8
 
 
 @pytest.mark.django_db
@@ -280,8 +297,9 @@ def test_full_post_redirects_to_bookmarkable_get(client, reference_data):
 
 
 @pytest.mark.django_db
-def test_invalid_amount_never_builds_provider_gateway(client, reference_data):
-    with patch("apps.exchange.views.build_latest_quote_gateway") as factory:
+def test_invalid_amount_never_asks_the_provider(client, reference_data):
+    gateway = FakeGateway()
+    with patch("apps.exchange.views.build_latest_quote_gateway", return_value=gateway):
         response = client.post(
             reverse("converter"),
             payload(amount="-1"),
@@ -290,7 +308,7 @@ def test_invalid_amount_never_builds_provider_gateway(client, reference_data):
 
     assert response.status_code == 422
     assert b"zero or a positive amount" in response.content
-    factory.assert_not_called()
+    assert gateway.calls == []
 
 
 @pytest.mark.django_db
@@ -441,7 +459,8 @@ def test_multiple_validation_errors_render_linked_summary(client, reference_data
 
 @pytest.mark.django_db
 def test_failed_active_refresh_keeps_enhanced_mode_enabled(client, reference_data):
-    with patch("apps.exchange.views.build_latest_quote_gateway") as factory:
+    gateway = FakeGateway()
+    with patch("apps.exchange.views.build_latest_quote_gateway", return_value=gateway):
         response = client.post(
             reverse("converter"),
             payload(amount="-1", conversion_active="1"),
@@ -452,12 +471,13 @@ def test_failed_active_refresh_keeps_enhanced_mode_enabled(client, reference_dat
     assert b'data-has-result="true"' in response.content
     assert b'name="conversion_active"' in response.content
     assert b'value="1"' in response.content
-    factory.assert_not_called()
+    assert gateway.calls == []
 
 
 @pytest.mark.django_db
 def test_failed_active_htmx_refresh_emits_preserve_placeholder(client, reference_data):
-    with patch("apps.exchange.views.build_latest_quote_gateway") as factory:
+    gateway = FakeGateway()
+    with patch("apps.exchange.views.build_latest_quote_gateway", return_value=gateway):
         response = client.post(
             reverse("converter"),
             payload(amount="-1", conversion_active="1"),
@@ -467,7 +487,7 @@ def test_failed_active_htmx_refresh_emits_preserve_placeholder(client, reference
     assert response.status_code == 422
     assert b'id="conversion-result-region"' in response.content
     assert b'hx-preserve="true"' in response.content
-    factory.assert_not_called()
+    assert gateway.calls == []
 
 
 @pytest.mark.django_db
@@ -655,7 +675,8 @@ def test_monthly_historical_observation_never_claims_daily_precision(client, ref
 def test_archived_currency_in_latest_mode_gets_transition_guidance_without_provider(
     client, reference_data
 ):
-    with patch("apps.exchange.views.build_latest_quote_gateway") as factory:
+    gateway = FakeGateway()
+    with patch("apps.exchange.views.build_latest_quote_gateway", return_value=gateway):
         response = client.get(
             reverse("converter"),
             {
@@ -667,14 +688,15 @@ def test_archived_currency_in_latest_mode_gets_transition_guidance_without_provi
     assert response.status_code == 200
     assert b"Finnish markka (FIM) is no longer in use" in response.content
     assert b"to use it." in response.content
-    factory.assert_not_called()
+    assert gateway.calls == []
 
 
 @pytest.mark.django_db
-def test_archived_currency_in_latest_mode_post_is_422_and_never_builds_provider(
+def test_archived_currency_in_latest_mode_post_is_422_and_never_asks_provider(
     client, reference_data
 ):
-    with patch("apps.exchange.views.build_latest_quote_gateway") as factory:
+    gateway = FakeGateway()
+    with patch("apps.exchange.views.build_latest_quote_gateway", return_value=gateway):
         response = client.post(
             reverse("converter"),
             payload(source_currency="FIM"),
@@ -683,7 +705,7 @@ def test_archived_currency_in_latest_mode_post_is_422_and_never_builds_provider(
 
     assert response.status_code == 422
     assert b"Finnish markka (FIM) is no longer in use" in response.content
-    factory.assert_not_called()
+    assert gateway.calls == []
 
 
 @pytest.mark.django_db

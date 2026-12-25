@@ -2,7 +2,7 @@ import Combobox from "@github/combobox-nav";
 import { t } from "../messages";
 
 import { syncCountryScene } from "./country-scene";
-import { requestFocusRestore } from "./current-converter";
+import { askLiveRate, requestFocusRestore } from "./current-converter";
 
 const activeComboboxes = new WeakMap<HTMLInputElement, Combobox>();
 
@@ -14,7 +14,7 @@ function refreshAfterSelection(form: HTMLFormElement, focusId: string): void {
   if (form.dataset.hasResult === "true") {
     requestFocusRestore(focusId);
     form.requestSubmit();
-  }
+  } else askLiveRate(form);
 }
 
 function commitOption(dialog: HTMLDialogElement, option: HTMLElement): void {
@@ -39,6 +39,10 @@ function commitOption(dialog: HTMLDialogElement, option: HTMLElement): void {
   countrySelect.value = countryCode;
   currencySelect.value = currencyCode;
   syncCountryScene(form, side);
+  if (side === "destination") {
+    const code = form.querySelector("#live-answer .qa-live-sum__code");
+    if (code) code.textContent = currencyCode;
+  }
 
   const country = trigger.querySelector<HTMLElement>(".qa-selector-trigger__country");
   const currency = trigger.querySelector<HTMLElement>(".qa-selector-trigger__currency");
@@ -47,7 +51,7 @@ function commitOption(dialog: HTMLDialogElement, option: HTMLElement): void {
   const currencyName = option.dataset.currencyName || currencyCode;
 
   if (country) country.textContent = countryName;
-  if (currency) currency.textContent = `${currencyName} · ${currencyCode}`;
+  if (currency) currency.textContent = currencyName;
 
   trigger.setAttribute(
     "aria-label",

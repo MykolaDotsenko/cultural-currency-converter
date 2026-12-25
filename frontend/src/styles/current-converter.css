@@ -73,14 +73,6 @@
   font-size: var(--text-body-sm);
 }
 
-.qa-result--empty {
-  color: var(--color-muted);
-}
-
-.qa-result--empty p {
-  margin-block-end: 0;
-}
-
 .qa-primary-button:disabled {
   cursor: not-allowed;
   opacity: 0.55;
@@ -273,50 +265,6 @@
   font-weight: 650;
 }
 
-.qa-rate-date {
-  display: grid;
-  min-inline-size: 0;
-  max-inline-size: 100%;
-  box-sizing: border-box;
-  gap: var(--qa-space-4);
-  margin: 0;
-  padding: var(--qa-space-4);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-soft);
-}
-
-.qa-rate-date__choices {
-  display: flex;
-  min-inline-size: 0;
-  max-inline-size: 100%;
-  flex-wrap: wrap;
-  gap: var(--qa-space-3) var(--qa-space-5);
-}
-
-.qa-rate-date__choice {
-  display: inline-flex;
-  min-inline-size: 0;
-  max-inline-size: 100%;
-  align-items: center;
-  gap: var(--qa-space-2);
-  min-height: 2.75rem;
-  cursor: pointer;
-  font-weight: 650;
-}
-
-.qa-rate-date__choice span {
-  font-size: min(1em, 6.5vw);
-  min-inline-size: 0;
-  overflow-wrap: anywhere;
-}
-
-.qa-rate-date__choice input {
-  flex: 0 0 auto;
-  inline-size: 1.125rem;
-  block-size: 1.125rem;
-}
-
 .qa-date-input {
   width: min(100%, 18rem);
   min-width: 0;
@@ -342,7 +290,6 @@
 }
 
 @media (forced-colors: active) {
-  .qa-rate-date,
   .qa-date-input {
     border-color: CanvasText;
   }

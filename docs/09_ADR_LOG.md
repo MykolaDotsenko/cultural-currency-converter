@@ -726,6 +726,30 @@ People come to a historical converter to look around, not to read one number. Da
 
 **Revisit when:** the source changes its method or licence, or a country changes its money.
 
+## ADR-049 — The answer stands next to the sum, before anything is pressed
+
+**Status:** active
+
+The first job of a converter is to say what a sum is in other money. Ours asked for a press first. On a phone the button stood below the first screen, the answer came about 900 pixels under the sum, and the page jumped to it. Changing the sum meant scrolling back.
+
+**Decision:** the sum and its answer share one line across the two countries. The answer is there when the page opens and follows every change of the sum, the country or the direction. The button no longer means "calculate" but the next question: "See what it buys there".
+
+**Where the rate comes from:** the page is drawn with the rate kept on the server (ADR-047), so opening it still asks no provider. When the kept rate is older than six hours or missing, the page asks `/rate/` once, after it has been drawn. That address uses the same gateway, cache and limits as a full conversion, so the provider is still asked at most once in six hours for a pair. This replaces the rule that the home page never asks for a rate without a press.
+
+**The day is always shown** beside the rate. A small rate is written with a round sum, "100 JPY = 0.57 EUR", because "1 JPY = 0.0057 EUR" helps nobody.
+
+**The last pair:** a cookie, `last-pair`, holds the two currencies and countries of the last answer, so the next visit opens with them. It holds no sums, scripts cannot read it, and the privacy page names it. The pair the page opens with is not stored until somebody chooses another.
+
+**Rejected:**
+
+- Writing in both fields. 5000 yen become 28.65 euros, and those are 4999 yen again; it would look like a mistake. The button between the countries turns the direction instead.
+- A separate page for quick rates. It would split the product in two.
+- Counting in the browser. Rounding and the reading of a written sum would then exist twice.
+
+**The postcard** follows the converter in the page. On a wide screen it is drawn beside the words. It is a link of its own, so its place in the keyboard order changes no meaning.
+
+**Revisit when:** the provider limits how often we may ask, or measurements show that people do not find the full answer behind the button.
+
 ## Adding/changing a decision
 
 Create or update an ADR when a change affects a durable project-wide choice.

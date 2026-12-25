@@ -17,7 +17,6 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods
 
 from apps.accounts.preferences import home_currency_code
-from apps.common.number_text import group_thousands
 from apps.countries.models import City, CountryCurrency, Currency
 from apps.culture.media import select_destination_media
 from apps.culture.presentation import build_destination_context_component
@@ -50,6 +49,14 @@ from apps.exchange.providers.base import (
 )
 from apps.exchange.web.common import is_history_restore, is_htmx
 from apps.exchange.web.enough import result_enough
+from apps.exchange.web.live_rate import (
+    LiveRate,
+    kept_rate,
+    live_result,
+    read_last_pair,
+    remember_pair,
+    sum_size,
+)
 from apps.exchange.web.look_next import result_look_next
 from apps.exchange.web.old_money import (
     historical_way_out,
@@ -120,7 +127,7 @@ def _default_initial(*, preferred_source_currency: str = "") -> dict[str, str]:
         Currency.objects.filter(is_active=True).order_by("code").values_list("code", flat=True)
     )
     if not currency_codes:
-        return {"amount": group_thousands("100.00")}
+        return {"amount": "100"}
 
     source_currency = (
         preferred_source_currency
@@ -135,7 +142,7 @@ def _default_initial(*, preferred_source_currency: str = "") -> dict[str, str]:
         else next((code for code in currency_codes if code != source_currency), source_currency)
     )
     return {
-        "amount": group_thousands("100.00"),
+        "amount": "100",
         "source_country": country_for_currency(source_currency, preferred="FI"),
         "source_currency": source_currency,
         "destination_country": country_for_currency(destination_currency, preferred="JP"),
@@ -334,10 +341,11 @@ def converter_view(
                         "Home currency preference lookup failed",
                         extra={"error_code": exc.__class__.__name__},
                     )
+            last_pair = read_last_pair(request)
             form = CurrentConversionForm(
-                initial=_default_initial(
-                    preferred_source_currency=preferred_source_currency,
-                )
+                initial=_loaded_pair_initial(last_pair)
+                if last_pair
+                else _default_initial(preferred_source_currency=preferred_source_currency)
             )
 
     result = None
@@ -595,6 +603,20 @@ def converter_view(
     )
     context["everyday_has_source"] = any(row.source for row in context["everyday_rows"])
     context["usual_day"] = usual_day
+    if result is not None:
+        context["live"] = live_result(result)
+    elif form.historical_mode:
+        context["live"] = LiveRate()
+    else:
+        # A sum with a mistake is named beside its field, so here it only leaves the answer empty.
+        context["live"] = kept_rate(
+            "" if convert_requested else str(form["amount"].value() or ""),
+            form.currency_for_code(str(form["source_currency"].value() or "")),
+            form.currency_for_code(str(form["destination_currency"].value() or "")),
+            build_gateway=latest_gateway_factory,
+            ask=not convert_requested,
+        )
+    context["amount_size"] = sum_size(str(form["amount"].value() or ""))
     context["rates_since"] = rates_since_text(
         form.currency_for_code(str(form["source_currency"].value() or "")),
         form.currency_for_code(str(form["destination_currency"].value() or "")),
@@ -692,4 +714,7 @@ def converter_view(
 
     if fragment and result is not None:
         response["HX-Push-Url"] = _canonical_conversion_url(form)
+    turned_round = request.method == "POST" and not convert_requested
+    if turned_round or (result is not None and not result.quote.historical):
+        remember_pair(request, response, form.data)
     return response

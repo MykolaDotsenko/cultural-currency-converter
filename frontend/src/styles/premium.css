@@ -133,74 +133,12 @@ h3 {
   max-width: 72rem;
 }
 
-.qa-workspace__stage {
-  position: relative;
-  gap: clamp(1.5rem, 4cqi, 2.75rem);
-  overflow: hidden;
-  padding: min(clamp(1.4rem, 4cqi, 2.75rem), 7vw);
-  border: 1px solid color-mix(in srgb, var(--color-ink) 9%, transparent);
-  border-radius: var(--radius-xl);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-surface) 98%, var(--color-canvas)),
-    color-mix(in srgb, var(--color-surface) 93%, var(--color-canvas))
-  );
-  box-shadow: var(--qa-shadow-premium);
-}
-
-.qa-workspace__stage::before {
-  position: absolute;
-  inset: 0 0 auto;
-  block-size: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in srgb, var(--qa-accent-metal) 28%, transparent) 35%,
-    color-mix(in srgb, var(--color-brand) 18%, transparent) 70%,
-    transparent
-  );
-  content: "";
-  pointer-events: none;
-}
-
-.qa-workspace__amount {
-  max-width: 36rem;
-}
-
 .qa-field__label {
   color: var(--color-muted);
   font-size: min(0.75rem, 5vw);
   font-weight: 650;
   letter-spacing: 0.055em;
   text-transform: uppercase;
-}
-
-.qa-amount-control {
-  min-height: 5rem;
-  padding-inline: 0;
-  border: 0;
-  border-block-end: 1px solid var(--qa-hairline);
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.qa-amount-control:focus-within {
-  border-block-end-color: var(--color-brand);
-  box-shadow: 0 1px 0 var(--color-brand);
-}
-
-.qa-amount-control__input {
-  font-size: min(clamp(2rem, 6vw, 3.5rem), 10vw);
-  font-weight: 440;
-  letter-spacing: var(--qa-track-display);
-}
-
-.qa-amount-control__currency {
-  color: var(--color-ink);
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
 }
 
 .qa-field__message {
@@ -212,72 +150,12 @@ h3 {
   color: var(--color-danger);
 }
 
-.qa-workspace__pair {
-  overflow: hidden;
-  border-block: 1px solid var(--qa-hairline);
-  background: transparent;
-}
-
-.qa-workspace__context {
-  gap: var(--qa-space-6);
-  padding: clamp(1.25rem, 3cqi, 2rem);
-  overflow: visible;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-}
-
-.qa-workspace__context::before {
-  display: none;
-}
-
 .qa-workspace__role {
   margin-block-end: var(--qa-space-2) !important;
   color: var(--qa-accent-metal) !important;
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.12em;
-}
-
-.qa-workspace__context[data-country-theme] .qa-workspace__role {
-  color: color-mix(in srgb, var(--qa-context-accent) 72%, var(--color-ink)) !important;
-}
-
-.qa-selector-trigger {
-  min-height: 4.5rem;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: var(--qa-space-3);
-  padding: 0.75rem 0;
-  border: 0;
-  border-block-end: 1px solid var(--qa-hairline);
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.qa-selector-trigger:hover {
-  border-block-end-color: var(--qa-context-accent, var(--color-brand));
-  background: transparent;
-}
-
-.qa-selector-trigger:focus-visible {
-  border-block-end-color: var(--qa-context-accent, var(--color-brand));
-  box-shadow: 0 1px 0 var(--qa-context-accent, var(--color-brand));
-}
-
-.qa-selector-trigger__country,
-.qa-selector-trigger__currency {
-  color: var(--color-tertiary);
-  font-size: 0.82rem;
-}
-
-.qa-selector-trigger__chevron {
-  color: var(--color-tertiary);
-}
-
-.qa-workspace__swap {
-  position: relative;
-  z-index: 1;
 }
 
 .qa-swap-button {
@@ -294,31 +172,10 @@ h3 {
   color: var(--color-brand);
 }
 
-.qa-rate-date {
-  gap: var(--qa-space-4);
-  padding: var(--qa-space-5) 0 0;
-  border: 0;
-  border-block-start: 1px solid var(--qa-hairline);
-  border-radius: 0;
-  background: transparent;
-}
-
-.qa-rate-date__choice {
-  min-height: 2.25rem;
-  color: var(--color-muted);
-  font-size: 0.88rem;
-  font-weight: 570;
-}
-
 .qa-date-input {
   border-color: var(--qa-hairline);
   border-radius: var(--radius-sm);
   background: transparent;
-}
-
-.qa-workspace__action {
-  align-items: center;
-  padding-block-start: 0;
 }
 
 .qa-primary-button {
@@ -340,13 +197,7 @@ h3 {
 }
 
 /* Result becomes the visual reward, not another nested card. */
-.qa-workspace__result {
-  margin-block-start: var(--qa-space-3);
-  padding-block-start: clamp(2rem, 5vw, 4rem);
-  border-block-start: 1px solid var(--qa-hairline);
-}
 
-.qa-workspace__result .qa-result,
 .qa-result {
   padding: 0;
   border: 0;
@@ -1052,15 +903,6 @@ select.qa-native-select {
 }
 
 /* Wide editorial dividers. */
-@container (min-width: 48rem) {
-  .qa-workspace__pair {
-    grid-template-columns: minmax(0, 1fr) 3.25rem minmax(0, 1fr);
-  }
-
-  .qa-workspace__context--destination {
-    border-inline-start: 1px solid var(--qa-hairline);
-  }
-}
 
 @media (min-width: 58.001rem) {
   .qa-destination-context__grid > :nth-child(odd) {
@@ -1129,19 +971,6 @@ select.qa-native-select {
     margin-block-start: var(--qa-space-5);
   }
 
-  .qa-workspace__pair {
-    border-block: 1px solid var(--qa-hairline);
-  }
-
-  .qa-workspace__context--destination {
-    border-block-start: 1px solid var(--qa-hairline);
-  }
-
-  .qa-workspace__swap {
-    min-height: 0;
-    margin-block: -1.375rem;
-  }
-
   .qa-destination-context__grid {
     border-block-end: 0;
   }
@@ -1178,10 +1007,6 @@ select.qa-native-select {
     gap: var(--qa-space-4);
   }
 
-  .qa-workspace__stage {
-    padding: min(1.15rem, 7vw);
-  }
-
   .qa-result__output {
     gap: 0.12em 0.2em;
     font-size: clamp(2.75rem, 15vw, 4.5rem);
@@ -1205,10 +1030,6 @@ select.qa-native-select {
 }
 
 @media (forced-colors: active) {
-  .qa-workspace__stage,
-  .qa-workspace__pair,
-  .qa-workspace__context--destination,
-  .qa-workspace__result,
   .qa-destination-context,
   .qa-destination-context__grid,
   .qa-context-section,
@@ -1611,14 +1432,6 @@ select.qa-native-select {
   padding-block-start: clamp(1.5rem, 4vw, 3rem);
 }
 
-.qa-destination-mode {
-  display: grid;
-  max-width: 72rem;
-  grid-template-columns: minmax(0, 1.35fr) minmax(16rem, 0.65fr);
-  align-items: start;
-  gap: clamp(2rem, 6vw, 5rem);
-}
-
 /* One quiet card holds the inputs of Plan and Compare. */
 .qa-tool-panel {
   position: relative;
@@ -1675,13 +1488,6 @@ details.qa-tool-panel:not([open]) {
     transparent
   );
   content: "";
-}
-
-@media (max-width: 48rem) {
-  .qa-destination-mode {
-    grid-template-columns: 1fr;
-    gap: var(--qa-space-8);
-  }
 }
 
 @media (forced-colors: active) {
@@ -2424,72 +2230,6 @@ details.qa-tool-panel:not([open]) {
 
 /* Product-canon alignment: utility-first core with cultural soul. */
 
-.qa-workspace__context[data-country-theme] {
-  position: relative;
-  background:
-    radial-gradient(
-      circle at 88% 12%,
-      color-mix(in srgb, var(--qa-context-soft) 86%, transparent),
-      transparent 58%
-    ),
-    linear-gradient(
-      145deg,
-      color-mix(in srgb, var(--qa-context-soft) 52%, transparent),
-      transparent 72%
-    );
-}
-
-.qa-workspace__context--source[data-country-theme] {
-  background:
-    radial-gradient(
-      circle at 16% 12%,
-      color-mix(in srgb, var(--qa-context-soft) 76%, transparent),
-      transparent 58%
-    ),
-    linear-gradient(
-      215deg,
-      color-mix(in srgb, var(--qa-context-soft) 44%, transparent),
-      transparent 74%
-    );
-}
-
-.qa-country-preview {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--qa-space-4);
-  min-height: 5.2rem;
-  padding-block-start: var(--qa-space-4);
-}
-
-.qa-country-preview__copy {
-  display: grid;
-  gap: 0.25rem;
-  max-width: 30rem;
-}
-
-.qa-country-preview__label {
-  color: color-mix(in srgb, var(--qa-context-accent) 72%, var(--color-ink));
-  font-size: 0.66rem;
-  font-weight: 750;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-}
-
-.qa-country-preview p {
-  margin: 0;
-  color: var(--color-ink);
-  font-size: 0.9rem;
-  font-weight: 610;
-  line-height: 1.45;
-}
-
-.qa-country-preview__copy > span:last-child:not(.qa-country-preview__label) {
-  color: var(--color-muted);
-  font-size: 0.75rem;
-  line-height: 1.45;
-}
-
 .qa-cultural-portal-trigger {
   display: inline-flex;
   min-width: 3rem;
@@ -2613,8 +2353,6 @@ details.qa-tool-panel:not([open]) {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .qa-workspace__context[data-country-theme],
-  .qa-country-preview,
   .qa-cultural-portal-trigger {
     transition:
       background-color var(--qa-duration-fast) var(--qa-ease-enter),

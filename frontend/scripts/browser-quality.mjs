@@ -436,14 +436,14 @@ async function assertKeyboardFocus(page, surfaceName) {
     }
 
     if (surfaceName === "current-converter") {
-      // The phrase shortcut and the postcard from the past sit above the amount, so they come first.
+      // The phrase shortcut sits above the amount, so it comes first.
       // Its microphone exists only where the browser offers speech recognition.
       const shortcut = page.locator("[data-quick-phrase]");
       const stops = [
         shortcut.locator("#quick-phrase-input"),
         shortcut.locator("[data-quick-phrase-voice]"),
         shortcut.locator("[type='submit']"),
-        page.locator(".qa-then-card"),
+        page.locator("#source-picker-trigger"),
       ];
       for (const stop of stops) {
         if (!(await stop.isVisible())) continue;
@@ -465,12 +465,7 @@ async function assertKeyboardFocus(page, surfaceName) {
   }
 
   if (surfaceName === "current-converter") {
-    for (const expectedId of [
-      "id_rate_mode_0",
-      "source-picker-trigger",
-      "swap-contexts",
-      "destination-picker-trigger",
-    ]) {
+    for (const expectedId of ["swap-contexts", "destination-picker-trigger", "id_rate_mode_0"]) {
       await page.keyboard.press("Tab");
       const nextId = await page.evaluate(() => document.activeElement?.id ?? "");
       assert(
@@ -1462,6 +1457,7 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
 
   await assertAxe(page, "current-converter/historical-current-context");
 
+  await assertLiveRate();
   await assertOldMoney();
   await assertLostConnection();
   await assertOldVersionOfThePage();
@@ -2854,6 +2850,8 @@ async function assertCountryScene(page) {
   );
   await assertNoHorizontalOverflow(page, "country-scene");
   await assertAxe(page, "country-scene");
+  // The next visit would open with Sweden. The flow after this one starts as a first visit.
+  await page.context().clearCookies({ name: "last-pair" });
 }
 
 async function assertReducedMotion(page, surface) {
@@ -2906,7 +2904,7 @@ async function assertForcedColors(page, surface) {
   const focusState = await focusTarget.evaluate((element) => {
     const candidates = [
       element,
-      element.closest(".qa-amount-control"),
+      element.closest(".qa-live-sum"),
       element.closest(".qa-selector-trigger"),
       element.closest(".qa-primary-button"),
       element.closest(".qa-swap-button"),
@@ -4342,8 +4340,99 @@ async function assertOldMoney() {
   }
 }
 
+/** The first job of the product: a sum and its answer, together, before anything is pressed. */
+async function assertLiveRate() {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    const page = await context.newPage();
+    const sum = page.locator("#id_amount");
+    const answer = page.locator("#live-answer:not(.qa-live-sum--old) .qa-live-sum__figure");
+    const figure = async (expected, what) =>
+      page
+        .waitForFunction(
+          (words) =>
+            document
+              .querySelector("#live-answer:not(.qa-live-sum--old) .qa-live-sum__figure")
+              ?.textContent?.replace(/\s/g, "") === words,
+          expected,
+          { timeout: 5000 },
+        )
+        .catch(async () => {
+          throw new Error(
+            `current-converter/live: ${what}, got ${await page.locator("#live-answer").innerText()}`,
+          );
+        });
+
+    await page.goto(`${BASE_URL}/`, { waitUntil: "networkidle" });
+    await figure("17450", "the page did not open with an answer");
+    const lowest = await page.evaluate(() =>
+      Math.max(
+        ...["#id_amount", "#live-answer", "#live-rate"].map(
+          (part) => document.querySelector(part)?.getBoundingClientRect().bottom ?? Infinity,
+        ),
+      ),
+    );
+    assert(lowest <= 844, `current-converter/live: the rate ends below the screen at ${lowest}`);
+
+    // A tap selects the old sum, so typing replaces it. Nothing moves and nothing is pressed.
+    await sum.click();
+    await page.keyboard.type("20");
+    await figure("3490", "typing did not bring the answer for the new sum");
+    assert(
+      (await sum.inputValue()) === "20",
+      "current-converter/live: a tap did not select the sum",
+    );
+    assert(
+      await page.evaluate(() => window.scrollY === 0 && document.activeElement?.id === "id_amount"),
+      "current-converter/live: the answer moved the page or took the keyboard away",
+    );
+    await page.waitForFunction(
+      () =>
+        document.getElementById("conversion-announcer")?.textContent?.replace(/\s/g, "") ===
+        "3490JPY",
+    );
+
+    // Half of a number is not a mistake to be told off for.
+    await sum.fill("");
+    await figure("—", "an empty sum kept the old answer");
+    assert(
+      (await page.locator(".qa-live-line__rate").isVisible()) &&
+        (await page.locator(".qa-live-line__note").count()) === 0,
+      "current-converter/live: an empty sum hid the rate or was called a mistake",
+    );
+
+    await sum.fill("20");
+    await figure("3490", "the answer did not come back");
+    await page.locator("#swap-contexts").click();
+    await figure("0.11", "the turned pair has no answer of its own");
+    await page.goto(`${BASE_URL}/`, { waitUntil: "networkidle" });
+    assert(
+      (await page.locator("#id_source_currency").inputValue()) === "JPY",
+      "current-converter/live: the next visit did not open with the last pair",
+    );
+
+    // A past day is worked out on request; today's figure must not stand in for it.
+    await page.getByLabel("Historical date").check();
+    await answer.waitFor({ state: "hidden" });
+    await page.getByRole("button", { name: "Convert", exact: true }).waitFor();
+    await page.getByLabel("Latest available").check();
+    await answer.waitFor();
+
+    // Without a connection the figure for another sum leaves, and the reason is given.
+    await context.setOffline(true);
+    await sum.fill("30");
+    await page.getByText("The rate could not be loaded. Check the connection.").waitFor();
+    assert(
+      (await page.locator("#live-answer .qa-live-sum__figure").textContent()) === "—",
+      "current-converter/live: the old answer stayed next to a new sum",
+    );
+  } finally {
+    await context.close();
+  }
+}
+
 async function assertUkrainianConverterFlow(page) {
-  await page.getByRole("button", { name: "Конвертувати", exact: true }).click();
+  await page.getByRole("button", { name: "Що на це можна купити", exact: true }).click();
   await page.getByRole("heading", { name: "Що ці гроші означають там?" }).waitFor();
   await waitForSettledPage(page);
   await assertNoForgottenEnglish(page, "ukrainian-converter/result");

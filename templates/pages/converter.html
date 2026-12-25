@@ -11,9 +11,9 @@
   {% site_details %}
 {% endblock %}
 {% block content %}
-  <section class="qa-foundation-intro qa-product-intro qa-home-hero"
-           aria-labelledby="converter-page-title">
-    <div class="qa-home-hero__words">
+  <div class="qa-home-top">
+    <section class="qa-foundation-intro qa-product-intro qa-home-hero"
+             aria-labelledby="converter-page-title">
       <h1 id="converter-page-title">
         {% blocktranslate trimmed %}
           Your money, <em>there</em> and <em>then</em>.
@@ -25,16 +25,22 @@
       {% if not returning_trip_home %}
         {% include "components/converter/quick_phrase.html" %}
       {% endif %}
-    </div>
-    {% include "components/culture/then_postcard.html" %}
-  </section>
-  {% if returning_trip_home %}
-    {% if returning_trip_home.schedule.state == "active" or returning_trip_home.schedule.state == "started" %}
-      {% include "travel/mobile_trip_quick_actions.html" with scenario=returning_trip_home.scenario convert_url=returning_trip_home.converter_url scan_available=returning_trip_home.camera_url budget_available=returning_trip_home.trip_budget %}
+    </section>
+    {% if returning_trip_home %}
+      {% if returning_trip_home.schedule.state == "active" or returning_trip_home.schedule.state == "started" %}
+        {% include "travel/mobile_trip_quick_actions.html" with scenario=returning_trip_home.scenario convert_url=returning_trip_home.converter_url scan_available=returning_trip_home.camera_url budget_available=returning_trip_home.trip_budget %}
+      {% endif %}
+      {% include "travel/returning_trip_home.html" %}
     {% endif %}
-    {% include "travel/returning_trip_home.html" %}
+    {% include "components/converter/current_panel.html" %}
+    {% include "components/culture/then_postcard.html" %}
+  </div>
+  {% if money_studio_visible %}
+    <div class="qa-home-more">
+      {% include "components/culture/birth_year_card.html" %}
+      {% include "components/converter/money_studio.html" %}
+    </div>
   {% endif %}
-  {% include "components/converter/current_panel.html" %}
   {{ country_scenes|json_script:"country-scene-data" }}
   <p id="conversion-announcer"
      class="qa-visually-hidden"

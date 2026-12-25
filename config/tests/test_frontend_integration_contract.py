@@ -53,7 +53,7 @@ from django.urls import resolve, reverse
         (
             "converter",
             {},
-            "components/converter/current_panel.html",
+            "pages/converter.html",
             ("money_studio_visible", "components/converter/money_studio.html"),
         ),
         (
