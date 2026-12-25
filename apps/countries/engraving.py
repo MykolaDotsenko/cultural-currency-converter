@@ -17,10 +17,15 @@ VIEW_RADIUS = 1000
 
 @dataclass(frozen=True, slots=True)
 class EngravedRing:
-    """One closed curve, repeated at even angles until the lines weave."""
+    """One closed curve, repeated at even angles until the lines weave.
+
+    Every lobe of the curve is the same, so the whole ring is also one petal in ``petals`` turns.
+    """
 
     path: str
     angles: tuple[str, ...]
+    petal: str
+    petals: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -35,6 +40,7 @@ _RINGS = (
     (655, 18, (5, 6, 7, 8, 9)),
     (350, 14, (3, 4, 5, 6, 7)),
 )
+_STEPS_IN_A_LOBE = 10
 
 
 @lru_cache(maxsize=256)
@@ -50,10 +56,13 @@ def currency_engraving(code: str) -> CurrencyEngraving:
         depth = 0.13 + (seed[index + 8] % 12) / 100
         ripple = (seed[index + 16] % 5) / 100
         step = 360 / (lobes * copies)
+        path = _lobed_curve(radius, lobes, depth, ripple)
         rings.append(
             EngravedRing(
-                path=_lobed_curve(radius, lobes, depth, ripple),
+                path=path,
                 angles=tuple(f"{step * copy:.2f}" for copy in range(copies)),
+                petal="q".join(path.split("q")[: _STEPS_IN_A_LOBE + 1]),
+                petals=lobes * copies,
             )
         )
     return CurrencyEngraving(code=normalized, rings=tuple(rings))
@@ -62,7 +71,7 @@ def currency_engraving(code: str) -> CurrencyEngraving:
 def _lobed_curve(radius: int, lobes: int, depth: float, ripple: float) -> str:
     """A smooth closed curve, written with relative steps to keep the page small."""
 
-    count = lobes * 10
+    count = lobes * _STEPS_IN_A_LOBE
     points = []
     for index in range(count):
         angle = 2 * pi * index / count

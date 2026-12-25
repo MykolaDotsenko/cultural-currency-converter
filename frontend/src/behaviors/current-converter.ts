@@ -1,6 +1,7 @@
 import { t } from "../messages";
 import { syncCountryScene } from "./country-scene";
 import { isOurs, tellMissingPart } from "./failures";
+import { drawPlateMarks } from "./plate-marks";
 import { stopAsking } from "./stop-asking";
 
 let restoreFocusId: string | null = null;
@@ -251,6 +252,8 @@ export function enhanceCurrentConverterBehavior(): void {
 
 /** Requests and answers of the converter. Called once, and only on a page that has one. */
 export function listenToConverter(): void {
+  // The sums and the rate do not wait for an ornament.
+  window.setTimeout(drawPlateMarks);
   document.addEventListener("click", (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
@@ -304,6 +307,7 @@ export function listenToConverter(): void {
 
   document.addEventListener("htmx:afterSwap", (event) => {
     enhanceCurrentConverterBehavior();
+    drawPlateMarks();
     const detail = (event as CustomEvent<{ xhr?: XMLHttpRequest }>).detail;
     const status = detail.xhr?.status;
     announceConversionResult(event.target, status);

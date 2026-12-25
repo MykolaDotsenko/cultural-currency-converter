@@ -96,12 +96,16 @@ def country_gallery_components(country_code: str) -> tuple[dict[str, str], ...]:
 def build_country_scene_map() -> dict[str, dict[str, object]]:
     """Describe every curated country so a picker choice can restyle its half immediately."""
 
-    return {
-        code: {
-            "theme": profile.theme_key,
-            "atmosphere": local_text(profile.atmosphere),
-            "cue": local_text(profile.editorial_cues[0]) if profile.editorial_cues else "",
-            "scene": country_scene_component(code) if code in COUNTRY_BACKDROPS else None,
-        }
-        for code, profile in COUNTRY_THEME_PROFILES.items()
-    }
+    scenes: dict[str, dict[str, object]] = {}
+    for code, profile in COUNTRY_THEME_PROFILES.items():
+        photo = country_scene_component(code)
+        scenes[code] = {"theme": profile.theme_key, "scene": photo}
+        if photo is not None:
+            # The page puts these two together from the rest, and there are thirty places.
+            del photo["src"], photo["credit"]
+        else:
+            # Only a place without a photograph is described in words.
+            cues = profile.editorial_cues
+            scenes[code]["atmosphere"] = local_text(profile.atmosphere)
+            scenes[code]["cue"] = local_text(cues[0]) if cues else ""
+    return scenes

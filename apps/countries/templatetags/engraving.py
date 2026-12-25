@@ -33,6 +33,13 @@ def engraving(code: str, placement: str) -> dict[str, object]:
     return _context(code, placement)
 
 
+@register.inclusion_tag("components/country/engraving_petals.html")
+def engraving_petals(code: str, placement: str) -> dict[str, object]:
+    """The same rosette as one petal of each ring; plate-marks.ts turns the petals into lines."""
+
+    return _context(code, placement)
+
+
 @register.inclusion_tag("components/country/engraving_lines.html")
 def engraving_lines(code: str, placement: str) -> dict[str, object]:
     """The same lines without their own SVG element, for a drawing that already is one."""

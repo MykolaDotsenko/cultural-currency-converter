@@ -1508,6 +1508,9 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
   await assertAxe(page, "current-converter/historical-current-context");
 
   await assertLiveRate();
+  await assertQuestionFieldKeepsItsName();
+  await assertPlatesWaitForScripts();
+  await assertPlaceNamesStayWhole();
   await assertOldMoney();
   await assertLostConnection();
   await assertOldVersionOfThePage();
@@ -4401,6 +4404,123 @@ async function assertOldMoney() {
   }
 }
 
+/** The name of the question field stays in sight and clear of the words typed under it. */
+async function assertQuestionFieldKeepsItsName() {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    const page = await context.newPage();
+    for (const path of ["/", "/uk/"]) {
+      await page.goto(`${BASE_URL}${path}`, { waitUntil: "networkidle" });
+      for (const [width, size] of [
+        [1280, 16],
+        [390, 16],
+        [360, 16],
+        [320, 16],
+        [320, 32],
+      ]) {
+        await page.setViewportSize({ width, height: 844 });
+        const where = await page.evaluate((fontSize) => {
+          document.documentElement.style.fontSize = `${fontSize}px`;
+          const input = document.querySelector("#quick-phrase-input");
+          const name = document.createRange();
+          name.selectNodeContents(document.querySelector("label[for='quick-phrase-input']"));
+          const style = getComputedStyle(input);
+          const box = input.getBoundingClientRect();
+          const top = box.top + Number.parseFloat(style.paddingTop);
+          const middle = (top + box.bottom - Number.parseFloat(style.paddingBottom)) / 2;
+          const words = name.getBoundingClientRect();
+          return {
+            height: words.height,
+            right: words.right,
+            page: document.documentElement.clientWidth,
+            // The tops of capitals start about 0.4 of the size of the letters above the middle.
+            gap: middle - Number.parseFloat(style.fontSize) * 0.4 - words.bottom,
+          };
+        }, size);
+        assert(
+          where.height > 0 && where.right <= where.page && where.gap >= 4,
+          `current-converter/question: at ${width} px and ${size} px text ${JSON.stringify(where)}`,
+        );
+      }
+    }
+  } finally {
+    await context.close();
+  }
+}
+
+/** No name of a country breaks inside a word, on the narrowest plates of a phone and a tablet. */
+async function assertPlaceNamesStayWhole() {
+  const context = await browser.newContext();
+  try {
+    const page = await context.newPage();
+    for (const path of ["/", "/uk/"]) {
+      await page.goto(`${BASE_URL}${path}`, { waitUntil: "networkidle" });
+      for (const width of [320, 360, 390, 768, 900, 1023, 1280]) {
+        await page.setViewportSize({ width, height: 900 });
+        const broken = await page.evaluate(() => {
+          const name = document.querySelector(
+            "#source-picker-trigger .qa-selector-trigger__country",
+          );
+          const shown = name.textContent;
+          const places = [...document.querySelectorAll("#id_source_country option")]
+            .filter((option) => option.value)
+            .flatMap((option) => option.textContent.trim().split(/\s+/));
+          const long = places.filter((word) => {
+            name.textContent = word;
+            const lines = document.createRange();
+            lines.selectNodeContents(name);
+            return lines.getClientRects().length > 1;
+          });
+          name.textContent = shown;
+          return places.length > 20 ? long : ["no places to check"];
+        });
+        assert(
+          broken.length === 0,
+          `current-converter/names: at ${width} px ${path} breaks ${broken.join(", ")}`,
+        );
+      }
+    }
+  } finally {
+    await context.close();
+  }
+}
+
+/** The button that chooses a place stands ready from the start, so nothing jumps when scripts come. */
+async function assertPlatesWaitForScripts() {
+  const context = await browser.newContext({
+    viewport: { width: 1023, height: 900 },
+    serviceWorkers: "block",
+  });
+  try {
+    const page = await context.newPage();
+    const plates = () =>
+      page.evaluate(async () => {
+        await document.fonts.ready;
+        return [...document.querySelectorAll(".qa-country-plate")].map(
+          (plate) => plate.offsetHeight,
+        );
+      });
+    await page.goto(`${BASE_URL}/uk/`, { waitUntil: "networkidle" });
+    const ready = await plates();
+
+    // The same page when its scripts are lost: first the same plates, then lists to choose from.
+    await page.route("**/*.js", (route) => route.abort());
+    await page.goto(`${BASE_URL}/uk/`, { waitUntil: "domcontentloaded" });
+    const waiting = await plates();
+    assert(
+      ready.length === 2 && ready.every((height, side) => Math.abs(height - waiting[side]) <= 1),
+      `current-converter/waiting: the plates jump from ${waiting} to ${ready}`,
+    );
+    await page.locator("#id_source_country").waitFor({ state: "visible", timeout: 8000 });
+    assert(
+      !(await page.locator("#source-picker-trigger").isVisible()),
+      "current-converter/waiting: a button that cannot work stayed beside the lists",
+    );
+  } finally {
+    await context.close();
+  }
+}
+
 /** The first job of the product: a sum and its answer, together, before anything is pressed. */
 async function assertLiveRate() {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -4457,6 +4577,19 @@ async function assertLiveRate() {
     assert(apart, "current-converter/live: a long answer breaks into two lines on its plate");
     await page.setViewportSize({ width: 390, height: 844 });
 
+    // Both plates carry the mark of their money, put together from the petals the page brings.
+    const marksAreDrawn = () =>
+      page.waitForFunction(() => {
+        const marks = [...document.querySelectorAll(".qa-engraving--plate")];
+        return (
+          marks.length === 2 &&
+          marks.every((mark) =>
+            [...mark.querySelectorAll("path")].every((ring) => ring.getBBox().width > 300),
+          )
+        );
+      });
+    await marksAreDrawn();
+
     // A tap selects the old sum, so typing replaces it. Nothing moves and nothing is pressed.
     const mark = page.locator("#plate-mark-destination");
     await mark.evaluate((plate) => {
@@ -4496,6 +4629,7 @@ async function assertLiveRate() {
     await figure("3490", "the answer did not come back");
     await page.locator("#swap-contexts").click();
     await figure("0.11", "the turned pair has no answer of its own");
+    await marksAreDrawn();
     await page.locator("#plate-mark-destination [data-engraving='EUR']").waitFor({
       state: "attached",
     });

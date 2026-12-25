@@ -1,15 +1,18 @@
 export interface SceneImage {
-  src: string;
   srcset: string;
   landmark: string;
-  credit: string;
+  /** Who took the photograph, and its licence. */
+  author_line: string;
+  /** Sent when the landmark has other words in front of it. */
+  credit?: string;
   source_url: string;
 }
 
 interface CountryScene {
   theme: string;
-  atmosphere: string;
-  cue: string;
+  /** The words for a place without a photograph. */
+  atmosphere?: string;
+  cue?: string;
   scene: SceneImage | null;
 }
 
@@ -52,9 +55,9 @@ function placePhoto(
   image.addEventListener("load", reveal, { once: true });
   image.addEventListener("error", reveal, { once: true });
   image.srcset = photo.srcset;
-  image.src = photo.src;
+  image.src = photo.srcset.split(" ").at(-2) ?? "";
   landmark.textContent = photo.landmark;
-  credit.textContent = photo.credit;
+  credit.textContent = photo.credit ?? `${photo.landmark}: ${photo.author_line}`;
   credit.href = photo.source_url;
   credit.hidden = false;
   frame.hidden = false;
@@ -69,7 +72,7 @@ export function showPhoto(form: HTMLFormElement, side: string, photo?: SceneImag
   const image = frame.querySelector("[data-scene-image]");
   const caption = frame.querySelector("[data-scene-landmark]");
   // The same file again would only blink.
-  if (image?.getAttribute("src") === next.src) {
+  if (image?.getAttribute("srcset") === next.srcset) {
     if (caption) caption.textContent = next.landmark;
     return;
   }
@@ -103,7 +106,7 @@ export function syncCountryScene(form: HTMLFormElement, side: string): void {
   if (atmosphere) {
     atmosphere.hidden = !next || next.scene !== null;
     const [title, cue] = atmosphere.querySelectorAll<HTMLElement>("p, span:last-child");
-    if (next && title) title.textContent = sentenceCase(next.atmosphere);
-    if (next && cue) cue.textContent = sentenceCase(next.cue);
+    if (next?.atmosphere && title) title.textContent = sentenceCase(next.atmosphere);
+    if (next?.cue && cue) cue.textContent = sentenceCase(next.cue);
   }
 }

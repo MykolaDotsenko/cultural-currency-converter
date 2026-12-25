@@ -50,12 +50,11 @@
   position: relative;
   isolation: isolate;
   min-inline-size: 0;
-  min-block-size: 18rem;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   /* Above the plate there is always room for the button between the two places. */
-  padding: 7rem var(--qa-space-2) var(--qa-space-2);
+  padding: 6.4rem var(--qa-space-2) var(--qa-space-2);
   overflow: hidden;
   /* Seen only when a currency is chosen without a country, so there is no photo to show. */
   background: repeating-radial-gradient(
@@ -72,7 +71,7 @@
 .qa-workspace__swap {
   position: absolute;
   z-index: 1;
-  inset-block-start: 5.5rem;
+  inset-block-start: 4.9rem;
   inset-inline-start: 50%;
   translate: -50% -50%;
 }
@@ -221,12 +220,13 @@
   min-block-size: 3.25rem;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--qa-space-1);
+  gap: 0 var(--qa-space-1);
   padding: 0.25rem 0;
   border: 0;
   background: transparent;
   color: var(--color-ink);
   text-align: start;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 
@@ -235,14 +235,14 @@
   outline-offset: 2px;
 }
 
+/* The name takes the whole width of the plate, so a long one never breaks inside a word. */
 .qa-selector-trigger__copy {
-  display: grid;
-  min-inline-size: 0;
-  overflow-wrap: anywhere;
+  display: contents;
 }
 
 .qa-selector-trigger__country {
-  font-size: min(clamp(1.25rem, 3.2cqi, 1.9rem), 7.5vw);
+  grid-column: 1 / -1;
+  font-size: min(clamp(1.25rem, 3cqi, 1.9rem), 7.5vw);
   font-weight: 560;
   letter-spacing: -0.03em;
   line-height: 1.15;
@@ -396,7 +396,7 @@
   flex-wrap: wrap;
   min-inline-size: 0;
   gap: 0 var(--qa-space-6);
-  margin: calc(-0.4 * var(--stage-pad)) 0 0;
+  margin: calc(-0.6 * var(--stage-pad)) 0 -0.25rem;
   padding: 0;
   border: 0;
 }
@@ -530,7 +530,7 @@
 
   .qa-workspace__context {
     /* The photographs take the height that is left, so the rate stays on the first screen. */
-    min-block-size: clamp(16rem, 100vh - 31.5rem, 31rem);
+    min-block-size: clamp(16rem, 44vh - 4.75rem, 31rem);
     padding: 7rem var(--qa-space-5) var(--qa-space-5);
   }
 
@@ -617,6 +617,44 @@
     opacity: 0;
     scale: 1.05;
     transition-duration: 0ms;
+  }
+}
+
+/*
+ * A place is chosen with a button when the scripts are here and from two lists when they are not.
+ * While the scripts are on their way the button already stands in its place, so nothing jumps. If
+ * they never come, the lists return.
+ */
+.qa-selection-fallback:not([hidden]) + .qa-selector-trigger {
+  position: absolute;
+  visibility: hidden;
+}
+
+@media (scripting: enabled) {
+  .qa-selection-fallback[data-has-errors="false"] {
+    position: absolute;
+    visibility: hidden;
+    animation: qa-lists 1ms 4s forwards;
+  }
+
+  .qa-selection-fallback[data-has-errors="false"]:not([hidden]) + .qa-selector-trigger {
+    position: static;
+    visibility: visible;
+    animation: qa-no-button 1ms 4s forwards;
+  }
+}
+
+@keyframes qa-lists {
+  to {
+    position: static;
+    visibility: visible;
+  }
+}
+
+@keyframes qa-no-button {
+  to {
+    position: absolute;
+    visibility: hidden;
   }
 }
 

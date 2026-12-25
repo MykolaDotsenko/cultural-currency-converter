@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from math import cos, hypot, radians, sin
 from pathlib import Path
 
 import pytest
@@ -57,8 +58,35 @@ def test_engraving_is_decorative_small_and_has_unique_ids():
     assert len(html) < 20_000
 
 
+def test_the_petal_of_a_ring_turns_into_the_next_lobe_of_the_same_curve():
+    for code in CODES:
+        for ring in currency_engraving(code).rings:
+            assert ring.path.startswith(ring.petal + "q")
+            lobes = ring.petals // len(ring.angles)
+            assert ring.path.count("q") == lobes * ring.petal.count("q")
+
+            x, y = map(int, re.findall(r"-?\d+", ring.petal)[:2])
+            turn = radians(360 / lobes)
+            expected = (x * cos(turn) - y * sin(turn), x * sin(turn) + y * cos(turn))
+            for step in re.findall(r"q-?\d+ -?\d+ (-?\d+) (-?\d+)", ring.petal):
+                x, y = x + int(step[0]), y + int(step[1])
+            # Every point is a whole number, so a lobe may end a hair away from the true place.
+            assert hypot(x - expected[0], y - expected[1]) < 2
+
+
+def test_a_plate_gets_only_the_petals_of_its_mark():
+    html = _render('{% engraving_petals "JPY" "plate" %}')
+
+    assert html.count("data-petal=") == len(currency_engraving("JPY").rings)
+    assert 'data-engraving="JPY"' in html
+    assert 'aria-hidden="true"' in html
+    assert " id=" not in html
+    assert len(html) < 2_000
+
+
 def test_unknown_currency_draws_nothing():
-    assert _render('{% engraving "" "note" %}{% engraving_lines "12" "share" %}').strip() == ""
+    drawings = '{% engraving "" "note" %}{% engraving_lines "12" "share" %}'
+    assert _render(drawings + '{% engraving_petals "" "plate" %}').strip() == ""
 
 
 def _luminance(color: str) -> float:

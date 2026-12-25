@@ -786,11 +786,15 @@ The past was a radio button called "Historical date" under the two sums. A perso
 
 **Decision:** the same two choices stand at the top of the converter as two doors, **Today** and **In the past**, in the two colours of the slogan above them. They are still the two radio buttons of `rate_mode`, so the form, the addresses, the keyboard and a page without JavaScript work as before: one stop for Tab, and the arrows move between the two. What each door opens has not changed: today answers at once (ADR-049), then opens the slider of years, and an exact day is asked below it (ADR-050).
 
-**What left the first screen** to make room, as the rule in `docs/01_PRODUCT_SPEC.md` asks: the label above the field for a question in one's own words (the example inside the field says the same; the label stays for screen readers) and the row "Rate date" under the sums.
+**What left the first screen** to make room, as the rule in `docs/01_PRODUCT_SPEC.md` asks: the row "Rate date" under the sums. The name of the field for a question in one's own words moved inside the field, above the example, and stays there while a person types. On a very narrow screen or with enlarged text it stands above the field.
 
 **The plates are drawn as money.** Each one carries the engraved rosette of its currency (ADR-028) as a watermark, a band in the ink of its country along the top edge, the sum in that ink and the code in the corner. On a wide screen the place stands on the left of its plate and the sum beside it. The page tells each answer which two marks it shows, so a plate changes its mark with its money and not with every digit. In a past year that is the money of the year: a Finnish plate of 1972 has the mark of the markka.
 
-**On a wide screen the photographs take the height that is left**, from 16 to 31 rem, so the rate and its day stay on the first screen of a laptop of 1280 × 800.
+**Nothing jumps while the page loads.** The button that chooses a place stands on its plate from the start, before the scripts arrive. If they do not arrive within four seconds, or JavaScript is off, two lists stand there instead. The name of a place takes the whole width of its plate and never breaks inside a word.
+
+**The marks come as petals.** A ring is one petal in some two hundred turns, so the page brings the petal, and the browser puts the ring together after the sums are on the screen. The page is no heavier than it was without the marks. Without JavaScript the plates simply have no watermark.
+
+**On a wide screen the photographs follow the height of the screen**, from 16 to 31 rem, so the sums and the rate stand no lower than they did before the doors, and fit on a laptop of 1280 × 720.
 
 **Motion** follows the rules of `docs/03_UI_DESIGN_SYSTEM.md` and stops under reduced motion:
 

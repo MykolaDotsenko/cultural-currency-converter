@@ -109,7 +109,6 @@ function enhanceDialog(dialog: HTMLDialogElement): void {
 
     const hasFallbackErrors = fallback?.dataset.hasErrors === "true";
     if (trigger && !hasFallbackErrors) {
-      trigger.hidden = false;
       trigger.setAttribute("aria-expanded", "false");
       trigger.addEventListener("click", () => {
         if (!dialog.open) dialog.showModal();
@@ -125,6 +124,7 @@ function enhanceDialog(dialog: HTMLDialogElement): void {
       });
     }
 
+    // The button takes the place of the lists: country-scene.css shows it once they are hidden.
     if (fallback && !hasFallbackErrors) fallback.hidden = true;
     close?.addEventListener("click", () => dialog.close());
   }

@@ -45,10 +45,29 @@
   margin-block-start: var(--qa-space-3);
 }
 
-/* The example in the field says what to write; the label stays for those who cannot see it. */
-.qa-home-hero .qa-quick-phrase > label {
-  position: absolute;
-  clip-path: inset(50%);
+.qa-home-hero {
+  container-type: inline-size;
+}
+
+/* The label stands inside the field, above the words, so it stays while a person writes. */
+@container (min-width: 20rem) {
+  .qa-home-hero .qa-quick-phrase > label {
+    position: absolute;
+    margin: 0.35rem calc(var(--qa-space-4) + 1px);
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    letter-spacing: 0;
+    line-height: 1.2;
+    text-transform: none;
+  }
+
+  .qa-home-hero .qa-quick-phrase__row {
+    margin: 0;
+  }
+
+  .qa-home-hero .qa-quick-phrase__input {
+    padding-block: 1.05rem 0;
+  }
 }
 
 .qa-then-card {
