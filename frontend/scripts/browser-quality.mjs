@@ -2853,7 +2853,14 @@ async function assertCountryScene(page) {
   await assertNoHorizontalOverflow(page, "country-scene");
   await assertAxe(page, "country-scene");
   // The next visit would open with Sweden. The flow after this one starts as a first visit.
+  // The page is opened anew as well: one still showing Sweden would remember it again.
+  await page.waitForLoadState("networkidle");
   await page.context().clearCookies({ name: "last-pair" });
+  await page.goto(`${BASE_URL}/`, { waitUntil: "networkidle" });
+  assert(
+    (await page.locator("#id_source_currency").inputValue()) === "EUR",
+    "country-scene: the next flow does not start as a first visit",
+  );
 }
 
 async function assertReducedMotion(page, surface) {
