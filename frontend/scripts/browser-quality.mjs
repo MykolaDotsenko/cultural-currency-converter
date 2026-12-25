@@ -4517,7 +4517,7 @@ async function assertLiveRate() {
     const slider = page.locator("#past-year-slider");
     const money = page.locator("#amount-currency");
     const today = await page.locator("[data-scene-landmark]").last().innerText();
-    await page.getByLabel("Then", { exact: true }).check();
+    await page.getByLabel("In the past", { exact: true }).check();
     await slider.waitFor();
     await money.getByText("FIM").waitFor();
     await slider.focus();
@@ -4572,7 +4572,7 @@ async function assertLiveRate() {
       "current-converter/live: the old money or the old street stayed",
     );
 
-    // Two quick taps are two choices, so Today can be tapped in every frame after Then: nothing
+    // Two quick taps are two choices, so Today can be tapped in every frame after the past: nothing
     // may cover it, not even for the length of a transition.
     const covered = await page.evaluate(async () => {
       const [now, then] = document.querySelectorAll("[name='rate_mode']");

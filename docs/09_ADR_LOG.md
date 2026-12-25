@@ -784,7 +784,7 @@ With "Historical date" chosen, the converter showed an empty answer and a date f
 
 The past was a radio button called "Historical date" under the two sums. A person who came for a rate of another year had to find it below the answer, and nothing on the first screen said that the converter knows other years at all.
 
-**Decision:** the same two choices stand at the top of the converter as two words, **Today** and **Then**, in the two colours of the slogan above them. They are still the two radio buttons of `rate_mode`, so the form, the addresses, the keyboard and a page without JavaScript work as before: one stop for Tab, and the arrows move between the two. What each door opens has not changed: today answers at once (ADR-049), then opens the slider of years, and an exact day is asked below it (ADR-050).
+**Decision:** the same two choices stand at the top of the converter as two doors, **Today** and **In the past**, in the two colours of the slogan above them. They are still the two radio buttons of `rate_mode`, so the form, the addresses, the keyboard and a page without JavaScript work as before: one stop for Tab, and the arrows move between the two. What each door opens has not changed: today answers at once (ADR-049), then opens the slider of years, and an exact day is asked below it (ADR-050).
 
 **What left the first screen** to make room, as the rule in `docs/01_PRODUCT_SPEC.md` asks: the label above the field for a question in one's own words (the example inside the field says the same; the label stays for screen readers) and the row "Rate date" under the sums.
 
