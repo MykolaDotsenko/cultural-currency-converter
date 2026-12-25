@@ -42,7 +42,7 @@ _PAIR_FIELDS = ("source_currency", "source_country", "destination_currency", "de
 _OPENING_PAIR = "EUR-FI-JPY-JP"
 _ONE_YEAR = 365 * 24 * 60 * 60
 # A rate read this recently is not asked for again; the gateway keeps to the same hours.
-_FRESH_FOR = timedelta(hours=6)
+NEWEST_FOR = timedelta(hours=6)
 
 
 @dataclass(frozen=True, slots=True)
@@ -132,7 +132,7 @@ def _live(quote: RateQuote, amount_text: str, base: Currency, there: Currency) -
 
 
 def _is_fresh(quote: RateQuote, now: datetime) -> bool:
-    return quote.base_currency == quote.quote_currency or now - quote.fetched_at <= _FRESH_FOR
+    return quote.base_currency == quote.quote_currency or now - quote.fetched_at <= NEWEST_FOR
 
 
 def kept_rate(

@@ -736,6 +736,8 @@ The first job of a converter is to say what a sum is in other money. Ours asked 
 
 **Where the rate comes from:** the page is drawn with the rate kept on the server (ADR-047), so opening it still asks no provider. When the kept rate is older than six hours or missing, the page asks `/rate/` once, after it has been drawn. That address uses the same gateway, cache and limits as a full conversion, so the provider is still asked at most once in six hours for a pair. This replaces the rule that the home page never asks for a rate without a press.
 
+**Before the first visitor:** `warm_last_rates` reads one table of the main currencies when the server starts, unless the kept one is younger than six hours. So a release or a sleep never leaves the first visitor without an answer. If the rate service is silent, the server starts all the same. Without this, the question for the rate would also be the ninth request of the page in Safari, one over our limit. When the server has run for more than six hours without that pair, that ninth request can still happen.
+
 **The day is always shown** beside the rate. A small rate is written with a round sum, "100 JPY = 0.57 EUR", because "1 JPY = 0.0057 EUR" helps nobody.
 
 **The last pair:** a cookie, `last-pair`, holds the two currencies and countries of the last answer, so the next visit opens with them. It holds no sums, scripts cannot read it, and the privacy page names it. The pair the page opens with is not stored until somebody chooses another.

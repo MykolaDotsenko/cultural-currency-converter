@@ -5,6 +5,7 @@ from datetime import timedelta
 from unittest.mock import patch
 
 import pytest
+from django.core.management import call_command
 from django.urls import reverse
 from django.utils import timezone
 
@@ -203,3 +204,38 @@ def test_the_rate_is_written_with_a_sum_worth_something(rate, line):
 
     assert quote.provider_policy == DEFAULT_SOURCE_POLICY
     assert _line("EUR", "JPY", quote.rate) == line
+
+
+def _start(service):
+    with patch(
+        "apps.exchange.management.commands.warm_last_rates.load_fx_runtime_config"
+    ) as config:
+        config.return_value.build_provider.return_value = service
+        call_command("warm_last_rates", verbosity=0)
+
+
+def test_after_the_start_the_first_visitor_finds_an_answer(client, service):
+    _start(service)
+    assert len(service.asked) == 1
+
+    text = _text(client.get(reverse("converter")))
+    assert "Looking up today" not in text
+    assert 'hx-trigger="live-rate"' in text
+
+
+def test_another_start_within_six_hours_has_nothing_to_read(service):
+    _start(service)
+    every = dict.fromkeys(service.asked[0][1], "2")
+    with patch.dict("apps.exchange.tests.test_last_rates.RATES", every):
+        _start(service)
+        _start(service)
+
+    assert len(service.asked) == 2
+
+
+def test_a_silent_service_does_not_stop_the_start(client, service):
+    service.on = False
+
+    _start(service)
+
+    assert "Looking up today" in _text(client.get(reverse("converter")))

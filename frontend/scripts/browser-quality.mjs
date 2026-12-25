@@ -2303,6 +2303,8 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
   // Exercise the account-owned trip-continuity loop end to end. The saved
   // scenario must use the same converter/budget contracts and confirmed spend
   // must remain an explicit destination-currency action.
+  // The converter would open with the pair used above. This trip goes from Finland to Japan.
+  await page.context().clearCookies({ name: "last-pair" });
   await page.goto(`${BASE_URL}/`, { waitUntil: "networkidle" });
   await page.locator("#id_amount").fill("600");
 
@@ -3009,9 +3011,11 @@ async function assertConverterTransitionLayout(page) {
   const destination = page.locator(".qa-workspace__context--destination");
 
   for (const state of [
-    { width: 767, mode: "compact" },
+    // Two countries stand side by side, on phones too, until two halves no longer fit (ADR-023).
+    { width: 279, mode: "compact" },
+    { width: 281, mode: "wide" },
+    { width: 767, mode: "wide" },
     { width: 768, mode: "wide" },
-    { width: 769, mode: "wide" },
   ]) {
     await workspace.evaluate((element, width) => {
       element.style.width = `${width}px`;

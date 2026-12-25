@@ -131,6 +131,15 @@ class LastRateStore:
         try:
             if not cache.add(_TRIED_KEY, 1, _TRY_AGAIN_SECONDS):
                 return
+        except Exception:
+            _warn("refresh_table")
+            return
+        self.fill_table(provider, now=now, good_for=TABLE_GOOD_FOR)
+
+    def fill_table(self, provider: FxProvider, *, now: datetime, good_for: timedelta) -> int:
+        """Read the table if a row is missing or older than ``good_for``. Says how many it read."""
+
+        try:
             with transaction.atomic():
                 codes = set(
                     CountryCurrency.objects.current()
@@ -141,20 +150,21 @@ class LastRateStore:
                     LastRate.objects.filter(
                         base=TABLE_BASE,
                         policy=_policy_key(DEFAULT_SOURCE_POLICY),
-                        fetched_at__gt=now - TABLE_GOOD_FOR,
+                        fetched_at__gt=now - good_for,
                     ).values_list("quote", flat=True)
                 )
         except Exception:
-            _warn("refresh_table")
-            return
+            _warn("fill_table")
+            return 0
         if not codes - recent:
-            return
+            return 0
         try:
             table = provider.latest_quotes(TABLE_BASE, sorted(codes), DEFAULT_SOURCE_POLICY)
         except FxProviderError:
-            # The provider has already logged why. The person has their own rate.
-            return
+            # The provider has already logged why. People still get the rate of their own pair.
+            return 0
         self.keep(table.values())
+        return len(table)
 
 
 def _joined(base: str, quote: str, rate: Decimal, legs: tuple[RateQuote, ...]) -> RateQuote:
