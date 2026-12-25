@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load country_names engraving i18n vite %}
+{% load country_names engraving i18n pocket vite %}
 {% block title %}
   {% if feel %}
     {% blocktranslate trimmed with in_name=feel.there.name|in_place %}
@@ -159,6 +159,7 @@
         <button class="qa-primary-button" type="submit">{% translate "Get the rule" %}</button>
       </form>
       {% if feel %}
+        {% pocket_copy feel.there.country_code feel.there.city_slug feel.home.code %}
         <details class="qa-tool-panel">
           <summary class="qa-tool-panel__toggle">{% translate "How we chose this" %}</summary>
           <p>

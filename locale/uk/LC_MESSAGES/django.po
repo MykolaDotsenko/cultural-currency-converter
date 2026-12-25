@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cultural Currency Converter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 11:39+0000\n"
+"POT-Creation-Date: 2026-12-25 11:48+0000\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2738,6 +2738,10 @@ msgstr "%(question)s · Cultural Currency Converter"
 #, python-format
 msgid "%(dates_line)s. Counts use typical local prices."
 msgstr "%(dates_line)s. Кількість пораховано за звичайними місцевими цінами."
+
+#, python-format
+msgid "for the whole of %(country)s"
+msgstr "ціна загальна для %(country)s"
 
 msgid "Choose currency"
 msgstr "Виберіть валюту"
@@ -7280,6 +7284,13 @@ msgstr "Фото меню, цінника або чека"
 msgid "Read the price"
 msgstr "Прочитати ціну"
 
+msgid ""
+"Kept on this device: prices, how to pay and the rate open without a "
+"connection."
+msgstr ""
+"Збережено на цьому пристрої: ціни, поради щодо оплати й курс відкриються без "
+"інтернету."
+
 #, python-format
 msgid ""
 "This is an estimate for the whole country. We have no checked price from "
@@ -9583,6 +9594,20 @@ msgstr ""
 "налаштуваннях браузера."
 
 msgid ""
+"The browser also keeps short copies of the last twelve places you looked at, "
+"with the currency you count in, so that they open without a connection. The "
+"copies are the same for everybody and hold nothing about you. You can remove "
+"them on the page that opens when you are offline."
+msgstr ""
+"Браузер також зберігає короткі копії останніх дванадцяти місць, які ви "
+"переглядали, разом із валютою, у якій ви рахуєте, щоб вони відкривалися без "
+"інтернету. Копії однакові для всіх і нічого про вас не містять. Видалити їх "
+"можна на сторінці, яка відкривається без інтернету."
+
+msgid "See what is kept"
+msgstr "Подивитися, що збережено"
+
+msgid ""
 "To stop abuse, we remember a scrambled form of your connection's address for "
 "up to 15 minutes."
 msgstr ""
@@ -10526,10 +10551,12 @@ msgstr "Для минулого року взято ціну й зарплату
 msgid "Pay"
 msgstr "Зарплата"
 
-msgid "You are offline. Trips you saved on this device still open."
+msgid ""
+"You are offline. Places you looked at and trips you kept on this device "
+"still open."
 msgstr ""
-"Немає з’єднання. Подорожі, збережені на цьому пристрої, все одно "
-"відкриваються."
+"Немає інтернету. Місця, які ви переглядали, і поїздки, збережені на цьому "
+"пристрої, відкриваються."
 
 msgid "Offline · Cultural Currency Converter"
 msgstr "Офлайн · Cultural Currency Converter"
@@ -10544,6 +10571,16 @@ msgstr ""
 "Для нових курсів і цін потрібен інтернет. Число, яке ви бачили раніше, могло "
 "застаріти."
 
+#, python-brace-format
+msgid "Rate and prices of {day}"
+msgstr "Курс і ціни за {day}"
+
+msgid "Places you looked at"
+msgstr "Місця, які ви переглядали"
+
+msgid "Remove these places from this device"
+msgstr "Видалити ці місця з пристрою"
+
 msgid "A copy from this device. The rate is the saved one."
 msgstr "Копія з цього пристрою. Курс — збережений."
 
@@ -10551,14 +10588,53 @@ msgid "Trips saved on this device"
 msgstr "Подорожі, збережені на цьому пристрої"
 
 msgid ""
-"Only trips you chose to keep offline open here. Your account pages are never "
-"stored on this device."
+"Places you looked at and trips you chose to keep open here. Your account "
+"pages are never stored on this device."
 msgstr ""
-"Тут відкриваються лише подорожі, які ви самі зберегли офлайн. Сторінки "
-"акаунта на пристрої не зберігаються."
+"Тут відкриваються місця, які ви переглядали, і поїздки, які ви вирішили "
+"зберегти. Сторінки вашого акаунта ніколи не зберігаються на пристрої."
 
 msgid "Try the connection again"
 msgstr "Спробувати підключитися ще раз"
+
+msgid "Prices, how to pay and a dated rate that open without a connection."
+msgstr "Ціни, оплата й курс із датою, які відкриваються без інтернету."
+
+#, python-format
+msgid "%(place)s without a connection · Cultural Currency Converter"
+msgstr "%(place)s без інтернету · Cultural Currency Converter"
+
+#, python-format
+msgid "A copy of %(day)s that opens without a connection."
+msgstr "Копія за %(day)s, відкривається без інтернету."
+
+msgid ""
+"This copy is more than two weeks old. The rate and prices may have changed "
+"since."
+msgstr "Цій копії понад два тижні. Відтоді курс і ціни могли змінитися."
+
+#, python-format
+msgid "Reference rate of %(day)s, %(source)s. Your bank may use another."
+msgstr "Довідковий курс за %(day)s, %(source)s. Банк може мати інший."
+
+msgid ""
+"The rate was not available when this copy was made. The prices are in local "
+"money."
+msgstr ""
+"Коли робили цю копію, курс був недоступний. Ціни подано в місцевих грошах."
+
+msgid "In your head"
+msgstr "Подумки"
+
+#, python-format
+msgid "%(source)s, checked %(day)s"
+msgstr "%(source)s, перевірено %(day)s"
+
+msgid "Nothing about you is in this copy."
+msgstr "У цій копії немає нічого про вас."
+
+msgid "Other places on this device"
+msgstr "Інші місця на цьому пристрої"
 
 #, python-format
 msgid "Amount confirmed · %(title)s"

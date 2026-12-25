@@ -37,6 +37,7 @@ from apps.exchange.web.places_share import (
     places_share_card_picture_view,
     places_share_card_view,
 )
+from apps.exchange.web.pocket_guide import pocket_guide_view
 from apps.exchange.web.price_check import price_check_photo_view, price_check_view
 from apps.exchange.web.quick_phrase import quick_phrase_view
 from apps.exchange.web.same_amount import same_amount_destinations_view
@@ -151,6 +152,12 @@ def money_feel(request: HttpRequest) -> HttpResponse:
 
 def money_feel_picture(request: HttpRequest) -> HttpResponse:
     return money_feel_picture_view(request, latest_gateway_factory=build_latest_quote_gateway)
+
+
+def pocket_guide(request: HttpRequest, country_code: str, city_slug: str) -> HttpResponse:
+    return pocket_guide_view(
+        request, country_code, city_slug, latest_gateway_factory=build_latest_quote_gateway
+    )
 
 
 def currency_pair(request: HttpRequest, base: str, quote: str) -> HttpResponse:

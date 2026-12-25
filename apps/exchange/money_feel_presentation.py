@@ -188,6 +188,8 @@ def build_money_feel_component(
             "name": there.city.name,
             "code": there.currency.code,
             "currency_name": there.currency.name,
+            "country_code": country.iso2,
+            "city_slug": there.city.slug,
         },
         "theme": country_theme_key(country.iso2),
         "scene": city_scene_component(country.iso2, there.city.slug)

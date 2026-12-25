@@ -96,7 +96,19 @@
     font-weight: 650;
     text-decoration: none;
   }
-  a:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+  button {
+    min-height: 2.75rem;
+    margin-top: .75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--soft);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+    cursor: pointer;
+  }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
   @media screen and (prefers-color-scheme: dark) {
     :root {
       --page: #111513;

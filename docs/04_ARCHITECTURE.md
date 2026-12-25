@@ -243,7 +243,9 @@ Object storage makes media bytes durable across application deploys, but durabil
 
 ## PWA / browser offline boundary
 
-The root-scoped service worker is an availability shell, not a second application datastore. Navigation requests are always network-first; ordinary private/account/scenario HTML is never inserted into Cache Storage merely because it was viewed. If navigation fails, the worker returns either one explicitly saved private trip snapshot for that exact saved-scenario route or the generic public offline shell.
+The root-scoped service worker is an availability shell, not a second application datastore. Navigation requests are always network-first; ordinary private/account/scenario HTML is never inserted into Cache Storage merely because it was viewed. If navigation fails, the worker returns either one explicitly saved private trip snapshot for that exact saved-scenario route or the pocket guide of the place that the page is about, or the generic public offline shell.
+
+Pocket guides (ADR-045) are public pages made for storing: `/pocket/<country>/<city>/` reads no account and its answer is the same for everybody who counts in one currency. `frontend/src/behaviors/pocket-copies.ts` asks for one without cookies a few seconds after a guide, a reading rule or a conversion has opened, and keeps the last twelve in a cache of their own that survives releases. The headers `X-Pocket-*` tell the browser code and the offline page which place, day and currency a copy holds.
 
 The name of the public cache comes from the content of the build and of the offline pages (`apps/common/pwa.py`). A new release therefore drops the files of the previous one. A page that was open during the release may ask for a file that is gone; it then offers to reload (`frontend/src/behaviors/failures.ts`).
 

@@ -4249,6 +4249,58 @@ async function assertUkrainianConverterFlow(page) {
   if (BROWSER_ENGINE === "chromium") await assertLanguageOutlivesTheWorker();
 }
 
+/** A place that was looked at opens without a connection, and so does a conversion into its money. */
+async function assertPocketGuides() {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    const page = await context.newPage();
+    const kept = page.locator("[data-pocket-copy]:not([hidden])");
+    await page.goto(`${BASE_URL}/money-feel/?home=PL:warsaw&there=GB:london`);
+    await kept.waitFor({ timeout: 15000 });
+    await page.goto(`${BASE_URL}/city/JP/tokyo/`);
+    await kept.waitFor({ timeout: 15000 });
+    await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+
+    await context.setOffline(true);
+    await page.goto(`${BASE_URL}/city/JP/tokyo/`);
+    await page.getByText("opens without a connection").waitFor();
+    // The guide does not know the visitor's money; the place kept before it does.
+    await page.locator("[data-local]").fill("10,000");
+    const home = await page.locator("[data-home]").inputValue();
+    assert(Number(home) > 0, `pocket-guide: the kept rate converts to "${home}"`);
+    await page.locator("[data-home]").fill("abc");
+    assert(
+      (await page.locator("[data-local]").inputValue()) === "",
+      "pocket-guide: a sum that is no number left an old answer",
+    );
+    await assertNoHorizontalOverflow(page, "pocket-guide/offline");
+    await assertAxe(page, "pocket-guide/offline");
+
+    await page.goto(
+      `${BASE_URL}/?convert=1&amount=250&source_currency=PLN&destination_country=GB&destination_currency=GBP`,
+    );
+    assert(
+      (await page.locator("[data-home]").inputValue()) === "250",
+      "pocket-guide: a conversion opened offline lost its sum",
+    );
+
+    await page.goto(`${BASE_URL}/explore/`);
+    await page.getByRole("link", { name: "Tokyo, Japan" }).waitFor();
+    assert(
+      (await page.locator("[data-offline-place-items] a").count()) === 2,
+      "pocket-guide: the offline page does not list both places",
+    );
+    await assertNoHorizontalOverflow(page, "pocket-guide/list");
+    await assertAxe(page, "pocket-guide/list");
+    await page.getByRole("button", { name: "Remove these places from this device" }).click();
+    await page.locator("[data-offline-place-list]").waitFor({ state: "hidden" });
+    await page.goto(`${BASE_URL}/city/JP/tokyo/`);
+    await page.getByRole("heading", { name: "You’re offline." }).waitFor();
+  } finally {
+    await context.close();
+  }
+}
+
 /** The service worker repeats page requests with other headers; the choice must survive that. */
 async function assertLanguageOutlivesTheWorker() {
   const context = await browser.newContext();
@@ -5463,6 +5515,14 @@ try {
         await assertHistoricalSeriesQuality(page);
       }
 
+      if (
+        surface.name === "city-money-profile" &&
+        viewport.name === "mobile-390" &&
+        BROWSER_ENGINE === "chromium"
+      ) {
+        await assertPocketGuides();
+      }
+
       if (viewport.name === "mobile-390") {
         await assertReducedMotion(page, surface.name);
         if (BROWSER_SCOPE === "full") {
@@ -5544,7 +5604,15 @@ try {
         ]),
       );
 
-    for (const surfaceName of ["shell", "same-amount", "city-money-profile"]) {
+    // The copy of a place is asked for only after its page has settled, and nothing else is.
+    assert(
+      initiallyRequestedDynamicAssets("city-money-profile").size === 0 &&
+        [...requestedDynamicAssets("city-money-profile")].every((name) =>
+          name.startsWith("pocket-copies-"),
+        ),
+      "city-money-profile unexpectedly loaded route-only dynamic JavaScript",
+    );
+    for (const surfaceName of ["shell", "same-amount"]) {
       assert(
         requestedDynamicAssets(surfaceName).size === 0,
         `${surfaceName} unexpectedly loaded route-only dynamic JavaScript: ${JSON.stringify([

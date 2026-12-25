@@ -59,7 +59,7 @@ def test_the_not_found_page_can_be_called_directly():
 def test_the_offline_page_speaks_both_languages(client):
     assert "You are offline." in client.get("/offline/").content.decode()
     ukrainian = client.get("/uk/offline/").content.decode()
-    assert "Немає з\u2019єднання" in ukrainian
+    assert "Немає інтернету" in ukrainian
     assert 'lang="uk"' in ukrainian
 
 

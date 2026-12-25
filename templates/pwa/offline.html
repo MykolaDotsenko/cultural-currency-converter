@@ -13,7 +13,7 @@
           media="(prefers-color-scheme: dark)">
     <meta name="robots" content="noindex,nofollow">
     <meta name="description"
-          content="{% translate 'You are offline. Trips you saved on this device still open.' %}">
+          content="{% translate 'You are offline. Places you looked at and trips you kept on this device still open.' %}">
     <title>{% translate "Offline · Cultural Currency Converter" %}</title>
     {% include "components/shell/plain_page_style.html" %}
   </head>
@@ -23,10 +23,20 @@
         {% include "components/icons/brand_mark.html" %}
         {% translate "Cultural Currency Converter" %}
       </p>
-      <h1>{% translate "You’re offline." %}</h1>
+      <h1 tabindex="-1">{% translate "You’re offline." %}</h1>
       <p>
         {% translate "New rates and prices need a connection. A number you saw earlier may be out of date by now." %}
       </p>
+      <section class="offline-trips"
+               data-offline-place-list
+               data-stored-note="{% translate 'Rate and prices of {day}' %}"
+               aria-labelledby="offline-place-list-title"
+               hidden>
+        <h2 id="offline-place-list-title">{% translate "Places you looked at" %}</h2>
+        <div class="offline-trip-list" data-offline-place-items></div>
+        <button type="button"
+                data-offline-place-clear>{% translate "Remove these places from this device" %}</button>
+      </section>
       <section class="offline-trips"
                data-offline-trip-list
                data-unnamed-trip="{% translate 'Saved trip' %}"
@@ -37,7 +47,7 @@
         <div class="offline-trip-list" data-offline-trip-items></div>
       </section>
       <p class="trust">
-        {% translate "Only trips you chose to keep offline open here. Your account pages are never stored on this device." %}
+        {% translate "Places you looked at and trips you chose to keep open here. Your account pages are never stored on this device." %}
       </p>
       <a href="{% url 'converter' %}">{% translate "Try the connection again" %}</a>
     </main>

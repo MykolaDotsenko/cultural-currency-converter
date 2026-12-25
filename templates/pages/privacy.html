@@ -34,6 +34,10 @@
         {% translate "Favourites, recent sums, your usual day and trips you keep on this device stay in this browser. You can clear them in Saved or in the browser settings." %}
       </p>
       <p>
+        {% translate "The browser also keeps short copies of the last twelve places you looked at, with the currency you count in, so that they open without a connection. The copies are the same for everybody and hold nothing about you. You can remove them on the page that opens when you are offline." %}
+        <a href="{% url 'offline_shell' %}">{% translate "See what is kept" %}</a>
+      </p>
+      <p>
         {% translate "To stop abuse, we remember a scrambled form of your connection's address for up to 15 minutes." %}
       </p>
     </section>

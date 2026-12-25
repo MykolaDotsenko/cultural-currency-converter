@@ -456,6 +456,8 @@ The public page is read-only and public-by-link. Opening it performs no account/
 
 The installable web shell is now a separate progressive-enhancement layer from trip snapshots. When the network is unavailable, ordinary navigation falls back to a generic offline page that contains no account or scenario data. The service worker never caches navigation HTML, so signing in, opening Saved, editing a scenario or viewing notifications cannot silently leave private pages in Cache Storage. Only public build/PWA assets and the generic offline shell are eligible for service-worker caching.
 
+**Places open without a connection (ADR-045).** After a guide, the reading rule or a conversion has been open for a few seconds, a quiet line says that the place is kept on this device. Without a connection the same address then opens the pocket guide of the place: the day of the copy first, a converter with two fields at the rate of that day, the rule for the head, prices in both currencies, how to pay and the next holidays. The sum of a conversion is already filled in. Any other address opens the offline page, which lists the kept places by name and day and offers to remove them. The message "No connection" on an open page links there too.
+
 The portable offline slice is a deliberate download from an account-owned saved budget scenario, not a hidden cache.
 
 The exported HTML file is self-contained: it carries its own restrained styling, no executable scripts and no remote asset dependency. It includes:

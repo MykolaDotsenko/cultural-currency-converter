@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load country_names counts engraving i18n public_pages travel_notices vite %}
+{% load country_names counts engraving i18n public_pages pocket travel_notices vite %}
 {% block title %}
   {% if city_profile %}
     {% blocktranslate trimmed with in_city=city_profile.city_name|in_place %}
@@ -315,6 +315,7 @@
              href="{{ city_profile.saved_url }}">{% translate "Saved &amp; recent" %}</a>
         </div>
         <p class="qa-saved-state__privacy">{% translate "Trips you save appear in Saved." %}</p>
+        {% pocket_copy city_profile.country_code city_profile.city_slug %}
       </div>
     </section>
   {% endif %}

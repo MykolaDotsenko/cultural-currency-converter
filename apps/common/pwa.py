@@ -88,6 +88,7 @@ def _site_version() -> str:
         Path(settings.BASE_DIR) / "templates" / "pwa" / "service_worker.js",
         Path(settings.BASE_DIR) / "templates" / "components" / "shell" / "plain_page_style.html",
         Path(settings.BASE_DIR) / "static" / "pwa" / "offline-shell.js",
+        Path(settings.BASE_DIR) / "static" / "pwa" / "pocket-guide.js",
         Path(settings.VITE_MANIFEST_PATH),
     ]
     digest = hashlib.sha256()

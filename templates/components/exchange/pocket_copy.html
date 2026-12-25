@@ -1,0 +1,9 @@
+{% load i18n %}
+{% if url %}
+  {# Shown by the script once the copy is really there. #}
+  <p class="qa-context-freshness-note"
+     role="status"
+     data-pocket-copy="{{ url }}"
+     data-home-code="{{ home_code }}"
+     hidden>{% translate "Kept on this device: prices, how to pay and the rate open without a connection." %}</p>
+{% endif %}

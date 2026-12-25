@@ -1,0 +1,143 @@
+{% load country_names i18n static %}
+<!DOCTYPE html>
+<html lang="{{ page_language|default:'en' }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color"
+          content="#f5f2eb"
+          media="(prefers-color-scheme: light)">
+    <meta name="theme-color"
+          content="#111513"
+          media="(prefers-color-scheme: dark)">
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="description"
+          content="{% translate 'Prices, how to pay and a dated rate that open without a connection.' %}">
+    <title>
+      {% blocktranslate trimmed with place=guide.title %}
+        {{ place }} without a connection · Cultural Currency Converter
+      {% endblocktranslate %}
+    </title>
+    {% include "components/shell/plain_page_style.html" %}
+    {% include "components/shell/pocket_guide_style.html" %}
+  </head>
+  <body>
+    <main data-pocket-guide
+          data-made="{{ guide.made_iso }}"
+          data-home-code="{{ guide.home_code }}"
+          {% if guide.rate %}data-rate="{{ guide.rate.local_per_home }}"{% endif %}>
+      <p class="brand">
+        {% include "components/icons/brand_mark.html" %}
+        {% translate "Cultural Currency Converter" %}
+      </p>
+      <h1>{{ guide.title }}</h1>
+      <p>
+        {% blocktranslate trimmed with day=guide.made %}
+          A copy of {{ day }} that opens without a connection.
+        {% endblocktranslate %}
+      </p>
+      <p class="old" role="note" data-old-copy hidden>
+        {% translate "This copy is more than two weeks old. The rate and prices may have changed since." %}
+      </p>
+      {% if guide.rate %}
+        <section aria-labelledby="pocket-rate-title">
+          <h2 id="pocket-rate-title">{% translate "Convert" %}</h2>
+          <div class="converter" data-converter hidden>
+            <label for="pocket-local">
+              {{ guide.local_name|capfirst }}
+              <span>{{ guide.local_code }}</span>
+            </label>
+            <input id="pocket-local"
+                   inputmode="decimal"
+                   autocomplete="off"
+                   maxlength="16"
+                   data-local>
+            <label for="pocket-home">
+              {{ guide.home_name|capfirst }}
+              <span>{{ guide.home_code }}</span>
+            </label>
+            <input id="pocket-home"
+                   inputmode="decimal"
+                   autocomplete="off"
+                   maxlength="16"
+                   data-home>
+          </div>
+          <p class="rate">{{ guide.rate.sentence }}</p>
+          <p class="small">
+            {% blocktranslate trimmed with day=guide.rate.date source=guide.rate.source %}
+              Reference rate of {{ day }}, {{ source }}. Your bank may use another.
+            {% endblocktranslate %}
+          </p>
+        </section>
+      {% elif guide.home_code != guide.local_code %}
+        <p>{% translate "The rate was not available when this copy was made. The prices are in local money." %}</p>
+      {% endif %}
+      {% if guide.rule %}
+        <section aria-labelledby="pocket-rule-title">
+          <h2 id="pocket-rule-title">{% translate "In your head" %}</h2>
+          <p class="rule">{{ guide.rule.sentence }}.</p>
+          {% if guide.rule.example %}
+            <p>{{ guide.rule.example.local }}: {{ guide.rule.example.walk }} {{ guide.home_code }}</p>
+          {% endif %}
+          <p class="small">{{ guide.rule.error }}</p>
+        </section>
+      {% endif %}
+      <section aria-labelledby="pocket-prices-title">
+        <h2 id="pocket-prices-title">{% translate "What things cost" %}</h2>
+        <dl>
+          {% for price in guide.prices %}
+            <div>
+              <dt>
+                {{ price.label }}
+                {% if price.detail %}<small>{{ price.detail }}</small>{% endif %}
+                <small>{{ price.source }}</small>
+              </dt>
+              <dd>
+                {{ price.amounts }}
+                {% if price.home %}<small>≈ {{ price.home }}</small>{% endif %}
+              </dd>
+            </div>
+          {% endfor %}
+        </dl>
+      </section>
+      {% if guide.payment %}
+        <section aria-labelledby="pocket-payment-title">
+          <h2 id="pocket-payment-title">{% translate "How to pay" %}</h2>
+          <p>{{ guide.payment.summary }}</p>
+          {% for row in guide.payment.rows %}
+            <p>
+              <strong>{{ row.label }}.</strong> {{ row.text }}
+            </p>
+          {% endfor %}
+          <p class="small">
+            {% blocktranslate trimmed with source=guide.payment.source_name day=guide.payment.verified %}
+              {{ source }}, checked {{ day }}
+            {% endblocktranslate %}
+          </p>
+        </section>
+      {% endif %}
+      {% if guide.holidays %}
+        <section aria-labelledby="pocket-holidays-title">
+          <h2 id="pocket-holidays-title">{% translate "Public holidays" %}</h2>
+          <dl>
+            {% for holiday in guide.holidays %}
+              <div>
+                <dt>{{ holiday.label }}</dt>
+                <dd>
+                  {{ holiday.value }}
+                </dd>
+              </div>
+            {% endfor %}
+          </dl>
+        </section>
+      {% endif %}
+      <p class="trust">{% translate "Nothing about you is in this copy." %}</p>
+      <p class="links">
+        <a href="{% url 'offline_shell' %}">{% translate "Other places on this device" %}</a>
+        <a href="{% url 'converter' %}">{% translate "Try the connection again" %}</a>
+      </p>
+    </main>
+    <script src="{% static 'pwa/pocket-guide.js' %}" defer></script>
+  </body>
+</html>

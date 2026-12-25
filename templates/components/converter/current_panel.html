@@ -1,4 +1,4 @@
-{% load country_names engraving i18n partials travel_notices %}
+{% load country_names engraving i18n partials pocket travel_notices %}
 <section id="converter-panel"
          class="qa-workspace qa-current-converter"
          aria-labelledby="current-converter-title">
@@ -649,6 +649,9 @@
                role="status"
                aria-live="polite"></p>
           </div>
+          {% if not result_component.historical and local.destination_country %}
+            {% pocket_copy local.destination_country "" local.source_currency %}
+          {% endif %}
         {% endwith %}
       {% endif %}
     </div>

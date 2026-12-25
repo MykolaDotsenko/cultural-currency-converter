@@ -652,6 +652,24 @@ The rides, taxis and tickets of the reader's own day are added to both. The answ
 
 **Revisit when:** a meal price with open terms exists for most cities.
 
+## ADR-045 — Places that were looked at open without a connection
+
+**Status:** active; adds one thing to ADR-022
+
+A traveller needs prices and a rate most when there is no connection: underground, abroad without data. Until now only a trip saved by hand opened offline, and a guide read an hour before did not.
+
+**Decision:** the browser keeps a *pocket guide* of a place after its guide, its reading rule or a conversion into its money was open for a few seconds. `/pocket/<country>/<city>/` is a separate short page with the prices, a dated reference rate and a converter at that rate, the rule for the head, how to pay and the next holidays. `frontend/src/behaviors/pocket-copies.ts` fetches it without cookies and stores it; the service worker only reads it, when a navigation about that place fails. The offline page lists the kept places and can remove them all.
+
+**What stays of ADR-022:** the worker still writes no page, and no page that a person sees online is ever stored. The pocket guide is made for storing: it does not read the account, is the same for everybody who counts in that currency, and its policy allows no request. Trips keep their own cache and their own button.
+
+**What is kept about a person:** which places they looked at and the currency they count in, the same as in the history of the browser. The privacy page says so. At most twelve places stay; the oldest leaves first.
+
+**Freshness:** every copy carries its day in the first lines and says when it is more than two weeks old. A copy with a rate is never replaced by one without. The rate is a reference rate of its date and is never called current.
+
+**Why not keep the pages themselves:** they hold the account menu, forms with tokens and links to files of one release. A page of its own stays readable after any release.
+
+**Revisit when:** people ask to choose the places themselves, or a copy grows beyond text.
+
 ## Adding/changing a decision
 
 Create or update an ADR when a change affects a durable project-wide choice.
