@@ -31,3 +31,22 @@ class RuntimeExplanationCache(models.Model):
 
     def __str__(self) -> str:
         return f"{self.model} · {self.packet_hash[:12]}"
+
+
+class LastRate(models.Model):
+    """The newest reference rate read for one pair. It answers when the rate service does not."""
+
+    base = models.CharField(max_length=3)
+    quote = models.CharField(max_length=3)
+    policy = models.CharField(max_length=120)
+    # The same form as in the cache, so both are read and checked by the same code.
+    payload = models.JSONField()
+    fetched_at = models.DateTimeField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("base", "quote", "policy"), name="fx_last_rate_pair"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.base}/{self.quote} · {self.fetched_at:%Y-%m-%d}"

@@ -5,7 +5,7 @@ from __future__ import annotations
 import calendar
 import re
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 
 from apps.countries.models import Country
 from apps.culture.calendar import PublicHolidayContextItem, build_calendar_context
@@ -36,6 +36,22 @@ def known_date(token: str) -> str:
     # 2028 is a leap year, so the 29th of February is a day too.
     most = calendar.monthrange(2028, int(match[1]))[1]
     return token if match[2] is None or 1 <= int(match[2]) <= most else ""
+
+
+def past_day(token: str, *, year: int, today: date) -> date | None:
+    """The day a rate was asked for. Without a year it is the last time that day came round."""
+
+    if token.startswith("-") and token[1:].isdecimal():
+        return today - timedelta(days=int(token[1:]))
+    match = _TOKEN_RE.fullmatch(known_date(token))
+    if match is None or match[2] is None:
+        return None
+    month, day = int(match[1]), int(match[2])
+    # Four years back always hold a 29th of February.
+    for one in (year,) if year else range(today.year, today.year - 9, -1):
+        if day <= calendar.monthrange(one, month)[1] and (found := date(one, month, day)) <= today:
+            return found
+    return None
 
 
 def find_days_off(token: str, *, country_code: str, city_slug: str, today: date) -> DaysOff | None:

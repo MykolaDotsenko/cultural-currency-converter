@@ -1,6 +1,7 @@
 /* Loaded only by the sign-in and sign-up pages: a photograph of the day beside a short form. */
 .qa-account-entry {
   display: grid;
+  overflow-wrap: anywhere;
   overflow: hidden;
   inline-size: min(100%, 72rem);
   margin-inline: auto;

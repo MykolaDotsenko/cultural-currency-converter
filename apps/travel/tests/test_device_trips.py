@@ -212,3 +212,60 @@ def test_one_bad_trip_does_not_stop_the_others(client):
 def test_malformed_requests_are_refused(client, body):
     response = client.post(reverse("device_trip_cards"), body, content_type="application/json")
     assert response.status_code == 400
+
+
+def test_a_trip_saved_from_an_answer_keeps_its_stay(client):
+    start = timezone.localdate() + timedelta(days=30)
+    token = _keep(client, stay_days="4", travelers="2", travel_start_date=start.isoformat())
+
+    trip = load_device_trip_token(token)
+    assert (trip.days, trip.people) == (4, 2)
+    assert trip.end_date == start + timedelta(days=3)
+    card = _text(_send(client, "device_trip_cards", token))
+    assert "4 days and 2 people" in card
+    assert "days=4&amp;people=2" in card
+
+    user = _sign_in(client)
+    assert _send(client, "import_device_trips", token).status_code == 200
+    scenario = SavedScenario.objects.get(user=user)
+    assert (scenario.duration_days, scenario.travelers) == (4, 2)
+
+
+def test_a_trip_kept_by_an_older_version_still_opens(client):
+    token = _keep(client)
+    payload = signing.loads(token, salt="travel.device-trip:v1")
+    del payload["days"], payload["people"]
+    old = signing.dumps(payload, salt="travel.device-trip:v1", compress=True)
+
+    trip = load_device_trip_token(old)
+    assert (trip.days, trip.people) == (0, 1)
+    assert "Is it enough?" not in _text(_send(client, "device_trip_cards", old))
+
+
+@pytest.mark.parametrize("details", [{"stay_days": "0"}, {"stay_days": "x"}, {"travelers": "21"}])
+def test_a_stay_out_of_range_is_refused(client, details):
+    response = client.post(
+        reverse("create_device_trip"), {"trip_context_token": _budget_token(), **details}
+    )
+    assert response.status_code >= 400
+
+
+def test_a_stay_past_the_end_of_the_calendar_is_refused(client):
+    response = client.post(
+        reverse("create_device_trip"),
+        {
+            "trip_context_token": _budget_token(),
+            "stay_days": "9",
+            "travel_start_date": "9999-12-30",
+        },
+    )
+    assert response.status_code == 400
+
+
+def test_a_failed_save_returns_to_the_answer_but_never_to_another_site(client):
+    _sign_in(client)
+    save = reverse("save_trip_scenario")
+    back = "/enough/?amount=600&currency=EUR"
+    assert client.post(save, {"trip_context_token": "bad", "back": back}).url == back
+    for other in ("https://other.example/", "//other.example/", ""):
+        assert client.post(save, {"trip_context_token": "bad", "back": other}).url == "/"

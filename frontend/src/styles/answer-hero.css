@@ -2,6 +2,7 @@
 
 .qa-answer-hero {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
   border-radius: var(--radius-xl);
   box-shadow: var(--qa-shadow-premium);
@@ -11,8 +12,9 @@
   display: grid;
   align-content: end;
   gap: var(--qa-space-4);
-  padding: clamp(1.5rem, 5vw, 3.25rem);
+  padding: min(clamp(1.5rem, 5vw, 3.25rem), 8vw);
   border-radius: 0;
+  overflow-wrap: anywhere;
 }
 
 .qa-shell .qa-answer-hero__plate > :is(h1, p) {
@@ -29,7 +31,6 @@
   font-size: clamp(2.4rem, 7.4vw, 5rem);
   font-variant-numeric: lining-nums;
   line-height: 1;
-  overflow-wrap: anywhere;
 }
 
 .qa-answer-hero__plate small {

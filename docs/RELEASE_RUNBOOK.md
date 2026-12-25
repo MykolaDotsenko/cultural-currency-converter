@@ -895,6 +895,8 @@ Expected:
 
 - provider errors never fabricate a fresh rate;
 - stale fallback is labelled as stale only when the canonical policy permits it;
+- with an empty cache, the last rates kept in PostgreSQL answer for up to seven days, each with its own date (ADR-047);
+- after a failure the service is not asked again for 60 seconds;
 - provider failure cannot mutate saved immutable observations.
 
 ### Destination context/media

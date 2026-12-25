@@ -59,7 +59,9 @@
 }
 
 .qa-destination-comparison__destinations {
+  overflow-wrap: break-word;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
   gap: 2px;
   border: 1px solid var(--qa-hairline);
@@ -68,13 +70,14 @@
 
 .qa-destination-comparison__half {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-inline-size: 0;
   grid-template-rows: 1fr auto;
   background: var(--color-surface);
 }
 
 .qa-destination-comparison__half > .qa-field {
-  padding: var(--qa-space-4) var(--qa-space-5) var(--qa-space-5);
+  padding: var(--qa-space-4) min(var(--qa-space-5), 5vw) var(--qa-space-5);
 }
 
 .qa-destination-comparison__basket {

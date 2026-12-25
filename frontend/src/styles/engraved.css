@@ -232,6 +232,7 @@ h2,
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  overflow-wrap: break-word;
   padding: clamp(1.25rem, 4cqi, 2.5rem);
   border-radius: var(--radius-lg);
   background: var(--qa-note, #143028);
@@ -285,7 +286,7 @@ h2,
 }
 
 .qa-note-plate .qa-result__output {
-  font-size: clamp(3.4rem, 15cqi, 8rem);
+  font-size: min(clamp(3.4rem, 15cqi, 8rem), 23cqi);
   font-weight: 420;
   letter-spacing: -0.025em;
   line-height: 1;
@@ -297,11 +298,11 @@ h2,
 
 /* A long sum gets smaller instead of breaking between its digits. */
 .qa-note-plate .qa-result__output:has([data-sum="long"]) {
-  font-size: clamp(2rem, 13cqi, 7.5rem);
+  font-size: min(clamp(2rem, 13cqi, 7.5rem), 15cqi);
 }
 
 .qa-note-plate .qa-result__output:has([data-sum="very-long"]) {
-  font-size: clamp(1.55rem, 8.4cqi, 6rem);
+  font-size: min(clamp(1.55rem, 8.4cqi, 6rem), 9.5cqi);
 }
 
 .qa-note-plate :is(.qa-rate-meta, .qa-bilateral-result) {
@@ -394,7 +395,7 @@ h2,
 @container (max-width: 24rem) {
   .qa-note-plate {
     margin-inline: calc(-1 * var(--qa-space-2));
-    padding: var(--qa-space-4);
+    padding: min(var(--qa-space-4), 6vw);
   }
 
   .qa-note-plate .qa-result__output {

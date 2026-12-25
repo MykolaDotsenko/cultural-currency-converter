@@ -24,6 +24,7 @@
 
 .qa-shell .qa-money-tale__plate {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: end;
   gap: var(--qa-space-3);
   padding: clamp(1.5rem, 5vw, 3.25rem);
@@ -87,6 +88,7 @@
 }
 
 .qa-money-tale__others a {
+  overflow-wrap: anywhere;
   display: flex;
   min-block-size: 2.75rem;
   align-items: center;

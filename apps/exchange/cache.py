@@ -1,11 +1,11 @@
 from __future__ import annotations
 
 import logging
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from enum import StrEnum
-from typing import Any
+from typing import Any, Protocol
 
 from django.core.cache import cache
 
@@ -29,6 +29,9 @@ from apps.exchange.providers.base import (
 
 logger = logging.getLogger("cultural_currency.exchange")
 CACHE_VERSION = "v1"
+# After a failed read the next pages answer with the last rate at once instead of waiting again.
+SERVICE_DOWN_KEY = "fx:service-down"
+SERVICE_DOWN_SECONDS = 60
 
 
 class QuoteFreshness(StrEnum):
@@ -247,11 +250,28 @@ def classify_quote_freshness(
     return QuoteFreshness.TOO_OLD
 
 
+class LastRates(Protocol):
+    """Rates that outlive the cache. See `last_rates.LastRateStore`."""
+
+    def find(
+        self, base: str, quotes: Sequence[str], policy: FxSourcePolicy
+    ) -> dict[str, RateQuote]: ...
+
+    def through_euro(
+        self, base: str, quotes: Sequence[str], policy: FxSourcePolicy
+    ) -> dict[str, RateQuote]: ...
+
+    def keep(self, quotes: Iterable[RateQuote]) -> None: ...
+
+    def refresh_table(self, provider: FxProvider, *, now: datetime) -> None: ...
+
+
 class LatestQuoteGateway:
     def __init__(
         self,
         provider: FxProvider,
         *,
+        last_rates: LastRates | None = None,
         fresh_for: timedelta = timedelta(hours=6),
         stale_for: timedelta = timedelta(days=7),
         max_observation_gap: timedelta = timedelta(days=7),
@@ -265,6 +285,7 @@ class LatestQuoteGateway:
         if max_future_skew < timedelta(0):
             raise ValueError("Latest FX future clock skew cannot be negative.")
         self.provider = provider
+        self.last_rates = last_rates
         self.fresh_for = fresh_for
         self.stale_for = stale_for
         self.max_observation_gap = max_observation_gap
@@ -286,6 +307,11 @@ class LatestQuoteGateway:
         ):
             return cached, False
 
+        if self._service_is_down() and (
+            last := self._last_known(cached, base, quote, policy, now=now)
+        ):
+            return last, True
+
         try:
             fresh = self.provider.latest_quote(base, quote, policy)
             self._assert_quote_identity(
@@ -295,14 +321,10 @@ class LatestQuoteGateway:
                 policy=policy,
                 now=now,
             )
-        except (FxProviderUnavailable, FxProviderInvalidPayload):
-            if (
-                cached
-                and classify_quote_freshness(
-                    cached, now=now, fresh_for=self.fresh_for, stale_for=self.stale_for
-                )
-                is QuoteFreshness.STALE
-            ):
+        except (FxProviderUnavailable, FxProviderInvalidPayload) as error:
+            self._remember_failure(error)
+            last = self._last_known(cached, base, quote, policy, now=now)
+            if last is not None:
                 logger.warning(
                     "fx_stale_fallback",
                     extra={
@@ -313,10 +335,13 @@ class LatestQuoteGateway:
                         "stale": True,
                     },
                 )
-                return cached, True
+                return last, True
             raise
 
         self._cache_set(key, fresh)
+        if self.last_rates is not None:
+            self.last_rates.keep([fresh])
+            self.last_rates.refresh_table(self.provider, now=now)
         return fresh, False
 
     def get_many(
@@ -330,10 +355,8 @@ class LatestQuoteGateway:
 
         found: dict[str, tuple[RateQuote, bool]] = {}
         stale: dict[str, RateQuote] = {}
-        for code in dict.fromkeys(quotes):
-            cached = self._valid_cached(base, code, policy, now=now)
-            if cached is None:
-                continue
+        known = self._many_valid(base, list(dict.fromkeys(quotes)), policy, now=now)
+        for code, cached in known.items():
             match classify_quote_freshness(
                 cached, now=now, fresh_for=self.fresh_for, stale_for=self.stale_for
             ):
@@ -345,6 +368,11 @@ class LatestQuoteGateway:
         missing = [code for code in dict.fromkeys(quotes) if code not in found]
         if not missing:
             return found
+        lost = [code for code in missing if code not in stale]
+        if self._service_is_down():
+            stale |= self._through_euro(base, lost, policy, now=now)
+            if len(stale) == len(missing):
+                return found | {code: (quote, True) for code, quote in stale.items()}
         try:
             fresh = self.provider.latest_quotes(base, missing, policy)
         except FxProviderError as exc:
@@ -358,6 +386,9 @@ class LatestQuoteGateway:
                 },
             )
             fresh = {}
+            self._remember_failure(exc)
+            stale |= self._through_euro(base, lost, policy, now=now)
+        read = []
         for code in missing:
             quote = fresh.get(code)
             if quote is not None:
@@ -369,9 +400,13 @@ class LatestQuoteGateway:
                     quote = None
             if quote is not None:
                 self._cache_set(latest_cache_key(base, code, policy), quote)
+                read.append(quote)
                 found[code] = (quote, False)
             elif code in stale:
                 found[code] = (stale[code], True)
+        if self.last_rates is not None and read:
+            self.last_rates.keep(read)
+            self.last_rates.refresh_table(self.provider, now=now)
         return found
 
     def stored(
@@ -380,17 +415,89 @@ class LatestQuoteGateway:
         """The last rate already kept here, or None. It never asks the provider."""
 
         cached = self._valid_cached(base, quote, policy, now=now)
-        if cached is None:
+        return self._last_known(cached, base, quote, policy, now=now)
+
+    def _last_known(
+        self,
+        cached: RateQuote | None,
+        base: str,
+        quote: str,
+        policy: FxSourcePolicy,
+        *,
+        now: datetime,
+    ) -> RateQuote | None:
+        """The kept rate of this pair, or else one worked out from the table against the euro."""
+
+        return self._usable(cached, now=now) or self._through_euro(
+            base, [quote], policy, now=now
+        ).get(quote.upper())
+
+    def _service_is_down(self) -> bool:
+        try:
+            return bool(cache.get(SERVICE_DOWN_KEY))
+        except Exception:
+            return False
+
+    def _remember_failure(self, error: FxProviderError) -> None:
+        """Only a silent service counts. One bad answer about one pair says nothing of others."""
+
+        if not isinstance(error, FxProviderUnavailable):
+            return
+        try:
+            cache.set(SERVICE_DOWN_KEY, 1, SERVICE_DOWN_SECONDS)
+        except Exception:
+            logger.debug("fx_service_state_not_kept", exc_info=True)
+
+    def _usable(self, quote: RateQuote | None, *, now: datetime) -> RateQuote | None:
+        """The rate, unless it is too old to be shown at all."""
+
+        if quote is None:
             return None
         freshness = classify_quote_freshness(
-            cached, now=now, fresh_for=self.fresh_for, stale_for=self.stale_for
+            quote, now=now, fresh_for=self.fresh_for, stale_for=self.stale_for
         )
-        return None if freshness is QuoteFreshness.TOO_OLD else cached
+        return None if freshness is QuoteFreshness.TOO_OLD else quote
+
+    def _through_euro(
+        self, base: str, quotes: Sequence[str], policy: FxSourcePolicy, *, now: datetime
+    ) -> dict[str, RateQuote]:
+        if self.last_rates is None or not quotes:
+            return {}
+        found = self.last_rates.through_euro(base, quotes, policy)
+        return {code: quote for code, quote in found.items() if self._usable(quote, now=now)}
 
     def _valid_cached(
         self, base: str, quote: str, policy: FxSourcePolicy, *, now: datetime
     ) -> RateQuote | None:
-        cached = self._cache_get(latest_cache_key(base, quote, policy))
+        return self._many_valid(base, [quote], policy, now=now).get(quote)
+
+    def _many_valid(
+        self, base: str, quotes: Sequence[str], policy: FxSourcePolicy, *, now: datetime
+    ) -> dict[str, RateQuote]:
+        """What the cache holds and, for the rest, what the database holds."""
+
+        found = {}
+        for code in quotes:
+            cached = self._cache_get(latest_cache_key(base, code, policy))
+            if checked := self._checked(cached, base, code, policy, now=now):
+                found[code] = checked
+        missing = [code for code in quotes if code not in found]
+        if missing and self.last_rates is not None:
+            kept = self.last_rates.find(base, missing, policy)
+            for code in missing:
+                if checked := self._checked(kept.get(code.upper()), base, code, policy, now=now):
+                    found[code] = checked
+        return found
+
+    def _checked(
+        self,
+        cached: RateQuote | None,
+        base: str,
+        quote: str,
+        policy: FxSourcePolicy,
+        *,
+        now: datetime,
+    ) -> RateQuote | None:
         if cached is None:
             return None
         try:

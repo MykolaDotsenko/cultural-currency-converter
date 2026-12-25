@@ -97,13 +97,15 @@ def left_out_text(items: tuple[DayItem, ...]) -> str:
     }
 
 
+def stay_words(days: int, people: int) -> str:
+    length = days_text(days)
+    if people == 1:
+        return length
+    return _("%(days)s and %(people)s") % {"days": length, "people": people_text(people)}
+
+
 def stay_text(answer: EnoughAnswer) -> str:
-    days = days_text(answer.days)
-    return (
-        days
-        if answer.people == 1
-        else _("%(days)s and %(people)s") % {"days": days, "people": people_text(answer.people)}
-    )
+    return stay_words(answer.days, answer.people)
 
 
 def day_items_text(day: UsualDay) -> str:

@@ -64,6 +64,7 @@
 }
 
 .qa-story-page__form--words {
+  overflow-wrap: anywhere;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
 }
 
@@ -227,8 +228,9 @@
 .qa-year-trip__sum strong {
   display: block;
   margin-block-start: var(--qa-space-2);
+  overflow-wrap: anywhere;
   font-family: var(--font-display);
-  font-size: clamp(2.25rem, 7vw, 3.8rem);
+  font-size: min(clamp(2.25rem, 7vw, 3.8rem), 14vw);
   font-weight: 460;
   letter-spacing: -0.03em;
   line-height: 1.1;

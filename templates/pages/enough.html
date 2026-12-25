@@ -134,6 +134,9 @@
           {% if enough.scale %}
             {% include "components/exchange/enough_scale.html" with scale=enough.scale %}
           {% endif %}
+          {% if enough.trip %}
+            {% include "components/exchange/enough_save.html" %}
+          {% endif %}
         </section>
       {% elif not form.errors %}
         {% include "components/product_state.html" with state="unavailable" label=_("Rate unavailable") title=_("We could not read the exchange rate.") detail=_("Without it there is no answer. Your numbers are kept below: try again in a minute.") %}

@@ -10,6 +10,7 @@ html {
 }
 
 body {
+  overflow-wrap: break-word;
   min-height: 100vh;
   margin: 0;
   background: var(--color-canvas);

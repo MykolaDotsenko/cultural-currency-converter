@@ -24,6 +24,7 @@ from apps.countries.models import City, Country, Currency
 from apps.countries.scene_presentation import country_scene_component
 from apps.exchange.config import FxConfigurationError
 from apps.exchange.domain import ConversionResult, FxDomainError
+from apps.exchange.enough_presentation import enough_url, stay_words
 from apps.exchange.providers.base import FxProviderError
 from apps.exchange.services import quote_conversion
 from apps.exchange.web.gateways import build_latest_quote_gateway
@@ -62,6 +63,8 @@ def create_device_trip(request: HttpRequest) -> JsonResponse:
             title=form.cleaned_data["title"],
             start_date=form.cleaned_data["travel_start_date"],
             end_date=form.cleaned_data["travel_end_date"],
+            days=form.cleaned_data["stay_days"] or 0,
+            people=form.cleaned_data["travelers"],
         )
     except DeviceTripTokenError:
         return _error(_("This result is too old to save. Convert again, then save the trip."))
@@ -131,6 +134,8 @@ def _import(user: Any, token: str) -> dict[str, object]:
                 title=trip.title,
                 start_date=trip.start_date,
                 end_date=trip.end_date,
+                days=trip.days,
+                people=trip.people,
             ),
             conversion=trip.snapshot.conversion,
             import_key=trip.trip_id,
@@ -203,6 +208,16 @@ def _card(trip: DeviceTrip, *, latest: ConversionResult | None) -> dict[str, obj
         "saved": _money(saved.output_amount, quote, units),
         "saved_on": saved.quote.effective_date,
         "exact": base == quote,
+        "stay": stay_words(trip.days, trip.people) if trip.days else "",
+        "enough_url": enough_url(
+            amount=saved.input_amount,
+            currency_code=base,
+            there=f"{country.iso2}:{city.slug}",
+            days=trip.days,
+            people=trip.people,
+        )
+        if trip.days and city
+        else "",
         "latest": _latest(saved, latest, units) if latest else None,
         "convert_url": result_url(params),
     }

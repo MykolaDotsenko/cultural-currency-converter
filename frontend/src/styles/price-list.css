@@ -1,6 +1,7 @@
 /* A price list reads like a menu: the item, a quiet line, the price. */
 .qa-price-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: var(--qa-space-3);
   max-inline-size: 46rem;
@@ -54,6 +55,8 @@
 
 .qa-price-list__sources {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: break-word;
   gap: var(--qa-space-1, 0.25rem);
   margin: 0;
   padding: 0;

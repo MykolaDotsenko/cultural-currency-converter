@@ -21,11 +21,19 @@ from apps.common.number_text import bare_amount, plain_amount
 from apps.exchange.cache import LatestQuoteGateway
 from apps.exchange.camera import MAX_CAMERA_CANDIDATES
 from apps.exchange.camera_service import build_camera_extraction_service
-from apps.exchange.city_prices import PricedCity, place_prices, priced_cities, resolve_city_token
+from apps.exchange.city_prices import (
+    PricedCity,
+    city_for_country,
+    place_prices,
+    priced_cities,
+    prices_by_city,
+    resolve_city_token,
+)
 from apps.exchange.domain import ConversionRepresentationError, RateQuote
 from apps.exchange.forms import PriceCheckForm, parse_amount_text
-from apps.exchange.price_check import ITEMS_BY_KEY, check_price
+from apps.exchange.price_check import ITEMS_BY_KEY, CheckItem, PriceStanding, check_price
 from apps.exchange.price_check_presentation import (
+    build_elsewhere,
     build_item_choices,
     build_price_board,
     build_price_check,
@@ -33,6 +41,7 @@ from apps.exchange.price_check_presentation import (
 )
 from apps.exchange.providers.base import FxProviderError
 from apps.exchange.services import quote_conversion
+from apps.exchange.web.city_rates import rates_from_home
 from apps.exchange.web.common import is_htmx
 from apps.exchange.web.photo_scan import CameraServiceFactory, CameraUploadForm, scan_photo
 from apps.exchange.web.usual_day import other_city, starting_home
@@ -40,6 +49,8 @@ from apps.exchange.web.usual_day import other_city, starting_home
 logger = logging.getLogger("cultural_currency.exchange")
 
 LatestGatewayFactory = Callable[[], LatestQuoteGateway]
+
+MAX_ELSEWHERE = 4
 
 
 def _form_data(request: HttpRequest, query, cities: dict[str, PricedCity]) -> dict[str, object]:
@@ -89,6 +100,48 @@ def _home_quote(
     return result.quote, result.stale
 
 
+def _elsewhere(
+    city: PricedCity,
+    item: CheckItem,
+    cities: dict[str, PricedCity],
+    *,
+    as_of: date,
+    gateway_factory: LatestGatewayFactory,
+) -> list[dict[str, object]]:
+    """The same thing in the main city of a few other countries, the nearest kind of place first.
+
+    A ticket is the price of one named museum, so another museum says nothing about it.
+    """
+
+    if item.key == "museum":
+        return []
+    here = city.city.country
+    others = [
+        one
+        for one in cities.values()
+        if one.city.country_id != here.pk
+        and one.token == city_for_country(cities, one.city.country.iso2)
+    ]
+    others.sort(
+        key=lambda one: (
+            one.currency.code != city.currency.code,
+            one.city.country.region != here.region,
+            one.city.name,
+        )
+    )
+    found = {
+        token: prices[item.category]
+        for token, prices in prices_by_city(others, as_of=as_of).items()
+        if item.category in prices
+    }
+    shown = {one.token: found[one.token] for one in others if one.token in found}
+    shown = dict(list(shown.items())[:MAX_ELSEWHERE])
+    rates = rates_from_home(
+        city.currency, [cities[token].currency for token in shown], gateway=gateway_factory()
+    )
+    return build_elsewhere(shown, cities, money=city.currency, units_per_money=rates.units_per_home)
+
+
 def _page_context(
     form: PriceCheckForm, cities: dict[str, PricedCity], *, as_of: date
 ) -> dict[str, object]:
@@ -97,13 +150,17 @@ def _page_context(
     token = str(form["there"].value() or "")
     city = cities.get(token)
     prices = place_prices(city, as_of=as_of) if city else {}
+    items = build_item_choices(prices, chosen=str(form["item"].value() or ""))
+    missing = [item for item in items if not item["has_price"]]
     return {
         "ready": True,
         "form": form,
         "selects": [form["there"], form["count"], form["home"]],
         "city_name": city.city.name if city else "",
         "currency_code": city.currency.code if city else "",
-        "items": build_item_choices(prices, chosen=str(form["item"].value() or "")),
+        "items": [item for item in items if item["has_price"]],
+        "missing_items": missing,
+        "missing_is_chosen": any(item["is_chosen"] for item in missing),
         "prices": prices,
         "price_groups": build_price_board(prices.values()),
         "photo_form": CameraUploadForm() if settings.AI_CAMERA_EXTRACTION_ENABLED else None,
@@ -161,6 +218,10 @@ def price_check_view(
                 stale=stale,
             )
             context["check"] = component
+            if component["standing"] == PriceStanding.NO_PRICE and not short:
+                context["elsewhere"] = _elsewhere(
+                    city, item, cities, as_of=as_of, gateway_factory=latest_gateway_factory
+                )
             canonical = str(component["url"])
             context["share_url"] = request.build_absolute_uri(canonical)
         else:

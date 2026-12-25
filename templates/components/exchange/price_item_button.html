@@ -1,0 +1,5 @@
+<button id="item-{{ item.key }}"
+        type="submit"
+        name="item"
+        value="{{ item.key }}"
+        aria-pressed="{{ item.is_chosen|yesno:'true,false' }}">{{ item.name }}</button>

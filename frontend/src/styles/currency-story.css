@@ -44,6 +44,7 @@
 
 .qa-money-story {
   display: grid;
+  overflow-wrap: anywhere;
   align-content: start;
   gap: var(--qa-space-3);
   padding-block-start: var(--qa-space-4);

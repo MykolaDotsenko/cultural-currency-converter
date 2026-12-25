@@ -137,7 +137,7 @@ h3 {
   position: relative;
   gap: clamp(1.5rem, 4cqi, 2.75rem);
   overflow: hidden;
-  padding: clamp(1.4rem, 4cqi, 2.75rem);
+  padding: min(clamp(1.4rem, 4cqi, 2.75rem), 7vw);
   border: 1px solid color-mix(in srgb, var(--color-ink) 9%, transparent);
   border-radius: var(--radius-xl);
   background: linear-gradient(
@@ -169,7 +169,7 @@ h3 {
 
 .qa-field__label {
   color: var(--color-muted);
-  font-size: 0.75rem;
+  font-size: min(0.75rem, 5vw);
   font-weight: 650;
   letter-spacing: 0.055em;
   text-transform: uppercase;
@@ -191,7 +191,7 @@ h3 {
 }
 
 .qa-amount-control__input {
-  font-size: clamp(2rem, 6vw, 3.5rem);
+  font-size: min(clamp(2rem, 6vw, 3.5rem), 10vw);
   font-weight: 440;
   letter-spacing: var(--qa-track-display);
 }
@@ -360,7 +360,7 @@ h3 {
 
 .qa-result__title {
   color: var(--color-muted);
-  font-size: 0.78rem;
+  font-size: min(0.78rem, 6cqi);
   font-weight: 650;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -392,7 +392,7 @@ h3 {
 
 .qa-result__input {
   color: var(--color-muted);
-  font-size: 0.95rem;
+  font-size: min(0.95rem, 7.5cqi);
   font-weight: 560;
 }
 
@@ -1185,7 +1185,7 @@ select.qa-native-select {
   }
 
   .qa-workspace__stage {
-    padding: 1.15rem;
+    padding: min(1.15rem, 7vw);
   }
 
   .qa-result__output {
@@ -1658,10 +1658,6 @@ select.qa-native-select {
   margin-block-start: var(--qa-space-3);
 }
 
-.qa-destination-mode--folded {
-  display: block;
-}
-
 /* A result tinted by its country is a card, so its text keeps clear of the coloured edge. */
 .qa-payment-estimate.qa-country-atmosphere {
   margin-block-start: clamp(1.5rem, 3vw, 2.25rem);
@@ -1688,107 +1684,15 @@ details.qa-tool-panel:not([open]) {
   content: "";
 }
 
-.qa-destination-mode__heading {
-  max-width: 38rem;
-  margin-block-end: var(--qa-space-5);
-}
-
-.qa-destination-mode__heading h2 {
-  margin: 0;
-  font-size: clamp(1.45rem, 2.6vw, 2rem);
-  font-weight: 470;
-  line-height: 1.02;
-}
-
-.qa-destination-mode__form {
-  display: grid;
-  gap: clamp(1.4rem, 3vw, 2rem);
-}
-
-.qa-destination-mode__money {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--qa-space-5) clamp(1rem, 3vw, 2rem);
-}
-
-.qa-destination-mode__action {
-  display: flex;
-  align-items: center;
-  gap: var(--qa-space-4) var(--qa-space-5);
-}
-
-.qa-destination-mode__money,
-.qa-destination-mode__destination {
-  padding-block: var(--qa-space-5);
-  border-block: 1px solid var(--qa-hairline);
-}
-
-.qa-destination-mode__action p {
-  max-width: 34rem;
-  margin: 0;
-  color: var(--color-tertiary);
-  font-size: 0.78rem;
-  line-height: 1.6;
-}
-
-.qa-destination-mode__principles {
-  padding-block-start: var(--qa-space-4);
-}
-
-.qa-destination-mode__principles dl {
-  display: grid;
-  margin: 0;
-}
-
-.qa-destination-mode__principles dl > div {
-  display: grid;
-  gap: var(--qa-space-2);
-  padding-block: var(--qa-space-5);
-  border-block-end: 1px solid var(--qa-hairline);
-}
-
-.qa-destination-mode__principles dl > div:first-child {
-  padding-block-start: 0;
-}
-
-.qa-destination-mode__principles dt {
-  color: var(--color-ink);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.035em;
-}
-
-.qa-destination-mode__principles dd {
-  margin: 0;
-  color: var(--color-muted);
-  font-size: 0.88rem;
-  line-height: 1.65;
-}
-
 @media (max-width: 48rem) {
   .qa-destination-mode {
     grid-template-columns: 1fr;
     gap: var(--qa-space-8);
   }
-
-  .qa-destination-mode__money {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .qa-destination-mode__action {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .qa-destination-mode__action .qa-primary-button {
-    width: 100%;
-  }
 }
 
 @media (forced-colors: active) {
-  .qa-tool-panel,
-  .qa-destination-mode__destination,
-  .qa-destination-mode__principles dl > div {
+  .qa-tool-panel {
     border-color: CanvasText;
   }
 }
@@ -1959,6 +1863,7 @@ details.qa-tool-panel:not([open]) {
   --qa-route-accent: var(--qa-context-accent, var(--qa-accent-metal));
 
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   gap: 0.15rem;
   padding-inline-start: 0.7rem;
@@ -1974,9 +1879,9 @@ details.qa-tool-panel:not([open]) {
 
 .qa-bilateral-result__role {
   color: var(--color-tertiary);
-  font-size: 0.64rem;
+  font-size: min(0.64rem, 4.5vw);
   font-weight: 700;
-  letter-spacing: 0.11em;
+  letter-spacing: min(0.11em, 0.6vw);
   text-transform: uppercase;
 }
 
@@ -2664,6 +2569,7 @@ details.qa-tool-panel:not([open]) {
 
 .qa-cultural-portal__copy {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   gap: var(--qa-space-2);
 }

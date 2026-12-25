@@ -244,7 +244,7 @@ Use the shared `--qa-space-*` scale for repeated structural spacing. Add a token
 Components should survive:
 
 - narrow screens;
-- large text and 200% zoom/reflow;
+- large text and 200% zoom/reflow: words wrap or hyphenate and are never cut by a rounded or patterned box, which the browser suite checks on every surface;
 - long country/currency names;
 - different browser/font metrics;
 - missing imagery.

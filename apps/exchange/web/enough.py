@@ -12,11 +12,13 @@ from django.utils.cache import patch_vary_headers
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET
 
+from apps.common.number_text import plain_amount
 from apps.countries.models import Currency
 from apps.countries.share_picture import draw_share_picture, picture_response
 from apps.culture.daily_allowance import CURRENCY as ALLOWANCE_CURRENCY
 from apps.culture.daily_allowance import DailyAllowance, daily_allowance
 from apps.culture.services import TypicalPriceContext
+from apps.exchange.budget_snapshot import build_budget_context_snapshot_token
 from apps.exchange.cache import LatestQuoteGateway
 from apps.exchange.city_prices import (
     PricedCity,
@@ -33,6 +35,7 @@ from apps.exchange.enough_presentation import (
     day_items_text,
 )
 from apps.exchange.forms import EnoughForm
+from apps.exchange.money_context import MoneyContext, MoneyContextState
 from apps.exchange.pair_page import round_sum
 from apps.exchange.providers.base import FxProviderError
 from apps.exchange.services import quote_conversion
@@ -229,7 +232,7 @@ def _component(
         as_of=as_of,
         gateway_factory=gateway_factory,
     )
-    return build_enough_component(
+    component = build_enough_component(
         answer,
         city=city,
         home=home,
@@ -241,6 +244,23 @@ def _component(
         yard=yard,
         allowance=allowance,
     )
+    component["trip"] = {
+        "token": build_budget_context_snapshot_token(
+            MoneyContext(
+                conversion=conversion,
+                destination_country_code=city.city.country.iso2,
+                as_of=as_of,
+                destination_context=None,
+                destination_state=MoneyContextState.NOT_APPLICABLE,
+                destination_city_slug=city.city.slug,
+            )
+        ),
+        # What was set aside for the hotel is not money for these days.
+        "amount": f"{plain_amount(amount - aside)} {home.code}",
+        "days": answer.days,
+        "people": answer.people,
+    }
+    return component
 
 
 @require_GET

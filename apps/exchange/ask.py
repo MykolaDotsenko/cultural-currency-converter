@@ -52,6 +52,7 @@ class About(StrEnum):
     CURRENCY = "currency"
     PAY = "pay"
     TERMINAL = "terminal"
+    CITIES = "cities"
     # Another page already holds the whole answer.
     ENOUGH = "enough"
     DAY = "day"
@@ -63,6 +64,7 @@ class About(StrEnum):
     DEARER = "dearer"
     COMPARE = "compare"
     WORK = "work"
+    BUYS = "buys"
     # Only a place was typed.
     GUIDE = "guide"
     # Never answered here.
@@ -83,6 +85,7 @@ ANSWERED_HERE = frozenset(
         About.CURRENCY,
         About.PAY,
         About.TERMINAL,
+        About.CITIES,
     }
 )
 # These make no sense without a place.
@@ -94,6 +97,7 @@ NEEDS_PLACE = (ANSWERED_HERE - {About.TERMINAL}) | {
     About.PAST,
     About.COMPARE,
     About.WORK,
+    About.BUYS,
 }
 
 
@@ -111,7 +115,8 @@ class Asked:
     days: int = 0
     people: int = 0
     year: int = 0
-    # The day or the month of a question about days off: "12-25", "05" or "sunday".
+    # The day or the month of a question about days off: "12-25", "05" or "sunday". For a rate,
+    # a day "12-25" or the number of days that have passed since: "-1" is yesterday.
     on: str = ""
     # What was asked about but is not ours to answer: a token from the closed lists, never the
     # words of the question. `named` is a place without a guide, `thing` has no checked price.
@@ -469,6 +474,23 @@ def _find_date(text: str) -> str:
     return "sunday" if re.search(r"\bsundays?\b", text) else ""
 
 
+def _find_rate_day(text: str) -> str:
+    """The past day of a rate. Only a whole day counts: a month has no rate of its own."""
+
+    if match := _DATE_RE.search(text):
+        month = _MONTHS.index(match["month"] or match["month2"]) + 1
+        day = int(match["day"] or match["day2"])
+        return f"{month:02d}-{day:02d}" if 1 <= day <= 31 else ""
+    if "day before yesterday" in text:
+        return "-2"
+    if "yesterday" in text:
+        return "-1"
+    if match := _AGO_RE.search(text):
+        length = {"day": 1, "week": 7, "month": 30, "year": 365}[match[2] or match[3]]
+        return f"-{length * (_count(match[1]) if match[1] else 1)}"
+    return ""
+
+
 def _find_year(text: str, this_year: int) -> int:
     if match := _YEAR_RE.search(text):
         year = int(match[1]) if match[1] else 1900 + int(match[2])
@@ -487,13 +509,18 @@ _ITEMS: Mapping[str, re.Pattern[str]] = {
     "ride": _word(
         r"bus|buses|metro|subway|trams?|underground|tube|public transport|transit|transport"
     ),
-    "coffee": _word(r"coffees?|espresso|cappuccino|latte|flat white|cafes?"),
+    "coffee": _word(r"coffees?|espresso|cappuccino|latte|flat white"),
     "groceries": _word(r"grocer(?:y|ies)|supermarkets?|milk|bread|eggs"),
     "burger": _word(r"big macs?|bigmacs?|mcdonald'?s|burgers?"),
     "meal": _word(
-        r"meals?|lunch(?:es)?|dinners?|breakfast|eat|eating|restaurants?|food|ramen|sushi|pizza"
+        r"meals?|lunch(?:es)?|dinners?|breakfast|eat|eating|food|ramen|sushi|pizza"
         r"|pasta|noodles|street food|kebab|curry"
     ),
+}
+# A place to sit is only a hint: "8 euros for a coffee in a restaurant" is about the coffee.
+_VENUES: Mapping[str, re.Pattern[str]] = {
+    "coffee": _word(r"cafes?|coffee ?(?:shops?|houses?)"),
+    "meal": _word(r"restaurants?|bistros?|trattorias?"),
 }
 
 
@@ -530,7 +557,8 @@ def _find_item(text: str) -> tuple[str, str, str]:
     if not things and ticket and (sight := _SIGHT_RE.search(text)):
         return "", "sights", f"{text[: sight.start()]} \u00b7 {text[sight.end() :]}"
     if not things:
-        return item[1] if item else "", "", text
+        venue = next((key for key, rule in _VENUES.items() if rule.search(text)), "")
+        return item[1] if item else venue, "", text
     found, thing = min(things, key=lambda one: (one[0].start(), -len(one[0][0])))
     if item is not None and item[0] < found.start():
         return item[1], "", text
@@ -614,7 +642,8 @@ _TIPPING_RE = re.compile(
 )
 _STORY_RE = re.compile(
     r"\bdecimal|\bwhy\b.*\b(?:called|named?)\b|\bname\b.*\bcome from\b|\bhistory\b|\borigins?\b|\bstory\b"
-    r"|\bwhen was\b.*\b(?:introduced|created|invented|born|first)\b|\bwho is on\b"
+    r"|\bwhen\b.*\b(?:introduced?|created|invented|born|first|appear(?:ed)?|come into)\b"
+    r"|\bwho is on\b|\bhow old is the\b"
 )
 _PAST_RE = re.compile(
     r"\bworth\b|\bbuy\b|\bbought\b|\bcost\b|\bwas\b|\bwere\b|\bback (?:then|in)\b|\bprices?\b"
@@ -630,9 +659,24 @@ _ENOUGH_RE = re.compile(
 )
 # "When did Spain switch to the euro" and "what money before the euro" are about old money.
 _BEFORE_EURO_RE = re.compile(
-    r"\bbefore (?:the )?euros?\b|\b(?:switch|chang|mov|adopt|join|go|went|get|got|start)\w*\b.*\beuros?\b.*"
+    r"\bwhen\b.*\bintroduced?\b.*\beuros?\b|\bbefore (?:the )?euros?\b|\b(?:switch|chang|mov|adopt|join|go|went|get|got|start)\w*\b.*\beuros?\b.*"
     r"|\bold (?:money|currency|notes|coins)\b"
 )
+# "What can I buy with 50 pounds" names no stay, so no number of days may be made up for it.
+_BUYS_RE = re.compile(
+    r"\bwhat (?:can|could|will|would|do|does)\b.*\b(?:buy|get|afford)\b|\bhow far\b|\bgo far\b"
+    r"|\bwhat\b.*\benough for\b|\b(?:for what|what for)\b.*\benough\b|\benough for what\b"
+)
+_CHEAPEST_CITY_RE = re.compile(
+    r"\b(?:cheap(?:est)?|(?:most|least) (?:expensive|affordable)|dearest|cheaper)\b.*"
+    r"\b(?:city|cities|towns?|place to)\b"
+    r"|\b(?:city|cities|towns?)\b.*\b(?:cheap|expensive|dear)"
+)
+# "Pay with hryvnias in Poland": money of one country in the shops of another.
+_SPENT_THERE_RE = re.compile(
+    r"\b(?:pay|paying|use|using|accept(?:s|ed)?|take|takes|taken|spend|work|works)\b"
+)
+_AGO_RE = re.compile(rf"\b(?:{_COUNT} )?(day|week|month|year)s? ago\b|\blast (week|month|year)\b")
 _LEFT_OUT_RE = re.compile(
     r"\b(?:not (?:counting|including)|without|excluding|except(?: for)?|apart from|besides) (?:the |any |my |our )?"
     r"(?:flights?|airfares?|hotels?|accommodation|lodging|rent|housing|tickets?|insurance|food|meals|transport)\b"
@@ -667,7 +711,7 @@ _DEARER_RE = re.compile(
 _MACHINES_RE = re.compile(
     r"\batms?\b|\beuronet\b|\bcash ?machines?\b|\bcash ?points?\b|\bwithdraw|\bcurrency exchange\b|\bbureau\b"
     rf"|\b(?:where|how)\b.*\b(?:exchange|change)\b|\b(?:exchange|change) (?:\w+ )?(?:{_MONEY_WORDS})\b"
-    r"|\bexchange office"
+    r"|\bexchange office|\bwhere\b.*\bget (?:some |local |my )*(?:cash|money)\b"
 )
 _CASH_RE = re.compile(
     r"\b(?:pay|paying|accept|accepts|take|takes)\b.*\bphones?\b|\bphones?\b.*\b(?:pay|paying)\b|\bnfc\b|"
@@ -904,6 +948,8 @@ class _Question:
     year: int
     places: tuple[_Named, ...]
     two: tuple[_Named, _Named] | None
+    # The money of the place, as a code.
+    local: str
     # A place was named, or the question was asked on the page of one.
     placed: bool
 
@@ -925,8 +971,11 @@ def _choose_about(asked: _Question) -> About | None:
         return About.TIPPING
     if _TERMINAL_RE.search(text):
         return About.TERMINAL
-    if _STORY_RE.search(text):
+    if _STORY_RE.search(text) and not (asked.places and _BEFORE_EURO_RE.search(text)):
         return About.STORY
+    two_moneys = bool(money.currency and money.into)
+    if (two_moneys or ("rate" in text and money.into)) and _find_rate_day(text):
+        return About.RATE
     if asked.year and _PAST_RE.search(text):
         return About.PAST
     if {money.currency, money.into} & set(_OLD_MONEY_OF):
@@ -940,7 +989,15 @@ def _choose_about(asked: _Question) -> About | None:
     against = asked.two and (_COMPARED_RE.search(text) or not priced)
     if against and not asked.thing and money.amount is None and not _CASH_RE.search(text):
         return About.COMPARE
+    if asked.places and not priced and money.amount is None and _CHEAPEST_CITY_RE.search(text):
+        return About.CITIES
     if money.amount is not None:
+        if (
+            _BUYS_RE.search(text)
+            and not (priced or _find_days(text))
+            and not _PER_DAY_RE.search(text)
+        ):
+            return About.BUYS
         by_the_day = not priced and _JUDGE_RE.search(text) and _PER_DAY_RE.search(text)
         if _ENOUGH_RE.search(text) or by_the_day or (_find_days(text) and not priced):
             return About.USUAL if asked.thing else About.ENOUGH
@@ -957,6 +1014,15 @@ def _choose_about(asked: _Question) -> About | None:
     if _MACHINES_RE.search(text) and "exchange rate" not in text:
         return About.MACHINES
     if _WHICH_MONEY_RE.search(text) and money.amount is None:
+        return About.CURRENCY
+    if (
+        asked.placed
+        and money.amount is None
+        and money.into
+        and asked.local
+        and _SPENT_THERE_RE.search(text)
+        and "rate" not in text
+    ):
         return About.CURRENCY
     if (_CASH_RE.search(text) or asked.service) and not (money.amount is not None and money.into):
         return About.CASH
@@ -1006,7 +1072,12 @@ def read_question(
     text = _UNLISTED_MONEY_RE.sub(lambda found: " " * len(found[0]), text)
     # "St Mark's Square" holds no German marks.
     money = _find_money(
-        _SIGHT_RE.sub(lambda found: " " * len(found[0]), text), currency_of.get(country, "")
+        # "Zloty to hryvnia 1 November" names no sum.
+        _DATE_RE.sub(
+            lambda found: " " * len(found[0]),
+            _SIGHT_RE.sub(lambda found: " " * len(found[0]), text),
+        ),
+        currency_of.get(country, ""),
     )
     if old := OLD_MONEY_THERE.get((country, money.currency)):
         money = replace(money, currency=old)
@@ -1024,6 +1095,7 @@ def read_question(
             year=year,
             places=places,
             two=two,
+            local=currency_of.get(country, ""),
             placed=named or bool(place[0]),
         )
     )
@@ -1067,12 +1139,17 @@ def read_question(
         city=city,
         item=item,
         amount=money.amount,
-        currency=money.currency,
+        # The one money that was named, whichever way round the sentence put it.
+        currency=money.currency or (money.into if about in {About.STORY, About.CURRENCY} else ""),
         into=money.into,
         days=days,
         people=_find_people(text),
         year=year,
-        on=_find_date(text) if about is About.HOLIDAYS else "",
+        on=_find_date(text)
+        if about is About.HOLIDAYS
+        else _find_rate_day(text)
+        if about is About.RATE
+        else "",
         named=main.token,
         thing=thing,
         other=other,

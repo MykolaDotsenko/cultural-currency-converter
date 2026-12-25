@@ -45,7 +45,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-optical-sizing: none;
-  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  font-size: min(clamp(1.5rem, 3vw, 2.2rem), 8vw);
   letter-spacing: var(--qa-track-display);
   line-height: 1.1;
 }
@@ -56,6 +56,7 @@
 
 .qa-place-preview__plate--waiting {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-block-size: clamp(9rem, 24vw, 16rem);
   grid-row: 1 / -1;
   align-content: end;

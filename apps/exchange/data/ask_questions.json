@@ -46,8 +46,9 @@
  },
  {
   "ask": "Can I pay in euros in Zürich?",
-  "about": "cash",
-  "place": "CH:zurich"
+  "about": "currency",
+  "place": "CH:zurich",
+  "currency": "EUR"
  },
  {
   "ask": "How do people pay in China?",
@@ -346,14 +347,14 @@
  },
  {
   "ask": "What can I buy with 100 euros in Jakarta?",
-  "about": "enough",
+  "about": "buys",
   "place": "ID:jakarta",
   "amount": "100",
   "currency": "EUR"
  },
  {
   "ask": "How far does 50 pounds go in Istanbul?",
-  "about": "enough",
+  "about": "buys",
   "place": "TR:istanbul",
   "amount": "50",
   "currency": "GBP"
@@ -1208,5 +1209,144 @@
   "about": "price",
   "place": "IT:rome",
   "thing": "water"
+ },
+ {
+  "ask": "чи можна платити гривнею в Польщі",
+  "about": "currency",
+  "place": "PL",
+  "currency": "UAH"
+ },
+ {
+  "ask": "на що вистачить 20 доларів у Бангкоку",
+  "about": "buys",
+  "place": "TH:bangkok",
+  "amount": "20",
+  "currency": "USD",
+  "days": 0
+ },
+ {
+  "ask": "what can i buy with 50 pounds in Warsaw",
+  "about": "buys",
+  "place": "PL:warsaw",
+  "amount": "50",
+  "currency": "GBP",
+  "days": 0
+ },
+ {
+  "ask": "що можна купити за 1000 єн у Токіо",
+  "about": "buys",
+  "place": "JP:tokyo",
+  "amount": "1000",
+  "currency": "JPY",
+  "days": 0
+ },
+ {
+  "ask": "How far does 300 euros go in Prague for 4 days?",
+  "about": "enough",
+  "place": "CZ:prague",
+  "amount": "300",
+  "currency": "EUR",
+  "days": 4
+ },
+ {
+  "ask": "курс долара вчора",
+  "about": "rate",
+  "place": "",
+  "into": "USD",
+  "on": "-1"
+ },
+ {
+  "ask": "euro to zloty rate on 5 March 2020",
+  "about": "rate",
+  "place": "",
+  "currency": "EUR",
+  "into": "PLN",
+  "on": "03-05",
+  "year": 2020
+ },
+ {
+  "ask": "pound to dollar exchange rate two weeks ago",
+  "about": "rate",
+  "place": "",
+  "currency": "GBP",
+  "into": "USD",
+  "on": "-14"
+ },
+ {
+  "ask": "мене обманули в кафе в Римі 8 євро за каву",
+  "about": "usual",
+  "place": "IT:rome",
+  "item": "coffee",
+  "amount": "8",
+  "currency": "EUR"
+ },
+ {
+  "ask": "18 euros for lunch in a cafe in Paris, is that normal?",
+  "about": "usual",
+  "place": "FR:paris",
+  "item": "meal",
+  "amount": "18",
+  "currency": "EUR"
+ },
+ {
+  "ask": "cheapest city in Italy",
+  "about": "cities",
+  "place": "IT"
+ },
+ {
+  "ask": "яке місто в Польщі найдешевше",
+  "about": "cities",
+  "place": "PL"
+ },
+ {
+  "ask": "when was the euro introduced",
+  "about": "story",
+  "place": "",
+  "currency": "EUR"
+ },
+ {
+  "ask": "коли ввели гривню",
+  "about": "story",
+  "place": "UA",
+  "currency": "UAH"
+ },
+ {
+  "ask": "можна розрахуватися гривнями у Варшаві?",
+  "about": "currency",
+  "place": "PL:warsaw",
+  "currency": "UAH"
+ },
+ {
+  "ask": "курс злотого до гривні 1 листопада",
+  "about": "rate",
+  "place": "",
+  "currency": "PLN",
+  "into": "UAH",
+  "on": "11-01"
+ },
+ {
+  "ask": "в якому місті Франції дешевше",
+  "about": "cities",
+  "place": "FR"
+ },
+ {
+  "ask": "dollar to peso the day before yesterday",
+  "about": "rate",
+  "place": "",
+  "currency": "USD",
+  "into": "MXN",
+  "on": "-2"
+ },
+ {
+  "ask": "where can i get cash in Osaka",
+  "about": "machines",
+  "place": "JP:osaka"
+ },
+ {
+  "ask": "100 євро до 5 березня у Празі вистачить?",
+  "about": "enough",
+  "place": "CZ:prague",
+  "amount": "100",
+  "currency": "EUR"
  }
 ]

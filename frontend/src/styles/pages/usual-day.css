@@ -22,7 +22,7 @@
 }
 
 .qa-shell .qa-day__intro > h1 {
-  font-size: clamp(2.4rem, 6vw, 4rem);
+  font-size: min(clamp(2.4rem, 6vw, 4rem), 12vw);
 }
 
 .qa-shell .qa-day__intro > p {
@@ -307,5 +307,26 @@
   .qa-day__pair,
   .qa-day__also > li {
     border: 1px solid CanvasText;
+  }
+}
+
+/* With very large text three columns do not fit a phone, so each part of the day gets a block. */
+.qa-day__result {
+  container-type: inline-size;
+}
+
+@container (max-width: 14rem) {
+  .qa-day__lines :is(tbody, tr, th, td) {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+
+  .qa-day__lines thead {
+    display: none;
+  }
+
+  .qa-day__lines tbody th {
+    padding-block-end: 0;
+    border-block-end: 0;
   }
 }
