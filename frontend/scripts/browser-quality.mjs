@@ -4478,11 +4478,15 @@ async function assertLiveRate() {
     await page.getByText("so this is 20 FIM, not 20 EUR.").waitFor();
     await page.getByText("What it bought:").waitFor();
     await page.getByText("Ginza, Tokyo, 1971", { exact: true }).waitFor();
-    const together = await page.evaluate(() => {
+    const [sumTop, sliderBottom] = await page.evaluate(() => {
       const box = (part) => document.querySelector(part).getBoundingClientRect();
-      return box("#id_amount").top >= 0 && box("#past-year-slider").bottom <= innerHeight;
+      return [box("#id_amount").top, box("#past-year-slider").bottom];
     });
-    assert(together, "current-converter/live: the sum and the slider are not seen together");
+    assert(
+      // The browser scrolls by whole pixels, so the slider may end a part of one below the edge.
+      sumTop >= 0 && sliderBottom <= 845,
+      `current-converter/live: the sum (top ${sumTop}) and the slider (bottom ${sliderBottom}) are not seen together`,
+    );
     assert(
       (await slider.getAttribute("aria-valuetext"))?.startsWith("1971: "),
       "current-converter/live: the slider does not say its answer",

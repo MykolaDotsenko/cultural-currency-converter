@@ -50,7 +50,7 @@
   position: relative;
   isolation: isolate;
   min-inline-size: 0;
-  min-block-size: 20.5rem;
+  min-block-size: 19rem;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -527,7 +527,7 @@
   }
 
   .qa-workspace__context {
-    min-block-size: clamp(18.5rem, 38vh, 27rem);
+    min-block-size: clamp(21rem, 46vh, 31rem);
     padding: var(--qa-space-5);
   }
 
