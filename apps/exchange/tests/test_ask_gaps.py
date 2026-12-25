@@ -15,7 +15,7 @@ from apps.exchange.ask_dates import find_days_off, known_date
 from apps.exchange.ask_places import OTHER_PLACE_NAMES, UNLISTED_COUNTRIES, shown_name
 from apps.exchange.ask_things import SERVICES, THINGS
 from apps.exchange.tests.test_ask import _ask, _no_ai, world  # noqa: F401
-from apps.exchange.tests.test_usual_day import priced_places  # noqa: F401
+from apps.exchange.tests.test_usual_day import _assets, priced_places  # noqa: F401
 
 
 def _answered(client, question: str):
