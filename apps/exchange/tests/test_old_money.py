@@ -1,5 +1,6 @@
 """Conversions for days before a currency, or its daily rates, began."""
 
+import re
 from datetime import UTC, date, datetime
 from decimal import Decimal
 
@@ -7,6 +8,7 @@ import pytest
 from django.core.management import call_command
 
 from apps.countries.models import CountryCurrency, Currency
+from apps.culture.rate_teaser import build_rate_teaser, money_country
 from apps.exchange.domain import (
     DEFAULT_SOURCE_POLICY,
     HistoricalCurrencyMetadata,
@@ -174,54 +176,68 @@ def _ask(client, monkeypatch, gateway, *, path="/", **changes):
     )
 
 
-def test_euros_before_1999_lead_to_the_money_of_that_day(client, places, monkeypatch):
+def test_a_country_of_1976_answers_in_its_own_money_at_once(client, places, monkeypatch):
     gateway = Gateway()
     response = _ask(client, monkeypatch, gateway)
     text = response.content.decode()
 
-    assert response.status_code == 422
-    assert gateway.calls == []
-    assert "There was no EUR on that day." in text
-    assert "EUR began on 1 Jan 1999." in text
-    assert "Finland used Finnish markka (FIM) on 25 Dec 1976." in text
-    assert 'value="source:FIM"' in text
-    # The number stays and the money changes, so the button names the new money.
-    assert "Convert 100 FIM to AUD" in text
-    assert "What was 100 markkaa worth in Finland in 1976?" in text
-    assert "/time-machine/?country=FI&amp;year=1976" in text
-    # The answer would be the same, and the way out is told once.
-    assert "Retry reference rate" not in text
-    assert text.count("Finland used") == 1
-
-    response = _ask(client, monkeypatch, gateway, historical_currency_action="source:FIM")
     assert response.status_code == 200
-    assert gateway.calls[0][:2] == ("FIM", "AUD")
-    assert "FIM and AUD: rates since 17 Jul 1972." in response.content.decode()
+    assert [call[:2] for call in gateway.calls] == [("FIM", "AUD")]
+    # The number stays and the money changes, so the page says so in plain words.
+    assert (
+        "Finland, 25 Dec 1976. The money then was the Finnish markka, so this is 100 FIM, "
+        "not 100 EUR." in text
+    )
+    assert "FIM and AUD: rates since 17 Jul 1972." in text
+    assert "There was no EUR" not in text
+    # Whoever meant the euros can have them too.
+    assert "What if you mean 100 EUR?" in text
+    link = re.search(r'href="(/rates/[^"]+)"', text)[1].replace("&amp;", "&")
+    assert "money=EUR" in link
+    assert "€100 counts as 595 markkaa" in client.get(link).content.decode().replace("&nbsp;", " ")
+    assert "source_currency=FIM" in response["HX-Push-Url"]
 
 
-def test_one_press_changes_the_money_of_both_countries(client, places, monkeypatch):
+def test_both_countries_can_be_in_old_money(client, places, monkeypatch):
     gateway = Gateway()
-    changes = {
-        "source_country": "DE",
-        "destination_country": "IT",
-        "destination_currency": "EUR",
-    }
-    text = _ask(client, monkeypatch, gateway, **changes).content.decode()
-    assert 'value="source:DEM,destination:ITL"' in text
-    assert "Convert 100 DEM to ITL" in text
-
-    response = _ask(
+    text = _ask(
         client,
         monkeypatch,
         gateway,
-        **changes,
-        historical_currency_action="source:DEM,destination:ITL",
-    )
-    assert response.status_code == 200
+        source_country="DE",
+        destination_country="IT",
+        destination_currency="EUR",
+    ).content.decode()
+
     assert gateway.calls[0][:2] == ("DEM", "ITL")
+    assert "so this is 100 DEM, not 100 EUR." in text
+    assert (
+        "Italy, 25 Dec 1976. The money then was the Italian lira, so the answer is in ITL." in text
+    )
 
 
-def test_no_button_leads_to_a_second_dead_end(client, places, monkeypatch):
+def test_money_chosen_without_a_country_is_never_changed(client, places, monkeypatch):
+    """Euros on their own do not say whose money it was."""
+
+    gateway = Gateway()
+    response = _ask(client, monkeypatch, gateway, source_country="")
+
+    assert response.status_code == 422
+    assert gateway.calls == []
+    assert "There was no EUR on that day." in response.content.decode()
+
+
+def test_old_money_gives_way_after_the_changeover(client, places, monkeypatch):
+    gateway = Gateway()
+    text = _ask(
+        client, monkeypatch, gateway, source_currency="FIM", requested_date="2012-05-10"
+    ).content.decode()
+
+    assert gateway.calls[0][:2] == ("EUR", "AUD")
+    assert "so this is 100 EUR, not 100 FIM." in text
+
+
+def test_a_day_without_a_rate_leads_to_the_average_of_its_year(client, places, monkeypatch):
     response = _ask(client, monkeypatch, Gateway(), requested_date="1967-06-15")
     text = response.content.decode()
 
@@ -229,6 +245,10 @@ def test_no_button_leads_to_a_second_dead_end(client, places, monkeypatch):
     assert "Convert 100 FIM to AUD" not in text
     assert "FIM and AUD: rates since 17 Jul 1972." in text
     assert "/time-machine/?country=FI&amp;year=1967" in text
+    assert "See the average rate of 1967" in text
+    link = re.search(r'href="(/rates/[^"]+)"', text)[1].replace("&amp;", "&")
+    assert "money=FIM" in link
+    assert client.get(link).status_code == 200
 
 
 def test_an_old_monthly_rate_does_not_offer_an_empty_chart(client, places, monkeypatch):
@@ -251,7 +271,9 @@ def test_an_old_monthly_rate_does_not_offer_an_empty_chart(client, places, monke
 
 @pytest.mark.parametrize("value", ["", "source", "elsewhere:FIM", "source:", ",,"])
 def test_a_broken_choice_of_old_money_changes_nothing(client, places, monkeypatch, value):
-    response = _ask(client, monkeypatch, Gateway(), historical_currency_action=value)
+    response = _ask(
+        client, monkeypatch, Gateway(), source_country="", historical_currency_action=value
+    )
     assert response.status_code == 422
 
 
@@ -270,3 +292,29 @@ def test_the_release_repairs_countries_that_had_no_old_money(places):
     ]
     # A synchronised date is newer than the one in the release.
     assert Currency.objects.get(code="EUR").coverage_from == date(1999, 1, 4)
+
+
+def test_the_result_shows_how_the_same_sum_looked_in_other_years(client, places, monkeypatch):
+    text = _ask(client, monkeypatch, Gateway()).content.decode().replace("\xa0", " ")
+
+    assert "This rate through the years" in text
+    assert "<polyline" in text
+    # Nobody paid in markkaa in 2025, so the sum goes on in euros.
+    assert re.search(r"100 markkaa came to A\$[\d.]+ in 1976\. As €16\.82, the same money", text)
+    link = re.search(r'href="(/rates/[^"]+)">Choose any year', text)[1].replace("&amp;", "&")
+    assert client.get(link).status_code == 200
+
+
+@pytest.mark.parametrize(
+    ("home", "there", "money"),
+    [("AE", "US", "AED"), ("DE", "DE", "EUR"), ("KE", "US", "KES"), ("DE", "US", "GBP")],
+)
+def test_no_line_without_a_record_or_a_change(home, there, money):
+    assert build_rate_teaser(home=home, there=there, amount=Decimal(100), money=money) is None
+
+
+def test_a_currency_speaks_for_one_country():
+    assert money_country("EUR", prefer=["IT"]) == "IT"
+    assert money_country("EUR", prefer=["", "US"]) == "DE"
+    assert money_country("DEM") == "DE"
+    assert money_country("XXX") == ""

@@ -1078,8 +1078,8 @@ def test_historical_conversion_exposes_trend_entry_for_actual_observation(client
     assert b"Prices and paying in Japan today" in content
     result_index = content.index(b'id="current-conversion-result"')
     story_index = content.index(b'class="qa-cultural-portal"')
-    historical_index = content.index(b'class="qa-historical-trend-entry"')
-    current_context_index = content.index(b'class="qa-current-context-entry"')
+    historical_index = content.index(b'id="historical-trend-entry-title"')
+    current_context_index = content.index(b'id="current-destination-context-entry-title"')
     save_index = content.index(b'class="qa-local-save-control"')
     assert result_index < story_index < historical_index < current_context_index < save_index
 

@@ -90,6 +90,20 @@ When a day has no rate, the message says which currency is the reason and since 
 
 Historical charts and Then & Now are explanatory features, not trading/investment surfaces.
 
+When a country is chosen, a day before its present money needs no choice at all: the answer comes in the money of that day, with one sentence above it that says so and a link to the other reading (ADR-048). Four buttons under the date go to the same day 10, 25, 40 and 50 years ago.
+
+### Rates through time
+
+`/rates/` is for looking around. Three tabs ask three questions: **Two countries** (a sum taken across a border in one year), **Two years** (what the same foreign money cost in one country then and later) and **Both at once**. It opens with an answer, so the first visit needs no typing.
+
+- Two pictures stand side by side, each with its year, its country and its sum. A street from those years is used when we have one; a photo of today says "Today".
+- Under them is one line over all years and a slider for each year. While a slider moves, the sums and the mark follow at once; the sentences and the address follow when it rests. The buttons − and + move by one year.
+- The strip under the line shows which money was used. When the change is so large that a plain scale would hide the early years, the scale grows by multiples and the page says so.
+- The highest year, the lowest year and the biggest change in a year are links. Six ready stories stand below.
+- Without JavaScript the same form and links work, and every number is in a table.
+
+A small line, "This rate through the years", leads here from a result and from the page of each pair. It is left out where the rate hardly moved.
+
 ### Time machine
 
 The time machine starts with a question, not a form: the riddle of the day names a country, a year and a sum. The answer leads with one number in today’s money; prices, the border crossing, the currency and the price line follow. Every step onward is one tap: the next year, another decade, another country, a surprise. A trip can also be sent to a friend as a question, with the answer hidden until they choose. All trips are plain links, so they work without JavaScript and can be shared. There are no streaks, points or reminders; the reason to return is a new riddle each day.

@@ -39,6 +39,7 @@ Verify time-sensitive framework/provider details against current official docume
 - Open Food Facts API: https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/
 - Open Food Facts reuse/licensing: https://openfoodfacts.github.io/openfoodfacts-server/api/tutorials/license-be-on-the-legal-side/
 - Wikimedia Commons: https://commons.wikimedia.org/
+- World Bank official exchange rate, yearly average, for "Rates through time" (CC BY 4.0): https://data.worldbank.org/indicator/PA.NUS.FCRF
 - World Bank consumer price index, packaged: https://github.com/datasets/cpi
 - World Bank GDP and population, packaged: https://github.com/datasets/gdp and https://github.com/datasets/population
 - Federal Reserve H.10 rates, packaged: https://github.com/datasets/exchange-rates

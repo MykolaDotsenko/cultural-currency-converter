@@ -704,6 +704,28 @@ A rate lived only in the shared cache. The cache is empty after a release and af
 
 **Revisit when:** a second independent rate source is chosen. Then a fresh rate from it is better than a kept one.
 
+## ADR-048 — Yearly rates since 1960, and a past day in the money of that day
+
+**Status:** active
+
+People come to a historical converter to look around, not to read one number. Daily rates begin late for many pairs, so a question like "100 EUR in Japan in 1976" ended in an error.
+
+**Decision, the page:** `/rates/` answers three questions over yearly average rates of 31 countries: two countries in one year, one country in two years, and both at once. Each answer is a pair of pictures with the sum on them, one line over the years and a slider. The address holds the whole question.
+
+**Data:** World Bank official exchange rate, period average (`PA.NUS.FCRF`, from the IMF, CC BY 4.0), 1960–2025. `scripts/build_rate_history.py` turns one reviewed answer of the source into `apps/culture/data/rate_history.json`. The page never calls a provider. Every rate goes through the US dollar.
+
+**Old money:** a country that joined the euro is recounted at the fixed changeover rate, and Türkiye at the million that was struck off, so a line never jumps when the money changes its name. The sum itself is always shown in the money of its year.
+
+**Where a line starts:** at the first full year of the money, or at the first year with one honest rate. China starts in 1994 and Poland in 1990, because the state set several rates before. The page says why.
+
+**Decision, the converter:** when a country is chosen and the day lies before its present money, the converter answers at once in the money of that day and says so above the result: "The money then was the German mark, so this is 100 DEM, not 100 EUR." The next link leads to the other reading. This replaces the earlier rule that such a change is only offered. A currency chosen without a country is still never replaced.
+
+**Two kinds of number stay apart:** a rate says what a sum became at the border. What it bought needs the price index of ADR-024, and the page says in words when it uses it.
+
+**What it does not claim:** a yearly average is not the rate of any day, and an official rate is not what a bank or the street gave. Years without a figure are not filled in.
+
+**Revisit when:** the source changes its method or licence, or a country changes its money.
+
 ## Adding/changing a decision
 
 Create or update an ADR when a change affects a durable project-wide choice.

@@ -585,8 +585,7 @@ h3 {
 .qa-ai-explanation-entry,
 .qa-ai-explanation,
 .qa-story-surface,
-.qa-historical-trend-entry,
-.qa-current-context-entry {
+.qa-historical-trend-entry {
   gap: var(--qa-space-5);
   margin-block-start: clamp(2rem, 5vw, 3.5rem);
   padding: var(--qa-space-6) 0 0;
@@ -596,23 +595,19 @@ h3 {
   background: transparent;
 }
 
-.qa-ai-explanation-entry,
-.qa-historical-trend-entry,
-.qa-current-context-entry {
+.qa-ai-explanation-entry {
   align-items: end;
 }
 
 .qa-ai-explanation-entry > div,
-.qa-historical-trend-entry > div,
-.qa-current-context-entry > div {
+.qa-historical-trend-entry > div {
   max-width: 45rem;
 }
 
 .qa-ai-explanation-entry h3,
 .qa-ai-explanation h3,
 .qa-story-surface h2,
-.qa-historical-trend-entry h3,
-.qa-current-context-entry h3 {
+.qa-historical-trend-entry h3 {
   font-size: clamp(1.3rem, 2.6vw, 1.75rem);
   font-weight: 500;
   letter-spacing: var(--qa-track-display);
@@ -621,8 +616,7 @@ h3 {
 
 .qa-ai-explanation-entry p:not(.qa-foundation-kicker),
 .qa-ai-explanation p,
-.qa-historical-trend-entry p:not(.qa-foundation-kicker),
-.qa-current-context-entry p:not(.qa-foundation-kicker) {
+.qa-historical-trend-entry p:not(.qa-foundation-kicker) {
   max-width: 60ch;
   color: var(--color-muted);
   font-size: 0.86rem;
@@ -1224,7 +1218,6 @@ select.qa-native-select {
   .qa-ai-explanation,
   .qa-story-surface,
   .qa-historical-trend-entry,
-  .qa-current-context-entry,
   .qa-payment-estimate,
   .qa-payment-estimate__result,
   .qa-payment-estimate__facts,

@@ -25,6 +25,7 @@ OPEN_PAGES = (
     "usual_day",
     "money_feel",
     "shopping_calculation",
+    "rates_through_time",
     "time_machine",
     "daily_riddle",
     "trip_in_year",

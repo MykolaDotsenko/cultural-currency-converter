@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cultural Currency Converter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 14:23+0000\n"
+"POT-Creation-Date: 2026-12-25 15:36+0000\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -727,6 +727,18 @@ msgstr "Виберіть країну"
 msgid "Choose two different countries."
 msgstr "Виберіть дві різні країни."
 
+msgid "Money of"
+msgstr "Гроші якої країни"
+
+msgid "From"
+msgstr "Звідки"
+
+msgid "What it cost in"
+msgstr "Скільки це коштувало в країні"
+
+msgid "To"
+msgstr "Куди"
+
 msgid "Money guide"
 msgstr "Гід по грошах"
 
@@ -884,6 +896,250 @@ msgstr "Для %(country_in_sentence)s загалом"
 #, python-format
 msgid "%(source_quality_text)s, %(confidence)s confidence"
 msgstr "%(source_quality_text)s, надійність: %(confidence)s"
+
+#, python-format
+msgid ""
+"%(sum)s came to %(then)s in %(year)s and to %(later)s in %(later_year)s."
+msgstr ""
+"%(sum)s: у %(year)s році це було %(then)s, а у %(later_year)s — %(later)s."
+
+#, python-format
+msgid ""
+"%(sum)s came to %(then)s in %(year)s. As %(now)s, the same money came to "
+"%(later)s in %(later_year)s."
+msgstr ""
+"%(sum)s: у %(year)s році це було %(then)s. Нині ці гроші — %(now)s, і у "
+"%(later_year)s році за них давали %(later)s."
+
+msgid "These are averages of each year."
+msgstr "Це середні курси за рік."
+
+msgid "Two countries"
+msgstr "Дві країни"
+
+msgid "Two years"
+msgstr "Два роки"
+
+msgid "Both at once"
+msgstr "Усе разом"
+
+msgid "What was a sum from one country in another, in the same year?"
+msgstr "Скільки сума з однієї країни становила в іншій того самого року?"
+
+msgid "What did the same foreign money cost in one country, then and later?"
+msgstr "Скільки ті самі чужі гроші коштували в одній країні тоді й пізніше?"
+
+msgid ""
+"Change money in one year. What do the same purchases cost there in another?"
+msgstr ""
+"Обміняйте гроші в одному році. Скільки ті самі покупки коштують там в іншому?"
+
+msgid "The dirham began in May 1973, so its first full year is 1974."
+msgstr "Дирхам з’явився в травні 1973 року, тож перший повний рік — 1974."
+
+msgid "The real began in July 1994, so its first full year is 1995."
+msgstr "Реал з’явився в липні 1994 року, тож перший повний рік — 1995."
+
+msgid ""
+"Until 1994 China had an official and a market rate side by side, so we start "
+"there."
+msgstr ""
+"До 1994 року в Китаї поруч діяли офіційний і ринковий курси, тож починаємо "
+"звідти."
+
+msgid "Czechia has had its own koruna since 1993."
+msgstr "Чехія має власну крону з 1993 року."
+
+msgid "The record of the rupiah starts in 1967."
+msgstr "Записи про рупію починаються з 1967 року."
+
+msgid ""
+"Until 1990 the Polish state set several rates at once, so we start there."
+msgstr ""
+"До 1990 року польська держава встановлювала одразу кілька курсів, тож "
+"починаємо звідти."
+
+msgid "The hryvnia began in September 1996, so its first full year is 1997."
+msgstr "Гривня з’явилася у вересні 1996 року, тож перший повний рік — 1997."
+
+msgid "The dollar in Ukraine"
+msgstr "Долар в Україні"
+
+msgid "Lire sent to America"
+msgstr "Ліри для Америки"
+
+msgid "Across the Rhine with marks"
+msgstr "З марками через Рейн"
+
+msgid "The pound’s long slide"
+msgstr "Довгий спуск фунта"
+
+msgid "The lira that lost six zeros"
+msgstr "Ліра, що втратила шість нулів"
+
+msgid "A ferry from Finland to Sweden"
+msgstr "Пором із Фінляндії до Швеції"
+
+#, python-format
+msgid "%(value)s when counted in %(plural)s"
+msgstr "Сьогоднішніми грошима (%(plural)s): %(value)s"
+
+#, python-format
+msgid "In %(later)s %(amount)s cost %(times)s as much as in %(year)s."
+msgstr ""
+"У %(later)s році ціна %(amount)s була у %(times)s вищою, ніж у %(year)s."
+
+#, python-format
+msgid "In %(later)s %(amount)s cost %(percent)s more than in %(year)s."
+msgstr ""
+"У %(later)s році ціна %(amount)s була на %(percent)s вищою, ніж у %(year)s."
+
+#, python-format
+msgid "In %(later)s %(amount)s cost %(percent)s less than in %(year)s."
+msgstr ""
+"У %(later)s році ціна %(amount)s була на %(percent)s нижчою, ніж у %(year)s."
+
+#, python-format
+msgid "In %(later)s %(amount)s cost the same as in %(year)s."
+msgstr "У %(later)s році ціна %(amount)s була такою самою, як у %(year)s."
+
+#, python-format
+msgid ""
+"Shop prices moved too. All in all, %(amount)s bought %(times)s as much "
+"%(place)s in %(later)s as in %(year)s."
+msgstr ""
+"Ціни в магазинах теж змінилися. Загалом у %(later)s році за %(amount)s "
+"%(place)s можна було купити у %(times)s більше, ніж у %(year)s."
+
+#, python-format
+msgid ""
+"Shop prices moved too. All in all, %(amount)s bought about %(percent)s more "
+"%(place)s in %(later)s than in %(year)s."
+msgstr ""
+"Ціни в магазинах теж змінилися. Загалом у %(later)s році за %(amount)s "
+"%(place)s можна було купити приблизно на %(percent)s більше, ніж у %(year)s."
+
+#, python-format
+msgid ""
+"Shop prices moved too. All in all, %(amount)s bought about %(percent)s less "
+"%(place)s in %(later)s than in %(year)s."
+msgstr ""
+"Ціни в магазинах теж змінилися. Загалом у %(later)s році за %(amount)s "
+"%(place)s можна було купити приблизно на %(percent)s менше, ніж у %(year)s."
+
+#, python-format
+msgid ""
+"Shop prices moved just as far, so %(amount)s bought about the same %(place)s "
+"in both years."
+msgstr ""
+"Ціни в магазинах змінилися так само, тож за %(amount)s %(place)s в обидва "
+"роки можна було купити приблизно однаково."
+
+#, python-format
+msgid "At the rate of %(last)s the same sum is %(figure)s: %(times)s as much."
+msgstr "За курсом %(last)s року та сама сума — %(figure)s: у %(times)s більше."
+
+#, python-format
+msgid "At the rate of %(last)s the same sum is %(figure)s: %(percent)s more."
+msgstr ""
+"За курсом %(last)s року та сама сума — %(figure)s: на %(percent)s більше."
+
+#, python-format
+msgid "At the rate of %(last)s the same sum is %(figure)s: %(percent)s less."
+msgstr ""
+"За курсом %(last)s року та сама сума — %(figure)s: на %(percent)s менше."
+
+#, python-format
+msgid "At the rate of %(last)s the same sum is almost the same: %(figure)s."
+msgstr "За курсом %(last)s року та сама сума майже така сама: %(figure)s."
+
+#, python-format
+msgid ""
+"At the border %(amount)s became %(crossed)s. What that bought %(place)s in "
+"%(year)s costs about %(result)s in %(later)s."
+msgstr ""
+"На кордоні за %(amount)s давали %(crossed)s. Те, що за ці гроші можна було "
+"купити %(place)s у %(year)s році, у %(later)s коштує приблизно %(result)s."
+
+#, python-format
+msgid ""
+"The other road: had the money kept pace with prices %(home)s and crossed the "
+"border in %(later)s, it would be about %(waited)s."
+msgstr ""
+"Інший шлях: якби гроші росли разом із цінами %(home)s і перетнули кордон у "
+"%(later)s році, вийшло б приблизно %(waited)s."
+
+#, python-format
+msgid "From %(first)s to %(last)s this rate was fixed and did not move."
+msgstr "З %(first)s до %(last)s року цей курс був сталим і не змінювався."
+
+#, python-format
+msgid ""
+"There is no figure for %(asked)s, so this is %(given)s, the nearest year."
+msgstr "Даних за %(asked)s рік немає, тож тут найближчий рік — %(given)s."
+
+#, python-format
+msgid ""
+"In %(year)s people %(place)s paid in %(plural)s: %(amount)s counts as "
+"%(value)s."
+msgstr ""
+"Гроші %(place)s у %(year)s році — %(plural)s: %(amount)s рахуємо як "
+"%(value)s."
+
+msgid "The most"
+msgstr "Найбільше"
+
+msgid "The least"
+msgstr "Найменше"
+
+msgid "The biggest change in a year"
+msgstr "Найбільша зміна за рік"
+
+msgid "First year"
+msgstr "Перший рік"
+
+msgid "Second year"
+msgstr "Другий рік"
+
+#, python-format
+msgid "%(amount)s cost"
+msgstr "Ціна %(amount)s"
+
+#, python-format
+msgid "%(crossed)s at the border"
+msgstr "%(crossed)s на кордоні"
+
+msgid "You start with"
+msgstr "Ви маєте"
+
+msgid "Same shopping"
+msgstr "Ті самі покупки"
+
+msgid "You get"
+msgstr "Ви отримуєте"
+
+#, python-format
+msgid "Counted in %(plural)s."
+msgstr "Рахуємо сьогоднішніми грошима: %(plural)s."
+
+#, python-format
+msgid ""
+"Counted in %(plural)s; older money is recounted at the official changeover "
+"rate."
+msgstr ""
+"Рахуємо сьогоднішніми грошима: %(plural)s. Давніші гроші перераховано за "
+"офіційним курсом заміни."
+
+#, python-format
+msgid "What %(amount)s cost %(place)s"
+msgstr "Ціна %(amount)s %(place)s"
+
+msgid "From average rates of each year. Cultural Currency Converter"
+msgstr "За середніми курсами кожного року. Cultural Currency Converter"
+
+#, python-format
+msgid "%(amount)s taken to %(place)s, %(year)s"
+msgstr "%(amount)s, %(year)s рік, грошима %(place)s"
 
 #, python-format
 msgid "the %(name)s"
@@ -3827,6 +4083,29 @@ msgstr "%(source)s і %(destination)s: курси від %(day)s."
 msgid "Convert %(amount)s %(source)s to %(destination)s"
 msgstr "Конвертувати %(amount)s %(source)s у %(destination)s"
 
+#, python-format
+msgid "See the average rate of %(year)s"
+msgstr "Подивитися середній курс %(year)s року"
+
+#, python-format
+msgid ""
+"%(country)s, %(day)s. The money then was the %(money)s, so this is "
+"%(amount)s %(code)s, not %(amount)s %(chosen)s."
+msgstr ""
+"%(country)s, %(day)s. Тодішні гроші — %(money)s, тому тут %(amount)s "
+"%(code)s, а не %(amount)s %(chosen)s."
+
+#, python-format
+msgid ""
+"%(country)s, %(day)s. The money then was the %(money)s, so the answer is in "
+"%(code)s."
+msgstr ""
+"%(country)s, %(day)s. Тодішні гроші — %(money)s, тому відповідь у %(code)s."
+
+#, python-format
+msgid "What if you mean %(amount)s %(chosen)s?"
+msgstr "А якщо йдеться саме про %(amount)s %(chosen)s?"
+
 msgid "This payment estimate request is no longer valid."
 msgstr "Цей запит на оцінку оплати вже не діє."
 
@@ -5841,6 +6120,9 @@ msgstr "Дробову частину можна відділити крапко
 msgid "Any past day."
 msgstr "Будь-який день у минулому."
 
+msgid "Or the same day, this many years ago:"
+msgstr "Або цей самий день стільки років тому:"
+
 msgctxt "where the money comes from"
 msgid "Source"
 msgstr "Звідки"
@@ -6112,6 +6394,9 @@ msgstr "Де на них можна купити більше?"
 
 msgid "What was it worth in another year?"
 msgstr "Скільки це було в іншому році?"
+
+msgid "How did the rate change since 1960?"
+msgstr "Як змінювався курс із 1960 року?"
 
 msgid "What did our family’s money buy?"
 msgstr "Що купували на гроші нашої родини?"
@@ -6867,6 +7152,37 @@ msgstr "Фото: %(photo_caption)s. Це вулиця тих років, а н�
 msgid ", seen %(observed)s, %(quality)s"
 msgstr ", станом на %(observed)s, %(quality)s"
 
+msgid "This rate through the years"
+msgstr "Цей курс крізь роки"
+
+msgid "World Bank"
+msgstr "Світовий банк"
+
+msgid "Choose any year"
+msgstr "Вибрати будь-який рік"
+
+#, python-format
+msgid "What %(crossed)s bought %(in_place)s in %(year)s, priced every year"
+msgstr ""
+"Те, що %(in_place)s купували за %(crossed)s у %(year)s році, у цінах кожного "
+"року"
+
+#, python-format
+msgid "%(amount)s %(in_place)s, year by year"
+msgstr "%(amount)s %(in_place)s, рік за роком"
+
+msgid ""
+"The change is so large that every line stands for many times the one below."
+msgstr ""
+"Зміна така велика, що кожна лінія означає в багато разів більше, ніж нижча."
+
+#, python-format
+msgid "Go to %(year)s"
+msgstr "Перейти до %(year)s року"
+
+msgid "See the numbers in a table"
+msgstr "Показати числа в таблиці"
+
 msgid "Stories and dates"
 msgstr "Історії та дати"
 
@@ -6906,10 +7222,6 @@ msgstr ""
 
 msgid "The strip below the years shows what people paid with."
 msgstr "Смуга під роками показує, якими грошима платили."
-
-#, python-format
-msgid "Go to %(year)s"
-msgstr "Перейти до %(year)s року"
 
 msgid "See the numbers by decade"
 msgstr "Числа за десятиліттями"
@@ -6982,6 +7294,12 @@ msgstr "Перенесіть свою наступну подорож в інш�
 
 msgid "Your own budget, the same country, 1985."
 msgstr "Ваш бюджет, та сама країна, 1985 рік."
+
+msgid "Take money across a border in any year"
+msgstr "Перевезіть гроші через кордон у будь-якому році"
+
+msgid "Two countries, two years or both at once: every rate since 1960."
+msgstr "Дві країни, два роки або все разом: курси з 1960 року."
 
 msgid "Years when money itself changed"
 msgstr "Роки, коли змінювалися самі гроші"
@@ -7204,9 +7522,6 @@ msgstr ""
 
 msgid "Prices:"
 msgstr "Ціни:"
-
-msgid "World Bank"
-msgstr "Світовий банк"
 
 msgid ", consumer price index from the IMF, CC BY 4.0"
 msgstr ", індекс споживчих цін від МВФ, CC BY 4.0"
@@ -9298,6 +9613,9 @@ msgid ""
 "One to ten years of the same two currencies, day by day or month by month."
 msgstr "Ті самі дві валюти за рік, п’ять або десять років."
 
+msgid "Rates since 1960, year by year"
+msgstr "Курси з 1960 року, рік за роком"
+
 msgid "See what money bought back then"
 msgstr "Подивитися, що можна було купити тоді"
 
@@ -10031,6 +10349,80 @@ msgstr ""
 
 msgid "Back to the converter"
 msgstr "Назад до конвертера"
+
+#, python-format
+msgid "%(amount)s %(in_place)s: %(year)s and %(later)s · Rates through time"
+msgstr "%(amount)s %(in_place)s: %(year)s і %(later)s · Курси крізь час"
+
+#, python-format
+msgid "%(amount)s to %(place)s in %(year)s · Rates through time"
+msgstr "%(amount)s грошима %(place)s, %(year)s рік · Курси крізь час"
+
+msgid ""
+"Historical exchange rates since 1960, by country and year · Cultural "
+"Currency Converter"
+msgstr ""
+"Історичні курси валют із 1960 року за країнами й роками · Cultural Currency "
+"Converter"
+
+msgid ""
+"Compare exchange rates across countries and years since 1960: what a sum was "
+"in marks, lire or yen, and what it would take today."
+msgstr ""
+"Порівняйте курси валют різних країн і років із 1960-го: скільки сума "
+"становила в марках, лірах чи єнах і скільки це сьогодні."
+
+msgid "Rates through time"
+msgstr "Курси крізь час"
+
+msgid "What to compare"
+msgstr "Що порівняти"
+
+msgid "Or stay in one country and compare two years"
+msgstr "Або залишитися в одній країні й порівняти два роки"
+
+msgid "Counted in"
+msgstr "Якими грошима рахувати"
+
+msgid "Show"
+msgstr "Показати"
+
+msgid "Swap the two countries"
+msgstr "Поміняти країни місцями"
+
+msgid "Years worth a look"
+msgstr "Роки, на які варто глянути"
+
+#, python-format
+msgid "See %(year)s day by day"
+msgstr "Подивитися %(year)s рік день за днем"
+
+#, python-format
+msgid "What this money bought %(in_place)s in %(year)s"
+msgstr "Що за ці гроші можна було купити %(in_place)s у %(year)s році"
+
+msgid "Start from a story"
+msgstr "Почніть з історії"
+
+msgid ""
+"Every rate here is the average of a whole year, so a single day could be "
+"higher or lower. It is the official rate: a bank, an exchange office or the "
+"street gave something else."
+msgstr ""
+"Кожен курс тут — середній за цілий рік, тож в окремий день він міг бути "
+"вищим або нижчим. Це офіційний курс: банк, обмінник чи вулиця давали інший."
+
+msgid ""
+"Old marks, lire and francs are compared with euros at the fixed rates of the "
+"changeover. Prices follow the consumer price index: ordinary shopping, not "
+"rent or wages."
+msgstr ""
+"Давні марки, ліри й франки порівняно з євро за сталими курсами переходу. "
+"Ціни рахуємо за індексом споживчих цін: це звичайні покупки, а не оренда чи "
+"зарплати."
+
+msgid ", official rates from the IMF, CC BY 4.0"
+msgstr ", офіційні курси МВФ, CC BY 4.0"
 
 msgid "What one sum buys in different countries · Cultural Currency Converter"
 msgstr "Що одна сума купує в різних країнах · Cultural Currency Converter"

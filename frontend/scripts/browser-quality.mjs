@@ -39,6 +39,7 @@ const SURFACES = [
   { name: "currency-story", path: "/currency/CAD/" },
   { name: "currency-pair", path: "/convert/eur/jpy/" },
   { name: "time-machine", path: "/time-machine/?country=FI&year=1972&amount=100" },
+  { name: "rates-through-time", path: "/rates/?view=places&from=US&to=JP&year=1970&amount=100" },
   { name: "usual-day", path: "/my-day/?home=GB:london&there=JP:tokyo&coffee=2&lunch=1&rides=2" },
   {
     name: "enough",
@@ -58,6 +59,7 @@ const SURFACES = [
   { name: "privacy", path: "/privacy/" },
   { name: "ukrainian-converter", path: "/uk/" },
   { name: "ukrainian-guide", path: "/uk/country/UA/" },
+  { name: "ukrainian-rates", path: "/uk/rates/?view=both&from=IT&to=US&year=1970&later=2020" },
   { name: "ukrainian-time-machine", path: "/uk/time-machine/?country=FI&year=1980&amount=100" },
   { name: "shopping", path: "/shopping/" },
   { name: "saved-state", path: "/saved/" },
@@ -1278,7 +1280,7 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
     const result = document.querySelector("#current-conversion-result");
     const destinationContext = document.querySelector(".qa-destination-context");
     const story = document.querySelector(".qa-cultural-portal");
-    const historical = document.querySelector(".qa-historical-trend-entry");
+    const historical = document.querySelector("#historical-trend-entry-title");
     const save = document.querySelector(".qa-local-save-control");
     const precedes = (first, second) =>
       Boolean(
@@ -4315,16 +4317,26 @@ async function assertOldMoney() {
     await page.goto(
       `${BASE_URL}/?convert=1&amount=100&source_country=FI&source_currency=EUR&destination_country=AU&destination_currency=AUD&rate_mode=historical&requested_date=1976-12-25`,
     );
-    const problem = page.locator("#converter-panel > [role='alert']");
-    await problem.getByText("EUR began on 1 Jan 1999.").waitFor();
-    await assertAxe(page, "current-converter/no-euro-yet");
-    await assertNoHorizontalOverflow(page, "current-converter/no-euro-yet");
-    await problem.getByRole("button", { name: "Convert 100 FIM to AUD" }).click();
+    // Finland had no euro in 1976, so the answer comes in markkaa and says so.
+    const note = page.locator("[data-old-money]");
+    await note.getByText("this is 100 FIM, not 100 EUR").waitFor();
     await page.locator("#current-conversion-result", { hasText: "FIM" }).waitFor();
+    await assertAxe(page, "current-converter/old-money");
+    await assertNoHorizontalOverflow(page, "current-converter/old-money");
+
+    // A button under the date asks for the same day another number of years ago.
+    await page.locator("[data-years-ago] button").first().click();
     assert(
-      (await problem.count()) === 0,
-      "current-converter: the old money was chosen, but the problem stayed",
+      (await page.locator("#id_requested_date").inputValue()) !== "1976-12-25",
+      "current-converter: the button for ten years ago did not change the date",
     );
+
+    // A currency without a country is never replaced: the problem is named, the old money offered.
+    await page.goto(
+      `${BASE_URL}/?convert=1&amount=100&source_currency=EUR&destination_country=AU&destination_currency=AUD&rate_mode=historical&requested_date=1976-12-25`,
+    );
+    await page.locator("#converter-panel > [role='alert']").getByText("EUR began").waitFor();
+    await assertAxe(page, "current-converter/no-euro-yet");
   } finally {
     await context.close();
   }
@@ -4475,6 +4487,58 @@ async function assertEnoughFlow(page, consoleErrors) {
   await page.locator("#enough-errors").waitFor();
   assert((await answer.count()) === 0, "enough: an old answer stayed beside a mistake");
   await assertAxe(page, "enough/error");
+  const unexpected = consoleErrors.filter((text) => !text.includes("422"));
+  consoleErrors.splice(0, consoleErrors.length, ...unexpected);
+}
+
+async function assertRatesFlow(page, consoleErrors) {
+  const figures = page.locator("[data-rates-figure]");
+  await page.locator("form[data-rates-ready]").waitFor();
+  const before = await figures.last().innerText();
+
+  // A moving slider changes the sum at once; the address follows when it rests.
+  await page.locator("#rates-year").focus();
+  for (let step = 0; step < 5; step += 1) await page.keyboard.press("ArrowRight");
+  assert(
+    (await figures.last().innerText()) !== before,
+    "rates-through-time: the sum did not follow the slider",
+  );
+  await page.waitForURL(/year=1975/);
+  await waitForSettledPage(page);
+  assert(
+    (await page.evaluate(() => document.activeElement?.id)) === "rates-year",
+    "rates-through-time: the slider lost the focus after the answer",
+  );
+  await assertAxe(page, "rates-through-time/moved");
+
+  await page.locator("#id_to").selectOption("IT");
+  await page.waitForURL(/to=IT/);
+  await figures.last().getByText("lire").waitFor();
+
+  for (const [tab, view] of [
+    ["Two years", "times"],
+    ["Both at once", "both"],
+  ]) {
+    await page.getByRole("link", { name: tab, exact: true }).click();
+    await page.waitForURL(new RegExp(`view=${view}`));
+    await page.locator("#rates-later").waitFor();
+    await waitForSettledPage(page);
+    await assertAxe(page, `rates-through-time/${view}`);
+  }
+
+  // A mistake is named in place of the old answer. The browser reports the 422 as an error.
+  await page.locator("[name=amount]").fill("a lot");
+  await page.locator("[name=amount]").press("Enter");
+  await page.locator("#rates-view [role=alert]").waitFor();
+  assert(
+    (await figures.count()) === 0,
+    "rates-through-time: an old answer stayed beside a mistake",
+  );
+  await assertAxe(page, "rates-through-time/error");
+  await page.locator("[name=amount]").fill("50");
+  await page.locator("[name=amount]").press("Enter");
+  await figures.last().waitFor();
+  await waitForSettledPage(page);
   const unexpected = consoleErrors.filter((text) => !text.includes("422"));
   consoleErrors.splice(0, consoleErrors.length, ...unexpected);
 }
@@ -5487,6 +5551,7 @@ const activeSurfaces =
           "explore",
           "city-money-profile",
           "time-machine",
+          "rates-through-time",
           "daily-riddle",
           "usual-day",
           "enough",
@@ -5617,6 +5682,7 @@ try {
         if (surface.name === "usual-day") await assertUsualDayFlow(page, consoleErrors);
         if (surface.name === "enough") await assertEnoughFlow(page, consoleErrors);
         if (surface.name === "price-check") await assertPriceCheckFlow(page, consoleErrors);
+        if (surface.name === "rates-through-time") await assertRatesFlow(page, consoleErrors);
         if (surface.name === "where-working-time") await assertWorkingTimeFlow(page);
         if (surface.name === "where-further") await assertWhereFlow(page, consoleErrors);
         if (surface.name === "ask") await assertAskFlow(page);

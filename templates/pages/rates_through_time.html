@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+{% load country_names engraving i18n l10n vite %}
+{% block title %}
+  {% if rates and not example %}
+    {% if rates.view == "times" %}
+      {% blocktranslate trimmed with amount=rates.amount in_place=rates.there_place|in_place year=rates.year later=rates.later %}
+        {{ amount }} {{ in_place }}: {{ year }} and {{ later }} · Rates through time
+      {% endblocktranslate %}
+    {% else %}
+      {% blocktranslate trimmed with amount=rates.amount place=rates.there_place|of_place year=rates.year %}
+        {{ amount }} to {{ place }} in {{ year }} · Rates through time
+      {% endblocktranslate %}
+    {% endif %}
+  {% else %}
+    {% translate "Historical exchange rates since 1960, by country and year · Cultural Currency Converter" %}
+  {% endif %}
+{% endblock %}
+{% block head_meta %}
+  <meta name="description"
+        content="{% translate 'Compare exchange rates across countries and years since 1960: what a sum was in marks, lire or yen, and what it would take today.' %}">
+  {% if rates %}
+    <meta property="og:title"
+          content="{% if example %}{% translate 'Rates through time' %}{% else %}{{ rates.amount }} → {{ rates.result }}{% endif %}">
+    <meta property="og:description" content="{{ rates.lines.0 }}">
+  {% endif %}
+  <meta property="og:type" content="website">
+  {% include "components/media/social_preview_meta.html" %}
+  {% vite_asset "frontend/src/styles/pages/rates.css" %}
+{% endblock %}
+{% block content %}
+  <p id="rates-status" class="qa-visually-hidden" role="status">
+    {% if rates %}{{ rates.amount }}, {{ rates.year }}. {{ rates.result }}. {{ rates.lines.0 }}{% endif %}
+  </p>
+  <div id="rates-view" class="qa-rates">
+    <header class="qa-rates__intro">
+      <h1>{% translate "Rates through time" %}</h1>
+      {% if rates %}<p class="qa-foundation-lede">{{ rates.question }}</p>{% endif %}
+    </header>
+    {% if rates %}
+      <nav class="qa-rates-tabs"
+           aria-label="{% translate 'What to compare' %}"
+           hx-target="#rates-view"
+           hx-select="#rates-view"
+           hx-select-oob="#rates-status:innerHTML"
+           hx-swap="outerHTML transition:true show:none"
+           hx-push-url="true">
+        {% for tab in rates.tabs %}
+          <a id="rates-tab-{{ forloop.counter }}"
+             href="{{ tab.url }}"
+             hx-get="{{ tab.url }}"
+             {% if tab.current %}aria-current="page"{% endif %}>{{ tab.label }}</a>
+        {% endfor %}
+      </nav>
+    {% endif %}
+    <form method="get"
+          action="{% url 'rates_through_time' %}"
+          class="qa-rates-form"
+          data-rates-form
+          hx-get="{% url 'rates_through_time' %}"
+          hx-trigger="change delay:300ms, submit"
+          hx-target="#rates-view"
+          hx-select="#rates-view"
+          hx-select-oob="#rates-status:innerHTML"
+          hx-swap="outerHTML transition:true show:none"
+          hx-sync="this:replace"
+          hx-replace-url="true">
+      <input type="hidden" name="view" value="{{ form.view_name }}">
+      {% if form.errors %}
+        <div class="qa-inline-alert qa-inline-alert--error" role="alert">
+          <h3>{% translate "Check these details" %}</h3>
+          <ul>
+            {% for field in form %}
+              {% for error in field.errors %}
+                <li>
+                  <a href="#{{ field.id_for_label }}">{{ field.label }}: {{ error }}</a>
+                </li>
+              {% endfor %}
+            {% endfor %}
+          </ul>
+          {% if two_years_url %}
+            <p>
+              <a href="{{ two_years_url }}">{% translate "Or stay in one country and compare two years" %}</a>
+            </p>
+          {% endif %}
+        </div>
+      {% endif %}
+      {% if not rates %}
+        {# The years and the money wait here until the sum is corrected. #}
+        {% for name, text in kept %}<input type="hidden" name="{{ name }}" value="{{ text }}">{% endfor %}
+      {% endif %}
+      <div class="qa-rates-form__fields">
+        {% if form.view_name == "times" %}
+          {% include "components/culture/rates_field.html" with field=form.there %}
+          {% include "components/culture/rates_field.html" with field=form.home %}
+        {% else %}
+          {% include "components/culture/rates_field.html" with field=form.home %}
+          {% include "components/culture/rates_field.html" with field=form.there %}
+        {% endif %}
+        {% include "components/culture/rates_field.html" with field=form.amount %}
+        {% if money_choices %}
+          <label class="qa-field">
+            <span class="qa-field__label">{% translate "Counted in" %}</span>
+            <select class="qa-native-select" name="money" id="id_money">
+              {% for code, label in money_choices %}
+                <option value="{{ code }}"
+                        {% if code == money %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        {% endif %}
+        <button class="qa-primary-button qa-rates-form__send"
+                type="submit">{% translate "Show" %}</button>
+      </div>
+      {% if rates %}
+        <div class="qa-rates-stage">
+          {% for plate in rates.plates %}
+            <section class="qa-rates-plate"
+                     data-country-theme="{{ plate.theme }}"
+                     data-rates-plate="{{ plate.side }}"
+                     aria-label="{{ plate.place|local_name }}, {{ plate.year }}">
+              {% if plate.scene %}
+                {% include "components/country/landmark_cover.html" with scene=plate.scene modern_photo=plate.modern_photo modifier="rates" sizes="(min-width: 72rem) 36rem, 50vw" hide_credit=True %}
+              {% endif %}
+              <p class="qa-rates-plate__when">
+                <span class="qa-rates-plate__year"
+                      data-rates-year="{{ plate.side }}">{{ plate.year }}</span>
+                <span class="qa-rates-plate__place">{{ plate.place|local_name }}</span>
+              </p>
+              <div class="qa-rates-plate__body">
+                <p class="qa-rates-plate__role">{{ plate.role }}</p>
+                <p class="qa-rates-plate__figure" data-rates-figure>{{ plate.figure }}</p>
+                <p class="qa-rates-plate__also" data-rates-also>{{ plate.also }}</p>
+              </div>
+            </section>
+          {% endfor %}
+          {% if rates.swap_url %}
+            <a class="qa-swap-button qa-rates-stage__swap"
+               href="{{ rates.swap_url }}"
+               aria-label="{% translate 'Swap the two countries' %}">
+              {% include "components/icons/swap.html" %}
+            </a>
+          {% endif %}
+        </div>
+        {% include "components/culture/rates_chart.html" %}
+        {{ rates.live|json_script:"rates-figures" }}
+      {% endif %}
+    </form>
+    {% if rates %}
+      <div class="qa-rates-words">
+        {% for line in rates.lines %}<p>{{ line }}</p>{% endfor %}
+        {% for text in rates.notes %}<p class="qa-rates-words__note">{{ text }}</p>{% endfor %}
+      </div>
+      {% if rates.highlights %}
+        <ul class="qa-rates-marks"
+            aria-label="{% translate 'Years worth a look' %}"
+            hx-target="#rates-view"
+            hx-select="#rates-view"
+            hx-select-oob="#rates-status:innerHTML"
+            hx-swap="outerHTML transition:true show:none"
+            hx-replace-url="true">
+          {% for mark in rates.highlights %}
+            <li>
+              <a id="rates-mark-{{ forloop.counter }}"
+                 href="{{ mark.url }}"
+                 hx-get="{{ mark.url }}"
+                 {% if mark.current %}aria-current="true"{% endif %}>
+                <span>{{ mark.label }}</span>
+                <strong>{{ mark.year }}</strong>
+                <span>{{ mark.text }}</span>
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+      <p class="qa-rates-links">
+        {% if rates.daily_url %}
+          <a href="{{ rates.daily_url }}">
+            {% blocktranslate trimmed with year=rates.year %}
+              See {{ year }} day by day
+            {% endblocktranslate %}
+          </a>
+        {% endif %}
+        {% if rates.time_machine_url %}
+          <a href="{{ rates.time_machine_url }}">
+            {% blocktranslate trimmed with in_place=rates.there_place|in_place year=rates.year %}
+              What this money bought {{ in_place }} in {{ year }}
+            {% endblocktranslate %}
+          </a>
+        {% endif %}
+      </p>
+      {% include "components/share_actions.html" with share_title=_("Rates through time") share_text=rates.lines.0|default:rates.result picture_url=rates.picture_url picture_name="rates.jpg" %}
+    {% endif %}
+    <section class="qa-rates-journeys" aria-labelledby="rates-journeys-title">
+      <h2 id="rates-journeys-title">{% translate "Start from a story" %}</h2>
+      <ul>
+        {% for card in journeys %}
+          <li class="qa-rates-journey">
+            {% if card.scene %}
+              {% include "components/country/landmark_cover.html" with scene=card.scene modern_photo=card.modern_photo modifier="card" sizes="(min-width: 64rem) 24rem, (min-width: 40rem) 50vw, 100vw" lazy=True hide_credit=True %}
+            {% endif %}
+            <div class="qa-rates-journey__body">
+              <h3>
+                <a href="{{ card.url }}">{{ card.title }}</a>
+              </h3>
+              <p class="qa-rates-journey__years">{{ card.years }}</p>
+              <p>{{ card.from }}: {{ card.to }}</p>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+    <details class="qa-tool-panel">
+      <summary class="qa-tool-panel__toggle">{% translate "Where the numbers come from" %}</summary>
+      <p>
+        {% translate "Every rate here is the average of a whole year, so a single day could be higher or lower. It is the official rate: a bank, an exchange office or the street gave something else." %}
+      </p>
+      <p>
+        {% translate "Old marks, lire and francs are compared with euros at the fixed rates of the changeover. Prices follow the consumer price index: ordinary shopping, not rent or wages." %}
+      </p>
+      <ul>
+        <li>
+          {% translate "Yearly exchange rates:" %} <a href="https://data.worldbank.org/indicator/PA.NUS.FCRF">{% translate "World Bank" %}</a>{% translate ", official rates from the IMF, CC BY 4.0" %}
+        </li>
+        <li>
+          {% translate "Prices:" %} <a href="https://data.worldbank.org/indicator/FP.CPI.TOTL">{% translate "World Bank" %}</a>{% translate ", consumer price index from the IMF, CC BY 4.0" %}
+        </li>
+        {% for plate in rates.plates %}
+          {% if plate.scene %}
+            <li>
+              <a href="{{ plate.scene.source_url }}">
+                {% blocktranslate trimmed with author_line=plate.scene.author_line %}
+                  Photo: {{ author_line }}
+                {% endblocktranslate %}
+              </a>
+              ({{ plate.scene.landmark }})
+            </li>
+          {% endif %}
+        {% endfor %}
+        {% for card in journeys %}
+          {% if card.scene %}
+            <li>
+              <a href="{{ card.scene.source_url }}">
+                {% blocktranslate trimmed with author_line=card.scene.author_line %}
+                  Photo: {{ author_line }}
+                {% endblocktranslate %}
+              </a>
+              ({{ card.scene.landmark }})
+            </li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+    </details>
+  </div>
+{% endblock %}

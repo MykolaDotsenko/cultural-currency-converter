@@ -25,6 +25,9 @@ from apps.culture.currency_stories import spoken_name, story_url
 from apps.culture.hourly_pay import SOURCE_NAME, SOURCE_URL, load_hourly_pay
 from apps.culture.models import CashLevel
 from apps.culture.price_list import price_amounts_text
+from apps.culture.rate_teaser import money_country
+from apps.culture.rates_through_time import VIEW_PLACES, RateQuestion
+from apps.culture.rates_through_time_presentation import rates_url
 from apps.culture.services import DestinationContext, TypicalPriceContext
 from apps.exchange.ask import NEEDS_PLACE, About, Asked
 from apps.exchange.ask_dates import SUNDAY, DaysOff, past_day
@@ -179,9 +182,26 @@ def _amount(value: Decimal) -> str:
     return bare_amount(value)
 
 
-def _rate_url(asked: Asked, *, place_currency: str, home_currency: str) -> str:
+def _year_url(asked: Asked, *, source: str, into: str, places: tuple[str, str]) -> str:
+    """The average rate of a whole year between the countries of two currencies."""
+
+    if asked.amount is None and not asked.currency:
+        source, into = into, source
+    home = money_country(source, prefer=places)
+    there = money_country(into, prefer=places)
+    if not home or not there or home == there:
+        return ""
+    amount = asked.amount or Decimal(100)
+    question = RateQuestion(VIEW_PLACES, home, there, asked.year, 0, amount, money=source)
+    return rates_url(question)
+
+
+def _rate_url(asked: Asked, *, place_currency: str, home_currency: str, home_country: str) -> str:
     source = asked.currency
     into = asked.into or (place_currency if place_currency != source else "")
+    if not source and asked.into and place_currency not in {"", into}:
+        # "The dollar in Ukraine" is about the money of Ukraine, wherever the reader lives.
+        source = place_currency
     if not source:
         source = home_currency if into != home_currency else place_currency
     if not into or into == source:
@@ -189,6 +209,11 @@ def _rate_url(asked: Asked, *, place_currency: str, home_currency: str) -> str:
     if not source:
         source = "USD" if into != "USD" else "EUR"
     day = past_day(asked.on, year=asked.year, today=last_day_with_a_rate())
+    if day is None and asked.year:
+        # A year has no day of its own, but it has an average.
+        url = _year_url(asked, source=source, into=into, places=(asked.country, home_country))
+        if url:
+            return url
     if asked.amount is None and day is None:
         return reverse("currency_pair", args=(source.lower(), into.lower()))
     if asked.amount is None and not asked.currency:
@@ -234,7 +259,12 @@ def page_url(
     there = city.token if city else ""
     match asked.about:
         case About.RATE:
-            return _rate_url(asked, place_currency=place_currency, home_currency=home.currency.code)
+            return _rate_url(
+                asked,
+                place_currency=place_currency,
+                home_currency=home.currency.code,
+                home_country=home.city.country.iso2,
+            )
         case About.BUYS if city is not None:
             return _buys_url(asked, city=city)
         case About.STORY:

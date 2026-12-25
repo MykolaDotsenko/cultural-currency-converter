@@ -13,6 +13,8 @@ from apps.countries.models import Country, Currency
 from apps.culture.explore_ai import available_explore_explanation_intents
 from apps.culture.family_sum import MAX_STORY, MAX_WHOSE, clean_words
 from apps.culture.money_history import MONEY_COUNTRIES, load_money_history
+from apps.culture.rate_history import RATE_COUNTRIES, money_named, price_years
+from apps.culture.rates_through_time import VIEW_BOTH, VIEW_PLACES, VIEW_TIMES, VIEWS
 from apps.culture.story import StoryRequest
 from apps.culture.time_machine import DIRECTION_NOW, DIRECTION_THEN, year_range
 from apps.exchange.forms import parse_amount_text
@@ -298,4 +300,75 @@ class TripInYearForm(forms.Form):
                 if amount <= 0:
                     self.add_error("amount", _("Enter an amount above zero."))
                 cleaned["amount"] = amount
+        return cleaned
+
+
+class RatesThroughTimeForm(forms.Form):
+    """One sum, two countries and one or two years. Years outside the record are never an error."""
+
+    view = forms.CharField(required=False, max_length=8, widget=forms.HiddenInput)
+    home = forms.ChoiceField()
+    there = forms.ChoiceField()
+    amount = forms.CharField(
+        label=gettext_lazy("Amount"),
+        max_length=24,
+        error_messages={"required": gettext_lazy("Enter an amount.")},
+    )
+    year = forms.CharField(required=False, max_length=8)
+    later = forms.CharField(required=False, max_length=8)
+    money = forms.CharField(required=False, max_length=9)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        view = self.data.get("view") if self.data else ""
+        self.view_name = view if view in VIEWS else VIEW_PLACES
+        choices = sorted(
+            ((code, local_name(country.name)) for code, country in RATE_COUNTRIES.items()),
+            key=lambda choice: spelled_order(choice[1]),
+        )
+        priced = [choice for choice in choices if price_years(choice[0]) is not None]
+        for name, options in (
+            ("home", choices),
+            ("there", priced if self.view_name == VIEW_BOTH else choices),
+        ):
+            self.fields[name].choices = options
+            self.fields[name].widget.attrs["class"] = "qa-native-select"
+        times = self.view_name == VIEW_TIMES
+        self.fields["home"].label = _("Money of") if times else _("From")
+        self.fields["there"].label = _("What it cost in") if times else _("To")
+        self.fields["amount"].widget.attrs.update(
+            {"class": "qa-text-input", "inputmode": "decimal", "autocomplete": "off"}
+        )
+
+    # Short names keep the address readable: ?from=US&to=JP.
+    def add_prefix(self, field_name: str) -> str:
+        return {"home": "from", "there": "to"}.get(field_name, field_name)
+
+    def _year(self, name: str, fallback: int) -> int:
+        text = self.cleaned_data.get(name) or ""
+        return int(text) if text.isascii() and text.isdigit() else fallback
+
+    def clean_view(self) -> str:
+        return self.view_name
+
+    def clean(self):
+        cleaned = super().clean()
+        home = RATE_COUNTRIES.get(cleaned.get("home", ""))
+        if home is not None and home.iso2 == cleaned.get("there"):
+            self.add_error("there", _("Choose two different countries."))
+        cleaned["year"] = self._year("year", 1985)
+        cleaned["later"] = self._year("later", 0)
+        if home is None or "amount" not in cleaned:
+            return cleaned
+        money = money_named(home, cleaned.get("money") or "")
+        cleaned["money"] = money.code if money else ""
+        try:
+            # Old money and small sums alike: two decimals are enough for every currency here.
+            amount = parse_amount_text(cleaned["amount"], minor_units=2)
+        except forms.ValidationError as exc:
+            self.add_error("amount", exc)
+        else:
+            if amount <= 0:
+                self.add_error("amount", _("Enter an amount above zero."))
+            cleaned["amount"] = amount
         return cleaned

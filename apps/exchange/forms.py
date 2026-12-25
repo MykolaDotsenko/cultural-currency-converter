@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from datetime import date
 from decimal import Decimal, InvalidOperation
 
 from django import forms
@@ -327,6 +328,11 @@ class DestinationModeForm(forms.Form):
         return cleaned
 
 
+def _years_before(day: date, years: int) -> date:
+    # 29 February has no twin in most years.
+    return day.replace(year=day.year - years, day=min(day.day, 28) if day.month == 2 else day.day)
+
+
 class CurrentConversionForm(forms.Form):
     rate_mode = forms.ChoiceField(
         required=False,
@@ -434,6 +440,16 @@ class CurrentConversionForm(forms.Form):
                     "aria-describedby": f"{field}-error",
                 }
             )
+
+    @property
+    def past_days(self) -> list[dict[str, object]]:
+        """The same day some years ago, for one press instead of a long way through a calendar."""
+
+        today = last_day_with_a_rate()
+        return [
+            {"years": years, "day": _years_before(today, years).isoformat()}
+            for years in (10, 25, 40, 50)
+        ]
 
     @property
     def reference_data_ready(self) -> bool:

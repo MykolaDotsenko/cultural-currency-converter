@@ -3,6 +3,7 @@ from __future__ import annotations
 import logging
 from datetime import timedelta
 from decimal import Decimal
+from urllib.parse import parse_qsl, urlsplit
 
 import pytest
 from django.core.management import call_command
@@ -436,3 +437,39 @@ def test_the_list_of_places_is_translated(client, world):
     body = client.get("/uk/ask/", {"about": "cash"}).content.decode()
 
     assert '<optgroup label="Міста">' in body
+
+
+@pytest.mark.parametrize(
+    ("question", "home", "there", "year", "money"),
+    [
+        ("dollar rate in 1998", "US", "FI", 1998, "USD"),
+        ("100 marks in yen in 1985", "DE", "JP", 1985, "DEM"),
+        ("euro to dollar in 2008", "FI", "US", 2008, "EUR"),
+        ("100 dollars to yen in 1985", "US", "JP", 1985, "USD"),
+        ("скільки коштував долар у 2014 в Японії", "US", "JP", 2014, "USD"),  # noqa: RUF001
+        ("100 доларів у гривнях у 2008", "US", "UA", 2008, "USD"),  # noqa: RUF001
+    ],
+)
+def test_two_moneys_and_a_year_ask_for_the_rate_of_that_year(
+    client, world, question, home, there, year, money
+):
+    response = client.post(reverse("ask"), {"question": question})
+
+    assert response.status_code == 303
+    asked = dict(parse_qsl(urlsplit(response["Location"]).query))
+    assert urlsplit(response["Location"]).path == reverse("rates_through_time")
+    assert (asked["from"], asked["to"], asked["year"], asked["money"]) == (
+        home,
+        there,
+        str(year),
+        money,
+    )
+
+
+def test_one_money_and_a_year_still_ask_the_time_machine(client, world):
+    response = client.post(reverse("ask"), {"question": "10000 yen in japan in 1985"})
+    assert urlsplit(response["Location"]).path == reverse("time_machine")
+
+    # Marks name Germany, so nothing here crosses a border.
+    asked = _read("what was 100 marks worth in 1985", place=("FI", ""))
+    assert (asked.about, asked.country) == (About.PAST, "DE")

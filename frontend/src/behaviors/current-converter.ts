@@ -21,10 +21,24 @@ function syncHistoricalDateField(form: HTMLFormElement): void {
   field.hidden = !historical.checked;
 }
 
+/** "25 years ago" fills the day in; the usual rules then decide whether to ask at once. */
+function enhanceYearsAgo(form: HTMLFormElement): void {
+  const choices = form.querySelector<HTMLElement>("[data-years-ago]");
+  const day = form.querySelector<HTMLInputElement>("#id_requested_date");
+  if (!choices || !day) return;
+  choices.hidden = false;
+  choices.addEventListener("click", (event) => {
+    if (!(event.target instanceof HTMLButtonElement)) return;
+    day.value = event.target.value;
+    day.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+}
+
 function enhanceAutoRefresh(form: HTMLFormElement): void {
   syncHistoricalDateField(form);
   if (form.dataset.autoRefreshWired === "true") return;
   form.dataset.autoRefreshWired = "true";
+  enhanceYearsAgo(form);
 
   form.addEventListener("submit", (event) => {
     const submitter = (event as SubmitEvent).submitter;

@@ -1,0 +1,583 @@
+/* Loaded only by /rates/. Two places above, one dark instrument with the line of the years below. */
+
+.qa-rates {
+  display: grid;
+  max-width: 72rem;
+  gap: clamp(1.25rem, 3vw, 2.25rem);
+  margin-inline: auto;
+}
+
+.qa-shell__main:has(> .qa-rates) {
+  padding-block-start: clamp(1rem, 2.5vw, 2rem);
+}
+
+.qa-rates > *,
+.qa-rates-form > * {
+  min-inline-size: 0;
+}
+
+.qa-rates__intro > * {
+  max-width: none;
+  margin: 0;
+}
+
+.qa-rates__intro h1 {
+  font-size: min(clamp(2.1rem, 5vw, 3.6rem), 11vw);
+  overflow-wrap: anywhere;
+}
+
+.qa-rates__intro p {
+  margin-block-start: var(--qa-space-3);
+}
+
+.qa-rates-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.4rem), 1fr));
+  max-inline-size: 34rem;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-soft);
+}
+
+.qa-rates-tabs a {
+  display: grid;
+  place-content: center;
+  min-block-size: 2.75rem;
+  padding: 0.3rem 0.4rem;
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+  font-weight: 620;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+}
+
+.qa-rates-tabs a[aria-current] {
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--qa-hairline);
+}
+
+.qa-rates-form,
+.qa-rates-words {
+  display: grid;
+  gap: var(--qa-space-4);
+}
+
+.qa-rates-form__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  align-items: end;
+  gap: var(--qa-space-3);
+}
+
+/* With scripts every change answers by itself. */
+@media (scripting: enabled) {
+  .qa-rates-form .qa-rates-form__send {
+    display: none;
+  }
+}
+
+.qa-rates-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  overflow: hidden;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  box-shadow: 0 0 0 1px var(--qa-hairline);
+}
+
+.qa-rates-plate {
+  position: relative;
+  display: grid;
+  min-inline-size: 0;
+  grid-template-rows: auto 1fr;
+  container-type: inline-size;
+  background: color-mix(in srgb, var(--qa-context-soft) 45%, var(--color-surface));
+}
+
+.qa-rates-plate + .qa-rates-plate {
+  border-inline-start: 0.1875rem solid var(--color-surface);
+}
+
+.qa-landmark-cover--rates {
+  block-size: clamp(12.5rem, 30vw, 21rem);
+}
+
+.qa-landmark-cover--rates::after {
+  position: absolute;
+  inset: 0 0 auto;
+  block-size: 9.5rem;
+  background: linear-gradient(rgb(16 20 18 / 0.82), rgb(16 20 18 / 0.55) 55%, transparent);
+  content: "";
+}
+
+.qa-rates-plate__when {
+  position: absolute;
+  inset-block-start: min(1.25rem, 6cqi);
+  inset-inline: min(1.25rem, 6cqi);
+  display: grid;
+  margin: 0;
+  color: #fff;
+}
+
+.qa-rates-plate__year {
+  font-family: var(--font-display);
+  font-size: min(5.5rem, 30cqi);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: var(--qa-track-display);
+  line-height: 1;
+}
+
+.qa-rates-plate__place {
+  font-size: min(1.05rem, 11cqi);
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.qa-rates-plate__body {
+  padding: var(--qa-space-3) min(1.25rem, 6cqi) var(--qa-space-4);
+  border-block-start: 0.1875rem solid var(--qa-context-accent);
+}
+
+.qa-rates-plate__body p {
+  margin: 0;
+}
+
+.qa-rates-plate__role,
+.qa-rates-plate__also,
+.qa-rates-words__note,
+.qa-rates-journey__years {
+  color: var(--color-muted);
+  font-size: var(--text-body-sm);
+}
+
+.qa-rates-plate__figure {
+  font-family: var(--font-display);
+  font-size: min(3rem, 13.5cqi);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 460;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+/* The second line keeps its place, so nothing below moves while a slider is dragged. */
+.qa-rates-plate__also {
+  min-block-size: 1.5em;
+}
+
+.qa-rates-stage__swap {
+  position: absolute;
+  inset-block-start: clamp(12.5rem, 30vw, 21rem);
+  inset-inline-start: 50%;
+  translate: -50% -50%;
+}
+
+.qa-rates-stage__swap .qa-icon {
+  transform: none;
+}
+
+.qa-rates-chart {
+  --panel-ink: #f3ecdc;
+  --panel-soft: #b9c7bd;
+  --panel-gold: #e6c684;
+  position: relative;
+  isolation: isolate;
+  margin: calc(-1 * var(--qa-space-4)) 0 0;
+  padding: clamp(1rem, 2.6vw, 1.9rem) clamp(0.6rem, 2.6vw, 1.9rem);
+  overflow: hidden;
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+  background: linear-gradient(160deg, #1a463c, #0f2c26 70%);
+  color: var(--panel-ink);
+}
+
+.qa-engraving--rates {
+  position: absolute;
+  z-index: -1;
+  inset-block-start: -9rem;
+  inset-inline-end: -7rem;
+  inline-size: 27rem;
+  block-size: 27rem;
+  color: var(--panel-gold);
+  opacity: 0.16;
+}
+
+.qa-rates-chart figcaption {
+  padding-inline: 0.4rem;
+}
+
+.qa-rates-chart h2 {
+  margin: 0;
+  color: inherit;
+  font-size: min(var(--text-heading-3), 7vw);
+  overflow-wrap: anywhere;
+}
+
+.qa-rates-chart figcaption p {
+  margin: 0.25rem 0 0;
+  color: var(--panel-soft);
+  font-size: var(--text-body-sm);
+}
+
+.qa-rates-svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  margin-block-start: var(--qa-space-3);
+}
+
+.qa-rates-svg:not(.qa-rates-svg--compact) {
+  display: none;
+}
+
+.qa-rates-svg text {
+  fill: var(--panel-soft);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.qa-rates-svg__grid {
+  stroke: rgb(243 236 220 / 0.14);
+}
+
+.qa-rates-svg__band {
+  fill: rgb(243 236 220 / 0.12);
+}
+
+.qa-rates-svg .qa-rates-svg__money {
+  fill: var(--panel-ink);
+}
+
+.qa-rates-svg__area {
+  fill: var(--panel-gold);
+  fill-opacity: 0.12;
+}
+
+.qa-rates-svg__line {
+  fill: none;
+  stroke: var(--panel-gold);
+  stroke-linejoin: round;
+  stroke-width: 2.25;
+}
+
+.qa-rates-svg__now {
+  stroke: var(--panel-ink);
+  stroke-opacity: 0.6;
+}
+
+.qa-rates-svg__dot {
+  fill: var(--panel-ink);
+  stroke: #12332c;
+  stroke-width: 2.5;
+}
+
+/* The thumb is 28px wide and the plot starts 14 units from the edge of its drawing, so the
+   thumb always stands under its year. */
+.qa-rates-slider {
+  --edge: 4.2424%;
+  margin-block-start: var(--qa-space-2);
+}
+
+.qa-rates-slider input {
+  display: block;
+  inline-size: calc(100% - 2 * (var(--edge) - 14px));
+  block-size: 2.75rem;
+  margin: 0;
+  margin-inline: calc(var(--edge) - 14px);
+  appearance: none;
+  background: none;
+  cursor: grab;
+}
+
+.qa-rates-slider input::-webkit-slider-runnable-track {
+  block-size: 4px;
+  border-radius: 2px;
+  background: rgb(243 236 220 / 0.35);
+}
+
+.qa-rates-slider input::-moz-range-track {
+  block-size: 4px;
+  border-radius: 2px;
+  background: rgb(243 236 220 / 0.35);
+}
+
+.qa-rates-slider input::-webkit-slider-thumb {
+  inline-size: 28px;
+  block-size: 28px;
+  margin-block-start: -12px;
+  appearance: none;
+  border: 3px solid #12332c;
+  border-radius: 50%;
+  background: var(--panel-gold);
+  box-shadow: 0 0 0 1.5px var(--panel-gold);
+}
+
+.qa-rates-slider input::-moz-range-thumb {
+  inline-size: 28px;
+  block-size: 28px;
+  box-sizing: border-box;
+  border: 3px solid #12332c;
+  border-radius: 50%;
+  background: var(--panel-gold);
+  box-shadow: 0 0 0 1.5px var(--panel-gold);
+}
+
+.qa-rates-chart :is(input, a, summary):focus-visible {
+  border-radius: var(--radius-sm);
+  outline: 2px solid var(--panel-ink);
+  outline-offset: 2px;
+}
+
+.qa-rates-slider p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 var(--qa-space-3);
+  margin: 0;
+}
+
+.qa-rates-slider label {
+  color: var(--panel-soft);
+  font-size: var(--text-body-sm);
+}
+
+.qa-rates-slider output {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.qa-rates-slider__edge {
+  inline-size: 2.75rem;
+}
+
+.qa-rates-slider a {
+  display: grid;
+  place-content: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border: 1px solid rgb(243 236 220 / 0.35);
+  border-radius: 50%;
+  color: inherit;
+  font-size: 1.3rem;
+  text-decoration: none;
+}
+
+.qa-rates-chart__table {
+  margin-block-start: var(--qa-space-2);
+  padding-inline: 0.4rem;
+}
+
+.qa-rates-chart__table summary {
+  min-block-size: 2.75rem;
+  align-content: center;
+  color: var(--panel-soft);
+  cursor: pointer;
+}
+
+.qa-rates-chart table {
+  inline-size: min(100%, 26rem);
+  border-collapse: collapse;
+}
+
+.qa-rates-chart :is(th, td) {
+  padding-block: 0.4rem;
+  border-block-end: 1px solid rgb(243 236 220 / 0.16);
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+}
+
+.qa-rates-chart :is(td, th:last-child) {
+  text-align: end;
+}
+
+.qa-rates-words p {
+  max-width: 62ch;
+  margin: 0;
+  font-size: var(--text-body-lg);
+  line-height: 1.5;
+}
+
+.qa-rates-words .qa-rates-words__note {
+  font-size: var(--text-body-sm);
+}
+
+.qa-rates-marks,
+.qa-rates-journeys ul {
+  display: grid;
+  gap: var(--qa-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qa-rates-marks {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+
+.qa-rates-marks a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  block-size: 100%;
+  padding: var(--qa-space-3) var(--qa-space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--qa-hairline);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.qa-rates-marks span {
+  color: var(--color-muted);
+  font-size: var(--text-body-sm);
+}
+
+.qa-rates-marks strong {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-self: center;
+  color: var(--color-brand);
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 460;
+}
+
+.qa-rates-marks span:last-child {
+  color: var(--color-ink);
+  font-size: 1rem;
+  font-weight: 620;
+}
+
+.qa-rates-marks a[aria-current] {
+  box-shadow: 0 0 0 2px var(--color-brand);
+}
+
+.qa-rates-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--qa-space-5);
+  margin: 0;
+}
+
+.qa-rates-links a {
+  min-block-size: 2.75rem;
+  align-content: center;
+  color: var(--color-brand);
+}
+
+.qa-rates-journeys h2 {
+  margin: 0 0 var(--qa-space-4);
+  font-size: var(--text-heading-2);
+}
+
+.qa-rates-journeys ul {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: var(--qa-space-4);
+}
+
+.qa-rates-journey {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--qa-hairline);
+}
+
+.qa-rates-journey__body {
+  padding: var(--qa-space-3) var(--qa-space-4) var(--qa-space-4);
+}
+
+.qa-rates-journey__body > * {
+  margin: 0;
+}
+
+.qa-rates-journey h3 {
+  font-size: 1.15rem;
+}
+
+.qa-rates-journey a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.qa-rates-journey a::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+  content: "";
+}
+
+.qa-rates-journey a:focus-visible,
+.qa-rates-journey a:focus-visible::after {
+  outline: 3px solid var(--color-focus);
+  outline-offset: -4px;
+}
+
+.qa-rates-journey a:focus-visible {
+  outline: none;
+}
+
+:is(.qa-rates-tabs a:not([aria-current]), .qa-rates-marks a, .qa-rates-journey):hover {
+  background: var(--color-brand-soft);
+}
+
+.qa-rates-slider a:hover {
+  background: rgb(243 236 220 / 0.14);
+}
+
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .qa-rates-svg.qa-rates-svg--medium {
+    display: block;
+  }
+
+  .qa-rates-svg.qa-rates-svg--compact {
+    display: none;
+  }
+
+  .qa-rates-slider {
+    --edge: 2.1875%;
+  }
+}
+
+@media (min-width: 64rem) {
+  .qa-rates-svg.qa-rates-svg--wide {
+    display: block;
+  }
+
+  .qa-rates-svg.qa-rates-svg--compact {
+    display: none;
+  }
+
+  .qa-rates-slider {
+    --edge: 1.3208%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .qa-rates-chart,
+  .qa-rates-plate,
+  .qa-rates-marks a,
+  .qa-rates-journey,
+  .qa-rates-tabs a[aria-current] {
+    border: 1px solid CanvasText;
+  }
+
+  .qa-rates-svg__line {
+    stroke: CanvasText;
+  }
+
+  .qa-rates-svg text {
+    fill: CanvasText;
+  }
+}
