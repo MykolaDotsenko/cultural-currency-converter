@@ -52,14 +52,19 @@ export function askLiveRate(form: HTMLFormElement): void {
 /** A tap on the sum selects it, so the next digit replaces it instead of joining it. */
 function selectSumOnEntry(form: HTMLFormElement): void {
   const sum = form.querySelector<HTMLInputElement>("#id_amount");
-  let entering = false;
-  sum?.addEventListener("focus", () => {
-    entering = true;
-    sum.select();
+  let arriving = false;
+  sum?.addEventListener("pointerdown", () => {
+    // A second tap puts the caret where the finger is, as in any other field.
+    arriving = document.activeElement !== sum;
+  });
+  sum?.addEventListener("focus", () => sum.select());
+  sum?.addEventListener("mouseup", (event) => {
+    // Safari drops the selection when the button is let go, after every listener has run.
+    if (arriving) event.preventDefault();
   });
   sum?.addEventListener("click", () => {
-    if (entering && sum.selectionStart === sum.selectionEnd) sum.select();
-    entering = false;
+    if (arriving && sum.selectionStart === sum.selectionEnd) sum.select();
+    arriving = false;
   });
 }
 
