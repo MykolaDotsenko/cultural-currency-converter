@@ -5,6 +5,7 @@ import { fillDeviceTimeZone } from "./behaviors/device-time-zone";
 import { tellMissingPart } from "./behaviors/failures";
 import { enhancePasswordReveal } from "./behaviors/password-reveal";
 import { enhancePlacePicks } from "./behaviors/place-picks";
+import { enhanceRatesThroughTime } from "./behaviors/rates-through-time";
 import { enhanceShareCards } from "./behaviors/share-card";
 import { enhanceUsualDay } from "./behaviors/usual-day";
 import { enhanceVoicePhrases } from "./behaviors/voice-phrase";
@@ -21,7 +22,6 @@ const parts = {
   "Price photo": () => import("./behaviors/price-photo"),
   Keepsake: () => import("./behaviors/keepsake"),
   Riddle: () => import("./behaviors/daily-riddle"),
-  "Rates through time": () => import("./behaviors/rates-through-time"),
   "Rate chart": () => import("./behaviors/rate-chart"),
 } as const;
 
@@ -114,12 +114,6 @@ function loadKeepsake(root: EnhancementRoot): void {
   withPart("Keepsake", (part) => part.enhanceKeepsake());
 }
 
-function loadRatesThroughTime(root: EnhancementRoot): void {
-  if (!contains(root, "[data-rates-form]")) return;
-
-  withPart("Rates through time", (part) => part.enhanceRatesThroughTime());
-}
-
 function loadRateCharts(root: EnhancementRoot): void {
   if (!contains(root, "[data-rate-chart]")) return;
 
@@ -142,6 +136,7 @@ export function loadEnhancements(root: EnhancementRoot = document): void {
   enhanceAppearance();
   enhancePlacePicks();
   enhancePasswordReveal();
+  enhanceRatesThroughTime();
   enhanceCurrentConverter(root);
   loadLocalSavedState(root);
   loadDeviceTrips(root);
@@ -150,7 +145,6 @@ export function loadEnhancements(root: EnhancementRoot = document): void {
   loadPricePhotos(root);
   loadKeepsake(root);
   loadRateCharts(root);
-  loadRatesThroughTime(root);
   loadRiddle(root);
   loadShoppingBarcodeScanner(root);
 }
