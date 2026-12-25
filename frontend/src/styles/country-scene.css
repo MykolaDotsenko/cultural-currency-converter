@@ -19,6 +19,11 @@
 
 .qa-workspace__stage {
   --stage-pad: min(clamp(1.15rem, 4cqi, 2.25rem), 7vw);
+  /* The year of the slider, as the script reports it: how far the marks have turned, how many
+     years the ruler holds, and how many of them come before its first decade. */
+  --turn: 0;
+  --span: 65;
+  --lead: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--qa-space-4);
@@ -198,7 +203,7 @@
 
 /* The mark turns with the years, like the dial of a safe. */
 [data-past="year"] .qa-engraving--plate {
-  rotate: calc(var(--turn, 0) * 1deg);
+  rotate: calc(var(--turn) * 1deg);
 }
 
 .qa-shell .qa-country-plate .qa-workspace__role {

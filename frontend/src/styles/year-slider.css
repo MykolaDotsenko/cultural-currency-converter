@@ -167,14 +167,14 @@
 
 /* A ruler of years under the slider: a short line for each year, a long one for each decade. */
 .qa-past__years .qa-rates-slider input {
-  --year: calc((100% - 28px) / var(--span, 65));
+  --year: calc((100% - 28px) / var(--span));
   background:
     repeating-linear-gradient(
       90deg,
       rgb(243 236 220 / 0.75) 0 1px,
       transparent 1px calc(10 * var(--year))
     )
-    calc(14px + var(--lead, 0) * var(--year)) 100% / 100% 0.7rem no-repeat,
+    calc(14px + var(--lead) * var(--year)) 100% / 100% 0.7rem no-repeat,
     repeating-linear-gradient(90deg, rgb(243 236 220 / 0.4) 0 1px, transparent 1px var(--year)) 14px
     100% / calc(100% - 27px) 0.35rem no-repeat;
   block-size: 3.4rem;
