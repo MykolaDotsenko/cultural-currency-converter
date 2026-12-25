@@ -7,14 +7,16 @@ the time machine are the way on.
 
 from __future__ import annotations
 
+import itertools
 from collections.abc import Sequence
+from datetime import date
 
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 
 from apps.common.country_text import local_name
 from apps.countries.models import Currency
-from apps.culture.rate_history import RATE_COUNTRIES, rate_years
+from apps.culture.rate_history import RATE_COUNTRIES, money_named, rate_years
 from apps.culture.rates_through_time import VIEW_PLACES, RateQuestion
 from apps.culture.rates_through_time_presentation import rates_url
 from apps.culture.time_machine_presentation import country_year_link
@@ -26,6 +28,14 @@ from apps.exchange.application import (
 from apps.exchange.old_rates import rate_expected, rates_since
 
 
+def _since_words(source: Currency, destination: Currency, since: date) -> str:
+    return _("%(source)s and %(destination)s: rates since %(day)s.") % {
+        "source": source.code,
+        "destination": destination.code,
+        "day": date_format(since, "SHORT_DATE_FORMAT"),
+    }
+
+
 def rates_since_text(source: Currency | None, destination: Currency | None) -> str:
     """How far back a pair goes, in one line."""
 
@@ -34,13 +44,39 @@ def rates_since_text(source: Currency | None, destination: Currency | None) -> s
     since = rates_since(
         historical_currency_metadata(source), historical_currency_metadata(destination)
     )
-    if since is None:
+    return "" if since is None else _since_words(source, destination, since)
+
+
+def _money_of_place(country_code: str, code: str) -> set[str]:
+    """Every money of the country, when the chosen one is among them; else only the chosen one."""
+
+    country = RATE_COUNTRIES.get(country_code)
+    if country is None or money_named(country, code) is None:
+        return {code}
+    return {era.code for era in country.eras}
+
+
+def first_day_text(source: tuple[str, ...], destination: tuple[str, ...]) -> str:
+    """How far back two places go, their older money included. Each is a country and a currency.
+
+    The converter answers in marks for a day of 1986, so the first day of the euro is not the limit.
+    """
+
+    sides = [_money_of_place(*side) for side in (source, destination)]
+    known = Currency.objects.in_bulk(set().union(*sides), field_name="code")
+    ways = []
+    for one, other in itertools.product(*sides):
+        base, quote = known.get(one), known.get(other)
+        if base is None or quote is None or base == quote:
+            continue
+        money = historical_currency_metadata(base), historical_currency_metadata(quote)
+        since = rates_since(*money)
+        if since is not None and rate_expected(*money, since):
+            ways.append((since, base.code, quote.code))
+    if not ways:
         return ""
-    return _("%(source)s and %(destination)s: rates since %(day)s.") % {
-        "source": source.code,
-        "destination": destination.code,
-        "day": date_format(since, "SHORT_DATE_FORMAT"),
-    }
+    since, one, other = min(ways)
+    return _since_words(known[one], known[other], since)
 
 
 def historical_way_out(
@@ -116,6 +152,30 @@ def year_rates_link(command: ConverterSubmissionCommand, *, money: str) -> dict[
     }
 
 
+def money_then_text(
+    side: str, *, country: str, money: str, day: str, amount: str, code: str, chosen: str
+) -> str:
+    """Which money the answer is in, and why not the chosen one. ``day`` may be a whole year."""
+
+    if side == "source":
+        text = _(
+            "%(country)s, %(day)s. The money then was the %(money)s, so this is "
+            "%(amount)s %(code)s, not %(amount)s %(chosen)s."
+        )
+    else:
+        text = _(
+            "%(country)s, %(day)s. The money then was the %(money)s, so the answer is in %(code)s."
+        )
+    return text % {
+        "country": local_name(country),
+        "money": local_name(money),
+        "day": day,
+        "amount": amount,
+        "code": code,
+        "chosen": chosen,
+    }
+
+
 def old_money_notes(
     asked: ConverterSubmissionCommand,
     suggestions: Sequence[HistoricalSuggestion],
@@ -124,29 +184,19 @@ def old_money_notes(
 ) -> dict[str, object]:
     """Says in one or two sentences which money the answer is in, and why not the chosen one."""
 
-    lines, source_changed = [], False
-    for item in suggestions:
-        money = item.suggestion
-        words = {
-            "country": local_name(money.country_name),
-            "money": local_name(money.suggested_currency_name),
-            "day": date_format(money.selected_date, "SHORT_DATE_FORMAT"),
-            "amount": amount_text,
-            "code": money.suggested_currency_code,
-            "chosen": money.selected_currency_code,
-        }
-        if item.side == "source":
-            source_changed = True
-            text = _(
-                "%(country)s, %(day)s. The money then was the %(money)s, so this is "
-                "%(amount)s %(code)s, not %(amount)s %(chosen)s."
-            )
-        else:
-            text = _(
-                "%(country)s, %(day)s. The money then was the %(money)s, so the answer is in "
-                "%(code)s."
-            )
-        lines.append(text % words)
+    lines = [
+        money_then_text(
+            item.side,
+            country=item.suggestion.country_name,
+            money=item.suggestion.suggested_currency_name,
+            day=date_format(item.suggestion.selected_date, "SHORT_DATE_FORMAT"),
+            amount=amount_text,
+            code=item.suggestion.suggested_currency_code,
+            chosen=item.suggestion.selected_currency_code,
+        )
+        for item in suggestions
+    ]
+    source_changed = any(item.side == "source" for item in suggestions)
     link = year_rates_link(asked, money=asked.source_currency) if source_changed else None
     if link:
         link["label"] = _("What if you mean %(amount)s %(chosen)s?") % {

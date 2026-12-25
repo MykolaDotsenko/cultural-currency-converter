@@ -1397,6 +1397,7 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
   await assertAxe(page, "current-converter/story");
 
   await page.locator("#id_rate_mode_1").check();
+  // One money on both sides has no yearly line, so the exact day opens by itself.
   await page.locator("#id_requested_date").waitFor({ state: "visible" });
   const historicalPost = waitForPost();
   await page.locator("#id_requested_date").fill("1998-06-15");
@@ -4357,7 +4358,6 @@ async function assertLiveRate() {
   try {
     const page = await context.newPage();
     const sum = page.locator("#id_amount");
-    const answer = page.locator("#live-answer:not(.qa-live-sum--old) .qa-live-sum__figure");
     const figure = async (expected, what) =>
       page
         .waitForFunction(
@@ -4422,17 +4422,70 @@ async function assertLiveRate() {
       "current-converter/live: the next visit did not open with the last pair",
     );
 
-    // A past day is worked out on request; today's figure must not stand in for it.
+    // Back to the first pair, and then to a year: the slider answers beside the same sum.
+    await page.locator("#swap-contexts").click();
+    await figure("1745000", "the pair did not turn back");
+    await sum.fill("20");
+    await figure("3490", "the sum of the turned pair has no answer");
+    const slider = page.locator("#past-year-slider");
+    const money = page.locator("#amount-currency");
+    const today = await page.locator("[data-scene-landmark]").last().innerText();
     await page.getByLabel("Historical date").check();
-    await answer.waitFor({ state: "hidden" });
-    await page.getByRole("button", { name: "Convert", exact: true }).waitFor();
+    await slider.waitFor();
+    await money.getByText("FIM").waitFor();
+    await slider.focus();
+    await page.keyboard.press("Home");
+    for (let step = 0; step < 11; step += 1) await page.keyboard.press("ArrowRight");
+    await page.getByText("Average rate of 1971").waitFor();
+    await figure("1676", "the slider did not bring the answer of its year");
+    await page.getByText("so this is 20 FIM, not 20 EUR.").waitFor();
+    await page.getByText("What it bought:").waitFor();
+    await page.getByText("Ginza, Tokyo, 1971", { exact: true }).waitFor();
+    const together = await page.evaluate(() => {
+      const box = (part) => document.querySelector(part).getBoundingClientRect();
+      return box("#id_amount").top >= 0 && box("#past-year-slider").bottom <= innerHeight;
+    });
+    assert(together, "current-converter/live: the sum and the slider are not seen together");
+    assert(
+      (await slider.getAttribute("aria-valuetext"))?.startsWith("1971: "),
+      "current-converter/live: the slider does not say its answer",
+    );
+    await assertAxe(page, "current-converter/past-year");
+    await assertNoHorizontalOverflow(page, "current-converter/past-year");
+
+    // The two places change sides and the year stays. Enter in the sum is not that button.
+    await sum.press("Enter");
+    await figure("1676", "Enter in the sum changed the question");
+    await page.locator("#swap-contexts").click();
+    await money.getByText("JPY").waitFor();
+    assert((await slider.inputValue()) === "1971", "current-converter/live: a swap lost the year");
+    await page.locator("#swap-contexts").click();
+    await money.getByText("FIM").waitFor();
+
+    // Without a connection the years still answer; only the words under them are missing.
+    await figure("1676", "the first pair did not come back");
+    await context.setOffline(true);
+    await slider.press("ArrowRight");
+    await page.locator("#past-year", { hasText: "Check the connection." }).waitFor();
+    assert(
+      /^\d/.test(await page.locator("#live-answer .qa-live-sum__figure").innerText()),
+      "current-converter/live: the slider lost its figures with the connection",
+    );
+    await context.setOffline(false);
+
+    // Today brings back the present money, the present places and the newest rate.
     await page.getByLabel("Latest available").check();
-    await answer.waitFor();
+    await figure("3490", "today did not come back");
+    assert(
+      (await money.innerText()) === "EUR" &&
+        (await page.locator("[data-scene-landmark]").last().innerText()) === today,
+      "current-converter/live: the old money or the old street stayed",
+    );
 
     // Without a connection the figure for another sum leaves, and the reason is given.
     await context.setOffline(true);
     await sum.fill("30");
-    await page.getByText("The rate could not be loaded. Check the connection.").waitFor();
+    await page.locator("#live-rate").getByText("The rate could not be loaded.").waitFor();
     assert(
       (await page.locator("#live-answer .qa-live-sum__figure").textContent()) === "—",
       "current-converter/live: the old answer stayed next to a new sum",
@@ -4610,6 +4663,22 @@ async function assertRatesFlow(page, consoleErrors) {
     "rates-through-time: the slider lost the focus after the answer",
   );
   await assertAxe(page, "rates-through-time/moved");
+
+  // The years run by themselves until somebody touches them, and then the address follows.
+  const play = page.locator("[data-rates-play]");
+  await play.click();
+  await page.waitForFunction(
+    () => Number(document.querySelector("[data-rates-year=year]")?.textContent) >= 1979,
+  );
+  await play.click();
+  await page.waitForURL((url) => Number(url.searchParams.get("year")) >= 1979);
+  await waitForSettledPage(page);
+  await play.getByText("Play the years").waitFor();
+  assert(
+    (await page.locator("[data-copy-share-link]").isVisible()) &&
+      (await page.locator("[data-share-status]").innerText()) === "",
+    "rates-through-time: the link cannot be copied",
+  );
 
   await page.locator("#id_to").selectOption("IT");
   await page.waitForURL(/to=IT/);

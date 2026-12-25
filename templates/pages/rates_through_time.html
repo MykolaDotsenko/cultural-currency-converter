@@ -117,6 +117,7 @@
             <section class="qa-rates-plate"
                      data-country-theme="{{ plate.theme }}"
                      data-rates-plate="{{ plate.side }}"
+                     data-rates-country="{{ plate.country_code }}"
                      aria-label="{{ plate.place|local_name }}, {{ plate.year }}">
               {% if plate.scene %}
                 {% include "components/country/landmark_cover.html" with scene=plate.scene modern_photo=plate.modern_photo modifier="rates" sizes="(min-width: 72rem) 36rem, 50vw" hide_credit=True %}

@@ -1,6 +1,7 @@
 import { t } from "../messages";
 import { syncCountryScene } from "./country-scene";
-import { isOurs } from "./failures";
+import { isOurs, tellMissingPart } from "./failures";
+import { stopAsking } from "./stop-asking";
 
 let restoreFocusId: string | null = null;
 let focusValidationSummaryAfterSwap = false;
@@ -11,20 +12,43 @@ export function requestFocusRestore(id: string): void {
   restoreFocusId = id;
 }
 
-function syncHistoricalDateField(form: HTMLFormElement): void {
-  const field = form.querySelector<HTMLElement>("[data-historical-date-field]");
-  const historical = form.querySelector<HTMLInputElement>(
-    'input[name="rate_mode"][value="historical"]',
-  );
-  if (!field || !historical) return;
+const calm = (): boolean => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  field.hidden = !historical.checked;
+const dayOf = (form: HTMLFormElement): HTMLInputElement | null =>
+  form.querySelector<HTMLInputElement>("#id_requested_date");
+
+/** What the sum is asked for: today, one exact day, or a whole year under the slider. */
+function syncTime(form: HTMLFormElement): "today" | "day" | "year" {
+  const field = form.querySelector<HTMLElement>("[data-historical-date-field]");
+  const past = form.querySelector<HTMLInputElement>('[name="rate_mode"][value="historical"]');
+  const time = !past?.checked ? "today" : dayOf(form)?.value ? "day" : "year";
+  if (field) field.hidden = time === "today";
+  form.dataset.past = time;
+  return time;
 }
 
-/** "25 years ago" fills the day in; the usual rules then decide whether to ask at once. */
+/** The part for past years comes with the first person who asks for one. */
+function askPastYear(form: HTMLFormElement, justOpened: boolean): void {
+  void import("./past-year").then(({ showPastYear }) => {
+    // The person may have gone back to today, or the panel may be a new one.
+    if (!form.isConnected || syncTime(form) === "today") return;
+    showPastYear(form, () => {
+      const day = dayOf(form);
+      if (day) day.value = "";
+      syncTime(form);
+    });
+    if (justOpened)
+      form.querySelector("[data-past-years]")?.scrollIntoView({
+        block: "nearest",
+        behavior: calm() ? "auto" : "smooth",
+      });
+  }, tellMissingPart);
+}
+
+/** A year on a button is today's date in that year; the usual rules then ask for its rate. */
 function enhanceYearsAgo(form: HTMLFormElement): void {
   const choices = form.querySelector<HTMLElement>("[data-years-ago]");
-  const day = form.querySelector<HTMLInputElement>("#id_requested_date");
+  const day = dayOf(form);
   if (!choices || !day) return;
   choices.hidden = false;
   choices.addEventListener("click", (event) => {
@@ -38,15 +62,17 @@ function enhanceYearsAgo(form: HTMLFormElement): void {
 function markAnswerOld(form: HTMLFormElement): void {
   form.querySelector("#live-answer")?.classList.add("qa-live-sum--old");
   // An answer still on its way is for the old sum as well.
-  form.querySelector("#live-rate")?.dispatchEvent(new CustomEvent("htmx:abort", { bubbles: true }));
+  stopAsking(form.querySelector("#live-rate"));
 }
 
-/** Until the full answer is open, a change asks only for the figure that stands next to the sum. */
-export function askLiveRate(form: HTMLFormElement): void {
-  if (form.querySelector<HTMLInputElement>('input[name="rate_mode"][value="historical"]')?.checked)
-    return;
+/** Brings the answer for the sum, the places and the time as they are now. */
+export function refreshAnswer(form: HTMLFormElement, justOpened = false): void {
+  const time = syncTime(form);
   markAnswerOld(form);
-  form.querySelector("#live-rate")?.dispatchEvent(new CustomEvent("live-rate"));
+  if (time === "year") askPastYear(form, justOpened);
+  // A day needs the full answer, and an open full answer has to follow every change.
+  else if (time === "day" || form.dataset.hasResult === "true") form.requestSubmit();
+  else form.querySelector("#live-rate")?.dispatchEvent(new CustomEvent("live-rate"));
 }
 
 /** A tap on the sum selects it, so the next digit replaces it instead of joining it. */
@@ -69,11 +95,27 @@ function selectSumOnEntry(form: HTMLFormElement): void {
 }
 
 function enhanceAutoRefresh(form: HTMLFormElement): void {
-  syncHistoricalDateField(form);
   if (form.dataset.autoRefreshWired === "true") return;
   form.dataset.autoRefreshWired = "true";
+  const time = syncTime(form);
+  form
+    .querySelector<HTMLDetailsElement>("[data-exact-day]")
+    ?.toggleAttribute(
+      "open",
+      time === "day" || dayOf(form)?.getAttribute("aria-invalid") === "true",
+    );
+  if (time === "year") refreshAnswer(form);
+  // After an exact day the slider waits in that year.
+  else if (time === "day") askPastYear(form, false);
   enhanceYearsAgo(form);
   selectSumOnEntry(form);
+
+  form.querySelector("#id_amount")?.addEventListener("keydown", (event) => {
+    // A whole year has no full answer to open: the figure beside the sum is all of it.
+    if ((event as KeyboardEvent).key !== "Enter" || syncTime(form) !== "year") return;
+    event.preventDefault();
+    refreshAnswer(form);
+  });
 
   form.addEventListener("submit", (event) => {
     const submitter = (event as SubmitEvent).submitter;
@@ -83,41 +125,32 @@ function enhanceAutoRefresh(form: HTMLFormElement): void {
     tradePlacesAfterSwap = submitter?.id === "swap-contexts";
   });
 
-  let amountTimer: number | undefined;
-  let dateTimer: number | undefined;
+  let typing: number | undefined;
+  const refreshAfter = (pause: number): void => {
+    window.clearTimeout(typing);
+    typing = window.setTimeout(() => refreshAnswer(form), pause);
+  };
 
   form.addEventListener("input", (event) => {
     const target = event.target;
-    if (!(target instanceof HTMLInputElement)) return;
-    const answered = form.dataset.hasResult === "true";
-
-    if (target.id === "id_amount") {
-      const { length } = target.value;
-      target.dataset.sum = length > 8 ? "very-long" : length > 6 ? "long" : "";
-      markAnswerOld(form);
-      window.clearTimeout(amountTimer);
-      amountTimer = window.setTimeout(
-        () => (answered ? form.requestSubmit() : askLiveRate(form)),
-        answered ? 400 : 220,
-      );
-      return;
-    }
-    if (!answered) return;
-
-    if (target.id === "id_requested_date") {
-      const historical = form.querySelector<HTMLInputElement>(
-        'input[name="rate_mode"][value="historical"]',
-      );
-      if (!historical?.checked || !target.value) return;
-
-      window.clearTimeout(dateTimer);
-      dateTimer = window.setTimeout(() => form.requestSubmit(), 80);
-    }
+    if (!(target instanceof HTMLInputElement) || target.id !== "id_amount") return;
+    const { length } = target.value;
+    target.dataset.sum = length > 8 ? "very-long" : length > 6 ? "long" : "";
+    markAnswerOld(form);
+    refreshAfter(form.dataset.hasResult === "true" ? 400 : 220);
   });
 
   form.addEventListener("change", (event) => {
     const target = event.target;
     if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement)) return;
+    // The slider answers for itself, and the sum has been followed while it was typed.
+    if (target.type === "range" || target.type === "hidden" || target.id === "id_amount") return;
+
+    if (target.id === "id_requested_date") {
+      // A year being typed passes through 0001 and 0019 on its way to 1986.
+      if (!target.value || target.value >= "1900") refreshAfter(80);
+      return;
+    }
 
     if (target.name === "destination_country") {
       const city = form.querySelector<HTMLInputElement>('input[name="destination_city_slug"]');
@@ -128,44 +161,13 @@ function enhanceAutoRefresh(form: HTMLFormElement): void {
     if (side) {
       syncCountryScene(form, side);
       // The note names the pair it was written for. The next answer brings a new one.
-      form.querySelector("[data-rates-since]")?.remove();
+      const since = form.querySelector("#requested-date-hint");
+      if (since) since.textContent = "";
     }
 
-    if (target.name === "rate_mode") {
-      syncHistoricalDateField(form);
-      if (form.dataset.hasResult !== "true") {
-        askLiveRate(form);
-        return;
-      }
-
-      if (target.value === "historical") {
-        const requestedDate = form.querySelector<HTMLInputElement>("#id_requested_date");
-        if (!requestedDate?.value) {
-          requestedDate?.focus();
-          return;
-        }
-      }
-
-      form.requestSubmit();
-      return;
-    }
-
-    if (form.dataset.hasResult !== "true") {
-      if (side) askLiveRate(form);
-      return;
-    }
-    if (target.type === "hidden" || target.id === "id_amount") return;
-
-    if (target.id === "id_requested_date") {
-      const historical = form.querySelector<HTMLInputElement>(
-        'input[name="rate_mode"][value="historical"]',
-      );
-      if (!historical?.checked || !target.value) return;
-
-      window.clearTimeout(dateTimer);
-    }
-
-    form.requestSubmit();
+    if (target.name === "rate_mode" && target.value !== "historical")
+      void import("./past-year").then(({ leavePastYear }) => leavePastYear(form), tellMissingPart);
+    refreshAnswer(form, target.name === "rate_mode");
   });
 }
 
@@ -174,6 +176,7 @@ function announceConversionResult(target: EventTarget | null, status: number | u
   const words = {
     "converter-panel": "[data-conversion-announcement]",
     "live-rate": "[data-live-announcement]",
+    "past-year": "[data-live-announcement]",
   }[target.id];
   if (!words) return;
 
@@ -189,12 +192,16 @@ function announceConversionResult(target: EventTarget | null, status: number | u
 }
 
 /** A figure for another sum must not stay when the right one did not come. */
-function loseLiveRate(): void {
-  const figure = document.querySelector("#live-answer .qa-live-sum__figure");
-  if (figure) figure.textContent = "—";
-  document.querySelector("#live-answer .qa-live-sum__sign")?.remove();
-  const line = document.querySelector("#live-rate > .qa-live-today");
-  if (line) line.textContent = t("The rate could not be loaded. Check the connection.");
+function loseLiveRate(asked: Element): void {
+  // The figures of all years are already here: a moved slider only misses its words.
+  const answer = document.querySelector("#live-answer");
+  if (asked.id !== "past-year" || answer?.classList.contains("qa-live-sum--old")) {
+    const figure = answer?.querySelector(".qa-live-sum__figure");
+    if (figure) figure.textContent = "—";
+    answer?.querySelector(".qa-live-sum__sign")?.remove();
+  }
+  const line = asked.querySelector(".qa-live-today") ?? asked;
+  line.textContent = t("The rate could not be loaded. Check the connection.");
 }
 
 /** The first invalid control a person can actually see; enhanced native selects are collapsed. */
@@ -208,17 +215,16 @@ function revealConversionOutcome(succeeded: boolean): void {
   window.requestAnimationFrame(() => {
     const panel = document.getElementById("converter-panel");
     const outcome = succeeded
-      ? document.querySelector("#converter-panel .qa-note-plate")
+      ? document.querySelector("#converter-panel [data-old-money], #converter-panel .qa-note-plate")
       : (panel?.querySelector(":scope > [role='alert']") ??
         visibleInvalidField()?.closest(".qa-workspace__context, .qa-field"));
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    outcome?.scrollIntoView({ block: "start", behavior: reducedMotion ? "auto" : "smooth" });
+    outcome?.scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" });
   });
 }
 
 /** After a swap each country arrives from the side it has just left. */
 function tradePlaces(): void {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (calm()) return;
   const sides = ["source", "destination"].map((side) =>
     document.querySelector<HTMLElement>(`.qa-workspace__context--${side}`),
   );
@@ -328,8 +334,8 @@ export function listenToConverter(): void {
 
   for (const lost of ["htmx:responseError", "htmx:sendError"])
     document.addEventListener(lost, (event) => {
-      if (event.target instanceof Element && event.target.id === "live-rate") {
-        loseLiveRate();
+      if (event.target instanceof Element && /^(live-rate|past-year)$/.test(event.target.id)) {
+        loseLiveRate(event.target);
         return;
       }
       revealResultAfterSwap = false;

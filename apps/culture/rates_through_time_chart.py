@@ -34,9 +34,8 @@ class ChartSize:
 
 
 CHART_SIZES = (
-    ChartSize("wide", 1060, 220),
-    ChartSize("medium", 640, 190),
-    ChartSize("compact", 330, 150),
+    ChartSize("medium", 640, 150),
+    ChartSize("compact", 330, 112),
 )
 
 
@@ -107,7 +106,7 @@ def _bands(
 def build_rate_line(
     story: RateStory, *, label: Callable[[float], str]
 ) -> tuple[dict[str, object], ...]:
-    """The same line for three widths. ``label`` writes a value of the scale."""
+    """The same line for two widths. ``label`` writes a value of the scale."""
 
     values = {year: float(value) for year, value in sorted(story.line.items())}
     years = Years(min(values), max(values))

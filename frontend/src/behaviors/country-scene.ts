@@ -1,4 +1,4 @@
-interface SceneImage {
+export interface SceneImage {
   src: string;
   srcset: string;
   landmark: string;
@@ -27,7 +27,7 @@ function sentenceCase(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-function showPhoto(
+function placePhoto(
   frame: HTMLElement,
   credit: HTMLAnchorElement | null,
   photo: SceneImage | null,
@@ -60,6 +60,22 @@ function showPhoto(
   frame.hidden = false;
 }
 
+/** Another photograph for one half; without one, the place as it looks today. */
+export function showPhoto(form: HTMLFormElement, side: string, photo?: SceneImage): void {
+  const half = form.querySelector<HTMLElement>(`[data-country-side="${side}"]`);
+  const frame = half?.querySelector<HTMLElement>("[data-country-scene]");
+  const next = photo ?? countryScene(half?.dataset.sceneCountry ?? "")?.scene;
+  if (!frame || !next) return;
+  const image = frame.querySelector("[data-scene-image]");
+  const caption = frame.querySelector("[data-scene-landmark]");
+  // The same file again would only blink.
+  if (image?.getAttribute("src") === next.src) {
+    if (caption) caption.textContent = next.landmark;
+    return;
+  }
+  placePhoto(frame, form.querySelector<HTMLAnchorElement>(`[data-scene-credit="${side}"]`), next);
+}
+
 /** Restyle one half of the converter as soon as its country or currency changes. */
 export function syncCountryScene(form: HTMLFormElement, side: string): void {
   const half = form.querySelector<HTMLElement>(`[data-country-side="${side}"]`);
@@ -81,7 +97,7 @@ export function syncCountryScene(form: HTMLFormElement, side: string): void {
 
   const frame = half.querySelector<HTMLElement>("[data-country-scene]");
   const credit = form.querySelector<HTMLAnchorElement>(`[data-scene-credit="${side}"]`);
-  if (frame) showPhoto(frame, credit, next?.scene ?? null);
+  if (frame) placePhoto(frame, credit, next?.scene ?? null);
 
   const atmosphere = half.querySelector<HTMLElement>("[data-country-atmosphere]");
   if (atmosphere) {

@@ -87,6 +87,25 @@ def place_scene(country: str, year: int) -> dict[str, object]:
     return {"scene": period or country_scene_component(country), "modern_photo": period is None}
 
 
+def streets_over_years(country: str) -> list[dict[str, object]]:
+    """The streets on file for a country with their years. The last one is the place today."""
+
+    streets: list[dict[str, object]] = []
+    for photo in PERIOD_PHOTOS:
+        if photo.country_code != country:
+            continue
+        scene = period_photo_component(country, photo.first_year)
+        if scene is not None:
+            credit = f"{scene['landmark']}: {scene['author_line']}"
+            streets.append(
+                {**scene, "credit": credit, "first": photo.first_year, "last": photo.last_year}
+            )
+    today = country_scene_component(country)
+    if today is not None:
+        streets.append({**today, "landmark": f"{_('Today:')} {today['landmark']}"})
+    return streets
+
+
 def default_destination(home: str) -> str:
     return "US" if home == "JP" else "JP"
 

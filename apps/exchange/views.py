@@ -31,6 +31,7 @@ from apps.exchange.web.how_it_works import how_it_works_view
 from apps.exchange.web.live_rate import live_rate_view
 from apps.exchange.web.money_feel import money_feel_picture_view, money_feel_view
 from apps.exchange.web.pair import currency_pair_picture_view, currency_pair_view
+from apps.exchange.web.past_year import past_year_view
 from apps.exchange.web.payment_estimate import payment_estimate_view
 from apps.exchange.web.picker import picker_options_view
 from apps.exchange.web.place_preview import place_preview_view
@@ -71,6 +72,10 @@ def converter(request: HttpRequest) -> HttpResponse:
 
 def live_rate(request: HttpRequest) -> HttpResponse:
     return live_rate_view(request, build_gateway=build_latest_quote_gateway)
+
+
+def past_year(request: HttpRequest) -> HttpResponse:
+    return past_year_view(request)
 
 
 def quick_phrase(request: HttpRequest) -> HttpResponse:

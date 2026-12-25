@@ -51,7 +51,7 @@ Preserve user input while selections change. Do not erase a valid previous resul
 
 A tap on the sum selects it, so the next digit replaces it. While the sum changes, the old answer fades until the right one comes, and the page does not move. An empty field keeps the rate and shows no answer; it is not called a mistake. If the answer cannot come, the old figure leaves and the reason is given.
 
-For a past day nothing is shown until **Convert** is pressed, so that today's figure never stands beside a date in the past.
+When the past is chosen, a slider of years opens under the same sum and starts in 2000. The answer, the money and the street in the photo follow it at once (ADR-050). An exact day opens below on request. For a day nothing is shown until its answer is there, so that today's figure never stands beside a date in the past.
 
 ### Loading/updating
 
@@ -87,7 +87,7 @@ Historical mode should make the temporal boundary obvious:
 - historical FX and historical purchasing power are separate concepts;
 - current payment/price context should not be backdated implicitly.
 
-When a day has no rate, the message says which currency is the reason and since when it, or its rates, exist. It names the money people used that day, offers one button that converts the same number in it, and links to the time machine for that year. The button names both currencies, because 100 markkaa are not 100 euros, and never leads to a second dead end. "Try again" appears only when trying again can help. Under the date the form says how far back the chosen pair goes.
+When a day has no rate, the message says which currency is the reason and since when it, or its rates, exist. It names the money people used that day, offers one button that converts the same number in it, and links to the time machine for that year. The button names both currencies, because 100 markkaa are not 100 euros, and never leads to a second dead end. "Try again" appears only when trying again can help. Under the date the form says how far back the chosen pair goes, in the money people had: "FIM and JPY: rates since 17 July 1972".
 
 Historical charts and Then & Now are explanatory features, not trading/investment surfaces.
 
@@ -98,7 +98,9 @@ When a country is chosen, a day before its present money needs no choice at all:
 `/rates/` is for looking around. Three tabs ask three questions: **Two countries** (a sum taken across a border in one year), **Two years** (what the same foreign money cost in one country then and later) and **Both at once**. It opens with an answer, so the first visit needs no typing.
 
 - Two pictures stand side by side, each with its year, its country and its sum. A street from those years is used when we have one; a photo of today says "Today".
-- Under them is one line over all years and a slider for each year. While a slider moves, the sums and the mark follow at once; the sentences and the address follow when it rests. The buttons − and + move by one year.
+- Under them is one line over all years and a slider for each year. While a slider moves, the sums, the mark and the streets follow at once; the sentences and the address follow when it rests. The buttons − and + move by one year, and **Play the years** runs to the last year, or until **Stop** is pressed or the form is touched.
+- The sums and the slider share the first screen. On a wide screen the line stands beside the pictures; on a phone the slider comes right under the sums.
+- One sentence says what the sum bought then, in today's prices, apart from the rate.
 - The strip under the line shows which money was used. When the change is so large that a plain scale would hide the early years, the scale grows by multiples and the page says so.
 - The highest year, the lowest year and the biggest change in a year are links. Six ready stories stand below.
 - Without JavaScript the same form and links work, and every number is in a table.

@@ -30,7 +30,6 @@
              focusable="false">
           {% for tick in chart.ticks %}
             <line class="qa-rates-svg__grid" x1="{{ chart.left }}" x2="{{ chart.right }}" y1="{{ tick.y }}" y2="{{ tick.y }}" />
-            <text x="{{ chart.left }}" y="{{ tick.y }}" dy="-5">{{ tick.label }}</text>
           {% endfor %}
           {% for year in chart.years %}
             <text x="{{ year.x }}" y="{{ chart.axis_y }}" text-anchor="middle">{{ year.label }}</text>
@@ -43,6 +42,9 @@
           {% endfor %}
           <polygon class="qa-rates-svg__area" points="{{ chart.area }}" />
           <polyline class="qa-rates-svg__line" points="{{ chart.line }}" />
+          {% for tick in chart.ticks %}
+            <text class="qa-rates-svg__scale" x="{{ chart.left }}" y="{{ tick.y }}" dy="-5">{{ tick.label }}</text>
+          {% endfor %}
           {% for mark in chart.marks %}
             <g data-rates-mark="{{ mark.name }}">
             <line class="qa-rates-svg__now" x1="{{ mark.x }}" x2="{{ mark.x }}" y1="{{ chart.top }}" y2="{{ chart.baseline }}" />
@@ -79,7 +81,9 @@
             {% else %}
               <span class="qa-rates-slider__edge"></span>
             {% endif %}
+            {# The slider itself says the year and the sum; a second voice would only repeat it. #}
             <output for="rates-{{ step.name }}"
+                    aria-live="off"
                     data-rates-year="{{ step.name }}">{{ step.year }}</output>
             {% if step.next %}
               <a id="rates-{{ step.name }}-next"
@@ -88,6 +92,12 @@
                  aria-label="{% blocktranslate trimmed with year=step.next.year %}Go to {{ year }}{% endblocktranslate %}"><span aria-hidden="true">+</span></a>
             {% else %}
               <span class="qa-rates-slider__edge"></span>
+            {% endif %}
+            {% if forloop.last %}
+              <button class="qa-rates-play"
+                      type="button"
+                      data-rates-play="{% translate 'Stop' %}"
+                      hidden>{% translate "Play the years" %}</button>
             {% endif %}
           </p>
         </div>

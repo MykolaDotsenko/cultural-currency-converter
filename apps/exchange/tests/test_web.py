@@ -699,13 +699,27 @@ def test_archived_currency_in_latest_mode_post_is_422_and_never_asks_provider(
     with patch("apps.exchange.views.build_latest_quote_gateway", return_value=gateway):
         response = client.post(
             reverse("converter"),
-            payload(source_currency="FIM"),
+            payload(source_country="", source_currency="FIM"),
             HTTP_HX_REQUEST="true",
         )
 
     assert response.status_code == 422
     assert b"Finnish markka (FIM) is no longer in use" in response.content
     assert gateway.calls == []
+
+
+@pytest.mark.django_db
+def test_the_way_back_to_today_turns_old_money_into_the_present_one(client, reference_data):
+    gateway = FakeGateway()
+    with patch("apps.exchange.views.build_latest_quote_gateway", return_value=gateway):
+        response = client.post(
+            reverse("converter"),
+            payload(source_country="FI", source_currency="FIM"),
+            HTTP_HX_REQUEST="true",
+        )
+
+    assert response.status_code == 200
+    assert [call[:2] for call in gateway.calls] == [("EUR", "JPY")]
 
 
 @pytest.mark.django_db

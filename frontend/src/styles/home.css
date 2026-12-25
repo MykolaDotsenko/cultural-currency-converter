@@ -195,3 +195,9 @@
 .qa-shell .qa-birth-year__copy h2 + p {
   margin-block-start: var(--qa-space-3);
 }
+
+/* A new panel stands beside the old one for a moment, and an answer may open or close above the
+   footer. The page must not follow what moved down and leave the person far below the sum. */
+body:has(#converter-panel) {
+  overflow-anchor: none;
+}
