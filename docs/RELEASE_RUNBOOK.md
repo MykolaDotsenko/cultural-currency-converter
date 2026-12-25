@@ -198,6 +198,8 @@ procedure. Never infer a safe cutover from the diagnostic alone.
 
 ## Read-only FX metadata coverage preflight (PR-14)
 
+`seed_reference_data` writes the first day of the daily rates that shipped with the release, and leaves every synchronised currency alone. These dates explain gaps to people; they are not the recent evidence this preflight asks for.
+
 After a separately reviewed `sync_fx_currency_coverage` run, inspect active
 catalog currencies via:
 

@@ -45,6 +45,12 @@ _REFERENCE_PER_EUR = {
     "UAH": Decimal("48.2"),
     "ZAR": Decimal("19"),
     "FIM": Decimal("5.94573"),
+    "FRF": Decimal("6.55957"),
+    "DEM": Decimal("1.95583"),
+    "ITL": Decimal("1936.27"),
+    "ESP": Decimal("166.386"),
+    "PTE": Decimal("200.482"),
+    "NLG": Decimal("2.20371"),
 }
 _PROVIDER_KEY = "browser-quality-fixture"
 

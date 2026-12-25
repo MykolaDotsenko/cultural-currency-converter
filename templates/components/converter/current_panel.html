@@ -12,14 +12,37 @@
     </div>
   {% endif %}
   {% if conversion_error %}
-    <div class="qa-inline-alert qa-inline-alert--error" role="alert">
+    <div class="qa-inline-alert{% if not conversion_error.then %} qa-inline-alert--error{% endif %}"
+         role="alert">
       <h3>{{ conversion_error.title }}</h3>
       <p>{{ conversion_error.detail }}</p>
-      <button class="qa-secondary-button"
-              type="submit"
-              form="current-conversion-form"
-              name="action"
-              value="retry">{% translate "Retry reference rate" %}</button>
+      {% for suggestion in conversion_error.then %}
+        <p>
+          {% blocktranslate trimmed with country_name=suggestion.country_name|local_name suggested_currency_name=suggestion.suggested_currency_name|local_name suggested_currency_code=suggestion.suggested_currency_code selected_date=suggestion.selected_date|date:"SHORT_DATE_FORMAT" %}
+            {{ country_name }} used {{ suggested_currency_name }} ({{ suggested_currency_code }}) on {{ selected_date }}.
+          {% endblocktranslate %}
+        </p>
+      {% endfor %}
+      {% if conversion_error.since %}<p>{{ conversion_error.since }}</p>{% endif %}
+      {% if conversion_error.switch %}
+        <button class="qa-secondary-button"
+                type="submit"
+                form="current-conversion-form"
+                name="historical_currency_action"
+                value="{{ conversion_error.switch.value }}">{{ conversion_error.switch.label }}</button>
+      {% endif %}
+      {% if conversion_error.year_link %}
+        <p>
+          <a href="{{ conversion_error.year_link.href }}">{{ conversion_error.year_link.label }}</a>
+        </p>
+      {% endif %}
+      {% if conversion_error.can_retry %}
+        <button class="qa-secondary-button"
+                type="submit"
+                form="current-conversion-form"
+                name="action"
+                value="retry">{% translate "Retry reference rate" %}</button>
+      {% endif %}
     </div>
   {% endif %}
   {% if error_summary %}
@@ -103,7 +126,13 @@
           <p class="qa-field__message qa-field__message--error"
              id="requested_date-error">{{ form.requested_date.errors.0 }}</p>
         {% else %}
-          <p class="qa-field__message" id="requested-date-hint">{% translate "Any past day." %}</p>
+          <p class="qa-field__message" id="requested-date-hint">
+            {% if rates_since %}
+              <span data-rates-since>{{ rates_since }}</span>
+            {% else %}
+              {% translate "Any past day." %}
+            {% endif %}
+          </p>
         {% endif %}
       </div>
     </fieldset>
@@ -292,7 +321,7 @@
               </p>
               <p class="qa-field__message">
                 {% blocktranslate trimmed with selected_currency_code=suggestion.selected_currency_code %}
-                  Your explicit {{ selected_currency_code }} selection has not been changed. Choose the historical currency only if you want this side of the conversion to use the canonical currency era for that date.
+                  This result uses {{ selected_currency_code }}. Switch to see the money people paid with that day.
                 {% endblocktranslate %}
               </p>
             </div>

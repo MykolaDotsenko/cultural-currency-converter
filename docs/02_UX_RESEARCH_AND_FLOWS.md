@@ -86,6 +86,8 @@ Historical mode should make the temporal boundary obvious:
 - historical FX and historical purchasing power are separate concepts;
 - current payment/price context should not be backdated implicitly.
 
+When a day has no rate, the message says which currency is the reason and since when it, or its rates, exist. It names the money people used that day, offers one button that converts the same number in it, and links to the time machine for that year. The button names both currencies, because 100 markkaa are not 100 euros, and never leads to a second dead end. "Try again" appears only when trying again can help. Under the date the form says how far back the chosen pair goes.
+
 Historical charts and Then & Now are explanatory features, not trading/investment surfaces.
 
 ### Time machine

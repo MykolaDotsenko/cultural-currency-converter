@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import UTC, date, datetime
 from decimal import ROUND_HALF_EVEN, Decimal, InvalidOperation
 
@@ -15,6 +17,8 @@ from apps.exchange.domain import (
     FxSourcePolicy,
     HistoricalCurrencyMetadata,
     HistoricalDateError,
+    HistoricalObservationUnavailable,
+    HistoricalOutOfCoverage,
     RateSeriesGrouping,
     RateSeriesRangeError,
     RateSeriesResult,
@@ -24,6 +28,10 @@ from apps.exchange.domain import (
     same_currency_quote,
     validate_historical_currency_metadata,
 )
+from apps.exchange.old_rates import MONTHLY_POLICY, monthly_rate_possible
+from apps.exchange.providers.base import FxProviderUnsupportedPair
+
+logger = logging.getLogger("cultural_currency.exchange")
 
 
 def quote_conversion(
@@ -57,7 +65,7 @@ def quote_conversion(
     )
 
 
-def quote_historical_conversion(
+def _quote_on_day(
     *,
     amount: Decimal,
     base_currency: str,
@@ -67,7 +75,7 @@ def quote_historical_conversion(
     gateway: HistoricalQuoteGateway | Callable[[], HistoricalQuoteGateway],
     base_metadata: HistoricalCurrencyMetadata | None = None,
     quote_metadata: HistoricalCurrencyMetadata | None = None,
-    policy: FxSourcePolicy = DEFAULT_SOURCE_POLICY,
+    policy: FxSourcePolicy,
     now: datetime | None = None,
     current_date: date | None = None,
 ) -> ConversionResult:
@@ -104,6 +112,58 @@ def quote_historical_conversion(
         quote=quote,
         stale=False,
     )
+
+
+def quote_historical_conversion(
+    *,
+    amount: Decimal,
+    base_currency: str,
+    quote_currency: str,
+    quote_minor_units: int,
+    requested_date: date,
+    gateway: HistoricalQuoteGateway | Callable[[], HistoricalQuoteGateway],
+    base_metadata: HistoricalCurrencyMetadata | None = None,
+    quote_metadata: HistoricalCurrencyMetadata | None = None,
+    policy: FxSourcePolicy = DEFAULT_SOURCE_POLICY,
+    now: datetime | None = None,
+    current_date: date | None = None,
+) -> ConversionResult:
+    """The rate of that day, or the month-end rate when daily ones do not go back so far."""
+
+    def quote_with(chosen: FxSourcePolicy, *, daily: bool) -> ConversionResult:
+        # The first day of the daily rates says nothing about the monthly ones.
+        known = [
+            metadata if daily or metadata is None else replace(metadata, coverage_from=None)
+            for metadata in (base_metadata, quote_metadata)
+        ]
+        return _quote_on_day(
+            amount=amount,
+            base_currency=base_currency,
+            quote_currency=quote_currency,
+            quote_minor_units=quote_minor_units,
+            requested_date=requested_date,
+            gateway=gateway,
+            base_metadata=known[0],
+            quote_metadata=known[1],
+            policy=chosen,
+            now=now,
+            current_date=current_date,
+        )
+
+    try:
+        return quote_with(policy, daily=True)
+    except (HistoricalOutOfCoverage, HistoricalObservationUnavailable, FxProviderUnsupportedPair):
+        if policy != DEFAULT_SOURCE_POLICY or not monthly_rate_possible(
+            normalize_currency_code(base_currency),
+            normalize_currency_code(quote_currency),
+            requested_date,
+        ):
+            raise
+        try:
+            return quote_with(MONTHLY_POLICY, daily=False)
+        except (HistoricalObservationUnavailable, FxProviderUnsupportedPair):
+            logger.info("No monthly rate stands behind the missing daily one")
+        raise
 
 
 MAX_RATE_SERIES_DAYS = 10 * 366

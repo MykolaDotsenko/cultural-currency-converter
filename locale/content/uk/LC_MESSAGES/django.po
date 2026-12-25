@@ -795,6 +795,13 @@ msgctxt "of a place"
 msgid "Danish krone"
 msgstr "данської крони"
 
+msgid "Dutch guilder"
+msgstr "нідерландський гульден"
+
+msgctxt "of a place"
+msgid "Dutch guilder"
+msgstr "нідерландського гульдена"
+
 msgid "Euro"
 msgstr "євро"
 
@@ -836,6 +843,13 @@ msgstr "індонезійська рупія"
 msgctxt "of a place"
 msgid "Indonesian rupiah"
 msgstr "індонезійської рупії"
+
+msgid "Italian lira"
+msgstr "італійська ліра"
+
+msgctxt "of a place"
+msgid "Italian lira"
+msgstr "італійської ліри"
 
 msgid "Japanese yen"
 msgstr "японська єна"
@@ -886,6 +900,13 @@ msgctxt "of a place"
 msgid "Polish złoty"
 msgstr "польського злотого"
 
+msgid "Portuguese escudo"
+msgstr "португальський ескудо"
+
+msgctxt "of a place"
+msgid "Portuguese escudo"
+msgstr "португальського ескудо"
+
 msgid "Pound sterling"
 msgstr "фунт стерлінгів"
 
@@ -920,6 +941,13 @@ msgstr "південнокорейська вона"
 msgctxt "of a place"
 msgid "South Korean won"
 msgstr "південнокорейської вони"
+
+msgid "Spanish peseta"
+msgstr "іспанська песета"
+
+msgctxt "of a place"
+msgid "Spanish peseta"
+msgstr "іспанської песети"
 
 msgid "Swedish krona"
 msgstr "шведська крона"

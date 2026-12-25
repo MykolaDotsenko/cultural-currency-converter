@@ -45,6 +45,7 @@ from apps.exchange.providers.base import (
 from apps.exchange.web.common import is_history_restore, is_htmx
 from apps.exchange.web.enough import result_enough
 from apps.exchange.web.look_next import result_look_next
+from apps.exchange.web.old_money import historical_way_out, rates_since_text
 from apps.exchange.web.usual_day import result_day
 from apps.measurement.counting import note_conversion
 from apps.travel.home import build_returning_trip_home
@@ -167,16 +168,12 @@ def _converter_submission_command(form: CurrentConversionForm) -> ConverterSubmi
 
 
 def _historical_currency_payload(request: HttpRequest):
-    value = request.POST.get("historical_currency_action", "")
-    try:
-        side, currency_code = value.split(":", 1)
-    except ValueError:
-        return request.POST
-    if side not in {"source", "destination"}:
-        return request.POST
-
     payload = request.POST.copy()
-    payload[f"{side}_currency"] = currency_code.upper()
+    # One press may change both sides: "source:FIM,destination:DEM".
+    for change in request.POST.get("historical_currency_action", "").split(",")[:2]:
+        side, _separator, currency_code = change.partition(":")
+        if side in {"source", "destination"} and currency_code:
+            payload[f"{side}_currency"] = currency_code.upper()
     return payload
 
 
@@ -198,31 +195,33 @@ def _conversion_error(
     exc: FxProviderError | HistoricalObservationUnavailable | HistoricalOutOfCoverage,
     *,
     historical: bool = False,
-) -> dict[str, str]:
+) -> dict[str, object]:
     if isinstance(exc, HistoricalOutOfCoverage):
-        boundary = date_format(exc.boundary, "SHORT_DATE_FORMAT")
-        if exc.reason is HistoricalCoverageReason.CURRENCY_NOT_YET_ACTIVE:
-            detail = _(
-                "%(currency_code)s was not yet active on the selected date. Known lifecycle starts "
-                "%(boundary)s."
-            ) % {"currency_code": exc.currency_code, "boundary": boundary}
-        elif exc.reason is HistoricalCoverageReason.CURRENCY_RETIRED:
-            detail = _(
-                "%(currency_code)s was already retired on the selected date. Known lifecycle ends "
-                "%(boundary)s."
-            ) % {"currency_code": exc.currency_code, "boundary": boundary}
-        elif exc.reason is HistoricalCoverageReason.PROVIDER_COVERAGE_NOT_STARTED:
-            detail = _(
-                "There are no %(currency_code)s rates that far back. They start on %(boundary)s."
-            ) % {"currency_code": exc.currency_code, "boundary": boundary}
-        else:
-            detail = _(
-                "There are no %(currency_code)s rates that late. They end on %(boundary)s."
-            ) % {"currency_code": exc.currency_code, "boundary": boundary}
-        return {
-            "title": _("The selected date is outside known historical coverage."),
-            "detail": detail,
+        words = {
+            "currency_code": exc.currency_code,
+            "boundary": date_format(exc.boundary, "SHORT_DATE_FORMAT"),
         }
+        no_money = _("There was no %(currency_code)s on that day.") % words
+        no_rate = _("There is no rate for that day.")
+        title, detail = {
+            HistoricalCoverageReason.CURRENCY_NOT_YET_ACTIVE: (
+                no_money,
+                _("%(currency_code)s began on %(boundary)s."),
+            ),
+            HistoricalCoverageReason.CURRENCY_RETIRED: (
+                no_money,
+                _("%(currency_code)s was in use until %(boundary)s."),
+            ),
+            HistoricalCoverageReason.PROVIDER_COVERAGE_NOT_STARTED: (
+                no_rate,
+                _("Our %(currency_code)s rates start on %(boundary)s."),
+            ),
+            HistoricalCoverageReason.PROVIDER_COVERAGE_ENDED: (
+                no_rate,
+                _("Our %(currency_code)s rates end on %(boundary)s."),
+            ),
+        }[exc.reason]
+        return {"title": title, "detail": detail % words}
     if isinstance(exc, HistoricalObservationUnavailable):
         return {
             "title": _("No rate was published near that date."),
@@ -352,6 +351,17 @@ def converter_view(
                 },
             )
             error = _conversion_error(exc, historical=command.historical)
+            # The same question gets the same answer when no rate exists, so nothing to retry.
+            error["can_retry"] = response_status != 422
+            if command.historical and response_status == 422:
+                error.update(
+                    historical_way_out(
+                        command,
+                        submission.historical_suggestions,
+                        amount_text=str(form.cleaned_data["amount"]).strip(),
+                    )
+                )
+                historical_suggestions = []
         else:
             result = submission.conversion
             if result is None:
@@ -535,6 +545,10 @@ def converter_view(
     )
     context["everyday_has_source"] = any(row.source for row in context["everyday_rows"])
     context["usual_day"] = usual_day
+    context["rates_since"] = rates_since_text(
+        form.currency_for_code(str(form["source_currency"].value() or "")),
+        form.currency_for_code(str(form["destination_currency"].value() or "")),
+    )
     context["enough"] = enough
     context["year_trip"] = year_trip
     context["look_next"] = look_next

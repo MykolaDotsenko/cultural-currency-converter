@@ -33,6 +33,8 @@ KNOWN_GAPS = {
     "SGD": (StoryPart.SURPRISE, StoryPart.BEGINNING),
     "THB": (StoryPart.BEGINNING,),
 }
+# Old money that old conversions need. It has no stories yet, so no list of stories names it.
+WITHOUT_STORIES = {"DEM", "ESP", "ITL", "NLG", "PTE"}
 
 
 @pytest.fixture
@@ -61,8 +63,8 @@ def test_every_story_can_be_read_in_half_a_minute():
 def test_gaps_are_exactly_the_ones_we_know(stories):
     codes = Currency.objects.values_list("code", flat=True)
 
-    assert set(codes) == set(SPOKEN_NAMES)
-    assert {code: parts for code, parts in story_gaps(codes).items() if parts} == KNOWN_GAPS
+    assert set(codes) == set(SPOKEN_NAMES) | WITHOUT_STORIES
+    assert story_gaps(codes) == KNOWN_GAPS | dict.fromkeys(WITHOUT_STORIES, tuple(StoryPart))
 
 
 @pytest.mark.django_db

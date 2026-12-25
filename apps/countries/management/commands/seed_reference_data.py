@@ -50,7 +50,55 @@ _MEXICAN_PESO_SOURCE = (
     "https://www.banxico.org.mx/banknotes-and-coins/currently-banknotes-and-coins.html"
 )
 _BRAZILIAN_REAL_SOURCE = "https://www.bcb.gov.br/dinheirobrasileiro/en/segunda-familia-moedas.html"
+# Names the money each country gave up and the two dates: accounts in 1999, cash in 2002.
+_EURO_CASH_SOURCE = "https://www.ecb.europa.eu/euro/intro/html/index.en.html"
+_EURO_CASH = date(2002, 1, 1)
+_OLD_MONEY = {
+    "DE": ("DEM", date(1948, 6, 21)),
+    "IT": ("ITL", None),
+    "ES": ("ESP", None),
+    "PT": ("PTE", None),
+    "NL": ("NLG", None),
+}
 _SOUTH_AFRICAN_RAND_SOURCE = "https://www.resbank.co.za/en/home/what-we-do/banknotes-and-coin"
+
+# The first day of the daily rates of each currency at Frankfurter, read on 24 December 2026 at
+# api.frankfurter.dev/v2/currencies?scope=all. `sync_fx_currency_coverage` replaces them.
+_RATES_SOURCE = "frankfurter-v2, 2026-12-24"
+_RATES_SINCE = {
+    "AED": date(1992, 3, 25),
+    "AUD": date(1971, 1, 4),
+    "BRL": date(1994, 7, 1),
+    "CAD": date(1953, 5, 11),
+    "CHF": date(1949, 12, 21),
+    "CNY": date(1981, 1, 2),
+    "CZK": date(1991, 1, 1),
+    "DEM": date(1948, 6, 21),
+    "DKK": date(1949, 12, 21),
+    "ESP": date(1963, 2, 18),
+    "EUR": date(1999, 1, 1),
+    "FIM": date(1972, 7, 17),
+    "FRF": date(1950, 2, 13),
+    "GBP": date(1949, 12, 21),
+    "IDR": date(1984, 1, 4),
+    "INR": date(1973, 1, 2),
+    "ITL": date(1950, 10, 31),
+    "JPY": date(1969, 12, 1),
+    "KRW": date(1981, 1, 2),
+    "MXN": date(1991, 11, 12),
+    "NLG": date(1949, 12, 21),
+    "NOK": date(1949, 12, 21),
+    "NZD": date(1971, 1, 4),
+    "PLN": date(1995, 1, 3),
+    "PTE": date(1952, 5, 14),
+    "SEK": date(1949, 12, 21),
+    "SGD": date(1981, 1, 2),
+    "THB": date(1981, 1, 2),
+    "TRY": date(1996, 4, 16),
+    "UAH": date(1996, 9, 2),
+    "USD": date(1948, 6, 21),
+    "ZAR": date(1980, 1, 2),
+}
 
 
 class Command(BaseCommand):
@@ -92,7 +140,7 @@ class Command(BaseCommand):
             "UA": ("UKR", "Ukraine", "Europe", "Eastern Europe"),
         }
         currencies = {
-            "EUR": ("Euro", "€", 2, True, None, None),
+            "EUR": ("Euro", "€", 2, True, date(1999, 1, 1), None),
             "JPY": ("Japanese yen", "¥", 0, True, None, None),
             "USD": ("US dollar", "$", 2, True, None, None),
             "SEK": ("Swedish krona", "kr", 2, True, None, None),
@@ -103,22 +151,27 @@ class Command(BaseCommand):
             "NZD": ("New Zealand dollar", "$", 2, True, None, None),
             "GBP": ("Pound sterling", "£", 2, True, None, None),
             "CHF": ("Swiss franc", "CHF", 2, True, None, None),
-            "AUD": ("Australian dollar", "A$", 2, True, None, None),
+            "AUD": ("Australian dollar", "A$", 2, True, date(1966, 2, 14), None),
             "PLN": ("Polish złoty", "zł", 2, True, None, None),
-            "CZK": ("Czech koruna", "Kč", 2, True, None, None),
-            "TRY": ("Turkish lira", "₺", 2, True, None, None),
-            "KRW": ("South Korean won", "₩", 0, True, None, None),
+            "CZK": ("Czech koruna", "Kč", 2, True, date(1993, 1, 1), None),
+            "TRY": ("Turkish lira", "₺", 2, True, date(2005, 1, 1), None),
+            "KRW": ("South Korean won", "₩", 0, True, date(1962, 6, 10), None),
             "THB": ("Thai baht", "฿", 2, True, None, None),
             "AED": ("UAE dirham", "AED", 2, True, None, None),
             "CNY": ("Chinese yuan", "CN¥", 2, True, None, None),
             "INR": ("Indian rupee", "₹", 2, True, None, None),
             "IDR": ("Indonesian rupiah", "Rp", 2, True, None, None),
-            "MXN": ("Mexican peso", "MX$", 2, True, None, None),
-            "BRL": ("Brazilian real", "R$", 2, True, None, None),
-            "ZAR": ("South African rand", "R", 2, True, None, None),
-            "UAH": ("Ukrainian hryvnia", "₴", 2, True, None, None),
+            "MXN": ("Mexican peso", "MX$", 2, True, date(1993, 1, 1), None),
+            "BRL": ("Brazilian real", "R$", 2, True, date(1994, 7, 1), None),
+            "ZAR": ("South African rand", "R", 2, True, date(1961, 2, 14), None),
+            "UAH": ("Ukrainian hryvnia", "₴", 2, True, date(1996, 9, 2), None),
             "FIM": ("Finnish markka", "mk", 2, False, None, date(2001, 12, 31)),
             "FRF": ("French franc", "F", 2, False, None, date(2001, 12, 31)),
+            "DEM": ("German mark", "DM", 2, False, date(1948, 6, 21), date(2001, 12, 31)),
+            "ITL": ("Italian lira", "L", 0, False, None, date(2001, 12, 31)),
+            "ESP": ("Spanish peseta", "Pta", 0, False, None, date(2001, 12, 31)),
+            "PTE": ("Portuguese escudo", "Esc.", 2, False, None, date(2001, 12, 31)),
+            "NLG": ("Dutch guilder", "ƒ", 2, False, None, date(2001, 12, 31)),
         }
 
         country_rows = {}
@@ -148,6 +201,17 @@ class Command(BaseCommand):
                     "active_to": active_to,
                 },
             )
+
+        for code, since in _RATES_SINCE.items():
+            # A synchronised value is newer than the one in the release.
+            Currency.objects.filter(code=code, coverage_fetched_at=None).update(
+                coverage_from=since, coverage_source=_RATES_SOURCE
+            )
+
+        # Earlier releases knew no money before the euro here, so its row had no first day.
+        CountryCurrency.objects.filter(
+            country__iso2__in=_OLD_MONEY, currency__code="EUR", valid_from=None, valid_to=None
+        ).update(valid_from=_EURO_CASH)
 
         relationships = [
             (
@@ -181,7 +245,7 @@ class Command(BaseCommand):
             ("SE", "SEK", True, None, None, "current_primary", _SWEDISH_KRONA_SOURCE),
             ("DK", "DKK", True, None, None, "current_primary", _DANISH_KRONE_SOURCE),
             ("NO", "NOK", True, None, None, "current_primary", _NORWEGIAN_KRONE_SOURCE),
-            ("DE", "EUR", True, None, None, "current_primary", _EURO_GERMANY_SOURCE),
+            ("DE", "EUR", True, _EURO_CASH, None, "current_primary", _EURO_GERMANY_SOURCE),
             (
                 "FR",
                 "FRF",
@@ -207,10 +271,10 @@ class Command(BaseCommand):
             ("CH", "CHF", True, None, None, "current_primary", _SWISS_FRANC_SOURCE),
             ("AU", "AUD", True, None, None, "current_primary", _AUSTRALIAN_DOLLAR_SOURCE),
             ("PL", "PLN", True, None, None, "current_primary", _POLISH_ZLOTY_SOURCE),
-            ("IT", "EUR", True, None, None, "current_primary", _EURO_AREA_SOURCE),
-            ("ES", "EUR", True, None, None, "current_primary", _EURO_AREA_SOURCE),
-            ("PT", "EUR", True, None, None, "current_primary", _EURO_AREA_SOURCE),
-            ("NL", "EUR", True, None, None, "current_primary", _EURO_AREA_SOURCE),
+            ("IT", "EUR", True, _EURO_CASH, None, "current_primary", _EURO_AREA_SOURCE),
+            ("ES", "EUR", True, _EURO_CASH, None, "current_primary", _EURO_AREA_SOURCE),
+            ("PT", "EUR", True, _EURO_CASH, None, "current_primary", _EURO_AREA_SOURCE),
+            ("NL", "EUR", True, _EURO_CASH, None, "current_primary", _EURO_AREA_SOURCE),
             ("CZ", "CZK", True, None, None, "current_primary", _CZECH_KORUNA_SOURCE),
             ("TR", "TRY", True, None, None, "current_primary", _TURKISH_LIRA_SOURCE),
             ("KR", "KRW", True, None, None, "current_primary", _KOREAN_WON_SOURCE),
@@ -223,6 +287,18 @@ class Command(BaseCommand):
             ("BR", "BRL", True, None, None, "current_primary", _BRAZILIAN_REAL_SOURCE),
             ("ZA", "ZAR", True, None, None, "current_primary", _SOUTH_AFRICAN_RAND_SOURCE),
             ("UA", "UAH", True, None, None, "current_primary", _UKRAINIAN_HRYVNIA_SOURCE),
+            *(
+                (
+                    iso2,
+                    code,
+                    True,
+                    since,
+                    date(2001, 12, 31),
+                    "historical_primary",
+                    _EURO_CASH_SOURCE,
+                )
+                for iso2, (code, since) in _OLD_MONEY.items()
+            ),
         ]
         for iso2, code, primary, valid_from, valid_to, role, source in relationships:
             CountryCurrency.objects.update_or_create(

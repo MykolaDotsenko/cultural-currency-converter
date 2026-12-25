@@ -511,6 +511,27 @@ def _look_back_year(country: MoneyCountry) -> int:
     return max(_LOOK_BACK_YEAR, year_range(country.iso2)[0])
 
 
+def country_year_link(country_code: str, year: int) -> dict[str, str] | None:
+    """A year of a country we hold prices for, with a sum people carried then."""
+
+    country = MONEY_COUNTRIES.get(country_code)
+    if country is None:
+        return None
+    first, last = year_range(country.iso2)
+    if not first <= year <= last:
+        return None
+    amount = sample_amount(country, year)
+    return {
+        "href": trip_url(country.iso2, year, amount),
+        "label": _("What was %(sum)s worth %(place)s in %(year)s?")
+        % {
+            "sum": exact_text(amount, country.era(year)),
+            "place": in_place(country.place),
+            "year": year,
+        },
+    }
+
+
 def country_time_link(country_code: str) -> dict[str, str | int] | None:
     country = MONEY_COUNTRIES.get(country_code)
     if country is None:
