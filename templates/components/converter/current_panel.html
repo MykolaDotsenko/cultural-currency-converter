@@ -317,7 +317,9 @@
                       aria-label="{% translate 'One year earlier' %}">
                 <span aria-hidden="true">−</span>
               </button>
-              <output for="past-year-slider" aria-live="off" data-past-year>{{ past_start_year }}</output>
+              <output for="past-year-slider"
+                      aria-live="off"
+                      data-past-year>{{ past_start_year }}</output>
               <button type="button"
                       data-past-step="1"
                       aria-label="{% translate 'One year later' %}">
