@@ -39,6 +39,8 @@ _TOPICS: Mapping[About, str] = {
     About.DEARER: "where things cost more than at home",
     About.PAY: "average pay or salary in a country",
     About.TERMINAL: "whether to pay in local or in home currency on a card terminal",
+    About.BUYS: "what a sum of money buys in a place, without a number of days",
+    About.CITIES: "which city of one country is the cheapest",
     About.WORK: "how long people work for a thing",
     About.SAFETY: "crime, scams, danger",
     About.LAW: "law, visas, customs, tax, police",

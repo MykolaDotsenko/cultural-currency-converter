@@ -1,0 +1,44 @@
+{% load country_names i18n %}
+{# The answer as a trip: the same sum, place, days and people, ready to come back to. #}
+<details class="qa-tool-panel qa-enough__save" data-trip-save-entry>
+  <summary class="qa-tool-panel__toggle">{% translate "Save this trip" %}</summary>
+  <form method="post"
+        {% if user.is_authenticated %}action="{% url 'save_trip_scenario' %}"{% else %}action="{% url 'create_device_trip' %}" data-device-trip-form data-saved-url="{% url 'saved_state' %}"{% endif %}>
+    {% csrf_token %}
+    <input type="hidden"
+           name="trip_context_token"
+           value="{{ enough.trip.token }}">
+    <input type="hidden" name="stay_days" value="{{ enough.trip.days }}">
+    <input type="hidden" name="travelers" value="{{ enough.trip.people }}">
+    <input type="hidden" name="back" value="{{ enough.url }}">
+    <p>
+      {% blocktranslate trimmed with amount=enough.trip.amount stay=enough.stay in_city=enough.city|in_place %}
+        We keep {{ amount }} for {{ stay }} {{ in_city }} and today’s rate. Later you can check what has changed.
+      {% endblocktranslate %}
+    </p>
+    <label class="qa-field" for="enough-save-start">
+      <span class="qa-field__label">
+        {% translate "First day of the trip" %} <span class="qa-field__optional">{% translate "Optional" %}</span>
+      </span>
+      <input class="qa-text-input"
+             id="enough-save-start"
+             type="date"
+             name="travel_start_date"
+             autocomplete="off">
+    </label>
+    {% if user.is_authenticated %}
+      <button class="qa-secondary-button" type="submit">{% translate "Save trip" %}</button>
+    {% else %}
+      <button class="qa-secondary-button"
+              type="submit"
+              disabled>{% translate "Save trip on this device" %}</button>
+      <p class="qa-day__note" role="status" data-device-trip-status>
+        {% translate "No account needed. To see it on other devices too," %}
+        <a href="{% url 'login' %}?next={{ enough.url|urlencode }}">{% translate "sign in and save it there" %}</a>.
+      </p>
+      <noscript>
+        <p class="qa-day__note">{% translate "Saving on this device needs JavaScript. Signing in works without it." %}</p>
+      </noscript>
+    {% endif %}
+  </form>
+</details>

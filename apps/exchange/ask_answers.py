@@ -16,6 +16,7 @@ from django.utils.translation import gettext_lazy, ngettext
 
 from apps.common.country_text import in_place, local_name, of_place, with_article
 from apps.common.data_text import local_text
+from apps.common.device_time import last_day_with_a_rate
 from apps.common.number_text import bare_amount, plain_amount
 from apps.common.result_link import result_url
 from apps.countries.travel_notice import holidays_note
@@ -26,14 +27,14 @@ from apps.culture.models import CashLevel
 from apps.culture.price_list import price_amounts_text
 from apps.culture.services import DestinationContext, TypicalPriceContext
 from apps.exchange.ask import NEEDS_PLACE, About, Asked
-from apps.exchange.ask_dates import SUNDAY, DaysOff
+from apps.exchange.ask_dates import SUNDAY, DaysOff, past_day
 from apps.exchange.ask_places import shown_name
 from apps.exchange.ask_things import service_name
 from apps.exchange.city_prices import PricedCity
 from apps.exchange.enough_presentation import QUICK_STAYS
 from apps.exchange.further import NOT_ALIKE, ORDERED_ITEMS
 from apps.exchange.further_presentation import where_url
-from apps.exchange.price_check import ITEMS_BY_KEY, price_ends
+from apps.exchange.price_check import CHECK_ITEMS, ITEMS_BY_KEY, price_ends
 from apps.exchange.price_check_presentation import price_check_url
 from apps.exchange.usual_day import MoneyRange
 from apps.exchange.usual_day_presentation import range_text
@@ -187,15 +188,36 @@ def _rate_url(asked: Asked, *, place_currency: str, home_currency: str) -> str:
         into = home_currency if home_currency != source else ("USD" if source != "USD" else "EUR")
     if not source:
         source = "USD" if into != "USD" else "EUR"
-    if asked.amount is None:
+    day = past_day(asked.on, year=asked.year, today=last_day_with_a_rate())
+    if asked.amount is None and day is None:
         return reverse("currency_pair", args=(source.lower(), into.lower()))
+    if asked.amount is None and not asked.currency:
+        # "The dollar yesterday" asks what a dollar was worth, not what it takes to buy one.
+        source, into = into, source
     query = {
         "convert": "1",
-        "amount": _amount(asked.amount),
+        "amount": _amount(asked.amount or Decimal(100)),
         "source_currency": source,
         "destination_currency": into,
     }
+    if day is not None:
+        query |= {"rate_mode": "historical", "requested_date": day.isoformat()}
     return result_url(query)
+
+
+def _buys_url(asked: Asked, *, city: PricedCity) -> str:
+    """The sum in the money of the place, with what things cost there under it."""
+
+    return result_url(
+        {
+            "convert": "1",
+            "amount": _amount(asked.amount or Decimal(100)),
+            "source_currency": asked.currency or city.currency.code,
+            "destination_currency": city.currency.code,
+            "destination_country": city.city.country.iso2,
+            "destination_city_slug": city.city.slug,
+        }
+    )
 
 
 def page_url(
@@ -213,6 +235,8 @@ def page_url(
     match asked.about:
         case About.RATE:
             return _rate_url(asked, place_currency=place_currency, home_currency=home.currency.code)
+        case About.BUYS if city is not None:
+            return _buys_url(asked, city=city)
         case About.STORY:
             return story_url(asked.currency or place_currency)
         case About.FURTHER | About.DEARER:
@@ -537,6 +561,7 @@ def _currency(
     *,
     home: PricedCity,
     units_per_home: Mapping[str, Decimal],
+    asked: Asked,
 ) -> dict[str, object]:
     if not code:
         return {}
@@ -545,6 +570,12 @@ def _currency(
     if context.payment:
         said = (context.payment.summary, context.payment.cash_usage)
         lines = [local_text(text) for text in said if code != "EUR" and _ABOUT_EUROS.search(text)]
+    caveat = ""
+    if asked.currency not in {"", code} and not (asked.currency == "EUR" and lines):
+        caveat = _(
+            "Prices there are in %(code)s. We have found no source that says shops take %(other)s, "
+            "so do not count on it."
+        ) % {"code": code, "other": asked.currency}
     links = [Link(_("The story of the %(name)s") % {"name": of_place(name)}, story_url(code))]
     rate = units_per_home.get(code)
     note = ""
@@ -568,6 +599,7 @@ def _currency(
     return {
         "lead": _("The %(name)s, %(code)s") % {"name": local_name(name), "code": code},
         "note": note,
+        "caveat": caveat,
         "lines": tuple(lines),
         "sources": _payment_sources(context) if lines else (),
         "links": tuple(links),
@@ -615,7 +647,9 @@ def build_answer(
                     "We do not know which shops open on Sundays. This is the next public holiday."
                 )
         case About.CURRENCY:
-            parts = _currency(context, *currency, home=home, units_per_home=units_per_home)
+            parts = _currency(
+                context, *currency, home=home, units_per_home=units_per_home, asked=asked
+            )
         case About.PAY:
             parts = _pay(
                 place.country_code,
@@ -637,6 +671,40 @@ def build_answer(
         }
     parts.setdefault("question", question_text(asked.about, name, item=item))
     return Answer(**parts)
+
+
+def cities_answer(
+    country_name: str, prices: Mapping[PricedCity, Mapping[str, TypicalPriceContext]]
+) -> Answer:
+    """The cities of one country beside each other. They are not ranked: see the note."""
+
+    rows = []
+    for city, own in prices.items():
+        said = [
+            f"{item.name}: {price_amounts_text(price)} {price.currency_code}"
+            for item in CHECK_ITEMS
+            if (price := own.get(item.category)) is not None and price.city_slug
+        ]
+        rows.append((local_name(city.city.name), ", ".join(said) or _("no price of its own"), ""))
+    alone = len(rows) < 2
+    first, second = [*prices, None, None][:2]
+    links = []
+    if first is not None and second is not None:
+        links.append(
+            Link(
+                _("Compare a day in two cities"),
+                f"{reverse('usual_day')}?{urlencode({'home': first.token, 'there': second.token})}",
+            )
+        )
+    return Answer(
+        question=_("Which city %(place)s costs less?") % {"place": in_place(country_name)},
+        lead=_("We cannot name one yet."),
+        note=_("We have checked only one city there.")
+        if alone
+        else _("We have checked different things in each city, so a ranking would be a guess."),
+        rows=tuple(rows),
+        links=tuple(links),
+    )
 
 
 # --- Questions nobody should ask us --------------------------------------------------------------

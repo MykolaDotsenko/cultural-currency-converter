@@ -2967,6 +2967,40 @@ async function assertTextExpansion(page, surface) {
     clippedInteractive.length === 0,
     `${surface}: clipped interactive text after expansion: ${clippedInteractive.join(", ")}`,
   );
+
+  const clippedText = await page.evaluate(() => {
+    const found = new Set();
+    const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (words.nextNode()) {
+      const node = words.currentNode;
+      const parent = node.parentElement;
+      if (!node.textContent.trim() || !parent) continue;
+      if (parent.closest("svg, script, style, template, option, [aria-hidden='true']")) continue;
+      if (!parent.checkVisibility({ visibilityProperty: true })) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const box of range.getClientRects()) {
+        if (box.width < 2) continue;
+        // The nearest box that hides or scrolls its overflow decides whether the words are cut.
+        for (let holder = parent; holder; holder = holder.parentElement) {
+          const overflow = getComputedStyle(holder).overflowX;
+          const frame = holder.getBoundingClientRect();
+          const onlyForScreenReaders = frame.width <= 2 || frame.height <= 2;
+          if (onlyForScreenReaders || /auto|scroll/.test(overflow)) break;
+          if (!/hidden|clip/.test(overflow)) continue;
+          if (box.right > frame.right + 1 || box.left < frame.left - 1) {
+            found.add(node.textContent.trim().slice(0, 60));
+          }
+          break;
+        }
+      }
+    }
+    return [...found];
+  });
+  assert(
+    clippedText.length === 0,
+    `${surface}: text cut off after expansion: ${clippedText.join(" | ")}`,
+  );
 }
 
 async function assertConverterTransitionLayout(page) {
@@ -4403,6 +4437,17 @@ async function assertEnoughFlow(page, consoleErrors) {
   );
   assert(page.url().includes("days=5"), "enough: the address does not hold the new stay");
 
+  // The answer becomes a trip that keeps the stay it was asked for.
+  await page.getByText("Save this trip").click();
+  await page.locator("#enough-save-start").fill("2030-05-01");
+  await page.getByRole("button", { name: "Save trip on this device" }).click();
+  await page.locator("[data-device-trip-status] a").waitFor();
+  await assertAxe(page, "enough/saved");
+  await page.evaluate(() => sessionStorage.setItem("enough-page", location.href));
+  await page.goto(`${BASE_URL}/saved/`);
+  await page.locator("[data-device-trip]").getByText("5 days and 2 people").waitFor();
+  await page.goto(await page.evaluate(() => sessionStorage.getItem("enough-page")));
+
   // A smaller sum has to give a lower level, and the scale has to mark the same one.
   await page.locator("[name=amount]").fill("60");
   await page.locator("[name=amount]").press("Tab");
@@ -4436,6 +4481,17 @@ async function assertEnoughFlow(page, consoleErrors) {
 
 async function assertPriceCheckFlow(page, consoleErrors) {
   const answer = page.locator("h1[data-price-standing]");
+  // The things to choose follow the city, and a price already typed stays.
+  await page.locator("[name=amount]").fill("12");
+  await page.locator("#id_there").selectOption("DE:berlin");
+  await page.locator("#price-check-items #item-meal").waitFor({ state: "hidden" });
+  await assertAxe(page, "price-check/other-city");
+  await page.locator("#id_there").selectOption("JP:tokyo");
+  await page.locator("#price-check-items #item-meal").waitFor();
+  assert(
+    (await page.locator("[name=amount]").inputValue()) === "12",
+    "price-check: changing the city lost the price",
+  );
   await page.locator("[name=amount]").fill("3000");
   await page.locator("#item-meal").click();
   await answer.getByText("Above the usual range").waitFor();

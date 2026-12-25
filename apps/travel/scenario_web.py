@@ -14,6 +14,7 @@ from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
@@ -688,16 +689,8 @@ def _owned_scenario_for_detail(request: HttpRequest, scenario_id: int) -> SavedS
     )
 
 
-def _scenario_default_title(
-    *,
-    destination_country: Country,
-    destination_city: City | None,
-    suffix: str,
-) -> str:
-    destination_name = (
-        destination_city.name if destination_city is not None else destination_country.name
-    )
-    return f"{destination_name} {suffix}"
+def _place_name(country: Country, city: City | None) -> str:
+    return local_name(city.name if city is not None else country.name)
 
 
 def _scenario_metadata_from_snapshot(
@@ -725,6 +718,8 @@ def trip_spec_from_snapshot(
     title: str,
     start_date: date | None,
     end_date: date | None,
+    days: int = 0,
+    people: int = 1,
 ) -> SavedScenarioSpec:
     """Describe a trip from a trusted conversion, wherever the trip was kept before."""
 
@@ -737,26 +732,36 @@ def trip_spec_from_snapshot(
     return SavedScenarioSpec(
         kind=SavedScenarioKind.TRIP,
         title=title
-        or _scenario_default_title(
-            destination_country=destination_country,
-            destination_city=destination_city,
-            suffix="trip",
-        ),
+        or _("%(name)s trip") % {"name": _place_name(destination_country, destination_city)},
         source_currency=source_currency,
         destination_currency=destination_currency,
         source_country=None,
         destination_country=destination_country,
         destination_city=destination_city,
         source_amount=snapshot.conversion.input_amount,
+        duration_days=days or None,
+        travelers=people,
         travel_start_date=start_date,
         travel_end_date=end_date,
     )
+
+
+def _back_to_answer(request: HttpRequest) -> HttpResponse:
+    """The page the trip was saved from, when it is one of ours."""
+
+    back = str(request.POST.get("back") or "")
+    if back and url_has_allowed_host_and_scheme(
+        back, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        return redirect(back)
+    return redirect("converter")
 
 
 @login_required
 @require_POST
 def save_trip_scenario(request: HttpRequest) -> HttpResponse:
     token = str(request.POST.get("trip_context_token") or "")
+    back = _back_to_answer(request)
     try:
         snapshot = load_budget_context_snapshot_token(token)
     except BudgetContextTokenError as exc:
@@ -766,9 +771,9 @@ def save_trip_scenario(request: HttpRequest) -> HttpResponse:
         )
         messages.error(
             request,
-            "This trip context is no longer valid. Run the conversion again before saving.",
+            _("This trip context is no longer valid. Run the conversion again before saving."),
         )
-        return redirect("converter")
+        return back
 
     planning_form = SavedScenarioPlanningForm(request.POST)
     if not planning_form.is_valid():
@@ -783,8 +788,8 @@ def save_trip_scenario(request: HttpRequest) -> HttpResponse:
             (str(message) for errors in planning_form.errors.values() for message in errors),
             _("The saved trip details are invalid."),
         )
-        messages.error(request, f"Could not save trip: {first_error}")
-        return redirect("converter")
+        messages.error(request, _("Could not save this trip: %(exc)s") % {"exc": first_error})
+        return back
 
     try:
         spec = trip_spec_from_snapshot(
@@ -792,6 +797,8 @@ def save_trip_scenario(request: HttpRequest) -> HttpResponse:
             title=str(planning_form.cleaned_data.get("title") or ""),
             start_date=planning_form.cleaned_data.get("travel_start_date"),
             end_date=planning_form.cleaned_data.get("travel_end_date"),
+            days=planning_form.cleaned_data.get("stay_days") or 0,
+            people=planning_form.cleaned_data["travelers"],
         )
     except (Currency.DoesNotExist, Country.DoesNotExist, City.DoesNotExist) as exc:
         logger.warning(
@@ -803,9 +810,9 @@ def save_trip_scenario(request: HttpRequest) -> HttpResponse:
         )
         messages.error(
             request,
-            "The saved destination metadata is no longer available. Run the conversion again.",
+            _("The saved destination metadata is no longer available. Run the conversion again."),
         )
-        return redirect("converter")
+        return back
     except DatabaseError as exc:
         logger.warning(
             "saved_trip_scenario_rejected",
@@ -816,9 +823,9 @@ def save_trip_scenario(request: HttpRequest) -> HttpResponse:
         )
         messages.error(
             request,
-            "Saved trips are temporarily unavailable. Your conversion was not changed.",
+            _("Saved trips are temporarily unavailable. Your conversion was not changed."),
         )
-        return redirect("converter")
+        return back
 
     try:
         scenario = create_saved_scenario(
@@ -832,7 +839,7 @@ def save_trip_scenario(request: HttpRequest) -> HttpResponse:
             extra={"error_code": "scenario_domain_rejected", "detail_code": str(exc)},
         )
         messages.error(request, _("Could not save this trip: %(exc)s") % {"exc": exc})
-        return redirect("converter")
+        return back
     except DatabaseError as exc:
         logger.warning(
             "saved_trip_scenario_rejected",
@@ -843,9 +850,9 @@ def save_trip_scenario(request: HttpRequest) -> HttpResponse:
         )
         messages.error(
             request,
-            "Saved trips are temporarily unavailable. Your conversion was not changed.",
+            _("Saved trips are temporarily unavailable. Your conversion was not changed."),
         )
-        return redirect("converter")
+        return back
 
     messages.success(request, _("Trip saved to your account."))
     note(request, Event.TRIP_SAVED)
@@ -974,11 +981,9 @@ def save_budget_scenario(request: HttpRequest) -> HttpResponse:
         return redirect("converter")
 
     raw_title = str(planning_form.cleaned_data.get("title") or "")
-    title = raw_title or _scenario_default_title(
-        destination_country=destination_country,
-        destination_city=destination_city,
-        suffix="budget",
-    )
+    title = raw_title or _("%(name)s budget") % {
+        "name": _place_name(destination_country, destination_city)
+    }
 
     saved_budget_basis = SavedScenarioBudgetBasis.REFERENCE_CONVERSION
     planning_destination_amount = None

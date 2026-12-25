@@ -686,6 +686,24 @@ The time machine had a question of the day with three ready answers. One tap end
 
 **Revisit when:** measured visits show that people do not finish, or more dated photographs allow more countries to take turns (19 now).
 
+## ADR-047 — The last rates stay in the database
+
+**Status:** active
+
+A rate lived only in the shared cache. The cache is empty after a release and after the server has slept, so one failure of the rate service at that moment left a person without any answer.
+
+**Decision:** `LastRate` keeps the newest reference rate of each pair that was read. When the service does not answer and the cache holds nothing, the gateway takes the kept rate. It is marked as saved, with its own date, on every page that already knows that state.
+
+**Pairs nobody has asked for:** after the service has answered, at most once in 24 hours, the server also reads one table of rates against the euro for the main currencies of our countries. A missing pair is worked out from two rows of that table. Its date and its time of reading are those of the older row, and all sources of both rows are named.
+
+**Age:** seven days, the limit the cache already had. An older rate is not used. We rather say that there is no rate.
+
+**While the service is down:** after one failure the server does not ask again for 60 seconds, so people do not wait for the same failure one after another.
+
+**What stays as it was:** the kept rates are for current conversions only. A saved trip keeps its own immutable rate, historical rates are never filled from this table, and a failure of the database only means that there is no older rate.
+
+**Revisit when:** a second independent rate source is chosen. Then a fresh rate from it is better than a kept one.
+
 ## Adding/changing a decision
 
 Create or update an ADR when a change affects a durable project-wide choice.

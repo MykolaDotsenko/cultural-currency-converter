@@ -126,6 +126,8 @@ The aggregate preserves submitted order and may contain both successful and fail
 
 ## Enough
 
+`LastRate` holds the newest reference rate read for a pair and a source policy, one row each, in the same form as the cache (ADR-047). It is a spare for current conversions, never a history: a new reading replaces the row.
+
 `apps/exchange/enough.py` answers whether a sum covers some days for some people in one city (ADR-030). It prices one person's day from the six counts of `UsualDay`, using only prices observed in that city, and compares the whole stay, so rounding a daily share never moves a limit:
 
 - **not enough**: the money is below the low end of those days;

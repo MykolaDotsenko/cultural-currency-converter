@@ -11,7 +11,7 @@ from django.utils import timezone
 from apps.countries.city_positions import _CITY_CENTRES
 from apps.countries.models import Country
 from apps.culture.models import PublicHolidayObservation
-from apps.exchange.ask_dates import find_days_off, known_date
+from apps.exchange.ask_dates import find_days_off, known_date, past_day
 from apps.exchange.ask_places import OTHER_PLACE_NAMES, UNLISTED_COUNTRIES, shown_name
 from apps.exchange.ask_things import SERVICES, THINGS
 from apps.exchange.tests.test_ask import _ask, _no_ai, world  # noqa: F401
@@ -227,3 +227,57 @@ def test_other_days_are_dropped(token):
 def test_a_city_with_a_guide_has_left_the_list_of_the_others():
     guided = {token.partition(":")[2].replace("-", " ") for token in _CITY_CENTRES}
     assert guided and not guided & set(OTHER_PLACE_NAMES)
+
+
+def test_money_of_another_country_gets_a_straight_answer(client, world):  # noqa: F811
+    url, page = _answered(client, "Can I pay with zlotys in Tokyo?")
+
+    assert url == "/ask/?about=currency&place=JP%3Atokyo&currency=PLN"
+    assert page.context["answer"].lead.endswith("JPY")
+    assert "We have found no source that says shops take PLN" in page.context["answer"].caveat
+
+
+def test_the_money_of_the_place_itself_needs_no_warning(client, world):  # noqa: F811
+    url, page = _answered(client, "Do they use yen in Tokyo?")
+    assert "currency=" not in url
+    assert page.context["answer"].caveat == ""
+
+
+def test_what_a_sum_buys_never_makes_up_a_number_of_days(client, world):  # noqa: F811
+    response = _ask(client, "What can I buy with 50 pounds in Tokyo?")
+    assert "/enough/" not in response["Location"]
+    assert "destination_city_slug=tokyo" in response["Location"]
+    assert "amount=50&source_currency=GBP&destination_currency=JPY" in response["Location"]
+
+
+def test_the_cities_of_a_country_are_shown_and_not_ranked(client, world):  # noqa: F811
+    _, page = _answered(client, "Which city in Japan is the cheapest?")
+    answer = page.context["answer"]
+
+    assert answer.lead == "We cannot name one yet."
+    assert answer.note == "We have checked only one city there."
+    assert [name for name, _said, _note in answer.rows] == ["Tokyo"]
+
+
+def test_a_rate_of_a_past_day_opens_that_day(client, world, monkeypatch):  # noqa: F811
+    monkeypatch.setattr("apps.exchange.ask_answers.last_day_with_a_rate", lambda: date(2026, 3, 2))
+    response = _ask(client, "What was the dollar rate yesterday?")
+    assert "source_currency=USD" in response["Location"]
+    assert "rate_mode=historical&requested_date=2026-03-01" in response["Location"]
+
+
+@pytest.mark.parametrize(
+    ("token", "year", "found"),
+    [
+        ("-1", 0, date(2026, 3, 1)),
+        ("03-01", 0, date(2026, 3, 1)),
+        ("03-05", 0, date(2025, 3, 5)),
+        ("03-05", 2020, date(2020, 3, 5)),
+        ("02-29", 0, date(2024, 2, 29)),
+        ("02-29", 2021, None),
+        ("05", 0, None),
+        ("", 0, None),
+    ],
+)
+def test_the_day_of_a_rate(token, year, found):
+    assert past_day(token, year=year, today=date(2026, 3, 2)) == found

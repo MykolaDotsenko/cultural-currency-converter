@@ -39,6 +39,7 @@ from apps.exchange.ask_answers import (
     Place,
     ask_url,
     build_answer,
+    cities_answer,
     lacks_place,
     page_url,
     refusal_for,
@@ -55,6 +56,7 @@ from apps.exchange.city_prices import (
     city_for_country,
     place_prices,
     priced_cities,
+    prices_by_city,
 )
 from apps.exchange.forms import AskForm
 from apps.exchange.price_check import ITEMS_BY_KEY
@@ -142,7 +144,9 @@ def _asked_from_address(request: HttpRequest, places: Mapping[str, Place]) -> As
         thing=thing if thing in THINGS or thing in SERVICES or thing == SOMETHING_ELSE else "",
         other=other.token if other else "",
         amount=amount,
-        currency=currency if amount is not None else "",
+        currency=currency
+        if amount is not None or (about == About.CURRENCY and currency in _codes())
+        else "",
         days=_count_from_address(query.get("days", ""), MAX_DAYS),
         people=_count_from_address(query.get("people", ""), MAX_PEOPLE),
     )
@@ -369,7 +373,10 @@ def _answer_address(
             thing=asked.thing,
             on=asked.on,
             amount=asked.amount if with_sum else None,
-            currency=asked.currency if with_sum else "",
+            currency=asked.currency
+            if with_sum
+            or (asked.about is About.CURRENCY and asked.currency != world.currency(asked)[0])
+            else "",
         )
     city = world.city(asked)
     return page_url(
@@ -471,6 +478,12 @@ def ask_view(request: HttpRequest, *, latest_gateway_factory: LatestGatewayFacto
         context["gap"] = _gap(request, asked, world, gateway_factory=latest_gateway_factory)
     elif asked.about is About.TERMINAL:
         context["answer"] = terminal_answer()
+    elif asked.about is About.CITIES and place is not None:
+        near = [one for one in world.cities.values() if one.city.country.iso2 == asked.country]
+        prices = prices_by_city(near, as_of=world.as_of)
+        context["answer"] = cities_answer(
+            place.country_name, {one: prices[one.token] for one in near}
+        )
     elif url and place is not None and facts is not None:
         context["answer"] = _answer(
             request,

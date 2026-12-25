@@ -12,7 +12,7 @@ from django.utils.text import capfirst
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
-from apps.common.country_text import country_in_sentence, in_place
+from apps.common.country_text import country_in_sentence, in_place, place_label
 from apps.common.number_text import bare_amount, plain_amount
 from apps.common.rate_sources import rate_sources_text
 from apps.countries.models import Currency
@@ -74,8 +74,8 @@ def _note(check: PriceCheck, city: PricedCity) -> str:
     price, item = check.price, check.item
     if price is None:
         return _(
-            "We have no checked price for %(one)s %(name)s, so we do not guess. You can still "
-            "see what other things cost there below."
+            "We have no checked price for %(one)s %(name)s, so we do not guess. Below you can see "
+            "what we do know."
         ) % {"one": item.one, "name": in_place(city.city.name)}
     amounts = f"{price_amounts_text(price)} {price.currency_code}"
     this = _("This one") if check.count == 1 else _("Each of these")
@@ -165,6 +165,41 @@ def build_item_choices(
         }
         for item in CHECK_ITEMS
     ]
+
+
+def build_elsewhere(
+    prices: Mapping[str, TypicalPriceContext],
+    cities: Mapping[str, PricedCity],
+    *,
+    money: Currency,
+    units_per_money: Mapping[str, Decimal],
+) -> list[dict[str, object]]:
+    """The same thing in other cities, in the money of the price tag where a rate is known."""
+
+    rows = []
+    for token, price in prices.items():
+        city = cities[token]
+        code = city.currency.code
+        about = ""
+        if code != money.code and (rate := units_per_money.get(code)):
+            low, high = price_ends(price)
+            worth = MoneyRange(low / rate, high / rate)
+            about = range_text(worth, money.code, minor_units=money.minor_units)
+        rows.append(
+            {
+                # An average of the whole country is never shown as the price of its main city.
+                "place": place_label(city.city.name, city.city.country.name)
+                if price.city_slug or price.city
+                else city.city.country.name,
+                "label": price.label,
+                "text": f"{price_amounts_text(price)} {code}",
+                "about": about,
+                "source_name": price.source_name,
+                "source_url": price.source_url,
+                "observed": date_format(price.observed_at, "SHORT_DATE_FORMAT"),
+            }
+        )
+    return rows
 
 
 def build_price_board(prices: Iterable[TypicalPriceContext]) -> tuple[dict[str, object], ...]:

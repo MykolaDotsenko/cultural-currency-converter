@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cultural Currency Converter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 12:06+0000\n"
+"POT-Creation-Date: 2026-12-25 14:23+0000\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1548,6 +1548,14 @@ msgid "No day off right now"
 msgstr "Зараз без святкових вихідних"
 
 #, python-format
+msgid ""
+"Prices there are in %(code)s. We have found no source that says shops take "
+"%(other)s, so do not count on it."
+msgstr ""
+"Ціни там у %(code)s. Ми не знайшли джерела, яке підтверджує, що крамниці "
+"беруть %(other)s, тож не розраховуйте на це."
+
+#, python-format
 msgid "%(amount)s %(code)s is about %(plain_amount)s %(code_2)s."
 msgstr "%(amount)s %(code)s — це приблизно %(plain_amount)s %(code_2)s."
 
@@ -1572,6 +1580,27 @@ msgstr ""
 #, python-format
 msgid "%(name)s has no guide here yet, so this is about %(place)s."
 msgstr "%(name)s: окремого гіда ще немає, тому це відповідь для %(place)s."
+
+msgid "no price of its own"
+msgstr "власної ціни немає"
+
+msgid "Compare a day in two cities"
+msgstr "Порівняти день у двох містах"
+
+#, python-format
+msgid "Which city %(place)s costs less?"
+msgstr "Яке місто %(place)s дешевше?"
+
+msgid "We cannot name one yet."
+msgstr "Поки що не можемо його назвати."
+
+msgid "We have checked only one city there."
+msgstr "Там ми перевірили лише одне місто."
+
+msgid ""
+"We have checked different things in each city, so a ranking would be a guess."
+msgstr ""
+"У кожному місті ми перевірили різні речі, тож порядок був би здогадкою."
 
 msgid "We do not answer questions about safety."
 msgstr "Ми не відповідаємо на запитання про безпеку."
@@ -3120,11 +3149,11 @@ msgstr "у країні загалом (%(country_in_sentence)s)"
 
 #, python-format
 msgid ""
-"We have no checked price for %(one)s %(name)s, so we do not guess. You can "
-"still see what other things cost there below."
+"We have no checked price for %(one)s %(name)s, so we do not guess. Below you "
+"can see what we do know."
 msgstr ""
 "Перевіреної ціни в нас немає: %(one)s %(name)s. Тож ми не вгадуємо. Нижче "
-"видно, скільки там коштує інше."
+"видно, що ми знаємо."
 
 msgid "This one"
 msgstr "Ця ціна"
@@ -4230,6 +4259,9 @@ msgstr "Триває"
 msgid "Finished"
 msgstr "Завершилася"
 
+msgid "Enter a valid date."
+msgstr "Введіть правильну дату."
+
 msgid "Add a trip start date before setting an end date."
 msgstr "Перш ніж вказати дату завершення, додайте дату початку подорожі."
 
@@ -4532,6 +4564,10 @@ msgstr "Ми показуємо лише ціни, які перевірили, 
 msgid "No place chosen"
 msgstr "Місце не вибрано"
 
+msgid ""
+"This trip context is no longer valid. Run the conversion again before saving."
+msgstr "Цей розрахунок уже застарів. Порахуйте ще раз і збережіть."
+
 msgid "The saved trip details are invalid."
 msgstr "Збережені дані подорожі неправильні."
 
@@ -4539,8 +4575,21 @@ msgstr "Збережені дані подорожі неправильні."
 msgid "Could not save this trip: %(exc)s"
 msgstr "Не вдалося зберегти подорож. %(exc)s"
 
+msgid ""
+"The saved destination metadata is no longer available. Run the conversion "
+"again."
+msgstr "Даних про це місце вже немає. Порахуйте ще раз."
+
+msgid ""
+"Saved trips are temporarily unavailable. Your conversion was not changed."
+msgstr "Збереження подорожей тимчасово не працює. Ваш розрахунок не змінився."
+
 msgid "Trip saved to your account."
 msgstr "Подорож збережено у вашому акаунті."
+
+#, python-format
+msgid "%(name)s budget"
+msgstr "Бюджет: %(name)s"
 
 #, python-format
 msgid "Could not save this budget: %(exc)s"
@@ -7276,6 +7325,20 @@ msgstr ""
 msgid "Double room: %(detail)s"
 msgstr "Двомісний номер: %(detail)s"
 
+msgid "Save this trip"
+msgstr "Зберегти цю подорож"
+
+#, python-format
+msgid ""
+"We keep %(amount)s for %(stay)s %(in_city)s and today’s rate. Later you can "
+"check what has changed."
+msgstr ""
+"Збережемо сьогоднішній курс і ваші числа: %(amount)s, %(stay)s %(in_city)s. "
+"Згодом зможете перевірити, що змінилося."
+
+msgid "First day of the trip"
+msgstr "Перший день подорожі"
+
 msgid "The levels for this stay"
 msgstr "Рівні для цієї поїздки"
 
@@ -9629,6 +9692,18 @@ msgstr ""
 msgid "Reference rate of %(date)s, %(source)s."
 msgstr "Довідковий курс за %(date)s, %(source)s."
 
+msgid "What it costs in other places"
+msgstr "Скільки це коштує в інших місцях"
+
+#, python-format
+msgid ""
+"Every city has its own prices, so this is a yardstick and not a price for "
+"%(city)s."
+msgstr "У кожному місті свої ціни. Це орієнтир, а не ціна для %(city)s."
+
+msgid "What we know here"
+msgstr "Що ми тут знаємо"
+
 msgid "Take a photo of a price or type it."
 msgstr "Сфотографуйте ціну або введіть її."
 
@@ -9657,8 +9732,12 @@ msgstr "Ціна, яку ви бачите"
 msgid "What is it for?"
 msgstr "За що ця ціна?"
 
-msgid "no price yet"
-msgstr "ціни ще немає"
+#, python-format
+msgid "%(number)s thing without a checked price here"
+msgid_plural "%(number)s things without a checked price here"
+msgstr[0] "Ще %(number)s річ без перевіреної ціни тут "
+msgstr[1] " Ще %(number)s речі без перевіреної ціни тут "
+msgstr[2] " Ще %(number)s речей без перевіреної ціни тут"
 
 #, python-format
 msgid "All the prices we checked in %(city_name)s"

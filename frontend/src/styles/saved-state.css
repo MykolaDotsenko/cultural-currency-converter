@@ -601,6 +601,7 @@ button.qa-saved-row__text-action {
   border: 1px solid var(--qa-hairline);
   border-radius: var(--radius-xl);
   background: var(--color-surface);
+  overflow-wrap: anywhere;
 }
 
 [data-local-saved-state-page]:not(
@@ -622,7 +623,8 @@ button.qa-saved-row__text-action {
 
 .qa-saved-welcome__copy {
   align-self: center;
-  padding: clamp(1.25rem, 4vw, 3rem);
+  min-inline-size: 0;
+  padding: min(clamp(1.25rem, 4vw, 3rem), 8vw);
 }
 
 .qa-shell .qa-saved-welcome__copy :is(h1, h2) {

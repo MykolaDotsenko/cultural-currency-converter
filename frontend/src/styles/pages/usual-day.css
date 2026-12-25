@@ -309,3 +309,24 @@
     border: 1px solid CanvasText;
   }
 }
+
+/* With very large text three columns do not fit a phone, so each part of the day gets a block. */
+.qa-day__result {
+  container-type: inline-size;
+}
+
+@container (max-width: 14rem) {
+  .qa-day__lines :is(tbody, tr, th, td) {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+
+  .qa-day__lines thead {
+    display: none;
+  }
+
+  .qa-day__lines tbody th {
+    padding-block-end: 0;
+    border-block-end: 0;
+  }
+}

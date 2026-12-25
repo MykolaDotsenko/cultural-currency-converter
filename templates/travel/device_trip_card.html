@@ -7,7 +7,7 @@
     <div class="qa-device-trip__body">
       <p class="qa-foundation-kicker">{{ card.when }}</p>
       <h3 id="device-trip-{{ card.id }}">{{ card.title }}</h3>
-      <p class="qa-device-trip__place">{{ card.place|local_name }}</p>
+      <p class="qa-device-trip__place">{{ card.place|local_name }}{% if card.stay %} · {{ card.stay }}{% endif %}</p>
       {% if card.exact %}
         <p class="qa-device-trip__sum">{{ card.saved }}</p>
         <p class="qa-saved-row__meta">{% translate "Same currency at home and there, so there is nothing to exchange." %}</p>
@@ -48,6 +48,11 @@
                   type="button"
                   data-device-trip-check
                   aria-describedby="device-trip-{{ card.id }}">{% translate "Check the rate now" %}</button>
+        {% endif %}
+        {% if card.enough_url %}
+          <a class="qa-secondary-button"
+             href="{{ card.enough_url }}"
+             aria-describedby="device-trip-{{ card.id }}">{% translate "Is it enough?" %}</a>
         {% endif %}
         <a class="qa-secondary-button"
            href="{{ card.convert_url }}"

@@ -82,6 +82,44 @@
           </p>
         </section>
       {% endif %}
+      {% if check.standing == "no_price" %}
+        {% if elsewhere %}
+          <section class="qa-price-check__elsewhere"
+                   aria-labelledby="price-elsewhere-title">
+            <h2 id="price-elsewhere-title"
+                class="qa-day__heading">{% translate "What it costs in other places" %}</h2>
+            <ul>
+              {% for row in elsewhere %}
+                <li>
+                  <span>
+                    {{ row.place|local_name }}
+                    <small>{{ row.label }}</small>
+                  </span>
+                  <span>
+                    {{ row.about|default:row.text }}
+                    {% if row.about %}<small>{{ row.text }}</small>{% endif %}
+                  </span>
+                  <small><a href="{{ row.source_url }}">{{ row.source_name }}</a>, {{ row.observed }}</small>
+                </li>
+              {% endfor %}
+            </ul>
+            <p class="qa-field__message">
+              {% blocktranslate trimmed with city=check.city|of_place %}
+                Every city has its own prices, so this is a yardstick and not a price for {{ city }}.
+              {% endblocktranslate %}
+            </p>
+          </section>
+        {% endif %}
+        {% if price_groups %}
+          <section class="qa-price-check__board" aria-labelledby="price-known-title">
+            <h2 id="price-known-title"
+                class="qa-day__heading">{% translate "What we know here" %}</h2>
+            <div class="qa-day__sources">
+              {% include "components/culture/price_list.html" with groups=price_groups %}
+            </div>
+          </section>
+        {% endif %}
+      {% endif %}
     {% else %}
       <header class="qa-day__intro">
         <h1>{% translate "Is this a usual price?" %}</h1>
@@ -180,22 +218,31 @@
               </label>
             {% endfor %}
           </div>
-          <fieldset class="qa-price-check__items">
+          <fieldset id="price-check-items" class="qa-price-check__items">
             <legend class="qa-day__heading">{% translate "What is it for?" %}</legend>
-            <div>
-              {% for item in items %}
-                <button id="item-{{ item.key }}"
-                        type="submit"
-                        name="item"
-                        value="{{ item.key }}"
-                        aria-pressed="{{ item.is_chosen|yesno:'true,false' }}">
-                  {{ item.name }}
-                  {% if not item.has_price %}
-                    <small>{% translate "no price yet" %}</small>
-                  {% endif %}
-                </button>
-              {% endfor %}
-            </div>
+            {% if items %}
+              <div>
+                {% for item in items %}
+                  {% include "components/exchange/price_item_button.html" %}
+                {% endfor %}
+              </div>
+            {% endif %}
+            {% if missing_items %}
+              <details {% if missing_is_chosen or not items %}open{% endif %}>
+                <summary>
+                  {% blocktranslate trimmed count number=missing_items|length %}
+                    {{ number }} thing without a checked price here
+                  {% plural %}
+                    {{ number }} things without a checked price here
+                  {% endblocktranslate %}
+                </summary>
+                <div>
+                  {% for item in missing_items %}
+                    {% include "components/exchange/price_item_button.html" %}
+                  {% endfor %}
+                </div>
+              </details>
+            {% endif %}
           </fieldset>
         </form>
         {% if photo_form %}
@@ -209,7 +256,7 @@
           {% include "components/share_actions.html" with share_title=_("Is this a usual price?") share_text=check.word %}
         </div>
       {% endif %}
-      {% if price_groups %}
+      {% if price_groups and check.standing != "no_price" %}
         {% if check %}
           <details class="qa-tool-panel">
             <summary class="qa-tool-panel__toggle">

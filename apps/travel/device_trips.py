@@ -41,6 +41,9 @@ class DeviceTrip:
     start_date: date | None
     end_date: date | None
     snapshot: TrustedBudgetContextSnapshot
+    # Zero when the trip was kept without a length.
+    days: int = 0
+    people: int = 1
 
 
 def build_device_trip_token(
@@ -49,6 +52,8 @@ def build_device_trip_token(
     title: str,
     start_date: date | None,
     end_date: date | None,
+    days: int = 0,
+    people: int = 1,
 ) -> tuple[UUID, str]:
     """Sign a trip for the browser. The offered snapshot must still be fresh at this moment."""
 
@@ -68,6 +73,8 @@ def build_device_trip_token(
             "title": title,
             "start": start_date.isoformat() if start_date else None,
             "end": end_date.isoformat() if end_date else None,
+            "days": days,
+            "people": people,
         },
         salt=_TOKEN_SALT,
         compress=True,
@@ -94,6 +101,9 @@ def load_device_trip_token(token: Any) -> DeviceTrip:
             snapshot=load_budget_context_snapshot_token(
                 payload["context"], max_age=_KEPT_SNAPSHOT_MAX_AGE
             ),
+            # Trips kept by an older version hold neither.
+            days=int(payload.get("days", 0)),
+            people=int(payload.get("people", 1)),
         )
     except (signing.BadSignature, BudgetContextTokenError, KeyError, TypeError, ValueError) as exc:
         raise DeviceTripTokenError("The trip cannot be read.") from exc

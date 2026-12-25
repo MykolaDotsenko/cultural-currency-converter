@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import timedelta
 from decimal import Decimal
 from typing import Any
 from uuid import uuid4
@@ -23,10 +24,21 @@ class SavedScenarioPlanningForm(forms.Form):
         widget=forms.DateInput(attrs={"type": "date", "class": "qa-text-input"}),
     )
 
+    # Known only when the trip comes from a page that asked for them.
+    stay_days = forms.IntegerField(required=False, min_value=1, max_value=365)
+    travelers = forms.IntegerField(required=False, min_value=1, max_value=20)
+
     def clean(self) -> dict[str, Any]:
         cleaned = super().clean() or {}
         start = cleaned.get("travel_start_date")
         end = cleaned.get("travel_end_date")
+        stay = cleaned.get("stay_days")
+        if start is not None and end is None and stay:
+            try:
+                end = cleaned["travel_end_date"] = start + timedelta(days=stay - 1)
+            except OverflowError:
+                self.add_error("travel_start_date", _("Enter a valid date."))
+        cleaned["travelers"] = cleaned.get("travelers") or 1
 
         if end is not None and start is None:
             self.add_error(

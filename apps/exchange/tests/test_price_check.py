@@ -173,6 +173,61 @@ def test_a_missing_price_is_said_and_nothing_is_guessed(page):  # noqa: F811
     response, text = page("price_check", there="JP", amount="500", home="EUR", item="night")
     assert response.context["check"]["standing"] == "no_price"
     assert "We have no checked price for a hotel night in Tokyo, so we do not guess." in text
+    # What is known there stands open under the answer, not behind a click.
+    assert "What we know here" in text
+    assert "All the prices we checked" not in text
+    assert response.context["elsewhere"] == []
+
+
+def test_a_missing_price_gets_a_yardstick_from_other_cities(page):  # noqa: F811
+    page("price_check")
+    TypicalPrice.objects.filter(country__iso2="JP", category="casual_meal").delete()
+    response, text = page("price_check", there="JP", amount="2500", home="EUR", item="meal")
+
+    assert response.context["check"]["standing"] == "no_price"
+    rows = response.context["elsewhere"]
+    assert [row["place"] for row in rows] == ["Helsinki, Finland", "Warsaw, Poland"]
+    assert rows[0]["about"].endswith(" JPY")
+    assert rows[0]["text"].endswith(" EUR")
+    assert "so this is a yardstick and not a price for Tokyo." in text
+
+
+def test_a_national_yardstick_is_named_after_its_country(page):  # noqa: F811
+    page("price_check")
+    TypicalPrice.objects.filter(country__iso2="JP", category="casual_meal").delete()
+    TypicalPrice.objects.filter(country__iso2="FI", category="casual_meal").update(
+        city_ref=None, city=""
+    )
+    response, _ = page("price_check", there="JP", amount="2500", home="EUR", item="meal")
+    assert response.context["elsewhere"][0]["place"] == "Finland"
+
+
+def test_a_yardstick_without_a_rate_stays_in_its_own_money(page):  # noqa: F811
+    page("price_check")
+    TypicalPrice.objects.filter(country__iso2="JP", category="casual_meal").delete()
+    response, _ = page(
+        "price_check", failing="EUR", there="JP", amount="2500", home="EUR", item="meal"
+    )
+    assert response.context["elsewhere"][0]["about"] == ""
+
+
+def test_another_museum_is_no_yardstick(page):  # noqa: F811
+    response, _ = page("price_check", there="JP", amount="2500", home="EUR", item="museum")
+    assert response.context["elsewhere"] == []
+
+
+def test_known_things_come_first_and_the_rest_is_one_line(page):  # noqa: F811
+    response, text = page("price_check", there="JP")
+    known = {item["key"] for item in response.context["items"]}
+    missing = {item["key"] for item in response.context["missing_items"]}
+    assert "meal" in known
+    assert "night" in missing
+    assert not known & missing
+    assert f"{len(missing)} things without a checked price here" in text
+    assert not response.context["missing_is_chosen"]
+    # The chosen thing is never hidden.
+    chosen, _ = page("price_check", there="JP", amount="500", home="EUR", item="night")
+    assert chosen.context["missing_is_chosen"]
 
 
 def test_a_national_price_is_labelled_as_one(page):  # noqa: F811

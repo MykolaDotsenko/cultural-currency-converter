@@ -261,7 +261,7 @@ The private cache is local to the browser/device, capped by UI metadata and remo
 
 Caching is an optimization, coordination and resilience mechanism, not a second semantic truth source.
 
-Local/test execution defaults to Django's process-local memory cache. Preview and production require a shared Redis-compatible cache through `CACHE_URL` so FX cache entries and short-lived AI cooldown/lock state are coherent across application instances.
+Local/test execution defaults to Django's process-local memory cache. Preview and production require a shared Redis-compatible cache through `CACHE_URL` so FX cache entries and short-lived AI cooldown/lock state are coherent across application instances. The newest rates that were read are also kept in PostgreSQL (`apps/exchange/last_rates.py`, ADR-047), because the cache is empty after a release or after the server has slept.
 
 Cache keys should include the identity needed to distinguish financial meaning: pair, date/mode and other relevant provider semantics. Deployment namespaces are separated with environment-specific key prefixes.
 

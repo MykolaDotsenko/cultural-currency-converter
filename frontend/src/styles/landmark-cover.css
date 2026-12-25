@@ -25,6 +25,8 @@
   gap: 0.25rem;
   align-items: end;
   justify-content: space-between;
+  overflow-wrap: anywhere;
+  hyphens: auto;
   font-size: 0.75rem;
   line-height: 1.4;
 }
@@ -38,7 +40,6 @@
 }
 
 .qa-landmark-cover__name {
-  overflow-wrap: anywhere;
   font-size: 0.82rem;
   font-weight: 650;
 }
