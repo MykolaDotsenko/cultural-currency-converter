@@ -583,6 +583,32 @@ The product owner asked for the whole product in Ukrainian.
 
 **Revisit when:** people ask for days the service does not have, and a source with clear terms has them.
 
+## ADR-042 — Rates are checked against the real service, and the reader's day is today
+
+**Status:** accepted, 25 December 2026.
+
+**Context:** the tests used an invented rate provider that was tidier than the real one. We compared our answers with the real service, with the daily file of the European Central Bank since 1999 (144 128 values, 22 currencies), with the National Bank of Ukraine and with our yearly averages.
+
+**What we found:**
+
+- Charts of five and ten years never opened. The service dates a week or a month by its first day, which lies before the range, and repeats one row. We refused both. A chart of one year failed when it began on a day without a rate, and could run out of time: the list of sources made a year 2 MB instead of 23 KB, and in our measurement its first byte came after 4.6 seconds, while our limit is three.
+- The Portuguese escudo of 1986 was half of the true rate, because one bank reported another unit.
+- A question for today asked before the banks publish got yesterday's rate, and we kept that answer for a year.
+- The daily rates themselves agree: the median difference from the ECB is 0.07 to 0.23 percent for each currency.
+
+**Decision:**
+
+- Rows before the range and exact repeats are left out. Two different numbers for one day are still an error. A series never asks for its sources; a single rate does.
+- The test provider returns rows of the same shape as the real one and goes through the same parser.
+- The escudo of 1986 comes from the Bundesbank alone. A pair the Bundesbank does not have gets no rate for that year.
+- "Today" follows the time zone of the device. The cookie holds only the name of the zone, such as `Europe/Kyiv`.
+
+**What this costs:** a chart names the service and not each bank. The first page of a new visitor is made in UTC, and a script corrects the end of its calendar. The franc before 1960 is the old franc, so a chart across 1 January 1960 shows a step of one hundred.
+
+**Rejected:** asking for the time zone in a form; guessing it from the address of the visitor.
+
+**Revisit when:** the service corrects the escudo, or offers short attribution for a series.
+
 ## Adding/changing a decision
 
 Create or update an ADR when a change affects a durable project-wide choice.

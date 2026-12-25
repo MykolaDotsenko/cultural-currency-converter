@@ -60,3 +60,13 @@ def shorten_rate(value: Decimal) -> str:
     places = max(0, 5 - value.adjusted())
     text = format(round(value, places), "f")
     return _local_point(text.rstrip("0").rstrip(".") if "." in text else text)
+
+
+def lost_in_rounding(given: Decimal, result: Decimal) -> str:
+    """The smallest coin when a real sum rounds to nothing, for example "0.01"; else ""."""
+
+    if result or not given:
+        return ""
+    exponent = result.as_tuple().exponent
+    places = -exponent if isinstance(exponent, int) else 0
+    return group_thousands(format(Decimal(1).scaleb(-places), "f"))

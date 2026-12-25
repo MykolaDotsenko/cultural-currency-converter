@@ -124,15 +124,21 @@ document.addEventListener("htmx:afterSwap", (event) => {
 
 document.addEventListener("htmx:responseError", (event) => {
   const trigger = explanationTrigger(event.target);
-  if (trigger) showClientFailure(trigger);
+  if (!trigger) return;
+  event.preventDefault();
+  showClientFailure(trigger);
 });
 
 document.addEventListener("htmx:sendError", (event) => {
   const trigger = explanationTrigger(event.target);
-  if (trigger) showClientFailure(trigger);
+  if (!trigger) return;
+  event.preventDefault();
+  showClientFailure(trigger);
 });
 
 document.addEventListener("htmx:timeout", (event) => {
   const trigger = explanationTrigger(event.target);
-  if (trigger) showClientFailure(trigger);
+  if (!trigger) return;
+  event.preventDefault();
+  showClientFailure(trigger);
 });

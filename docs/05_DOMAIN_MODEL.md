@@ -516,7 +516,9 @@ Examples of durable invariants:
 - synthetic exact same-currency identity quotes may bridge at most one calendar-day local/UTC rollover because they are not provider observations;
 - cached/provider retrieval timestamps beyond bounded clock skew are rejected rather than treated as fresh;
 - latest/reference observations stay within the accepted window for their publication frequency;
-- user-facing future-date validation uses the configured application-local calendar date rather than a UTC rollover;
+- "today" is the day of the reader: a script writes the device's IANA zone into the `time-zone` cookie and `apps/common/device_time.py` activates it for the request. Without the cookie, in the public API and in our own counts the day is UTC;
+- a date is in the future only when it lies after both the reader's day and the UTC day, because in America the rate of the next UTC day is already out in the evening;
+- the rate of a day that has just passed stays in the cache for an hour, and for a year only after the allowed gap is over;
 - current context is not silently backdated;
 - user-owned data is ownership scoped;
 - account recent history requires explicit opt-in;

@@ -198,9 +198,9 @@ def test_rate_series_component_exposes_chart_state_and_optional_query_context():
     }
     assert "rate" not in parse_qs(replay.query)
     assert [item["label"] for item in component["timeline_landmarks"]] == [
-        "First day · Lowest",
+        "Start · Lowest",
         "Chosen date · Highest",
-        "Last day",
+        "End",
     ]
     assert [item["rate"] for item in component["timeline_landmarks"]] == [
         "150",
@@ -209,7 +209,10 @@ def test_rate_series_component_exposes_chart_state_and_optional_query_context():
     ]
     assert component["timeline_landmarks"][1]["selected"] is True
     assert component["chart_payload"]["selectedIndex"] == 1
-    assert component["selected_point"]["rate"] == "170.5"
+    # The average of a week is not the rate of one day.
+    assert component["selected_point"] is None
+    assert component["daily"] is False
+    assert component["points"][1]["date_label"] == "Week of 1 Jan 2025"
     assert component["minimum"]["rate"] == "150"
     assert component["maximum"]["rate"] == "170.5"
     assert component["last_point"]["rate"] == "160"
@@ -254,6 +257,34 @@ def test_rate_series_component_handles_empty_series_without_inventing_values():
     assert component["providers"] == "Source not named"
     assert component["chart_payload"]["selectedIndex"] is None
     assert component["summary"] == "No rates were published in this range."
+
+
+@pytest.mark.parametrize(
+    ("grouping", "day", "expected"),
+    [
+        (RateSeriesGrouping.DAILY, date(2026, 6, 1), date(2026, 6, 1)),
+        (RateSeriesGrouping.DAILY, date(2026, 6, 3), None),
+        (RateSeriesGrouping.WEEK, date(2026, 6, 7), date(2026, 6, 1)),
+        (RateSeriesGrouping.WEEK, date(2026, 6, 8), None),
+        (RateSeriesGrouping.MONTH, date(2026, 6, 30), date(2026, 6, 1)),
+        (RateSeriesGrouping.MONTH, date(2025, 6, 30), None),
+    ],
+)
+def test_a_day_belongs_to_its_own_week_or_month(grouping, day, expected):
+    series = RateSeries(
+        base_currency="EUR",
+        quote_currency="JPY",
+        start_date=date(2025, 1, 1),
+        end_date=date(2026, 12, 1),
+        grouping=grouping,
+        points=(RateSeriesPoint(date(2026, 6, 1), Decimal("170"), ()),),
+        fetched_at=NOW,
+        provider_policy=DEFAULT_SOURCE_POLICY,
+    )
+
+    point = series.point_covering(day)
+
+    assert (point.observation_date if point else None) == expected
 
 
 @pytest.mark.parametrize(

@@ -245,6 +245,10 @@ Object storage makes media bytes durable across application deploys, but durabil
 
 The root-scoped service worker is an availability shell, not a second application datastore. Navigation requests are always network-first; ordinary private/account/scenario HTML is never inserted into Cache Storage merely because it was viewed. If navigation fails, the worker returns either one explicitly saved private trip snapshot for that exact saved-scenario route or the generic public offline shell.
 
+The name of the public cache comes from the content of the build and of the offline pages (`apps/common/pwa.py`). A new release therefore drops the files of the previous one. A page that was open during the release may ask for a file that is gone; it then offers to reload (`frontend/src/behaviors/failures.ts`).
+
+Every answer of the application carries `X-Request-ID`. An htmx answer without it comes from the hosting, for example while the server wakes up, and is never put into a page.
+
 Only public same-origin build/PWA assets use automatic runtime caching. Private trip snapshots use a separate cache namespace and can be written only by the saved-scenario UI after the authenticated user chooses **Save trip for offline**. The service worker has no code path that writes private snapshots itself. Each snapshot is rendered from the canonical `OfflineDestinationPack` contract, carries `private, no-store` HTTP semantics on the server, contains no executable script and stores its version/revision/generation timestamp in explicit browser metadata.
 
 `apps/travel/offline_snapshot.py` derives a deterministic revision from the saved scenario, budget items, immutable FX observations and confirmed spend. Online scenario detail compares that revision with device metadata: a changed spend/re-check/planning state marks the offline copy out of date and changes the explicit action to **Refresh offline copy**. A time-based 24-hour reminder is additional conservative lifecycle guidance, not a claim that reviewed context or FX became invalid at exactly that threshold. Offline rendering always says stored/offline snapshot, never live/current.

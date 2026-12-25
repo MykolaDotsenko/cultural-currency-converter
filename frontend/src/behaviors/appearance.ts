@@ -1,5 +1,6 @@
 /** Light, dark, or whatever the device uses. The server reads the same cookie on the next page. */
-const YEAR_IN_SECONDS = 31_536_000;
+import { rememberInBrowser } from "./browser-cookie";
+
 const PAGE_COLOURS = { light: "#f5f2eb", dark: "#111513" } as const;
 
 type Theme = keyof typeof PAGE_COLOURS;
@@ -38,9 +39,7 @@ function choose(event: SubmitEvent): void {
   event.preventDefault();
 
   const theme = isTheme(button.value) ? button.value : "";
-  const secure = window.location.protocol === "https:" ? "; Secure" : "";
-  // biome-ignore lint/suspicious/noDocumentCookie: Cookie Store is missing in some supported browsers.
-  document.cookie = `theme=${theme}; Path=/; SameSite=Lax; Max-Age=${theme ? YEAR_IN_SECONDS : 0}${secure}`;
+  rememberInBrowser("theme", theme);
 
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (calm || !document.startViewTransition) show(theme);

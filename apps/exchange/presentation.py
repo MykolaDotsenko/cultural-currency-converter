@@ -13,7 +13,7 @@ from django.utils.translation import gettext as _
 
 from apps.common.data_text import local_text
 from apps.common.dates import moment_text
-from apps.common.number_text import group_thousands, shorten_rate
+from apps.common.number_text import group_thousands, lost_in_rounding, shorten_rate
 from apps.countries.scene_presentation import (
     build_country_scene_map,
     country_scene_component,
@@ -227,6 +227,9 @@ def build_result_component(
     fetched_at = None if same_currency else moment_text(result.quote.fetched_at)
     input_text = _grouped_money_text(result.input_amount, minor_units=base_minor_units)
     output_text = _grouped_money_text(result.output_amount, minor_units=quote_minor_units)
+    smallest = lost_in_rounding(result.input_amount, result.output_amount)
+    if smallest:
+        output_text = f"< {smallest}"
     exact_rate = _decimal_text(result.quote.rate)
     rate_text = shorten_rate(result.quote.rate)
 
@@ -314,6 +317,7 @@ def build_result_component(
         "input_amount": input_text,
         "input_currency": result.quote.base_currency,
         "output_amount": output_text,
+        "smallest_sum": smallest,
         "output_currency": result.quote.quote_currency,
         "exact": same_currency,
         "stale": result.stale,
@@ -514,14 +518,21 @@ def build_result_component(
             if same_currency
             else (
                 (
-                    _(
-                        "%(input_text)s %(base_currency)s is approximately %(output_text)s "
-                        "%(quote_currency)s. "
+                    (
+                        _(
+                            "%(input_text)s %(base_currency)s is less than %(output_text)s "
+                            "%(quote_currency)s. "
+                        )
+                        if smallest
+                        else _(
+                            "%(input_text)s %(base_currency)s is approximately %(output_text)s "
+                            "%(quote_currency)s. "
+                        )
                     )
                     % {
                         "input_text": input_text,
                         "base_currency": result.quote.base_currency,
-                        "output_text": output_text,
+                        "output_text": smallest or output_text,
                         "quote_currency": result.quote.quote_currency,
                     }
                 )

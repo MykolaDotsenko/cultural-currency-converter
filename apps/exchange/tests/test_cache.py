@@ -2,6 +2,7 @@ import logging
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
+from unittest.mock import patch
 
 import pytest
 from django.core.cache import cache
@@ -436,6 +437,7 @@ def make_historical_quote(
     effective_date=date(2026, 9, 18),
     policy=DEFAULT_SOURCE_POLICY,
     granularity=ObservationGranularity.DAILY,
+    fetched_at=NOW,
 ):
     return RateQuote(
         base_currency="EUR",
@@ -443,7 +445,7 @@ def make_historical_quote(
         rate=Decimal("174.5"),
         requested_date=requested_date,
         effective_date=effective_date,
-        fetched_at=NOW,
+        fetched_at=fetched_at,
         provider_policy=policy,
         provider_keys=((policy.provider_key,) if policy.provider_key else ("ecb",)),
         historical=True,
@@ -471,6 +473,29 @@ def test_historical_resolution_cache_hit_skips_provider():
 
     assert result == historical
     assert provider.calls == 0
+
+
+@pytest.mark.parametrize(
+    ("fetched", "kept_for"),
+    [
+        (datetime(2026, 9, 20, 6, tzinfo=UTC), 60 * 60),
+        (datetime(2026, 9, 22, 6, tzinfo=UTC), 60 * 60),
+        (datetime(2026, 12, 1, 6, tzinfo=UTC), 365 * 24 * 60 * 60),
+    ],
+)
+def test_the_rate_of_a_day_that_has_just_passed_is_asked_for_again(fetched, kept_for):
+    """In the morning the newest rate is yesterday's. That answer must not stay for a year."""
+
+    quote = make_historical_quote(
+        requested_date=date(2026, 9, 20), effective_date=date(2026, 9, 18), fetched_at=fetched
+    )
+
+    with patch("apps.exchange.cache.cache.set") as stored:
+        HistoricalQuoteGateway(FakeProvider(result=quote)).get(
+            "EUR", "JPY", date(2026, 9, 20), DEFAULT_SOURCE_POLICY
+        )
+
+    assert {call.kwargs["timeout"] for call in stored.call_args_list} == {kept_for}
 
 
 def test_historical_resolution_cache_with_wrong_requested_date_is_refetched():

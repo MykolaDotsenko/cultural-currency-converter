@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from django.conf import settings
 from django.test import SimpleTestCase
@@ -46,6 +47,20 @@ class PwaSurfaceTests(SimpleTestCase):
         assert "privateCache.put" not in source
         assert "/accounts/" not in source
         assert "/admin/" not in source
+
+    def test_another_build_gives_the_saved_copy_another_name(self) -> None:
+        def cache_name() -> str:
+            source = self.client.get(reverse("service_worker")).content.decode("utf-8")
+            return source.split('const CACHE_VERSION = "')[1].split('"')[0]
+
+        with TemporaryDirectory() as folder:
+            manifest = Path(folder) / "manifest.json"
+            with self.settings(VITE_MANIFEST_PATH=manifest):
+                manifest.write_text('{"app.ts": {"file": "assets/app-one.js"}}')
+                first = cache_name()
+                assert first == cache_name()
+                manifest.write_text('{"app.ts": {"file": "assets/app-two.js"}}')
+                assert first != cache_name()
 
     def test_offline_shell_is_generic_and_only_lists_explicit_device_snapshots(self) -> None:
         response = self.client.get(reverse("offline_shell"))

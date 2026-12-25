@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -10,6 +11,7 @@ from django.shortcuts import render
 from django.template.loader import render_to_string
 from django.templatetags.static import static
 from django.urls import reverse
+from django.utils import translation
 from django.views.decorators.http import require_GET
 
 from apps.common.language import address_in
@@ -79,6 +81,24 @@ def favicon(request: HttpRequest) -> HttpResponse:
     return response
 
 
+def _site_version() -> str:
+    """One word for the files a browser may keep: another build, another word."""
+
+    parts = [
+        Path(settings.BASE_DIR) / "templates" / "pwa" / "service_worker.js",
+        Path(settings.BASE_DIR) / "templates" / "components" / "shell" / "plain_page_style.html",
+        Path(settings.BASE_DIR) / "static" / "pwa" / "offline-shell.js",
+        Path(settings.VITE_MANIFEST_PATH),
+    ]
+    digest = hashlib.sha256()
+    for path in parts:
+        digest.update(path.read_bytes() if path.is_file() else b"")
+    for language, _name in settings.LANGUAGES:
+        with translation.override(language):
+            digest.update(render_to_string("pwa/offline.html").encode())
+    return digest.hexdigest()[:12]
+
+
 @require_GET
 def service_worker(request: HttpRequest) -> HttpResponse:
     """Serve the root-scoped service worker without routing it through static storage."""
@@ -89,6 +109,7 @@ def service_worker(request: HttpRequest) -> HttpResponse:
             "offline_url": reverse("offline_shell"),
             "ukrainian_offline_url": address_in(reverse("offline_shell"), "uk"),
             "static_url": settings.STATIC_URL,
+            "cache_version": _site_version(),
         },
         request=request,
     )

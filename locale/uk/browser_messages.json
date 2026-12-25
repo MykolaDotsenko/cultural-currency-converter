@@ -161,8 +161,8 @@
   "Change destination country or currency. Current destination: {country}, {currency} {code}.": "Змінити країну чи валюту, куди їдете. Зараз: {country}, {currency} {code}.",
   "Reading the price…": "Читаємо ціну…",
   "{quote} per {base}: {value}": "{quote} за 1 {base}: {value}",
-  "Visual chart ready. The selected exact observation is not represented by this aggregated series; use the table and summary for exact semantics.": "Графік готовий. Вибраного дня на ньому немає, бо він показує узагальнені дані. Точні значення є в таблиці й підсумку.",
-  "Visual chart ready. The selected historical observation is marked on the line; the table contains the same series data.": "Графік готовий. Вибраний день позначено на лінії, ті самі дані є в таблиці.",
+  "The chart is ready. The chosen day has no point on it. The table lists every rate.": "Графік готовий. Вибраного дня на ньому немає. Усі курси є в таблиці.",
+  "The chart is ready. The chosen day is marked on the line. The table lists every rate.": "Графік готовий. Вибраний день позначено на лінії. Усі курси є в таблиці.",
   "Visual chart is unavailable. The historical summary and data table remain available.": "Графік недоступний. Підсумок і таблиця з даними працюють.",
   "Link copied.": "Посилання скопійовано.",
   "Copy failed. Select the link below and copy it yourself.": "Не вдалося скопіювати. Виділіть посилання нижче й скопіюйте самі.",
@@ -204,5 +204,12 @@
   "That did not work. Type it.": "Не вийшло. Напишіть.",
   "Nothing was heard.": "Нічого не чути.",
   "Listening… Your browser may use its own online speech service.": "Слухаємо… Браузер може користуватися власним онлайн-сервісом розпізнавання.",
-  "The microphone could not start. You can type instead.": "Мікрофон не запустився. Можна написати."
+  "The microphone could not start. You can type instead.": "Мікрофон не запустився. Можна написати.",
+  "Reload the page": "Перезавантажити сторінку",
+  "Close": "Закрити",
+  "No connection. Nothing has changed. Try again when you are back online.": "Немає з’єднання. Нічого не змінилося. Спробуйте ще раз, коли з’явиться інтернет.",
+  "The site has a new version. Reload the page to go on.": "Сайт оновився. Щоб продовжити, перезавантажте сторінку.",
+  "That was a lot of requests. Wait a minute and try again.": "Забагато запитів. Зачекайте хвилину й спробуйте ще раз.",
+  "The site is starting up. Try again in a moment.": "Сайт запускається. Спробуйте ще раз за мить.",
+  "This did not work. Reload the page and try again.": "Не вийшло. Перезавантажте сторінку й спробуйте ще раз."
 }

@@ -1,5 +1,6 @@
 import { t } from "../messages";
 import { syncCountryScene } from "./country-scene";
+import { isOurs } from "./failures";
 
 let restoreFocusId: string | null = null;
 let focusValidationSummaryAfterSwap = false;
@@ -198,7 +199,7 @@ export function listenToConverter(): void {
       }>
     ).detail;
 
-    if (![422, 429, 502, 503].includes(detail.xhr.status)) return;
+    if (![422, 429, 502, 503].includes(detail.xhr.status) || !isOurs(detail.xhr)) return;
 
     // Validation/degraded fragments are intentionally renderable. Only converter
     // failures should mark the previous conversion as preserved; other progressive
@@ -249,17 +250,15 @@ export function listenToConverter(): void {
     restoreFocusId = null;
   });
 
-  document.addEventListener("htmx:responseError", () => {
-    revealResultAfterSwap = false;
-    tradePlacesAfterSwap = false;
-    focusValidationSummaryAfterSwap = false;
-    restoreFocusId = null;
-  });
-
-  document.addEventListener("htmx:sendError", () => {
-    revealResultAfterSwap = false;
-    tradePlacesAfterSwap = false;
-    focusValidationSummaryAfterSwap = false;
-    restoreFocusId = null;
-  });
+  for (const lost of ["htmx:responseError", "htmx:sendError"])
+    document.addEventListener(lost, () => {
+      revealResultAfterSwap = false;
+      tradePlacesAfterSwap = false;
+      focusValidationSummaryAfterSwap = false;
+      restoreFocusId = null;
+      // "Updating" must not stay on a result that will not be updated.
+      const note = document.querySelector<HTMLElement>("[data-previous-result-note]");
+      if (note && !note.hidden)
+        note.textContent = t("Previous result — the new rate could not be loaded.");
+    });
 }

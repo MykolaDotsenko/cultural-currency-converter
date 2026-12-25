@@ -1,4 +1,4 @@
-{% load country_names counts i18n money %}
+{% load country_names counts i18n money tz %}
 {% get_current_language as page_language %}
 <!DOCTYPE html>
 <html lang="{{ page_language }}"
@@ -134,7 +134,7 @@
             {% if pack.fx_reference.stale_when_saved %}
               {% translate "Marked stale when stored ·" %}
             {% endif %}
-            {% blocktranslate trimmed with fetched_at=pack.fx_reference.fetched_at|date:"SHORT_DATETIME_FORMAT" %}
+            {% blocktranslate trimmed with fetched_at=pack.fx_reference.fetched_at|utc|date:"SHORT_DATETIME_FORMAT" %}
               fetched {{ fetched_at }} UTC
             {% endblocktranslate %}
           </p>
@@ -244,7 +244,7 @@
         <p class="eyebrow">{% translate "Your trip" %}</p>
         <h2 id="scope-title">{{ pack.destination_label }}</h2>
         <p>
-          {% blocktranslate trimmed with generated_at=pack.generated_at|date:"SHORT_DATETIME_FORMAT" context_as_of=pack.context_as_of|date:"SHORT_DATE_FORMAT" %}
+          {% blocktranslate trimmed with generated_at=pack.generated_at|utc|date:"SHORT_DATETIME_FORMAT" context_as_of=pack.context_as_of|date:"SHORT_DATE_FORMAT" %}
             Made on {{ generated_at }} UTC with the prices known on {{ context_as_of }}.
           {% endblocktranslate %}
         </p>

@@ -145,16 +145,24 @@
       <p class="qa-result__input">{{ component.input_amount }} {{ component.input_currency }}</p>
       <p class="qa-result__output">
         <span class="qa-result__approximation" aria-hidden="true">
-          {% if component.exact %}={% else %}≈{% endif %}
+          {% if component.smallest_sum %}
+            &lt;
+          {% elif component.exact %}
+            =
+          {% else %}
+            ≈
+          {% endif %}
         </span>
         <span class="qa-visually-hidden">
-          {% if component.exact %}
+          {% if component.smallest_sum %}
+            {% translate "less than" %}
+          {% elif component.exact %}
             {% translate "equals" %}
           {% else %}
             {% translate "approximately" %}
           {% endif %}
         </span>
-        <span {% if component.output_amount|length > 8 %}data-sum="very-long"{% elif component.output_amount|length > 5 %}data-sum="long"{% endif %}>{{ component.output_amount }}</span>
+        <span {% if component.output_amount|length > 8 %}data-sum="very-long"{% elif component.output_amount|length > 5 %}data-sum="long"{% endif %}>{{ component.smallest_sum|default:component.output_amount }}</span>
         <span class="qa-result__currency">{{ component.output_currency }}</span>
       </p>
     </div>

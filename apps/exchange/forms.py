@@ -10,6 +10,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy, ngettext
 
 from apps.common.country_text import local_name, local_order, place_label, spelled_order
+from apps.common.device_time import last_day_with_a_rate
 from apps.common.language import page_language
 from apps.countries.models import City, Country, CountryCurrency, Currency
 from apps.culture.models import TypicalPriceCategory
@@ -412,6 +413,7 @@ class CurrentConversionForm(forms.Form):
             {
                 "class": "qa-date-input",
                 "max": timezone.localdate().isoformat(),
+                "data-latest-day": "",
             }
         )
 
@@ -452,7 +454,7 @@ class CurrentConversionForm(forms.Form):
         if rate_mode == RATE_MODE_HISTORICAL:
             if requested_date is None:
                 self.add_error("requested_date", _("Choose a historical date."))
-            elif requested_date > timezone.localdate():
+            elif requested_date > last_day_with_a_rate():
                 self.add_error("requested_date", _("Historical date cannot be in the future."))
         else:
             cleaned["requested_date"] = None
@@ -1294,7 +1296,7 @@ class HistoricalSeriesForm(forms.Form):
 
     def clean(self):
         cleaned = super().clean()
-        today = timezone.localdate()
+        today = last_day_with_a_rate()
 
         for field_name in ("base", "quote"):
             raw_value = cleaned.get(field_name)

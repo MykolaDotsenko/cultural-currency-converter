@@ -8,7 +8,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import pgettext
 
 from apps.common.dates import moment_text
-from apps.common.number_text import group_thousands, shorten_rate
+from apps.common.number_text import group_thousands, lost_in_rounding, shorten_rate
 from apps.common.rate_sources import rate_sources_text
 from apps.countries.share_picture import DEFAULT_INK, SharePicture
 from apps.exchange.domain import ObservationGranularity
@@ -53,6 +53,10 @@ def build_conversion_share_card(snapshot: ConversionShareSnapshot) -> Conversion
     output_text = f"{output_amount} {snapshot.quote_currency}"
     relation_label = pgettext("sum", "equals") if exact else pgettext("sum", "approximately")
     relation_symbol = "=" if exact else "≈"
+    smallest = lost_in_rounding(snapshot.input_amount, snapshot.output_amount)
+    if smallest:
+        output_text = f"{smallest} {snapshot.quote_currency}"
+        relation_label, relation_symbol = pgettext("sum", "less than"), "<"
     rate_line = (
         f"1 {snapshot.base_currency} = {shorten_rate(snapshot.rate)} {snapshot.quote_currency}"
     )
@@ -91,7 +95,7 @@ def build_conversion_share_card(snapshot: ConversionShareSnapshot) -> Conversion
     fetched_at_label = moment_text(snapshot.fetched_at)
     title = _("%(input_text)s → %(output_text)s · Cultural Currency Converter") % {
         "input_text": input_text,
-        "output_text": output_text,
+        "output_text": f"< {output_text}" if smallest else output_text,
     }
     description = (
         f"{input_text} {relation_label} {output_text}. {status_label}, {effective_date_label}."
@@ -118,7 +122,11 @@ def build_conversion_share_card(snapshot: ConversionShareSnapshot) -> Conversion
 def build_conversion_share_picture(card: ConversionShareCard) -> SharePicture:
     return SharePicture(
         kicker=_("Cultural Currency Converter"),
-        title=(_("%(amount)s is") if card.relation_symbol == "=" else _("%(amount)s is about"))
+        title={
+            "=": _("%(amount)s is"),
+            "<": _("%(amount)s is less than"),
+            "≈": _("%(amount)s is about"),
+        }[card.relation_symbol]
         % {"amount": card.input_text},
         figure=card.output_text,
         lines=(card.rate_line, f"{card.status_label}, {card.effective_date_label}"),

@@ -1,10 +1,11 @@
 from __future__ import annotations
 
+from datetime import UTC, datetime
+
 from django.conf import settings
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
-from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
@@ -78,7 +79,7 @@ def measurement(request: HttpRequest) -> HttpResponse:
         raise Http404("No such page.")
     asked = request.GET.get("days", "")
     days = int(asked) if asked in {str(period) for period in PERIODS} else 28
-    report = build_report(today=timezone.localdate(), days=days)
+    report = build_report(today=datetime.now(UTC).date(), days=days)
     most = max((total for _day, total in report.visits), default=0)
     step = _CHART_WIDTH / days
     bars = [

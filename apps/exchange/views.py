@@ -176,6 +176,7 @@ def historical_series(request: HttpRequest) -> HttpResponse:
         request,
         series_gateway_factory=build_historical_series_gateway,
         latest_gateway_factory=build_latest_quote_gateway,
+        historical_gateway_factory=build_historical_quote_gateway,
         get_rate_series_fn=get_rate_series,
         quote_conversion_fn=quote_conversion,
         compare_historical_to_latest_fn=compare_historical_to_latest,

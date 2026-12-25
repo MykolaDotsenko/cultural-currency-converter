@@ -667,12 +667,14 @@ class HistoricalQuoteGateway:
         *,
         max_previous_gap: timedelta = timedelta(days=7),
         physical_ttl_seconds: int = 365 * 24 * 60 * 60,
+        recent_ttl_seconds: int = 60 * 60,
     ):
         if max_previous_gap < timedelta(0):
             raise ValueError("Historical previous-observation gap cannot be negative.")
         self.provider = provider
         self.max_previous_gap = max_previous_gap
         self.physical_ttl_seconds = physical_ttl_seconds
+        self.recent_ttl_seconds = recent_ttl_seconds
 
     def get(
         self,
@@ -803,8 +805,13 @@ class HistoricalQuoteGateway:
             return None
 
     def _cache_set(self, key: str, quote: RateQuote) -> None:
+        # Central banks publish during the day and correct later. The rate of a day that has only
+        # just passed is not final, and "the nearest rate is yesterday's" must not last a year.
+        day = quote.requested_date or quote.effective_date
+        settled = quote.fetched_at.astimezone(UTC).date() - day > self.max_previous_gap
+        timeout = self.physical_ttl_seconds if settled else self.recent_ttl_seconds
         try:
-            cache.set(key, serialize_quote(quote), timeout=self.physical_ttl_seconds)
+            cache.set(key, serialize_quote(quote), timeout=timeout)
         except Exception:
             logger.warning(
                 "Historical FX cache write failed",

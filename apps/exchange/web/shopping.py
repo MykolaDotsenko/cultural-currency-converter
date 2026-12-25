@@ -396,5 +396,5 @@ def shopping_calculation_view(
     if request.user.is_authenticated and component is not None:
         # Authenticated trip names/ids must never enter a shared cache.
         patch_cache_control(response, private=True, no_store=True)
-        patch_vary_headers(response, (_("Cookie"),))
+        patch_vary_headers(response, ("Cookie",))
     return response

@@ -15,6 +15,7 @@ function showFailure(event: Event): void {
   const page = message.querySelector("a");
   if (page) page.href = link.href;
   message.hidden = false;
+  event.preventDefault();
 }
 
 /** The answer appears where the person is looking: over the converter, not far below it. */
