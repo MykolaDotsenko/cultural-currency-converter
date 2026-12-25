@@ -5909,6 +5909,7 @@ try {
       }
 
       dropCancelledRequests(consoleErrors);
+      await forgetInterruptedPhotographs(page, consoleErrors, 0);
       assert(
         consoleErrors.length === 0,
         `${surface.name}/${viewport.name}: console errors: ${consoleErrors.join(" | ")}`,
