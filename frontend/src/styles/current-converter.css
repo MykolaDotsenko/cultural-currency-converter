@@ -714,6 +714,7 @@
 }
 
 .qa-local-save-control__actions {
+  overflow-wrap: anywhere;
   display: flex;
   flex-wrap: wrap;
   gap: var(--qa-space-2);

@@ -189,6 +189,7 @@ nav.qa-price-check__items > div {
 }
 
 .qa-price-check__items summary {
+  overflow-wrap: anywhere;
   display: flex;
   gap: var(--qa-space-2);
   align-items: center;

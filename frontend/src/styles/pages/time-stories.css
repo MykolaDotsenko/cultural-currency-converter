@@ -64,6 +64,7 @@
 }
 
 .qa-story-page__form--words {
+  overflow-wrap: anywhere;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
 }
 

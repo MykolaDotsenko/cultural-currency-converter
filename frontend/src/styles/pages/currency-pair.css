@@ -144,6 +144,7 @@
 }
 
 .qa-pair__others a {
+  overflow-wrap: anywhere;
   display: flex;
   min-block-size: 2.75rem;
   align-items: center;
