@@ -752,6 +752,32 @@ The first job of a converter is to say what a sum is in other money. Ours asked 
 
 **Revisit when:** the provider limits how often we may ask, or measurements show that people do not find the full answer behind the button.
 
+## ADR-050 — A past year answers beside the sum; an exact day is a separate question
+
+**Status:** active; amends ADR-049
+
+With "Historical date" chosen, the converter showed an empty answer and a date field, and asked for a press. People had to know a day before they could look around, and most of them want to know what a time was like, not what a Tuesday was.
+
+**Decision:** choosing the past opens a slider of years beside the same sum. It starts in 2000. The answer, the name of the money, the code beside the sum and the street in the photo follow the slider at once. An exact day opens below on request and keeps its button, because a day needs a provider and a year does not.
+
+**The figures** are the yearly averages of ADR-048. `/rate/year/` sends every year of the pair in one answer, so a moving slider asks nothing and works without a connection once it is there. It never calls a provider. The panel says "Average rate of 1986", so a year is not taken for a day.
+
+**Old money** follows ADR-048: the number stays and the money changes, 100 FIM and not 100 EUR, with a link to the other reading. The way back to today returns to the present money.
+
+**Two sentences, never one number:** the rate says what the sum became at the border. "What it bought" says in today's prices what that was worth there. It appears only for the 28 countries with a price index.
+
+**What this replaces:** ADR-049 showed nothing for a past day until Convert was pressed, so that today's figure never stood beside a date in the past. That reason still holds for an exact day. For a year the figure is of that year, so there is nothing to confuse.
+
+**The page `/rates/`** keeps the wider questions. Its sums and slider now share the first screen. "Play the years" moves the slider by itself; it starts only from a press, stops at **Stop** or a touch of the form, and the figures it passes are not read aloud one by one.
+
+**Rejected:**
+
+- Daily rates under the slider. They would need a request for every step and stop in the 1970s for most pairs.
+- A slider for days. No finger can stop on one day out of 24,000.
+- Playing by itself when the page opens. Movement that nobody asked for draws the eye away from the sum.
+
+**Revisit when:** people who choose the past open the exact day more often than they move the slider.
+
 ## Adding/changing a decision
 
 Create or update an ADR when a change affects a durable project-wide choice.

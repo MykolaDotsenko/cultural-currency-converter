@@ -78,7 +78,7 @@ def _readable_unit(rate: Decimal) -> Decimal:
     return unit
 
 
-def _line(base: str, quote: str, rate: Decimal) -> str:
+def rate_line(base: str, quote: str, rate: Decimal) -> str:
     unit = _readable_unit(rate)
     # Five digits are more than anybody pays by; the full rate stands with the full answer.
     worth = (rate * unit).normalize(Context(prec=5)) if rate * unit < 10_000 else rate * unit
@@ -91,8 +91,8 @@ def _of_quote(quote: RateQuote) -> LiveRate:
         return LiveRate(code=there, note=_("Both sides use the same currency."))
     return LiveRate(
         code=there,
-        rate_line=_line(base, there, quote.rate),
-        back_line=_line(there, base, 1 / quote.rate),
+        rate_line=rate_line(base, there, quote.rate),
+        back_line=rate_line(there, base, 1 / quote.rate),
         date_line=_("Rate of %(day)s")
         % {"day": date_format(quote.effective_date, "SHORT_DATE_FORMAT")},
     )
@@ -191,21 +191,25 @@ def remember_pair(request: HttpRequest, response: HttpResponse, chosen: Mapping[
     )
 
 
+def chosen_places(
+    request: HttpRequest, *, in_use: bool = True
+) -> tuple[dict[str, str], Currency | None, Currency | None]:
+    """The two places of the form around the answer, and their money when we know it."""
+
+    chosen = {name: str(request.GET.get(name) or "").upper().strip()[:3] for name in _PAIR_FIELDS}
+    codes = chosen["source_currency"], chosen["destination_currency"]
+    known = Currency.objects.filter(code__in=set(codes))
+    found = {money.code: money for money in (known.filter(is_active=True) if in_use else known)}
+    return chosen, found.get(codes[0]), found.get(codes[1])
+
+
 @require_safe
 def live_rate_view(
     request: HttpRequest, *, build_gateway: Callable[[], LatestQuoteGateway]
 ) -> HttpResponse:
     """The newest answer for the chosen places, without the rest of the page."""
 
-    chosen = {name: str(request.GET.get(name) or "").upper().strip()[:3] for name in _PAIR_FIELDS}
-    found = {
-        currency.code: currency
-        for currency in Currency.objects.filter(
-            code__in={chosen["source_currency"], chosen["destination_currency"]}, is_active=True
-        )
-    }
-    base = found.get(chosen["source_currency"])
-    there = found.get(chosen["destination_currency"])
+    chosen, base, there = chosen_places(request)
     if base is None or there is None:
         live = LiveRate(note=_("Choose two currencies that are in use today."))
     else:

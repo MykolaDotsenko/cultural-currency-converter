@@ -4,6 +4,7 @@ import re
 from decimal import Decimal
 
 import pytest
+from django.urls import reverse
 
 from apps.culture.money_history import MONEY_COUNTRIES, load_money_history
 from apps.culture.rate_history import (
@@ -208,3 +209,18 @@ def test_the_picture_can_be_saved(client):
     picture = client.get("/rates/picture.jpg?view=times&from=US&to=UA&year=1997&amount=100")
     assert picture["Content-Type"] == "image/jpeg"
     assert client.get("/rates/picture.jpg?from=US&to=US&amount=1").status_code == 404
+
+
+@pytest.mark.django_db
+def test_a_rate_in_one_year_also_says_what_the_sum_bought(client):
+    page = client.get(
+        reverse("rates_through_time"),
+        {"view": "places", "from": "US", "to": "JP", "year": "1970", "amount": "100"},
+    ).content.decode()
+
+    assert "In 1970 ¥36" in page
+    assert "bought about as much in Japan as ¥" in page
+    assert "data-rates-play" in page
+    # The streets of both countries come along, so they change with the slider.
+    assert '"photos": {"JP"' in page
+    assert 'data-rates-country="US"' in page

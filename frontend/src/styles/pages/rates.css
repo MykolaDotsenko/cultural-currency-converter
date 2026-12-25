@@ -3,7 +3,7 @@
 .qa-rates {
   display: grid;
   max-width: 72rem;
-  gap: clamp(1.25rem, 3vw, 2.25rem);
+  gap: clamp(0.85rem, 2vw, 1.5rem);
   margin-inline: auto;
 }
 
@@ -22,12 +22,12 @@
 }
 
 .qa-rates__intro h1 {
-  font-size: min(clamp(2.1rem, 5vw, 3.6rem), 11vw);
+  font-size: min(clamp(1.9rem, 4vw, 3rem), 11vw);
   overflow-wrap: anywhere;
 }
 
 .qa-rates__intro p {
-  margin-block-start: var(--qa-space-3);
+  margin-block-start: var(--qa-space-1);
 }
 
 .qa-rates-tabs {
@@ -101,7 +101,23 @@
 }
 
 .qa-landmark-cover--rates {
-  block-size: clamp(12.5rem, 30vw, 21rem);
+  --year: min(4rem, 26cqi);
+  display: grid;
+  min-block-size: clamp(10rem, 26vw, 15rem);
+  /* The year and the country stand over the photo, and its caption never climbs into them. */
+  padding: calc(var(--year) + min(1.25rem, 6cqi) + 1.9rem) var(--qa-space-2) var(--qa-space-2);
+}
+
+.qa-landmark-cover--rates .qa-landmark-cover__image {
+  position: absolute;
+  inset: 0;
+}
+
+.qa-landmark-cover--rates .qa-landmark-cover__caption {
+  position: relative;
+  z-index: 1;
+  inset: auto;
+  align-self: end;
 }
 
 .qa-landmark-cover--rates::after {
@@ -114,6 +130,7 @@
 
 .qa-rates-plate__when {
   position: absolute;
+  z-index: 1;
   inset-block-start: min(1.25rem, 6cqi);
   inset-inline: min(1.25rem, 6cqi);
   display: grid;
@@ -123,7 +140,7 @@
 
 .qa-rates-plate__year {
   font-family: var(--font-display);
-  font-size: min(5.5rem, 30cqi);
+  font-size: min(4rem, 26cqi);
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: var(--qa-track-display);
   line-height: 1;
@@ -169,7 +186,7 @@
 
 .qa-rates-stage__swap {
   position: absolute;
-  inset-block-start: clamp(12.5rem, 30vw, 21rem);
+  inset-block-start: clamp(10rem, 26vw, 15rem);
   inset-inline-start: 50%;
   translate: -50% -50%;
 }
@@ -179,17 +196,12 @@
 }
 
 .qa-rates-chart {
-  --panel-ink: #f3ecdc;
-  --panel-soft: #b9c7bd;
-  --panel-gold: #e6c684;
   position: relative;
   isolation: isolate;
   margin: calc(-1 * var(--qa-space-4)) 0 0;
   padding: clamp(1rem, 2.6vw, 1.9rem) clamp(0.6rem, 2.6vw, 1.9rem);
   overflow: hidden;
   border-radius: 0 0 var(--radius-xl) var(--radius-xl);
-  background: linear-gradient(160deg, #1a463c, #0f2c26 70%);
-  color: var(--panel-ink);
 }
 
 .qa-engraving--rates {
@@ -227,7 +239,7 @@
   margin-block-start: var(--qa-space-3);
 }
 
-.qa-rates-svg:not(.qa-rates-svg--compact) {
+.qa-rates-svg--medium {
   display: none;
 }
 
@@ -235,6 +247,13 @@
   fill: var(--panel-soft);
   font-size: 11.5px;
   font-variant-numeric: tabular-nums;
+}
+
+/* The line may run through a figure of the scale, so the figure clears its own ground. */
+.qa-rates-svg .qa-rates-svg__scale {
+  stroke: #1a4239;
+  stroke-width: 4px;
+  paint-order: stroke;
 }
 
 .qa-rates-svg__grid {
@@ -272,97 +291,29 @@
   stroke-width: 2.5;
 }
 
-/* The thumb is 28px wide and the plot starts 14 units from the edge of its drawing, so the
-   thumb always stands under its year. */
-.qa-rates-slider {
-  --edge: 4.2424%;
-  margin-block-start: var(--qa-space-2);
-}
-
-.qa-rates-slider input {
-  display: block;
-  inline-size: calc(100% - 2 * (var(--edge) - 14px));
-  block-size: 2.75rem;
-  margin: 0;
-  margin-inline: calc(var(--edge) - 14px);
-  appearance: none;
-  background: none;
-  cursor: grab;
-}
-
-.qa-rates-slider input::-webkit-slider-runnable-track {
-  block-size: 4px;
-  border-radius: 2px;
-  background: rgb(243 236 220 / 0.35);
-}
-
-.qa-rates-slider input::-moz-range-track {
-  block-size: 4px;
-  border-radius: 2px;
-  background: rgb(243 236 220 / 0.35);
-}
-
-.qa-rates-slider input::-webkit-slider-thumb {
-  inline-size: 28px;
-  block-size: 28px;
-  margin-block-start: -12px;
-  appearance: none;
-  border: 3px solid #12332c;
-  border-radius: 50%;
-  background: var(--panel-gold);
-  box-shadow: 0 0 0 1.5px var(--panel-gold);
-}
-
-.qa-rates-slider input::-moz-range-thumb {
-  inline-size: 28px;
-  block-size: 28px;
-  box-sizing: border-box;
-  border: 3px solid #12332c;
-  border-radius: 50%;
-  background: var(--panel-gold);
-  box-shadow: 0 0 0 1.5px var(--panel-gold);
-}
-
-.qa-rates-chart :is(input, a, summary):focus-visible {
+.qa-rates-chart :is(a, summary):focus-visible {
   border-radius: var(--radius-sm);
   outline: 2px solid var(--panel-ink);
   outline-offset: 2px;
 }
 
-.qa-rates-slider p {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0 var(--qa-space-3);
-  margin: 0;
+.qa-rates-chart .qa-rates-slider {
+  --edge: 4.2424%;
 }
 
-.qa-rates-slider label {
-  color: var(--panel-soft);
+.qa-rates-slider .qa-rates-play {
+  display: block;
+  padding-inline: var(--qa-space-3);
   font-size: var(--text-body-sm);
+  font-weight: 620;
 }
 
-.qa-rates-slider output {
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-variant-numeric: lining-nums tabular-nums;
+.qa-rates-play::before {
+  content: "▸ " / "";
 }
 
-.qa-rates-slider__edge {
-  inline-size: 2.75rem;
-}
-
-.qa-rates-slider a {
-  display: grid;
-  place-content: center;
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
-  border: 1px solid rgb(243 236 220 / 0.35);
-  border-radius: 50%;
-  color: inherit;
-  font-size: 1.3rem;
-  text-decoration: none;
+.qa-rates-play[data-playing]::before {
+  content: "■ " / "";
 }
 
 .qa-rates-chart__table {
@@ -524,11 +475,32 @@
   background: var(--color-brand-soft);
 }
 
-.qa-rates-slider a:hover {
-  background: rgb(243 236 220 / 0.14);
+/* The question is said by the open tab and the plates, so a small screen starts with the answer. */
+@media (max-width: 39.99rem) {
+  .qa-rates__intro p {
+    display: none;
+  }
+
+  /* The slider comes right under the sums it moves; the line it runs along follows. */
+  .qa-rates-chart {
+    display: grid;
+  }
+
+  .qa-rates-chart__plot {
+    display: contents;
+  }
+
+  .qa-rates-chart .qa-rates-slider {
+    order: -1;
+    margin-block-start: 0;
+  }
+
+  .qa-rates-chart > figcaption {
+    margin-block-start: var(--qa-space-3);
+  }
 }
 
-@media (min-width: 40rem) and (max-width: 63.99rem) {
+@media (min-width: 40rem) {
   .qa-rates-svg.qa-rates-svg--medium {
     display: block;
   }
@@ -537,22 +509,49 @@
     display: none;
   }
 
-  .qa-rates-slider {
+  .qa-rates-chart .qa-rates-slider {
     --edge: 2.1875%;
   }
 }
 
+/* The sums stand beside the line, so a moved slider and its answer are seen together. */
 @media (min-width: 64rem) {
-  .qa-rates-svg.qa-rates-svg--wide {
-    display: block;
+  .qa-rates {
+    grid-template-columns: minmax(0, 1fr) minmax(24rem, auto);
   }
 
-  .qa-rates-svg.qa-rates-svg--compact {
-    display: none;
+  .qa-rates > :not(.qa-rates__intro, .qa-rates-tabs) {
+    grid-column: 1 / -1;
   }
 
-  .qa-rates-slider {
-    --edge: 1.3208%;
+  .qa-rates-tabs {
+    align-self: end;
+  }
+
+  .qa-rates-form {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--qa-space-4) 0;
+  }
+
+  .qa-rates-form > :not(.qa-rates-stage, .qa-rates-chart) {
+    grid-column: 1 / -1;
+  }
+
+  .qa-rates-stage {
+    border-radius: var(--radius-xl) 0 0 var(--radius-xl);
+  }
+
+  .qa-rates-plate {
+    grid-template-rows: minmax(10rem, 21rem) 1fr;
+  }
+
+  .qa-rates-stage__swap {
+    inset-block-start: 40%;
+  }
+
+  .qa-rates-chart {
+    margin: 0;
+    border-radius: 0 var(--radius-xl) var(--radius-xl) 0;
   }
 }
 
@@ -575,6 +574,10 @@
 
   .qa-rates-svg__line {
     stroke: CanvasText;
+  }
+
+  .qa-rates-svg .qa-rates-svg__scale {
+    stroke: Canvas;
   }
 
   .qa-rates-svg text {

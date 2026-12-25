@@ -2,7 +2,7 @@ import Combobox from "@github/combobox-nav";
 import { t } from "../messages";
 
 import { syncCountryScene } from "./country-scene";
-import { askLiveRate, requestFocusRestore } from "./current-converter";
+import { refreshAnswer, requestFocusRestore } from "./current-converter";
 
 const activeComboboxes = new WeakMap<HTMLInputElement, Combobox>();
 
@@ -11,10 +11,8 @@ function currentConversionForm(): HTMLFormElement | null {
 }
 
 function refreshAfterSelection(form: HTMLFormElement, focusId: string): void {
-  if (form.dataset.hasResult === "true") {
-    requestFocusRestore(focusId);
-    form.requestSubmit();
-  } else askLiveRate(form);
+  if (form.dataset.hasResult === "true") requestFocusRestore(focusId);
+  refreshAnswer(form);
 }
 
 function commitOption(dialog: HTMLDialogElement, option: HTMLElement): void {

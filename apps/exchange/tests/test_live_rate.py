@@ -19,7 +19,7 @@ from apps.exchange.tests.test_last_rates import (  # noqa: F401
     _quote,
 )
 from apps.exchange.tests.test_usual_day import _assets  # noqa: F401
-from apps.exchange.web.live_rate import LAST_PAIR_COOKIE, _line
+from apps.exchange.web.live_rate import LAST_PAIR_COOKIE, rate_line
 
 pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("_countries", "_assets")]
 
@@ -203,7 +203,7 @@ def test_the_rate_is_written_with_a_sum_worth_something(rate, line):
     quote = _quote("EUR", "JPY", rate)
 
     assert quote.provider_policy == DEFAULT_SOURCE_POLICY
-    assert _line("EUR", "JPY", quote.rate) == line
+    assert rate_line("EUR", "JPY", quote.rate) == line
 
 
 def _start(service):

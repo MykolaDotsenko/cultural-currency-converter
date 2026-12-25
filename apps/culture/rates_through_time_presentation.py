@@ -42,7 +42,7 @@ from apps.culture.time_machine import (
     ratio_text,
     rounded,
 )
-from apps.culture.time_machine_presentation import place_scene, trip_url
+from apps.culture.time_machine_presentation import place_scene, streets_over_years, trip_url
 from apps.culture.trip_in_year_presentation import photo_file
 
 VIEW_LABELS = {
@@ -264,7 +264,40 @@ def _then_and_later(story: RateStory) -> list[str]:
     return [first, second]
 
 
+def what_it_bought(country: MoneyCountry, year: int, value: Decimal) -> dict[str, str] | None:
+    """A sum of that year in the prices of the latest one. A rate alone never says this.
+
+    ``value`` is in the money people held that year.
+    """
+
+    prices = price_years(country.iso2)
+    if value <= 0 or prices is None or year not in prices or year == prices.last:
+        return None
+    era = country.era(year)
+    ratio = price_ratio(country.iso2, year, prices.last)
+    if ratio is None:
+        return None
+    now = value_in_year(in_todays_money(value, era) * ratio, country, prices.last)
+    text = _("In %(year)s %(then)s bought about as much %(in_place)s as %(now)s in %(last)s.") % {
+        "year": year,
+        "then": rate_text(value, era),
+        "in_place": in_place(country.place),
+        "now": estimate_text(now, country.current_era),
+        "last": prices.last,
+    }
+    whole = rounded(value, minor_units=0 if value >= 20 else era.minor_units)
+    return {"text": text, "url": trip_url(country.iso2, year, max(whole, Decimal(1)))}
+
+
 def _two_places(story: RateStory) -> list[str]:
+    lines = _against_the_latest(story)
+    bought = what_it_bought(
+        story.there, story.year, value_in_year(story.result, story.there, story.year)
+    )
+    return [*lines, bought["text"]] if bought else lines
+
+
+def _against_the_latest(story: RateStory) -> list[str]:
     last = story.years.last
     if story.year == last:
         return []
@@ -499,6 +532,13 @@ def _live_figures(story: RateStory) -> dict[str, object]:
     return {"year": texts} if story.view == VIEW_PLACES else {"year": texts, "later": texts}
 
 
+def _live(story: RateStory) -> dict[str, object]:
+    countries = {story.home.iso2, story.there.iso2}
+    return _live_figures(story) | {
+        "photos": {code: streets_over_years(code) for code in sorted(countries)}
+    }
+
+
 def build_rates_component(story: RateStory, *, daily_url: str = "") -> dict[str, object]:
     today = story.there.current_era
     crossed = _in_money_of_rate(story, story.crossed, story.year)
@@ -534,7 +574,7 @@ def build_rates_component(story: RateStory, *, daily_url: str = "") -> dict[str,
         "table_title": crossed
         if story.view == VIEW_BOTH
         else exact_text(story.amount, story.money),
-        "live": _live_figures(story),
+        "live": _live(story),
         "table": [
             {"year": year, "text": _in_money_of(story, story.line[year], year)} for year in decades
         ],
@@ -618,7 +658,9 @@ def build_rates_picture(story: RateStory) -> SharePicture:
         lines = tuple(f"{plate['year']}: {plate['figure']}" for plate in plates)
     else:
         title = f"{local_name(story.home.name)}, {story.year}: {amount}"
-        lines = tuple(_both_roads(story)[:1] if story.view == VIEW_BOTH else _two_places(story))
+        lines = tuple(
+            _both_roads(story)[:1] if story.view == VIEW_BOTH else _against_the_latest(story)
+        )
     return SharePicture(
         kicker=f"{local_name(country.name)}, {year}",
         title=title,

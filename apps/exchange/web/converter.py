@@ -17,7 +17,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods
 
 from apps.accounts.preferences import home_currency_code
-from apps.countries.models import City, CountryCurrency, Currency
+from apps.countries.models import City, CountryCurrency, Currency, primary_currency_for
 from apps.culture.media import select_destination_media
 from apps.culture.presentation import build_destination_context_component
 from apps.culture.price_quality import MAX_PRICE_KINDS
@@ -59,10 +59,11 @@ from apps.exchange.web.live_rate import (
 )
 from apps.exchange.web.look_next import result_look_next
 from apps.exchange.web.old_money import (
+    first_day_text,
     historical_way_out,
     old_money_notes,
-    rates_since_text,
 )
+from apps.exchange.web.past_year import START_YEAR
 from apps.exchange.web.usual_day import result_day
 from apps.measurement.counting import note_conversion
 from apps.travel.home import build_returning_trip_home
@@ -194,6 +195,26 @@ def _with_currencies(data: QueryDict, changes: str) -> QueryDict:
     return payload
 
 
+def _in_present_money(data: QueryDict) -> QueryDict:
+    """Back from a past day to today: the marks of the last answer become euros again."""
+
+    if data.get("rate_mode") == RATE_MODE_HISTORICAL:
+        return data
+    retired = set(
+        Currency.objects.filter(
+            code__in=[data.get("source_currency", ""), data.get("destination_currency", "")],
+            is_active=False,
+        ).values_list("code", flat=True)
+    )
+    changes = []
+    for side in ("source", "destination") if retired else ():
+        if data.get(f"{side}_currency") in retired:
+            present = primary_currency_for(data.get(f"{side}_country", ""))
+            if present is not None:
+                changes.append(f"{side}:{present.code}")
+    return _with_currencies(data, ",".join(changes)) if changes else data
+
+
 def _answer_in_old_money(
     data: QueryDict,
     asked: ConverterSubmissionCommand,
@@ -321,6 +342,7 @@ def converter_view(
             )
         elif swapping:
             data = _swap_payload(request)
+        data = _in_present_money(data)
         form = CurrentConversionForm(data)
         convert_requested = using_historical_currency or not swapping or conversion_active
     else:
@@ -347,6 +369,10 @@ def converter_view(
                 if last_pair
                 else _default_initial(preferred_source_currency=preferred_source_currency)
             )
+
+    if form.past_year:
+        # The slider answers beside the sum, so the page only keeps the year (ADR-050).
+        convert_requested = conversion_active = False
 
     result = None
     error = None
@@ -617,10 +643,15 @@ def converter_view(
             ask=not convert_requested,
         )
     context["amount_size"] = sum_size(str(form["amount"].value() or ""))
-    context["rates_since"] = rates_since_text(
-        form.currency_for_code(str(form["source_currency"].value() or "")),
-        form.currency_for_code(str(form["destination_currency"].value() or "")),
-    )
+    if form.historical_mode:
+        context["rates_since"] = first_day_text(
+            *(
+                tuple(str(form[f"{side}_{part}"].value() or "") for part in ("country", "currency"))
+                for side in ("source", "destination")
+            )
+        )
+    chosen_day = form.cleaned_data.get("requested_date") if form_valid else None
+    context["past_start_year"] = chosen_day.year if chosen_day else form.past_year or START_YEAR
     context["old_money"] = old_money
     if result is not None:
         quote = result.quote

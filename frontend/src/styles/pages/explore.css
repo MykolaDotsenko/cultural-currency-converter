@@ -12,8 +12,9 @@
 }
 
 @media (max-width: 43.99rem) {
+  /* Every section also brings its own line and the space above its title. */
   .qa-shell .qa-explore-page {
-    gap: var(--qa-space-8);
+    gap: var(--qa-space-3);
   }
 
   .qa-explore-page .qa-explore-jump-nav {

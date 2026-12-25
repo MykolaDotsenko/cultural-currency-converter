@@ -1,0 +1,191 @@
+/* The dark instrument with a line of years and its slider: in the converter and on /rates/. */
+.qa-rates-chart,
+.qa-past__years {
+  --panel-ink: #f3ecdc;
+  --panel-soft: #b9c7bd;
+  --panel-gold: #e6c684;
+  background: linear-gradient(160deg, #1a463c, #0f2c26 70%);
+  color: var(--panel-ink);
+}
+
+/* The thumb is 28px wide and the plot starts 14 units from the edge of its drawing, so the
+   thumb always stands under its year. */
+.qa-rates-slider {
+  --edge: 14px;
+  margin-block-start: var(--qa-space-2);
+}
+
+.qa-rates-slider input {
+  display: block;
+  inline-size: calc(100% - 2 * (var(--edge) - 14px));
+  block-size: 2.75rem;
+  margin: 0;
+  margin-inline: calc(var(--edge) - 14px);
+  appearance: none;
+  background: none;
+  cursor: grab;
+}
+
+.qa-rates-slider input::-webkit-slider-runnable-track {
+  block-size: 4px;
+  border-radius: 2px;
+  background: rgb(243 236 220 / 0.35);
+}
+
+.qa-rates-slider input::-moz-range-track {
+  block-size: 4px;
+  border-radius: 2px;
+  background: rgb(243 236 220 / 0.35);
+}
+
+.qa-rates-slider input::-webkit-slider-thumb {
+  inline-size: 28px;
+  block-size: 28px;
+  margin-block-start: -12px;
+  appearance: none;
+  border: 3px solid #12332c;
+  border-radius: 50%;
+  background: var(--panel-gold);
+  box-shadow: 0 0 0 1.5px var(--panel-gold);
+}
+
+.qa-rates-slider input::-moz-range-thumb {
+  inline-size: 28px;
+  block-size: 28px;
+  box-sizing: border-box;
+  border: 3px solid #12332c;
+  border-radius: 50%;
+  background: var(--panel-gold);
+  box-shadow: 0 0 0 1.5px var(--panel-gold);
+}
+
+.qa-rates-slider p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--qa-space-2) var(--qa-space-3);
+  margin: 0;
+}
+
+.qa-rates-slider label {
+  color: var(--panel-soft);
+  font-size: var(--text-body-sm);
+}
+
+.qa-rates-slider output {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.qa-rates-slider__edge {
+  inline-size: 2.75rem;
+}
+
+.qa-rates-slider :is(a, button) {
+  display: grid;
+  place-content: center;
+  min-inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border: 1px solid rgb(243 236 220 / 0.35);
+  border-radius: 1.375rem;
+  background: none;
+  color: inherit;
+  font-size: 1.3rem;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.qa-rates-slider :is(a, button):hover {
+  background: rgb(243 236 220 / 0.14);
+}
+
+.qa-rates-slider :is(input, a, button):focus-visible {
+  outline: 2px solid var(--panel-ink);
+  outline-offset: 2px;
+}
+
+.qa-past {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--qa-space-3);
+}
+
+.qa-past[hidden],
+.qa-past__words:not(:has(*)) {
+  display: none;
+}
+
+.qa-past__years {
+  padding: var(--qa-space-3) var(--qa-space-2);
+  border-radius: var(--radius-lg);
+}
+
+.qa-past__line {
+  display: block;
+  inline-size: calc(100% - 28px);
+  block-size: 3rem;
+  margin-inline: 14px;
+  overflow: visible;
+  fill: none;
+  stroke: var(--panel-gold);
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.qa-past__line line {
+  stroke: var(--panel-ink);
+  stroke-opacity: 0.6;
+  stroke-width: 1;
+}
+
+.qa-past__years .qa-rates-slider output {
+  min-inline-size: 5rem;
+  font-size: 2rem;
+  text-align: center;
+}
+
+.qa-past__words {
+  display: grid;
+  gap: var(--qa-space-2);
+}
+
+.qa-past__words p {
+  max-width: 62ch;
+  margin: 0;
+}
+
+.qa-past__words .qa-primary-button {
+  justify-self: start;
+  margin-block-start: var(--qa-space-2);
+}
+
+.qa-past__day summary {
+  min-block-size: 2.75rem;
+  align-content: center;
+  color: var(--color-brand);
+  cursor: pointer;
+}
+
+/* One question at a time: a year answers beside the sum, a day needs the full answer below. */
+[data-past="year"] :is(.qa-live-line, .qa-workspace__action, .qa-workspace__result),
+[data-past="day"] .qa-past__words {
+  display: none;
+}
+
+@container (min-width: 48rem) {
+  .qa-past {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--qa-space-2) var(--qa-space-5);
+  }
+
+  .qa-past__day {
+    grid-column: 1 / -1;
+  }
+}
+
+.qa-rates-slider button[hidden] {
+  display: none !important;
+}

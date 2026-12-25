@@ -442,13 +442,22 @@ class CurrentConversionForm(forms.Form):
             )
 
     @property
+    def past_year(self) -> int:
+        """The year under the slider, when no exact day was chosen; otherwise zero."""
+
+        if not self.is_bound or not self.historical_mode or self.data.get("requested_date"):
+            return 0
+        year = str(self.data.get("year") or "")
+        return int(year) if year.isdecimal() and len(year) == 4 else 0
+
+    @property
     def past_days(self) -> list[dict[str, object]]:
         """The same day some years ago, for one press instead of a long way through a calendar."""
 
         today = last_day_with_a_rate()
         return [
-            {"years": years, "day": _years_before(today, years).isoformat()}
-            for years in (10, 25, 40, 50)
+            {"year": day.year, "day": day.isoformat()}
+            for day in (_years_before(today, years) for years in (10, 25, 40, 50))
         ]
 
     @property
@@ -469,7 +478,9 @@ class CurrentConversionForm(forms.Form):
         requested_date = cleaned.get("requested_date")
         if rate_mode == RATE_MODE_HISTORICAL:
             if requested_date is None:
-                self.add_error("requested_date", _("Choose a historical date."))
+                # A whole year is a question of its own; only a day can be converted here.
+                if not self.past_year:
+                    self.add_error("requested_date", _("Choose a historical date."))
             elif requested_date > last_day_with_a_rate():
                 self.add_error("requested_date", _("Historical date cannot be in the future."))
         else:
