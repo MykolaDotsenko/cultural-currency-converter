@@ -22,8 +22,8 @@
    "sha256": "3683c17bd67837d9590fd8fd89249ac82cce5473813ec46046750c53adcfb868"
   },
   "ua.json": {
-   "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_PRICE_CHANGE_CONSUMER_GOODS_SERVICE/~/AVG_CONS_PRCS._Z.UA80000000000093317.*.M?lastNObservations=1",
-   "sha256": "b2b46a51308b4656a61bd1bf2d2725590bb79048372c98c4a856ab89ffdcf66e"
+   "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_PRICE_CHANGE_CONSUMER_GOODS_SERVICE/~/AVG_CONS_PRCS._Z.*.*.M?lastNObservations=1",
+   "sha256": "b74aec33eda4342fa6ec15c021245520d71513f8b9a8f573e568ac1d2a23d05d"
   },
   "mx.csv": {
    "url": "https://www.inegi.org.mx/app/preciospromedio/?bs=18A",
@@ -562,6 +562,90 @@
    "label": "Ride on city transport",
    "detail": "Average fare in Kyiv",
    "amount_low": "30.00",
+   "observed_at": "2026-11-30",
+   "source_name": "State Statistics Service of Ukraine",
+   "source_url": "https://stat.gov.ua/en/datasets/changes-prices-tariffs-consumer-goods-services",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "country": "UA",
+   "city": "lviv",
+   "category": "groceries",
+   "label": "Bag of basic groceries",
+   "detail": "1 litre of milk, 500 g of bread, 1 kg of rice and 12 eggs. Average prices in the Lviv region",
+   "amount_low": "220.60",
+   "observed_at": "2026-11-30",
+   "source_name": "State Statistics Service of Ukraine",
+   "source_url": "https://stat.gov.ua/en/datasets/changes-prices-tariffs-consumer-goods-services",
+   "licence": "CC BY 4.0",
+   "parts": {
+    "milk": {
+     "price": "55.41",
+     "holds": "0.971"
+    },
+    "bread": {
+     "price": "36.39",
+     "holds": "0.5"
+    },
+    "rice": {
+     "price": "59.81",
+     "holds": "1"
+    },
+    "eggs": {
+     "price": "56.11",
+     "holds": "10"
+    }
+   }
+  },
+  {
+   "country": "UA",
+   "city": "lviv",
+   "category": "transit",
+   "label": "Ride on city transport",
+   "detail": "Average fare in the Lviv region",
+   "amount_low": "26.18",
+   "observed_at": "2026-11-30",
+   "source_name": "State Statistics Service of Ukraine",
+   "source_url": "https://stat.gov.ua/en/datasets/changes-prices-tariffs-consumer-goods-services",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "country": "UA",
+   "city": "odesa",
+   "category": "groceries",
+   "label": "Bag of basic groceries",
+   "detail": "1 litre of milk, 500 g of bread, 1 kg of rice and 12 eggs. Average prices in the Odesa region",
+   "amount_low": "222.42",
+   "observed_at": "2026-11-30",
+   "source_name": "State Statistics Service of Ukraine",
+   "source_url": "https://stat.gov.ua/en/datasets/changes-prices-tariffs-consumer-goods-services",
+   "licence": "CC BY 4.0",
+   "parts": {
+    "milk": {
+     "price": "56.53",
+     "holds": "0.971"
+    },
+    "bread": {
+     "price": "34.14",
+     "holds": "0.5"
+    },
+    "rice": {
+     "price": "66.5",
+     "holds": "1"
+    },
+    "eggs": {
+     "price": "52.97",
+     "holds": "10"
+    }
+   }
+  },
+  {
+   "country": "UA",
+   "city": "odesa",
+   "category": "transit",
+   "label": "Ride on city transport",
+   "detail": "Average fare in the Odesa region",
+   "amount_low": "15.00",
    "observed_at": "2026-11-30",
    "source_name": "State Statistics Service of Ukraine",
    "source_url": "https://stat.gov.ua/en/datasets/changes-prices-tariffs-consumer-goods-services",

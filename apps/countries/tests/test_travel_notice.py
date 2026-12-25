@@ -101,8 +101,8 @@ def test_the_order_of_cities_names_the_city_it_leaves_out(client, monkeypatch, p
         assert response.context["where"] is not None
         return response.content.decode()
 
-    assert "at war, and we do not suggest going there: Kyiv" in order("FI:helsinki")
-    # Somebody who lives there still compares other cities with home.
+    assert "at war, and we do not suggest going there: Kyiv, Lviv, Odesa" in order("FI:helsinki")
+    # Somebody who lives there still compares the cities of the country with home.
     assert "we do not suggest going there" not in order("UA:kyiv")
 
 

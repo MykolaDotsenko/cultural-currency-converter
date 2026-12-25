@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cultural Currency Converter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 08:48+0000\n"
+"POT-Creation-Date: 2026-12-25 10:33+0000\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -7457,15 +7457,15 @@ msgstr "Повсякденні ціни"
 
 #, python-format
 msgid ""
-"%(direct_price_count)s from this city, %(national_fallback_count)s for the "
+"%(direct_price_count)s for this city, %(national_fallback_count)s for the "
 "whole country"
 msgstr ""
-"%(direct_price_count)s із цього міста, %(national_fallback_count)s для всієї "
-"країни"
+"%(direct_price_count)s для цього міста, %(national_fallback_count)s для "
+"всієї країни"
 
 #, python-format
-msgid "%(direct_price_count)s from this city"
-msgstr "%(direct_price_count)s із цього міста"
+msgid "%(direct_price_count)s for this city"
+msgstr "%(direct_price_count)s для цього міста"
 
 msgid "Paying locally"
 msgstr "Оплата на місці"
@@ -7498,8 +7498,9 @@ msgstr "· %(national_fallback_count)s по всій країні"
 
 #, python-format
 msgid ""
-"%(national_fallback_count)s for the whole country, none from this city yet"
-msgstr "%(national_fallback_count)s по всій країні, із цього міста поки жодної"
+"%(national_fallback_count)s for the whole country, none for this city yet"
+msgstr ""
+"%(national_fallback_count)s по всій країні, для цього міста поки жодної"
 
 #, python-format
 msgid "· seen %(earliest_price_observed)s"
@@ -7745,8 +7746,11 @@ msgstr "Перевірені гіди по грошах у містах"
 msgid "Money %(in_name)s"
 msgstr "Гроші %(in_name)s"
 
-msgid "Each city guide shows prices from that city only."
-msgstr "У кожному гіді по місту — ціни лише з цього міста."
+msgid ""
+"A city guide shows the prices of that city first, then those of the whole "
+"country."
+msgstr ""
+"Гід по місту показує спершу ціни цього міста, а потім ціни по всій країні."
 
 msgid ""
 "These are examples with a source, not today's shelf prices and not a cost-of-"

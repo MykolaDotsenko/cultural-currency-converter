@@ -44,7 +44,7 @@ def _read(question: str):
         (
             "Чи вистачить 400 євро на 3 дні в Кракові?",
             About.ENOUGH,
-            "PL",
+            "PL:krakow",
             {"amount": 400, "currency": "EUR", "days": 3},
         ),
         (
@@ -70,6 +70,9 @@ def _read(question: str):
         ("Де найдорожча кава?", About.DEARER, "", {"item": "coffee"}),
         ("Скільки буде 300 гривень у злотих?", About.RATE, "", {"into": "PLN"}),
         ("Який курс долара до гривні?", About.RATE, "", {"into": "UAH"}),
+        ("Скільки коштує таксі в Ніцці?", About.PRICE, "FR:nice", {"item": "taxi"}),
+        ("Скільки коштує квиток у музей в Ліоні?", About.PRICE, "FR:lyon", {"item": "museum"}),
+        ("Чи потрібна готівка в Одесі?", About.CASH, "UA:odesa", {}),
         # Never answered here, in any language.
         ("Чи безпечно в Мексиці?", About.SAFETY, "MX", {}),
         ("Чи потрібна віза до Японії?", About.LAW, "JP", {}),

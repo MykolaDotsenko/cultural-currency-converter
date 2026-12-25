@@ -203,7 +203,7 @@ def test_country_guide_links_only_reviewed_canonical_city_evidence(client, revie
     city_url = reverse("city_money_profile", args=("JP", "tokyo"))
     assert city_url.encode() in response.content
     assert b"Money in Tokyo" in response.content
-    assert b"Each city guide shows prices from that city only" in response.content
+    assert b"A city guide shows the prices of that city first" in response.content
     assert client.get(city_url).status_code == 200
     fx_gateway.assert_not_called()
 

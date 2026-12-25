@@ -536,5 +536,8 @@ def test_a_country_with_many_cities_shows_its_main_one_and_folds_the_rest(
     assert f"<small>{more}</small>" in folded
     folded = folded.split("</details>", 1)[0]
     assert folded.count("qa-explore-city-row") == 5
-    # Countries with one or two cities stay as they were.
-    assert page.count("qa-explore-more-cities") == 1
+    # Every country with more than two cities folds them, and the others stay as they were.
+    assert page.count("qa-explore-more-cities") == 6
+    finland = page[page.index('data-place-token="FI"') :].split("qa-explore-country__head", 1)[0]
+    assert "Turku" in finland or "Турку" in finland
+    assert "qa-explore-more-cities" not in finland

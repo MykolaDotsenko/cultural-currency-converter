@@ -37,7 +37,7 @@ RAW_FILES = {
     ),
     "ua.json": (
         "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/"
-        "SSSU/DF_PRICE_CHANGE_CONSUMER_GOODS_SERVICE/~/AVG_CONS_PRCS._Z.UA80000000000093317.*.M"
+        "SSSU/DF_PRICE_CHANGE_CONSUMER_GOODS_SERVICE/~/AVG_CONS_PRCS._Z.*.*.M"
         "?lastNObservations=1"
     ),
     "mx.csv": "https://www.inegi.org.mx/app/preciospromedio/?bs=18A",
@@ -302,19 +302,31 @@ def singapore(raw: Path) -> list[Row]:
     ]  # fmt: skip
 
 
+# The office publishes averages by region. Kyiv is a region of its own; Lviv and Odesa stand in
+# wider ones, so their prices say that they are the average of the region.
+UKRAINIAN_REGIONS = (
+    ("kyiv", "UA80000000000093317", "in Kyiv"),
+    ("lviv", "UA46000000000026241", "in the Lviv region"),
+    ("odesa", "UA51000000000030770", "in the Odesa region"),
+)
+
+
 def ukraine(raw: Path) -> list[Row]:
     data = json.loads((raw / "ua.json").read_text(encoding="utf-8"))["data"]
     structure = data["structures"][0] if "structures" in data else data["structure"]
     dimensions = structure["dimensions"]["series"]
-    at = next(i for i, one in enumerate(dimensions) if one["id"] == "GOODS_SERVICES_TYPE")
-    goods = [one["id"] for one in dimensions[at]["values"]]
+    place = {one["id"]: index for index, one in enumerate(dimensions)}
+    values = {name: [one["id"] for one in dimensions[at]["values"]] for name, at in place.items()}
     periods = [
         one.get("value") or one["id"] for one in structure["dimensions"]["observation"][0]["values"]
     ]
     found = {}
     for key, series in data["dataSets"][0]["series"].items():
-        when, values = max(series["observations"].items(), key=lambda pair: periods[int(pair[0])])
-        found[goods[int(key.split(":")[at])]] = (periods[int(when)], Decimal(values[0] or 0))
+        part = [int(index) for index in key.split(":")]
+        region = values["REGION"][part[place["REGION"]]]
+        goods = values["GOODS_SERVICES_TYPE"][part[place["GOODS_SERVICES_TYPE"]]]
+        when, seen = max(series["observations"].items(), key=lambda pair: periods[int(pair[0])])
+        found[region, goods] = (periods[int(when)], Decimal(seen[0] or 0))
     # Milk is published by weight; a litre weighs about 1.03 kg.
     wanted = {
         "milk": ("01_1_4_1_59", "0.971"),
@@ -322,20 +334,27 @@ def ukraine(raw: Path) -> list[Row]:
         "rice": ("01_1_1_1_1", "1"),
         "eggs": ("01_1_4_7_73", "10"),
     }
-    (period,) = {found[code][0] for code, _held in wanted.values()}
-    year, month = period.split("-M")
-    common = {"city": "kyiv", "observed": month_end(int(year), int(month))}
-    return [
-        basket(
+    rows = []
+    for city, region, where in UKRAINIAN_REGIONS:
+        (period,) = {found[region, code][0] for code, _held in wanted.values()}
+        year, month = period.split("-M")
+        common = {"city": city, "observed": month_end(int(year), int(month))}
+        bag = basket(
             "UA",
-            {thing: (found[code][1], Decimal(held)) for thing, (code, held) in wanted.items()},
+            {
+                thing: (found[region, code][1], Decimal(held))
+                for thing, (code, held) in wanted.items()
+            },
             **common,
-        ),
-        price(
-            "UA", "transit", "Ride on city transport", found["07_3_2_281"][1],
-            detail="Average fare in Kyiv", **common,
-        ),
-    ]  # fmt: skip
+        )
+        if city != "kyiv":
+            bag["detail"] = f"{bag['detail']}. Average prices {where}"
+        ride = price(
+            "UA", "transit", "Ride on city transport", found[region, "07_3_2_281"][1],
+            detail=f"Average fare {where}", **common,
+        )  # fmt: skip
+        rows += [bag, ride]
+    return rows
 
 
 def mexico(raw: Path) -> list[Row]:

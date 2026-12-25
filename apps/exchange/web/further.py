@@ -97,11 +97,12 @@ def further_view(
             gateway=latest_gateway_factory(),
         )
         names = {token: city.city.name for token, city in cities.items()}
-        # Somebody who lives there still compares other cities with home.
+        # Somebody who lives there still compares the cities of the country with home.
         not_suggested = {
             token
             for token, city in cities.items()
-            if token != cleaned["home"] and not may_be_suggested(city.city.country.iso2)
+            if city.city.country_id != home.city.country_id
+            and not may_be_suggested(city.city.country.iso2)
         }
         groups = {
             item.key: comparable_prices(

@@ -51,6 +51,16 @@
    "name": "Madrid"
   },
   {
+   "country": "ES",
+   "slug": "barcelona",
+   "name": "Barcelona"
+  },
+  {
+   "country": "ES",
+   "slug": "valencia",
+   "name": "Valencia"
+  },
+  {
    "country": "FI",
    "slug": "helsinki",
    "name": "Helsinki"
@@ -64,6 +74,16 @@
    "country": "FR",
    "slug": "paris",
    "name": "Paris"
+  },
+  {
+   "country": "FR",
+   "slug": "nice",
+   "name": "Nice"
+  },
+  {
+   "country": "FR",
+   "slug": "lyon",
+   "name": "Lyon"
   },
   {
    "country": "GB",
@@ -84,6 +104,16 @@
    "country": "IT",
    "slug": "rome",
    "name": "Rome"
+  },
+  {
+   "country": "IT",
+   "slug": "milan",
+   "name": "Milan"
+  },
+  {
+   "country": "IT",
+   "slug": "venice",
+   "name": "Venice"
   },
   {
    "country": "JP",
@@ -146,6 +176,16 @@
    "name": "Warsaw"
   },
   {
+   "country": "PL",
+   "slug": "krakow",
+   "name": "Kraków"
+  },
+  {
+   "country": "PL",
+   "slug": "gdansk",
+   "name": "Gdańsk"
+  },
+  {
    "country": "PT",
    "slug": "lisbon",
    "name": "Lisbon"
@@ -174,6 +214,16 @@
    "country": "UA",
    "slug": "kyiv",
    "name": "Kyiv"
+  },
+  {
+   "country": "UA",
+   "slug": "lviv",
+   "name": "Lviv"
+  },
+  {
+   "country": "UA",
+   "slug": "odesa",
+   "name": "Odesa"
   },
   {
    "country": "US",
@@ -401,6 +451,50 @@
    "source_name": "Hiroshima Electric Railway",
    "source_url": "https://www.hiroden.co.jp/train/use/index.html",
    "notes": "One fare of 240 yen on every city line and on the Miyajima line."
+  },
+  {
+   "country": "IT",
+   "city": "milan",
+   "label": "Milan public transport ticket",
+   "detail": "Adult, 90 minutes from the first validation, zones Mi1-Mi3",
+   "amount_low": "2.20",
+   "checked": "2026-12-25",
+   "source_name": "ATM",
+   "source_url": "https://www.atm.it/en/ViaggiaConNoi/Biglietti/Pages/tickets_milan.aspx",
+   "notes": "One ticket for metro, tram and bus."
+  },
+  {
+   "country": "ES",
+   "city": "barcelona",
+   "label": "Barcelona metro or bus ticket",
+   "detail": "One journey in zone 1. Price from 1 January 2027; 2.90 until then",
+   "amount_low": "3.00",
+   "checked": "2026-12-25",
+   "source_name": "TMB",
+   "source_url": "https://www.tmb.cat/en/barcelona-fares-metro-bus/transport-ticket-fares",
+   "notes": "The airport metro stations need another ticket."
+  },
+  {
+   "country": "PL",
+   "city": "krakow",
+   "label": "Kraków 60-minute ticket",
+   "detail": "Adult, all zones",
+   "amount_low": "8.00",
+   "checked": "2026-12-25",
+   "source_name": "ZTP Kraków",
+   "source_url": "https://ztp.krakow.pl/kmk/przewodnik-po-biletach-kmk",
+   "notes": "The 30-minute ticket costs 6 zloty."
+  },
+  {
+   "country": "PL",
+   "city": "gdansk",
+   "label": "Gdańsk 75-minute ticket",
+   "detail": "Adult, all lines",
+   "amount_low": "6.00",
+   "checked": "2026-12-25",
+   "source_name": "ZTM Gdańsk",
+   "source_url": "https://ztm.gda.pl/bilety/bilety-jednorazowe,a,3019",
+   "notes": "A single ride costs 4.80 zloty."
   }
  ],
  "gaps": [
@@ -589,7 +683,8 @@
    "categories": [
     "transit"
    ],
-   "reason": "The Rome operator's site sent the request to a bot check."
+   "reason": "The Rome operator's site sent the request to a bot check.",
+   "city": "rome"
   },
   {
    "country": "KR",
@@ -744,6 +839,38 @@
     "transit"
    ],
    "reason": "No fare page with terms that allow reuse was read."
+  },
+  {
+   "country": "IT",
+   "city": "venice",
+   "categories": [
+    "transit"
+   ],
+   "reason": "The operator's site refused an automated request; read its fare page by hand."
+  },
+  {
+   "country": "FR",
+   "city": "nice",
+   "categories": [
+    "transit"
+   ],
+   "reason": "The operator's site refused an automated request; read its fare page by hand."
+  },
+  {
+   "country": "FR",
+   "city": "lyon",
+   "categories": [
+    "transit"
+   ],
+   "reason": "The operator's site refused an automated request; read its fare page by hand."
+  },
+  {
+   "country": "ES",
+   "city": "valencia",
+   "categories": [
+    "transit"
+   ],
+   "reason": "The operator's site did not answer, and the city page names no price of a single ticket."
   }
  ]
 }

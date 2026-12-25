@@ -49,7 +49,7 @@ These indicators are broad statistical context only. They must not replace revie
 
 ## Museum, taxi and hotel prices
 
-`apps/culture/data/visitor_prices.json` holds 51 prices read from official pages on 23 December 2026 and 42 named gaps, together one entry for each of the 31 countries and three kinds. Nothing is fetched at run time. `load_visitor_prices` works out the taxi fares from the tariffs, checks every row by the same rules as other prices and never replaces a row that an editor changed.
+`apps/culture/data/visitor_prices.json` holds 75 prices read from official pages in December 2026 and 66 named gaps, together one entry for each of the 47 cities and three kinds. A taxi row may carry `ride_amount` when the tariff office publishes the price of an example ride itself, as Lombardy does for Milan. Nothing is fetched at run time. `load_visitor_prices` works out the taxi fares from the tariffs, checks every row by the same rules as other prices and never replaces a row that an editor changed.
 
 - A page of a city, a ministry, a statistics office or the museum itself makes an "official figure". The price list of one taxi company is a "checked fact" and names the company.
 - A site that refuses automated reading is not worked around. Its city stays a gap with the reason, and `report_city_coverage` prints it.

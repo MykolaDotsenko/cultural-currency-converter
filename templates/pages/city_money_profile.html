@@ -100,11 +100,11 @@
           <span class="qa-guide-map__status">
             {% if city_profile.national_fallback_count %}
               {% blocktranslate trimmed with direct_price_count=city_profile.direct_price_count national_fallback_count=city_profile.national_fallback_count %}
-                {{ direct_price_count }} from this city, {{ national_fallback_count }} for the whole country
+                {{ direct_price_count }} for this city, {{ national_fallback_count }} for the whole country
               {% endblocktranslate %}
             {% else %}
               {% blocktranslate trimmed with direct_price_count=city_profile.direct_price_count %}
-                {{ direct_price_count }} from this city
+                {{ direct_price_count }} for this city
               {% endblocktranslate %}
             {% endif %}
           </span>
@@ -158,7 +158,7 @@
             <p>
               {% if city_profile.direct_price_count %}
                 {% blocktranslate trimmed with direct_price_count=city_profile.direct_price_count|prices_text %}
-                  {{ direct_price_count }} from this city
+                  {{ direct_price_count }} for this city
                 {% endblocktranslate %}
                 {% if city_profile.national_fallback_count %}
                   {% blocktranslate trimmed with national_fallback_count=city_profile.national_fallback_count %}
@@ -167,7 +167,7 @@
                 {% endif %}
               {% else %}
                 {% blocktranslate trimmed with national_fallback_count=city_profile.national_fallback_count|prices_text %}
-                  {{ national_fallback_count }} for the whole country, none from this city yet
+                  {{ national_fallback_count }} for the whole country, none for this city yet
                 {% endblocktranslate %}
               {% endif %}
               {% blocktranslate trimmed with earliest_price_observed=city_profile.earliest_price_observed %}· seen {{ earliest_price_observed }}{% endblocktranslate %}{% if city_profile.latest_price_observed != city_profile.earliest_price_observed %}–{{ city_profile.latest_price_observed }}{% endif %}.

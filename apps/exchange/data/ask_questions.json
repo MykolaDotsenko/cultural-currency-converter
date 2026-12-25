@@ -373,7 +373,7 @@
  {
   "ask": "Is 60 zł normal for a dinner in Kraków?",
   "about": "usual",
-  "place": "PL",
+  "place": "PL:krakow",
   "amount": "60",
   "currency": "PLN",
   "item": "meal"
@@ -817,7 +817,7 @@
  {
   "ask": "are banks closed for holidays in Lviv",
   "about": "holidays",
-  "place": "UA"
+  "place": "UA:lviv"
  },
  {
   "ask": "What does a coffee cost in Kiev?",

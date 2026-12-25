@@ -127,6 +127,13 @@ _PEOPLE = {name: code for code, names in PEOPLE_NAMES.items() for name in names}
 _PEOPLE_RE = _word(_any(_PEOPLE))
 # "us" is also a pronoun, so only the capital letters count.
 _US_RE = re.compile(r"(?<![\w$])U\.?S\.?(?![\w$])")
+# "In Nice" is the city, "a nice dinner" is not. Without the capital letter the city must end a
+# thought, so that "in nice weather" stays what it is.
+_NICE_RE = re.compile(
+    r"\b(?P<before>(?:[Ii]n|[Tt]o|[Ff]or|[Aa]t|[Aa]round|[Vv]isit|[Vv]isiting|[Nn]ear|[Ff]rom) )"
+    r"(?:Nice\b|nice(?=\s*(?:$|[?!.,;:\d]|(?:for|with|on|and|or|per|is|now)\b)))"
+    r"|^\s*[Nn]ice(?=,? [Ff]rance\b)"
+)
 _TOWARDS_RE = re.compile(r"\b(?:in|to|for|at|around|visit|visiting|near)(?: the)? $")
 
 
@@ -459,6 +466,7 @@ def read_question(
     """Understand a question. ``place`` is where it was asked, used when it names no other."""
 
     raw = in_english(question[:MAX_QUESTION_LENGTH])
+    raw = _NICE_RE.sub(lambda found: f"{found['before'] or ''}Nizza", raw)
     text = plain_text(raw)
     country, city = _find_place(raw, text)
     named = bool(country)

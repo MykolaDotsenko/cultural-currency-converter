@@ -53,6 +53,8 @@ _PLACES: Mapping[str, str] = {
     "барселон": "barcelona",
     "валенсі": "valencia",
     "мілан": "milan",
+    "ніцц": "nizza",
+    "ліон^|ліона^|ліону^|ліоні^|ліоном^": "lyon",
     "венеці": "venice",
     "флоренці": "florence",
     "неапол": "naples",
