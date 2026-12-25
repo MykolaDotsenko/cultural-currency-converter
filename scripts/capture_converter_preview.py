@@ -67,18 +67,17 @@ def _assert_preview_integrity(page: Page, *, viewport_width: int) -> None:
             f"Horizontal overflow detected: {overflow['scrollWidth']} > {overflow['clientWidth']}",
         )
 
-    amount_height = 60 if viewport_width <= 480 else 64
-    selector_height = 68 if viewport_width <= 480 else 72
+    # The sum and the place share one plate (ADR-049), so each is smaller than a field of its own.
     convert_height = 52 if viewport_width <= 480 else 48
 
     _assert_minimum_size(
-        page.locator(".qa-amount-control").first,
-        min_height=amount_height,
+        page.locator(".qa-live-sum").first,
+        min_height=48,
         label="Amount control",
     )
     _assert_minimum_size(
         page.locator("#workspace-source"),
-        min_height=selector_height,
+        min_height=52,
         label="Source trigger",
     )
     workspace = page.locator(".qa-workspace")
@@ -103,15 +102,17 @@ def _assert_preview_integrity(page: Page, *, viewport_width: int) -> None:
     if "qa-skip-link" not in first_focus:
         raise RuntimeError(f"Skip link is not first in keyboard order: {first_focus!r}")
 
-    # Shared header contract: brand, five primary routes, then account action.
+    # Shared header contract: brand, six primary routes, the other language, then account action.
     # Keep each keyboard stop explicit so navigation regressions remain visible.
     for expected_text in (
         "Cultural Currency Converter",
         "Convert",
         "Plan",
         "Compare",
+        "Check",
         "Explore",
         "Saved",
+        "Українська",
         "Sign in",
     ):
         page.keyboard.press("Tab")
@@ -129,7 +130,7 @@ def _assert_preview_integrity(page: Page, *, viewport_width: int) -> None:
     if active_id != "workspace-amount":
         raise RuntimeError(f"Amount input must follow global navigation: {active_id!r}")
 
-    focus_shadow = page.locator(".qa-amount-control").first.evaluate(
+    focus_shadow = page.locator(".qa-live-sum").first.evaluate(
         "element => getComputedStyle(element).boxShadow",
     )
     if focus_shadow == "none":
@@ -144,12 +145,10 @@ def _assert_preview_integrity(page: Page, *, viewport_width: int) -> None:
 
     source_box = _box(page.locator(".qa-workspace__context--source"))
     destination_box = _box(page.locator(".qa-workspace__context--destination"))
-    if viewport_width >= 1024 and abs(source_box["y"] - destination_box["y"]) > 2:
-        raise RuntimeError("Wide bilateral contexts must remain simultaneous")
-    if viewport_width < 1024 and destination_box["y"] <= source_box["y"]:
-        raise RuntimeError(
-            "Compact bilateral contexts must preserve source-before-destination order"
-        )
+    if abs(source_box["y"] - destination_box["y"]) > 2:
+        raise RuntimeError("The two places must stand side by side at every width")
+    if destination_box["x"] < source_box["x"] + source_box["width"] - 1:
+        raise RuntimeError("The source must stand before the destination, without overlap")
 
 
 def _record_console_error(errors: list[str], message: ConsoleMessage) -> None:

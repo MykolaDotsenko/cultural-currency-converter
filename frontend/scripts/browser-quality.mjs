@@ -4440,6 +4440,21 @@ async function assertLiveRate() {
       () => document.querySelector("#live-rate").getBoundingClientRect().bottom,
     );
     assert(laptop <= 800, `current-converter/live: on a laptop the rate ends at ${laptop}`);
+    // A sum of billions stays on one line of its plate, clear of the code in the corner.
+    const apart = await page.evaluate(() => {
+      const part = document.querySelector("#live-answer .qa-live-sum__figure");
+      const [words, size] = [part.textContent, part.dataset.sum];
+      part.textContent = "2\u00a0393\u00a0759\u00a0575,00";
+      part.dataset.sum = "very-long";
+      const lines = document.createRange();
+      lines.selectNodeContents(part);
+      const rows = lines.getClientRects().length;
+      part.textContent = words;
+      if (size === undefined) delete part.dataset.sum;
+      else part.dataset.sum = size;
+      return rows === 1;
+    });
+    assert(apart, "current-converter/live: a long answer breaks into two lines on its plate");
     await page.setViewportSize({ width: 390, height: 844 });
 
     // A tap selects the old sum, so typing replaces it. Nothing moves and nothing is pressed.
@@ -4557,18 +4572,22 @@ async function assertLiveRate() {
       "current-converter/live: the old money or the old street stayed",
     );
 
-    // Two quick taps are two choices: nothing covers the page after the first.
-    const [now, then] = await Promise.all(
-      ["Today", "Then"].map((name) => page.getByLabel(name, { exact: true }).boundingBox()),
-    );
-    for (const door of [then, now]) {
-      await page.mouse.click(door.x + door.width / 2, door.y + door.height / 2);
-      await page.waitForTimeout(60);
-    }
-    assert(
-      await page.getByLabel("Today", { exact: true }).isChecked(),
-      "current-converter/live: a quick second tap on the doors was lost",
-    );
+    // Two quick taps are two choices, so Today can be tapped in every frame after Then: nothing
+    // may cover it, not even for the length of a transition.
+    const covered = await page.evaluate(async () => {
+      const [now, then] = document.querySelectorAll("[name='rate_mode']");
+      let missed = 0;
+      then.click();
+      const end = performance.now() + 500;
+      while (performance.now() < end) {
+        await new Promise((frame) => requestAnimationFrame(frame));
+        const { left, top, width, height } = now.getBoundingClientRect();
+        if (document.elementFromPoint(left + width / 2, top + height / 2) !== now) missed += 1;
+      }
+      now.click();
+      return missed;
+    });
+    assert(covered === 0, `current-converter/live: Today took no taps for ${covered} frames`);
     await figure("3490", "today did not come back after two quick taps");
 
     // With the full answer open every sum brings a new panel. The same money is not pressed again.

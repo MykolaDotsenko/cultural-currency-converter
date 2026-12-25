@@ -54,7 +54,8 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: var(--qa-space-2);
+  /* Above the plate there is always room for the button between the two places. */
+  padding: 7rem var(--qa-space-2) var(--qa-space-2);
   overflow: hidden;
   /* Seen only when a currency is chosen without a country, so there is no photo to show. */
   background: repeating-radial-gradient(
@@ -317,7 +318,7 @@
 }
 
 .qa-live-sum > [data-sum="very-long"] {
-  font-size: min(clamp(1rem, 2.9cqi, 2.1rem), 5.8vw);
+  font-size: min(clamp(1rem, 2.3cqi, 1.75rem), 5.8vw);
 }
 
 .qa-live-sum__sign,
@@ -529,11 +530,11 @@
   .qa-workspace__context {
     /* The photographs take the height that is left, so the rate stays on the first screen. */
     min-block-size: clamp(16rem, 100vh - 31.5rem, 31rem);
-    padding: var(--qa-space-5);
+    padding: 7rem var(--qa-space-5) var(--qa-space-5);
   }
 
   .qa-workspace__swap {
-    inset-block-start: 38%;
+    inset-block-start: 30%;
   }
 
   /* A wide plate has the proportions of a banknote: the place on the left, the sum beside it. */
