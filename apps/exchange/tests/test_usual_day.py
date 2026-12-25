@@ -62,6 +62,9 @@ class Gateway:
             if quote != self.failing
         }
 
+    def stored(self, base, quote, policy, *, now):
+        return None
+
     def get(self, base, quote, policy, *, now):
         if quote == self.failing:
             raise FxProviderUnavailable("test")

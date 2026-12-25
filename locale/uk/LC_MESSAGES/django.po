@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cultural Currency Converter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 15:36+0000\n"
+"POT-Creation-Date: 2026-12-25 16:05+0000\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -4071,6 +4071,22 @@ msgstr "%(surely)s–%(perhaps)s"
 msgid "One hundred euros taken to Japan in %(EXAMPLE_YEAR)s"
 msgstr "Сто євро, взяті до Японії у %(EXAMPLE_YEAR)s році"
 
+msgid "Both sides use the same currency."
+msgstr "З обох боків та сама валюта."
+
+#, python-format
+msgid "Rate of %(day)s"
+msgstr "Курс за %(day)s"
+
+msgid "This sum is too large."
+msgstr "Ця сума завелика."
+
+msgid "Choose two currencies that are in use today."
+msgstr "Виберіть дві валюти, які є в обігу сьогодні."
+
+msgid "We could not load this rate. Please try again in a minute."
+msgstr "Не вдалося завантажити цей курс. Спробуйте ще раз за хвилину."
+
 #, python-format
 msgid "How to read prices %(place)s"
 msgstr "Як читати ціни %(place)s"
@@ -6114,15 +6130,6 @@ msgstr "Оновити курс"
 msgid "Check these fields"
 msgstr "Перевірте ці поля"
 
-msgid "Use a decimal point or comma."
-msgstr "Дробову частину можна відділити крапкою або комою."
-
-msgid "Any past day."
-msgstr "Будь-який день у минулому."
-
-msgid "Or the same day, this many years ago:"
-msgstr "Або цей самий день стільки років тому:"
-
 msgctxt "where the money comes from"
 msgid "Source"
 msgstr "Звідки"
@@ -6141,6 +6148,9 @@ msgstr "Атмосфера місця"
 msgid "Culture"
 msgstr "Культура"
 
+msgid "Use a decimal point or comma."
+msgstr "Дробову частину можна відділити крапкою або комою."
+
 msgid "Swap source and destination"
 msgstr "Поміняти місцями"
 
@@ -6154,6 +6164,12 @@ msgid ""
 msgstr ""
 "Змінити країну або валюту, у яку конвертуєте. Зараз: %(country_name)s, "
 "%(currency_name)s"
+
+msgid "Any past day."
+msgstr "Будь-який день у минулому."
+
+msgid "Or the same day, this many years ago:"
+msgstr "Або цей самий день стільки років тому:"
 
 msgid "Historical currency suggestions"
 msgstr "Підказки щодо валюти того часу"
@@ -6176,11 +6192,11 @@ msgstr "Вибрати %(suggested_currency_code)s на %(selected_date)s"
 msgid "Where this comes from"
 msgstr "Звідки це відомо"
 
-msgid "Two countries. Two worlds. One conversion experience."
-msgstr "Дві країни. Два світи. Одна конвертація."
-
 msgid "Updating reference rate…"
 msgstr "Оновлюємо курс…"
+
+msgid "See what it buys there"
+msgstr "Що на це можна купити"
 
 msgid "Photos"
 msgstr "Фото"
@@ -6315,6 +6331,21 @@ msgid "Return to the converter and choose the same question again to retry."
 msgstr ""
 "Щоб спробувати ще раз, поверніться до конвертера й виберіть те саме "
 "запитання."
+
+msgid "less than"
+msgstr "менше ніж"
+
+msgid "equals"
+msgstr "дорівнює"
+
+msgid "approximately"
+msgstr "приблизно"
+
+msgid "Looking up today’s rate…"
+msgstr "Шукаємо сьогоднішній курс…"
+
+msgid "Choose the day, then press “Convert”."
+msgstr "Виберіть день і натисніть «Конвертувати»."
 
 msgid "Where to look next"
 msgstr "Що подивитися далі"
@@ -6622,15 +6653,6 @@ msgstr "Останнє оновлення"
 
 msgid "Conversion result"
 msgstr "Результат конвертації"
-
-msgid "less than"
-msgstr "менше ніж"
-
-msgid "equals"
-msgstr "дорівнює"
-
-msgid "approximately"
-msgstr "приблизно"
 
 msgid "Result summary"
 msgstr "Коротко про результат"
@@ -10298,6 +10320,13 @@ msgstr ""
 
 msgid "Remember the language and the light or dark page you chose. One year."
 msgstr "Пам’ятають вибрану мову та світлу чи темну тему. Один рік."
+
+msgid ""
+"Opens the converter with the two countries you used last. It holds no sums. "
+"One year."
+msgstr ""
+"Відкриває конвертер із двома країнами, які ви вибирали востаннє. Сум не "
+"містить. Один рік."
 
 msgid "Tells us which day it is where you are. One year."
 msgstr "Каже нам, який день там, де ви є. Один рік."

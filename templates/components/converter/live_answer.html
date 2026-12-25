@@ -1,0 +1,21 @@
+{% load i18n %}
+{# The answer stands on the plate of the other country, level with the sum it belongs to. #}
+<p class="qa-live-sum"
+   id="live-answer"
+   {% if swap_in %} hx-swap-oob="true"{% endif %}>
+  {% if live.answer %}
+    <span class="qa-visually-hidden">
+      {% if live.sign == "<" %}
+        {% translate "less than" %}
+      {% elif live.sign == "=" %}
+        {% translate "equals" %}
+      {% else %}
+        {% translate "approximately" %}
+      {% endif %}
+    </span>
+    <span class="qa-live-sum__sign" aria-hidden="true">{{ live.sign }}</span>
+  {% endif %}
+  <span class="qa-live-sum__figure"
+        {% if live.size %}data-sum="{{ live.size }}"{% endif %}>{{ live.answer|default:"—" }}</span>
+  <span class="qa-live-sum__code">{% firstof live.code destination.currency_code %}</span>
+</p>

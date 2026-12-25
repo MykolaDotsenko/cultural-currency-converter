@@ -81,79 +81,6 @@
            name="conversion_active"
            value="{% if conversion_active %}1{% else %}0{% endif %}">
     {{ form.destination_city_slug }}
-    <div class="qa-workspace__amount">
-      <div class="qa-field{% if form.amount.errors %} qa-field--error{% endif %}">
-        <label class="qa-field__label"
-               for="{{ form.amount.id_for_label }}">{% translate "Amount" %}</label>
-        <div class="qa-amount-control">
-          <input class="qa-amount-control__input"
-                 id="{{ form.amount.id_for_label }}"
-                 name="{{ form.amount.html_name }}"
-                 type="text"
-                 inputmode="decimal"
-                 autocomplete="off"
-                 autocapitalize="off"
-                 spellcheck="false"
-                 value="{{ form.amount.value|default_if_none:'' }}"
-                 placeholder="0.00"
-                 aria-describedby="amount-currency{% if form.amount.errors %} amount-error{% else %} amount-hint{% endif %}"
-                 {% if form.amount.errors %}aria-invalid="true"{% endif %}>
-          <span class="qa-amount-control__currency" id="amount-currency">
-            {{ source.currency_code|default:"—" }}
-          </span>
-        </div>
-        {% if form.amount.errors %}
-          <p class="qa-field__message qa-field__message--error" id="amount-error">
-            {{ form.amount.errors.0 }}
-          </p>
-        {% else %}
-          <p class="qa-visually-hidden"
-             id="amount-hint">{% translate "Use a decimal point or comma." %}</p>
-        {% endif %}
-      </div>
-    </div>
-    <fieldset class="qa-rate-date">
-      <legend class="qa-field__label">{% translate "Rate date" %}</legend>
-      <div class="qa-rate-date__choices">
-        {% for option in form.rate_mode %}
-          <label class="qa-rate-date__choice">
-            {{ option.tag }}
-            <span>{{ option.choice_label }}</span>
-          </label>
-        {% endfor %}
-      </div>
-      <div class="qa-field{% if form.requested_date.errors %} qa-field--error{% endif %}"
-           data-historical-date-field>
-        <label class="qa-field__label"
-               for="{{ form.requested_date.id_for_label }}">{% translate "Which day" %}</label>
-        {{ form.requested_date }}
-        {% if form.requested_date.errors %}
-          <p class="qa-field__message qa-field__message--error"
-             id="requested_date-error">{{ form.requested_date.errors.0 }}</p>
-        {% else %}
-          <p class="qa-field__message" id="requested-date-hint">
-            {% if rates_since %}
-              <span data-rates-since>{{ rates_since }}</span>
-            {% else %}
-              {% translate "Any past day." %}
-            {% endif %}
-          </p>
-        {% endif %}
-        <div data-years-ago hidden>
-          <p class="qa-field__message"
-             id="years-ago-label">{% translate "Or the same day, this many years ago:" %}</p>
-          <div class="qa-result-actions"
-               role="group"
-               aria-labelledby="years-ago-label">
-            {% for jump in form.past_days %}
-              <button class="qa-secondary-button"
-                      type="button"
-                      value="{{ jump.day }}">{{ jump.years }}</button>
-            {% endfor %}
-          </div>
-        </div>
-      </div>
-    </fieldset>
     <div class="qa-workspace__pair">
       <section class="qa-workspace__context qa-workspace__context--source"
                {% if source.theme %}data-country-theme="{{ source.theme }}"{% endif %}
@@ -196,9 +123,7 @@
                   aria-label="{% blocktranslate trimmed with country_name=source.country_name|local_name currency_name=source.currency_name|local_name %}Change source country or currency. Current source: {{ country_name }}, {{ currency_name }}{% endblocktranslate %}{% if source.currency_code %} {{ source.currency_code }}{% endif %}.">
             <span class="qa-selector-trigger__copy">
               <span class="qa-selector-trigger__country">{{ source.country_name|local_name }}</span>
-              <span class="qa-selector-trigger__currency">
-                {{ source.currency_name|local_name }}{% if source.currency_code %} · {{ source.currency_code }}{% endif %}
-              </span>
+              <span class="qa-selector-trigger__currency">{{ source.currency_name|local_name }}</span>
             </span>
             <span class="qa-selector-trigger__chevron" aria-hidden="true">
               {% include "components/icons/chevron_down.html" %}
@@ -231,6 +156,33 @@
                 </a>
               {% endif %}
             </div>
+          {% endif %}
+          <div class="qa-live-sum{% if form.amount.errors %} qa-field--error{% endif %}">
+            <label class="qa-visually-hidden"
+                   for="{{ form.amount.id_for_label }}">{% translate "Amount" %}</label>
+            <input class="qa-live-sum__input"
+                   id="{{ form.amount.id_for_label }}"
+                   name="{{ form.amount.html_name }}"
+                   type="text"
+                   inputmode="decimal"
+                   autocomplete="off"
+                   autocapitalize="off"
+                   spellcheck="false"
+                   maxlength="64"
+                   value="{{ form.amount.value|default_if_none:'' }}"
+                   {% if amount_size %}data-sum="{{ amount_size }}"{% endif %}
+                   placeholder="0"
+                   aria-describedby="amount-currency{% if form.amount.errors %} amount-error{% else %} amount-hint{% endif %}"
+                   {% if form.amount.errors %}aria-invalid="true"{% endif %}>
+            <span class="qa-live-sum__code"
+                  id="amount-currency">{{ source.currency_code|default:"—" }}</span>
+          </div>
+          {% if form.amount.errors %}
+            <p class="qa-field__message qa-field__message--error"
+               id="amount-error">{{ form.amount.errors.0 }}</p>
+          {% else %}
+            <p class="qa-visually-hidden"
+               id="amount-hint">{% translate "Use a decimal point or comma." %}</p>
           {% endif %}
         </div>
         {% include "components/converter/country_scene.html" with scene=source.scene %}
@@ -285,9 +237,7 @@
                   aria-label="{% blocktranslate trimmed with country_name=destination.country_name|local_name currency_name=destination.currency_name|local_name %}Change destination country or currency. Current destination: {{ country_name }}, {{ currency_name }}{% endblocktranslate %}{% if destination.currency_code %} {{ destination.currency_code }}{% endif %}.">
             <span class="qa-selector-trigger__copy">
               <span class="qa-selector-trigger__country">{{ destination.country_name|local_name }}</span>
-              <span class="qa-selector-trigger__currency">
-                {{ destination.currency_name|local_name }}{% if destination.currency_code %} · {{ destination.currency_code }}{% endif %}
-              </span>
+              <span class="qa-selector-trigger__currency">{{ destination.currency_name|local_name }}</span>
             </span>
             <span class="qa-selector-trigger__chevron" aria-hidden="true">
               {% include "components/icons/chevron_down.html" %}
@@ -321,10 +271,54 @@
               {% endif %}
             </div>
           {% endif %}
+          {% include "components/converter/live_answer.html" %}
         </div>
         {% include "components/converter/country_scene.html" with scene=destination.scene %}
       </section>
     </div>
+    {% include "components/converter/live_line.html" %}
+    <fieldset class="qa-rate-date">
+      <legend class="qa-field__label">{% translate "Rate date" %}</legend>
+      <div class="qa-rate-date__choices">
+        {% for option in form.rate_mode %}
+          <label class="qa-rate-date__choice">
+            {{ option.tag }}
+            <span>{{ option.choice_label }}</span>
+          </label>
+        {% endfor %}
+      </div>
+      <div class="qa-field{% if form.requested_date.errors %} qa-field--error{% endif %}"
+           data-historical-date-field>
+        <label class="qa-field__label"
+               for="{{ form.requested_date.id_for_label }}">{% translate "Which day" %}</label>
+        {{ form.requested_date }}
+        {% if form.requested_date.errors %}
+          <p class="qa-field__message qa-field__message--error"
+             id="requested_date-error">{{ form.requested_date.errors.0 }}</p>
+        {% else %}
+          <p class="qa-field__message" id="requested-date-hint">
+            {% if rates_since %}
+              <span data-rates-since>{{ rates_since }}</span>
+            {% else %}
+              {% translate "Any past day." %}
+            {% endif %}
+          </p>
+        {% endif %}
+        <div data-years-ago hidden>
+          <p class="qa-field__message"
+             id="years-ago-label">{% translate "Or the same day, this many years ago:" %}</p>
+          <div class="qa-result-actions"
+               role="group"
+               aria-labelledby="years-ago-label">
+            {% for jump in form.past_days %}
+              <button class="qa-secondary-button"
+                      type="button"
+                      value="{{ jump.day }}">{{ jump.years }}</button>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </fieldset>
     {% if historical_currency_suggestions %}
       <div class="qa-historical-suggestions"
            aria-label="{% translate 'Historical currency suggestions' %}">
@@ -367,16 +361,14 @@
       </div>
     {% endif %}
     <div class="qa-workspace__action">
-      {% if not result_component %}
-        <p class="qa-workspace__promise">{% translate "Two countries. Two worlds. One conversion experience." %}</p>
-      {% endif %}
       <span id="conversion-loading"
             class="qa-loading-indicator htmx-indicator"
             aria-live="polite">{% translate "Updating reference rate…" %}</span>
       <button class="qa-primary-button"
               type="submit"
               {% if not reference_data_ready %}disabled{% endif %}>
-        <span>{% translate "Convert" %}</span>
+        <span class="qa-live-today">{% translate "See what it buys there" %}</span>
+        <span class="qa-live-past">{% translate "Convert" %}</span>
       </button>
     </div>
     <p class="qa-scene-credits">
@@ -724,9 +716,5 @@
   {% include "components/converter/picker_dialog.html" with side="destination" %}
   {% if result_component.money_culture_story %}
     {% include "components/culture/culture_panel.html" %}
-  {% endif %}
-  {% if money_studio_visible %}
-    {% include "components/culture/birth_year_card.html" %}
-    {% include "components/converter/money_studio.html" %}
   {% endif %}
 </section>

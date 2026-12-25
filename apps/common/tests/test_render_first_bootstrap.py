@@ -36,6 +36,7 @@ def _launch(
         '    if [ "$CATALOG_SEEDED_FILE" != "" ] && [ -e "$CATALOG_SEEDED_FILE" ]; then :; else exit 1; fi\n'
         "  fi\n"
         "fi\n"
+        'if [ "$FAIL_STAGE" = "rates" ] && [ "$2" = "warm_last_rates" ]; then exit 1; fi\n'
         'if [ "$2" = "bootstrap_empty_deployment" ]; then\n'
         '  if [ "$FAIL_STAGE" = "not_empty" ]; then exit 11; fi\n'
         '  touch "$CATALOG_SEEDED_FILE"\n'
@@ -105,6 +106,7 @@ def test_release_data_loads_only_when_the_owner_asks_for_it(tmp_path: Path) -> N
         "python manage.py seed_story_data",
         "python manage.py seed_destination_context",
         "python manage.py check_reference_catalog",
+        "python manage.py warm_last_rates",
     ]
     assert commands[-1].startswith("gunicorn config.wsgi:application")
 
@@ -156,6 +158,7 @@ def test_first_deployment_can_bootstrap_verified_empty_postgres(tmp_path: Path) 
         "python manage.py check_reference_catalog",
         "python manage.py bootstrap_empty_deployment --confirm-empty",
         "python manage.py check_reference_catalog",
+        "python manage.py warm_last_rates",
         commands[-1],
     ]
     assert commands[-1].startswith("gunicorn config.wsgi:application")
@@ -199,3 +202,11 @@ def test_the_server_log_never_records_what_an_address_asks_for():
     # %(r)s, %(q)s and %(f)s hold the query, where a shared family sum keeps its words.
     assert "%(U)s" in log_format
     assert not any(field in log_format for field in ("%(r)s", "%(q)s", "%(f)s"))
+
+
+def test_a_failure_to_read_rates_never_stops_the_start(tmp_path: Path) -> None:
+    result, commands = _launch(tmp_path, catalog_present=True, fail="rates")
+
+    assert result.returncode == 0, result.stderr
+    assert commands[-2] == "python manage.py warm_last_rates"
+    assert commands[-1].startswith("gunicorn config.wsgi:application")

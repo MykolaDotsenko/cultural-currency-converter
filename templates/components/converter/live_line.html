@@ -1,0 +1,29 @@
+{% load i18n %}
+{# Not a form of its own: it asks for the newest rate with the fields of the form around it. #}
+<div class="qa-live-line"
+     id="live-rate"
+     hx-get="{% url 'live_rate' %}"
+     hx-trigger="live-rate{% if live.ask_newest %}, load{% endif %}"
+     hx-target="this"
+     hx-swap="outerHTML"
+     hx-sync="this:replace"
+     hx-indicator="this"
+     hx-include="closest form"
+     hx-params="amount,source_currency,source_country,destination_currency,destination_country">
+  <div class="qa-live-today">
+    {% if live.rate_line %}
+      <p class="qa-live-line__rate">
+        <strong>{{ live.rate_line }}</strong>
+        <span>{{ live.back_line }}</span>
+      </p>
+      <p class="qa-live-line__date">{{ live.date_line }}</p>
+    {% elif live.ask_newest %}
+      <p class="qa-live-line__date">{% translate "Looking up today’s rate…" %}</p>
+    {% endif %}
+    {% if live.note %}<p class="qa-live-line__note">{{ live.note }}</p>{% endif %}
+  </div>
+  {% if swap_in and live.answer %}
+    <span data-live-announcement hidden>{{ live.answer }} {{ live.code }}</span>
+  {% endif %}
+  <p class="qa-live-past qa-live-line__date">{% translate "Choose the day, then press “Convert”." %}</p>
+</div>

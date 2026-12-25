@@ -28,6 +28,7 @@ from apps.exchange.web.gateways import (
 )
 from apps.exchange.web.history import historical_series_view
 from apps.exchange.web.how_it_works import how_it_works_view
+from apps.exchange.web.live_rate import live_rate_view
 from apps.exchange.web.money_feel import money_feel_picture_view, money_feel_view
 from apps.exchange.web.pair import currency_pair_picture_view, currency_pair_view
 from apps.exchange.web.payment_estimate import payment_estimate_view
@@ -66,6 +67,10 @@ def converter(request: HttpRequest) -> HttpResponse:
         record_recent_conversion_fn=record_recent_conversion,
         is_user_favourite_fn=is_user_favourite,
     )
+
+
+def live_rate(request: HttpRequest) -> HttpResponse:
+    return live_rate_view(request, build_gateway=build_latest_quote_gateway)
 
 
 def quick_phrase(request: HttpRequest) -> HttpResponse:

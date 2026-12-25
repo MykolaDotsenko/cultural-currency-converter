@@ -34,11 +34,46 @@ function enhanceYearsAgo(form: HTMLFormElement): void {
   });
 }
 
+/** The answer on the page belongs to the sum before this one, so it steps back until it is right. */
+function markAnswerOld(form: HTMLFormElement): void {
+  form.querySelector("#live-answer")?.classList.add("qa-live-sum--old");
+  // An answer still on its way is for the old sum as well.
+  form.querySelector("#live-rate")?.dispatchEvent(new CustomEvent("htmx:abort", { bubbles: true }));
+}
+
+/** Until the full answer is open, a change asks only for the figure that stands next to the sum. */
+export function askLiveRate(form: HTMLFormElement): void {
+  if (form.querySelector<HTMLInputElement>('input[name="rate_mode"][value="historical"]')?.checked)
+    return;
+  markAnswerOld(form);
+  form.querySelector("#live-rate")?.dispatchEvent(new CustomEvent("live-rate"));
+}
+
+/** A tap on the sum selects it, so the next digit replaces it instead of joining it. */
+function selectSumOnEntry(form: HTMLFormElement): void {
+  const sum = form.querySelector<HTMLInputElement>("#id_amount");
+  let arriving = false;
+  sum?.addEventListener("pointerdown", () => {
+    // A second tap puts the caret where the finger is, as in any other field.
+    arriving = document.activeElement !== sum;
+  });
+  sum?.addEventListener("focus", () => sum.select());
+  sum?.addEventListener("mouseup", (event) => {
+    // Safari drops the selection when the button is let go, after every listener has run.
+    if (arriving) event.preventDefault();
+  });
+  sum?.addEventListener("click", () => {
+    if (arriving && sum.selectionStart === sum.selectionEnd) sum.select();
+    arriving = false;
+  });
+}
+
 function enhanceAutoRefresh(form: HTMLFormElement): void {
   syncHistoricalDateField(form);
   if (form.dataset.autoRefreshWired === "true") return;
   form.dataset.autoRefreshWired = "true";
   enhanceYearsAgo(form);
+  selectSumOnEntry(form);
 
   form.addEventListener("submit", (event) => {
     const submitter = (event as SubmitEvent).submitter;
@@ -52,15 +87,22 @@ function enhanceAutoRefresh(form: HTMLFormElement): void {
   let dateTimer: number | undefined;
 
   form.addEventListener("input", (event) => {
-    if (form.dataset.hasResult !== "true") return;
     const target = event.target;
     if (!(target instanceof HTMLInputElement)) return;
+    const answered = form.dataset.hasResult === "true";
 
     if (target.id === "id_amount") {
+      const { length } = target.value;
+      target.dataset.sum = length > 8 ? "very-long" : length > 6 ? "long" : "";
+      markAnswerOld(form);
       window.clearTimeout(amountTimer);
-      amountTimer = window.setTimeout(() => form.requestSubmit(), 400);
+      amountTimer = window.setTimeout(
+        () => (answered ? form.requestSubmit() : askLiveRate(form)),
+        answered ? 400 : 220,
+      );
       return;
     }
+    if (!answered) return;
 
     if (target.id === "id_requested_date") {
       const historical = form.querySelector<HTMLInputElement>(
@@ -91,7 +133,10 @@ function enhanceAutoRefresh(form: HTMLFormElement): void {
 
     if (target.name === "rate_mode") {
       syncHistoricalDateField(form);
-      if (form.dataset.hasResult !== "true") return;
+      if (form.dataset.hasResult !== "true") {
+        askLiveRate(form);
+        return;
+      }
 
       if (target.value === "historical") {
         const requestedDate = form.querySelector<HTMLInputElement>("#id_requested_date");
@@ -105,7 +150,10 @@ function enhanceAutoRefresh(form: HTMLFormElement): void {
       return;
     }
 
-    if (form.dataset.hasResult !== "true") return;
+    if (form.dataset.hasResult !== "true") {
+      if (side) askLiveRate(form);
+      return;
+    }
     if (target.type === "hidden" || target.id === "id_amount") return;
 
     if (target.id === "id_requested_date") {
@@ -122,10 +170,15 @@ function enhanceAutoRefresh(form: HTMLFormElement): void {
 }
 
 function announceConversionResult(target: EventTarget | null, status: number | undefined): void {
-  if (status !== 200 || !(target instanceof Element) || target.id !== "converter-panel") return;
+  if (status !== 200 || !(target instanceof Element)) return;
+  const words = {
+    "converter-panel": "[data-conversion-announcement]",
+    "live-rate": "[data-live-announcement]",
+  }[target.id];
+  if (!words) return;
 
   const announcer = document.getElementById("conversion-announcer");
-  const payload = target.querySelector<HTMLElement>("[data-conversion-announcement]");
+  const payload = target.querySelector<HTMLElement>(words);
   const message = payload?.textContent?.trim();
   if (!announcer || !message) return;
 
@@ -133,6 +186,15 @@ function announceConversionResult(target: EventTarget | null, status: number | u
   window.setTimeout(() => {
     announcer.textContent = message;
   }, 0);
+}
+
+/** A figure for another sum must not stay when the right one did not come. */
+function loseLiveRate(): void {
+  const figure = document.querySelector("#live-answer .qa-live-sum__figure");
+  if (figure) figure.textContent = "—";
+  document.querySelector("#live-answer .qa-live-sum__sign")?.remove();
+  const line = document.querySelector("#live-rate > .qa-live-today");
+  if (line) line.textContent = t("The rate could not be loaded. Check the connection.");
 }
 
 /** The first invalid control a person can actually see; enhanced native selects are collapsed. */
@@ -146,9 +208,9 @@ function revealConversionOutcome(succeeded: boolean): void {
   window.requestAnimationFrame(() => {
     const panel = document.getElementById("converter-panel");
     const outcome = succeeded
-      ? document.getElementById("current-conversion-result")
+      ? document.querySelector("#converter-panel .qa-note-plate")
       : (panel?.querySelector(":scope > [role='alert']") ??
-        visibleInvalidField()?.closest(".qa-workspace__amount, .qa-field"));
+        visibleInvalidField()?.closest(".qa-workspace__context, .qa-field"));
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     outcome?.scrollIntoView({ block: "start", behavior: reducedMotion ? "auto" : "smooth" });
   });
@@ -265,7 +327,11 @@ export function listenToConverter(): void {
   });
 
   for (const lost of ["htmx:responseError", "htmx:sendError"])
-    document.addEventListener(lost, () => {
+    document.addEventListener(lost, (event) => {
+      if (event.target instanceof Element && event.target.id === "live-rate") {
+        loseLiveRate();
+        return;
+      }
       revealResultAfterSwap = false;
       tradePlacesAfterSwap = false;
       focusValidationSummaryAfterSwap = false;

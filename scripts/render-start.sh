@@ -63,6 +63,9 @@ fi
 # Never run automatically seeded writes in ordinary deploys or restarts.
 python manage.py check_reference_catalog
 
+# The first visitor should find an answer in the converter. Rates are no reason not to start.
+timeout 20 python manage.py warm_last_rates || echo "No rates were read before the start."
+
 # %(U)s is the path alone. The default format would also record the query and the referring page,
 # and a shared family sum carries the family's own words in its query.
 exec gunicorn config.wsgi:application \

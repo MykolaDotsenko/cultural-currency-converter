@@ -2,8 +2,8 @@
 {% partialdef amount-field %}
   <div class="qa-field{% if component.error %} qa-field--error{% endif %}">
     <label class="qa-field__label" for="{{ component.id }}">{{ component.label }}</label>
-    <div class="qa-amount-control">
-      <input class="qa-amount-control__input"
+    <div class="qa-live-sum">
+      <input class="qa-live-sum__input"
              id="{{ component.id }}"
              name="{{ component.name }}"
              type="text"
@@ -15,7 +15,7 @@
              placeholder="{{ component.placeholder }}"
              aria-describedby="{{ component.id }}-currency{% if component.error or component.hint %} {{ component.id }}-message{% endif %}"
              {% if component.error %}aria-invalid="true"{% endif %}>
-      <span class="qa-amount-control__currency" id="{{ component.id }}-currency">
+      <span class="qa-live-sum__code" id="{{ component.id }}-currency">
         {{ component.currency_code }}
       </span>
     </div>

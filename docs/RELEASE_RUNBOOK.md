@@ -896,6 +896,7 @@ Expected:
 - provider errors never fabricate a fresh rate;
 - stale fallback is labelled as stale only when the canonical policy permits it;
 - with an empty cache, the last rates kept in PostgreSQL answer for up to seven days, each with its own date (ADR-047);
+- the start script runs `warm_last_rates` before the server; a silent rate service prints "Rates read: 0." and does not stop the start (ADR-049);
 - after a failure the service is not asked again for 60 seconds;
 - provider failure cannot mutate saved immutable observations.
 

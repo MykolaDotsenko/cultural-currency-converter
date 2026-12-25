@@ -10,13 +10,10 @@ The primary screen should answer the conversion task first and make deeper explo
 
 A typical flow is:
 
-1. enter an amount;
-2. choose source country/currency;
-3. choose destination country/currency;
-4. convert;
-5. inspect rate/source/date information;
-6. optionally explore everyday value, payment context, money/culture or history;
-7. optionally save/repeat the pair.
+1. see an answer at once, for the pair used last or for a first example;
+2. change the sum or either country: the answer, the rate both ways and its day follow by themselves;
+3. press **See what it buys there** for everyday prices, payment advice, culture and history;
+4. optionally save or repeat the pair.
 
 Country selection is useful context, but currency-only conversion should remain possible when country context is unknown or irrelevant.
 
@@ -24,7 +21,7 @@ Country selection is useful context, but currency-only conversion should remain 
 
 Source and destination should remain understandable at the same time.
 
-On wider layouts they may appear side by side. On narrow layouts they can stack while preserving the same semantic and keyboard order.
+They stand side by side, on phones too. Only where two halves cannot fit, for example with very large text, do they stack, in the same order.
 
 Avoid repeating country/currency wording in multiple adjacent controls when one clear identity label is enough.
 
@@ -46,11 +43,15 @@ Form validation remains the final authority: a submitted country/currency mismat
 
 ### Initial
 
-Show a clear amount field, source/destination selectors and a primary Convert action.
+Show the sum and its answer side by side, each on the plate of its country, and the rate with its day below them. The page draws the rate that is kept on the server, so opening it asks no provider. When that rate is older than six hours, or there is none, the page asks for the newest one after it has been drawn (ADR-049). Without scripts the button gives the full answer, as before.
 
 ### Editing
 
 Preserve user input while selections change. Do not erase a valid previous result merely because the user is preparing the next request.
+
+A tap on the sum selects it, so the next digit replaces it. While the sum changes, the old answer fades until the right one comes, and the page does not move. An empty field keeps the rate and shows no answer; it is not called a mistake. If the answer cannot come, the old figure leaves and the reason is given.
+
+For a past day nothing is shown until **Convert** is pressed, so that today's figure never stands beside a date in the past.
 
 ### Loading/updating
 

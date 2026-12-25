@@ -67,6 +67,7 @@ from apps.exchange.views import (
     how_it_works,
     is_it_enough,
     is_it_enough_picture,
+    live_rate,
     money_feel,
     money_feel_picture,
     payment_estimate,
@@ -187,6 +188,7 @@ urlpatterns = [
 urlpatterns += i18n_patterns(
     path("", converter, name="converter"),
     path("offline/", offline_shell, name="offline_shell"),
+    path("rate/", live_rate, name="live_rate"),
     path("say/", quick_phrase, name="quick_phrase"),
     path("destination/", destination_mode, name="destination_mode"),
     path("destination/place/", place_preview, name="place_preview"),

@@ -1,15 +1,33 @@
 /* The first screen of the converter. It is shared, so that this page asks for one file less. */
 
-.qa-shell .qa-home-hero.qa-product-intro {
+/* On a phone the sum comes right after the words; the postcard waits below the answer. */
+.qa-home-top {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--qa-space-4) clamp(2rem, 5vw, 4rem);
-  align-items: end;
+  gap: clamp(1.1rem, 2vw, 1.75rem);
+}
+
+.qa-shell .qa-home-hero.qa-product-intro {
+  display: block;
   max-inline-size: none;
+  margin: 0;
 }
 
 .qa-shell .qa-home-hero h1 {
-  font-size: clamp(2.15rem, 4.1vw, 3.25rem);
+  max-inline-size: none;
+  font-size: clamp(2rem, 4.1vw, 3.25rem);
+}
+
+.qa-shell .qa-home-hero .qa-foundation-lede {
+  max-inline-size: 72ch;
+  margin-block: var(--qa-space-2) 0;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* What else there is to do steps aside once a full answer is open. */
+.qa-home-top:has([data-has-result="true"]) + .qa-home-more {
+  display: none;
 }
 
 /* The two words of the promise wear the two colours of the mark: a place and a year. */
@@ -24,7 +42,7 @@
 
 .qa-shell .qa-home-hero .qa-quick-phrase {
   max-inline-size: 34rem;
-  margin-block-start: var(--qa-space-4);
+  margin-block-start: var(--qa-space-3);
 }
 
 .qa-then-card {
@@ -86,9 +104,21 @@
 }
 
 @media (min-width: 60rem) {
-  .qa-shell .qa-home-hero.qa-product-intro {
-    grid-template-columns: minmax(0, 1fr) min(25rem, 40%);
-    align-items: stretch;
+  .qa-home-top {
+    grid-template-columns: minmax(0, 1fr) min(25rem, 38%);
+    column-gap: clamp(2rem, 5vw, 4rem);
+  }
+
+  .qa-home-top > * {
+    grid-column: 1 / -1;
+  }
+
+  .qa-home-top > .qa-home-hero {
+    grid-area: 1 / 1;
+  }
+
+  .qa-home-top > .qa-then-card {
+    grid-area: 1 / 2;
   }
 
   .qa-then-card {

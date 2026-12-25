@@ -289,6 +289,8 @@ def test_clean_converter_home_surfaces_upcoming_saved_trip_without_live_fx(
     client.force_login(user)
 
     with patch("apps.exchange.views.build_latest_quote_gateway") as gateway_factory:
+        # No rate is kept yet. Only the kept one may be read here.
+        gateway_factory.return_value.stored.return_value = None
         response = client.get("/")
 
     assert response.status_code == 200
@@ -299,7 +301,7 @@ def test_clean_converter_home_surfaces_upcoming_saved_trip_without_live_fx(
     assert b"Tokyo spring" in response.content
     assert b"Upcoming trip" in response.content
     assert reverse("saved_scenario_detail", args=(scenario.pk,)).encode() in response.content
-    gateway_factory.assert_not_called()
+    gateway_factory.return_value.get.assert_not_called()
 
 
 @pytest.mark.django_db
@@ -501,6 +503,8 @@ def test_mobile_trip_actions_only_for_active_owned_trip_and_available_camera(
         patch("apps.travel.home.timezone.localdate", return_value=date(2026, 10, 1)),
         patch("apps.exchange.views.build_latest_quote_gateway") as factory,
     ):
+        # No rate is kept yet. Only the kept one may be read here.
+        factory.return_value.stored.return_value = None
         response = client.get("/")
 
     assert response.status_code == 200
@@ -515,7 +519,7 @@ def test_mobile_trip_actions_only_for_active_owned_trip_and_available_camera(
     assert reverse("camera_scan_saved_scenario", args=(scenario.pk,)) in html
     assert scenario.spend_entries.count() == 0
     assert scenario.observations.count() == 1
-    factory.assert_not_called()
+    factory.return_value.get.assert_not_called()
 
 
 @pytest.mark.django_db
