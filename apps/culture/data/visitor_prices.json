@@ -777,15 +777,191 @@
       "source_name": "Statistics Finland",
       "source_url": "https://stat.fi/en/statistics/matk",
       "notes": "Table 11ix, hotels in Uusimaa, November 2025 to October 2026."
-    }
-  ],
-  "gaps": [
+    },
+    {
+      "country": "IT",
+      "city": "milan",
+      "category": "museum",
+      "label": "Pinacoteca di Brera",
+      "amount_low": "25",
+      "detail": "Adult ticket with Palazzo Citterio. Price from 1 January 2027; 20 until then",
+      "source_kind": "official",
+      "source_name": "Pinacoteca di Brera",
+      "source_url": "https://pinacotecabrera.org/en/visit/entrances/",
+      "checked": "2026-12-25"
+    },
+    {
+      "country": "IT",
+      "city": "venice",
+      "category": "museum",
+      "label": "Doge's Palace",
+      "amount_low": "30",
+      "amount_high": "35",
+      "detail": "Adult ticket with the museums of St Mark's Square: 30 online a month ahead, otherwise 35",
+      "source_kind": "official",
+      "source_name": "Fondazione Musei Civici di Venezia",
+      "source_url": "https://palazzoducale.visitmuve.it/en/visitor-information/",
+      "checked": "2026-12-25"
+    },
+    {
+      "country": "ES",
+      "city": "barcelona",
+      "category": "museum",
+      "label": "Picasso Museum",
+      "amount_low": "14",
+      "amount_high": "15",
+      "detail": "Adult ticket: 14 online, 15 at the museum",
+      "source_kind": "official",
+      "source_name": "Museu Picasso de Barcelona",
+      "source_url": "https://museupicassobcn.cat/en/plan-your-visit/buy-tickets-and-opening-hours",
+      "checked": "2026-12-25"
+    },
+    {
+      "country": "FR",
+      "city": "nice",
+      "category": "museum",
+      "label": "Matisse Museum",
+      "amount_low": "10",
+      "detail": "Adult ticket",
+      "source_kind": "official",
+      "source_name": "City of Nice",
+      "source_url": "https://www.nice.fr/lieux/musee-matisse/",
+      "checked": "2026-12-25"
+    },
+    {
+      "country": "FR",
+      "city": "lyon",
+      "category": "museum",
+      "label": "Musée des Confluences",
+      "amount_low": "12",
+      "detail": "Adult ticket",
+      "source_kind": "official",
+      "source_name": "Musée des Confluences",
+      "source_url": "https://museedesconfluences.fr/en/plan-my-visit/prices-and-tickets",
+      "checked": "2026-12-25"
+    },
+    {
+      "country": "PL",
+      "city": "krakow",
+      "category": "museum",
+      "label": "Oskar Schindler's Enamel Factory",
+      "amount_low": "60",
+      "detail": "Adult ticket for the main collection",
+      "source_kind": "official",
+      "source_name": "Museum of Kraków",
+      "source_url": "https://muzeumkrakowa.pl/en/opening-hours-and-ticket-prices",
+      "checked": "2026-12-25"
+    },
+    {
+      "country": "PL",
+      "city": "gdansk",
+      "category": "museum",
+      "label": "European Solidarity Centre",
+      "amount_low": "40",
+      "detail": "Adult ticket with an audio guide",
+      "source_kind": "official",
+      "source_name": "European Solidarity Centre",
+      "source_url": "https://bilety.ecs.gda.pl/index/cennik.html?lang=en",
+      "checked": "2026-12-25"
+    },
+    {
+      "country": "IT",
+      "city": "milan",
+      "category": "taxi",
+      "ride_amount": "13.60",
+      "detail": "Weekday daytime, with 5 minutes in traffic. The official example ride",
+      "source_kind": "official",
+      "source_name": "Regione Lombardia",
+      "source_url": "https://www.regione.lombardia.it/infrastrutture-trasporti-e-mobilita/taxi-collegamenti-aeroportuali-e-noleggio/servizio-e-tariffe-taxi-nel-bacino-aeroportuale",
+      "checked": "2026-12-25"
+    },
+    {
+      "country": "ES",
+      "city": "barcelona",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "2.80",
+        "per_km": "1.35"
+      },
+      "detail": "Weekday daytime, about 10 minutes, without waiting in traffic. Official fare",
+      "source_kind": "official",
+      "source_name": "AMB, Barcelona taxi office",
+      "source_url": "https://taxi.amb.cat/en/usuaris/tarifes-del-taxi",
+      "checked": "2026-12-25"
+    },
+    {
+      "country": "ES",
+      "city": "valencia",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "2.00",
+        "per_km": "1.36",
+        "minimum": "4.95"
+      },
+      "detail": "Weekday daytime, about 10 minutes, without waiting in traffic. Official fare",
+      "source_kind": "official",
+      "source_name": "Generalitat Valenciana",
+      "source_url": "https://dogv.gva.es/datos/2025/12/30/pdf/2025_52522_es.pdf",
+      "checked": "2026-12-25"
+    },
+    {
+      "country": "FR",
+      "city": "nice",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "4.00",
+        "per_km": "2.60",
+        "minimum": "8.00"
+      },
+      "detail": "Weekday daytime, about 10 minutes, without waiting in traffic. Highest price allowed when the driver returns empty",
+      "source_kind": "official",
+      "source_name": "Préfecture des Alpes-Maritimes",
+      "source_url": "https://www.alpes-maritimes.gouv.fr/Demarches/Taxis-VTC-2-et-3-roues/Taxis2",
+      "checked": "2026-12-25"
+    },
+    {
+      "country": "FR",
+      "city": "lyon",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "3.10",
+        "per_km": "2.00",
+        "minimum": "8.00"
+      },
+      "detail": "Weekday daytime, about 10 minutes, without waiting in traffic. Highest price allowed when the driver returns empty",
+      "source_kind": "official",
+      "source_name": "Métropole de Lyon",
+      "source_url": "https://mobilites.grandlyon.com/univers/voiture/clients-taxi",
+      "checked": "2026-12-25"
+    },
+    {
+      "country": "PL",
+      "city": "krakow",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "9.00",
+        "per_km": "4.00"
+      },
+      "detail": "Weekday daytime, about 10 minutes, without waiting in traffic. Highest price allowed",
+      "source_kind": "official",
+      "source_name": "City of Kraków",
+      "source_url": "https://krakow.pl/krakow_open_city/news/321609,245,komunikat,getting_around_krakow_by_taxi__a_guide_for_passengers.html",
+      "checked": "2026-12-25"
+    },
     {
       "country": "IT",
       "city": "rome",
       "category": "museum",
-      "reason": "The state museums site did not answer. Castel Sant'Angelo is said to cost 18 EUR; check by hand."
-    },
+      "label": "Castel Sant'Angelo",
+      "amount_low": "18",
+      "detail": "Adult ticket",
+      "source_kind": "official",
+      "source_name": "Pantheon e Castel Sant'Angelo, National Museums of Rome",
+      "source_url": "https://direzionemuseiroma.cultura.gov.it/museo-nazionale-di-castel-santangelo/",
+      "checked": "2026-12-25"
+    }
+  ],
+  "gaps": [
     {
       "country": "ES",
       "city": "madrid",
@@ -1061,6 +1237,126 @@
       "city": "kyiv",
       "category": "lodging",
       "reason": "No average price of a night from a statistics office was found."
+    },
+    {
+      "country": "ES",
+      "city": "valencia",
+      "category": "museum",
+      "reason": "The site of the City of Arts and Sciences did not answer."
+    },
+    {
+      "country": "UA",
+      "city": "lviv",
+      "category": "museum",
+      "reason": "The site of the Lviv National Art Gallery sent the request to a browser check."
+    },
+    {
+      "country": "UA",
+      "city": "odesa",
+      "category": "museum",
+      "reason": "The old address of the art museum now belongs to another site, and no official price was found."
+    },
+    {
+      "country": "IT",
+      "city": "venice",
+      "category": "taxi",
+      "reason": "No official tariff for the mainland taxis was found. The old city has water taxis only."
+    },
+    {
+      "country": "PL",
+      "city": "gdansk",
+      "category": "taxi",
+      "reason": "No current highest price set by the city was found."
+    },
+    {
+      "country": "UA",
+      "city": "lviv",
+      "category": "taxi",
+      "reason": "No published tariff of the city was found. Rides are ordered in apps that set their own prices."
+    },
+    {
+      "country": "UA",
+      "city": "odesa",
+      "category": "taxi",
+      "reason": "No published tariff of the city was found. Rides are ordered in apps that set their own prices."
+    },
+    {
+      "country": "ES",
+      "city": "barcelona",
+      "category": "lodging",
+      "reason": "No official average room price for the city was found."
+    },
+    {
+      "country": "ES",
+      "city": "valencia",
+      "category": "lodging",
+      "reason": "No official average room price for the city was found."
+    },
+    {
+      "country": "FR",
+      "city": "nice",
+      "category": "lodging",
+      "reason": "No official average room price for the city was found."
+    },
+    {
+      "country": "FR",
+      "city": "lyon",
+      "category": "lodging",
+      "reason": "No official average room price for the city was found."
+    },
+    {
+      "country": "IT",
+      "city": "milan",
+      "category": "lodging",
+      "reason": "No official average room price for the city was found."
+    },
+    {
+      "country": "IT",
+      "city": "venice",
+      "category": "lodging",
+      "reason": "No official average room price for the city was found."
+    },
+    {
+      "country": "PL",
+      "city": "krakow",
+      "category": "lodging",
+      "reason": "No official average room price for the city was found."
+    },
+    {
+      "country": "PL",
+      "city": "gdansk",
+      "category": "lodging",
+      "reason": "No official average room price for the city was found."
+    },
+    {
+      "country": "UA",
+      "city": "lviv",
+      "category": "lodging",
+      "reason": "No official average room price for the city was found."
+    },
+    {
+      "country": "UA",
+      "city": "odesa",
+      "category": "lodging",
+      "reason": "No official average room price for the city was found."
+    },
+    {
+      "country": "FI",
+      "city": "turku",
+      "category": "museum",
+      "reason": "No official price was looked up for this city yet."
+    },
+    {
+      "country": "FI",
+      "city": "turku",
+      "category": "taxi",
+      "reason": "No official price was looked up for this city yet."
+    },
+    {
+      "country": "FI",
+      "city": "turku",
+      "category": "lodging",
+      "reason": "No official price was looked up for this city yet."
     }
   ]
 }

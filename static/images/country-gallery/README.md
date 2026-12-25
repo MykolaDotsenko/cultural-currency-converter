@@ -42,6 +42,8 @@ Every file here is a derivative of a Wikimedia Commons photograph: cropped to 4:
 | FR | Les Baux-de-Provence | Benh LIEU SONG | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Baux_de_Provence.jpg) |
 | FR | Under the metro viaduct, Paris | Gloumouth1 | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Viaduc_de_Passy_-_Paris_-_novembre_2005.jpg) |
 | FR | Place du Tertre, Paris | Pierre Blaché | CC0 | [original](https://commons.wikimedia.org/wiki/File:Restaurants%2C_Place_du_Tertre%2C_Paris_30_September_2019.jpg) |
+| FR | The Bay of Angels, Nice | Ermell | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Nizza-Baie_des_Anges-4070920.jpg) |
+| FR | Saint-Georges on the Saône, Lyon | Léonard Patakreppe | CC0 | [original](https://commons.wikimedia.org/wiki/File:Lyon_passerelle_Saint-Georges.jpg) |
 | SG | Koon Seng Road, Singapore | Basile Morin | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Colorful_shophouses_in_Koon_Seng_Road%2C_Singapore.jpg) |
 | SG | Marina Bay at dusk, Singapore | Basile Morin | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Skylines_of_the_Central_Business_District%2C_Singapore_at_dusk.jpg) |
 | SG | The MRT in Singapore | Fanz226 | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Singapore_Mrt_202405.jpg) |
@@ -74,10 +76,13 @@ Every file here is a derivative of a Wikimedia Commons photograph: cropped to 4:
 | IT | Manarola, Cinque Terre | Timothy A. Gonsalves | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Manarola_NW_Cinque_Terre_Sep23_A7C_07233.jpg) |
 | IT | Boats at the Rialto, Venice | kallerna | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Ponte_di_Rialto_Venice_1.jpg) |
 | IT | What goes into pesto genovese | Petar Milošević | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Ingredienti_per_il_pesto_Genovese_%28Ingridients_for_Pesto_Genovese%29.jpg) |
+| IT | Milan Cathedral | Steffen Schmitz | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Milano%2C_Duomo%2C_2016-06_CN-04.jpg) |
 | ES | Plaza de España, Seville | Dmitry Dzhus | CC BY 2.0 | [original](https://commons.wikimedia.org/wiki/File:Seville%2C_Plaza_de_Espa%C3%B1a_%2838625005691%29_%28edited%29.jpg) |
 | ES | Templo de Debod at dusk, Madrid | Diego Delso | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Templo_de_Debod%2C_Madrid%2C_Espa%C3%B1a%2C_2023-01-03%2C_DD_89-91_HDR.jpg) |
 | ES | The gorge at Ronda | Wolfgang Moroder | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:View_of_Puente_Nuevo_bridge_in_Ronda_Spain.jpg) |
 | ES | Paella over a wood fire | Jan Harenburg | CC BY 4.0 | [original](https://commons.wikimedia.org/wiki/File:03_paella_hirviendo_con_romero.jpg) |
+| ES | Park Güell, Barcelona | Daniel Kraft | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Parc_G%C3%BCell_Terrace.jpg) |
+| ES | The Hemisfèric, Valencia | Diliff | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Hemispheric_Twilight_-_Valencia%2C_Spain_-_Jan_2007.jpg) |
 | PT | Praça do Comércio, Lisbon | Diego Delso | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Arco_Triunfal_da_Rua_Augusta%2C_Plaza_del_Comercio%2C_Lisboa%2C_Portugal%2C_2012-05-12%2C_DD_02.JPG) |
 | PT | The coast at Porto Covo | Alvesgaspar | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Porto_Covo_November_2009-1a.jpg) |
 | PT | Boats on the Douro, Porto | Diego Delso | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Rabelos_en_el_r%C3%ADo_Duero%2C_Vila_Nova_de_Gaia%2C_Portugal%2C_2012-05-09%2C_DD_14.JPG) |
@@ -134,5 +139,6 @@ Every file here is a derivative of a Wikimedia Commons photograph: cropped to 4:
 | UA | Hoverla, Carpathian Mountains | Nata Mostova | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:%D0%93%D0%BE%D0%B2%D0%B5%D1%80%D0%BB%D0%B0_%D1%82%D0%B0_%D0%A7%D0%BE%D1%80%D0%BD%D0%BE%D0%B3%D0%BE%D1%80%D0%B0.jpg) |
 | UA | An evening tram in Lviv | Jorge Láscar | CC BY 2.0 | [original](https://commons.wikimedia.org/wiki/File:Rynok_Square_in_Lviv_%288674959430%29.jpg) |
 | UA | Varenyky | EugeneNabokov | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:%D0%92%D0%B0%D1%80%D0%B5%D0%BD%D0%B8%D0%BA%D0%B8_%D0%B7_%D1%81%D0%B8%D1%80%D0%BE%D0%BC.jpg) |
+| UA | The Odesa Opera House | Andrez1 | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Ukraina-Odessa-opera-house.jpg) |
 
 To add a photograph: check the licence on the source page, crop to 4:3, add both sizes, a row in the catalogue and a row here. Tests check that all of them agree and that every country keeps at least five photographs with its landmark.

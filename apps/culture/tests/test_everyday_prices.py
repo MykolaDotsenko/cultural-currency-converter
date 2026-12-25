@@ -40,19 +40,28 @@ def _price(country: str, category: str, city: str = "") -> TypicalPrice:
     )
 
 
-def test_every_country_has_each_price_or_a_reason(places):
-    priced = set(
-        TypicalPrice.objects.filter(category__in=EVERYDAY_CATEGORIES).values_list(
-            "country__iso2", "category"
-        )
-    )
-    explained = {(gap.country_code, gap.category) for gap in everyday_price_gaps()}
-    countries = set(City.objects.filter(is_active=True).values_list("country__iso2", flat=True))
+def test_every_city_has_each_price_or_a_reason(places):
+    prices = TypicalPrice.objects.filter(category__in=EVERYDAY_CATEGORIES)
+    # A price of the whole country stands behind each of its cities.
+    national = set(prices.filter(city_ref=None).values_list("country__iso2", "category"))
+    local = set(prices.values_list("country__iso2", "city_ref__slug", "category"))
+    gaps = everyday_price_gaps()
+    explained = {(gap.country_code, gap.city_slug, gap.category) for gap in gaps}
+    cities = City.objects.filter(is_active=True).values_list("country__iso2", "slug")
+    priced = {
+        (code, slug, str(kind))
+        for code, slug in cities
+        for kind in EVERYDAY_CATEGORIES
+        if (code, kind) in national or (code, slug, kind) in local
+    }
 
     assert priced & explained == set()
-    assert priced | explained == {(code, str(k)) for code in countries for k in EVERYDAY_CATEGORIES}
-    assert {code for code, kind in priced if kind == "burger"} == countries
-    assert all(len(gap.reason) > 20 for gap in everyday_price_gaps())
+    assert priced | explained == {
+        (code, slug, str(kind)) for code, slug in cities for kind in EVERYDAY_CATEGORIES
+    }
+    assert {code for code, kind in national if kind == "burger"} == {code for code, _ in cities}
+    assert len(explained) == len(gaps)
+    assert all(len(gap.reason) > 20 for gap in gaps)
 
 
 def test_every_price_names_its_source_and_licence(places):
@@ -70,7 +79,7 @@ def test_every_price_names_its_source_and_licence(places):
 
 def test_each_basket_can_be_worked_out_again():
     baskets = [row for row in STATISTICS["prices"] if row["category"] == "groceries"]
-    assert len(baskets) == 13
+    assert len(baskets) == 15
     for row in baskets:
         total = sum(
             Decimal(part["price"]) / Decimal(part["holds"]) * BASKET[thing]
@@ -90,12 +99,22 @@ def test_prices_stand_where_they_were_observed(places):
     assert _price("JP", "coffee", "sapporo").amount_low == Decimal(415)
     assert _price("JP", "transit", "hiroshima").amount_low == Decimal(240)
     assert _price("UA", "transit", "kyiv").amount_low == Decimal(30)
+    assert _price("UA", "groceries", "lviv").amount_low == Decimal("220.60")
+    assert _price("PL", "transit", "krakow").amount_low == Decimal("8.00")
+    assert _price("IT", "transit", "milan").amount_low == Decimal("2.20")
     assert _price("CZ", "transit", "prague").amount_high == Decimal(39)
     # A country average never pretends to come from its city.
     assert not TypicalPrice.objects.filter(city_ref__slug="london", category="coffee").exists()
     assert set(everyday_cities()) == {
         f"{city.country.iso2}:{city.slug}" for city in City.objects.select_related("country")
     }
+
+
+@pytest.mark.parametrize(("city", "region"), [("lviv", "Lviv"), ("odesa", "Odesa")])
+def test_a_regional_average_says_that_it_is_one(places, city, region):
+    for category in ("groceries", "transit"):
+        assert f"in the {region} region" in _price("UA", category, city).detail
+    assert "region" not in _price("UA", "groceries", "kyiv").detail
 
 
 def test_loading_again_repairs_rows_and_leaves_other_sources_alone(places):

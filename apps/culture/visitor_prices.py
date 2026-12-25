@@ -81,6 +81,9 @@ def _plain(amount: Decimal) -> Decimal:
 
 def _amounts(row: Mapping[str, Any], *, minor_units: int) -> tuple[Decimal, Decimal | None]:
     if row["category"] == TypicalPriceCategory.TAXI:
+        # Some authorities publish the price of a five-kilometre example ride themselves.
+        if "ride_amount" in row:
+            return _plain(Decimal(row["ride_amount"])), None
         return _plain(ride_fare(_tariff(row["tariff"]), minor_units=minor_units)), None
     low, high = Decimal(row["amount_low"]), row.get("amount_high")
     if row["category"] == TypicalPriceCategory.LODGING:

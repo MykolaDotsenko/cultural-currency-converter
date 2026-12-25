@@ -499,6 +499,8 @@ The product owner asked for the whole product in Ukrainian.
 
 **Result for "Is it enough?":** Kyoto and Osaka have a price for every part of a day, so the page now gives a level in five cities: Tokyo, Kyoto, Osaka, Auckland and Singapore. Sapporo, Fukuoka and Hiroshima joined the same day, which makes eight.
 
+**Ten more cities (25 December 2026):** Italy, Spain, France, Poland and Ukraine now have three cities each, led by Rome, Madrid, Paris, Warsaw and Kyiv. The statistics office of Ukraine publishes prices by region, not by city, so Lviv and Odesa show the average of their region and the page says so. Such a figure belongs to the city guide, because it is the closest official one, and never to the whole country.
+
 **Photographs:** a country guide shows its landmark and at most five more photographs (`GUIDE_GALLERY_LIMIT`), because its page spread is drawn for five. A photograph listed after them opens the guide of its own city.
 
 ## ADR-037 — Working time uses one OECD definition of pay

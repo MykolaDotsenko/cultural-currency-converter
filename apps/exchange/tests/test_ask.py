@@ -87,6 +87,25 @@ def test_the_pronoun_us_is_not_the_united_states():
     assert _read("Do I tip in the US?").country == "US"
 
 
+@pytest.mark.parametrize(
+    ("question", "place"),
+    [
+        ("What does a taxi cost in Nice?", "FR:nice"),
+        ("how much is a museum ticket in nice", "FR:nice"),
+        ("Is 300 euros enough in Nice for 3 days?", "FR:nice"),
+        ("What does a nice dinner cost in Paris?", "FR:paris"),
+        ("Is 40 EUR normal for a nice meal in Venice?", "IT:venice"),
+        ("How much is a metro ticket in Milano?", "IT:milan"),
+        ("Do I need cash in Cracow?", "PL:krakow"),
+        ("What does a taxi cost in Barcelona?", "ES:barcelona"),
+        # No guide of its own yet: the country answers.
+        ("Do I need cash in Seville?", "ES"),
+    ],
+)
+def test_the_second_cities_are_read_and_nice_is_not_always_a_city(question, place):
+    assert _read(question).place == place
+
+
 def test_text_is_compared_without_accents():
     assert plain_text("  Z\u00fcrich \u0141\u00f3d\u017a \u2019S ") == "zurich lodz 's"
 

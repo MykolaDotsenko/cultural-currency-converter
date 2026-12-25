@@ -58,14 +58,14 @@ def _read(path: Path) -> dict[str, Any]:
 
 
 def everyday_price_gaps() -> tuple[EverydayGap, ...]:
-    """Why a country has no price of a kind."""
+    """Why a country, or one of its cities, has no price of a kind."""
 
     reviewed = _read(REVIEWED_FILE)
     return tuple(
         EverydayGap(gap["country"], city["slug"], category, gap["reason"])
         for gap in reviewed["gaps"]
         for city in reviewed["cities"]
-        if city["country"] == gap["country"]
+        if city["country"] == gap["country"] and gap.get("city", city["slug"]) == city["slug"]
         for category in gap["categories"]
     )
 

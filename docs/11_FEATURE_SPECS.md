@@ -51,9 +51,24 @@ Suggested order: T-01 → turn on [measurement](01_PRODUCT_SPEC.md#product-measu
 
 **Outcome:** the cities people really go to, not only one for each country.
 
-**Today:** 37 cities for 31 countries. Kyoto, Osaka, Sapporo, Fukuoka and Hiroshima stand next to Tokyo, each with its own coffee, meal, groceries, fares, museum, taxi and photograph.
+**Today:** 47 cities for 31 countries. Six countries have three cities or more. Kyoto, Osaka, Sapporo, Fukuoka and Hiroshima stand next to Tokyo, each with its own coffee, meal, groceries, fares, museum, taxi and photograph.
 
-**Prices:** only sources that allow commercial reuse ([ADR-034](09_ADR_LOG.md)). The Japanese table prices about eighty cities one by one, so another Japanese city needs only fares, a museum, a taxi tariff and a photograph. Most other countries have only a price for the whole country, so a second city there would show the same prices as the first.
+**Prices:** only sources that allow commercial reuse ([ADR-034](09_ADR_LOG.md)). The Japanese table prices about eighty cities one by one, so another Japanese city needs only fares, a museum, a taxi tariff and a photograph. Most other countries have only a price for the whole country, so a second city there differs only by what its own operator, museum, taxi office or regional statistics publish.
+
+**Second step, 25 December 2026:** Milan and Venice, Barcelona and Valencia, Nice and Lyon, Kraków and Gdańsk, Lviv and Odesa. Every one has at least one price of its own from an official page:
+
+| City | Ticket | Museum | Taxi | Groceries |
+|---|---|---|---|---|
+| Milan, Barcelona, Kraków | yes | yes | yes | no |
+| Gdańsk | yes | yes | no | no |
+| Nice, Lyon | no | yes | yes | no |
+| Venice | no | yes | no | no |
+| Valencia | no | no | yes | no |
+| Lviv, Odesa | region average | no | no | region average |
+
+The gaps have their reasons in the data. Four transport offices (Venice, Nice, Lyon, Valencia) refuse automated requests or did not answer, so their fares were not taken from anywhere else.
+
+**Next:** Munich, Hamburg, Edinburgh, Manchester, Los Angeles, San Francisco, Antalya, Izmir, Chiang Mai, Phuket.
 
 **Build:** at least two more cities in each of the ten countries with the strongest demand (from the owner's page of numbers and Search Console, or the owner's list before that). Each city needs at least one price of its own, a reviewed photograph and a source per price. `report_city_coverage` is the check.
 

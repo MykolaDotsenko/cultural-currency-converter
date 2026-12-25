@@ -93,7 +93,7 @@ The owner's four concept documents were compared with the code and the running a
 | 0 | T-01 launch on a persistent database, and a [licence for everyday prices](RELEASE_RUNBOOK.md#the-licence-of-everyday-prices-before-any-public-or-commercial-launch) | nothing reaches users without the first; the second must come before anything is sold |
 | 1 | turn on measurement (built, off by default) | we learn what people use |
 | 2 | T-07 push and email, P-01 traveller price notes | reasons to return, and data of our own |
-| 3 | T-06 more cities (six Japanese cities are in) | wider reach |
+| 3 | T-06 more cities (six Japanese cities and ten in Italy, Spain, France, Poland and Ukraine are in) | wider reach |
 | 4 | T-18 Google/Apple sign-in, T-19 Pro, T-23 partner links | after evidence of return |
 
 **Currency stories, what is still missing:** the beginning of the UAE dirham, the baht, the New Zealand dollar and the Singapore dollar, and a surprising fact for the yuan, the Mexican peso, the New Zealand dollar and the Singapore dollar. We found no source we could open for them, so the pages leave these parts out. `python manage.py report_currency_stories` lists the gaps.
