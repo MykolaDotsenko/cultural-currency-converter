@@ -195,6 +195,7 @@
 
 .qa-context__inner {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-block-size: inherit;
   align-content: space-between;
   gap: var(--qa-space-10);
@@ -207,6 +208,8 @@
   font-size: var(--text-meta);
   font-weight: 700;
   letter-spacing: 0.08em;
+  overflow-wrap: anywhere;
+  hyphens: auto;
   text-transform: uppercase;
 }
 

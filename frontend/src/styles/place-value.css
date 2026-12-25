@@ -267,6 +267,7 @@
 /* "Is it enough?" answers first, before the single prices. */
 .qa-enough-short {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--qa-space-3);
   justify-items: start;
   margin-block: var(--qa-space-4) var(--qa-space-8);
@@ -283,7 +284,7 @@
 .qa-enough-short__answer > strong {
   display: block;
   font-family: var(--font-display);
-  font-size: clamp(2rem, 5cqi, 3rem);
+  font-size: min(clamp(2rem, 5cqi, 3rem), 11vw);
   font-weight: 480;
   line-height: 1.1;
 }

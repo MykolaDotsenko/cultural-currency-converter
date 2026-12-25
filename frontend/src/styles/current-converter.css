@@ -43,6 +43,7 @@
 }
 
 .qa-inline-alert > .qa-secondary-button {
+  max-inline-size: 100%;
   margin-block: var(--qa-space-3);
 }
 
@@ -305,6 +306,7 @@
 }
 
 .qa-rate-date__choice span {
+  font-size: min(1em, 6.5vw);
   min-inline-size: 0;
   overflow-wrap: anywhere;
 }
@@ -434,7 +436,7 @@
 
 @media (max-width: 42rem) {
   .qa-ai-explanation-entry {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     align-items: stretch;
   }
 
@@ -706,6 +708,7 @@
 
 .qa-local-save-control {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--qa-space-2);
   margin-block-start: var(--qa-space-4);
 }

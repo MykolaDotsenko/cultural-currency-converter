@@ -68,9 +68,14 @@ function loadLocalSavedState(root: EnhancementRoot): void {
 }
 
 function loadDeviceTrips(root: EnhancementRoot): void {
-  if (!contains(root, "[data-device-trip-form], [data-device-trips], [data-trip-draft-prefill]"))
-    return;
-  withPart("Device trips", (part) => part.enhanceDeviceTrips());
+  const load = (): void => withPart("Device trips", (part) => part.enhanceDeviceTrips());
+  if (contains(root, "[data-device-trips], [data-trip-draft-prefill]")) load();
+  // A form that is folded away brings its file only when somebody opens it.
+  for (const form of document.querySelectorAll("[data-device-trip-form]")) {
+    const fold = form.closest<HTMLDetailsElement>("details:not([open])");
+    if (fold) fold.addEventListener("toggle", load, { once: true });
+    else load();
+  }
 }
 
 function loadOfflineTrip(root: EnhancementRoot): void {

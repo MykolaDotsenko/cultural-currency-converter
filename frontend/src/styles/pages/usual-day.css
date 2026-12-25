@@ -22,7 +22,7 @@
 }
 
 .qa-shell .qa-day__intro > h1 {
-  font-size: clamp(2.4rem, 6vw, 4rem);
+  font-size: min(clamp(2.4rem, 6vw, 4rem), 12vw);
 }
 
 .qa-shell .qa-day__intro > p {

@@ -21,7 +21,7 @@
 }
 
 .qa-shell .qa-feel__intro > h1 {
-  font-size: clamp(2.2rem, 5.6vw, 3.8rem);
+  font-size: min(clamp(2.2rem, 5.6vw, 3.8rem), 12vw);
 }
 
 .qa-shell .qa-feel__intro > p {
@@ -41,6 +41,7 @@
 
 .qa-shell .qa-head-rule {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: center;
   gap: var(--qa-space-3);
   border-radius: 0;
@@ -60,7 +61,7 @@
 .qa-shell .qa-head-rule > .qa-head-rule__sentence {
   max-inline-size: 22ch;
   font-family: var(--font-display);
-  font-size: clamp(2rem, 5.2vw, 3.4rem);
+  font-size: min(clamp(2rem, 5.2vw, 3.4rem), 10vw);
   font-weight: 460;
   letter-spacing: -0.02em;
   line-height: 1.08;
