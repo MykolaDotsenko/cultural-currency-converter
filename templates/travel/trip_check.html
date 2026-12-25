@@ -118,9 +118,13 @@
                   {% endblocktranslate %}
                 </p>
                 <p class="qa-check__meta">
-                  {% blocktranslate trimmed with day=check.enough.day cost=check.enough.cost %}
-                    A day of {{ day }} costs one person {{ cost }}. Your hotel, flights and shopping are not counted.
-                  {% endblocktranslate %}
+                  {% if check.enough.basis %}
+                    {{ check.enough.basis }} {% translate "Your hotel, flights and shopping are not counted." %}
+                  {% else %}
+                    {% blocktranslate trimmed with day=check.enough.day cost=check.enough.cost %}
+                      A day of {{ day }} costs one person {{ cost }}. Your hotel, flights and shopping are not counted.
+                    {% endblocktranslate %}
+                  {% endif %}
                 </p>
                 <a class="qa-check__link"
                    href="{{ check.enough.url }}">{% translate "Count your own day" %}</a>

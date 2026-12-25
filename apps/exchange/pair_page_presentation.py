@@ -7,7 +7,7 @@ from django.urls import reverse
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 
-from apps.common.country_text import in_place, local_name
+from apps.common.country_text import in_place, local_name, of_place
 from apps.common.data_text import local_text
 from apps.common.number_text import group_thousands, shorten_rate
 from apps.common.rate_sources import rate_sources_text
@@ -110,6 +110,7 @@ def build_pair_component(
         "quote": quote,
         "base_name": local_name(spoken_name(base, pair.base.name)),
         "quote_name": local_name(spoken_name(quote, pair.quote.name)),
+        "to_quote": of_place(spoken_name(quote, pair.quote.name)),
         "amount": f"{plain_number(round_sum(base))} {base}",
         "amount_value": format(round_sum(base), "f"),
         "city": pair.there.city.name,
@@ -180,7 +181,7 @@ def build_pair_picture(pair: CurrencyPair, component: dict[str, object]) -> Shar
         % {
             "upper": component["base_name"][:1].upper(),
             "component": component["base_name"][1:],
-            "component_2": component["quote_name"],
+            "component_2": component["to_quote"],
         },
         title=_("%(component)s is about") % {"component": component["amount"]}
         if rate

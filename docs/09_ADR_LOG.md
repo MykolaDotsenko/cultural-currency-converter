@@ -528,7 +528,7 @@ The product owner asked for the whole product in Ukrainian.
 
 **Decision:** the slogan is "Your money, there and then." / "Ваші гроші там і тоді." The first screen shows one postcard from the past beside the words. The mark is one C that is also a coin and a clock, on the bridge the app icon already had. The name is always written in full.
 
-- The trip of the day now visits only countries and years for which we hold a photograph of that time. Fewer countries take turns, and every turn shows the past instead of a modern view.
+- The trip of the day (now the riddle of the day, ADR-046) visits only countries and years for which we hold a photograph of that time. Fewer countries take turns, and every turn shows the past instead of a modern view.
 - The card below the converter asks about the year a person was born. A country and a year are enough; the sum is then a usual one of that year.
 - The page keeps its limit of eight requests. The styles of the first screen therefore live in the shared file, and styles that only the guides need moved to the sheet of the guides. The script of the converter is part of the main file, under the same limit of 32 KiB for it, and still acts only on a page with a converter. The card below has a quiet button: Convert stays the only strong one.
 
@@ -610,6 +610,81 @@ The product owner asked for the whole product in Ukrainian.
 **Rejected:** asking for the time zone in a form; guessing it from the address of the visitor.
 
 **Revisit when:** the service corrects the escudo, or offers short attribution for a series.
+
+## ADR-043 — A question we understand but cannot answer names the gap
+
+**Status:** active
+
+We asked the question page 120 questions written by someone who had not seen its rules. About two thirds got a useful answer. About one in five was answered about something else and did not say so: beer in Prague became the price of a day, and coffee in Vienna lost its city.
+
+**Decision:** the rules also recognise what we do not have: some 300 cities and countries, about 60 things and services, and an unknown noun after a price word. The page then names the gap and offers the nearest checked answer with the same numbers. An answer for a whole country says so when a city without a guide was named. The address holds only tokens of these closed lists, so the rule of ADR-030 stays: the typed words are never stored, logged or shown.
+
+Four topics were added because people ask them and we have a source: average pay, two places side by side, working time, and the currency of a payment terminal. The last rests on the answers of the European Commission about payments abroad.
+
+**What we measured:** three sets of about 120 questions, each new to the rules at its first run. On the third, about 81 of 100 answers were useful or honest, 12 said that we have no answer, and 7 were about something else. We then corrected those as well, so this is an estimate for new questions and not for the fixed set.
+
+**What this costs:** the lists are kept by hand, in two languages. When a city gets its own guide, its name has to leave the list of the others.
+
+**Rejected:** letting a model name the missing thing, because its words would reach the page; answering with the nearest city in silence.
+
+**Revisit when:** measured use shows which gaps people meet most.
+
+## ADR-044 — Two checked marks answer "Is it enough?" where meals have no price
+
+**Status:** active; changes one rule of ADR-030
+
+ADR-030 gives no level when a part of the day has no reviewed price. After ADR-034 that left 39 of 47 cities without an answer, among them every city in Europe, although this is the question people ask most.
+
+**Decision:** when the visible day cannot be priced in full, the sum is compared with two marks instead:
+
+- **a simple day:** three Big Macs, a price we have checked in every country;
+- **a day at the work-trip level:** what the Finnish Tax Administration lets an employer pay without tax for food and small costs on a work trip there. It covers every country with one definition, is renewed each year and leaves out hotels and transport.
+
+The rides, taxis and tickets of the reader's own day are added to both. The answer is then "Not enough", "Enough for simple days" with the share of the upper mark, or "Enough". What has no checked price is named and left out. `apps/exchange/yardsticks.py` holds the rule and `apps/culture/daily_allowance.py` the figures.
+
+**What stays:** a day with a price for every part still gets the four levels of ADR-030. A day without food gets no level from these marks. The page names the source, says that the upper mark is a limit and not an average price, and that both sums hold for a country unless the source has one for the city.
+
+**Terms:** the allowances are a decision of a public authority. Section 9 of the Finnish Copyright Act (404/1961) leaves such decisions, and their official translations, without copyright.
+
+**What this costs:** the space between the marks is wide, so the share of the upper mark says more than the word. Three Big Macs are a measure and not advice about food. The figures end with their year: without the decision for 2028 the marks disappear on 1 January 2028 and the page names the gap again.
+
+**Rejected:** the daily rates of the European Commission, one sum for hotel, food and transport; the overseas rates of the British tax office, unchanged since 2020; the German rates, because their site refuses automated reading; an average guessed from a burger.
+
+**Revisit when:** a meal price with open terms exists for most cities.
+
+## ADR-045 — Places that were looked at open without a connection
+
+**Status:** active; adds one thing to ADR-022
+
+A traveller needs prices and a rate most when there is no connection: underground, abroad without data. Until now only a trip saved by hand opened offline, and a guide read an hour before did not.
+
+**Decision:** the browser keeps a *pocket guide* of a place after its guide, its reading rule or a conversion into its money was open for a few seconds. `/pocket/<country>/<city>/` is a separate short page with the prices, a dated reference rate and a converter at that rate, the rule for the head, how to pay and the next holidays. `frontend/src/behaviors/pocket-copies.ts` fetches it without cookies and stores it; the service worker only reads it, when a navigation about that place fails. The offline page lists the kept places and can remove them all.
+
+**What stays of ADR-022:** the worker still writes no page, and no page that a person sees online is ever stored. The pocket guide is made for storing: it does not read the account, is the same for everybody who counts in that currency, and its policy allows no request. Trips keep their own cache and their own button.
+
+**What is kept about a person:** which places they looked at and the currency they count in, the same as in the history of the browser. The privacy page says so. At most twelve places stay; the oldest leaves first.
+
+**Freshness:** every copy carries its day in the first lines and says when it is more than two weeks old. A copy with a rate is never replaced by one without. The rate is a reference rate of its date and is never called current.
+
+**Why not keep the pages themselves:** they hold the account menu, forms with tokens and links to files of one release. A page of its own stays readable after any release.
+
+**Revisit when:** people ask to choose the places themselves, or a copy grows beyond text.
+
+## ADR-046 — One riddle a day, shared without its answer
+
+**Status:** active
+
+The time machine had a question of the day with three ready answers. One tap ended it, one in three was right by luck, and there was nothing to tell a friend.
+
+**Decision:** `/riddle/` asks for a sum in five guesses. The country, the year and the photograph come from the daily choice that already existed, so everybody has the same riddle on a day. Even days bring an old sum to today, odd days take a sum of today back. After a guess the page says *right* (within 10 %), *very close* (within 1.25 times), *warm* (within 2 times) or *far*, and whether the answer is more or less. The limits are ours: the answer is an estimate from a yearly price index, and asking for it to the cent would claim more than ADR-024 allows. A sum whose answer would be under 2 is made ten times larger.
+
+**Where the game lives:** the guesses travel in the address. The server stores nothing and reads no account; the browser remembers the guesses of the current day only, and the privacy page says so. The game works without JavaScript.
+
+**What a shared result may say:** the date, the number of guesses and one square for each. Never the country, the year, the sum or a guess. The link opens the riddle of that day from the start.
+
+**What we do not do:** no count of days in a row, points, tables of players or reminders. The product specification rules out manufactured return visits; a new question is reason enough. Tomorrow’s riddle cannot be opened early.
+
+**Revisit when:** measured visits show that people do not finish, or more dated photographs allow more countries to take turns (19 now).
 
 ## Adding/changing a decision
 

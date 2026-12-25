@@ -26,6 +26,8 @@ class HourlyPay:
     currency_code: str
     year: int
     amount: Decimal
+    # The same pay for a whole year, as the OECD publishes it.
+    a_year: Decimal
     # Japan and Korea count the hours of everyone who works full time, not of employees alone.
     hours_of_everyone: bool
 
@@ -55,6 +57,7 @@ def load_hourly_pay() -> PayTable:
                     currency_code=row["currency"],
                     year=int(year),
                     amount=Decimal(wage) / (_WEEKS * Decimal(hours)),
+                    a_year=Decimal(wage),
                     hours_of_everyone=row["hours_of"] == "everyone",
                 )
                 for year, (wage, hours) in row["years"].items()

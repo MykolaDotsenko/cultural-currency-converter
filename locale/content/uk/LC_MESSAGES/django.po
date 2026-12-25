@@ -855,6 +855,942 @@ msgctxt "of a place"
 msgid "Zurich"
 msgstr "Цюриха"
 
+msgid "Aarhus"
+msgstr "Орхус"
+
+msgid "Abu Dhabi"
+msgstr "Абу-Дабі"
+
+msgid "Adelaide"
+msgstr "Аделаїда"
+
+msgid "Agra"
+msgstr "Агра"
+
+msgid "Alanya"
+msgstr "Аланія"
+
+msgid "Albania"
+msgstr "Албанія"
+
+msgid "Algarve"
+msgstr "Алгарве"
+
+msgid "Alicante"
+msgstr "Аліканте"
+
+msgid "Amalfi"
+msgstr "Амальфі"
+
+msgid "Andorra"
+msgstr "Андорра"
+
+msgid "Ankara"
+msgstr "Анкара"
+
+msgid "Antalya"
+msgstr "Анталія"
+
+msgid "Argentina"
+msgstr "Аргентина"
+
+msgid "Armenia"
+msgstr "Вірменія"
+
+msgid "Austin"
+msgstr "Остін"
+
+msgid "Austria"
+msgstr "Австрія"
+
+msgid "Avignon"
+msgstr "Авіньйон"
+
+msgid "Ayutthaya"
+msgstr "Аюттхая"
+
+msgid "Azerbaijan"
+msgstr "Азербайджан"
+
+msgid "Azores"
+msgstr "Азорські острови"
+
+msgid "Bali"
+msgstr "Балі"
+
+msgid "Banff"
+msgstr "Банф"
+
+msgid "Bangalore"
+msgstr "Бангалор"
+
+msgid "Bari"
+msgstr "Барі"
+
+msgid "Basel"
+msgstr "Базель"
+
+msgid "Bavaria"
+msgstr "Баварія"
+
+msgid "Beijing"
+msgstr "Пекін"
+
+msgid "Belfast"
+msgstr "Белфаст"
+
+msgid "Belgium"
+msgstr "Бельгія"
+
+msgid "Bergen"
+msgstr "Берген"
+
+msgid "Bern"
+msgstr "Берн"
+
+msgid "Bilbao"
+msgstr "Більбао"
+
+msgid "Birmingham"
+msgstr "Бірмінгем"
+
+msgid "Bodrum"
+msgstr "Бодрум"
+
+msgid "Bologna"
+msgstr "Болонья"
+
+msgid "Bordeaux"
+msgstr "Бордо"
+
+msgid "Bosnia and Herzegovina"
+msgstr "Боснія і Герцеговина"
+
+msgid "Boston"
+msgstr "Бостон"
+
+msgid "Braga"
+msgstr "Брага"
+
+msgid "Brasília"
+msgstr "Бразиліа"
+
+msgid "Bremen"
+msgstr "Бремен"
+
+msgid "Brighton"
+msgstr "Брайтон"
+
+msgid "Brisbane"
+msgstr "Брисбен"
+
+msgid "Bristol"
+msgstr "Бристоль"
+
+msgid "Brno"
+msgstr "Брно"
+
+msgid "Bukovel"
+msgstr "Буковель"
+
+msgid "Bulgaria"
+msgstr "Болгарія"
+
+msgid "Bursa"
+msgstr "Бурса"
+
+msgid "Busan"
+msgstr "Пусан"
+
+msgid "Byron Bay"
+msgstr "Байрон-Бей"
+
+msgid "Cabo"
+msgstr "Кабо-Сан-Лукас"
+
+msgid "Cairns"
+msgstr "Кернс"
+
+msgid "Calgary"
+msgstr "Калгарі"
+
+msgid "California"
+msgstr "Каліфорнія"
+
+msgid "Cambodia"
+msgstr "Камбоджа"
+
+msgid "Cambridge"
+msgstr "Кембридж"
+
+msgid "Canary Islands"
+msgstr "Канарські острови"
+
+msgid "Canberra"
+msgstr "Канберра"
+
+msgid "Cancún"
+msgstr "Канкун"
+
+msgid "Cannes"
+msgstr "Канни"
+
+msgid "Cappadocia"
+msgstr "Каппадокія"
+
+msgid "Cardiff"
+msgstr "Кардіфф"
+
+msgid "Chamonix"
+msgstr "Шамоні"
+
+msgid "Chengdu"
+msgstr "Ченду"
+
+msgid "Chennai"
+msgstr "Ченнаї"
+
+msgid "Chernivtsi"
+msgstr "Чернівці"
+
+msgid "Chiang Mai"
+msgstr "Чіангмай"
+
+msgid "Chicago"
+msgstr "Чикаго"
+
+msgid "Chile"
+msgstr "Чилі"
+
+msgid "Christchurch"
+msgstr "Крайстчерч"
+
+msgid "Coimbra"
+msgstr "Коїмбра"
+
+msgid "Cologne"
+msgstr "Кельн"
+
+msgid "Colombia"
+msgstr "Колумбія"
+
+msgid "Cordoba"
+msgstr "Кордова"
+
+msgid "Cornwall"
+msgstr "Корнуолл"
+
+msgid "Corsica"
+msgstr "Корсика"
+
+msgid "Costa Rica"
+msgstr "Коста-Рика"
+
+msgid "Croatia"
+msgstr "Хорватія"
+
+msgid "Cuba"
+msgstr "Куба"
+
+msgid "Cyprus"
+msgstr "Кіпр"
+
+msgid "Dallas"
+msgstr "Даллас"
+
+msgid "Darwin"
+msgstr "Дарвін"
+
+msgid "Davos"
+msgstr "Давос"
+
+msgid "Delft"
+msgstr "Делфт"
+
+msgid "Denver"
+msgstr "Денвер"
+
+msgid "Dnipro"
+msgstr "Дніпро"
+
+msgid "Dominican Republic"
+msgstr "Домініканська Республіка"
+
+msgid "Dortmund"
+msgstr "Дортмунд"
+
+msgid "Dresden"
+msgstr "Дрезден"
+
+msgid "Dunedin"
+msgstr "Данідін"
+
+msgid "Durban"
+msgstr "Дурбан"
+
+msgid "Dusseldorf"
+msgstr "Дюссельдорф"
+
+msgid "Edinburgh"
+msgstr "Единбург"
+
+msgid "Egypt"
+msgstr "Єгипет"
+
+msgid "Eindhoven"
+msgstr "Ейндговен"
+
+msgid "Estonia"
+msgstr "Естонія"
+
+msgid "Faro"
+msgstr "Фару"
+
+msgid "Fethiye"
+msgstr "Фетхіє"
+
+msgid "Florence"
+msgstr "Флоренція"
+
+msgid "Florida"
+msgstr "Флорида"
+
+msgid "Fortaleza"
+msgstr "Форталеза"
+
+msgid "Frankfurt"
+msgstr "Франкфурт"
+
+msgid "Geneva"
+msgstr "Женева"
+
+msgid "Genoa"
+msgstr "Генуя"
+
+msgid "Georgia"
+msgstr "Грузія"
+
+msgid "Glasgow"
+msgstr "Глазго"
+
+msgid "Goa"
+msgstr "Гоа"
+
+msgid "Gold Coast"
+msgstr "Голд-Кост"
+
+msgid "Gothenburg"
+msgstr "Гетеборг"
+
+msgid "Gran Canaria"
+msgstr "Гран-Канарія"
+
+msgid "Granada"
+msgstr "Гранада"
+
+msgid "Greece"
+msgstr "Греція"
+
+msgid "Guadalajara"
+msgstr "Гвадалахара"
+
+msgid "Guangzhou"
+msgstr "Гуанчжоу"
+
+msgid "Guilin"
+msgstr "Гуйлінь"
+
+msgid "Hakone"
+msgstr "Хаконе"
+
+msgid "Halifax"
+msgstr "Галіфакс"
+
+msgid "Hamburg"
+msgstr "Гамбург"
+
+msgid "Hangzhou"
+msgstr "Ханчжоу"
+
+msgid "Hanover"
+msgstr "Ганновер"
+
+msgid "Hawaii"
+msgstr "Гаваї"
+
+msgid "Heidelberg"
+msgstr "Гейдельберг"
+
+msgid "Hokkaido"
+msgstr "Хоккайдо"
+
+msgid "Hong Kong"
+msgstr "Гонконг"
+
+msgid "Houston"
+msgstr "Г’юстон"
+
+msgid "Hua Hin"
+msgstr "Хуахін"
+
+msgid "Hungary"
+msgstr "Угорщина"
+
+msgid "Hyderabad"
+msgstr "Гайдарабад"
+
+msgid "Ibiza"
+msgstr "Ібіца"
+
+msgid "Iceland"
+msgstr "Ісландія"
+
+msgid "Iguazu"
+msgstr "Ігуасу"
+
+msgid "Interlaken"
+msgstr "Інтерлакен"
+
+msgid "Inverness"
+msgstr "Інвернесс"
+
+msgid "Ireland"
+msgstr "Ірландія"
+
+msgid "Israel"
+msgstr "Ізраїль"
+
+msgid "Ivano-Frankivsk"
+msgstr "Івано-Франківськ"
+
+msgid "Izmir"
+msgstr "Ізмір"
+
+msgid "Jaipur"
+msgstr "Джайпур"
+
+msgid "Jeju"
+msgstr "Чеджу"
+
+msgid "Johannesburg"
+msgstr "Йоганнесбург"
+
+msgid "Jordan"
+msgstr "Йорданія"
+
+msgid "Karlovy Vary"
+msgstr "Карлові Вари"
+
+msgid "Katowice"
+msgstr "Катовиці"
+
+msgid "Kazakhstan"
+msgstr "Казахстан"
+
+msgid "Kenya"
+msgstr "Кенія"
+
+msgid "Kerala"
+msgstr "Керала"
+
+msgid "Kharkiv"
+msgstr "Харків"
+
+msgid "Kiruna"
+msgstr "Кіруна"
+
+msgid "Ko Phi Phi"
+msgstr "Пхіпхі"
+
+msgid "Kobe"
+msgstr "Кобе"
+
+msgid "Koh Samui"
+msgstr "Самуї"
+
+msgid "Kolkata"
+msgstr "Колката"
+
+msgid "Krabi"
+msgstr "Крабі"
+
+msgid "Kruger"
+msgstr "Крюгер"
+
+msgid "Lake Como"
+msgstr "Озеро Комо"
+
+msgid "Lake Garda"
+msgstr "Озеро Гарда"
+
+msgid "Laos"
+msgstr "Лаос"
+
+msgid "Lapland"
+msgstr "Лапландія"
+
+msgid "Las Vegas"
+msgstr "Лас-Вегас"
+
+msgid "Latvia"
+msgstr "Латвія"
+
+msgid "Lausanne"
+msgstr "Лозанна"
+
+msgid "Leeds"
+msgstr "Лідс"
+
+msgid "Leipzig"
+msgstr "Лейпциг"
+
+msgid "Lille"
+msgstr "Лілль"
+
+msgid "Lithuania"
+msgstr "Литва"
+
+msgid "Liverpool"
+msgstr "Ліверпуль"
+
+msgid "Lodz"
+msgstr "Лодзь"
+
+msgid "Lofoten"
+msgstr "Лофотенські острови"
+
+msgid "Lombok"
+msgstr "Ломбок"
+
+msgid "Los Angeles"
+msgstr "Лос-Анджелес"
+
+msgid "Lublin"
+msgstr "Люблін"
+
+msgid "Lucerne"
+msgstr "Люцерн"
+
+msgid "Lugano"
+msgstr "Лугано"
+
+msgid "Luxembourg"
+msgstr "Люксембург"
+
+msgid "Madeira"
+msgstr "Мадейра"
+
+msgid "Malaysia"
+msgstr "Малайзія"
+
+msgid "Maldives"
+msgstr "Мальдіви"
+
+msgid "Mallorca"
+msgstr "Майорка"
+
+msgid "Malmö"
+msgstr "Мальме"
+
+msgid "Malta"
+msgstr "Мальта"
+
+msgid "Manchester"
+msgstr "Манчестер"
+
+msgid "Marbella"
+msgstr "Марбелья"
+
+msgid "Marseille"
+msgstr "Марсель"
+
+msgid "Mauritius"
+msgstr "Маврикій"
+
+msgid "Melbourne"
+msgstr "Мельбурн"
+
+msgid "Merida"
+msgstr "Меріда"
+
+msgid "Miami"
+msgstr "Маямі"
+
+msgid "Milford Sound"
+msgstr "Мілфорд-Саунд"
+
+msgid "Moldova"
+msgstr "Молдова"
+
+msgid "Monaco"
+msgstr "Монако"
+
+msgid "Montenegro"
+msgstr "Чорногорія"
+
+msgid "Montreal"
+msgstr "Монреаль"
+
+msgid "Morocco"
+msgstr "Марокко"
+
+msgid "Mumbai"
+msgstr "Мумбаї"
+
+msgid "Munich"
+msgstr "Мюнхен"
+
+msgid "Málaga"
+msgstr "Малага"
+
+msgid "Nagoya"
+msgstr "Нагоя"
+
+msgid "Nantes"
+msgstr "Нант"
+
+msgid "Naples"
+msgstr "Неаполь"
+
+msgid "Nara"
+msgstr "Нара"
+
+msgid "Nashville"
+msgstr "Нашвілл"
+
+msgid "Nepal"
+msgstr "Непал"
+
+msgid "New Orleans"
+msgstr "Новий Орлеан"
+
+msgid "Newcastle"
+msgstr "Ньюкасл"
+
+msgid "Niagara"
+msgstr "Ніагара"
+
+msgid "Nigeria"
+msgstr "Нігерія"
+
+msgid "Nikko"
+msgstr "Нікко"
+
+msgid "Normandy"
+msgstr "Нормандія"
+
+msgid "North Macedonia"
+msgstr "Північна Македонія"
+
+msgid "Nuremberg"
+msgstr "Нюрнберг"
+
+msgid "Oaxaca"
+msgstr "Оахака"
+
+msgid "Odense"
+msgstr "Оденсе"
+
+msgid "Okinawa"
+msgstr "Окінава"
+
+msgid "Olomouc"
+msgstr "Оломоуц"
+
+msgid "Oman"
+msgstr "Оман"
+
+msgid "Orlando"
+msgstr "Орландо"
+
+msgid "Ostrava"
+msgstr "Острава"
+
+msgid "Ottawa"
+msgstr "Оттава"
+
+msgid "Oulu"
+msgstr "Оулу"
+
+msgid "Oxford"
+msgstr "Оксфорд"
+
+msgid "Palermo"
+msgstr "Палермо"
+
+msgid "Pamukkale"
+msgstr "Памуккале"
+
+msgid "Pattaya"
+msgstr "Паттая"
+
+msgid "Perth"
+msgstr "Перт"
+
+msgid "Peru"
+msgstr "Перу"
+
+msgid "Philadelphia"
+msgstr "Філадельфія"
+
+msgid "Philippines"
+msgstr "Філіппіни"
+
+msgid "Phuket"
+msgstr "Пхукет"
+
+msgid "Pisa"
+msgstr "Піза"
+
+msgid "Playa del Carmen"
+msgstr "Плая-дель-Кармен"
+
+msgid "Poltava"
+msgstr "Полтава"
+
+msgid "Porto"
+msgstr "Порту"
+
+msgid "Poznan"
+msgstr "Познань"
+
+msgid "Provence"
+msgstr "Прованс"
+
+msgid "Puerto Vallarta"
+msgstr "Пуерто-Вальярта"
+
+msgid "Puglia"
+msgstr "Апулія"
+
+msgid "Qatar"
+msgstr "Катар"
+
+msgid "Quebec"
+msgstr "Квебек"
+
+msgid "Queenstown"
+msgstr "Квінстаун"
+
+msgid "Ras Al Khaimah"
+msgstr "Рас-ель-Хайма"
+
+msgid "Recife"
+msgstr "Ресіфі"
+
+msgid "Reims"
+msgstr "Реймс"
+
+msgid "Rimini"
+msgstr "Ріміні"
+
+msgid "Rio de Janeiro"
+msgstr "Ріо-де-Жанейро"
+
+msgid "Romania"
+msgstr "Румунія"
+
+msgid "Rotorua"
+msgstr "Роторуа"
+
+msgid "Rotterdam"
+msgstr "Роттердам"
+
+msgid "Rovaniemi"
+msgstr "Рованіємі"
+
+msgid "Salvador"
+msgstr "Салвадор"
+
+msgid "San Diego"
+msgstr "Сан-Дієго"
+
+msgid "San Francisco"
+msgstr "Сан-Франциско"
+
+msgid "San Sebastian"
+msgstr "Сан-Себастьян"
+
+msgid "Sardinia"
+msgstr "Сардинія"
+
+msgid "Saudi Arabia"
+msgstr "Саудівська Аравія"
+
+msgid "Scotland"
+msgstr "Шотландія"
+
+msgid "Seattle"
+msgstr "Сіетл"
+
+msgid "Senegal"
+msgstr "Сенегал"
+
+msgid "Serbia"
+msgstr "Сербія"
+
+msgid "Seville"
+msgstr "Севілья"
+
+msgid "Sharjah"
+msgstr "Шарджа"
+
+msgid "Shenzhen"
+msgstr "Шеньчжень"
+
+msgid "Sicily"
+msgstr "Сицилія"
+
+msgid "Sintra"
+msgstr "Сінтра"
+
+msgid "Slovakia"
+msgstr "Словаччина"
+
+msgid "Slovenia"
+msgstr "Словенія"
+
+msgid "Sopot"
+msgstr "Сопот"
+
+msgid "Sorrento"
+msgstr "Сорренто"
+
+msgid "Sri Lanka"
+msgstr "Шрі-Ланка"
+
+msgid "St Moritz"
+msgstr "Санкт-Моріц"
+
+msgid "Stavanger"
+msgstr "Ставангер"
+
+msgid "Stellenbosch"
+msgstr "Стелленбос"
+
+msgid "Strasbourg"
+msgstr "Страсбург"
+
+msgid "Stuttgart"
+msgstr "Штутгарт"
+
+msgid "Suzhou"
+msgstr "Сучжоу"
+
+msgid "Taiwan"
+msgstr "Тайвань"
+
+msgid "Tampere"
+msgstr "Тампере"
+
+msgid "Tanzania"
+msgstr "Танзанія"
+
+msgid "Tasmania"
+msgstr "Тасманія"
+
+msgid "Tenerife"
+msgstr "Тенерифе"
+
+msgid "Texas"
+msgstr "Техас"
+
+msgid "The Hague"
+msgstr "Гаага"
+
+msgid "Toledo"
+msgstr "Толедо"
+
+msgid "Toulouse"
+msgstr "Тулуза"
+
+msgid "Tromsø"
+msgstr "Тромсе"
+
+msgid "Trondheim"
+msgstr "Тронгейм"
+
+msgid "Tulum"
+msgstr "Тулум"
+
+msgid "Tunisia"
+msgstr "Туніс"
+
+msgid "Turin"
+msgstr "Турин"
+
+msgid "Tuscany"
+msgstr "Тоскана"
+
+msgid "Ubud"
+msgstr "Убуд"
+
+msgid "Udaipur"
+msgstr "Удайпур"
+
+msgid "Uppsala"
+msgstr "Уппсала"
+
+msgid "Utrecht"
+msgstr "Утрехт"
+
+msgid "Uzbekistan"
+msgstr "Узбекистан"
+
+msgid "Uzhhorod"
+msgstr "Ужгород"
+
+msgid "Vancouver"
+msgstr "Ванкувер"
+
+msgid "Varanasi"
+msgstr "Варанасі"
+
+msgid "Verona"
+msgstr "Верона"
+
+msgid "Vietnam"
+msgstr "В’єтнам"
+
+msgid "Vinnytsia"
+msgstr "Вінниця"
+
+msgid "Wales"
+msgstr "Уельс"
+
+msgid "Washington"
+msgstr "Вашингтон"
+
+msgid "Wellington"
+msgstr "Веллінгтон"
+
+msgid "Whistler"
+msgstr "Вістлер"
+
+msgid "Wrocław"
+msgstr "Вроцлав"
+
+msgid "Xi'an"
+msgstr "Сіань"
+
+msgid "Yogyakarta"
+msgstr "Джок’якарта"
+
+msgid "Yokohama"
+msgstr "Йокогама"
+
+msgid "York"
+msgstr "Йорк"
+
+msgid "Zakopane"
+msgstr "Закопане"
+
+msgid "Zermatt"
+msgstr "Церматт"
+
+msgid "Český Krumlov"
+msgstr "Чеський Крумлов"
+
 msgid "Australian dollar"
 msgstr "австралійський долар"
 
@@ -4244,9 +5180,6 @@ msgstr "шари вулиць і транспорту"
 
 msgid "Wat Arun, Bangkok"
 msgstr "Ват Арун, Бангкок"
-
-msgid "Ayutthaya"
-msgstr "Аюттхая"
 
 msgid "Brick towers and seated Buddhas at a ruined temple in Ayutthaya"
 msgstr "Цегляні вежі й статуї Будди, що сидить, у зруйнованому храмі в Аюттхаї"

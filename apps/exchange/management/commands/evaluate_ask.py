@@ -64,6 +64,10 @@ def expected(row: dict[str, object]) -> Asked:
         days=int(str(row.get("days", 0))),
         people=int(str(row.get("people", 0))),
         year=int(str(row.get("year", 0))),
+        on=str(row.get("on", "")),
+        named=str(row.get("named", "")),
+        thing=str(row.get("thing", "")),
+        other=str(row.get("other", "")),
     )
 
 

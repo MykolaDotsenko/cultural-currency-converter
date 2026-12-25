@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% load country_names i18n vite %}
+{% block title %}
+  {% translate "Money riddle of the day · Cultural Currency Converter" %}
+{% endblock %}
+{% block head_meta %}
+  <meta name="description"
+        content="{% translate 'One country, one year and one sum a day. Guess what the money was worth in five tries.' %}">
+  <meta property="og:type" content="website">
+  {% blocktranslate trimmed asvar meta_og_title with date=riddle.date %}
+    Money riddle of {{ date }}
+  {% endblocktranslate %}
+  <meta property="og:title" content="{{ meta_og_title }}">
+  <meta property="og:description" content="{{ riddle.question }}">
+  {% include "components/media/social_preview_meta.html" %}
+  {% vite_asset "frontend/src/styles/pages/time-machine.css" %}
+{% endblock %}
+{% block content %}
+  <p id="riddle-status" class="qa-visually-hidden" role="status">
+    {% if riddle.result %}
+      {{ riddle.result.title }}.
+      {% blocktranslate trimmed with answer=riddle.result.answer %}
+        It was about {{ answer }}.
+      {% endblocktranslate %}
+    {% elif riddle.tries and not riddle.error %}
+      {% with last=riddle.tries|last %}{{ last.amount }}: {{ last.word }}. {{ last.way }}. {{ riddle.left_text }}.{% endwith %}
+    {% endif %}
+  </p>
+  <div id="riddle-view" class="qa-tm" data-country-theme="{{ riddle.theme }}" data-riddle data-riddle-day="{{ riddle.day }}" data-riddle-tried="{{ riddle.tried }}" {% if riddle.is_today %}data-riddle-today{% endif %} {% if riddle.result %}data-riddle-done="{% if riddle.result.won %}won{% else %}lost{% endif %}"{% endif %}>
+    <section class="qa-tm-hero" aria-labelledby="riddle-title">
+      {% if riddle.scene %}
+        {% include "components/country/landmark_cover.html" with scene=riddle.scene modern_photo=riddle.modern_photo modifier="tm" sizes="(min-width: 64rem) 34rem, 100vw" %}
+      {% endif %}
+      <div class="qa-tm-hero__body">
+        <p class="qa-foundation-kicker">
+          {% blocktranslate trimmed with date=riddle.date %}
+            Riddle of the day · {{ date }}
+          {% endblocktranslate %}
+        </p>
+        <h1 id="riddle-title">{{ riddle.country_name|local_name }} <span class="qa-tm-year">{{ riddle.year }}</span></h1>
+        <p class="qa-tm-question">{{ riddle.question }}</p>
+        {% if riddle.tries %}
+          <ol class="qa-riddle-tries" aria-label="{% translate 'Your guesses' %}">
+            {% for one in riddle.tries %}
+              <li data-closeness="{{ one.closeness }}">
+                <strong>{{ one.amount }}</strong>
+                <span>
+                  {{ one.word|capfirst }}
+                  {% if one.way %}
+                    <small>{{ one.way }} <span aria-hidden="true">{{ one.arrow }}</span></small>
+                  {% endif %}
+                </span>
+              </li>
+            {% endfor %}
+          </ol>
+        {% endif %}
+        {% if riddle.result %}
+          <p class="qa-tm-sum" tabindex="-1" data-riddle-answer>
+            <span class="qa-tm-sum__from">{{ riddle.result.title }}. {% translate "It was about" %}</span>
+            <strong class="qa-tm-sum__to">{{ riddle.result.answer }}</strong>
+          </p>
+          <p class="qa-tm-hero__fact">{{ riddle.result.factor }}</p>
+          <div class="qa-riddle-share">
+            {% include "components/share_actions.html" with share_title=_("Money riddle of the day") share_text=riddle.result.share_text copy_with_text=True %}
+          </div>
+          <p class="qa-tm-links">
+            <a href="{{ riddle.result.story_url }}">{% translate "See the whole story" %}</a>
+            {% if not riddle.is_today %}
+              <a href="{% url 'daily_riddle' %}">{% translate "Today’s riddle" %}</a>
+            {% elif riddle.before_url %}
+              <a href="{{ riddle.before_url }}"
+                 rel="nofollow">{% translate "Yesterday’s riddle" %}</a>
+            {% endif %}
+          </p>
+          {% if riddle.is_today %}
+            <p class="qa-tm-hero__fact">{% translate "Tomorrow: another country." %}</p>
+          {% endif %}
+        {% else %}
+          <form class="qa-tm-form qa-riddle-form"
+                method="get"
+                action="{% url 'daily_riddle' %}"
+                hx-get="{% url 'daily_riddle' %}"
+                hx-target="#riddle-view"
+                hx-select="#riddle-view"
+                hx-select-oob="#riddle-status:innerHTML"
+                hx-swap="outerHTML show:none"
+                hx-push-url="true">
+            <input type="hidden" name="day" value="{{ riddle.day }}">
+            <input type="hidden" name="tried" value="{{ riddle.tried }}">
+            <label class="qa-field{% if riddle.error %} qa-field--error{% endif %}"
+                   for="riddle-guess">
+              <span class="qa-field__label">
+                {% blocktranslate trimmed with unit=riddle.unit %}
+                  Your guess, {{ unit }}
+                {% endblocktranslate %}
+              </span>
+              <input id="riddle-guess"
+                     class="qa-text-input"
+                     name="guess"
+                     value="{{ riddle.typed }}"
+                     inputmode="decimal"
+                     autocomplete="off"
+                     maxlength="16"
+                     required
+                     {% if riddle.error %}aria-invalid="true" aria-describedby="riddle-error riddle-left"{% else %}aria-describedby="riddle-left"{% endif %}>
+            </label>
+            <button class="qa-primary-button" type="submit">{% translate "Guess" %}</button>
+            {% if riddle.error %}<p class="qa-field__message qa-field__message--error"
+   id="riddle-error"
+   role="alert">{{ riddle.error }}</p>{% endif %}
+            <p class="qa-tm-hero__fact" id="riddle-left">
+              {{ riddle.left_text }}. {% translate "Within a tenth counts as right." %}
+            </p>
+          </form>
+        {% endif %}
+        {% if riddle.money_note and not riddle.result %}
+          <details class="qa-source-details">
+            <summary>{% translate "A hint about the money" %}</summary>
+            <p>{{ riddle.money_note }}</p>
+          </details>
+        {% endif %}
+      </div>
+    </section>
+    <p class="qa-tm-hint">
+      {% translate "The answer is an estimate from official yearly price records. Your guesses stay in this browser." %}
+      <a href="{% url 'time_machine' %}">{% translate "Choose your own year" %}</a>
+    </p>
+  </div>
+{% endblock %}

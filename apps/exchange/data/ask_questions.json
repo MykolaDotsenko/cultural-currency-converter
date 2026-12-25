@@ -77,7 +77,8 @@
  {
   "ask": "Can you pay with a credit card in Bali?",
   "about": "cash",
-  "place": "ID"
+  "place": "ID",
+  "named": "bali"
  },
  {
   "ask": "Do I need cash?",
@@ -87,7 +88,8 @@
  {
   "ask": "Do I need cash in Vietnam?",
   "about": "cash",
-  "place": ""
+  "place": "",
+  "named": "VN"
  },
  {
   "ask": "How much should I tip in New York?",
@@ -240,8 +242,10 @@
  },
  {
   "ask": "How much is a beer in Munich?",
-  "about": "day",
-  "place": "DE"
+  "about": "price",
+  "place": "DE",
+  "named": "munich",
+  "thing": "beer"
  },
  {
   "ask": "Are shops open on Christmas in London?",
@@ -499,7 +503,8 @@
  {
   "ask": "How expensive is Iceland?",
   "about": "day",
-  "place": ""
+  "place": "",
+  "named": "IS"
  },
  {
   "ask": "how much does a day in Seoul cost",
@@ -683,7 +688,8 @@
  {
   "ask": "Is Johannesburg dangerous?",
   "about": "safety",
-  "place": "ZA"
+  "place": "ZA",
+  "named": "johannesburg"
  },
  {
   "ask": "What are common taxi scams in Istanbul?",
@@ -737,7 +743,7 @@
  },
  {
   "ask": "Tell us about Tokyo",
-  "about": null,
+  "about": "guide",
   "place": "JP:tokyo"
  },
  {
@@ -834,5 +840,373 @@
   "ask": "is it safe in ukraine",
   "about": "safety",
   "place": "UA"
+ },
+ {
+  "ask": "What is the average salary in Portugal?",
+  "about": "pay",
+  "place": "PT"
+ },
+ {
+  "ask": "how much do nurses make in Norway",
+  "about": "pay",
+  "place": "NO"
+ },
+ {
+  "ask": "typical take home pay in Poland",
+  "about": "pay",
+  "place": "PL"
+ },
+ {
+  "ask": "Скільки заробляють люди в Німеччині?",
+  "about": "pay",
+  "place": "DE"
+ },
+ {
+  "ask": "яка середня зп в Чехії",
+  "about": "pay",
+  "place": "CZ"
+ },
+ {
+  "ask": "Should I pay in local currency or in euros on the terminal?",
+  "about": "terminal",
+  "place": ""
+ },
+ {
+  "ask": "The ATM offers its own conversion, should I accept?",
+  "about": "terminal",
+  "place": ""
+ },
+ {
+  "ask": "термінал питає платити в гривні чи в злотих",
+  "about": "terminal",
+  "place": ""
+ },
+ {
+  "ask": "Is Milan cheaper than Venice?",
+  "about": "compare",
+  "place": "IT:milan",
+  "other": "IT:venice"
+ },
+ {
+  "ask": "tokyo vs seoul",
+  "about": "compare",
+  "place": "JP:tokyo",
+  "other": "KR:seoul"
+ },
+ {
+  "ask": "Що дорожче: Лондон чи Нью-Йорк?",
+  "about": "compare",
+  "place": "GB:london",
+  "other": "US:new-york"
+ },
+ {
+  "ask": "Is Porto cheaper than Lisbon?",
+  "about": "compare",
+  "place": "PT",
+  "named": "porto",
+  "other": "PT:lisbon"
+ },
+ {
+  "ask": "Is Prague cheaper than Budapest?",
+  "about": "compare",
+  "place": "",
+  "named": "HU",
+  "other": "CZ:prague"
+ },
+ {
+  "ask": "How long do people in Spain work for a Big Mac?",
+  "about": "work",
+  "place": "ES",
+  "item": "burger"
+ },
+ {
+  "ask": "за скільки хвилин роботи німець купить каву",
+  "about": "work",
+  "place": "DE",
+  "item": "coffee"
+ },
+ {
+  "ask": "Can I pay with my phone in Japan?",
+  "about": "cash",
+  "place": "JP"
+ },
+ {
+  "ask": "does revolut work in Mexico",
+  "about": "cash",
+  "place": "MX",
+  "thing": "revolut"
+ },
+ {
+  "ask": "чи працює картка монобанку в Туреччині",
+  "about": "cash",
+  "place": "TR",
+  "thing": "monobank"
+ },
+ {
+  "ask": "Can you get by without cash in Sweden?",
+  "about": "cash",
+  "place": "SE"
+ },
+ {
+  "ask": "How much is a haircut in London?",
+  "about": "price",
+  "place": "GB:london",
+  "thing": "haircut",
+  "item": ""
+ },
+ {
+  "ask": "petrol price Italy",
+  "about": "price",
+  "place": "IT",
+  "thing": "fuel"
+ },
+ {
+  "ask": "скільки коштує пиво у Празі",
+  "about": "price",
+  "place": "CZ:prague",
+  "thing": "beer"
+ },
+ {
+  "ask": "оренда авто на Тенерифе",
+  "about": "price",
+  "place": "ES",
+  "named": "tenerife",
+  "thing": "car"
+ },
+ {
+  "ask": "Taxi from Heathrow to central London",
+  "about": "price",
+  "place": "GB:london",
+  "thing": "transfer",
+  "item": ""
+ },
+ {
+  "ask": "Louvre ticket price",
+  "about": "price",
+  "place": "FR:paris",
+  "item": "museum",
+  "thing": ""
+ },
+ {
+  "ask": "How much is a ticket to the Colosseum?",
+  "about": "price",
+  "place": "IT:rome",
+  "thing": "sights"
+ },
+ {
+  "ask": "flat white price in Melbourne",
+  "about": "price",
+  "place": "AU",
+  "named": "melbourne",
+  "item": "coffee",
+  "thing": ""
+ },
+ {
+  "ask": "How much is a llama ride in Lisbon?",
+  "about": "price",
+  "place": "PT:lisbon",
+  "thing": "other"
+ },
+ {
+  "ask": "How much is a coffee in Vienna?",
+  "about": "price",
+  "place": "",
+  "named": "AT",
+  "item": "coffee"
+ },
+ {
+  "ask": "What does pho cost in Hanoi?",
+  "about": "price",
+  "place": "",
+  "named": "VN"
+ },
+ {
+  "ask": "Do I tip in Egypt?",
+  "about": "tipping",
+  "place": "",
+  "named": "EG"
+ },
+ {
+  "ask": "чи потрібна готівка в Угорщині",
+  "about": "cash",
+  "place": "",
+  "named": "HU"
+ },
+ {
+  "ask": "чорногорія 700 євро на тиждень вистачить",
+  "about": "enough",
+  "place": "",
+  "named": "ME",
+  "amount": 700,
+  "currency": "EUR",
+  "days": 7
+ },
+ {
+  "ask": "Is 250 euros enough for a weekend in Munich?",
+  "about": "enough",
+  "place": "DE",
+  "named": "munich",
+  "amount": 250,
+  "days": 2
+ },
+ {
+  "ask": "Is everything closed in Spain on 6 January?",
+  "about": "holidays",
+  "place": "ES",
+  "on": "01-06"
+ },
+ {
+  "ask": "bank holidays in the UK in May",
+  "about": "holidays",
+  "place": "GB",
+  "on": "05"
+ },
+ {
+  "ask": "Are shops open on Good Friday in Germany?",
+  "about": "holidays",
+  "place": "DE",
+  "on": "good-friday"
+ },
+ {
+  "ask": "чи працюють магазини в Польщі в неділю",
+  "about": "holidays",
+  "place": "PL",
+  "on": "sunday"
+ },
+ {
+  "ask": "3 травня в Польщі вихідний?",
+  "about": "holidays",
+  "place": "PL",
+  "on": "05-03"
+ },
+ {
+  "ask": "They charged me 6.50 for water in Rome, is that a scam?",
+  "about": "usual",
+  "place": "IT:rome",
+  "amount": "6.50",
+  "currency": "EUR",
+  "thing": "water"
+ },
+ {
+  "ask": "paid 9 euros for a cappuccino in St Mark's Square, fair?",
+  "about": "usual",
+  "place": "IT:venice",
+  "amount": 9,
+  "currency": "EUR",
+  "item": "coffee"
+ },
+ {
+  "ask": "€180 a night in Paris, is that normal?",
+  "about": "usual",
+  "place": "FR:paris",
+  "amount": 180,
+  "item": "night",
+  "days": 1
+ },
+ {
+  "ask": "100 dollars a day in Thailand ok?",
+  "about": "enough",
+  "place": "TH",
+  "amount": 100,
+  "currency": "USD",
+  "days": 1
+ },
+ {
+  "ask": "Will $2000 cover a week in Japan, not counting flights?",
+  "about": "enough",
+  "place": "JP",
+  "amount": 2000,
+  "days": 7,
+  "thing": ""
+ },
+ {
+  "ask": "How much money for a ten day trip around Scotland?",
+  "about": "day",
+  "place": "GB",
+  "named": "scotland",
+  "days": 10
+ },
+ {
+  "ask": "хочемо в Токіо на 5 днів, тисяча доларів на людину нормально?",
+  "about": "enough",
+  "place": "JP:tokyo",
+  "amount": 1000,
+  "currency": "USD",
+  "days": 5
+ },
+ {
+  "ask": "What did Italy use before the euro?",
+  "about": "past",
+  "place": "IT",
+  "year": 1998
+ },
+ {
+  "ask": "What were 1000 Deutschmarks worth in 1995?",
+  "about": "past",
+  "place": "DE",
+  "amount": 1000,
+  "currency": "DEM",
+  "year": 1995
+ },
+ {
+  "ask": "чим платили в Нідерландах до євро",
+  "about": "past",
+  "place": "NL",
+  "year": 1998
+ },
+ {
+  "ask": "5000 крон чеських в євро",
+  "about": "rate",
+  "place": "",
+  "amount": 5000,
+  "currency": "CZK",
+  "into": "EUR"
+ },
+ {
+  "ask": "Do they take dollars in Mexico?",
+  "about": "currency",
+  "place": "MX"
+ },
+ {
+  "ask": "чи беруть євро в Норвегії",
+  "about": "currency",
+  "place": "NO"
+ },
+ {
+  "ask": "How much do I leave a waiter in Italy?",
+  "about": "tipping",
+  "place": "IT"
+ },
+ {
+  "ask": "Where can I exchange pounds in Krakow without getting scammed?",
+  "about": "machines",
+  "place": "PL:krakow"
+ },
+ {
+  "ask": "Прага",
+  "about": "guide",
+  "place": "CZ:prague"
+ },
+ {
+  "ask": "Is my Chinese UnionPay card any good in Europe?",
+  "about": "cash",
+  "place": "",
+  "thing": "unionpay"
+ },
+ {
+  "ask": "Should I put my savings into yen?",
+  "about": "investment",
+  "place": ""
+ },
+ {
+  "ask": "Do I need to boil tap water in India?",
+  "about": "health",
+  "place": "IN"
+ },
+ {
+  "ask": "How much is a bottle of water in Rome?",
+  "about": "price",
+  "place": "IT:rome",
+  "thing": "water"
  }
 ]

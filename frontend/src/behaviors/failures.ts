@@ -1,3 +1,4 @@
+import { localPath } from "../language";
 import { t } from "../messages";
 
 type Answer = {
@@ -16,6 +17,7 @@ const NAMED_MISTAKE = new Set([
   "enough-view",
   "price-check-view",
   "where-view",
+  "riddle-view",
   "historical-trend",
 ]);
 
@@ -60,8 +62,22 @@ function tell(message: string, reload = false): void {
   );
 }
 
-const tellOffline = (): void =>
+/** Without a connection the places kept on this device still answer, with a dated rate. */
+async function offerKeptPlaces(): Promise<void> {
+  if (!("caches" in window) || !(await caches.has("cultural-currency-pocket-v1"))) return;
+  const link = document.createElement("a");
+  link.className = "qa-secondary-button";
+  link.href = localPath("/offline/");
+  link.textContent = t("Open what is kept on this device");
+  document.querySelector("#page-notice p")?.after(link);
+}
+
+function tellOffline(): void {
   tell(t("No connection. Nothing has changed. Try again when you are back online."));
+  void offerKeptPlaces().catch(() => {
+    // The message stands without the link.
+  });
+}
 
 /** A part of the page did not arrive: no connection, or a newer version replaced its file. */
 export function tellMissingPart(): void {

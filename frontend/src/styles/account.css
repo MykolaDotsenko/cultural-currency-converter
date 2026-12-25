@@ -53,6 +53,10 @@
   gap: var(--qa-space-3);
 }
 
+.qa-account-actions > form {
+  display: grid;
+}
+
 .qa-account-actions > .qa-secondary-button,
 .qa-account-section > .qa-secondary-button,
 .qa-account-danger > .qa-secondary-button {
@@ -177,7 +181,8 @@
 
 @media (max-width: 30rem) {
   .qa-account-form .qa-primary-button,
-  .qa-account-actions > * {
+  .qa-account-actions > *,
+  .qa-account-actions > form > * {
     width: 100%;
     justify-content: center;
   }

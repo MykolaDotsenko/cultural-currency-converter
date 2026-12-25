@@ -113,6 +113,14 @@ def test_a_pair_without_any_rate_shows_prices_and_stays_out_of_search(public):
     assert "/convert/eur/pln/" not in public.get("/sitemap.xml").content.decode()
 
 
+def test_the_second_currency_takes_its_ukrainian_case(public):
+    text = _text(public.get("/uk/convert/eur/jpy/"))
+
+    assert "Євро до єни" in text
+    assert "Євро до єна" not in text
+    assert "Yen" not in text
+
+
 @pytest.mark.parametrize("path", ["/convert/eur/eur/", "/convert/eur/xxx/", "/convert/usd/jpy/"])
 def test_there_is_no_page_without_checked_prices(public, path):
     assert public.get(path).status_code == 404

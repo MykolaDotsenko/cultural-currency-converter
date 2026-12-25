@@ -27,9 +27,13 @@
       {% endif %}
     </p>
     <p class="qa-enough-short__basis">
-      {% blocktranslate trimmed with day=enough.day cost=enough.cost %}
-        A day of {{ day }} costs one person {{ cost }}.
-      {% endblocktranslate %}
+      {% if enough.marks %}
+        {{ enough.marks.basis }} {{ enough.marks.left_out }}
+      {% else %}
+        {% blocktranslate trimmed with day=enough.day cost=enough.cost %}
+          A day of {{ day }} costs one person {{ cost }}.
+        {% endblocktranslate %}
+      {% endif %}
       {% if enough.aside %}
         {% translate "Nothing else is counted." %}
       {% else %}

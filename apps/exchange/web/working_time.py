@@ -46,6 +46,8 @@ def working_time_view(request: HttpRequest) -> HttpResponse:
         ),
     }
     status, canonical = 200, ""
+    if asked in NOT_ALIKE:
+        context["asked_for"] = ITEMS_BY_KEY[asked].many
     if form.is_valid():
         item, home = ITEMS_BY_KEY[form.cleaned_data["item"]], cities[form.cleaned_data["home"]]
         table = load_hourly_pay()

@@ -92,7 +92,9 @@ Historical charts and Then & Now are explanatory features, not trading/investmen
 
 ### Time machine
 
-The time machine starts with a question, not a form: today’s trip names a country, a year and a sum, and offers three guesses. The answer leads with one number in today’s money; prices, the border crossing, the currency and the price line follow. Every step onward is one tap: the next year, another decade, another country, a surprise. A trip can also be sent to a friend as a question, with the answer hidden until they choose. All trips are plain links, so they work without JavaScript and can be shared. There are no streaks, scores or reminders; the reason to return is a new trip each day.
+The time machine starts with a question, not a form: the riddle of the day names a country, a year and a sum. The answer leads with one number in today’s money; prices, the border crossing, the currency and the price line follow. Every step onward is one tap: the next year, another decade, another country, a surprise. A trip can also be sent to a friend as a question, with the answer hidden until they choose. All trips are plain links, so they work without JavaScript and can be shared. There are no streaks, points or reminders; the reason to return is a new riddle each day.
+
+**Riddle of the day** (`/riddle/`, ADR-046). One field and one button. After each guess the page says how near it was in words, with a colour beside them, and whether the sum was more or less. A slip of the finger costs no guess and keeps what was typed. After the right guess, or the fifth, the answer takes the focus, then come the way to send the result and the link to the whole story. A person who leaves and comes back on the same day goes on with the same game. An earlier day can still be played; tomorrow’s riddle cannot be opened.
 
 ### From a person's own life
 
@@ -167,7 +169,7 @@ The first Smart result summary slice is now shipped as a deterministic part of t
 
 Explore now reuses the same trust boundary for destination-level AI: there is no empty chatbot and no arbitrary prompt. The user selects one reviewed destination plus a bounded intent such as overview, cash/card or price evidence. The server revalidates that destination against current Explore state, rebuilds trusted DestinationContext and sends only structured fact IDs/values to the existing validated explanation stack. Provider failure falls back deterministically and does not weaken discovery truth.
 
-A person can also type a question in their own words (`/ask/`). It is still not a chatbot: the words only choose a topic and a place, the answer is the one we have already checked, and nothing is remembered. The page always shows examples and, after an answer, the next questions that have one.
+A person can also type a question in their own words (`/ask/`). It is still not a chatbot: the words only choose a topic and a place, the answer is the one we have already checked, and nothing is remembered. When we understand a question and have no answer, the page names what is missing and shows what we do have there. The page always shows examples and, after an answer, the next questions that have one.
 
 Budget Interpretation and Destination Comparison now follow a stricter post-result pattern. After the deterministic calculation finishes, the server creates one bounded structured fact packet per suggested question and signs the entire packet plus its capability. The browser sends only that signed packet to the explanation endpoint; it cannot edit the intent, rate, converted amount, basket totals, coverage or destination scopes. Budget and comparison explanations therefore remain optional interpretation layers over an unchanged deterministic result, with no additional FX request and no destination ranking. AI may repeat the level the application worked out for a basket, never give one of its own.
 
@@ -455,6 +457,8 @@ The public page is read-only and public-by-link. Opening it performs no account/
 ### Offline destination pack
 
 The installable web shell is now a separate progressive-enhancement layer from trip snapshots. When the network is unavailable, ordinary navigation falls back to a generic offline page that contains no account or scenario data. The service worker never caches navigation HTML, so signing in, opening Saved, editing a scenario or viewing notifications cannot silently leave private pages in Cache Storage. Only public build/PWA assets and the generic offline shell are eligible for service-worker caching.
+
+**Places open without a connection (ADR-045).** After a guide, the reading rule or a conversion has been open for a few seconds, a quiet line says that the place is kept on this device. Without a connection the same address then opens the pocket guide of the place: the day of the copy first, a converter with two fields at the rate of that day, the rule for the head, prices in both currencies, how to pay and the next holidays. The sum of a conversion is already filled in. Any other address opens the offline page, which lists the kept places by name and day and offers to remove them. The message "No connection" on an open page links there too.
 
 The portable offline slice is a deliberate download from an account-owned saved budget scenario, not a hidden cache.
 

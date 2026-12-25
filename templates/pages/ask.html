@@ -1,7 +1,11 @@
 {% extends "base.html" %}
 {% load country_names engraving i18n travel_notices vite %}
 {% block title %}
-  {% if answer %}
+  {% if gap %}
+    {% blocktranslate trimmed with title=gap.title %}
+      {{ title }} · Cultural Currency Converter
+    {% endblocktranslate %}
+  {% elif answer %}
     {% blocktranslate trimmed with question=answer.question %}
       {{ question }} · Cultural Currency Converter
     {% endblocktranslate %}
@@ -44,7 +48,10 @@
           {% endif %}
         </header>
         <div class="qa-ask__body">
-          {% travel_notice place.country_code %}
+          {% if place %}
+            {% travel_notice place.country_code %}
+          {% endif %}
+          {% if answer.caveat %}<p class="qa-ask__caveat">{{ answer.caveat }}</p>{% endif %}
           {% for line in answer.lines %}<p>{{ line }}</p>{% endfor %}
           {% if answer.rows %}
             <dl class="qa-ask__rows">
@@ -69,11 +76,13 @@
           <p class="qa-ask__links">
             {% for link in answer.links %}<a class="qa-secondary-button"
    href="{{ link.url }}">{{ link.label }}</a>{% endfor %}
-            <a class="qa-secondary-button" href="{{ place.guide_url }}">
-              {% blocktranslate trimmed with name=place.name|of_place %}
-                Guide to {{ name }}
-              {% endblocktranslate %}
-            </a>
+            {% if place %}
+              <a class="qa-secondary-button" href="{{ place.guide_url }}">
+                {% blocktranslate trimmed with name=place.name|of_place %}
+                  Guide to {{ name }}
+                {% endblocktranslate %}
+              </a>
+            {% endif %}
           </p>
         </div>
       </article>
@@ -82,7 +91,15 @@
                {% if theme %}data-country-theme="{{ theme }}"{% endif %}>
         <div class="qa-ask__desk">
           <header class="qa-ask__intro">
-            {% if answer %}
+            {% if gap %}
+              <h1>{{ gap.title }}</h1>
+              <p class="qa-foundation-lede">{{ gap.detail }}</p>
+              {% if gap.link %}
+                <p>
+                  <a class="qa-primary-button" href="{{ gap.link.url }}">{{ gap.link.label }}</a>
+                </p>
+              {% endif %}
+            {% elif answer %}
               <h1>{{ answer.question }}</h1>
               <p class="qa-foundation-lede">
                 {% blocktranslate trimmed with name=place.name|local_name %}
@@ -148,10 +165,22 @@
         {% endif %}
       </section>
     {% endif %}
+    {% if gap.rows %}
+      <section class="qa-ask__checked" aria-labelledby="ask-checked-title">
+        <h2 id="ask-checked-title">{{ gap.rows_title }}</h2>
+        <ul>
+          {% for name, price, url in gap.rows %}
+            <li>
+              <a href="{{ url }}"><span>{{ name }}</span> <strong>{{ price }}</strong></a>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
     {% if topics %}
       <nav class="qa-ask__topics" aria-labelledby="ask-topics-title">
         <h2 id="ask-topics-title">
-          {% if answer or refusal %}
+          {% if answer or refusal or gap %}
             {% translate "Ask next" %}
           {% else %}
             {% translate "Choose a question" %}
@@ -168,7 +197,7 @@
     {% elif examples %}
       <nav class="qa-ask__examples" aria-labelledby="ask-examples-title">
         <h2 id="ask-examples-title">
-          {% if refusal %}
+          {% if refusal or gap or answer %}
             {% translate "Ask next" %}
           {% else %}
             {% translate "For example" %}

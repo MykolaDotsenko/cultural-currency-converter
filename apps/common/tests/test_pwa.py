@@ -45,6 +45,9 @@ class PwaSurfaceTests(SimpleTestCase):
         assert 'const PRIVATE_TRIP_CACHE = "cultural-currency-private-trip-v1"' in source
         assert "privateCache.match(snapshotUrl)" in source
         assert "privateCache.put" not in source
+        # The worker reads the pocket guides; only the page that asked for one writes it.
+        assert source.count("POCKET_CACHE") == 2
+        assert source.count("cache.put(") == 1
         assert "/accounts/" not in source
         assert "/admin/" not in source
 

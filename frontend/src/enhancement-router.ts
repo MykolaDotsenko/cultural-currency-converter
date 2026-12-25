@@ -15,10 +15,12 @@ type EnhancementRoot = Document | Element;
 const parts = {
   "Saved state": () => import("./behaviors/local-saved-state"),
   "Device trips": () => import("./behaviors/device-trips"),
+  "Pocket copies": () => import("./behaviors/pocket-copies"),
   "Offline trip": () => import("./behaviors/offline-trip"),
   "Shopping barcode scanner": () => import("./behaviors/shopping-barcode-scanner"),
   "Price photo": () => import("./behaviors/price-photo"),
   Keepsake: () => import("./behaviors/keepsake"),
+  Riddle: () => import("./behaviors/daily-riddle"),
   "Rate chart": () => import("./behaviors/rate-chart"),
 } as const;
 
@@ -77,6 +79,17 @@ function loadOfflineTrip(root: EnhancementRoot): void {
   withPart("Offline trip", (part) => part.enhanceOfflineTripControls());
 }
 
+function loadPocketCopies(root: EnhancementRoot): void {
+  if (!contains(root, "[data-pocket-copy]:not([data-pocket-asked])")) return;
+  for (const marker of document.querySelectorAll<HTMLElement>("[data-pocket-copy]"))
+    marker.dataset.pocketAsked = "";
+
+  // After the page has settled and the worker that opens the copies has been registered.
+  window.setTimeout(() => {
+    if (navigator.onLine) withPart("Pocket copies", (part) => part.keepPocketCopies());
+  }, 3500);
+}
+
 function loadShoppingBarcodeScanner(root: EnhancementRoot): void {
   if (!contains(root, "[data-shopping-barcode-scanner]")) return;
 
@@ -101,6 +114,12 @@ function loadRateCharts(root: EnhancementRoot): void {
   withPart("Rate chart", (part) => part.enhanceRateCharts(document));
 }
 
+function loadRiddle(root: EnhancementRoot): void {
+  if (!contains(root, "[data-riddle-today]")) return;
+
+  withPart("Riddle", (part) => part.enhanceDailyRiddle());
+}
+
 export function loadEnhancements(root: EnhancementRoot = document): void {
   enhanceDeferredLandmarks(root);
   enhanceVoicePhrases(root);
@@ -115,9 +134,11 @@ export function loadEnhancements(root: EnhancementRoot = document): void {
   loadLocalSavedState(root);
   loadDeviceTrips(root);
   loadOfflineTrip(root);
+  loadPocketCopies(root);
   loadPricePhotos(root);
   loadKeepsake(root);
   loadRateCharts(root);
+  loadRiddle(root);
   loadShoppingBarcodeScanner(root);
 }
 

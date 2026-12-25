@@ -21,10 +21,11 @@ from apps.countries.scene_presentation import (
 )
 from apps.countries.theme_profiles import country_theme_key, country_theme_profile
 from apps.culture.currency_stories import CurrencyStories, currency_stories
+from apps.culture.daily_riddle import riddle_of
+from apps.culture.daily_riddle_presentation import riddle_question
 from apps.culture.time_machine_presentation import (
     birth_year_component,
     conversion_time_link,
-    daily_trip_component,
 )
 from apps.exchange.ai.intents import available_explanation_intents
 from apps.exchange.budget_presentation import build_budget_component
@@ -621,13 +622,13 @@ def build_converter_context(
     money_context: MoneyContext | None = None,
     planning_context: MoneyContext | None = None,
 ) -> dict[str, object]:
-    daily_trip = daily_trip_component(timezone.localdate())
+    riddle = riddle_question(riddle_of(timezone.localdate()))
     return {
         "form": form,
         "country_scenes": build_country_scene_map(),
-        "daily_trip": daily_trip,
+        "riddle": riddle,
         "birth_year": birth_year_component(
-            _selected_value(form, "source_country"), seen=str(daily_trip["country_code"])
+            _selected_value(form, "source_country"), seen=str(riddle["country_code"])
         ),
         "studio_scenes": landmarks_of_the_day(timezone.localdate(), 4),
         "source": _selection_context(form, "source"),

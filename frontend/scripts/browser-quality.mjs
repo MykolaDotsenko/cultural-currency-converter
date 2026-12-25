@@ -51,6 +51,7 @@ const SURFACES = [
   { name: "where-cash", path: "/where/cash/" },
   { name: "ask", path: "/ask/?about=holidays&place=GB:london" },
   { name: "money-feel", path: "/money-feel/?home=FI:helsinki&there=JP:tokyo" },
+  { name: "daily-riddle", path: "/riddle/" },
   { name: "trip-in-year", path: "/time-machine/trip/?from=FI&to=JP&amount=600&year=1971" },
   { name: "family-sum", path: "/time-machine/family/?country=IT&year=1965&amount=80000" },
   { name: "how-it-works", path: "/how-it-works/" },
@@ -3885,12 +3886,78 @@ async function assertCountryMoneyGuideQuality(page) {
   await assertAxe(page, "country-guide/interactive");
 }
 
+async function assertDailyRiddle(page, consoleErrors) {
+  const field = page.locator("#riddle-guess");
+  const guess = async (sum, tries) => {
+    await field.fill(sum);
+    await page.getByRole("button", { name: "Guess", exact: true }).click();
+    await page.locator(`.qa-riddle-tries li:nth-child(${tries})`).waitFor();
+  };
+  await page.goto(`${BASE_URL}/riddle/`, { waitUntil: "networkidle" });
+  await guess("999999999", 1);
+  assert(
+    /far\. It was less\. 4 guesses left/.test(
+      (await page.locator("#riddle-status").textContent()).replace(/\s+/g, " "),
+    ),
+    "riddle: a guess is not announced",
+  );
+  await field.fill("soon");
+  await page.getByRole("button", { name: "Guess", exact: true }).click();
+  await page.locator("#riddle-error").waitFor();
+  assert((await field.inputValue()) === "soon", "riddle: a mistake lost what was typed");
+  await assertAxe(page, "riddle/error");
+  // The browser reports the refused sum, which is what this step asked for.
+  const refused = consoleErrors.findIndex((entry) => entry.includes("422"));
+  if (refused >= 0) consoleErrors.splice(refused, 1);
+
+  // Leaving and coming back on the same day goes on with the same game.
+  await page.goto(`${BASE_URL}/riddle/`, { waitUntil: "load" });
+  await page.waitForURL(/tried=999999999/);
+  await page.waitForLoadState("networkidle");
+  for (const [tries, sum] of ["0.01", "0.02", "0.03", "0.04"].entries())
+    await guess(sum, tries + 2);
+  await page.getByText("Not this time", { exact: false }).last().waitFor();
+  assert(
+    await page.evaluate(() => document.activeElement?.hasAttribute("data-riddle-answer")),
+    "riddle: the answer did not take the focus of the field that went away",
+  );
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: async (text) => {
+          window.__copiedResult = text;
+        },
+      },
+    });
+  });
+  await page.getByRole("button", { name: "Copy the result" }).click();
+  await page.getByText("Result copied.").waitFor();
+  const copied = await page.evaluate(() => window.__copiedResult ?? "");
+  const country = await page
+    .locator("#riddle-title")
+    .evaluate((title) => title.firstChild?.textContent?.trim() || "no country");
+  assert(
+    copied.includes("X/5") &&
+      copied.includes("/riddle/?day=") &&
+      !copied.includes("tried") &&
+      !copied.includes(country),
+    `riddle: the shared result gives the answer away: ${copied}`,
+  );
+  await assertAxe(page, "riddle/answer");
+  await assertNoHorizontalOverflow(page, "riddle/answer");
+}
+
 async function assertTimeMachineFlow(page, consoleErrors) {
   // Leaving while a module still loads makes Firefox report the cancelled import as an error.
   await page.goto(`${BASE_URL}/time-machine/`, { waitUntil: "networkidle" });
-  await page.getByText("trip of the day", { exact: false }).first().waitFor();
+  await page.getByRole("link", { name: "Guess the sum" }).waitFor();
+  await assertAxe(page, "time-machine/start");
+  await page.goto(`${BASE_URL}/time-machine/?country=FI&year=1972&amount=100&ask=1`, {
+    waitUntil: "networkidle",
+  });
   const guesses = page.locator('a[href*="guess="]');
-  assert((await guesses.count()) === 3, "time-machine: the daily question needs three answers");
+  assert((await guesses.count()) === 3, "time-machine: a friend's question needs three answers");
   await guesses.nth(1).click();
   await page.getByText("You guessed", { exact: false }).waitFor();
   await page.waitForLoadState("networkidle");
@@ -4249,6 +4316,58 @@ async function assertUkrainianConverterFlow(page) {
   if (BROWSER_ENGINE === "chromium") await assertLanguageOutlivesTheWorker();
 }
 
+/** A place that was looked at opens without a connection, and so does a conversion into its money. */
+async function assertPocketGuides() {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    const page = await context.newPage();
+    const kept = page.locator("[data-pocket-copy]:not([hidden])");
+    await page.goto(`${BASE_URL}/money-feel/?home=PL:warsaw&there=GB:london`);
+    await kept.waitFor({ timeout: 15000 });
+    await page.goto(`${BASE_URL}/city/JP/tokyo/`);
+    await kept.waitFor({ timeout: 15000 });
+    await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+
+    await context.setOffline(true);
+    await page.goto(`${BASE_URL}/city/JP/tokyo/`);
+    await page.getByText("opens without a connection").waitFor();
+    // The guide does not know the visitor's money; the place kept before it does.
+    await page.locator("[data-local]").fill("10,000");
+    const home = await page.locator("[data-home]").inputValue();
+    assert(Number(home) > 0, `pocket-guide: the kept rate converts to "${home}"`);
+    await page.locator("[data-home]").fill("abc");
+    assert(
+      (await page.locator("[data-local]").inputValue()) === "",
+      "pocket-guide: a sum that is no number left an old answer",
+    );
+    await assertNoHorizontalOverflow(page, "pocket-guide/offline");
+    await assertAxe(page, "pocket-guide/offline");
+
+    await page.goto(
+      `${BASE_URL}/?convert=1&amount=250&source_currency=PLN&destination_country=GB&destination_currency=GBP`,
+    );
+    assert(
+      (await page.locator("[data-home]").inputValue()) === "250",
+      "pocket-guide: a conversion opened offline lost its sum",
+    );
+
+    await page.goto(`${BASE_URL}/explore/`);
+    await page.getByRole("link", { name: "Tokyo, Japan" }).waitFor();
+    assert(
+      (await page.locator("[data-offline-place-items] a").count()) === 2,
+      "pocket-guide: the offline page does not list both places",
+    );
+    await assertNoHorizontalOverflow(page, "pocket-guide/list");
+    await assertAxe(page, "pocket-guide/list");
+    await page.getByRole("button", { name: "Remove these places from this device" }).click();
+    await page.locator("[data-offline-place-list]").waitFor({ state: "hidden" });
+    await page.goto(`${BASE_URL}/city/JP/tokyo/`);
+    await page.getByRole("heading", { name: "You’re offline." }).waitFor();
+  } finally {
+    await context.close();
+  }
+}
+
 /** The service worker repeats page requests with other headers; the choice must survive that. */
 async function assertLanguageOutlivesTheWorker() {
   const context = await browser.newContext();
@@ -4293,6 +4412,17 @@ async function assertEnoughFlow(page, consoleErrors) {
     "enough: the scale marks another level than the answer",
   );
   await assertAxe(page, "enough/changed");
+
+  // Where meals have no checked price, two checked marks answer instead.
+  await page.locator("[name=there]").selectOption("DE:berlin");
+  await answer.getByText("in Berlin").waitFor();
+  await page.getByText("3 Big Macs, or 80 EUR").waitFor();
+  assert(
+    (await page.locator(".qa-enough-scale > li").count()) === 3,
+    "enough: the two marks do not give three levels",
+  );
+  await waitForSettledPage(page);
+  await assertAxe(page, "enough/two-marks");
 
   // A mistake is named in place of the old answer. The browser reports the 422 as an error.
   await page.locator("[name=amount]").fill("a lot");
@@ -4379,6 +4509,22 @@ async function assertAskFlow(page) {
   await photographsLoaded();
   await page.getByRole("button", { name: "Show the answer" }).click();
   await title.getByText("Do I need cash in Tokyo?").waitFor();
+
+  // What we do not have is named, with what we do have beside it.
+  await ask("How much is a beer in Prague?");
+  await title.getByText("Beer in Prague: no checked price yet.").waitFor();
+  assert(page.url().includes("thing=beer"), `ask: the beer was forgotten at ${page.url()}`);
+  assert((await page.locator(".qa-ask__checked a").count()) >= 3, "ask: no checked prices shown");
+  await assertAxe(page, "ask/no-price");
+  await ask("Is 300 euros enough for 3 days in Munich?");
+  await title.getByText("Munich has no prices here yet.").waitFor();
+  await page.getByRole("link", { name: "See Berlin instead" }).waitFor();
+  await assertAxe(page, "ask/no-city");
+  await ask("Do I need cash in Vienna?");
+  await title.getByText("Austria is not in our list yet.").waitFor();
+  await ask("Should I pay in local currency or in euros on the terminal?");
+  await title.getByText("Local money or my own on the card terminal?").waitFor();
+  await assertAxe(page, "ask/terminal");
 
   await ask("Will the yen fall next month?");
   await title.getByText("We do not say where a rate will go").waitFor();
@@ -5285,6 +5431,7 @@ const activeSurfaces =
           "explore",
           "city-money-profile",
           "time-machine",
+          "daily-riddle",
           "usual-day",
           "enough",
           "price-check",
@@ -5410,6 +5557,7 @@ try {
       if (["wide-1440", "mobile-390"].includes(viewport.name)) {
         if (surface.name === "destination-mode") await assertPlanFlow(page);
         if (surface.name === "shopping") await assertShoppingFlow(page);
+        if (surface.name === "daily-riddle") await assertDailyRiddle(page, consoleErrors);
         if (surface.name === "usual-day") await assertUsualDayFlow(page, consoleErrors);
         if (surface.name === "enough") await assertEnoughFlow(page, consoleErrors);
         if (surface.name === "price-check") await assertPriceCheckFlow(page, consoleErrors);
@@ -5434,6 +5582,14 @@ try {
 
       if (surface.name === "rate-series" && viewport.name === "wide-1440") {
         await assertHistoricalSeriesQuality(page);
+      }
+
+      if (
+        surface.name === "city-money-profile" &&
+        viewport.name === "mobile-390" &&
+        BROWSER_ENGINE === "chromium"
+      ) {
+        await assertPocketGuides();
       }
 
       if (viewport.name === "mobile-390") {
@@ -5517,7 +5673,15 @@ try {
         ]),
       );
 
-    for (const surfaceName of ["shell", "same-amount", "city-money-profile"]) {
+    // The copy of a place is asked for only after its page has settled, and nothing else is.
+    assert(
+      initiallyRequestedDynamicAssets("city-money-profile").size === 0 &&
+        [...requestedDynamicAssets("city-money-profile")].every((name) =>
+          name.startsWith("pocket-copies-"),
+        ),
+      "city-money-profile unexpectedly loaded route-only dynamic JavaScript",
+    );
+    for (const surfaceName of ["shell", "same-amount"]) {
       assert(
         requestedDynamicAssets(surfaceName).size === 0,
         `${surfaceName} unexpectedly loaded route-only dynamic JavaScript: ${JSON.stringify([

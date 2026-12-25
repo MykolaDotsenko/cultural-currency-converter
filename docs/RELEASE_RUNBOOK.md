@@ -531,6 +531,10 @@ python manage.py check_reference_catalog
 
 They create what is missing and do not replace a newer editorial review.
 
+## Work-trip allowances every autumn
+
+The Finnish Tax Administration decides in October or November on the allowances of the next year. Open the decision for the new year on vero.fi, copy the sums of section 13 for our countries and cities and the full domestic sum of section 12 into `apps/culture/data/daily_allowances.json`, and change `year`, `retrieved`, `source_name` and `source_url`. Read section 10 again: the sum has to stay without hotels and transport. Do it before 31 December. After that day the old figures are no longer shown, and "Is it enough?" gives no answer where meals have no price.
+
 ## Public holidays every autumn
 
 The holidays are a file in the release. A new installation gets them, together with the

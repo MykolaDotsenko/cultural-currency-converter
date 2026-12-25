@@ -1,4 +1,4 @@
-{% load country_names engraving i18n partials travel_notices %}
+{% load country_names engraving i18n partials pocket travel_notices %}
 <section id="converter-panel"
          class="qa-workspace qa-current-converter"
          aria-labelledby="current-converter-title">
@@ -372,8 +372,8 @@
          rel="noopener"
          {% if not destination.scene %}hidden{% endif %}>{{ destination.scene.credit }}</a>
       {% if money_studio_visible %}
-        <a href="{{ daily_trip.scene.source_url }}"
-           rel="noopener">{{ daily_trip.scene.landmark }}: {{ daily_trip.scene.author_line }}</a>
+        <a href="{{ riddle.scene.source_url }}"
+           rel="noopener">{{ riddle.scene.landmark }}: {{ riddle.scene.author_line }}</a>
       {% endif %}
     </p>
     <div class="qa-workspace__result"
@@ -649,6 +649,9 @@
                role="status"
                aria-live="polite"></p>
           </div>
+          {% if not result_component.historical and local.destination_country %}
+            {% pocket_copy local.destination_country "" local.source_currency %}
+          {% endif %}
         {% endwith %}
       {% endif %}
     </div>

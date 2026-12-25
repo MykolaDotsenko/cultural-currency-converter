@@ -804,9 +804,9 @@
   }
 }
 
-/* Three actions leave no room for the name beside its mark; the link keeps its spoken name. */
+/* Three actions leave no room for the name. Signing out is on the account page as well. */
 @media (max-width: 30rem) {
-  .qa-shell__header-inner:has(> .qa-header-actions > :nth-child(3)) .qa-brand__wordmark {
+  .qa-header-actions > form {
     display: none;
   }
 }

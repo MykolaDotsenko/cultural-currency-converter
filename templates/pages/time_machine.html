@@ -5,7 +5,7 @@
     {% blocktranslate trimmed with start=trip.start in_place=trip.place|in_place year=trip.year %}
       {{ start }} {{ in_place }}, {{ year }} · Time machine
     {% endblocktranslate %}
-  {% elif question and not question.date %}
+  {% elif question %}
     {% blocktranslate trimmed with amount=question.amount in_place=question.place|in_place year=question.year %}
       Can you guess? {{ amount }} {{ in_place }}, {{ year }} · Time machine
     {% endblocktranslate %}

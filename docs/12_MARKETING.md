@@ -12,6 +12,7 @@ What we say, to whom, and in what order. The name, slogan and competitors are in
 | --- | --- | --- |
 | A traveller a few weeks before a trip | Is my money enough? Do I need cash? | `/enough/`, `/where/cash/`, a city guide |
 | A curious person, any day of the year | What was this worth when I was born? | `/time-machine/` |
+| Somebody with two free minutes | Can I guess what money was worth? | `/riddle/` |
 | A family with a story | What did grandfather's first pay buy? | `/time-machine/family/` |
 | Ukrainians abroad and at home | The same, in Ukrainian | every page under `/uk/` |
 

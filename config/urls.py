@@ -15,6 +15,7 @@ from apps.common.pwa import favicon, offline_shell, service_worker, web_app_mani
 from apps.common.security import csp_report
 from apps.common.views import converter_preview, rate_series_preview, shell_preview
 from apps.culture.currency_story_views import currency_story
+from apps.culture.daily_riddle_views import daily_riddle
 from apps.culture.link_pictures import (
     city_picture,
     country_picture,
@@ -67,6 +68,7 @@ from apps.exchange.views import (
     payment_estimate,
     picker_options,
     place_preview,
+    pocket_guide,
     price_check,
     price_check_photo,
     quick_phrase,
@@ -201,6 +203,7 @@ urlpatterns += i18n_patterns(
     path("privacy/", privacy, name="privacy"),
     path("privacy/counting/", set_counting, name="set_counting"),
     path("measurement/", measurement, name="measurement"),
+    path("pocket/<str:country_code>/<slug:city_slug>/", pocket_guide, name="pocket_guide"),
     path("money-feel/", money_feel, name="money_feel"),
     path("money-feel/picture.jpg", money_feel_picture, name="money_feel_picture"),
     path("enough/", is_it_enough, name="is_it_enough"),
@@ -258,6 +261,7 @@ urlpatterns += i18n_patterns(
     path("payment/estimate/", payment_estimate, name="payment_estimate"),
     path("budget/interpret/", budget_interpretation, name="budget_interpretation"),
     path("budget/explain/", budget_explanation, name="budget_explanation"),
+    path("riddle/", daily_riddle, name="daily_riddle"),
     path("time-machine/", time_machine, name="time_machine"),
     path("time-machine/trip/", trip_in_year, name="trip_in_year"),
     path("time-machine/trip/picture.jpg", trip_in_year_picture, name="trip_in_year_picture"),

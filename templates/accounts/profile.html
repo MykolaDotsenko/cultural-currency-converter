@@ -14,6 +14,10 @@
       <a class="qa-primary-button"
          href="{% url 'saved_state' %}">{% translate "Saved &amp; recent" %}</a>
       <a class="qa-secondary-button" href="{% url 'converter' %}">{% translate "Converter" %}</a>
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button class="qa-secondary-button" type="submit">{% translate "Sign out" %}</button>
+      </form>
     </div>
     <div class="qa-account-grid">
       <section class="qa-account-section" aria-labelledby="home-currency-title">

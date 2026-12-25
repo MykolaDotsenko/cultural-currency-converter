@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load country_names engraving i18n public_pages travel_notices vite %}
+{% load country_names engraving i18n pocket public_pages travel_notices vite %}
 {% block title %}
   {% if country_profile %}
     {% blocktranslate trimmed with in_country=country_profile.country_name|in_place %}
@@ -326,6 +326,7 @@
           <a class="qa-secondary-button"
              href="{% url 'explore' %}">{% translate "Explore other places" %}</a>
         </div>
+        {% pocket_copy country_profile.country_code %}
       </section>
     </div>
   {% endif %}

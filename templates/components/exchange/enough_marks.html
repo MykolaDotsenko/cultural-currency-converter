@@ -1,0 +1,92 @@
+{% load country_names i18n %}
+{# The day at two checked marks, for a place where meals have no checked price. #}
+<section class="qa-day__result"
+         aria-label="{% translate 'The day line by line' %}">
+  <table class="qa-day__lines">
+    <caption class="qa-visually-hidden">
+      {% blocktranslate trimmed with in_city=enough.city|in_place %}
+        What one person’s day costs {{ in_city }}
+      {% endblocktranslate %}
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">{% translate "The day" %}</th>
+        <th scope="col">{% translate "Simple" %}</th>
+        <th scope="col">{% translate "Work trip" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">
+          {% translate "Food" %}
+          <small>
+            {% blocktranslate trimmed with burgers=marks.burgers allowance=marks.allowance %}
+              {{ burgers }}, or {{ allowance }}
+            {% endblocktranslate %}
+          </small>
+        </th>
+        <td>
+          {{ marks.food_simple.sum }}
+          {% if marks.food_simple.local %}<small>{{ marks.food_simple.local }}</small>{% endif %}
+        </td>
+        <td>
+          {{ marks.food_work_trip.sum }}
+          {% if marks.food_work_trip.local %}<small>{{ marks.food_work_trip.local }}</small>{% endif %}
+        </td>
+      </tr>
+      {% for line in marks.lines %}
+        <tr>
+          <th scope="row">{{ line.label|capfirst }}</th>
+          <td>
+            {{ line.simple.sum }}
+            {% if line.simple.local %}<small>{{ line.simple.local }}</small>{% endif %}
+          </td>
+          <td>
+            {{ line.work_trip.sum }}
+            {% if line.work_trip.local %}<small>{{ line.work_trip.local }}</small>{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if marks.left_out %}<p>{{ marks.left_out }}</p>{% endif %}
+  <div class="qa-day__actions">
+    {% include "components/share_actions.html" with share_title=_("Is it enough?") share_text=enough.stay picture_url=enough.picture_url picture_name="is-it-enough.jpg" %}
+  </div>
+  <details class="qa-tool-panel">
+    <summary class="qa-tool-panel__toggle">{% translate "How we work this out" %}</summary>
+    <p>
+      {% blocktranslate trimmed with allowance=marks.allowance year=marks.year %}
+        Each year Finland says how much an employer may pay its people for food and small costs on a work trip, without tax. For {{ year }} it is {{ allowance }} a day here. Hotels and transport are not in it. It is a limit for work trips, not an average price: many people spend less.
+      {% endblocktranslate %}
+      <a href="{{ marks.source_url }}">{{ marks.source_name }}</a>
+    </p>
+    <p>
+      {% if marks.for_the_city %}
+        {% blocktranslate trimmed with country=enough.country|of_place %}
+          The Big Mac price is for all of {{ country }}. The work-trip sum is for this city.
+        {% endblocktranslate %}
+      {% else %}
+        {% blocktranslate trimmed with country=enough.country|of_place %}
+          The Big Mac price and the work-trip sum are for all of {{ country }}, not for one city.
+        {% endblocktranslate %}
+      {% endif %}
+      {% translate "This is a rough guide, not financial advice." %}
+    </p>
+    {% if enough.rate %}
+      <p>
+        {% blocktranslate trimmed with pair=enough.rate.pair date=enough.rate.date source=enough.rate.source %}
+          {{ pair }}: reference rate of {{ date }}, {{ source }}. Your bank may use another.
+        {% endblocktranslate %}
+      </p>
+    {% endif %}
+    {% if enough.room %}
+      <p>
+        {% blocktranslate trimmed with detail=enough.room.detail %}Double room: {{ detail }}{% endblocktranslate %} <a href="{{ enough.room.source_url }}">{{ enough.room.source_name }}</a>
+      </p>
+    {% endif %}
+    <div class="qa-day__sources">
+      {% include "components/culture/price_list.html" with groups=enough.price_groups %}
+    </div>
+  </details>
+</section>

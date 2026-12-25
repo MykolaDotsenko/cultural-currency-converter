@@ -295,16 +295,12 @@
                aria-labelledby="explore-time-title">
         <div class="qa-saved-section__heading">
           <div>
-            <p class="qa-foundation-kicker">{% translate "Time machine" %}</p>
-            <h2 id="explore-time-title">{% translate "Now go there in another year." %}</h2>
-            <p>
-              {% blocktranslate trimmed with country_name=daily_trip.country_name|local_name year=daily_trip.year amount=daily_trip.amount %}
-                Today’s trip: {{ country_name }}, {{ year }}, with {{ amount }} in your pocket. Guess what it is worth now.
-              {% endblocktranslate %}
-            </p>
+            <p class="qa-foundation-kicker">{% translate "Riddle of the day" %}</p>
+            <h2 id="explore-time-title">{% translate "One sum, one year, five guesses." %}</h2>
+            <p>{{ riddle.question }}</p>
           </div>
           <a class="qa-primary-button"
-             href="{% url 'time_machine' %}">{% translate "Take today’s trip" %}</a>
+             href="{% url 'daily_riddle' %}">{% translate "Guess the sum" %}</a>
         </div>
       </section>
       <section class="qa-saved-section"

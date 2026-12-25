@@ -297,6 +297,15 @@ class AccountWebTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertIn(reverse("login"), response["Location"])
 
+    def test_the_account_page_offers_signing_out_beside_the_header(self):
+        user = User.objects.create_user(username="member", password=PASSWORD)
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("profile"))
+
+        # A phone header has no room for it, so the page itself must have the way out.
+        self.assertContains(response, f'action="{reverse("logout")}"', count=2)
+
     def test_logout_is_post_only(self):
         user = User.objects.create_user(username="member", password=PASSWORD)
         self.client.force_login(user)

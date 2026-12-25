@@ -340,9 +340,10 @@ without JavaScript.
 
 At narrow widths the same five primary destinations occupy one compact row,
 with keyboard order independent from layout. At 320px the links may wrap their
-text rather than overflow or hide destinations. For authenticated people,
-account actions may occupy a separate line when they cannot share the header
-safely. Each target remains at least 44px high.
+text rather than overflow or hide destinations. The name of the product stays in the
+header for everybody. For authenticated people the phone header keeps the language and
+**Account**; **Sign out** is on the account page there. Account actions may occupy a
+separate line when they cannot share the header safely. Each target remains at least 44px high.
 
 Only an authenticated owner with a saved **active** date window, or a
 **started-without-end** trip, sees the contextual mobile quick-action rail on

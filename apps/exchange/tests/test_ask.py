@@ -50,7 +50,9 @@ def test_rules_read_every_question_without_ai(row):
     read, want = _read(row["ask"]), expected(row)
 
     assert (read.about, read.place) == (want.about, want.place)
-    for name in ("item", "amount", "currency", "into", "days", "people", "year"):
+    # What we cannot answer has to be noticed, so these two are compared in every question.
+    assert (read.named, read.other) == (want.named, want.other)
+    for name in ("item", "thing", "amount", "currency", "into", "days", "people", "year", "on"):
         if name in row:
             assert getattr(read, name) == getattr(want, name), name
 

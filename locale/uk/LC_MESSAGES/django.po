@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cultural Currency Converter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 10:33+0000\n"
+"POT-Creation-Date: 2026-12-25 12:06+0000\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -459,6 +459,75 @@ msgstr "Початок"
 #, python-format
 msgid "The story of the %(name)s"
 msgstr "Історія %(name)s"
+
+msgid "right"
+msgstr "вгадано"
+
+msgid "very close"
+msgstr "дуже близько"
+
+msgid "warm"
+msgstr "тепло"
+
+msgid "far"
+msgstr "далеко"
+
+#, python-format
+msgid ""
+"Someone has %(given)s to spend %(in_place)s in %(year)s. How much is that "
+"today?"
+msgstr ""
+"У %(year)s році хтось має на витрати %(given)s %(in_place)s. Скільки це на "
+"сьогоднішні гроші?"
+
+#, python-format
+msgid ""
+"Shopping for %(given)s today. What did the same cost %(in_place)s in "
+"%(year)s?"
+msgstr ""
+"Сьогодні ці покупки коштують %(given)s. Скільки вони коштували %(year)s року "
+"%(in_place)s?"
+
+#, python-format
+msgid "%(given)s in your pocket. How much is that today?"
+msgstr "У кишені %(given)s. Скільки це сьогодні?"
+
+#, python-format
+msgid "Shopping for %(given)s today. What did it cost then?"
+msgstr "Сьогодні ці покупки коштують %(given)s. А скільки тоді?"
+
+msgid "It was more"
+msgstr "Було більше"
+
+msgid "It was less"
+msgstr "Було менше"
+
+#, python-format
+msgid "Right, on the first guess"
+msgid_plural "Right, in %(count)s guesses"
+msgstr[0] "Вгадано з %(count)s спроби"
+msgstr[1] "Вгадано за %(count)s спроби"
+msgstr[2] "Вгадано за %(count)s спроб"
+
+msgid "Not this time"
+msgstr "Цього разу не вгадано"
+
+#, python-format
+msgid "Money riddle of %(date)s: %(score)s"
+msgstr "Грошова загадка, %(date)s: %(score)s"
+
+#, python-format
+msgid "%(count)s guess left"
+msgid_plural "%(count)s guesses left"
+msgstr[0] "Лишилася %(count)s спроба"
+msgstr[1] "Лишилося %(count)s спроби"
+msgstr[2] "Лишилося %(count)s спроб"
+
+msgid "Enter a sum above zero."
+msgstr "Введіть суму, більшу за нуль."
+
+msgid "You have tried this sum already."
+msgstr "Цю суму ви вже пробували."
 
 msgid "What should I notice here?"
 msgstr "На що тут звернути увагу?"
@@ -1347,6 +1416,10 @@ msgid "Which money do I need %(place)s?"
 msgstr "Які гроші потрібні %(place)s?"
 
 #, python-format
+msgid "What do people earn %(place)s?"
+msgstr "Скільки заробляють люди %(place)s?"
+
+#, python-format
 msgid "What does a day %(place)s cost?"
 msgstr "Скільки коштує день %(place)s?"
 
@@ -1366,6 +1439,62 @@ msgstr "%(place)s: звідки взялися тутешні гроші?"
 msgid "What was money worth %(place)s before?"
 msgstr "Чого раніше були варті гроші %(place)s?"
 
+msgid "European Commission: questions about paying across borders"
+msgstr "Європейська комісія: запитання про платежі за кордон"
+
+msgid "Local money or my own on the card terminal?"
+msgstr "Місцева валюта чи своя на платіжному терміналі?"
+
+msgid "You can choose the local money."
+msgstr "Можна вибрати місцеву валюту."
+
+msgid "Then your own bank converts the sum, at its own rate."
+msgstr "Тоді суму перерахує ваш банк за своїм курсом."
+
+msgid ""
+"If you choose your own currency, the shop or the cash machine converts the "
+"sum on the spot, for a fee. You see the final sum at once."
+msgstr ""
+"Якщо вибрати свою валюту, суму відразу перерахує магазин або банкомат і "
+"візьме за це плату. Зате остаточну суму видно одразу."
+
+msgid ""
+"In the European Union the screen has to show both sums and the mark-up over "
+"the rate of the European Central Bank. Compare it with what your own bank "
+"takes."
+msgstr ""
+"У Європейському Союзі на екрані мають бути обидві суми й націнка понад курс "
+"Європейського центрального банку. Порівняйте її з тим, скільки бере ваш банк."
+
+#, python-format
+msgid "That is about %(amount)s %(code)s a month."
+msgstr "Це приблизно %(amount)s %(code)s на місяць."
+
+#, python-format
+msgid "%(amount)s is about %(local)s."
+msgstr "%(amount)s — це приблизно %(local)s."
+
+#, python-format
+msgid ""
+"%(amount)s %(code)s a year. High pay pulls an average up, so many people "
+"earn less."
+msgstr ""
+"%(amount)s %(code)s на рік. Високі зарплати підіймають середню, тож багато "
+"людей заробляють менше."
+
+msgid "Prices in working time"
+msgstr "Ціни в робочому часі"
+
+#, python-format
+msgid "About %(amount)s %(code)s a month"
+msgstr "Близько %(amount)s %(code)s на місяць"
+
+#, python-format
+msgid "Average full-time pay across all jobs, before tax, %(year)s."
+msgstr ""
+"Середня зарплата в усіх професіях за повний робочий день, до податків, "
+"%(year)s рік."
+
 #, python-format
 msgid "This price is for all of %(country_in_sentence)s, not for one city."
 msgstr "Це ціна для %(country_in_sentence)s загалом, а не для одного міста."
@@ -1381,8 +1510,29 @@ msgstr "Де дорожче: %(one)s"
 msgid "About %(own)s."
 msgstr "Приблизно %(own)s."
 
-msgid "No day off right now"
-msgstr "Зараз без святкових вихідних"
+#, python-format
+msgid "Public holidays %(place)s: %(month)s"
+msgstr "Державні свята %(place)s: %(month)s"
+
+#, python-format
+msgid "%(count)s public holiday"
+msgid_plural "%(count)s public holidays"
+msgstr[0] "%(count)s державне свято"
+msgstr[1] "%(count)s державні свята"
+msgstr[2] "%(count)s державних свят"
+
+msgid "No public holidays"
+msgstr "Державних свят немає"
+
+#, python-format
+msgid "Is %(day)s a public holiday %(place)s?"
+msgstr "Чи %(day)s — державне свято %(place)s?"
+
+msgid "Yes"
+msgstr "Так"
+
+msgid "No"
+msgstr "Ні"
 
 msgid ""
 "Banks and many shops may be closed. We do not know the hours of a single "
@@ -1390,6 +1540,12 @@ msgid ""
 msgstr ""
 "Банки й багато магазинів можуть не працювати. Графіка окремих магазинів ми "
 "не знаємо."
+
+msgid "We do not know the opening hours of shops and museums."
+msgstr "Годин роботи магазинів і музеїв ми не знаємо."
+
+msgid "No day off right now"
+msgstr "Зараз без святкових вихідних"
 
 #, python-format
 msgid "%(amount)s %(code)s is about %(plain_amount)s %(code_2)s."
@@ -1402,6 +1558,20 @@ msgstr "%(code)s → %(code_2)s"
 #, python-format
 msgid "The %(name)s, %(code)s"
 msgstr "Це %(name)s, %(code)s"
+
+#, python-format
+msgid "We have not checked %(name)s itself. Ask your bank before you go."
+msgstr ""
+"Саме %(name)s ми не перевіряли. Запитайте у свого банку перед поїздкою."
+
+msgid ""
+"We do not know which shops open on Sundays. This is the next public holiday."
+msgstr ""
+"Ми не знаємо, які магазини працюють у неділю. Ось найближче державне свято."
+
+#, python-format
+msgid "%(name)s has no guide here yet, so this is about %(place)s."
+msgstr "%(name)s: окремого гіда ще немає, тому це відповідь для %(place)s."
 
 msgid "We do not answer questions about safety."
 msgstr "Ми не відповідаємо на запитання про безпеку."
@@ -1441,6 +1611,165 @@ msgstr ""
 
 msgid "European Commission: carrying cash across the EU border"
 msgstr "Європейська комісія: як перевозити готівку через кордон ЄС"
+
+#, python-format
+msgid "What a day %(place)s costs"
+msgstr "Скільки коштує день %(place)s"
+
+#, python-format
+msgid "%(name)s is not in our list yet."
+msgstr "%(name)s: цього місця ще немає в нашому списку."
+
+msgid ""
+"We answer only for places we have checked. We never show another country "
+"instead."
+msgstr ""
+"Ми відповідаємо лише про перевірені місця й ніколи не підставляємо іншу "
+"країну."
+
+msgid "We have no checked price for that yet."
+msgstr "Перевіреної ціни на це в нас ще немає."
+
+#, python-format
+msgid "%(thing)s %(place)s: no checked price yet."
+msgstr "%(thing)s %(place)s: перевіреної ціни ще немає."
+
+#, python-format
+msgid "%(thing)s: no checked price yet."
+msgstr "%(thing)s: перевіреної ціни ще немає."
+
+msgid "We do not guess."
+msgstr "Навмання ми цін не називаємо."
+
+#, python-format
+msgid "%(name)s has no prices here yet, so these are from %(city)s."
+msgstr "%(name)s: власних цін у нас ще немає, тому нижче ціни %(city)s."
+
+#, python-format
+msgid "Checked %(place)s"
+msgstr "Перевірені ціни %(place)s"
+
+#, python-format
+msgid "%(name)s has no prices here yet."
+msgstr "%(name)s: цін у нас ще немає."
+
+msgid "Another city of the same country can cost much more or much less."
+msgstr "Інше місто тієї самої країни може бути значно дорожчим або дешевшим."
+
+#, python-format
+msgid "See %(place)s instead"
+msgstr "Подивитися: %(place)s"
+
+msgid "Beer"
+msgstr "Пиво"
+
+msgid "Wine"
+msgstr "Вино"
+
+msgid "Drinks"
+msgstr "Напої"
+
+msgid "Water"
+msgstr "Вода"
+
+msgid "Ice cream and sweets"
+msgstr "Морозиво й солодощі"
+
+msgid "A haircut"
+msgstr "Стрижка"
+
+msgid "A beauty treatment"
+msgstr "Послуги салону краси"
+
+msgid "A hostel bed"
+msgstr "Місце в хостелі"
+
+msgid "A travel pass"
+msgstr "Проїзний"
+
+msgid "Luggage storage"
+msgstr "Камера схову"
+
+msgid "A rickshaw"
+msgstr "Рикша"
+
+msgid "A SIM card and mobile data"
+msgstr "Сім-картка й мобільний інтернет"
+
+msgid "Petrol"
+msgstr "Пальне"
+
+msgid "Rent for a home"
+msgstr "Оренда житла"
+
+msgid "Laundry"
+msgstr "Пральня"
+
+msgid "Parking"
+msgstr "Паркування"
+
+msgid "Car hire"
+msgstr "Оренда авто"
+
+msgid "Bike or scooter hire"
+msgstr "Прокат велосипеда чи самоката"
+
+msgid "A train between cities"
+msgstr "Потяг між містами"
+
+msgid "Flights"
+msgstr "Авіаквитки"
+
+msgid "The way from the airport"
+msgstr "Дорога з аеропорту"
+
+msgid "A boat trip"
+msgstr "Прогулянка на човні"
+
+msgid "This attraction"
+msgstr "Ця пам’ятка"
+
+msgid "Tours"
+msgstr "Екскурсії"
+
+msgid "The cinema"
+msgstr "Кіно"
+
+msgid "A ski pass"
+msgstr "Лижний абонемент"
+
+msgid "A massage"
+msgstr "Масаж"
+
+msgid "A sunbed"
+msgstr "Лежак"
+
+msgid "The dentist"
+msgstr "Стоматолог"
+
+msgid "A gym"
+msgstr "Спортзал"
+
+msgid "Clothes and shoes"
+msgstr "Одяг і взуття"
+
+msgid "Souvenirs"
+msgstr "Сувеніри"
+
+msgid "Electronics"
+msgstr "Електроніка"
+
+msgid "Cigarettes"
+msgstr "Сигарети"
+
+msgid "This food"
+msgstr "Цей продукт"
+
+msgid "Studies and child care"
+msgstr "Навчання й догляд за дітьми"
+
+msgid "Household bills"
+msgstr "Комунальні платежі"
 
 msgid "Less than this basket costs"
 msgstr "Менше, ніж коштує цей набір"
@@ -1529,6 +1858,43 @@ msgid "This day is paid for, and at least half as much is left over."
 msgstr ""
 "На такий день вистачить, і ще залишиться щонайменше половина його вартості."
 
+msgid "Enough for simple days"
+msgstr "Вистачить на прості дні"
+
+msgid "Enough"
+msgstr "Вистачить"
+
+#, python-format
+msgid "Even %(simple)s a day cost more."
+msgstr "Навіть %(simple)s на день коштують більше."
+
+#, python-format
+msgid ""
+"It covers %(simple)s a day. That is %(percent)s%% of what Finland allows its "
+"people for food and small costs on such a day of a work trip."
+msgstr ""
+"На день вистачить на %(simple)s. Це %(percent)s%% суми, яку Фінляндія "
+"дозволяє своїм людям на такий день у відрядженні."
+
+msgid ""
+"It covers food and small costs as Finland allows them to its people on a "
+"work trip."
+msgstr ""
+"Вистачить на їжу й дрібні витрати в межах, які Фінляндія дозволяє своїм "
+"людям у відрядженні."
+
+#, python-format
+msgid ""
+"A simple day costs one person %(simple)s, a day at the work-trip level "
+"%(work_trip)s."
+msgstr ""
+"Простий день коштує одній людині %(simple)s, день на рівні відрядження — "
+"%(work_trip)s."
+
+#, python-format
+msgid "Not counted, because we have no checked price: %(things)s."
+msgstr "Не враховано, бо немає перевіреної ціни: %(things)s."
+
 #, python-format
 msgid "%(days)s and %(people)s"
 msgstr "%(days)s, %(people)s"
@@ -1588,16 +1954,16 @@ msgstr "Не рахуючи відкладених %(aside)s."
 msgid "Your hotel and flights are not counted."
 msgstr "Готель і перельоти не враховано."
 
+#, python-format
+msgid "A day of %(component)s costs %(component_2)s."
+msgstr "День коштує %(component_2)s: %(component)s."
+
 msgid "Is it enough?"
 msgstr "Чи вистачить?"
 
 #, python-format
 msgid "%(component)s for %(component_2)s in %(component_3)s:"
 msgstr "%(component_3)s, %(component)s на %(component_2)s:"
-
-#, python-format
-msgid "A day of %(component)s costs %(component_2)s."
-msgstr "День коштує %(component_2)s: %(component)s."
 
 #, python-format
 msgid "%(note)sEveryday prices, not a promise. Cultural Currency Converter"
@@ -2441,6 +2807,10 @@ msgstr "%(question)s · Cultural Currency Converter"
 #, python-format
 msgid "%(dates_line)s. Counts use typical local prices."
 msgstr "%(dates_line)s. Кількість пораховано за звичайними місцевими цінами."
+
+#, python-format
+msgid "for the whole of %(country)s"
+msgstr "ціна загальна для %(country)s"
 
 msgid "Choose currency"
 msgstr "Виберіть валюту"
@@ -4747,6 +5117,9 @@ msgstr "Збережене й останнє"
 msgid "Converter"
 msgstr "Конвертер"
 
+msgid "Sign out"
+msgstr "Вийти"
+
 msgid "Travel default"
 msgstr "Типове для подорожей"
 
@@ -4987,9 +5360,6 @@ msgstr "Огляд"
 
 msgid "Saved"
 msgstr "Збережене"
-
-msgid "Sign out"
-msgstr "Вийти"
 
 msgid "How it works"
 msgstr "Як це працює"
@@ -6471,9 +6841,8 @@ msgstr ". Перевірено %(verified_label)s"
 msgid ". Checked %(checked)s"
 msgstr ". Перевірено %(checked)s"
 
-#, python-format
-msgid "%(amount)s in your pocket. How much is that today?"
-msgstr "У кишені %(amount)s. Скільки це сьогодні?"
+msgid "Riddle of the day"
+msgstr "Загадка дня"
 
 #, python-format
 msgid "How prices climbed %(in_place)s"
@@ -6512,10 +6881,6 @@ msgstr "Вирушити туди"
 msgid "Time machine ·"
 msgstr "Машина часу ·"
 
-#, python-format
-msgid "trip of the day, %(date)s"
-msgstr "подорож дня, %(date)s"
-
 msgid "can you guess?"
 msgstr "вгадаєте?"
 
@@ -6533,6 +6898,13 @@ msgstr "Одразу показати"
 
 msgid "Surprise me instead"
 msgstr "Краще здивуйте мене"
+
+#, python-format
+msgid "Riddle of the day · %(date)s"
+msgstr "Загадка дня · %(date)s"
+
+msgid "Guess the sum"
+msgstr "Вгадати суму"
 
 msgid "That trip needs a small fix."
 msgstr "Цю подорож треба трохи виправити"
@@ -6836,8 +7208,76 @@ msgstr ""
 "Якщо наші правила його не розпізнають, тему вибирає Google Gemini, тому не "
 "пишіть особистих даних. Відповідь він ніколи не складає."
 
-msgid "The four levels for this stay"
-msgstr "Чотири рівні для цієї поїздки"
+msgid "The day line by line"
+msgstr "День по рядках"
+
+#, python-format
+msgid "What one person’s day costs %(in_city)s"
+msgstr "Скільки коштує день однієї людини %(in_city)s"
+
+msgid "The day"
+msgstr "День"
+
+msgid "Simple"
+msgstr "Простий день"
+
+msgid "Work trip"
+msgstr "Відрядження"
+
+msgid "Food"
+msgstr "Їжа"
+
+#, python-format
+msgid "%(burgers)s, or %(allowance)s"
+msgstr "%(burgers)s або %(allowance)s"
+
+msgid "How we work this out"
+msgstr "Як ми це рахуємо"
+
+#, python-format
+msgid ""
+"Each year Finland says how much an employer may pay its people for food and "
+"small costs on a work trip, without tax. For %(year)s it is %(allowance)s a "
+"day here. Hotels and transport are not in it. It is a limit for work trips, "
+"not an average price: many people spend less."
+msgstr ""
+"Щороку Фінляндія визначає, скільки роботодавець може без податку платити "
+"людям на їжу й дрібні витрати у відрядженні. На %(year)s рік для цього місця "
+"це %(allowance)s на день. Житла й дороги в цій сумі немає. Це межа для "
+"відряджень, а не середня ціна: багато хто витрачає менше."
+
+#, python-format
+msgid ""
+"The Big Mac price is for all of %(country)s. The work-trip sum is for this "
+"city."
+msgstr ""
+"Ціна Біг Мака загальна для %(country)s. Сума для відрядження — саме для "
+"цього міста."
+
+#, python-format
+msgid ""
+"The Big Mac price and the work-trip sum are for all of %(country)s, not for "
+"one city."
+msgstr ""
+"Ціна Біг Мака й сума для відрядження загальні для %(country)s, а не для "
+"одного міста."
+
+msgid "This is a rough guide, not financial advice."
+msgstr "Це приблизний орієнтир, а не фінансова порада."
+
+#, python-format
+msgid ""
+"%(pair)s: reference rate of %(date)s, %(source)s. Your bank may use another."
+msgstr ""
+"%(pair)s: довідковий курс за %(date)s, %(source)s. Курс вашого банку може "
+"бути іншим."
+
+#, python-format
+msgid "Double room: %(detail)s"
+msgstr "Двомісний номер: %(detail)s"
+
+msgid "The levels for this stay"
+msgstr "Рівні для цієї поїздки"
 
 msgid "No answer yet"
 msgstr "Відповіді ще немає"
@@ -6914,6 +7354,13 @@ msgstr "Фото меню, цінника або чека"
 
 msgid "Read the price"
 msgstr "Прочитати ціну"
+
+msgid ""
+"Kept on this device: prices, how to pay and the rate open without a "
+"connection."
+msgstr ""
+"Збережено на цьому пристрої: ціни, поради щодо оплати й курс відкриються без "
+"інтернету."
 
 #, python-format
 msgid ""
@@ -7038,6 +7485,9 @@ msgstr "Немає перевірених даних"
 
 msgid "Share"
 msgstr "Поділитися"
+
+msgid "Copy the result"
+msgstr "Скопіювати результат"
 
 msgid "Save as a picture"
 msgstr "Зберегти картинку"
@@ -7962,6 +8412,65 @@ msgstr "Ціни й оплата сьогодні"
 msgid "This is how it is today. Prices and habits were different in the past."
 msgstr "Так є сьогодні. У минулому ціни й звички були іншими."
 
+msgid "Money riddle of the day · Cultural Currency Converter"
+msgstr "Грошова загадка дня · Cultural Currency Converter"
+
+msgid ""
+"One country, one year and one sum a day. Guess what the money was worth in "
+"five tries."
+msgstr ""
+"Щодня одна країна, один рік і одна сума. Вгадайте за п’ять спроб, чого були "
+"варті гроші."
+
+#, python-format
+msgid "Money riddle of %(date)s"
+msgstr "Грошова загадка, %(date)s"
+
+#, python-format
+msgid "It was about %(answer)s."
+msgstr "Відповідь: приблизно %(answer)s."
+
+msgid "Your guesses"
+msgstr "Ваші спроби"
+
+msgid "It was about"
+msgstr "Відповідь: приблизно"
+
+msgid "Money riddle of the day"
+msgstr "Грошова загадка дня"
+
+msgid "See the whole story"
+msgstr "Уся історія"
+
+msgid "Today’s riddle"
+msgstr "Сьогоднішня загадка"
+
+msgid "Yesterday’s riddle"
+msgstr "Вчорашня загадка"
+
+msgid "Tomorrow: another country."
+msgstr "Завтра буде інша країна."
+
+#, python-format
+msgid "Your guess, %(unit)s"
+msgstr "Ваша відповідь, %(unit)s"
+
+msgid "Guess"
+msgstr "Перевірити"
+
+msgid "Within a tenth counts as right."
+msgstr "Відхилення до 10 % зараховується."
+
+msgid "A hint about the money"
+msgstr "Підказка про гроші"
+
+msgid ""
+"The answer is an estimate from official yearly price records. Your guesses "
+"stay in this browser."
+msgstr ""
+"Відповідь є оцінкою за офіційними щорічними даними про ціни. Ваші спроби "
+"лишаються в цьому браузері."
+
 msgid ""
 "Compare two places: what your money buys in each · Cultural Currency "
 "Converter"
@@ -8248,6 +8757,12 @@ msgstr "Чому така відповідь"
 msgid "You have, for each person and day"
 msgstr "Ви маєте на людину на день"
 
+msgid "A simple day costs"
+msgstr "Простий день коштує"
+
+msgid "A day at the work-trip level"
+msgstr "День на рівні відрядження"
+
 msgid "This day costs one person"
 msgstr "Такий день коштує на одну людину"
 
@@ -8286,18 +8801,13 @@ msgstr "Залиште порожнім, якщо це вже оплачено."
 msgid "One person’s day there"
 msgstr "День однієї людини там"
 
-msgid "The day line by line"
-msgstr "День по рядках"
-
 #, python-format
-msgid "What one person’s day costs %(in_city)s"
-msgstr "Скільки коштує день однієї людини %(in_city)s"
-
-msgid "The day"
-msgstr "День"
-
-msgid "How we work this out"
-msgstr "Як ми це рахуємо"
+msgid ""
+"We have no checked price for %(missing)s %(in_city)s. So we take food as a "
+"whole from the two days above and count the rest one by one."
+msgstr ""
+"Перевіреної ціни %(in_city)s немає: %(missing)s. Тому їжу ми беремо цілою "
+"сумою з двох днів вище, а решту рахуємо окремо."
 
 msgid ""
 "Each price has a lower and a higher end. Below the lower end of your day the "
@@ -8318,17 +8828,6 @@ msgstr ""
 "Поїздка на таксі — це 5 км удень. Пакет основних продуктів — літр молока, "
 "буханець хліба, кілограм рису й 12 яєць. Це приблизний орієнтир, а не "
 "фінансова порада."
-
-#, python-format
-msgid ""
-"%(pair)s: reference rate of %(date)s, %(source)s. Your bank may use another."
-msgstr ""
-"%(pair)s: довідковий курс за %(date)s, %(source)s. Курс вашого банку може "
-"бути іншим."
-
-#, python-format
-msgid "Double room: %(detail)s"
-msgstr "Двомісний номер: %(detail)s"
 
 msgid ""
 "Money around the world: prices, cards, cash and tips · Cultural Currency "
@@ -8433,19 +8932,8 @@ msgstr ""
 "Станом на %(explore_as_of)s. Ціна з міста — це приклад із цього міста, а не "
 "середня по країні."
 
-msgid "Now go there in another year."
-msgstr "А тепер вирушайте туди в іншому році"
-
-#, python-format
-msgid ""
-"Today’s trip: %(country_name)s, %(year)s, with %(amount)s in your pocket. "
-"Guess what it is worth now."
-msgstr ""
-"Сьогоднішня подорож: %(country_name)s, %(year)s рік, у кишені %(amount)s. "
-"Вгадайте, скільки це зараз."
-
-msgid "Take today’s trip"
-msgstr "Вирушити в сьогоднішню подорож"
+msgid "One sum, one year, five guesses."
+msgstr "Одна сума, один рік, п’ять спроб."
 
 msgid "Make it yours"
 msgstr "Про ваше життя"
@@ -9220,12 +9708,27 @@ msgstr ""
 "але вона лишається і в історії вашого браузера."
 
 msgid ""
-"Favourites, recent sums, your usual day and trips you keep on this device "
-"stay in this browser. You can clear them in Saved or in the browser settings."
+"Favourites, recent sums, your usual day, your guesses in the riddle of the "
+"day and trips you keep on this device stay in this browser. You can clear "
+"them in Saved or in the browser settings."
 msgstr ""
-"Обране, останні суми, ваш звичайний день і поїздки, збережені на пристрої, "
-"лишаються в цьому браузері. Їх можна стерти в розділі «Збережене» або в "
-"налаштуваннях браузера."
+"Обране, останні суми, ваш звичайний день, спроби в загадці дня й поїздки, "
+"збережені на пристрої, лишаються в цьому браузері. Їх можна стерти в розділі "
+"«Збережене» або в налаштуваннях браузера."
+
+msgid ""
+"The browser also keeps short copies of the last twelve places you looked at, "
+"with the currency you count in, so that they open without a connection. The "
+"copies are the same for everybody and hold nothing about you. You can remove "
+"them on the page that opens when you are offline."
+msgstr ""
+"Браузер також зберігає короткі копії останніх дванадцяти місць, які ви "
+"переглядали, разом із валютою, у якій ви рахуєте, щоб вони відкривалися без "
+"інтернету. Копії однакові для всіх і нічого про вас не містять. Видалити їх "
+"можна на сторінці, яка відкривається без інтернету."
+
+msgid "See what is kept"
+msgstr "Подивитися, що збережено"
 
 msgid ""
 "To stop abuse, we remember a scrambled form of your connection's address for "
@@ -10171,10 +10674,12 @@ msgstr "Для минулого року взято ціну й зарплату
 msgid "Pay"
 msgstr "Зарплата"
 
-msgid "You are offline. Trips you saved on this device still open."
+msgid ""
+"You are offline. Places you looked at and trips you kept on this device "
+"still open."
 msgstr ""
-"Немає з’єднання. Подорожі, збережені на цьому пристрої, все одно "
-"відкриваються."
+"Немає інтернету. Місця, які ви переглядали, і поїздки, збережені на цьому "
+"пристрої, відкриваються."
 
 msgid "Offline · Cultural Currency Converter"
 msgstr "Офлайн · Cultural Currency Converter"
@@ -10189,6 +10694,16 @@ msgstr ""
 "Для нових курсів і цін потрібен інтернет. Число, яке ви бачили раніше, могло "
 "застаріти."
 
+#, python-brace-format
+msgid "Rate and prices of {day}"
+msgstr "Курс і ціни за {day}"
+
+msgid "Places you looked at"
+msgstr "Місця, які ви переглядали"
+
+msgid "Remove these places from this device"
+msgstr "Видалити ці місця з пристрою"
+
 msgid "A copy from this device. The rate is the saved one."
 msgstr "Копія з цього пристрою. Курс — збережений."
 
@@ -10196,14 +10711,53 @@ msgid "Trips saved on this device"
 msgstr "Подорожі, збережені на цьому пристрої"
 
 msgid ""
-"Only trips you chose to keep offline open here. Your account pages are never "
-"stored on this device."
+"Places you looked at and trips you chose to keep open here. Your account "
+"pages are never stored on this device."
 msgstr ""
-"Тут відкриваються лише подорожі, які ви самі зберегли офлайн. Сторінки "
-"акаунта на пристрої не зберігаються."
+"Тут відкриваються місця, які ви переглядали, і поїздки, які ви вирішили "
+"зберегти. Сторінки вашого акаунта ніколи не зберігаються на пристрої."
 
 msgid "Try the connection again"
 msgstr "Спробувати підключитися ще раз"
+
+msgid "Prices, how to pay and a dated rate that open without a connection."
+msgstr "Ціни, оплата й курс із датою, які відкриваються без інтернету."
+
+#, python-format
+msgid "%(place)s without a connection · Cultural Currency Converter"
+msgstr "%(place)s без інтернету · Cultural Currency Converter"
+
+#, python-format
+msgid "A copy of %(day)s that opens without a connection."
+msgstr "Копія за %(day)s, відкривається без інтернету."
+
+msgid ""
+"This copy is more than two weeks old. The rate and prices may have changed "
+"since."
+msgstr "Цій копії понад два тижні. Відтоді курс і ціни могли змінитися."
+
+#, python-format
+msgid "Reference rate of %(day)s, %(source)s. Your bank may use another."
+msgstr "Довідковий курс за %(day)s, %(source)s. Банк може мати інший."
+
+msgid ""
+"The rate was not available when this copy was made. The prices are in local "
+"money."
+msgstr ""
+"Коли робили цю копію, курс був недоступний. Ціни подано в місцевих грошах."
+
+msgid "In your head"
+msgstr "Подумки"
+
+#, python-format
+msgid "%(source)s, checked %(day)s"
+msgstr "%(source)s, перевірено %(day)s"
+
+msgid "Nothing about you is in this copy."
+msgstr "У цій копії немає нічого про вас."
+
+msgid "Other places on this device"
+msgstr "Інші місця на цьому пристрої"
 
 #, python-format
 msgid "Amount confirmed · %(title)s"
@@ -11616,6 +12170,9 @@ msgstr "і %(travelers)s людей"
 #, python-format
 msgid "for everyday things %(in_city)s. %(note)s"
 msgstr "для повсякденних витрат %(in_city)s. %(note)s"
+
+msgid "Your hotel, flights and shopping are not counted."
+msgstr "Готель, перельоти й покупки не враховано."
 
 #, python-format
 msgid ""
