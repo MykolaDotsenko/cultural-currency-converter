@@ -8,23 +8,15 @@ from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 
 from apps.common.data_text import local_text
-from apps.common.number_text import group_thousands, shorten_rate
+from apps.common.number_text import money_text, shorten_rate
 from apps.common.rate_sources import rate_sources_text
 from apps.common.result_link import result_url
 from apps.countries.scene_presentation import place_scene_component
 from apps.countries.theme_profiles import country_theme_key
 from apps.culture.presentation import purchase_count_text
-from apps.culture.price_list import confidence_text
+from apps.culture.price_list import confidence_text, price_amounts_text
 from apps.culture.services import TypicalPriceContext
 from apps.exchange.same_amount import SameAmountAcrossDestinations, SameAmountDestinationSnapshot
-
-
-def _sum_text(value: Decimal, *, minor_units: int) -> str:
-    return _money_text(value, minor_units=0 if value == value.to_integral_value() else minor_units)
-
-
-def _money_text(value: Decimal, *, minor_units: int) -> str:
-    return group_thousands(f"{value:.{minor_units}f}")
 
 
 def _converter_url(
@@ -51,18 +43,10 @@ def _budget_url(item: SameAmountDestinationSnapshot) -> str:
 
 
 def _price_line(price: TypicalPriceContext) -> dict[str, str]:
-    low = _money_text(price.amount_low, minor_units=price.currency_minor_units)
-    high = (
-        _money_text(price.amount_high, minor_units=price.currency_minor_units)
-        if price.amount_high is not None and price.amount_high != price.amount_low
-        else ""
-    )
     return {
         "category": price.label,
         "count": purchase_count_text(price.equivalent),
-        "price": f"{low}\u2013{high} {price.currency_code}"
-        if high
-        else f"{low} {price.currency_code}",
+        "price": f"{price_amounts_text(price)} {price.currency_code}",
         "scope": price.city or _("Whole country"),
         "observed": date_format(price.observed_at, "YEAR_MONTH_FORMAT"),
         "confidence": confidence_text(price.confidence).lower(),
@@ -99,7 +83,7 @@ def _destination_component(
         "scene": place_scene_component(item.country_code, item.city_slug),
         "city_slug": item.city_slug,
         "currency_code": item.currency_code,
-        "output_amount": _sum_text(conversion.output_amount, minor_units=item.minor_units),
+        "output_amount": money_text(conversion.output_amount, minor_units=item.minor_units),
         "rate": shorten_rate(quote.rate),
         "theme": country_theme_key(item.country_code),
         "effective_date": date_format(quote.effective_date, "SHORT_DATE_FORMAT"),
@@ -166,7 +150,7 @@ def build_same_amount_component(
         items = tuple(success_by_token.values()) + tuple(failure_by_token.values())
 
     return {
-        "source_amount": _sum_text(result.source_amount, minor_units=source_minor_units),
+        "source_amount": money_text(result.source_amount, minor_units=source_minor_units),
         "source_currency_code": result.source_currency_code,
         "destinations": destinations,
         "failed_destinations": failed_destinations,

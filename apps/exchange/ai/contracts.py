@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from typing import Protocol
 
 from integrations.gemini.models import ProviderUsage
@@ -11,7 +11,14 @@ from integrations.gemini.models import ProviderUsage
 @dataclass(frozen=True, slots=True)
 class GroundedFact:
     id: str
+    # For the model and for the checks of its answer: exact, in English.
     statement: str
+    # The same fact as a person reads it on the page. Never sent to a model.
+    shown: str = ""
+
+    @property
+    def text(self) -> str:
+        return self.shown or self.statement
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,7 +43,7 @@ class ExplanationPacket:
             "intent_question": self.intent_question,
             "focus_instruction": self.focus_instruction,
             "required_fact_ids": list(self.required_fact_ids),
-            "facts": [asdict(fact) for fact in self.facts],
+            "facts": [{"id": fact.id, "statement": fact.statement} for fact in self.facts],
             "allowed_currencies": list(self.allowed_currencies),
             "allowed_uppercase_tokens": list(self.allowed_uppercase_tokens),
             "allowed_dates": list(self.allowed_dates),

@@ -94,11 +94,11 @@ def test_shopping_post_uses_explicit_total_and_canonical_reference_rate(
     assert response.status_code == 200
     assert gateway.calls == [("USD", "EUR")]
     body = response.content
-    assert b"130.00 USD in total" in body
-    assert b"117.00 EUR" in body
-    assert b"119.92" in body
+    assert b"130 USD in total" in body
+    assert b"117 EUR" in body
+    assert b"119.93" in body
     assert b"2.50%" in body
-    assert b"2.92 EUR" in body
+    assert b"2.93 EUR" in body
     assert b"1 Oct 2026" in body
     assert b"ECB" in body
     assert b'data-country-theme="us"' in body

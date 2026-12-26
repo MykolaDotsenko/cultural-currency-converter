@@ -152,6 +152,15 @@
   margin-block-start: var(--qa-space-4);
 }
 
+/* The answer to "how much was a coffee in 1970", above what the sum was worth. */
+.qa-tm-thing {
+  margin-block: var(--qa-space-2) 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
 .qa-tm-sum:focus {
   outline: none;
 }

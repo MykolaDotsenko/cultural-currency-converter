@@ -152,6 +152,7 @@ def _asked_from_address(request: HttpRequest, places: Mapping[str, Place]) -> As
         else "",
         days=_count_from_address(query.get("days", ""), MAX_DAYS),
         people=_count_from_address(query.get("people", ""), MAX_PEOPLE),
+        year=_count_from_address(query.get("year", ""), timezone.localdate().year),
     )
 
 
@@ -422,7 +423,10 @@ def question_address(
     if (converts or asked.about in {None, About.GUIDE}) and not has_gap(asked):
         return ""
     return _answer_address(request, asked, world, gateway_factory=gateway_factory) or ask_url(
-        asked.about, item=asked.item
+        asked.about,
+        item=asked.item,
+        thing=asked.thing if asked.about is About.PAST else "",
+        year=asked.year if asked.about is About.PAST else 0,
     )
 
 
@@ -518,6 +522,8 @@ def ask_view(request: HttpRequest, *, latest_gateway_factory: LatestGatewayFacto
         context["choose_place"] = {
             "about": asked.about.value,
             "item": asked.item,
+            "thing": asked.thing if asked.about is About.PAST else "",
+            "year": asked.year,
             "cities": [one for one in world.places.values() if one.city_slug],
             "countries": [one for one in world.places.values() if not one.city_slug],
         }

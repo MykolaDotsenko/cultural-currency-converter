@@ -217,7 +217,6 @@ def _compare_with_today(
     return (
         build_then_now_component(
             comparison,
-            base_minor_units=base_currency.minor_units,
             quote_minor_units=quote_currency.minor_units,
         ),
         None,

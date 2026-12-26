@@ -76,7 +76,6 @@ def test_then_now_component_covers_directional_copy(latest_rate, expected_percen
 
     component = build_then_now_component(
         comparison,
-        base_minor_units=2,
         quote_minor_units=2,
     )
 

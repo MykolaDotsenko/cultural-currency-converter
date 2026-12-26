@@ -29,6 +29,7 @@ from apps.culture.rate_teaser import money_country
 from apps.culture.rates_through_time import VIEW_PLACES, RateQuestion
 from apps.culture.rates_through_time_presentation import rates_url
 from apps.culture.services import DestinationContext, TypicalPriceContext
+from apps.culture.time_machine_presentation import thing_url
 from apps.exchange.ask import NEEDS_PLACE, About, Asked
 from apps.exchange.ask_dates import SUNDAY, DaysOff, past_day
 from apps.exchange.ask_places import shown_name
@@ -286,7 +287,10 @@ def page_url(
         case About.GUIDE:
             return Place(asked.country, "", asked.city).guide_url
         case About.PAST:
-            query = {"country": asked.country, "year": asked.year or 1985}
+            year = asked.year or 1985
+            if asked.amount is None and (thing := asked.item or asked.thing):
+                return thing_url(asked.country, year, thing=thing, city=asked.city)
+            query = {"country": asked.country, "year": year}
             query["amount"] = _amount(asked.amount or Decimal(100))
             return f"{reverse('time_machine')}?{urlencode(query)}"
         case About.WORK if there:

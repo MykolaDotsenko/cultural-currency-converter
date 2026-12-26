@@ -171,7 +171,7 @@ Current explicit inputs are:
 - non-negative source-currency fixed fee;
 - non-negative destination-currency fixed fee.
 
-The calculation uses Decimal arithmetic and destination-currency minor-unit rounding. Non-negative assumptions must never produce a better destination result than the trusted reference conversion.
+The calculation uses Decimal arithmetic and destination-currency minor-unit rounding. Every sum on a page is written by `money_text` and `money_range_text` (`apps/common/number_text.py`): coins appear only when there are some (“500”, “108.40”). Sums are rounded the way people round by hand: a half goes up (174.5 yen is 175). One rule everywhere keeps two pages from showing two answers for one sum. Non-negative assumptions must never produce a better destination result than the trusted reference conversion.
 
 It is not a bank/card/ATM quote, does not infer provider fees and is not currently defined for historical payment costs.
 

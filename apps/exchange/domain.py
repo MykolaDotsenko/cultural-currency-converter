@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
-from decimal import ROUND_HALF_EVEN, Decimal, InvalidOperation
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from enum import StrEnum
 
 from django.utils.translation import gettext as _
@@ -390,7 +390,7 @@ def convert_amount(amount: Decimal, quote: RateQuote, *, minor_units: int) -> De
         raise FxDomainError("Minor units must be between 0 and 6.")
     quantum = Decimal(1).scaleb(-minor_units)
     try:
-        return (amount * quote.rate).quantize(quantum, rounding=ROUND_HALF_EVEN)
+        return (amount * quote.rate).quantize(quantum, rounding=ROUND_HALF_UP)
     except InvalidOperation as exc:
         raise ConversionRepresentationError(
             _("Conversion cannot be represented at the requested precision.")

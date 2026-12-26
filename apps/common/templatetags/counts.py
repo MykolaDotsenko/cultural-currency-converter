@@ -15,6 +15,13 @@ def _filter(words: Callable[[int], str]) -> Callable[[object], object]:
     return text
 
 
+@register.filter
+def unbroken_range(text: object) -> str:
+    """Keep "28–30" on one line: a word joiner on each side of the dash allows no break there."""
+
+    return str(text).replace("\u2013", "\u2060\u2013\u2060")
+
+
 for _name in (
     "days_text",
     "travelers_text",

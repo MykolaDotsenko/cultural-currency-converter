@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
-from decimal import ROUND_HALF_EVEN, Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from enum import StrEnum
 
 from apps.culture.services import TypicalPriceContext
@@ -167,7 +167,7 @@ def interpret_budget(
     quantum = Decimal(1).scaleb(-destination_minor_units)
     daily_budget_per_person = (
         available_budget / Decimal(assumptions.duration_days) / Decimal(assumptions.travelers)
-    ).quantize(quantum, rounding=ROUND_HALF_EVEN)
+    ).quantize(quantum, rounding=ROUND_HALF_UP)
 
     selected_by_category = {price.category: price for price in available_budget_categories(context)}
 
@@ -193,11 +193,11 @@ def interpret_budget(
     known_total_low = sum(
         (line.total_low for line in lines),
         start=Decimal("0"),
-    ).quantize(quantum, rounding=ROUND_HALF_EVEN)
+    ).quantize(quantum, rounding=ROUND_HALF_UP)
     known_total_high = sum(
         (line.total_high for line in lines),
         start=Decimal("0"),
-    ).quantize(quantum, rounding=ROUND_HALF_EVEN)
+    ).quantize(quantum, rounding=ROUND_HALF_UP)
 
     if missing_categories:
         state = BudgetInterpretationState.INSUFFICIENT_DATA
@@ -219,7 +219,7 @@ def interpret_budget(
         currency_code=context.quote_currency,
         available_destination_budget=available_budget.quantize(
             quantum,
-            rounding=ROUND_HALF_EVEN,
+            rounding=ROUND_HALF_UP,
         ),
         daily_budget_per_person=daily_budget_per_person,
         duration_days=assumptions.duration_days,
@@ -301,20 +301,20 @@ def _estimate_line(
 
     per_person_daily_low = (price.amount_low * units).quantize(
         quantum,
-        rounding=ROUND_HALF_EVEN,
+        rounding=ROUND_HALF_UP,
     )
     per_person_daily_high = (high_price * units).quantize(
         quantum,
-        rounding=ROUND_HALF_EVEN,
+        rounding=ROUND_HALF_UP,
     )
     multiplier = Decimal(duration_days * travelers)
     total_low = (price.amount_low * units * multiplier).quantize(
         quantum,
-        rounding=ROUND_HALF_EVEN,
+        rounding=ROUND_HALF_UP,
     )
     total_high = (high_price * units * multiplier).quantize(
         quantum,
-        rounding=ROUND_HALF_EVEN,
+        rounding=ROUND_HALF_UP,
     )
 
     return BudgetLineEstimate(

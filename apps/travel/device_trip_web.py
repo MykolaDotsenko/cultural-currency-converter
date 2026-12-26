@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
-from decimal import ROUND_HALF_EVEN, Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
 from django.core.exceptions import ObjectDoesNotExist
@@ -229,7 +229,7 @@ def _latest(
     code = saved.quote.quote_currency
     change = latest.output_amount - saved.output_amount
     percent = ((latest.quote.rate / saved.quote.rate - 1) * 100).quantize(
-        Decimal("0.1"), rounding=ROUND_HALF_EVEN
+        Decimal("0.1"), rounding=ROUND_HALF_UP
     )
     if change:
         words = (

@@ -36,6 +36,13 @@ def test_decimal_conversion_rounds_once_at_display_boundary():
     assert convert_amount(Decimal("100.125"), quote(), minor_units=0) == Decimal("17472")
 
 
+@pytest.mark.parametrize(
+    ("amount", "expected"), [("1", "175"), ("3", "524"), ("5", "873"), ("100", "17450")]
+)
+def test_a_half_goes_up_as_on_every_other_page(amount, expected):
+    assert convert_amount(Decimal(amount), quote("174.5"), minor_units=0) == Decimal(expected)
+
+
 def test_unrepresentable_conversion_uses_specific_domain_error():
     with pytest.raises(ConversionRepresentationError, match="cannot be represented"):
         convert_amount(Decimal("100"), quote("1E+50"), minor_units=0)

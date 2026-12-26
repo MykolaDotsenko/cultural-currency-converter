@@ -137,7 +137,7 @@ def test_signed_product_context_survives_shopping_submit_without_second_lookup(
     lookup.assert_not_called()
     body = response.content.decode()
     assert "Hazelnut cocoa spread" in body
-    assert "117.00 EUR" in body
+    assert "117 EUR" in body
     assert "<dt>Product</dt>" in body
 
 
@@ -158,7 +158,7 @@ def test_tampered_product_context_does_not_block_financial_calculation(
     assert response.status_code == 200
     body = response.content.decode()
     assert "Saved product context expired" in body
-    assert "117.00 EUR" in body
+    assert "117 EUR" in body
     assert "Product context</dt>" not in body
 
 

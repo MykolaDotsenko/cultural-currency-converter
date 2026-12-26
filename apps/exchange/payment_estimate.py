@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from decimal import ROUND_HALF_EVEN, Decimal, InvalidOperation, localcontext
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation, localcontext
 
 from django.utils.translation import gettext as _
 
@@ -94,10 +94,10 @@ def estimate_payment_value(
             estimated_destination_amount = max(
                 before_destination_fee - destination_fixed_fee,
                 Decimal("0"),
-            ).quantize(quantum, rounding=ROUND_HALF_EVEN)
+            ).quantize(quantum, rounding=ROUND_HALF_UP)
             reference_amount = reference_destination_amount.quantize(
                 quantum,
-                rounding=ROUND_HALF_EVEN,
+                rounding=ROUND_HALF_UP,
             )
     except InvalidOperation as exc:
         raise PaymentEstimateRepresentationError(

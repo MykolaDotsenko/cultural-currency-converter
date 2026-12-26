@@ -12,13 +12,9 @@ from apps.common.presentation.media_view_models import ImageViewModel
 from apps.culture.calendar import CalendarContext, PublicHolidayContextItem
 from apps.culture.fact_list import build_economic_facts, build_holiday_facts
 from apps.culture.models import EconomicObservationStatus
-from apps.culture.price_list import build_price_groups, confidence_text
+from apps.culture.price_list import build_price_groups, confidence_text, price_amounts_text
 from apps.culture.price_quality import WIDE_RANGE_RATIO
 from apps.culture.services import DestinationContext, PurchaseEquivalent
-
-
-def _money_text(value: Decimal, *, minor_units: int) -> str:
-    return group_thousands(f"{value:.{minor_units}f}")
 
 
 def _whole_count(value: Decimal) -> int:
@@ -122,15 +118,7 @@ def build_destination_context_component(
             "label": price.label,
             "detail": price.detail,
             "category": price.category,
-            "price_text": (
-                f"{_money_text(price.amount_low, minor_units=price.currency_minor_units)}"
-                + (
-                    f"–{_money_text(price.amount_high, minor_units=price.currency_minor_units)}"
-                    if price.amount_high is not None and price.amount_high != price.amount_low
-                    else ""
-                )
-                + f" {price.currency_code}"
-            ),
+            "price_text": f"{price_amounts_text(price)} {price.currency_code}",
             "equivalent_text": purchase_count_text(price.equivalent),
             "scope": price.scope_label,
             "observed": date_format(price.observed_at, "YEAR_MONTH_FORMAT"),

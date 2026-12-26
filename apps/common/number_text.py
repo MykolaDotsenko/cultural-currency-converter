@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import re
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from apps.common.language import page_language
 
@@ -46,6 +46,27 @@ def plain_amount(value: Decimal) -> str:
     """Write a stored amount as people do: "100", "100.50", never "100.500000000000"."""
 
     return group_thousands(bare_amount(value))
+
+
+def money_text(value: Decimal, *, minor_units: int) -> str:
+    """A calculated sum with the coins of its currency: "108.40", and "108" when there are none.
+
+    A half goes up, as in the calculation itself, so one sum never reads two ways.
+    """
+
+    rounded = value.quantize(Decimal(1).scaleb(-minor_units), rounding=ROUND_HALF_UP)
+    places = 0 if rounded == rounded.to_integral_value() else minor_units
+    return group_thousands(f"{rounded:.{places}f}")
+
+
+def money_range_text(low: Decimal, high: Decimal | None, *, minor_units: int) -> str:
+    """ "140–350", or "9.50–12.00" when either end has coins; one number when both are the same."""
+
+    ends = [low] if high is None or high == low else [low, high]
+    coin = Decimal(1).scaleb(-minor_units)
+    rounded = [end.quantize(coin, rounding=ROUND_HALF_UP) for end in ends]
+    places = 0 if all(end == end.to_integral_value() for end in rounded) else minor_units
+    return "\u2013".join(group_thousands(f"{end:.{places}f}") for end in rounded)
 
 
 def shorten_rate(value: Decimal) -> str:

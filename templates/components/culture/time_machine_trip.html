@@ -9,6 +9,17 @@
     {% if trip.guess %}
       <p class="qa-tm-guess">{% blocktranslate trimmed with text=trip.guess.text %}You guessed {{ text }}.{% endblocktranslate %} <strong>{{ trip.guess.verdict }}</strong></p>
     {% endif %}
+    {% if trip.thing %}
+      <p class="qa-tm-thing">{{ trip.thing.lead }}</p>
+      {% if trip.thing.note %}
+        <p class="qa-tm-hero__fact">
+          {{ trip.thing.note }}
+          {% if trip.thing.source %}
+            <a href="{{ trip.thing.source.url }}">{{ trip.thing.source.name }}</a>, {{ trip.thing.source.day }}
+          {% endif %}
+        </p>
+      {% endif %}
+    {% endif %}
     <p class="qa-tm-sum">
       <span class="qa-tm-sum__from">
         {{ trip.start }}

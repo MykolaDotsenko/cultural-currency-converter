@@ -462,9 +462,9 @@ def test_budget_ai_builtin_fallback_uses_signed_deterministic_result(
 
     assert response.status_code == 200
     assert b"Built-in explanation" in response.content
-    assert b"17450 JPY" in response.content
+    assert "17\u00a0450\u00a0JPY" in response.content.decode()
     assert b"4 days" in response.content
-    assert b"2 travelers" in response.content
+    assert b"2 people" in response.content
     assert b"Live AI is unavailable" in response.content
     assert b"result above is unchanged" in response.content
     assert b"Facts used" in response.content
