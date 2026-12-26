@@ -1,7 +1,6 @@
 {# What a change of the sum or of a place brings back: the rate, and the answer on its plate. #}
 {% include "components/converter/live_line.html" with swap_in=True %}
 {% include "components/converter/live_answer.html" with swap_in=True %}
-{% if codes %}
-  {% include "components/converter/plate_mark.html" with swap_in=True side="source" code=codes.0 %}
-  {% include "components/converter/plate_mark.html" with swap_in=True side="destination" code=codes.1 %}
-{% endif %}
+{% for side, code in marks.items %}
+  {% include "components/converter/plate_mark.html" with swap_in=True %}
+{% endfor %}

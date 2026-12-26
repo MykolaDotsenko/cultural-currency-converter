@@ -269,7 +269,32 @@ def test_a_plate_changes_its_mark_with_its_money_and_not_with_the_sum(client, se
     # After a past year the plate still shows the markka, so today brings the euro back.
     back = _text(_ask(client, **(shown | {"source_mark": "FIM"})))
     assert 'name="source_mark" value="EUR"' in back
+    # The yen was there all the time, so its plate is left alone.
+    assert "plate-mark-destination" not in back
 
     text = _text(_ask(client, destination_currency="IDR", destination_country="ID", **shown))
     assert 'id="plate-mark-destination" hx-swap-oob="true"' in text
     assert 'name="destination_mark" value="IDR"' in text
+    assert "plate-mark-source" not in text
+
+
+def test_the_full_answer_says_which_marks_stand_still(client, service):
+    text = _text(
+        client.post(
+            reverse("converter"),
+            {
+                "conversion_active": "0",
+                "amount": "100",
+                "source_currency": "EUR",
+                "source_country": "FI",
+                "destination_currency": "JPY",
+                "destination_country": "JP",
+                "source_mark": "EUR",
+                "destination_mark": "USD",
+            },
+            HTTP_HX_REQUEST="true",
+        )
+    )
+
+    assert re.search(r'name="source_mark" value="EUR" data-still ?>', text)
+    assert re.search(r'name="destination_mark" value="JPY" ?>', text)

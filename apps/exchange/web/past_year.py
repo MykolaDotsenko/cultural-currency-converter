@@ -203,7 +203,7 @@ def past_year_view(request: HttpRequest) -> HttpResponse:
     response = render(
         request,
         "components/converter/past_year.html",
-        {"past": past, "codes": new_marks(request, *money)},
+        {"past": past, "marks": new_marks(request, *money)},
     )
     response["Cache-Control"] = "private, no-store"
     if base is not None and there is not None and base.is_active and there.is_active:

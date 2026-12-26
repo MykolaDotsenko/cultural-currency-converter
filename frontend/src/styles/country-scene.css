@@ -603,8 +603,8 @@
     animation: qa-glint 1.1s var(--qa-ease-standard) 0.25s;
   }
 
-  .qa-plate-mark--still::after,
-  .qa-plate-mark--still > .qa-engraving {
+  .qa-plate-mark:has([data-still])::after,
+  [data-still] + .qa-engraving {
     animation: none;
   }
 
