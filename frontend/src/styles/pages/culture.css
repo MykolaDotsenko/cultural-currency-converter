@@ -1,3 +1,5 @@
+@import "../picture-strip.css";
+
 /* The window of the Culture button, and the same words as a page. Loaded when somebody opens it. */
 
 .qa-culture-panel {
@@ -409,4 +411,15 @@
   .qa-culture__guess:has(:checked) label[data-right] {
     outline: 3px solid Highlight;
   }
+}
+
+.qa-culture__pictures {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 0.75rem;
+}
+
+.qa-culture__pictures .qa-picture-strip {
+  inline-size: 100%;
 }

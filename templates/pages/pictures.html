@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% load country_names data_text i18n vite %}
+{% block title %}
+  {% if country_name %}
+    {% blocktranslate trimmed with name=country_name|in_sentence %}
+      Pictures from {{ name }}
+    {% endblocktranslate %}
+  {% elif kind_label %}
+    {{ kind_label }}
+  {% else %}
+    {% translate "Money and the world in pictures" %}
+  {% endif %}
+  {% translate "· Cultural Currency Converter" %}
+{% endblock %}
+{% block head_meta %}
+  <meta name="description"
+        content="{% translate 'Real old banknotes, days that changed money, unusual coins and famous places. Every picture has a short fact with its source.' %}">
+  {% if today %}
+    <link rel="preload"
+          as="image"
+          href="{{ today.src }}"
+          imagesrcset="{{ today.srcset }}"
+          imagesizes="(min-width: 60rem) 40rem, 100vw">
+  {% endif %}
+  {% vite_asset "frontend/src/styles/pages/pictures.css" %}
+{% endblock %}
+{% block content %}
+  <div class="qa-pictures">
+    <header class="qa-pictures__top">
+      <h1>
+        {% if country_name %}
+          {{ country_name|local_name }}
+        {% elif kind_label %}
+          {{ kind_label }}
+        {% else %}
+          {% translate "Money and the world in pictures" %}
+        {% endif %}
+      </h1>
+      {% if today %}
+        <p>
+          {% blocktranslate trimmed count counter=total %}
+            {{ counter }} real picture, with a short fact and its source.
+          {% plural %}
+            {{ counter }} real pictures, each with a short fact and its source.
+          {% endblocktranslate %}
+        </p>
+      {% endif %}
+    </header>
+    <div class="qa-pictures__choose">
+      <nav aria-label="{% translate 'Kinds of pictures' %}">
+        <a href="{% url 'pictures' %}"
+           {% if not kind and not country %}aria-current="page"{% endif %}>{% translate "All" context "pictures" %}</a>
+        {% for item in kinds %}
+          <a href="{% url 'pictures' %}?show={{ item.name }}"
+             {% if item.name == kind %}aria-current="page"{% endif %}>{{ item.label }} <small>{{ item.count }}</small></a>
+        {% endfor %}
+      </nav>
+      <form method="get" action="{% url 'pictures' %}">
+        <label for="picture-country">{% translate "Country" %}</label>
+        <select id="picture-country" name="country">
+          <option value="">{% translate "Any country" %}</option>
+          {% for code, name in countries %}
+            <option value="{{ code }}"
+                    {% if code == country %}selected{% endif %}>{{ name|local_name }}</option>
+          {% endfor %}
+        </select>
+        <button class="qa-secondary-button" type="submit">{% translate "Show" %}</button>
+      </form>
+    </div>
+    {% if today %}
+      <a class="qa-pictures__today"
+         href="{{ today.url }}"
+         {% if today.is_paper %}data-whole{% endif %}>
+        <span class="qa-pictures__today-frame">
+          <img src="{{ today.src }}"
+               srcset="{{ today.srcset }}"
+               sizes="(min-width: 60rem) 40rem, 100vw"
+               width="{{ today.width }}"
+               height="{{ today.height }}"
+               alt="{{ today.alt|local_text }}"
+               fetchpriority="high"
+               decoding="async">
+        </span>
+        <span class="qa-pictures__today-label">
+          <small>{% translate "Picture of the day" %}</small>
+          <strong>{{ today.when|local_text }}</strong>
+          <b>{{ today.title|local_text }}</b>
+          <span>{{ today.fact|marked_text }}</span>
+        </span>
+      </a>
+    {% endif %}
+    {% for group in groups %}
+      <section class="qa-pictures__group"
+               {% if group.title %}aria-labelledby="pictures-{{ forloop.counter }}"{% else %}aria-label="{{ kind_label }}"{% endif %}>
+        {% if group.title %}
+          <div class="qa-pictures__heading">
+            <h2 id="pictures-{{ forloop.counter }}">{{ group.title }}</h2>
+            {% if group.kind %}
+              <a href="{% url 'pictures' %}?show={{ group.kind }}">
+                {% blocktranslate trimmed count counter=group.count %}
+                  See {{ counter }}
+                {% plural %}
+                  See all {{ counter }}
+                {% endblocktranslate %}
+                <span class="qa-visually-hidden">: {{ group.title }}</span>
+              </a>
+            {% endif %}
+          </div>
+        {% endif %}
+        <ul class="qa-pictures__wall"
+            role="list"
+            {% if kind %}data-browse{% endif %}>
+          {% for picture, name in group.cards %}
+            {% if country %}
+              {% include "components/culture/picture_card.html" with country_name="" %}
+            {% elif kind %}
+              {% include "components/culture/picture_card.html" with country_name=name sizes="(min-width: 64rem) 22rem, 46vw" %}
+            {% else %}
+              {% include "components/culture/picture_card.html" with country_name=name %}
+            {% endif %}
+          {% endfor %}
+        </ul>
+      </section>
+    {% endfor %}
+    {% if country %}
+      <p class="qa-pictures__on">
+        <a class="qa-secondary-button"
+           href="{% url 'country_money_profile' country_code=country %}">
+          {% blocktranslate trimmed with in_country=country_name|in_place %}
+            Prices and money {{ in_country }}
+          {% endblocktranslate %}
+        </a>
+      </p>
+    {% endif %}
+  </div>
+{% endblock %}

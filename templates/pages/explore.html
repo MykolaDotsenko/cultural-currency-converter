@@ -40,6 +40,9 @@
            href="#regional-directory">{% translate "Regions &amp; cities" %}</a>
         <a class="qa-explore-jump-link"
            href="#time-machine-entry">{% translate "Time machine" %}</a>
+        {% if pictures %}
+          <a class="qa-explore-jump-link" href="#pictures-entry">{% translate "Pictures" %}</a>
+        {% endif %}
         <a class="qa-explore-jump-link" href="#decision-view">{% translate "Same amount" %}</a>
         <a class="qa-explore-jump-link"
            href="#explore-collections">{% translate "Curated collections" %}</a>
@@ -309,6 +312,15 @@
           </li>
         </ul>
       </section>
+      {% if pictures %}
+        <section class="qa-saved-section qa-explore-pictures"
+                 id="pictures-entry"
+                 aria-labelledby="explore-pictures-title">
+          <h2 id="explore-pictures-title">{% translate "Money and the world in pictures" %}</h2>
+          {% url "pictures" as pictures_url %}
+          {% include "components/culture/picture_strip.html" with all_url=pictures_url %}
+        </section>
+      {% endif %}
       <section class="qa-saved-section"
                id="your-own-life"
                aria-labelledby="explore-own-title">

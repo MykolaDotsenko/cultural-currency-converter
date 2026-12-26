@@ -913,6 +913,31 @@ The older page of daily charts, `/historical/series/`, still opens for people wh
 
 **Revisit when:** people open their own dates more often than the ready periods.
 
+## ADR-056 — A collection of real pictures, each with one sourced fact
+
+**Status:** active; extends ADR-029 and ADR-054
+
+People asked for more to look at: old banknotes, days that changed money, more famous places. The galleries of the countries show what a place looks like, but they have no stories, and no page showed what money itself looked like.
+
+**Decision:**
+
+- One collection with four kinds: banknotes, days that changed money, unusual money, famous places. It has a page of its own, `/pictures/`, and every picture has an address, `/pictures/<name>/`.
+- Every picture carries **one short fact** and the source of that fact. The exact sentence of the source is kept beside the fact in `apps/culture/data/pictures.json`, so a reviewer can compare the two without a search. The page shows our words and a link, never the sentence itself.
+- The fact says no more than the source does. When a source was more careful than a good story, the source won.
+- A picture is taken only under a free licence that allows commercial use: public domain, CC0, CC BY or CC BY-SA. Its author, licence and file page are on the page and in `static/images/pictures/README.md`.
+- **Banknotes that may still be under copyright are left out**, even where a photograph of them can be found. American notes are shown from the front only and in a small size.
+- Notes are shown whole, on a mat, like in a museum. Photographs of places and events fill their frame.
+- The pictures ship with the code, as two WebP sizes with a size limit each. No page asks another site for a picture.
+- Money comes before places in the Culture window, in the country guides and in Explore, because the galleries show places already.
+
+**Rejected:**
+
+- Loading pictures from Wikimedia Commons when a page opens. It would tell another site who reads what, and pages would break when that site is slow.
+- Facts from encyclopaedias anybody can edit, blogs and auction sites. The facts come from central banks, mints, museums, archives and UNESCO.
+- Drawn or generated notes in place of a missing one. A gap is better than a note that never existed.
+
+**Revisit when:** a country has a story of money we could not tell because no free picture exists.
+
 ## Adding/changing a decision
 
 Create or update an ADR when a change affects a durable project-wide choice.

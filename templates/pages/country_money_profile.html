@@ -145,6 +145,13 @@
     {% if country_profile.photos %}
       {% include "components/country/photo_gallery.html" with photos=country_profile.photos country_name=country_profile.country_name %}
     {% endif %}
+    {% if pictures %}
+      <section class="qa-guide-pictures" aria-labelledby="guide-pictures-title">
+        <h2 id="guide-pictures-title">{% translate "Pictures with a story" %}</h2>
+        {% url "pictures" as pictures_url %}
+        {% include "components/culture/picture_strip.html" with all_url=pictures_url|add:"?country="|add:country_profile.country_code %}
+      </section>
+    {% endif %}
     <div class="qa-saved-state qa-place-guide">
       <section class="qa-saved-section"
                aria-labelledby="country-profile-payment-title">

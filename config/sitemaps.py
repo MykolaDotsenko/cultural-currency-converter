@@ -11,6 +11,7 @@ from apps.common.public_pages import OPEN_PAGES
 from apps.countries.models import Country
 from apps.culture.country_profile import build_country_money_profile
 from apps.culture.currency_stories import SPOKEN_NAMES, currency_stories, story_url
+from apps.culture.pictures import all_pictures
 from apps.exchange.city_prices import priced_cities
 from apps.exchange.pair_page import paired_currencies, year_average
 from apps.exchange.pair_page_presentation import pair_url
@@ -61,6 +62,11 @@ class CurrencyStoryPages(PageSitemap):
         return [story_url(code) for code, item in found.items() if item.stories]
 
 
+class Pictures(PageSitemap):
+    def items(self) -> list[str]:
+        return [picture.url for picture in all_pictures()]
+
+
 class CurrencyPairs(PageSitemap):
     """Only pairs that can always answer with a number, even before anyone converts them."""
 
@@ -79,5 +85,6 @@ SITEMAPS: dict[str, type[Sitemap]] = {
     "pages": OpenPages,
     "guides": Guides,
     "currencies": CurrencyStoryPages,
+    "pictures": Pictures,
     "pairs": CurrencyPairs,
 }

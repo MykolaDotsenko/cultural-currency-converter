@@ -38,6 +38,7 @@ Roadmap item numbers are stable planning IDs. When an item ships, it moves to th
 
 ## Shipped roadmap items
 
+- **Money and the world in pictures (ADR-056) — shipped.** Real old banknotes, days that changed money, unusual money and famous places, each with one sourced fact; also in the Culture window, the country guides and Explore;
 - **Dark theme — shipped.** The page follows the device, with a Light and Dark choice in the footer; rules in [Design system](03_UI_DESIGN_SYSTEM.md#two-themes);
 - **The answer next to the sum (ADR-049) — shipped.** The converter opens with an answer, follows every change without a press, shows the rate both ways with its day, and opens with the last pair next time. On a phone all of it fits the first screen.
 - **A past year beside the sum (ADR-050) — shipped.** A slider from 1960 in the converter, since replaced by ADR-055;

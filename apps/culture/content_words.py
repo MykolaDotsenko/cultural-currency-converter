@@ -23,6 +23,7 @@ from apps.culture.models import (
     TypicalPrice,
 )
 from apps.culture.period_photos import PERIOD_PHOTOS
+from apps.culture.pictures import all_pictures
 from apps.culture.rate_history import RATE_COUNTRIES
 from apps.exchange.ask_places import OTHER_PLACE_NAMES, UNLISTED_COUNTRIES
 from apps.media.curated import CURATED_MEDIA
@@ -87,6 +88,8 @@ def _texts() -> Iterator[str]:
             yield COUNTRY_BACKDROPS[code].landmark
         for photo in COUNTRY_GALLERIES.get(code, ()):
             yield from (photo.title, photo.alt)
+    for picture in all_pictures():
+        yield from (picture.title, picture.when, picture.alt, picture.fact, picture.source_name)
     for street in PERIOD_PHOTOS:
         yield from (street.place, street.dated)
     for media in CURATED_MEDIA.values():

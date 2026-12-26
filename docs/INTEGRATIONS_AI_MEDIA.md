@@ -145,6 +145,19 @@ For these supporting roles, reviewed sourced media is preferred. Explicitly labe
 
 The curated external-media manifest is intentionally sourced-only for destination supporting roles. Generated supporting imagery, when used, belongs to the separate generated-media review workflow rather than being represented as an external sourced candidate.
 
+## The collection of pictures
+
+`static/images/pictures/` and `apps/culture/data/pictures.json` hold old banknotes, days that changed money, unusual money and famous places (ADR-056). Before a picture joins:
+
+1. read its file page: the licence has to allow commercial use, and a banknote has to be out of copyright in its own country;
+2. find the fact at a central bank, a mint, a museum, an archive or UNESCO, and read the terms of that site; keep the exact sentence in `quote`;
+3. write the fact in our own words, two or three short sentences, and claim no more than the sentence does;
+4. look at the picture itself and describe what is really on it in `alt`;
+5. save it as `<slug>-640.webp` (at most 75 KB) and `<slug>-1200.webp` (at most 210 KB), and add its line to `static/images/pictures/README.md`;
+6. translate the title, the fact and the description; run `python manage.py content_messages`.
+
+`apps/culture/tests/test_pictures.py` checks the sizes, the licences, the credits and the length of every fact.
+
 ## Media pipeline
 
 Managed external media can come from sources such as Wikimedia Commons, Europeana, institutions or manually curated licensed/owned photography.

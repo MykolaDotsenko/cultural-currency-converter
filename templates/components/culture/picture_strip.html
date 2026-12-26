@@ -1,0 +1,25 @@
+{% load data_text i18n %}
+{# A few pictures to leaf through. Each one opens its own page with the fact and the source. #}
+<ul class="qa-picture-strip" role="list">
+  {% for picture in pictures %}
+    <li {% if picture.is_paper %}data-whole{% endif %}>
+      <a href="{{ picture.url }}">
+        <span class="qa-picture-strip__frame" data-landmark-deferred><noscript>
+          <img src="{{ picture.src }}"
+               srcset="{{ picture.srcset }}"
+               sizes="17rem"
+               width="{{ picture.width }}"
+               height="{{ picture.height }}"
+               alt="{{ picture.alt|local_text }}"
+               loading="lazy"
+               decoding="async">
+        </noscript></span>
+        <span>
+          {% if picture.when %}<strong>{{ picture.when|local_text }}</strong>{% endif %}
+          {{ picture.title|local_text }}
+        </span>
+      </a>
+    </li>
+  {% endfor %}
+</ul>
+<a class="qa-picture-strip__all" href="{{ all_url }}">{% translate "All the pictures" %}</a>

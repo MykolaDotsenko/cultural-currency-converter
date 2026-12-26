@@ -39,6 +39,7 @@ from apps.culture.currency_stories import (
     story_url,
 )
 from apps.culture.money_history import MONEY_COUNTRIES, CurrencyEra
+from apps.culture.pictures import Picture, country_pictures
 from apps.culture.price_list import price_amounts_text
 from apps.culture.price_quality import MAX_PRICE_KINDS
 from apps.culture.services import PaymentContext, TypicalPriceContext, build_destination_context
@@ -86,6 +87,7 @@ class CultureWindow:
     eras: tuple[CurrencyEra, ...] = ()
     era_note: CurrencyEra | None = None
     street: dict[str, object] | None = None
+    pictures: tuple[Picture, ...] = ()
     links: list[tuple[str, str]] = field(default_factory=list)
 
     @property
@@ -256,6 +258,7 @@ def culture_window(
         eras=eras,
         era_note=next((era for era in reversed(eras) if era.note), None),
         street=_street(country.iso2),
+        pictures=country_pictures(country.iso2, limit=4),
         links=[(guide, _("Prices, cities and holidays")), *links],
     )
 

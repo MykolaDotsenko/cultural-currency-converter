@@ -211,6 +211,14 @@ Somebody who searches for two currencies lands on `/convert/<from>/<to>/` and se
 
 A link to a guide, a story, a pair or a past year shows a JPEG picture of that very page in a messenger: the place, its own photograph and one or two figures.
 
+## Pictures with a story
+
+`/pictures/` is for the minutes when nobody needs a sum. It opens with one picture of the day, then a row of each kind: banknotes, days that changed money, unusual money, famous places. On a phone the rows move sideways, so the page stays short. A card holds the year in large figures, a title and one fact of two or three short sentences; a person learns something without opening anything.
+
+Opening a picture shows it as large as the screen allows, with the source of the fact, the author and the licence, the next and the previous one, and a way to the prices of that country.
+
+People meet the pictures where they already are: in the Culture window, in the guide of a country and in Explore.
+
 ## The story of the money
 
 Every currency has a page, `/currency/<code>/`, with up to three short stories: something worth retelling, where the name comes from, and how the currency began. Each takes 20–30 seconds to read, fits one phone screen and names its source. A part we could not confirm is left out, and nothing on the page pretends otherwise.
