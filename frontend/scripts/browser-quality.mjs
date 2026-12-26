@@ -2899,7 +2899,10 @@ async function assertCountryScene(page) {
   await page.goto(`${BASE_URL}/`, { waitUntil: "networkidle" });
 
   const half = page.locator('[data-country-side="source"]');
-  await half.locator("[data-scene-landmark]", { hasText: "Helsinki Cathedral" }).waitFor();
+  // On a phone the photograph of today needs no caption: the button to the story names the place.
+  const caption = (text) =>
+    half.locator("[data-scene-landmark]", { hasText: text }).waitFor({ state: "attached" });
+  await caption("Helsinki Cathedral");
 
   await page.locator("#source-picker-trigger").click();
   await page.keyboard.type("Sweden");
@@ -2908,7 +2911,7 @@ async function assertCountryScene(page) {
     .first()
     .click();
 
-  await half.locator("[data-scene-landmark]", { hasText: "Stockholm" }).waitFor();
+  await caption("Stockholm");
   const scene = await half.evaluate((element) => ({
     theme: element.dataset.countryTheme,
     image: element.querySelector("[data-scene-image]")?.getAttribute("src") ?? "",

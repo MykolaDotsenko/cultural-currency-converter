@@ -24,6 +24,18 @@
   flex: 1.4 1 5.2rem;
 }
 
+@container (min-width: 32rem) {
+  .qa-when__lists label {
+    flex: none;
+    inline-size: 7rem;
+  }
+
+  .qa-when__lists label:has(#id_month) {
+    flex: none;
+    inline-size: 9rem;
+  }
+}
+
 .qa-when select,
 .qa-when__step {
   min-block-size: 2.75rem;
