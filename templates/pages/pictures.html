@@ -107,10 +107,14 @@
             {% endif %}
           </div>
         {% endif %}
-        <ul class="qa-pictures__wall" role="list">
+        <ul class="qa-pictures__wall"
+            role="list"
+            {% if kind %}data-browse{% endif %}>
           {% for picture, name in group.cards %}
             {% if country %}
               {% include "components/culture/picture_card.html" with country_name="" %}
+            {% elif kind %}
+              {% include "components/culture/picture_card.html" with country_name=name sizes="(min-width: 64rem) 22rem, 46vw" %}
             {% else %}
               {% include "components/culture/picture_card.html" with country_name=name %}
             {% endif %}

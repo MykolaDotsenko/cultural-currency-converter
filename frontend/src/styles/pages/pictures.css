@@ -413,6 +413,32 @@
     flex: 0 0 82%;
     scroll-snap-align: start;
   }
+
+  /* All of one kind is a long list, so it stands two in a row. Large text makes it one. */
+  .qa-pictures__wall[data-browse] {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+    gap: 1.5rem 0.875rem;
+  }
+
+  [data-browse] .qa-picture-card {
+    gap: 0.6rem;
+  }
+
+  [data-browse] .qa-picture-card__frame {
+    aspect-ratio: 1;
+  }
+
+  [data-browse] .qa-picture-card__label > p:last-child:not(:first-child) {
+    display: none;
+  }
+
+  [data-browse] .qa-picture-card__label > p:first-child strong {
+    font-size: 1.5rem;
+  }
+
+  .qa-shell [data-browse] .qa-picture-card h3 {
+    font-size: 1rem;
+  }
 }
 
 @media (min-width: 60rem) {

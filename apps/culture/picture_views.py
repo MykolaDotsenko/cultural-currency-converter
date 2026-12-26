@@ -30,6 +30,8 @@ from apps.culture.pictures import (
 
 # How many of each kind the first page shows before the link to all of them.
 _TASTE = 6
+# Up to this many of one kind stand together, without a heading for each century.
+_ONE_WALL = 12
 
 
 def _names() -> dict[str, str]:
@@ -65,7 +67,10 @@ def pictures(request: HttpRequest) -> HttpResponse:
         )
         groups = [("", places, "")]
     elif kind:
-        groups = [(gettext(label), items, "") for label, items in by_time(pictures_of(kind=kind))]
+        found = pictures_of(kind=kind)
+        # A short list is one row of time; headings between two pictures only leave holes.
+        periods = by_time(found) if len(found) > _ONE_WALL else [("", found)]
+        groups = [(gettext(label) if label else "", items, "") for label, items in periods]
     else:
         today = timezone.localdate().toordinal()
         groups = []
