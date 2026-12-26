@@ -251,6 +251,8 @@ The name of the public cache comes from the content of the build and of the offl
 
 Every answer of the application carries `X-Request-ID`. An htmx answer without it comes from the hosting, for example while the server wakes up, and is never put into a page.
 
+New content works from its first instant: `defaultSettleDelay` is 0 in `templates/base.html`. By default htmx wakes a new part 20 ms after it is shown, and a choice made in between was lost or loaded the whole page again.
+
 Only public same-origin build/PWA assets use automatic runtime caching. Private trip snapshots use a separate cache namespace and can be written only by the saved-scenario UI after the authenticated user chooses **Save trip for offline**. The service worker has no code path that writes private snapshots itself. Each snapshot is rendered from the canonical `OfflineDestinationPack` contract, carries `private, no-store` HTTP semantics on the server, contains no executable script and stores its version/revision/generation timestamp in explicit browser metadata.
 
 `apps/travel/offline_snapshot.py` derives a deterministic revision from the saved scenario, budget items, immutable FX observations and confirmed spend. Online scenario detail compares that revision with device metadata: a changed spend/re-check/planning state marks the offline copy out of date and changes the explicit action to **Refresh offline copy**. A time-based 24-hour reminder is additional conservative lifecycle guidance, not a claim that reviewed context or FX became invalid at exactly that threshold. Offline rendering always says stored/offline snapshot, never live/current.

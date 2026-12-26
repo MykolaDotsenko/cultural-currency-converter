@@ -30,7 +30,8 @@
       {% canonical_link %}
       {% block head_meta %}{% endblock %}
     {% endlink_preview %}
-    <meta name="htmx-config" content='{"includeIndicatorStyles": false}'>
+    <meta name="htmx-config"
+          content='{"includeIndicatorStyles": false, "defaultSettleDelay": 0}'>
     {% vite_asset "frontend/src/app.ts" %}
   </head>
   <body class="qa-shell"

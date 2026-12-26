@@ -60,7 +60,7 @@ def test_htmx_indicator_styles_are_externalized_for_strict_style_csp() -> None:
     base_template = (root / "templates/base.html").read_text(encoding="utf-8")
     converter_css = (root / "frontend/src/styles/current-converter.css").read_text(encoding="utf-8")
 
-    assert '{"includeIndicatorStyles": false}' in base_template
+    assert '"includeIndicatorStyles": false' in base_template
     assert ".htmx-indicator" in converter_css
     assert "visibility: hidden" in converter_css
     assert ".htmx-request .htmx-indicator" in converter_css
@@ -77,3 +77,11 @@ def test_a_note_for_developers_never_reaches_a_page() -> None:
         if line.count("{#") != line.count("#}")
     ]
     assert not printed
+
+
+def test_new_content_works_from_its_first_instant() -> None:
+    """By default htmx wakes a new part after 20 ms, and a choice made before that is lost."""
+
+    base_template = (Path(settings.BASE_DIR) / "templates/base.html").read_text(encoding="utf-8")
+
+    assert '"defaultSettleDelay": 0' in base_template

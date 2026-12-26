@@ -800,6 +800,27 @@ async function assertCultureButtons(page) {
   assert(told[0] !== told[1], `current-converter: both countries tell the same: ${told[0]}`);
 }
 
+/** A new answer works from its first instant: a choice made then neither reloads nor gets lost. */
+async function assertChoiceAtTheInstantOfAnswer(page) {
+  await page.goto(`${BASE_URL}/`, { waitUntil: "networkidle" });
+  await page.evaluate(() => {
+    window.sameVisit = true;
+    const choose = (event) => {
+      if (event.target.id !== "converter-panel") return;
+      document.removeEventListener("htmx:afterSwap", choose);
+      queueMicrotask(() => document.getElementById("id_rate_mode_1").click());
+    };
+    document.addEventListener("htmx:afterSwap", choose);
+  });
+  await page.locator(".qa-primary-button").click();
+  await page.waitForURL(/\/historical-rates\/\?/);
+  await page.locator("#current-conversion-result .qa-rate-meta__date").waitFor();
+  assert(
+    await page.evaluate(() => window.sameVisit === true),
+    "current-converter: a choice made as the answer arrived loaded the whole page again",
+  );
+}
+
 async function assertCurrentConverterFlow(page, consoleErrors) {
   const waitForPost = () =>
     page.waitForResponse(
@@ -1527,6 +1548,7 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
 
   await assertAxe(page, "current-converter/historical-current-context");
 
+  await assertChoiceAtTheInstantOfAnswer(page);
   await assertLiveRate();
   await assertMoneyAlone();
   await assertQuestionFieldKeepsItsName();
