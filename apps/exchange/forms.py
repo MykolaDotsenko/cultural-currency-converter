@@ -51,6 +51,11 @@ _API_PADDED_DECIMAL_PATTERN = re.compile(r"^\d{1,3}\.\d{2}0$")
 # "17 450" is unambiguous: a space can only separate thousands, never a fraction.
 _SPACE_GROUPED_PATTERN = re.compile(r"^\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:[.,]\d+)?$")
 
+# "1,234.56", "1.234,56" and "1,000,000" can be read in one way only, "1,500" cannot.
+_GROUPED_PATTERN = re.compile(
+    r"^\d{1,3}(?:(?:,\d{3})+\.\d+|(?:\.\d{3})+,\d+|(?:,\d{3}){2,}|(?:\.\d{3}){2,})$"
+)
+
 
 def parse_amount_text(value: str, *, minor_units: int) -> Decimal:
     """Parse a user-facing amount without guessing grouping semantics."""
@@ -62,6 +67,9 @@ def parse_amount_text(value: str, *, minor_units: int) -> Decimal:
         raise forms.ValidationError(_("Enter zero or a positive amount."))
     if _SPACE_GROUPED_PATTERN.fullmatch(text):
         text = re.sub(r"[ \u00a0\u202f]", "", text)
+    elif _GROUPED_PATTERN.fullmatch(text):
+        first = re.search(r"[.,]", text)
+        text = text.replace(first[0] if first else "", "")
     if not _AMOUNT_PATTERN.fullmatch(text):
         raise forms.ValidationError(_("Enter an amount such as 1234.56 or 1 234,56."))
 

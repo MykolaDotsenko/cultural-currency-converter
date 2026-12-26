@@ -416,7 +416,10 @@ def question_address(
     asked = world.known(
         read_question(question, this_year=world.as_of.year, currency_of=world.codes)
     )
-    if asked.about in {None, About.RATE, About.GUIDE} and not has_gap(asked):
+    # "100 euros in yen" is what the field is for. A day, a year or a rate without a sum is not.
+    converts = asked.about is About.RATE and asked.amount is not None and not asked.on
+    converts = converts and not asked.year
+    if (converts or asked.about in {None, About.GUIDE}) and not has_gap(asked):
         return ""
     return _answer_address(request, asked, world, gateway_factory=gateway_factory) or ask_url(
         asked.about, item=asked.item

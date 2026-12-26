@@ -57,7 +57,7 @@
       </nav>
       <form method="get" action="{% url 'pictures' %}">
         <label for="picture-country">{% translate "Country" %}</label>
-        <select id="picture-country" name="country">
+        <select class="qa-native-select" id="picture-country" name="country">
           <option value="">{% translate "Any country" %}</option>
           {% for code, name in countries %}
             <option value="{{ code }}"

@@ -180,8 +180,9 @@ def price_check_view(
 
     short = is_htmx(request) and request.GET.get("view") == "short"
     data = _form_data(request, request.GET, cities)
-    # Before a price is entered there is nothing to correct, only a place to look at.
-    asked = bool(str(data["amount"]).strip() or data["item"])
+    # Before a price is entered there is nothing to correct, only a place to look at. A link that
+    # already chose the thing has no price field; the form always sends one.
+    asked = bool(str(data["amount"]).strip() or (data["item"] and "amount" in request.GET))
     form = (
         PriceCheckForm(data, cities=cities)
         if asked

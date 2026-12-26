@@ -1,6 +1,7 @@
 from unittest.mock import patch
 
 import pytest
+from django.core.management import call_command
 from django.urls import reverse
 
 from apps.exchange.tests.test_web import FakeGateway, payload
@@ -44,6 +45,19 @@ def test_current_conversion_surfaces_canon_decision_layer_and_cultural_portal(
     assert body.count('data-engraving="JPY"') == 2
     assert body.count('data-engraving="EUR"') == 1
     assert len(gateway.calls) == 1
+
+
+@pytest.mark.django_db
+def test_a_trip_is_named_after_the_chosen_city(client):
+    call_command("seed_reference_data", verbosity=0)
+    call_command("seed_destination_context", verbosity=0)
+    chosen = payload() | {"destination_city_slug": "tokyo"}
+
+    with patch("apps.exchange.views.build_latest_quote_gateway", return_value=FakeGateway()):
+        body = client.post(reverse("converter"), chosen, HTTP_HX_REQUEST="true").content.decode()
+
+    assert 'placeholder="Tokyo trip"' in body
+    assert "Save this amount and rate for Tokyo," in " ".join(body.split())
 
 
 @pytest.mark.django_db

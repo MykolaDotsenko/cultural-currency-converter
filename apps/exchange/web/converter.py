@@ -149,17 +149,26 @@ def _default_initial(*, preferred_source_currency: str = "") -> dict[str, str]:
     }
 
 
+def _money_of(country_code: str) -> str:
+    links = CountryCurrency.objects.current().primary().filter(country__iso2=country_code)
+    return links.values_list("currency__code", flat=True).first() or "" if country_code else ""
+
+
 def _historical_initial(query: QueryDict, opening: dict[str, str]) -> dict[str, str]:
     """The question of an address of the historical converter; without one, the usual places."""
 
     names = ("amount", "choose", "places", "year", "month", "day", "requested_date")
     given = {name: str(query.get(name) or "")[:64] for name in names if query.get(name)}
-    if query.get("source_currency") and query.get("destination_currency"):
-        given |= {
-            f"{side}_{part}": str(query.get(f"{side}_{part}") or "").upper()[:3]
-            for side in ("source", "destination")
-            for part in ("country", "currency")
-        }
+    pair = {
+        f"{side}_{part}": str(query.get(f"{side}_{part}") or "").upper()[:3]
+        for side in ("source", "destination")
+        for part in ("country", "currency")
+    }
+    for side in ("source", "destination"):
+        # Two countries without their money are still a whole question.
+        pair[f"{side}_currency"] = pair[f"{side}_currency"] or _money_of(pair[f"{side}_country"])
+    if pair["source_currency"] and pair["destination_currency"]:
+        given |= pair
     return opening | given | {"rate_mode": RATE_MODE_HISTORICAL}
 
 
