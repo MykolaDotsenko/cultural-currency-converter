@@ -106,7 +106,12 @@ class DeterministicTestFxProvider:
     def latest_quotes(
         self, base: str, quotes: Sequence[str], policy: FxSourcePolicy
     ) -> dict[str, RateQuote]:
-        return {quote: self.latest_quote(base, quote, policy) for quote in quotes}
+        # As the real service: a currency without a rate is left out of the table.
+        return {
+            quote: self.latest_quote(base, quote, policy)
+            for quote in quotes
+            if quote in _REFERENCE_PER_EUR
+        }
 
     def historical_quote(
         self,

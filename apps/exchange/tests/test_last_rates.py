@@ -13,7 +13,12 @@ from apps.exchange.cache import LatestQuoteGateway
 from apps.exchange.domain import DEFAULT_SOURCE_POLICY, RateQuote
 from apps.exchange.last_rates import LastRateStore
 from apps.exchange.models import LastRate
-from apps.exchange.providers.base import FxProviderTimeout, FxProviderUnavailable
+from apps.exchange.providers.base import (
+    FxProviderTimeout,
+    FxProviderUnavailable,
+    FxProviderUnsupportedPair,
+)
+from apps.exchange.providers.deterministic_test import DeterministicTestFxProvider
 from apps.exchange.tests.test_usual_day import _assets  # noqa: F401
 
 pytestmark = pytest.mark.django_db
@@ -143,6 +148,29 @@ def test_the_table_is_read_once_a_day():
 
 
 @pytest.mark.usefixtures("_countries")
+@pytest.mark.usefixtures("_countries")
+def test_one_currency_the_service_forgot_does_not_cost_the_whole_table():
+    class Forgetful(Service):
+        def latest_quotes(self, base, quotes, policy):
+            if "HUF" in quotes:
+                raise FxProviderUnsupportedPair("HUF is not known")
+            return super().latest_quotes(base, quotes, policy)
+
+    read = LastRateStore().fill_table(Forgetful(), now=NOW, good_for=timedelta(hours=6))
+
+    assert read == len(RATES)
+    assert LastRate.objects.count() == read
+
+
+@pytest.mark.usefixtures("_countries")
+def test_the_test_service_leaves_out_what_it_does_not_know():
+    read = LastRateStore().fill_table(
+        DeterministicTestFxProvider(), now=NOW, good_for=timedelta(hours=6)
+    )
+
+    assert read > 20
+
+
 def test_a_failed_table_does_not_spoil_the_answer():
     service = Service()
 
