@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 from datetime import date
-from decimal import ROUND_HALF_EVEN, Decimal, DecimalException, InvalidOperation, localcontext
+from decimal import ROUND_HALF_UP, Decimal, DecimalException, InvalidOperation, localcontext
 from urllib.parse import urlencode
 
 from django.conf import settings
@@ -232,7 +232,7 @@ def _format_currency_amount(value: Decimal, *, minor_units: int) -> str:
     try:
         with localcontext() as context:
             context.prec = max(64, len(value.as_tuple().digits) + minor_units + 8)
-            rounded = value.quantize(quantum, rounding=ROUND_HALF_EVEN)
+            rounded = value.quantize(quantum, rounding=ROUND_HALF_UP)
     except InvalidOperation as exc:
         raise ValueError("Currency amount cannot be represented for display.") from exc
     return format(rounded, f".{minor_units}f") if minor_units else format(rounded, "f")

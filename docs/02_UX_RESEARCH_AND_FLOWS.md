@@ -201,6 +201,12 @@ Budget Interpretation and Destination Comparison now follow a stricter post-resu
 
 AI answers must remain downstream of trusted structured data. The interface should make it easy to dismiss or ignore AI without weakening the core conversion experience.
 
+### Counts first, sources one tap away
+
+A list of prices shows the count, the usual price, the place and the month. What exactly was counted, how sure we are and who recorded it open under the list, in one fold per list. The month is never hidden: a reader must see how old a price is without opening anything. The converter result, Compare and the guides follow the same rule. On a phone it took the result from about 7500 to 6900 points and a country guide from about 8100 to 6600.
+
+An address of a money story without a pair of currencies opens the collection of pictures instead of an error.
+
 ### Where to look next
 
 The suggestions close the result, after the practical steps and the story of the money, so they never compete with the answer. A reason must make sense to somebody already going somewhere: a cheaper burger counts only within 2500 km, because Rome is no advice on the way to Sydney. Both prices, their dates and their sources stand in the card. Home, the chosen country and a second city of the same country are never suggested.

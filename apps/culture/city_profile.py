@@ -12,7 +12,6 @@ from django.utils.translation import gettext as _
 
 from apps.common.country_text import local_name, place_label
 from apps.common.data_text import local_text
-from apps.common.number_text import group_thousands
 from apps.countries.models import City, CountryCurrency
 from apps.countries.scene_presentation import city_scene_component
 from apps.countries.theme_profiles import country_theme_key
@@ -21,7 +20,7 @@ from apps.culture.calendar import CalendarContext
 from apps.culture.economic import EconomicContext
 from apps.culture.fact_list import build_economic_facts, build_holiday_facts
 from apps.culture.presentation import economic_metric_component, holiday_calendar_component
-from apps.culture.price_list import build_price_groups, confidence_text
+from apps.culture.price_list import build_price_groups, confidence_text, price_amounts_text
 from apps.culture.price_quality import MAX_PRICE_KINDS
 from apps.culture.services import (
     PaymentContext,
@@ -135,22 +134,11 @@ def build_city_money_profile(
     )
 
 
-def _money_text(value: Decimal, *, minor_units: int) -> str:
-    return group_thousands(f"{value:.{minor_units}f}")
-
-
 def _profile_price_component(price: TypicalPriceContext) -> dict[str, object]:
-    high = (
-        _money_text(price.amount_high, minor_units=price.currency_minor_units)
-        if price.amount_high is not None and price.amount_high != price.amount_low
-        else ""
-    )
-    low = _money_text(price.amount_low, minor_units=price.currency_minor_units)
-    price_text = f"{low}–{high} {price.currency_code}" if high else f"{low} {price.currency_code}"
     return {
         "label": price.label,
         "category": price.category,
-        "price_text": price_text,
+        "price_text": f"{price_amounts_text(price)} {price.currency_code}",
         "scope": price.scope_label,
         "is_city_scope": bool(price.city_slug),
         "observed": date_format(price.observed_at, "SHORT_DATE_FORMAT"),

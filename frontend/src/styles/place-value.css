@@ -77,6 +77,10 @@
   font-size: var(--text-meta);
 }
 
+.qa-place-value__evidence + * {
+  margin-block-start: var(--qa-space-3);
+}
+
 .qa-place-value__evidence a {
   color: inherit;
   text-decoration: underline;
@@ -132,8 +136,17 @@
 }
 
 @media (max-width: 36rem) {
-  .qa-next-steps > a {
-    flex: 1 1 100%;
+  .qa-next-steps > a,
+  .qa-local-save-control__actions > * {
+    flex: 1 1 9rem;
+    padding-inline: var(--qa-space-2);
+    justify-content: center;
+    text-align: center;
+  }
+
+  .qa-place-value__rows > li {
+    margin-block-start: var(--qa-space-3);
+    padding-block-start: var(--qa-space-3);
   }
 }
 

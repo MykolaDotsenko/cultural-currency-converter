@@ -271,7 +271,7 @@ def test_explicit_htmx_explain_uses_signed_snapshot_and_ignores_arbitrary_prompt
     assert snapshot.quote_currency == "JPY"
     assert snapshot.rate == Decimal("174.50")
     assert service.intents == [ExplanationIntent.RATE_MEANING]
-    assert b"What does this reference rate mean?" in response.content
+    assert b"What does this rate mean?" in response.content
 
 
 @pytest.mark.django_db

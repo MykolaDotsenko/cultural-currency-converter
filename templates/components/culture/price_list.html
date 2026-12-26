@@ -32,13 +32,20 @@
         </div>
       {% endfor %}
     </dl>
-    <ul class="qa-price-list__sources" aria-label="{% translate 'Sources' %}">
-      {% for source in group.sources %}
-        <li>
-          {% if source.covers %}{{ source.covers }}:{% endif %}
-          <a href="{{ source.url }}">{{ source.name }}</a>{% blocktranslate trimmed with observed=source.observed quality=source.quality %}, seen {{ observed }}, {{ quality }}{% endblocktranslate %}
-        </li>
-      {% endfor %}
-    </ul>
+    <details class="qa-price-list__evidence">
+      <summary>
+        {% blocktranslate trimmed with seen=group.seen %}
+          Sources · seen {{ seen }}
+        {% endblocktranslate %}
+      </summary>
+      <ul class="qa-price-list__sources" aria-label="{% translate 'Sources' %}">
+        {% for source in group.sources %}
+          <li>
+            {% if source.covers %}{{ source.covers }}:{% endif %}
+            <a href="{{ source.url }}">{{ source.name }}</a>{% blocktranslate trimmed with observed=source.observed quality=source.quality %}, seen {{ observed }}, {{ quality }}{% endblocktranslate %}
+          </li>
+        {% endfor %}
+      </ul>
+    </details>
   </section>
 {% endfor %}

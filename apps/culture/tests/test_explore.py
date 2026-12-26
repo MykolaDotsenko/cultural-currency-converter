@@ -129,6 +129,21 @@ def test_explore_reuses_reviewed_country_and_canonical_city_context(explore_refe
     assert tokyo.city_price_anchor_count == 1
     assert tokyo.national_price_anchor_count == 1
     assert tokyo.payment_available is True
+    # The sections below the list take their sources from here instead of reading the place again.
+    assert len(tokyo.city_evidence) == len(tokyo.national_evidence) == 1
+    assert national.payment_evidence[0].source_url
+
+
+@pytest.mark.django_db
+def test_a_list_of_places_reads_no_economy_and_no_holidays(explore_reference_data):
+    with (
+        patch("apps.culture.services.build_economic_context") as economy,
+        patch("apps.culture.services.build_calendar_context") as holidays,
+    ):
+        assert build_explore_destinations(as_of=explore_reference_data["today"])
+
+    economy.assert_not_called()
+    holidays.assert_not_called()
 
 
 @pytest.mark.django_db

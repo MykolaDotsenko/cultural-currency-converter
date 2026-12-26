@@ -89,12 +89,14 @@
       <div class="qa-guide-map__links">
         <a class="qa-guide-map__link" href="#country-profile-prices-title">
           <span class="qa-guide-map__link-title">{% translate "Everyday prices" %}</span>
-          <span class="qa-guide-map__status">{% if country_profile.national_price_count %}{% blocktranslate trimmed with national_price_count=country_profile.national_price_count %}{{ national_price_count }} for the whole country{% endblocktranslate %}{% endif %}{% if country_profile.national_price_count and country_profile.city_example_count %}, {% endif %}{% if country_profile.city_example_count %}{% blocktranslate trimmed with city_example_count=country_profile.city_example_count %}{{ city_example_count }} from cities{% endblocktranslate %}{% endif %}{% if not country_profile.national_price_count and not country_profile.city_example_count %}{% translate "Not checked yet" %}{% endif %}</span>
+          <span class="qa-guide-map__status"
+                {% if not country_profile.prices %}data-missing{% endif %}>{% if country_profile.national_price_count %}{% blocktranslate trimmed with national_price_count=country_profile.national_price_count %}{{ national_price_count }} for the whole country{% endblocktranslate %}{% endif %}{% if country_profile.national_price_count and country_profile.city_example_count %}, {% endif %}{% if country_profile.city_example_count %}{% blocktranslate trimmed with city_example_count=country_profile.city_example_count %}{{ city_example_count }} from cities{% endblocktranslate %}{% endif %}{% if not country_profile.national_price_count and not country_profile.city_example_count %}{% translate "Not checked yet" %}{% endif %}</span>
           <span class="qa-guide-map__arrow" aria-hidden="true">↘</span>
         </a>
         <a class="qa-guide-map__link" href="#country-profile-payment-title">
           <span class="qa-guide-map__link-title">{% translate "Paying locally" %}</span>
-          <span class="qa-guide-map__status">
+          <span class="qa-guide-map__status"
+                {% if not country_profile.payment %}data-missing{% endif %}>
             {% if country_profile.payment %}
               {% translate "Cards, cash, ATMs and tips" %}
             {% else %}

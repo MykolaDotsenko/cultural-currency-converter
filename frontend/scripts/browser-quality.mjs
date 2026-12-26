@@ -616,7 +616,7 @@ async function assertAiExplanationReliability(page, consoleErrors) {
   await region.getByText("Built-in explanation", { exact: true }).waitFor();
   const fallbackText = await region.innerText();
   assert(
-    fallbackText.includes("Why might my bank or card show a different result?") &&
+    fallbackText.includes("Why might my bank or card differ?") &&
       fallbackText.includes("Choose the same question again to retry"),
     `current-converter/ai: timeout fallback/retry copy mismatch: ${JSON.stringify(fallbackText)}`,
   );
@@ -645,7 +645,7 @@ async function assertAiExplanationReliability(page, consoleErrors) {
   if (exerciseCancellation) {
     await page.waitForTimeout(300);
     assert(
-      (await region.innerText()).includes("Why might my bank or card show a different result?"),
+      (await region.innerText()).includes("Why might my bank or card differ?"),
       "current-converter/ai: superseded request overwrote the replacement fallback",
     );
     consumeExpectedConsoleErrors(consoleErrors, cancellationConsoleStart ?? consoleErrors.length, {
@@ -669,7 +669,7 @@ async function assertAiExplanationReliability(page, consoleErrors) {
   await region.getByText("AI explanation", { exact: true }).waitFor();
   const generatedText = (await region.textContent()) ?? "";
   assert(
-    generatedText.includes("What does this reference rate mean?") &&
+    generatedText.includes("What does this rate mean?") &&
       generatedText.includes("What matters most") &&
       generatedText.includes("Watch out for") &&
       generatedText.includes("Next step"),
@@ -5805,6 +5805,12 @@ async function assertPriceLists(page, label) {
       `${label}: every price list must say which place it describes`,
     );
     assert((await list.locator("dt").count()) > 0, `${label}: an empty price list was shown`);
+    const evidence = list.locator("details", { hasText: "Sources" });
+    assert(
+      /seen .*\d{4}/.test(await evidence.locator("summary").innerText()),
+      `${label}: a price list does not say when its prices were seen`,
+    );
+    await evidence.locator("summary").click();
     const sources = list.getByRole("list", { name: "Sources" });
     assert(
       (await sources.locator('a[href^="https://"]').count()) > 0 &&

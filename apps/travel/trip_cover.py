@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import date
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _
@@ -24,7 +24,7 @@ def travel_dates_text(start: date | None, end: date | None) -> str:
 
 
 def _amount_text(amount: Decimal, code: str, minor_units: int) -> str:
-    text = f"{round(amount, minor_units):f}"
+    text = f"{amount.quantize(Decimal(1).scaleb(-minor_units), rounding=ROUND_HALF_UP):f}"
     if "." in text:
         whole, _dot, fraction = text.partition(".")
         text = whole if not fraction.strip("0") else text

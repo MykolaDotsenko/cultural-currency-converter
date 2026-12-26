@@ -17,6 +17,7 @@ from apps.countries.scene_presentation import country_scene_component
 from apps.countries.theme_profiles import country_theme_key
 from apps.culture.forms import TimeMachineForm
 from apps.culture.money_history import MONEY_COUNTRIES, CurrencyEra, MoneyCountry
+from apps.culture.past_thing import PastThing, past_thing_component
 from apps.culture.period_photos import PERIOD_PHOTOS, period_photo_component
 from apps.culture.time_machine import (
     DIRECTION_NOW,
@@ -78,6 +79,14 @@ def trip_url(
     if ask:
         query["ask"] = 1
     return f"{reverse('time_machine')}?{urlencode(query)}"
+
+
+def thing_url(country: str, year: int, *, thing: str, city: str = "", to: str = "") -> str:
+    """One thing in one year. The page finds the sum itself, because each year has its own."""
+
+    query = {"country": country, "year": year, "thing": thing, "city": city, "to": to}
+    kept = {key: value for key, value in query.items() if value}
+    return f"{reverse('time_machine')}?{urlencode(kept)}"
 
 
 def place_scene(country: str, year: int) -> dict[str, object]:
@@ -174,7 +183,14 @@ def featured_stop_components() -> list[dict[str, object]]:
     return stops
 
 
-def build_trip_component(trip: TimeTrip, *, to: str, guess: int | None) -> dict[str, object]:
+def build_trip_component(
+    trip: TimeTrip,
+    *,
+    to: str,
+    guess: int | None,
+    thing: PastThing | None = None,
+    own_sum: bool = True,
+) -> dict[str, object]:
     country, era, today_era = trip.country, trip.era, trip.country.current_era
     from_now = trip.direction == DIRECTION_NOW
     then_text = (estimate_text if from_now else exact_text)(trip.amount_then, era)
@@ -183,6 +199,8 @@ def build_trip_component(trip: TimeTrip, *, to: str, guess: int | None) -> dict[
     amount = trip.amount_now if from_now else trip.amount_then
 
     def link(year: int) -> str:
+        if thing is not None and not own_sum:
+            return thing_url(country.iso2, year, thing=thing.key, city=thing.city, to=to)
         # Money that kept its unit keeps the typed sum; a new currency gets its own worth.
         value = amount if from_now or country.era(year).code == era.code else None
         if value is None:
@@ -199,6 +217,7 @@ def build_trip_component(trip: TimeTrip, *, to: str, guess: int | None) -> dict[
         "year": trip.year,
         "today_year": trip.today_year,
         "from_now": from_now,
+        "thing": thing and past_thing_component(thing, country.iso2, trip.year, own_sum=own_sum),
         "start": now_text if from_now else then_text,
         "result": then_text if from_now else now_text,
         "then": then_text,

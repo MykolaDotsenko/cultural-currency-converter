@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load country_names engraving i18n travel_notices vite %}
+{% load country_names engraving i18n l10n travel_notices vite %}
 {% block title %}
   {% if gap %}
     {% blocktranslate trimmed with title=gap.title %}
@@ -141,6 +141,12 @@
               <input type="hidden" name="about" value="{{ choose_place.about }}">
               {% if choose_place.item %}
                 <input type="hidden" name="item" value="{{ choose_place.item }}">
+              {% endif %}
+              {% if choose_place.thing %}
+                <input type="hidden" name="thing" value="{{ choose_place.thing }}">
+              {% endif %}
+              {% if choose_place.year %}
+                <input type="hidden" name="year" value="{{ choose_place.year|unlocalize }}">
               {% endif %}
               <label class="qa-field__label" for="ask-place">{% translate "Place" %}</label>
               <div class="qa-ask__line">

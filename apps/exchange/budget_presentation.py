@@ -7,7 +7,7 @@ from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 
 from apps.common.country_text import place_label
-from apps.common.number_text import group_thousands
+from apps.common.number_text import money_range_text, money_text
 from apps.culture.models import TypicalPriceCategory
 from apps.culture.price_list import (
     category_name,
@@ -34,19 +34,6 @@ from apps.exchange.budget_snapshot import build_budget_context_snapshot_token
 from apps.exchange.enough_presentation import level_text
 from apps.exchange.forms import BudgetInterpretationForm
 from apps.exchange.money_context import MoneyContext
-
-
-def _money_text(value: Decimal, *, minor_units: int) -> str:
-    return group_thousands(f"{value:.{minor_units}f}")
-
-
-def _range_text(low: Decimal, high: Decimal | None, *, minor_units: int) -> str:
-    """One number when both ends are the same, so an exact price reads as exact."""
-
-    text = _money_text(low, minor_units=minor_units)
-    if high is None or high == low:
-        return text
-    return f"{text}\u2013{_money_text(high, minor_units=minor_units)}"
 
 
 def _decimal_text(value: Decimal) -> str:
@@ -122,12 +109,12 @@ def build_budget_component(
                 "source_name": anchor.source_name,
                 "source_url": anchor.source_url,
                 "confidence": confidence_text(anchor.confidence).lower(),
-                "price_low": _money_text(
+                "price_low": money_text(
                     anchor.amount_low,
                     minor_units=anchor.currency_minor_units,
                 ),
                 "price_high": (
-                    _money_text(
+                    money_text(
                         anchor.amount_high,
                         minor_units=anchor.currency_minor_units,
                     )
@@ -175,23 +162,23 @@ def build_budget_component(
             "level": interpretation.level.value if interpretation.level else "",
             "level_word": level_text(interpretation.level),
             "band_label": budget_band_label(interpretation.band),
-            "available_budget": _money_text(
+            "available_budget": money_text(
                 interpretation.available_destination_budget,
                 minor_units=destination_minor_units,
             ),
-            "daily_budget_per_person": _money_text(
+            "daily_budget_per_person": money_text(
                 interpretation.daily_budget_per_person,
                 minor_units=destination_minor_units,
             ),
-            "reference_low": _money_text(
+            "reference_low": money_text(
                 interpretation.known_reference_total_low,
                 minor_units=destination_minor_units,
             ),
-            "reference_high": _money_text(
+            "reference_high": money_text(
                 interpretation.known_reference_total_high,
                 minor_units=destination_minor_units,
             ),
-            "reference_text": _range_text(
+            "reference_text": money_range_text(
                 interpretation.known_reference_total_low,
                 interpretation.known_reference_total_high,
                 minor_units=destination_minor_units,
@@ -215,29 +202,29 @@ def build_budget_component(
                     ),
                     "units": _decimal_text(line.units_per_person_per_day),
                     "quality": source_quality_text(line.source_class),
-                    "daily_text": _range_text(
+                    "daily_text": money_range_text(
                         line.per_person_daily_low,
                         line.per_person_daily_high,
                         minor_units=destination_minor_units,
                     ),
-                    "total_text": _range_text(
+                    "total_text": money_range_text(
                         line.total_low,
                         line.total_high,
                         minor_units=destination_minor_units,
                     ),
-                    "daily_low": _money_text(
+                    "daily_low": money_text(
                         line.per_person_daily_low,
                         minor_units=destination_minor_units,
                     ),
-                    "daily_high": _money_text(
+                    "daily_high": money_text(
                         line.per_person_daily_high,
                         minor_units=destination_minor_units,
                     ),
-                    "total_low": _money_text(
+                    "total_low": money_text(
                         line.total_low,
                         minor_units=destination_minor_units,
                     ),
-                    "total_high": _money_text(
+                    "total_high": money_text(
                         line.total_high,
                         minor_units=destination_minor_units,
                     ),
@@ -282,17 +269,17 @@ def build_budget_component(
     payment_estimate_component = None
     if uses_payment_estimate and context.payment_estimate is not None:
         payment_estimate_component = {
-            "estimated_amount": _money_text(
+            "estimated_amount": money_text(
                 context.payment_estimate.estimated_destination_amount,
                 minor_units=destination_minor_units,
             ),
-            "difference_amount": _money_text(
+            "difference_amount": money_text(
                 context.payment_estimate.destination_value_lost,
                 minor_units=destination_minor_units,
             ),
             "fx_markup_percent": _decimal_text(context.payment_estimate.fx_markup_percent),
             "source_fixed_fee": _decimal_text(context.payment_estimate.source_fixed_fee),
-            "destination_fixed_fee": _money_text(
+            "destination_fixed_fee": money_text(
                 context.payment_estimate.destination_fixed_fee,
                 minor_units=destination_minor_units,
             ),
@@ -311,11 +298,11 @@ def build_budget_component(
         "hidden_category_fields": tuple(hidden_category_fields),
         "destination_name": destination_name,
         "currency_code": context.quote_currency,
-        "reference_amount": _money_text(
+        "reference_amount": money_text(
             context.conversion.output_amount,
             minor_units=destination_minor_units,
         ),
-        "planning_amount": _money_text(
+        "planning_amount": money_text(
             (
                 context.payment_estimate.estimated_destination_amount
                 if uses_payment_estimate and context.payment_estimate is not None

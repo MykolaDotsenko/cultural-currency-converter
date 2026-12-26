@@ -52,7 +52,7 @@
         <ul class="qa-ai-explanation__fact-list">
           {% for fact in explanation.facts_used %}
             <li>
-              <span lang="{{ fact.statement|text_language }}">{{ fact.statement }}</span>
+              <span lang="{{ fact.text|text_language }}">{{ fact.text }}</span>
             </li>
           {% endfor %}
         </ul>
@@ -62,10 +62,6 @@
     <p class="qa-ai-explanation__meta">
       {{ explanation.result.source_label }}.
       {% if not explanation.result.generated %}
-        {% get_current_language as page_language %}
-        {% if page_language != "en" %}
-          {% translate "The facts above are recorded in English." %}
-        {% endif %}
         {% translate "Live AI is unavailable; the result above is unchanged." %}
         {% if is_htmx_fragment %}
           {% translate "Choose the same question again to retry." %}

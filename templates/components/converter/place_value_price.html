@@ -1,20 +1,13 @@
-{% load country_names i18n %}
+{% load country_names counts i18n %}
 <div data-value-side="{{ side }}">
   <p class="qa-place-value__count">
     <span class="qa-visually-hidden">{{ place|local_name }}:</span>
-    {{ price.equivalent_text }}
+    {{ price.equivalent_text|unbroken_range }}
   </p>
-  <p class="qa-place-value__price">{{ price.label }}</p>
   <p class="qa-place-value__price">
-    {% blocktranslate trimmed with price_text=price.price_text scope=price.scope %}
+    {% blocktranslate trimmed with price_text=price.price_text|unbroken_range scope=price.scope %}
       {{ price_text }} typical · {{ scope }}
     {% endblocktranslate %}
-  </p>
-  {% if price.detail %}<p class="qa-place-value__price">{{ price.detail }}</p>{% endif %}
-  <p class="qa-place-value__evidence">
-    {% blocktranslate trimmed with observed=price.observed confidence=price.confidence %}
-      {{ observed }} · {{ confidence }} confidence ·
-    {% endblocktranslate %}
-    <a href="{{ price.source_url }}">{{ price.source_name }}</a>
+    · {{ price.observed }}
   </p>
 </div>

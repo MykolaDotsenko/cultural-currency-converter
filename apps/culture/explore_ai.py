@@ -23,6 +23,7 @@ from apps.exchange.ai.contracts import (
 from apps.exchange.ai.prompts import SCHEMA_VERSION
 from apps.exchange.ai.providers.deterministic_test import DeterministicTestExplanationDrafter
 from apps.exchange.ai.providers.gemini import GeminiExplanationDrafter
+from apps.exchange.ai.reader_text import explore_sentences, with_reader_text
 from apps.exchange.ai.service import ExplanationDelivery, RuntimeExplanationService
 from integrations.gemini.client import GeminiStructuredClient
 
@@ -324,7 +325,12 @@ def build_explore_explanation_packet(
         intent_question=spec.question,
         focus_instruction=focus_instruction,
         required_fact_ids=required_fact_ids,
-        facts=tuple(facts),
+        facts=tuple(
+            with_reader_text(
+                facts,
+                explore_sentences(destination.city_name or destination.country_name, context),
+            )
+        ),
         allowed_currencies=(destination.currency_code,),
         allowed_uppercase_tokens=tuple(sorted(uppercase_tokens)),
         allowed_dates=dates,
@@ -334,7 +340,7 @@ def build_explore_explanation_packet(
 
 def _fact_insight(facts: dict[str, GroundedFact], fact_id: str) -> ExplanationInsight:
     fact = facts[fact_id]
-    return ExplanationInsight(text=fact.statement, supporting_fact_ids=(fact.id,))
+    return ExplanationInsight(text=fact.text, supporting_fact_ids=(fact.id,))
 
 
 def build_explore_fallback_result(

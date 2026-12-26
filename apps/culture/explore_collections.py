@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
-from decimal import Decimal
 from enum import StrEnum
 
 from django.utils import timezone
@@ -14,17 +13,15 @@ from apps.common.counts import join_words
 from apps.common.data_text import local_text
 from apps.countries.models import CountryCurrency
 from apps.countries.travel_notice import may_be_suggested
-from apps.culture.city_profile import build_city_money_profile
 from apps.culture.currency_stories import PART_CATEGORIES, StoryPart
 from apps.culture.explore import (
     EXPLORE_DESTINATION_LIMIT,
     ExploreDestination,
+    ExploreEvidence,
     build_explore_destinations,
 )
 from apps.culture.models import CulturalProfile, StoryMoment
-from apps.culture.price_quality import MAX_PRICE_KINDS
 from apps.culture.provenance import is_valid_provenance_url
-from apps.culture.services import build_destination_context
 
 
 class ExploreCollectionKind(StrEnum):
@@ -36,13 +33,6 @@ class ExploreCollectionKind(StrEnum):
 
 
 @dataclass(frozen=True, slots=True)
-class ExploreCollectionEvidence:
-    source_name: str
-    source_url: str
-    evidence_date: date | None = None
-
-
-@dataclass(frozen=True, slots=True)
 class ExploreCollectionItem:
     """One neutral discovery item backed by explicit reviewed evidence."""
 
@@ -51,7 +41,7 @@ class ExploreCollectionItem:
     summary: str
     country_codes: tuple[str, ...]
     currency_codes: tuple[str, ...]
-    evidence: tuple[ExploreCollectionEvidence, ...]
+    evidence: tuple[ExploreEvidence, ...]
     reviewed_on: date | None = None
     city_slug: str = ""
 
@@ -85,10 +75,10 @@ def _spoken_list(names: tuple[str, ...]) -> str:
 
 
 def _dedupe_evidence(
-    values: tuple[ExploreCollectionEvidence, ...],
-) -> tuple[ExploreCollectionEvidence, ...]:
+    values: tuple[ExploreEvidence, ...],
+) -> tuple[ExploreEvidence, ...]:
     seen: set[str] = set()
-    result: list[ExploreCollectionEvidence] = []
+    result: list[ExploreEvidence] = []
     for value in values:
         if value.source_url in seen or not is_valid_provenance_url(value.source_url):
             continue
@@ -119,43 +109,24 @@ def _city_profile_items(
     for destination in destinations:
         if not destination.is_city_scope or not may_be_suggested(destination.country_code):
             continue
-        profile = build_city_money_profile(
-            country_code=destination.country_code,
-            city_slug=destination.city_slug,
-            as_of=as_of,
-        )
-        if profile is None:
-            continue
-        direct_prices = tuple(
-            price for price in profile.prices if price.city_slug == profile.city_slug
-        )
-        evidence = _dedupe_evidence(
-            tuple(
-                ExploreCollectionEvidence(
-                    source_name=price.source_name,
-                    source_url=price.source_url,
-                    evidence_date=price.observed_at,
-                )
-                for price in direct_prices
-            )
-        )
+        evidence = _dedupe_evidence(destination.city_evidence)
         if not evidence:
             continue
         reviewed_on = max(item.evidence_date for item in evidence if item.evidence_date is not None)
         items.append(
             ExploreCollectionItem(
-                key=f"city:{profile.country_code}:{profile.city_slug}",
-                title=local_name(profile.scope_label),
+                key=f"city:{destination.country_code}:{destination.city_slug}",
+                title=local_name(destination.scope_label),
                 summary=(
                     _("Everyday prices checked in this city: %(count)s, in %(currency_code)s.")
                     % {
-                        "count": profile.direct_price_count,
-                        "currency_code": profile.currency_code,
+                        "count": destination.city_price_anchor_count,
+                        "currency_code": destination.currency_code,
                     }
                 ),
-                country_codes=(profile.country_code,),
-                currency_codes=(profile.currency_code,),
-                city_slug=profile.city_slug,
+                country_codes=(destination.country_code,),
+                currency_codes=(destination.currency_code,),
+                city_slug=destination.city_slug,
                 reviewed_on=reviewed_on,
                 evidence=evidence,
             )
@@ -184,7 +155,7 @@ def _story_items(*, as_of: date, limit: int) -> tuple[ExploreCollectionItem, ...
     items: list[ExploreCollectionItem] = []
     for moment in queryset:
         evidence = tuple(
-            ExploreCollectionEvidence(
+            ExploreEvidence(
                 source_name=name,
                 source_url=url,
                 evidence_date=moment.source_published_at or moment.verified_at.date(),
@@ -260,7 +231,7 @@ def _payment_items(*, as_of: date, limit: int) -> tuple[ExploreCollectionItem, .
                 currency_codes=(link.currency.code,),
                 reviewed_on=profile.verified_at.date(),
                 evidence=(
-                    ExploreCollectionEvidence(
+                    ExploreEvidence(
                         source_name=profile.source_name,
                         source_url=profile.source_url,
                         evidence_date=profile.verified_at.date(),
@@ -297,7 +268,7 @@ def _shared_currency_items(*, as_of: date, limit: int) -> tuple[ExploreCollectio
         country_names = tuple(link.country.name for link in group)
         evidence = _dedupe_evidence(
             tuple(
-                ExploreCollectionEvidence(
+                ExploreEvidence(
                     source_name=_("%(name)s currency") % {"name": local_name(link.country.name)},
                     source_url=link.source,
                 )
@@ -322,57 +293,18 @@ def _shared_currency_items(*, as_of: date, limit: int) -> tuple[ExploreCollectio
     return tuple(items)
 
 
-def _destination_evidence(
-    destination: ExploreDestination,
-    *,
-    as_of: date,
-) -> tuple[ExploreCollectionEvidence, ...]:
-    context = build_destination_context(
-        country_code=destination.country_code,
-        city_slug=destination.city_slug,
-        converted_amount=Decimal("1"),
-        quote_currency=destination.currency_code,
-        as_of=as_of,
-        price_limit=MAX_PRICE_KINDS,
-    )
-    if context is None:
-        return ()
-
-    values: list[ExploreCollectionEvidence] = []
-    for price in context.prices:
-        if destination.is_city_scope and price.city_slug not in {"", destination.city_slug}:
-            continue
-        if not destination.is_city_scope and price.city_slug:
-            continue
-        values.append(
-            ExploreCollectionEvidence(
-                source_name=price.source_name,
-                source_url=price.source_url,
-                evidence_date=price.observed_at,
-            )
-        )
-    if context.payment is not None:
-        values.append(
-            ExploreCollectionEvidence(
-                source_name=context.payment.source_name,
-                source_url=context.payment.source_url,
-                evidence_date=context.payment.verified_at.date(),
-            )
-        )
-    return _dedupe_evidence(tuple(values))
-
-
 def _recent_destination_items(
     *,
     destinations: tuple[ExploreDestination, ...],
-    as_of: date,
     limit: int,
 ) -> tuple[ExploreCollectionItem, ...]:
     items: list[ExploreCollectionItem] = []
     for destination in destinations:
         if not may_be_suggested(destination.country_code):
             continue
-        evidence = _destination_evidence(destination, as_of=as_of)
+        evidence = _dedupe_evidence(
+            destination.city_evidence + destination.national_evidence + destination.payment_evidence
+        )
         if not evidence:
             continue
         reviewed_on = destination.latest_price_observed_at or destination.payment_verified_at
@@ -447,7 +379,6 @@ def build_explore_collections(
         ),
         ExploreCollectionKind.RECENTLY_REVIEWED_DESTINATIONS: _recent_destination_items(
             destinations=destination_rows,
-            as_of=selected_date,
             limit=item_limit,
         ),
     }

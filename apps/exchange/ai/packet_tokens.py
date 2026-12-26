@@ -30,10 +30,12 @@ def build_grounded_packet_token(
 ) -> str:
     normalized_capability = _validate_capability(capability)
     packet_payload = json.loads(packet.canonical_json())
+    for stated, fact in zip(packet_payload["facts"], packet.facts, strict=True):
+        stated["shown"] = fact.shown
     _packet_from_payload(packet_payload)
     return signing.dumps(
         {
-            "v": 1,
+            "v": 2,
             "capability": normalized_capability,
             "packet": packet_payload,
         },
@@ -58,7 +60,7 @@ def load_grounded_packet_token(
     except signing.BadSignature as exc:
         raise GroundedPacketTokenError("Grounded explanation token is invalid.") from exc
 
-    if not isinstance(payload, dict) or payload.get("v") != 1:
+    if not isinstance(payload, dict) or payload.get("v") != 2:
         raise GroundedPacketTokenError("Grounded explanation token version is unsupported.")
 
     capability = payload.get("capability")
@@ -109,14 +111,25 @@ def _packet_from_payload(value: Any) -> ExplanationPacket:
     facts: list[GroundedFact] = []
     seen_fact_ids: set[str] = set()
     for raw_fact in raw_facts:
-        if not isinstance(raw_fact, dict) or set(raw_fact) != {"id", "statement"}:
+        if not isinstance(raw_fact, dict) or set(raw_fact) != {
+            "id",
+            "statement",
+            "shown",
+        }:
             raise GroundedPacketTokenError("Grounded explanation fact structure is invalid.")
         fact_id = _bounded_text(raw_fact["id"], field="fact id", maximum=64)
         if not _FACT_ID_RE.fullmatch(fact_id) or fact_id in seen_fact_ids:
             raise GroundedPacketTokenError("Grounded explanation fact identity is invalid.")
         statement = _bounded_text(raw_fact["statement"], field="fact statement", maximum=720)
+        shown = raw_fact["shown"]
+        if shown:
+            # A no-break space inside a sum has to survive.
+            checked = _bounded_text(shown, field="fact sentence", maximum=720)
+            shown = shown if len(shown) == len(checked) else checked
+        elif shown != "":
+            raise GroundedPacketTokenError("Grounded explanation fact sentence is invalid.")
         seen_fact_ids.add(fact_id)
-        facts.append(GroundedFact(id=fact_id, statement=statement))
+        facts.append(GroundedFact(id=fact_id, statement=statement, shown=shown))
 
     required_fact_ids = _string_list(
         value["required_fact_ids"],

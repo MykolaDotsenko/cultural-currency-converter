@@ -68,6 +68,16 @@ _FORBIDDEN_RANKING_PATTERNS = (
     re.compile(r"\b(?:recommend|recommended|recommends)\s+(?:choosing\s+)?(?:this|that|the)\b"),
 )
 
+# The same limits for answers in Ukrainian. Endings change, so only beginnings are listed.
+_FORBIDDEN_UKRAINIAN = re.compile(
+    r"\b(?:тому що|через те,? що|внаслідок|спричин|призвел|призвод"
+    r"|варто (?:обмін|купи|купув|прода)|радимо|рекоменду|найкращий час|вдалий час"
+    r"|інвестиц|прибут|заробити|гарантован\w* дох"
+    r"|сильніш\w* валют|слабш\w* валют|валюта (?:зміцн|посла|ослаб)"
+    r"|дешевш\w* (?:місц|міст|країн|напрям)|найдешевш|вигідніш|найвигідніш"
+    r"|найкращ\w* (?:місц|міст|країн|напрям|варіант)|переможе)"
+)
+
 
 class ExplanationValidationError(ValueError):
     pass
@@ -199,6 +209,10 @@ def _validate_semantics(text: str, *, packet: ExplanationPacket) -> None:
     ):
         raise ExplanationValidationError(
             "Explanation adds an unsupported ranking or affordability claim."
+        )
+    if _FORBIDDEN_UKRAINIAN.search(lowered):
+        raise ExplanationValidationError(
+            "Explanation adds an unsupported cause, advice, market reading or ranking."
         )
     if "%" in text:
         raise ExplanationValidationError("Explanation introduces an unsupported percentage.")

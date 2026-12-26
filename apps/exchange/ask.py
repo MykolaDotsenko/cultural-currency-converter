@@ -1157,7 +1157,7 @@ def read_question(
             thing = SOMETHING_ELSE
     elif about is About.CASH:
         thing = service
-    elif about not in {About.PRICE, About.USUAL}:
+    elif about not in {About.PRICE, About.USUAL, About.PAST}:
         thing = ""
     if not named and not country and about in NEEDS_PLACE:
         # Yen without a place still means Japan. The euro names no country.
