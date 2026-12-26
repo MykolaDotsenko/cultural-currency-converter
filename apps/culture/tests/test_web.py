@@ -1,9 +1,7 @@
 from __future__ import annotations
 
-import re
 from datetime import UTC, date, datetime
 from decimal import Decimal
-from html import unescape
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -160,41 +158,6 @@ def test_htmx_story_returns_fragment_with_deterministic_currency_eras(client, re
     # The page speaks plainly: no labels from our own database.
     assert b"Temporal scope" not in response.content
     assert b"precision" not in response.content
-
-
-@pytest.mark.django_db
-def test_the_culture_button_of_a_country_tells_only_about_its_own_money(client, reference_data):
-    payload = {
-        "amount": "100",
-        "source_country": "FI",
-        "source_currency": "EUR",
-        "destination_country": "JP",
-        "destination_currency": "JPY",
-    }
-    with patch("apps.exchange.views.build_latest_quote_gateway", return_value=FakeGateway()):
-        body = client.post(reverse("converter"), payload, HTTP_HX_REQUEST="true").content.decode()
-    links = [
-        unescape(link)
-        for link in re.findall(r'class="qa-cultural-portal-trigger"\s+href="([^"]+)"', body)
-    ]
-    assert len(links) == 2
-    assert "source_country=FI" in links[0] and "destination" not in links[0]
-    assert "destination_country=JP" in links[1] and "source" not in links[1]
-    assert body.count('<dialog class="qa-picker-dialog qa-culture-panel"') == 1
-
-    headers = {"HTTP_HX_REQUEST": "true", "HTTP_HX_TARGET": "culture-panel-body"}
-    panel = client.get(links[0], **headers)
-    text = panel.content.decode()
-    assert panel.status_code == 200
-    assert "The euro" in text and "The yen" not in text
-    assert "data-landmark-cover" in text
-    assert reverse("country_money_profile", args=("FI",)) in text
-    assert 'id="money-culture-story-title"' not in text
-    assert "HX-Target" in panel["Vary"]
-
-    # Without scripts the same link is a page of its own.
-    page = client.get(links[0]).content.decode()
-    assert "<h1>The euro</h1>" in page
 
 
 @pytest.mark.django_db

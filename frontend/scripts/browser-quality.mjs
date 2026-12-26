@@ -755,14 +755,25 @@ async function openPlanningTool(page, kind) {
 async function assertCultureButtons(page) {
   const buttons = page.locator("[data-culture-open]");
   assert((await buttons.count()) === 2, "current-converter: a country has no Culture button");
-  // On a phone the photographs stay in sight, and the answer below opens the story.
-  if (!(await buttons.first().isVisible())) return;
+  for (const button of await buttons.all()) {
+    const box = await button.boundingBox();
+    assert(box && box.height >= 44, "current-converter: a Culture button is hidden or too small");
+  }
 
   const panel = page.locator("[data-culture-panel]");
   const told = [];
   for (const button of await buttons.all()) {
     await button.click();
-    await panel.locator(".qa-story-surface").waitFor();
+    await panel.locator(".qa-culture__stories").waitFor();
+    if (told.length === 0) {
+      const guess = panel.locator(".qa-culture__guess");
+      assert(
+        !(await guess.locator(".qa-culture__answer").isVisible()),
+        "current-converter: the price is told before the guess",
+      );
+      await guess.locator("label").first().click();
+      await guess.locator(".qa-culture__answer").waitFor();
+    }
     const box = await panel.boundingBox();
     const height = await page.evaluate(() => innerHeight);
     assert(box && box.y >= 0 && box.y < height / 2, "current-converter: Culture opened off screen");

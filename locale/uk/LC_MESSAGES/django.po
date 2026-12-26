@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cultural Currency Converter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 08:23+0000\n"
+"POT-Creation-Date: 2026-12-26 10:04+0000\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -4016,6 +4016,16 @@ msgstr "Не вдалося завершити конвертацію."
 msgid "Your selections are preserved. Try again."
 msgstr "Усе, що ви вибрали, збережено. Спробуйте ще раз."
 
+#, python-format
+msgid "%(amount)s %(code)s would pay for %(count)s."
+msgstr "На %(amount)s %(code)s вийде %(count)s."
+
+msgid "All about this money"
+msgstr "Усе про ці гроші"
+
+msgid "Prices, cities and holidays"
+msgstr "Ціни, міста і свята"
+
 msgid "Whether a sum is enough for a stay"
 msgstr "Чи вистачить суми на поїздку"
 
@@ -6188,9 +6198,6 @@ msgstr "Змінити валюту, яку маєте. Зараз: %(currency_n
 msgid "Place atmosphere"
 msgstr "Атмосфера місця"
 
-msgid "Culture"
-msgstr "Культура"
-
 msgid "Use a decimal point or comma."
 msgstr "Дробову частину можна відділити крапкою або комою."
 
@@ -7057,6 +7064,9 @@ msgctxt "in time"
 msgid "Go back"
 msgstr "У минуле"
 
+msgid "Culture"
+msgstr "Культура"
+
 msgid "Money and culture"
 msgstr "Гроші й культура"
 
@@ -7068,6 +7078,31 @@ msgstr "Історія не завантажилася."
 
 msgid "Open it as a page"
 msgstr "Відкрити окремою сторінкою"
+
+msgid ""
+"We have not checked a story about this money yet, so there is none here."
+msgstr ""
+"Ми ще не перевірили жодної історії про ці гроші, тому тут поки порожньо."
+
+msgid "This story is not available right now. Your sum is not changed."
+msgstr "Історія зараз недоступна. Ваша сума не змінилася."
+
+msgid "Photos of the country"
+msgstr "Фото країни"
+
+#, python-format
+msgid "What does it cost %(in_place)s?"
+msgstr "Скільки це коштує %(in_place)s?"
+
+msgid "What people paid with"
+msgstr "Чим тут платили"
+
+#, python-format
+msgid "What money bought in %(year)s"
+msgstr "Що купували у %(year)s році"
+
+msgid "More about this country"
+msgstr "Більше про цю країну"
 
 #, python-format
 msgid "What does this amount mean %(in_country_name)s?"
@@ -7311,11 +7346,6 @@ msgstr "Показати числа в таблиці"
 
 msgid "Stories and dates"
 msgstr "Історії та дати"
-
-msgid ""
-"We have not checked a story about this money yet, so there is none here."
-msgstr ""
-"Ми ще не перевірили жодної історії про ці гроші, тому тут поки порожньо."
 
 #, python-format
 msgid "Read about the %(name)s"
@@ -8748,6 +8778,9 @@ msgstr "Спланувати подорож сюди"
 
 msgid "Explore other places"
 msgstr "Подивитися інші місця"
+
+msgid "Places, prices to guess, how people pay and the story of the money."
+msgstr "Місця, ціни, які можна вгадати, як там платять і історія грошей."
 
 #, python-format
 msgid ""

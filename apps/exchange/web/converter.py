@@ -18,6 +18,7 @@ from django.views.decorators.http import require_http_methods
 
 from apps.accounts.preferences import home_currency_code
 from apps.countries.models import City, CountryCurrency, Currency, primary_currency_for
+from apps.culture.currency_stories import SPOKEN_NAMES
 from apps.culture.media import select_destination_media
 from apps.culture.presentation import build_destination_context_component
 from apps.culture.price_quality import MAX_PRICE_KINDS
@@ -53,6 +54,7 @@ from apps.exchange.web.by_currency import (
     without_countries,
 )
 from apps.exchange.web.common import is_history_restore, is_htmx
+from apps.exchange.web.culture_window import culture_links
 from apps.exchange.web.enough import result_enough
 from apps.exchange.web.live_rate import (
     LiveRate,
@@ -659,6 +661,8 @@ def converter_view(
             ask=not convert_requested,
             places=places,
         )
+    context["culture_links"] = culture_links(form)
+    context["culture_money"] = " ".join(SPOKEN_NAMES)
     context["amount_size"] = sum_size(str(form["amount"].value() or ""))
     if form.historical_mode:
         context["rates_since"] = first_day_text(

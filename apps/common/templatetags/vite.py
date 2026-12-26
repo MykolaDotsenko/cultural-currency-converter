@@ -221,3 +221,14 @@ def vite_asset(entry: str) -> SafeString:
         return _render_development_asset(validated_entry)
 
     return _render_production_asset(validated_entry)
+
+
+@register.simple_tag
+def vite_style_url(entry: str) -> str:
+    """The address of a page stylesheet that a script loads only when it is needed."""
+
+    validated_entry = _validate_relative_path(entry, label="Vite entry")
+    if bool(settings.VITE_DEV_SERVER_ENABLED):
+        return f"{_dev_server_origin()}/{validated_entry}"
+    manifest = _load_manifest(str(Path(settings.VITE_MANIFEST_PATH)))
+    return _static_asset_url(str(_require_chunk(manifest, validated_entry)["file"]))

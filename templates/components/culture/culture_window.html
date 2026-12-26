@@ -1,0 +1,192 @@
+{% load country_names data_text engraving i18n %}
+{# The window of the Culture button. The same words are a page of their own in a new tab. #}
+<div class="qa-culture"
+     data-culture-window
+     {% if window.theme %}data-country-theme="{{ window.theme }}"{% endif %}>
+  {% if not window.found %}
+    <p class="qa-culture__empty">
+      {% if window.currency %}
+        {% translate "We have not checked a story about this money yet, so there is none here." %}
+      {% else %}
+        {% translate "This story is not available right now. Your sum is not changed." %}
+      {% endif %}
+    </p>
+  {% else %}
+    <header class="qa-culture__top">
+      {% if window.photos %}
+        <div class="qa-culture__photos"
+             role="region"
+             tabindex="0"
+             aria-label="{% translate 'Photos of the country' %}">
+          {% for photo in window.photos %}
+            <figure>
+              <img src="{{ photo.src }}"
+                   srcset="{{ photo.srcset }}"
+                   sizes="(min-width: 40rem) 32rem, 86vw"
+                   width="960"
+                   height="720"
+                   alt="{{ photo.alt|default:photo.landmark }}"
+                   {% if not forloop.first %}loading="lazy"{% endif %}
+                   decoding="async">
+              <figcaption>
+                <span>{{ photo.landmark }}</span>
+                <a href="{{ photo.source_url }}">{{ photo.author_line }}</a>
+              </figcaption>
+            </figure>
+          {% endfor %}
+        </div>
+      {% endif %}
+      <div class="qa-culture__name">
+        {% engraving_petals window.currency.code "guide" %}
+        {% if in_panel %}
+          <h3>
+            {% if window.country_name %}
+              {{ window.country_name|local_name }}
+            {% else %}
+              {{ window.currency.name|local_name|capfirst }}
+            {% endif %}
+          </h3>
+        {% else %}
+          <h1>
+            {% if window.country_name %}
+              {{ window.country_name|local_name }}
+            {% else %}
+              {{ window.currency.name|local_name|capfirst }}
+            {% endif %}
+          </h1>
+        {% endif %}
+        <p>
+          {{ window.currency.name|local_name }} <span>{{ window.currency.code }}{% if window.currency.symbol and window.currency.symbol != window.currency.code %}&nbsp;· {{ window.currency.symbol }}{% endif %}</span>
+        </p>
+      </div>
+    </header>
+    {% if window.guess %}
+      {% with guess=window.guess %}
+        <fieldset class="qa-culture__guess">
+          <legend>
+            {% blocktranslate trimmed with in_place=guess.place|in_place %}
+              What does it cost {{ in_place }}?
+            {% endblocktranslate %}
+            <strong>{{ guess.thing }}</strong>
+          </legend>
+          <div>
+            {% for text, right in guess.options %}
+              <label {% if right %}data-right{% endif %}>
+                <input type="radio" name="culture-guess" value="{{ forloop.counter }}">
+                <span>{{ text }}</span>
+              </label>
+            {% endfor %}
+          </div>
+          <p class="qa-culture__answer" role="status">
+            <strong>{{ guess.price }}{% if guess.in_home_money %}&nbsp;≈ {{ guess.in_home_money }}{% endif %}</strong>
+            {{ guess.how_many }}
+            <a href="{{ guess.source_url }}">{{ guess.source_name }}</a>
+          </p>
+        </fieldset>
+      {% endwith %}
+    {% endif %}
+    {% if window.payment %}
+      {% with payment=window.payment %}
+        <section class="qa-culture__pay" aria-labelledby="culture-pay-title">
+          <h4 id="culture-pay-title">{% translate "How people pay" %}</h4>
+          {% if payment.summary %}<p class="qa-culture__lead">{{ payment.summary|marked_text }}</p>{% endif %}
+          <dl>
+            {% if payment.payment_customs %}
+              <div>
+                <dt>{% translate "Cards" %}</dt>
+                <dd>
+                  {{ payment.payment_customs|marked_text }}
+                </dd>
+              </div>
+            {% endif %}
+            {% if payment.cash_usage %}
+              <div>
+                <dt>{% translate "Cash" %}</dt>
+                <dd>
+                  {{ payment.cash_usage|marked_text }}
+                </dd>
+              </div>
+            {% endif %}
+            {% if payment.tipping %}
+              <div>
+                <dt>{% translate "Tipping" %}</dt>
+                <dd>
+                  {{ payment.tipping|marked_text }}
+                </dd>
+              </div>
+            {% endif %}
+          </dl>
+          <p class="qa-money-story__source">
+            <a href="{{ payment.source_url }}">{{ payment.source_name }}</a>
+          </p>
+        </section>
+      {% endwith %}
+    {% endif %}
+    {% if window.stories.stories %}
+      <section class="qa-culture__stories" aria-labelledby="culture-money-title">
+        <h4 id="culture-money-title">
+          {% blocktranslate trimmed asvar heading with name=window.stories.name|local_name %}
+            The {{ name }}
+          {% endblocktranslate %}
+          {{ heading|capfirst }}
+        </h4>
+        {% for story in window.stories.stories %}
+          <article data-story-part="{{ story.part }}">
+            {% if story.year %}<p class="qa-culture__year">{{ story.year }}</p>{% endif %}
+            <h5>{{ story.title }}</h5>
+            <p>{{ story.text }}</p>
+            {% include "components/culture/story_sources.html" with sources=story.sources checked="" %}
+          </article>
+        {% endfor %}
+      </section>
+    {% endif %}
+    {% if window.eras %}
+      <section class="qa-culture__eras" aria-labelledby="culture-eras-title">
+        <h4 id="culture-eras-title">{% translate "What people paid with" %}</h4>
+        <ol>
+          {% for era in window.eras %}
+            <li>
+              <strong>{{ era.name|local_name }}</strong>
+              <span>{{ era.first_year }}–{{ era.last_year|default:"" }}</span>
+            </li>
+          {% endfor %}
+        </ol>
+        {% if window.era_note %}
+          <p>{{ window.era_note.note|marked_text }}</p>
+          <p class="qa-money-story__source">
+            <a href="{{ window.era_note.source_url }}">{{ window.era_note.source_label }}</a>
+          </p>
+        {% endif %}
+      </section>
+    {% endif %}
+    {% if window.street %}
+      {% with street=window.street %}
+        <figure class="qa-culture__street">
+          <img src="{{ street.src }}"
+               srcset="{{ street.srcset }}"
+               sizes="(min-width: 40rem) 36rem, 100vw"
+               width="1200"
+               height="{{ street.height|default:900 }}"
+               alt=""
+               loading="lazy"
+               decoding="async">
+          <figcaption>
+            <strong aria-hidden="true">{{ street.year }}</strong>
+            <span>{{ street.landmark }}</span>
+            <a href="{{ street.source_url }}">{{ street.author_line }}</a>
+          </figcaption>
+        </figure>
+        <a class="qa-culture__then" href="{{ street.url }}">
+          {% blocktranslate trimmed with year=street.priced_year %}
+            What money bought in {{ year }}
+          {% endblocktranslate %}
+          <span aria-hidden="true">→</span>
+        </a>
+      {% endwith %}
+    {% endif %}
+    <nav class="qa-culture__links"
+         aria-label="{% translate 'More about this country' %}">
+      {% for href, label in window.links %}<a href="{{ href }}">{{ label }}</a>{% endfor %}
+    </nav>
+  {% endif %}
+</div>

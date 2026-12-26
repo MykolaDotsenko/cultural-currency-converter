@@ -1,7 +1,8 @@
-{% load i18n %}
+{% load i18n vite %}
 {# Opens over the converter from the Culture button of a country: at the side on a wide screen, from below on a phone. #}
 <dialog class="qa-picker-dialog qa-culture-panel"
         data-culture-panel
+        data-styles="{% vite_style_url 'frontend/src/styles/pages/culture.css' %}"
         aria-labelledby="culture-panel-title">
   <div class="qa-picker-dialog__panel">
     <div class="qa-picker-dialog__header">
@@ -13,7 +14,7 @@
     <p id="culture-panel-wait" role="status">{% translate "Opening the story…" %}</p>
     <p data-culture-error role="alert" hidden>
       {% translate "The story did not load." %}
-      <a href="{{ result_component.money_culture_story.href }}">{% translate "Open it as a page" %}</a>
+      <a href="{% url 'culture_window' %}">{% translate "Open it as a page" %}</a>
     </p>
     <div class="qa-culture-panel__body" id="culture-panel-body"></div>
   </div>

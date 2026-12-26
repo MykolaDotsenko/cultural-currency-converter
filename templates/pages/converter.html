@@ -42,6 +42,8 @@
       {% include "components/converter/money_studio.html" %}
     </div>
   {% endif %}
+  {# Outside the converter, so a new answer behind it does not close it. #}
+  {% include "components/culture/culture_panel.html" %}
   {{ country_scenes|json_script:"country-scene-data" }}
   <p id="conversion-announcer"
      class="qa-visually-hidden"

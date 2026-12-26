@@ -1,0 +1,19 @@
+{% load i18n %}
+{# Always on the photograph of a country, or beside the name of money chosen without one. #}
+<a class="qa-culture-button"
+   id="culture-{{ side }}"
+   href="{{ href|default:'#' }}"
+   {% if not href %}hidden{% endif %}
+   data-culture-open="{{ side }}"
+   data-culture-home="{% url 'culture_window' %}"
+   hx-get="{% url 'culture_window' %}?side={{ side }}"
+   hx-include="closest form"
+   hx-params="amount,source_country,source_currency,destination_country,destination_currency,places"
+   hx-target="#culture-panel-body"
+   hx-swap="innerHTML"
+   hx-sync="#culture-panel-body:replace"
+   hx-indicator="#culture-panel-wait"
+   aria-haspopup="dialog">
+  <span class="qa-culture-button__coin" aria-hidden="true">?</span>
+  <span class="qa-culture-button__word">{% translate "Culture" %}</span>
+</a>

@@ -366,20 +366,6 @@ def build_result_component(
         "currency_story": _currency_story(result.quote.quote_currency),
         "money_culture_story": {
             "href": f"{reverse('money_culture_story')}?{urlencode(story_params)}",
-            # Each half of the converter opens the money of its own country.
-            **{
-                f"{side}_href": (
-                    f"{reverse('money_culture_story')}?"
-                    + urlencode(
-                        {
-                            name: value
-                            for name, value in story_params.items()
-                            if name.startswith(side) or name in ("selected_date", "historical")
-                        }
-                    )
-                )
-                for side in ("source", "destination")
-            },
             "historical": historical,
         },
         "current_destination_context": (

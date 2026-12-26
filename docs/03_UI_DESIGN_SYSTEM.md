@@ -60,10 +60,10 @@ Theme profiles must not prescribe flags, famous people, brands or decorative mot
 
 The two halves of the converter input are the one place where a landmark is the point. Choosing a country or currency turns that half into the country: a full-bleed photograph of its best-known landmark, tinted with the country's own palette. This is an explicit product-owner decision (ADR-023), with fixed boundaries:
 
-- real, freely licensed photographs only, with the landmark name visible on the image and a linked photo credit directly below the converter controls;
+- real, freely licensed photographs only, with the landmark named and credited directly below the converter controls. The name stands on the image too, except on a phone, where the Culture button takes that place and only a street of another year keeps its words;
 - country, currency and every control sit on an opaque plate, so contrast never depends on the photograph;
 - no flags, costumes, souvenirs, country-specific fonts or generated imagery;
-- halves sit side by side on every screen, phones included, so the home country is always on the left; on a phone the plates hold the choice and the sum, so the photographs stay in sight after a conversion too, and the culture story opens from the answer below; on a wider screen each plate has a Culture button that opens the story of its own money in a panel at the side (a sheet from below on a narrow screen), so the converter stays where it was; the photo fades in only when motion is allowed;
+- halves sit side by side on every screen, phones included, so the home country is always on the left; on a phone the plates hold the choice and the sum, so the photographs stay in sight after a conversion too; a Culture button with a gold coin stands on each photograph from the first moment, on every screen, and opens the window of that country at the side (a sheet from below on a narrow screen), so the converter stays where it was (ADR-054); the photo fades in only when motion is allowed;
 - a country without a photograph keeps the plain atmosphere treatment, never a placeholder;
 - the scene is server-rendered, so it works without JavaScript, and it never supports a factual or financial claim.
 

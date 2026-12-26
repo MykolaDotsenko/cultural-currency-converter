@@ -863,6 +863,23 @@ The free server sleeps when nobody visits and starts again with the next person.
 
 **Revisit when:** the site moves to a server that does not sleep.
 
+## ADR-054 — The Culture button is always there and opens a window of its own
+
+**Status:** active; amends ADR-023
+
+The button appeared only after a full answer and never on a phone, so after the new first screen people could not find it. What it opened was a text about money, the same as under the answer.
+
+**Decision:**
+
+- A coin with a question mark stands on both photographs from the first moment, on every screen. In the mode with currencies alone it lies on the note, and only for money whose story we have checked.
+- It opens `/culture/`: photographs to leaf through, one price to guess in the reader's own money, how people pay, the stories of the money, what people paid with before, and a street of another year with the way to its prices.
+- Everything in it was already in the application, with its source beside it. The window asks no outside service: the guess uses the last rate kept here, and without one there is no guess.
+- A price that differs by more than half from place to place is not guessed. The two wrong answers are 0.4 and 2.5 times the right one, so nobody loses by a cent.
+- The guess is plain HTML and works without a script. The same address in a new tab is a page of its own, closed to search engines, because the country guide says the same at more length.
+- The styles come with the first person who opens the window, so the first screen does not grow.
+
+**Rejected:** the window as another country guide. It would be long, and the guide is one link away.
+
 ## Adding/changing a decision
 
 Create or update an ADR when a change affects a durable project-wide choice.

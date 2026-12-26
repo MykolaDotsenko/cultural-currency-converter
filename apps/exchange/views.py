@@ -17,6 +17,7 @@ from apps.exchange.web.contextual_explanation import (
     comparison_explanation_view,
 )
 from apps.exchange.web.converter import converter_view
+from apps.exchange.web.culture_window import culture_window_view
 from apps.exchange.web.destination import destination_mode_view
 from apps.exchange.web.enough import enough_picture_view, enough_view
 from apps.exchange.web.explanation import conversion_explanation_view
@@ -72,6 +73,10 @@ def converter(request: HttpRequest) -> HttpResponse:
 
 def live_rate(request: HttpRequest) -> HttpResponse:
     return live_rate_view(request, build_gateway=build_latest_quote_gateway)
+
+
+def culture_window(request: HttpRequest) -> HttpResponse:
+    return culture_window_view(request, build_gateway=build_latest_quote_gateway)
 
 
 def past_year(request: HttpRequest) -> HttpResponse:
