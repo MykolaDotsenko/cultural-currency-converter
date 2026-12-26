@@ -42,3 +42,14 @@ def test_production_revision_watch_is_read_only_and_never_runs_on_pr_heads():
     assert "exit 1" in workflow
     assert "sleep 20" in workflow
     assert "https://cultural-currency-converter-mykola.onrender.com/health/revision/" in workflow
+
+
+def test_postgres_jobs_run_every_test_in_parts_and_keep_a_failure():
+    script = (_WORKFLOWS.parents[1] / "scripts" / "ci_tests_in_parts.sh").read_text()
+
+    for name in ("django-tests.yml", "required-merge-quality.yml"):
+        assert "sh scripts/ci_tests_in_parts.sh\n" in (_WORKFLOWS / name).read_text()
+    # The same roots as pytest itself, and one failed part fails the whole job.
+    assert "find apps config integrations" in script
+    assert 'wait "$process" || failed=1' in script
+    assert 'exit "$failed"' in script
