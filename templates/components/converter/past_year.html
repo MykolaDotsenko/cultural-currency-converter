@@ -51,7 +51,6 @@
   {% if past.figures %}{{ past.figures|json_script:"past-figures" }}{% endif %}
 </div>
 {# A place chosen while the past is open brings the mark of its money as well. #}
-{% if codes %}
-  {% include "components/converter/plate_mark.html" with swap_in=True side="source" code=codes.0 %}
-  {% include "components/converter/plate_mark.html" with swap_in=True side="destination" code=codes.1 %}
-{% endif %}
+{% for side, code in marks.items %}
+  {% include "components/converter/plate_mark.html" with swap_in=True %}
+{% endfor %}

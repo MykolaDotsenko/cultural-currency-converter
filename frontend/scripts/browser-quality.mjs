@@ -4511,6 +4511,23 @@ async function assertPlatesWaitForScripts() {
       ready.length === 2 && ready.every((height, side) => Math.abs(height - waiting[side]) <= 1),
       `current-converter/waiting: the plates jump from ${waiting} to ${ready}`,
     );
+    // They change places in one step: a frame between the two would show both.
+    const between = await page.evaluate(() => {
+      const change = document
+        .getAnimations()
+        .filter(({ animationName }) => ["qa-lists", "qa-no-button"].includes(animationName));
+      const seen = (part) => getComputedStyle(document.querySelector(part)).visibility;
+      const both = [3999, 4000, 4000.5, 4001].filter((time) => {
+        for (const animation of change) animation.currentTime = time;
+        return seen("#id_source_country") === seen("#source-picker-trigger");
+      });
+      for (const animation of change) animation.currentTime = 0;
+      return change.length === 4 ? both : ["no change to look at"];
+    });
+    assert(
+      between.length === 0,
+      `current-converter/waiting: the lists and the button are both there at ${between} ms`,
+    );
     await page.locator("#id_source_country").waitFor({ state: "visible", timeout: 8000 });
     assert(
       !(await page.locator("#source-picker-trigger").isVisible()),
@@ -4707,6 +4724,14 @@ async function assertLiveRate() {
       "current-converter/live: the old money or the old street stayed",
     );
 
+    await page.waitForTimeout(400);
+    await page.evaluate(() => {
+      window.__qaPressed = [];
+      document.addEventListener("animationstart", ({ target }) => {
+        const mark = target.closest(".qa-plate-mark");
+        if (mark) window.__qaPressed.push(mark.id);
+      });
+    });
     // Two quick taps are two choices, so Today can be tapped in every frame after the past: nothing
     // may cover it, not even for the length of a transition.
     const covered = await page.evaluate(async () => {
@@ -4725,20 +4750,25 @@ async function assertLiveRate() {
     assert(covered === 0, `current-converter/live: Today took no taps for ${covered} frames`);
     await figure("3490", "today did not come back after two quick taps");
 
-    // With the full answer open every sum brings a new panel. The same money is not pressed again.
+    // The euro came back after the markka and the yen was there all the time.
+    await page.waitForTimeout(400);
+    assert(
+      await page.evaluate(() => !window.__qaPressed.includes("plate-mark-destination")),
+      "current-converter/live: the mark of money that stayed was pressed again",
+    );
+    await page.evaluate(() => {
+      window.__qaPressed = [];
+    });
+
+    // The full answer and every sum after it bring a new panel. The same money is not pressed again.
     await page.locator(".qa-workspace__action button").click();
     await page.locator(".qa-note-plate").first().waitFor();
-    await page.evaluate(() => {
-      document.addEventListener("animationstart", ({ target, animationName }) => {
-        if (target.closest(".qa-plate-mark")) document.body.dataset.pressed = animationName;
-      });
-    });
     await sum.fill("200");
     await figure("34900", "the full answer did not follow the sum");
     await page.waitForTimeout(400);
     assert(
-      (await page.evaluate(() => document.body.dataset.pressed)) === undefined,
-      "current-converter/live: a new sum pressed the marks of the same money again",
+      (await page.evaluate(() => window.__qaPressed.length)) === 0,
+      "current-converter/live: a new panel pressed the marks of the same money again",
     );
     await page.goto(`${BASE_URL}/`, { waitUntil: "networkidle" });
 
