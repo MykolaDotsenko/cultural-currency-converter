@@ -108,8 +108,8 @@ def test_shopping_api_reuses_canonical_domain_and_exposes_decimal_source_truth(
     }
     assert data["purchaseTotal"] == "130.00"
     assert data["referenceHomeCost"] == "117.00"
-    assert data["estimatedHomeCost"] == "119.92"
-    assert data["fxMarkupCost"] == "2.92"
+    assert data["estimatedHomeCost"] == "119.93"
+    assert data["fxMarkupCost"] == "2.93"
     assert set(data["unknownCosts"]) == {
         "duties not explicitly entered",
         "taxes not explicitly entered",
@@ -145,8 +145,8 @@ def test_shopping_api_matches_existing_web_shopping_costs(client, shopping_refer
         api = _post(client, _payload())
 
     assert web.status_code == api.status_code == 200
-    assert b"119.92" in web.content
-    assert api.json()["data"]["estimatedHomeCost"] == "119.92"
+    assert b"119.93" in web.content
+    assert api.json()["data"]["estimatedHomeCost"] == "119.93"
     assert len(gateway.calls) == 2
 
 

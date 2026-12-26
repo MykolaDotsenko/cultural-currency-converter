@@ -427,7 +427,13 @@ def build_destination_context(
     price_limit: int = 3,
     city_slug: str = "",
     holiday_days: int = 30,
+    wider_facts: bool = True,
 ) -> DestinationContext | None:
+    """Everything checked about one place.
+
+    A list of many places leaves out the economy and the holidays with ``wider_facts=False``.
+    """
+
     if not country_code:
         return None
     if not 1 <= price_limit <= MAX_PRICE_KINDS:
@@ -492,13 +498,19 @@ def build_destination_context(
         as_of=selected_date,
         payment=payment,
         prices=prices,
-        economic=build_economic_context(country=country, as_of=selected_date),
-        calendar=build_calendar_context(
-            country=country,
-            as_of=selected_date,
-            window_days=holiday_days,
-            limit=3 if holiday_days <= 30 else 6,
-            region=holiday_region(country.iso2, city.slug) if city is not None else "",
+        economic=(
+            build_economic_context(country=country, as_of=selected_date) if wider_facts else None
+        ),
+        calendar=(
+            build_calendar_context(
+                country=country,
+                as_of=selected_date,
+                window_days=holiday_days,
+                limit=3 if holiday_days <= 30 else 6,
+                region=holiday_region(country.iso2, city.slug) if city is not None else "",
+            )
+            if wider_facts
+            else None
         ),
         city_slug=city.slug if city is not None else "",
         city_name=city.name if city is not None else "",

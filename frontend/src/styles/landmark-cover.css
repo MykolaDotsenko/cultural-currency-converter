@@ -456,31 +456,6 @@
   }
 }
 
-.qa-place-guide .qa-context-facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
-  gap: var(--qa-space-4);
-  margin-block: var(--qa-space-5);
-}
-
-.qa-place-guide .qa-context-facts > div {
-  padding: var(--qa-space-4) var(--qa-space-5);
-  border: 1px solid var(--qa-hairline);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-}
-
-.qa-place-guide .qa-context-facts dt {
-  margin-block-end: var(--qa-space-1);
-  font-weight: 680;
-}
-
-.qa-place-guide .qa-context-facts dd {
-  margin: 0;
-  color: var(--color-muted);
-  line-height: 1.55;
-}
-
 .qa-shell__main:has(> .qa-place-hero) {
   padding-block-start: clamp(1.25rem, 2.5vw, 2rem);
 }
@@ -526,26 +501,6 @@
 .qa-place-hero .qa-saved-row__actions {
   align-items: center;
   justify-content: flex-start;
-}
-
-.qa-guide-map .qa-guide-map__links {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-}
-
-.qa-guide-map .qa-guide-map__link {
-  min-height: 0;
-}
-
-/* The next section draws its own line, so the map does not add a second one. */
-.qa-shell .qa-guide-map {
-  border-block-end: 0;
-  margin-block-end: 0;
-}
-
-@media (max-width: 40rem) {
-  .qa-guide-map .qa-guide-map__link:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
 }
 
 @media (max-width: 40rem) {

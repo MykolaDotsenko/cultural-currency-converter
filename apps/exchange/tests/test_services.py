@@ -31,7 +31,7 @@ def test_same_currency_fast_path_uses_exact_one_without_provider():
     )
 
     assert result.quote.rate == Decimal("1")
-    assert result.output_amount == Decimal("12.34")
+    assert result.output_amount == Decimal("12.35")
     assert result.stale is False
 
 
@@ -81,7 +81,7 @@ def test_historical_same_currency_preserves_requested_and_effective_date_without
     assert result.quote.historical is True
     assert result.quote.requested_date == requested
     assert result.quote.effective_date == requested
-    assert result.output_amount == Decimal("12.34")
+    assert result.output_amount == Decimal("12.35")
 
 
 def test_historical_same_currency_accepts_local_today_ahead_of_utc_date():

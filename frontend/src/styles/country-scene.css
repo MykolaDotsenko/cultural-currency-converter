@@ -795,6 +795,12 @@
   [data-by-currency] .qa-workspace__pair {
     column-gap: 4.5rem;
   }
+
+  /* The round sums reach past the button beside the rate and stand under the two notes. */
+  .qa-round-sums {
+    inline-size: calc(100cqi - 2 * var(--stage-pad) - 2px);
+    column-gap: 4.5rem;
+  }
 }
 
 @keyframes qa-coin {

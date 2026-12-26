@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
@@ -15,12 +16,22 @@ from apps.culture.provenance import is_valid_provenance_url
 from apps.culture.services import (
     PRICE_CONTEXT_MAX_AGE,
     DestinationContext,
+    TypicalPriceContext,
     build_destination_context,
 )
 
 # Every reviewed scope must stay reachable. Keep this above the curated country/city count:
 # a lower cap silently drops the last countries of the alphabet.
 EXPLORE_DESTINATION_LIMIT = 120
+
+
+@dataclass(frozen=True, slots=True)
+class ExploreEvidence:
+    """One source behind a place, kept so that later sections need not read it again."""
+
+    source_name: str
+    source_url: str
+    evidence_date: date | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,6 +48,9 @@ class ExploreDestination:
     payment_available: bool = False
     latest_price_observed_at: date | None = None
     payment_verified_at: date | None = None
+    city_evidence: tuple[ExploreEvidence, ...] = ()
+    national_evidence: tuple[ExploreEvidence, ...] = ()
+    payment_evidence: tuple[ExploreEvidence, ...] = ()
 
     @property
     def scope_label(self) -> str:
@@ -47,6 +61,12 @@ class ExploreDestination:
     @property
     def is_city_scope(self) -> bool:
         return bool(self.city_slug)
+
+
+def _price_evidence(prices: Iterable[TypicalPriceContext]) -> tuple[ExploreEvidence, ...]:
+    return tuple(
+        ExploreEvidence(price.source_name, price.source_url, price.observed_at) for price in prices
+    )
 
 
 def _summary_from_context(
@@ -93,6 +113,17 @@ def _summary_from_context(
         payment_available=context.payment is not None,
         latest_price_observed_at=latest_price_observed_at,
         payment_verified_at=payment_verified_at,
+        city_evidence=_price_evidence(city_prices),
+        national_evidence=_price_evidence(national_prices),
+        payment_evidence=(
+            (
+                ExploreEvidence(
+                    context.payment.source_name, context.payment.source_url, payment_verified_at
+                ),
+            )
+            if context.payment is not None
+            else ()
+        ),
     )
 
 
@@ -229,6 +260,7 @@ def build_explore_destinations(
             quote_currency=link.currency.code,
             as_of=selected_date,
             price_limit=MAX_PRICE_KINDS,
+            wider_facts=False,
         )
         if context is None:
             continue

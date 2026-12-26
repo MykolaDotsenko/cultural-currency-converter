@@ -15,13 +15,21 @@ from apps.culture.daily_riddle_presentation import riddle_question
 from apps.culture.forms import TimeMachineForm
 from apps.culture.link_pictures import landmark_picture_url
 from apps.culture.money_history import MONEY_COUNTRIES
-from apps.culture.time_machine import MAX_GUESS, build_trip, sample_amount, year_range
+from apps.culture.past_thing import PastThing
+from apps.culture.time_machine import (
+    DIRECTION_THEN,
+    MAX_GUESS,
+    build_trip,
+    sample_amount,
+    year_range,
+)
 from apps.culture.time_machine_presentation import (
     build_trip_component,
     featured_stop_components,
     friend_question_component,
     trip_url,
 )
+from apps.exchange.past_things import find_past_thing
 from apps.measurement.counting import note
 from apps.measurement.models import Event
 
@@ -35,7 +43,9 @@ def time_machine(request: HttpRequest) -> HttpResponse:
 
     context: dict[str, Any] = {}
     if "country" in request.GET:
-        form = TimeMachineForm(_with_usual_sum(request.GET))
+        thing = find_past_thing(request.GET)
+        own_sum = "amount" in request.GET
+        form = TimeMachineForm(_with_usual_sum(request.GET, thing))
         if form.is_valid():
             data = form.cleaned_data
             trip = build_trip(
@@ -51,7 +61,11 @@ def time_machine(request: HttpRequest) -> HttpResponse:
             else:
                 note(request, Event.THEN_AND_NOW)
                 context["trip"] = build_trip_component(
-                    trip, to=data["to"], guess=_guess(request.GET.get("guess", ""))
+                    trip,
+                    to=data["to"],
+                    guess=_guess(request.GET.get("guess", "")),
+                    thing=thing,
+                    own_sum=own_sum,
                 )
     else:
         day = timezone.localdate()
@@ -73,8 +87,11 @@ def time_machine(request: HttpRequest) -> HttpResponse:
     return render(request, "pages/time_machine.html", context | {"form": form}, status=status)
 
 
-def _with_usual_sum(query: QueryDict) -> QueryDict:
-    """A country and a year are enough to travel: the sum is then a usual one of that year."""
+def _with_usual_sum(query: QueryDict, thing: PastThing | None) -> QueryDict:
+    """A country and a year are enough to travel: the sum is then a usual one of that year.
+
+    With a thing it is what that thing cost, then or today.
+    """
 
     country = MONEY_COUNTRIES.get(query.get("country", ""))
     year = query.get("year", "")
@@ -84,7 +101,9 @@ def _with_usual_sum(query: QueryDict) -> QueryDict:
     if not first <= int(year) <= last:
         return query
     filled = query.copy()
-    filled["amount"] = f"{sample_amount(country, int(year)):f}"
+    priced = thing.sum_for(country.iso2, int(year)) if thing else None
+    amount, direction = priced or (sample_amount(country, int(year)), DIRECTION_THEN)
+    filled["amount"], filled["direction"] = f"{amount:f}", direction
     return filled
 
 

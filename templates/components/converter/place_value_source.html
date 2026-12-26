@@ -1,0 +1,8 @@
+{% load country_names i18n %}
+<p>
+  {{ place|local_name }}: {{ price.label }}{% if price.detail %} · {{ price.detail }}{% endif %} ·
+  {% blocktranslate trimmed with observed=price.observed confidence=price.confidence %}
+    {{ observed }} · {{ confidence }} confidence ·
+  {% endblocktranslate %}
+  <a href="{{ price.source_url }}">{{ price.source_name }}</a>
+</p>

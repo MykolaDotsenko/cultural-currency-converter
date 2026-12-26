@@ -53,6 +53,15 @@
   text-decoration: none;
 }
 
+.qa-price-list__evidence > summary {
+  inline-size: fit-content;
+  padding-block: 0.8rem;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
 .qa-price-list__sources {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

@@ -90,3 +90,14 @@ def test_a_price_can_answer_how_many_the_amount_covers():
     assert group["prices"][0]["equivalent"] == "About zero"
     assert "About zero" in html
     assert "140\u2013350 TRY" in " ".join(html.split())
+
+
+def test_a_group_says_in_which_months_its_prices_were_seen():
+    (same,) = build_price_groups([_price(), _price(observed_at=date(2026, 12, 1))])
+    (several,) = build_price_groups([_price(), _price(observed_at=date(2026, 7, 1))])
+
+    assert same["seen"] == "Dec 2026" or same["seen"] == "December 2026"
+    assert "2026 \u2013 " in several["seen"]
+    html = render_to_string("components/culture/price_list.html", {"groups": [several]})
+    assert "<summary>" in html
+    assert "https://example.com/istanbul" in html

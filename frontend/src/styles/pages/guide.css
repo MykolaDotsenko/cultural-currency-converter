@@ -18,8 +18,6 @@
 
 .qa-country-gallery__grid {
   display: grid;
-  /* Two by two on a phone, so practical advice stays near; one column once text is enlarged. */
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.25rem), 1fr));
   gap: var(--qa-space-6) var(--qa-space-4);
   margin: 0;
   padding: 0;
@@ -92,7 +90,7 @@
 }
 
 /* In two columns a fifth picture takes the whole last row. */
-@media (max-width: 28rem), (min-width: 40rem) and (max-width: 63.99rem) {
+@media (min-width: 40rem) and (max-width: 63.99rem) {
   .qa-country-gallery__grid > li:last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
@@ -144,9 +142,9 @@
 /* Compact, evidence-first table of contents for long reviewed place guides.
    Links target existing visible headings; no new data/model/provider work. */
 .qa-shell .qa-guide-map {
-  margin-block: clamp(1.75rem, 4vw, 3rem);
+  margin-block: clamp(1.75rem, 4vw, 3rem) 0;
   padding-block: var(--qa-space-6);
-  border-block: 1px solid var(--qa-hairline);
+  border-block-start: 1px solid var(--qa-hairline);
 }
 
 .qa-shell .qa-guide-map__heading {
@@ -171,13 +169,12 @@
 
 .qa-shell .qa-guide-map__links {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
   gap: var(--qa-space-3);
 }
 
 .qa-shell .qa-guide-map__link {
   min-width: 0;
-  min-height: 8.25rem;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -224,25 +221,100 @@
   scroll-margin-block-start: var(--qa-space-6);
 }
 
-@media (max-width: 75rem) {
-  .qa-shell .qa-guide-map__links {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+.qa-place-guide .qa-context-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: var(--qa-space-4);
+  margin-block: var(--qa-space-5);
 }
 
-@media (max-width: 46rem) {
-  .qa-shell .qa-guide-map__links {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.qa-place-guide .qa-context-facts > div {
+  padding: var(--qa-space-4) var(--qa-space-5);
+  border: 1px solid var(--qa-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
 }
 
-@media (max-width: 26rem) {
+.qa-place-guide .qa-context-facts dt {
+  margin-block-end: var(--qa-space-1);
+  font-weight: 680;
+}
+
+.qa-place-guide .qa-context-facts dd {
+  margin: 0;
+  color: var(--color-muted);
+  line-height: 1.55;
+}
+
+/* On a phone the map is a short list of names, the facts are plain lines and the pictures lie in
+   one row to leaf through, so the page is read and not only scrolled. */
+@media (max-width: 40rem) {
+  .qa-shell .qa-guide-map__heading {
+    margin-block-end: var(--qa-space-3);
+  }
+
+  .qa-shell .qa-guide-map__heading > p:last-child,
+  .qa-shell .qa-guide-map__status:not([data-missing]),
+  .qa-shell .qa-guide-map__arrow {
+    display: none;
+  }
+
   .qa-shell .qa-guide-map__links {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+    gap: var(--qa-space-2);
   }
 
   .qa-shell .qa-guide-map__link {
-    min-height: 0;
+    justify-content: center;
+    min-block-size: 2.75rem;
+    padding: var(--qa-space-2) var(--qa-space-3);
+  }
+
+  .qa-guide-map .qa-guide-map__link:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .qa-place-guide .qa-context-facts {
+    gap: 0;
+  }
+
+  .qa-place-guide .qa-context-facts > div {
+    padding: var(--qa-space-3) 0;
+    border-width: 1px 0 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  .qa-country-gallery {
+    margin-block: 0 var(--qa-space-7);
+  }
+
+  .qa-shell .qa-place-guide {
+    gap: var(--qa-space-8);
+  }
+
+  .qa-place-guide .qa-city-profile__next-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: var(--qa-space-2) var(--qa-space-3);
+  }
+
+  .qa-place-guide .qa-city-profile__next-actions > .qa-secondary-button {
+    padding-inline: var(--qa-space-2);
+    text-align: center;
+  }
+
+  .qa-country-gallery__grid {
+    display: flex;
+    overflow: auto hidden;
+    gap: 0.75rem;
+    padding: 0.25rem;
+    scroll-snap-type: x proximity;
+  }
+
+  .qa-country-gallery__grid > li {
+    flex: 0 0 min(17rem, 78%);
+    scroll-snap-align: start;
   }
 }
 

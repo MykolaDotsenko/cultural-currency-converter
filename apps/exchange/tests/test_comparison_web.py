@@ -322,14 +322,14 @@ def test_comparison_post_uses_two_trusted_conversions_and_preserves_scope(
     assert results.count(b"data-landmark-cover") == 2
     # The same photograph of Tokyo that the form showed, not another one from Japan.
     assert b"jp-shibuya-crossing" in results
-    assert b"5900.00" in body
+    assert b"5900 NOK" in body
     assert body.count(b"ECB") >= 2
     assert b"Tokyo price source" in body
     assert b"Norway price source" in body
     assert b"What all of it would buy" in body
     # 87 250 JPY over 500-700 JPY, and 5900 NOK over 45-65 NOK.
-    assert "About 124–174".encode() in body
-    assert "About 90–131".encode() in body
+    assert "About 124\u2060–\u2060174".encode() in body
+    assert "About 90\u2060–\u2060131".encode() in body
     assert body.count(b"qa-note-plate") == 2
     assert b"No winner is calculated." in body
     assert b"purchasing-power-parity" in body
@@ -479,11 +479,11 @@ def test_comparison_ai_builtin_fallback_never_requests_another_fx_quote(
 
     assert response.status_code == 200
     assert b"Built-in explanation" in response.content
-    assert b"500 EUR" in response.content
+    assert "500\u00a0EUR" in response.content.decode()
     assert b"Tokyo, Japan" in response.content
     assert b"Norway" in response.content
     assert b"Live AI is unavailable" in response.content
-    assert b"no winner" in response.content.lower()
+    assert b"We do not pick a winner" in response.content
     fx_factory.assert_not_called()
 
 
@@ -697,10 +697,10 @@ def test_country_without_national_prices_offers_its_city_instead_of_a_zero_baske
     body = response.content.decode()
     right = response.context["comparison"]["right"]
     assert right["budget"]["lines"] == ()
-    assert "0.00–0.00" not in body
+    assert "0–0" not in body
     # A price shown at the top of the page is never called missing further down.
     rows = {row["label"]: row for row in right["budget"]["rows"]}
-    assert rows["Transit"]["amount"] == "80.00\u2013120.00"
+    assert rows["Transit"]["amount"] == "80\u2013120"
     assert rows["Transit"]["note"] == "Oslo only"
     assert "A price from Oslo is not a price for the whole country" in body
     assert "not checked yet </dd>" not in " ".join(body.split())

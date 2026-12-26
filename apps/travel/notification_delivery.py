@@ -4,7 +4,7 @@ import logging
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import date, datetime
-from decimal import ROUND_HALF_EVEN, Decimal, InvalidOperation, localcontext
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation, localcontext
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from django.db import transaction
@@ -120,7 +120,7 @@ def _format_amount(value: Decimal, minor_units: int) -> str:
     quantum = Decimal(1).scaleb(-minor_units)
     with localcontext() as context:
         context.prec = max(64, len(value.as_tuple().digits) + minor_units + 8)
-        rounded = value.quantize(quantum, rounding=ROUND_HALF_EVEN)
+        rounded = value.quantize(quantum, rounding=ROUND_HALF_UP)
     return format(rounded, f".{minor_units}f") if minor_units else format(rounded, "f")
 
 
@@ -258,7 +258,7 @@ def _rate_alert_candidate(
     try:
         percent = ((probe.rate - initial.rate) / initial.rate * Decimal("100")).quantize(
             Decimal("0.1"),
-            rounding=ROUND_HALF_EVEN,
+            rounding=ROUND_HALF_UP,
         )
     except InvalidOperation:
         return None

@@ -15,6 +15,7 @@ from apps.exchange.ai.contextual import (
     BUDGET_AI_CAPABILITY,
     COMPARISON_AI_CAPABILITY,
     ContextualExplanationError,
+    contextual_intent_label,
     explain_contextual_packet,
 )
 from apps.exchange.ai.packet_tokens import (
@@ -127,7 +128,7 @@ def _contextual_explanation_view(
             explanation = {
                 "result": delivery.result,
                 "cache_status": delivery.cache_status,
-                "question": packet.intent_question,
+                "question": contextual_intent_label(packet),
                 "surface_label": surface_label,
                 "facts_used": tuple(
                     fact for fact in packet.facts if fact.id in supporting_fact_ids

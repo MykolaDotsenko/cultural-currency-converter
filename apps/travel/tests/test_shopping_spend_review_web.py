@@ -87,7 +87,7 @@ def test_shopping_review_needs_separate_spend_confirmation(client, matching_shop
     assert gateway.calls == [("USD", "EUR")]
     assert b"USA autumn trip" in estimate.content
     assert b"data-shopping-trip-handoff" in estimate.content
-    assert b"130.00 USD" in estimate.content
+    assert b"130 USD" in estimate.content
     assert b"Review in this trip" in estimate.content
     assert "no-store" in estimate["Cache-Control"]
     token = _trip_token(estimate)

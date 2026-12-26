@@ -68,7 +68,7 @@ def test_bilateral_lens_preserves_independent_amounts_and_sourced_prices(
     assert 'data-value-side="destination"' in html
     assert "Finland coffee" in html
     assert "Japan coffee" in html
-    assert "5.00 EUR typical" in html
+    assert "5 EUR typical" in html
     assert "500 JPY typical" in html
     assert "About 20" in html
     assert "About 34" in html
@@ -196,10 +196,13 @@ def test_same_kind_of_purchase_shares_a_row_and_each_price_appears_once(client, 
     html = response.content.decode()
     section = html.split("data-conversion-place-value")[1].split("</section>")[0]
     coffee, ticket = section.split("<li>")[1:3]
-    assert "Finland coffee" in coffee and "Japan coffee" in coffee
-    assert "Japan ticket" in ticket
+    assert "5 EUR typical" in coffee and "500 JPY typical" in coffee
+    assert "200 JPY typical" in ticket
     assert "No reviewed price for Finland yet." in ticket
-    assert section.count("Japan coffee") == 1
+    # What was counted and who recorded it stand once, under the counts.
+    evidence = section.split("<summary>")[1]
+    for name in ("Finland coffee", "Japan coffee", "Japan ticket"):
+        assert section.count(name) == evidence.count(name) == 1
     assert "At a glance" not in html
 
 

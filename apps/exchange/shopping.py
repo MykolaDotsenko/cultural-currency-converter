@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from decimal import ROUND_HALF_EVEN, Decimal, InvalidOperation, localcontext
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation, localcontext
 
 from django.utils.translation import gettext as _
 
@@ -157,15 +157,15 @@ def shopping_home_costs(
     try:
         with localcontext() as context:
             context.prec = 64
-            reference = reference_home_cost.quantize(quantum, rounding=ROUND_HALF_EVEN)
+            reference = reference_home_cost.quantize(quantum, rounding=ROUND_HALF_UP)
             multiplier = Decimal("1") + (fx_markup_percent / Decimal("100"))
             estimated = (reference * multiplier).quantize(
                 quantum,
-                rounding=ROUND_HALF_EVEN,
+                rounding=ROUND_HALF_UP,
             )
             markup_cost = (estimated - reference).quantize(
                 quantum,
-                rounding=ROUND_HALF_EVEN,
+                rounding=ROUND_HALF_UP,
             )
     except InvalidOperation as exc:
         raise ShoppingCalculationError(

@@ -4,7 +4,7 @@ import logging
 from collections.abc import Callable
 from dataclasses import replace
 from datetime import UTC, date, datetime
-from decimal import ROUND_HALF_EVEN, Decimal, InvalidOperation
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 from django.utils.translation import gettext as _
 
@@ -240,7 +240,7 @@ def compare_historical_to_latest(
     try:
         percent = (
             (latest.quote.rate - historical.quote.rate) / historical.quote.rate * Decimal("100")
-        ).quantize(Decimal("0.1"), rounding=ROUND_HALF_EVEN)
+        ).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
     except InvalidOperation as exc:
         raise ConversionRepresentationError(
             "Then & now rate difference cannot be represented at display precision."

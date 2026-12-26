@@ -4,7 +4,14 @@ from decimal import Decimal
 
 import pytest
 
-from apps.common.number_text import group_thousands, lost_in_rounding, plain_amount, shorten_rate
+from apps.common.number_text import (
+    group_thousands,
+    lost_in_rounding,
+    money_range_text,
+    money_text,
+    plain_amount,
+    shorten_rate,
+)
 
 
 @pytest.mark.parametrize(
@@ -69,3 +76,25 @@ def test_a_stored_amount_drops_the_zeros_of_its_column(stored, text):
 )
 def test_a_sum_that_rounds_to_nothing_names_the_smallest_coin(given, result, text):
     assert lost_in_rounding(Decimal(given), Decimal(result)) == text
+
+
+@pytest.mark.parametrize(
+    ("value", "minor_units", "shown"),
+    [
+        ("500", 2, "500"),
+        ("108.4", 2, "108.40"),
+        ("0.125", 2, "0.13"),
+        ("99.996", 2, "100"),
+        ("174.5", 0, "175"),
+        ("17450", 0, "17\u00a0450"),
+    ],
+)
+def test_a_sum_shows_coins_only_when_it_has_them(value, minor_units, shown):
+    assert money_text(Decimal(value), minor_units=minor_units) == shown
+
+
+def test_both_ends_of_a_range_are_written_alike():
+    assert money_range_text(Decimal("9.5"), Decimal(12), minor_units=2) == "9.50\u201312.00"
+    assert money_range_text(Decimal(140), Decimal(350), minor_units=2) == "140\u2013350"
+    assert money_range_text(Decimal(80), Decimal(80), minor_units=2) == "80"
+    assert money_range_text(Decimal(80), None, minor_units=2) == "80"

@@ -11,7 +11,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from apps.accounts.forms import PaymentFeeProfileNameForm
-from apps.common.number_text import group_thousands
+from apps.common.number_text import money_text
 from apps.common.rate_sources import rate_sources_text
 from apps.countries.models import Currency
 from apps.exchange.budget_snapshot import (
@@ -40,10 +40,6 @@ from apps.exchange.trusted_snapshot import (
 from apps.exchange.web.common import is_htmx
 
 logger = logging.getLogger("cultural_currency.exchange")
-
-
-def _money_text(value, *, minor_units: int) -> str:
-    return group_thousands(f"{value:.{minor_units}f}")
 
 
 def _matching_budget_context(
@@ -312,33 +308,33 @@ def payment_estimate_view(request: HttpRequest) -> HttpResponse:
                             "selected_profile_name": selected_profile_name,
                             "source_currency": source_currency.code,
                             "destination_currency": destination_currency.code,
-                            "reference_amount": _money_text(
+                            "reference_amount": money_text(
                                 estimate.reference_destination_amount,
                                 minor_units=destination_currency.minor_units,
                             ),
-                            "estimated_amount": _money_text(
+                            "estimated_amount": money_text(
                                 estimate.estimated_destination_amount,
                                 minor_units=destination_currency.minor_units,
                             ),
                             "has_difference": bool(estimate.destination_value_lost),
-                            "difference_amount": _money_text(
+                            "difference_amount": money_text(
                                 estimate.destination_value_lost,
                                 minor_units=destination_currency.minor_units,
                             ),
-                            "source_budget": _money_text(
+                            "source_budget": money_text(
                                 estimate.source_budget,
                                 minor_units=source_currency.minor_units,
                             ),
-                            "effective_source_amount": _money_text(
+                            "effective_source_amount": money_text(
                                 estimate.effective_source_amount,
                                 minor_units=source_currency.minor_units,
                             ),
                             "fx_markup_percent": format(estimate.fx_markup_percent, "f"),
-                            "source_fixed_fee": _money_text(
+                            "source_fixed_fee": money_text(
                                 estimate.source_fixed_fee,
                                 minor_units=source_currency.minor_units,
                             ),
-                            "destination_fixed_fee": _money_text(
+                            "destination_fixed_fee": money_text(
                                 estimate.destination_fixed_fee,
                                 minor_units=destination_currency.minor_units,
                             ),
@@ -366,7 +362,7 @@ def payment_estimate_view(request: HttpRequest) -> HttpResponse:
                         "selected_profile_name": selected_profile_name,
                         "source_currency": source_currency.code,
                         "destination_currency": destination_currency.code,
-                        "reference_amount": _money_text(
+                        "reference_amount": money_text(
                             snapshot.output_amount,
                             minor_units=destination_currency.minor_units,
                         ),

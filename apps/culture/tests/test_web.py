@@ -173,6 +173,21 @@ def test_no_javascript_story_returns_full_page(client, reference_data):
 
 
 @pytest.mark.django_db
+def test_a_story_address_without_a_pair_leads_to_the_pictures(client, reference_data):
+    response = client.get(reverse("money_culture_story"))
+
+    assert response.status_code == 302
+    assert response.url == reverse("pictures")
+
+
+@pytest.mark.django_db
+def test_a_story_address_that_names_no_known_country_is_still_an_error(client, reference_data):
+    query = {**_story_query(), "destination_country": "ZZ"}
+
+    assert client.get(reverse("money_culture_story"), query).status_code == 400
+
+
+@pytest.mark.django_db
 def test_current_destination_context_htmx_is_explicitly_current(client, reference_data):
     _seed_current_destination_context(reference_data)
 

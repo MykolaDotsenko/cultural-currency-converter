@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable
+from datetime import date
 from decimal import Decimal
 
 from django.utils.formats import date_format
@@ -64,6 +65,14 @@ def price_amounts_text(price: TypicalPriceContext) -> str:
     )
 
 
+def _seen_text(days: Iterable[date]) -> str:
+    """The month the prices were seen, or the first and the last of several months."""
+
+    months = [date_format(day, "YEAR_MONTH_FORMAT") for day in sorted(days)]
+    ends = months[:1] if months[0] == months[-1] else [months[0], months[-1]]
+    return " \u2013 ".join(ends)
+
+
 def build_price_groups(
     prices: Iterable[TypicalPriceContext],
     *,
@@ -111,6 +120,7 @@ def build_price_groups(
                     }
                     for price in group
                 ),
+                "seen": _seen_text(price.observed_at for price in group),
                 "sources": tuple(
                     {
                         # With a single source there is nothing to tell apart.

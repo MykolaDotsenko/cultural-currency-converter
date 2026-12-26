@@ -12,7 +12,7 @@ import logging
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from urllib.parse import urlencode
 
 from django import forms
@@ -493,7 +493,7 @@ def shorten_plain(value: Decimal) -> str:
     """Six digits for a file, written the same in every language."""
 
     places = max(0, 5 - value.adjusted())
-    return bare_amount(value.quantize(Decimal(1).scaleb(-places)))
+    return bare_amount(value.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP))
 
 
 @dataclass(frozen=True, slots=True)
@@ -590,7 +590,7 @@ def _yearly(places: SidePlaces) -> _Yearly | None:
 
 def _rounded_sum(value: Decimal, money: Money) -> Decimal:
     places = 0 if value >= 1000 else money.minor_units
-    return value.quantize(Decimal(1).scaleb(-places))
+    return value.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)
 
 
 def _amount(text: str, minor_units: int) -> tuple[Decimal | None, str]:
@@ -866,7 +866,9 @@ def historical_rate(
     words = {"amount": number_text(amount.normalize()) if amount else "", "day": moment.text}
     result = amount * rate if amount else None
     shown = (
-        result.quantize(Decimal(1).scaleb(-got_then.minor_units)) if result is not None else None
+        result.quantize(Decimal(1).scaleb(-got_then.minor_units), rounding=ROUND_HALF_UP)
+        if result is not None
+        else None
     )
     smallest = lost_in_rounding(amount, shown) if amount and shown is not None else ""
     era_home = RATE_COUNTRIES.get(places[0][0])

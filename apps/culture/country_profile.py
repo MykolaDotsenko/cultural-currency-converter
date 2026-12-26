@@ -23,7 +23,7 @@ from apps.culture.currency_stories import CurrencyStories, currency_stories
 from apps.culture.economic import EconomicContext
 from apps.culture.fact_list import build_economic_facts, build_holiday_facts
 from apps.culture.presentation import economic_metric_component, holiday_calendar_component
-from apps.culture.price_list import build_price_groups, confidence_text
+from apps.culture.price_list import build_price_groups, confidence_text, price_amounts_text
 from apps.culture.price_quality import MAX_PRICE_KINDS
 from apps.culture.services import (
     PaymentContext,
@@ -117,21 +117,11 @@ def build_country_money_profile_component(profile: CountryMoneyProfile) -> dict[
     """Read-only presentation composed exclusively from source-labelled data."""
     prices = []
     for price in profile.prices:
-        low = f"{price.amount_low:.{price.currency_minor_units}f}"
-        high = (
-            f"{price.amount_high:.{price.currency_minor_units}f}"
-            if price.amount_high is not None and price.amount_high != price.amount_low
-            else ""
-        )
         is_national = not (price.city or price.city_slug)
         prices.append(
             {
                 "label": price.label,
-                "price_text": (
-                    f"{low}–{high} {price.currency_code}"
-                    if high
-                    else f"{low} {price.currency_code}"
-                ),
+                "price_text": f"{price_amounts_text(price)} {price.currency_code}",
                 "scope": price.scope_label,
                 "is_national": is_national,
                 "observed": date_format(price.observed_at, "SHORT_DATE_FORMAT"),

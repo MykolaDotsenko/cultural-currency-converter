@@ -226,6 +226,20 @@
               </li>
             {% endfor %}
           </ul>
+          <details class="qa-source-details qa-place-value__note">
+            <summary>{% translate "What was counted, and the sources" %}</summary>
+            {% for row in comparison.everyday_rows %}
+              <div class="qa-place-value__evidence">
+                <strong>{{ row.category|default:_("Something else") }}</strong>
+                {% if row.left %}
+                  {% include "components/converter/place_value_source.html" with price=row.left place=comparison.left.destination_name %}
+                {% endif %}
+                {% if row.right %}
+                  {% include "components/converter/place_value_source.html" with price=row.right place=comparison.right.destination_name %}
+                {% endif %}
+              </div>
+            {% endfor %}
+          </details>
         {% else %}
           <p class="qa-place-value__empty">{% translate "We have no checked prices for these two places yet." %}</p>
         {% endif %}

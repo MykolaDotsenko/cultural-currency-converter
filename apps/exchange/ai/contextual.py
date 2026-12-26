@@ -17,6 +17,11 @@ from apps.exchange.ai.contracts import (
 from apps.exchange.ai.prompts import SCHEMA_VERSION
 from apps.exchange.ai.providers.deterministic_test import DeterministicTestExplanationDrafter
 from apps.exchange.ai.providers.gemini import GeminiExplanationDrafter
+from apps.exchange.ai.reader_text import (
+    budget_sentences,
+    comparison_sentences,
+    with_reader_text,
+)
 from apps.exchange.ai.service import ExplanationDelivery, RuntimeExplanationService
 from apps.exchange.budget import BudgetBand, BudgetInterpretation, BudgetInterpretationState
 from apps.exchange.comparison import DestinationComparison, DestinationComparisonSide
@@ -160,6 +165,16 @@ def available_comparison_explanation_intents() -> tuple[ContextualIntentSpec, ..
     return tuple(_COMPARISON_SPECS[intent] for intent in ComparisonExplanationIntent)
 
 
+def contextual_intent_label(packet: ExplanationPacket) -> str:
+    """The question as the person chose it, not as the model was asked it."""
+
+    specs = (*_BUDGET_SPECS.values(), *_COMPARISON_SPECS.values())
+    return next(
+        (str(spec.label) for spec in specs if spec.intent_id == packet.intent_id),
+        packet.intent_question,
+    )
+
+
 def build_budget_explanation_packet(
     context: MoneyContext,
     interpretation: BudgetInterpretation,
@@ -277,7 +292,9 @@ def build_budget_explanation_packet(
         locale=locale,
         spec=spec,
         focus_instruction=focus_instruction,
-        facts=facts,
+        facts=with_reader_text(
+            facts, budget_sentences(destination_label, conversion, interpretation)
+        ),
         currencies=(conversion.quote.base_currency, interpretation.currency_code),
     )
 
@@ -358,7 +375,12 @@ def build_comparison_explanation_packet(
         locale=locale,
         spec=spec,
         focus_instruction=focus_instruction,
-        facts=facts,
+        facts=with_reader_text(
+            facts,
+            comparison_sentences(
+                comparison, left=left_destination_name, right=right_destination_name
+            ),
+        ),
         currencies=(
             comparison.source_currency_code,
             left.currency_code,
@@ -665,7 +687,7 @@ def _bounded_fact_statement(value: str, *, maximum: int = 700) -> str:
 
 
 def _fact_insight(fact: GroundedFact) -> ExplanationInsight:
-    return ExplanationInsight(text=fact.statement, supporting_fact_ids=(fact.id,))
+    return ExplanationInsight(text=fact.text, supporting_fact_ids=(fact.id,))
 
 
 def _dedupe_facts(facts: list[GroundedFact]) -> list[GroundedFact]:

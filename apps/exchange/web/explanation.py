@@ -81,7 +81,7 @@ def conversion_explanation_view(
                 explanation = {
                     "result": delivery.result,
                     "cache_status": delivery.cache_status,
-                    "question": intent_spec.question,
+                    "question": intent_spec.label,
                 }
             else:
                 response_status = refusal.status

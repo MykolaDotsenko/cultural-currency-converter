@@ -106,7 +106,7 @@ def test_authenticated_user_can_save_and_reopen_exact_shopping_inputs(
     assert b"20.00 USD" in detail.content
     assert b"10.00 USD" in detail.content
     assert b"117.00 EUR" in detail.content
-    assert b"119.92 EUR" in detail.content
+    assert b"119.93 EUR" in detail.content
     assert b"Reopen Shopping estimate" in detail.content
     assert b"purchase_country=US" in detail.content
     assert b"purchase_currency=USD" in detail.content

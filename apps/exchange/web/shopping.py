@@ -14,7 +14,7 @@ from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_http_methods
 
 from apps.common.country_text import local_name
-from apps.common.number_text import group_thousands
+from apps.common.number_text import money_text
 from apps.common.rate_sources import rate_sources_text
 from apps.countries.scene_presentation import place_scene_component
 from apps.countries.theme_profiles import country_theme_key
@@ -64,10 +64,6 @@ _UNKNOWN_COST_WORDS = dict(
         strict=True,
     )
 )
-
-
-def _money_text(value, *, minor_units: int) -> str:
-    return group_thousands(f"{value:.{minor_units}f}")
 
 
 def _product_component(identity: ProductIdentity) -> dict[str, object]:
@@ -298,32 +294,32 @@ def shopping_calculation_view(
                 "has_markup": assumptions.fx_markup_percent > 0,
                 "purchase_currency": purchase_currency.code,
                 "home_currency": home_currency.code,
-                "item_price": _money_text(
+                "item_price": money_text(
                     assumptions.item_price,
                     minor_units=purchase_currency.minor_units,
                 ),
-                "shipping": _money_text(
+                "shipping": money_text(
                     assumptions.shipping,
                     minor_units=purchase_currency.minor_units,
                 ),
-                "known_fees": _money_text(
+                "known_fees": money_text(
                     assumptions.known_fees,
                     minor_units=purchase_currency.minor_units,
                 ),
-                "purchase_total": _money_text(
+                "purchase_total": money_text(
                     assumptions.purchase_total,
                     minor_units=purchase_currency.minor_units,
                 ),
-                "reference_home_cost": _money_text(
+                "reference_home_cost": money_text(
                     estimate.reference_home_cost,
                     minor_units=home_currency.minor_units,
                 ),
-                "estimated_home_cost": _money_text(
+                "estimated_home_cost": money_text(
                     estimate.estimated_home_cost,
                     minor_units=home_currency.minor_units,
                 ),
                 "fx_markup_percent": format(assumptions.fx_markup_percent, "f"),
-                "fx_markup_cost": _money_text(
+                "fx_markup_cost": money_text(
                     estimate.fx_markup_cost,
                     minor_units=home_currency.minor_units,
                 ),

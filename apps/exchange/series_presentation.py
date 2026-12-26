@@ -6,7 +6,7 @@ from django.urls import reverse
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 
-from apps.common.number_text import group_thousands, lost_in_rounding, plain_amount
+from apps.common.number_text import group_thousands, lost_in_rounding, money_text, plain_amount
 from apps.common.presentation.media_view_models import ImageViewModel
 from apps.common.rate_sources import rate_sources_text
 from apps.exchange.domain import (
@@ -64,20 +64,19 @@ def _series_url(
 def build_then_now_component(
     comparison: ThenNowComparison,
     *,
-    base_minor_units: int,
     quote_minor_units: int,
 ) -> dict[str, object]:
     historical = comparison.historical
     latest = comparison.latest
     difference = comparison.rate_difference_percent
     magnitude = abs(difference)
-    input_text = group_thousands(f"{historical.input_amount:.{base_minor_units}f}")
+    input_text = plain_amount(historical.input_amount)
 
     def sum_text(result: ConversionResult) -> str:
         smallest = lost_in_rounding(result.input_amount, result.output_amount)
         if smallest:
             return f"< {smallest}"
-        return f"≈ {group_thousands(f'{result.output_amount:.{quote_minor_units}f}')}"
+        return f"≈ {money_text(result.output_amount, minor_units=quote_minor_units)}"
 
     if difference > 0:
         difference_text = _(

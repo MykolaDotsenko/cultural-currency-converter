@@ -11,7 +11,7 @@ from django.utils.translation import gettext as _
 
 from apps.common.country_text import local_name
 from apps.common.data_text import local_text
-from apps.common.number_text import group_thousands, shorten_rate
+from apps.common.number_text import money_range_text, money_text, shorten_rate
 from apps.common.rate_sources import rate_sources_text
 from apps.common.result_link import result_url
 from apps.countries.scene_presentation import place_scene_component
@@ -34,10 +34,6 @@ from apps.exchange.enough_presentation import level_text
 from apps.exchange.everyday_value import build_side_by_side_rows
 
 
-def _money_text(value: Decimal, *, minor_units: int) -> str:
-    return group_thousands(f"{value:.{minor_units}f}")
-
-
 def _decimal_text(value: Decimal) -> str:
     text = format(value, "f")
     if "." in text:
@@ -50,15 +46,6 @@ def _category_label(value: str) -> str:
         return str(TypicalPriceCategory(value).label)
     except ValueError:
         return value.replace("_", " ").capitalize()
-
-
-def _whole_or_money_text(value: Decimal, *, minor_units: int) -> str:
-    return _money_text(value, minor_units=0 if value == value.to_integral_value() else minor_units)
-
-
-def _range_text(low: Decimal, high: Decimal, *, minor_units: int) -> str:
-    text = _money_text(low, minor_units=minor_units)
-    return text if high == low else f"{text}\u2013{_money_text(high, minor_units=minor_units)}"
 
 
 def _day_rows(
@@ -83,7 +70,7 @@ def _day_rows(
         line, city_price = lines.get(item.category), city_prices.get(item.category)
         amount = note = ""
         if line is not None:
-            amount = _range_text(
+            amount = money_range_text(
                 line.per_person_daily_low, line.per_person_daily_high, minor_units=minor_units
             )
             if side.destination_city_slug and line.scope is BudgetScope.NATIONAL:
@@ -91,7 +78,7 @@ def _day_rows(
         elif city_price is not None:
             # Shown, because the page names this price above. Never added to a country's day.
             low, high = city_price.amount_low, city_price.amount_high or city_price.amount_low
-            amount = _range_text(low * units, high * units, minor_units=minor_units)
+            amount = money_range_text(low * units, high * units, minor_units=minor_units)
             note = _("%(city)s only") % {"city": local_name(city_price.city)}
         rows.append(
             {
@@ -187,7 +174,7 @@ def _side_component(
         "theme": country_theme_key(side.destination_country_code),
         "scene": place_scene_component(side.destination_country_code, side.destination_city_slug),
         "currency_code": side.currency_code,
-        "converted_amount": _money_text(side.converted_amount, minor_units=minor_units),
+        "converted_amount": money_text(side.converted_amount, minor_units=minor_units),
         "rate": shorten_rate(side.conversion.quote.rate),
         "effective_date": date_format(side.conversion.quote.effective_date, "SHORT_DATE_FORMAT"),
         "providers": _provider_label(side),
@@ -200,11 +187,11 @@ def _side_component(
             "level": budget.level.value if budget.level else "",
             "level_word": level_text(budget.level),
             "band_label": budget_band_label(budget.band),
-            "daily_budget_per_person": _money_text(
+            "daily_budget_per_person": money_text(
                 budget.daily_budget_per_person,
                 minor_units=minor_units,
             ),
-            "daily_total": _range_text(
+            "daily_total": money_range_text(
                 sum((line.per_person_daily_low for line in budget.lines), Decimal(0)),
                 sum((line.per_person_daily_high for line in budget.lines), Decimal(0)),
                 minor_units=minor_units,
@@ -228,7 +215,7 @@ def _side_component(
                         side.destination_city_slug and line.scope.value == "national"
                     ),
                     "units": _decimal_text(line.units_per_person_per_day),
-                    "amount": _range_text(
+                    "amount": money_range_text(
                         line.per_person_daily_low,
                         line.per_person_daily_high,
                         minor_units=minor_units,
@@ -305,7 +292,7 @@ def build_destination_comparison_component(
             ai_explanation = {"prompts": tuple(prompts)}
 
     return {
-        "source_amount": _whole_or_money_text(
+        "source_amount": money_text(
             comparison.source_amount,
             minor_units=source_minor_units,
         ),

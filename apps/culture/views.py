@@ -6,7 +6,7 @@ from decimal import DecimalException
 from django.conf import settings
 from django.db import DatabaseError
 from django.http import Http404, HttpRequest, HttpResponse
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.cache import patch_vary_headers
@@ -422,7 +422,7 @@ def explore_explanation(request: HttpRequest) -> HttpResponse:
                 explanation = {
                     "result": delivery.result,
                     "cache_status": delivery.cache_status,
-                    "question": spec.question,
+                    "question": spec.label,
                     "facts_used": tuple(
                         fact for fact in packet.facts if fact.id in supporting_fact_ids
                     ),
@@ -457,6 +457,10 @@ def explore_explanation(request: HttpRequest) -> HttpResponse:
 
 @require_GET
 def money_culture_story(request: HttpRequest) -> HttpResponse:
+    if not request.GET and not request.htmx:
+        # Opened by hand, with no money named: the pictures are the way in, not an error.
+        return redirect("pictures")
+
     form = StoryRequestForm(request.GET)
     story = None
     story_error = None

@@ -49,9 +49,21 @@
         {% endfor %}
       </ul>
     </div>
-    <p class="qa-place-value__note">
-      {% translate "Each count comes from separate observed prices. It is a rough guide, not a price index, a guarantee or a ranking of places." %}
-    </p>
+    <details class="qa-source-details qa-place-value__note">
+      <summary>{% translate "What was counted, and the sources" %}</summary>
+      {% for row in everyday_rows %}
+        <div class="qa-place-value__evidence">
+          <strong>{{ row.category|default:row.destination.label }}</strong>
+          {% if row.source %}
+            {% include "components/converter/place_value_source.html" with price=row.source place=source.country_name %}
+          {% endif %}
+          {% include "components/converter/place_value_source.html" with price=row.destination place=destination.country_name %}
+        </div>
+      {% endfor %}
+      <p>
+        {% translate "Each count comes from separate observed prices. It is a rough guide, not a price index, a guarantee or a ranking of places." %}
+      </p>
+    </details>
   {% endif %}
   {% if result_component.paying_tips %}
     <ul class="qa-place-value__tips">

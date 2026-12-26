@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cultural Currency Converter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 19:29+0000\n"
+"POT-Creation-Date: 2026-12-26 20:12+0000\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -815,6 +815,32 @@ msgstr "Попереднє"
 msgid "Estimate"
 msgstr "Оцінка"
 
+#, python-format
+msgid "%(thing)s cost %(price)s here in %(year)s."
+msgstr "%(thing)s тут у %(year)s році: %(price)s."
+
+#, python-format
+msgid "Our record of its prices here starts in %(year)s."
+msgstr "Наші дані про ці ціни тут починаються з %(year)s року."
+
+msgid ""
+"Below, that money goes back in time with shop prices as a whole. This one "
+"price may have risen faster or slower."
+msgstr ""
+"Нижче ці гроші перенесено в минуле за зміною всіх цін у магазинах. Саме ця "
+"ціна могла рости швидше чи повільніше."
+
+msgid "Below is what an ordinary sum of that year was worth."
+msgstr "Нижче показано, чого була варта звичайна сума того року."
+
+#, python-format
+msgid "%(thing)s in %(year)s: we have no checked price from then."
+msgstr "%(thing)s у %(year)s році: перевіреної ціни з того часу ми не маємо."
+
+#, python-format
+msgid "Today it costs %(price)s %(in_place)s."
+msgstr "Сьогоднішня ціна %(in_place)s: %(price)s."
+
 msgid "Banknotes"
 msgstr "Банкноти"
 
@@ -1577,6 +1603,152 @@ msgstr "За який день цей історичний курс?"
 
 msgid "Why is this not the newest rate?"
 msgstr "Чому це не найновіший курс?"
+
+#, python-format
+msgid "This budget is for %(place)s."
+msgstr "Цей бюджет пораховано для: %(place)s."
+
+#, python-format
+msgid "%(given)s is %(result)s at the reference rate."
+msgstr "%(given)s — це %(result)s за довідковим курсом."
+
+#, python-format
+msgid "You have %(amount)s for the whole stay."
+msgstr "На всю поїздку у вас є %(amount)s."
+
+#, python-format
+msgid "Counted for: %(days)s, %(people)s."
+msgstr "Пораховано на %(days)s, %(people)s."
+
+#, python-format
+msgid "That is %(amount)s a day for each person."
+msgstr "Це %(amount)s на день для кожної людини."
+
+msgid ""
+"Only the things you chose are counted. A hotel, flights and shopping are not."
+msgstr ""
+"Враховано лише те, що ви вибрали. Готелю, перельотів і покупок тут немає."
+
+#, python-format
+msgid "For these things alone the answer is: %(level)s."
+msgstr "Лише для цих речей відповідь така: %(level)s."
+
+msgid "There is no answer while a price is missing."
+msgstr "Поки якоїсь ціни бракує, відповіді немає."
+
+msgid ""
+"This compares your money with a few everyday prices. It is not the cost of "
+"the whole trip and not advice."
+msgstr ""
+"Це порівняння ваших грошей із кількома звичайними цінами. Це не вартість "
+"усієї подорожі й не порада."
+
+msgid "Every price on the page has its place, date and source."
+msgstr "Біля кожної ціни на сторінці є місце, дата й джерело."
+
+#, python-format
+msgid ""
+"%(thing)s, %(units)s a day for each person: %(amount)s in all. Price: "
+"%(place)s, %(day)s."
+msgstr ""
+"%(thing)s, по %(units)s на день для кожної людини: разом %(amount)s. Ціна: "
+"%(place)s, %(day)s."
+
+#, python-format
+msgid "The same %(amount)s in two places: %(first)s and %(second)s."
+msgstr "Ті самі %(amount)s у двох місцях: %(first)s і %(second)s."
+
+#, python-format
+msgid ""
+"Counted the same way for both: %(days)s, %(people)s and the same things a "
+"day."
+msgstr ""
+"Для обох пораховано однаково: %(days)s, %(people)s і ті самі речі на день."
+
+msgid "Both places have a checked price for every chosen thing."
+msgstr "Для кожної вибраної речі є перевірена ціна в обох місцях."
+
+msgid "Some prices are missing. We name the gap and do not guess."
+msgstr "Деяких цін бракує. Ми кажемо про це й не вигадуємо їх."
+
+msgid ""
+"We do not pick a winner and do not call a place cheap or expensive. You "
+"decide."
+msgstr ""
+"Ми не вибираємо переможця й не називаємо місце дешевим чи дорогим. Вирішуєте "
+"ви."
+
+msgid ""
+"On the page each place keeps its own currency, date of the rate, prices and "
+"sources."
+msgstr "На сторінці кожне місце має свою валюту, дату курсу, ціни й джерела."
+
+#, python-format
+msgid "We have checked how people pay and what things cost %(in_place)s."
+msgstr "Ми перевірили, як платять і що скільки коштує %(in_place)s."
+
+#, python-format
+msgid "This is what we have checked so far %(in_place)s."
+msgstr "Ось що ми поки перевірили %(in_place)s."
+
+#, python-format
+msgid "The guide shows what is known on %(day)s."
+msgstr "Гід показує те, що відомо на %(day)s."
+
+msgid "Only facts with a source and a date that is not too old are shown."
+msgstr "Тут лише факти з джерелом і не надто старою датою."
+
+msgid ""
+"This only retells the facts of the guide. It adds no prices, rates or "
+"rankings."
+msgstr ""
+"Це лише переказ фактів із гіда. Тут немає нових цін, курсів чи рейтингів."
+
+msgid "Every fact in the guide has its source and date."
+msgstr "Кожен факт у гіді має джерело й дату."
+
+msgid "We have no checked payment advice for this place yet."
+msgstr "Перевірених порад щодо оплати для цього місця ще немає."
+
+msgid "We have no checked price for this place yet."
+msgstr "Перевіреної ціни для цього місця ще немає."
+
+msgid "At least one price is for the whole country, not for the city."
+msgstr "Принаймні одна ціна стосується всієї країни, а не міста."
+
+#, python-format
+msgid "The payment advice was checked on %(day)s."
+msgstr "Поради щодо оплати перевірено %(day)s."
+
+#, python-format
+msgid "%(thing)s: %(amount)s. Price: %(place)s, %(day)s."
+msgstr "%(thing)s: %(amount)s. Ціна: %(place)s, %(day)s."
+
+#, python-format
+msgid "%(place)s: %(sentence)s"
+msgstr "%(place)s: %(sentence)s"
+
+#, python-format
+msgid "%(amount)s a day for each person."
+msgstr "%(amount)s на день для кожної людини."
+
+msgid "None of the chosen things has a checked price here yet."
+msgstr "Для жодної з вибраних речей тут ще немає перевіреної ціни."
+
+#, python-format
+msgid "The chosen things with a checked price cost %(amount)s in all."
+msgstr "Вибрані речі з перевіреною ціною коштують разом %(amount)s."
+
+msgid "Every chosen thing has a checked price."
+msgstr "Для кожної вибраної речі є перевірена ціна."
+
+#, python-format
+msgid "No checked price yet for: %(things)s."
+msgstr "Ще немає перевіреної ціни на: %(things)s."
+
+#, python-format
+msgid "The rate is 1 %(base)s = %(rate)s %(quote)s, seen on %(day)s."
+msgstr "Курс: 1 %(base)s = %(rate)s %(quote)s, %(day)s."
 
 #, python-format
 msgid "The displayed reference rate is 1 %(base)s = %(rate)s %(quote)s."
@@ -5932,9 +6104,6 @@ msgstr "Використані факти · %(facts_used)s"
 msgid "The explanation may use only these facts."
 msgstr "Пояснення може спиратися лише на ці факти."
 
-msgid "The facts above are recorded in English."
-msgstr "Факти вище записано англійською."
-
 msgid "Live AI is unavailable; the result above is unchanged."
 msgstr "ШІ зараз недоступний. Результат вище не змінився."
 
@@ -6874,6 +7043,9 @@ msgstr "Та сама подорож в інший час"
 msgid "No reviewed price for %(country_name)s yet."
 msgstr "Для %(country_name)s ще немає перевіреної ціни."
 
+msgid "What was counted, and the sources"
+msgstr "Що саме пораховано і джерела"
+
 msgid ""
 "Each count comes from separate observed prices. It is a rough guide, not a "
 "price index, a guarantee or a ranking of places."
@@ -7326,9 +7498,6 @@ msgstr "Перевірена деталь про оплату"
 msgid "Verified %(verified)s ·"
 msgstr "Перевірено %(verified)s ·"
 
-msgid "We have no checked payment advice for this place yet."
-msgstr "Для цього місця ще немає перевірених порад щодо оплати."
-
 msgid "Days off"
 msgstr "Вихідні дні"
 
@@ -7482,6 +7651,10 @@ msgstr "Фото: %(photo_caption)s. Це вулиця тих років, а н�
 
 msgid "All the pictures"
 msgstr "Усі картинки"
+
+#, python-format
+msgid "Sources · seen %(seen)s"
+msgstr "Джерела · ціни за %(seen)s"
 
 #, python-format
 msgid ", seen %(observed)s, %(quality)s"

@@ -13,7 +13,12 @@ from django.utils.translation import gettext as _
 
 from apps.common.data_text import local_text
 from apps.common.dates import moment_text
-from apps.common.number_text import group_thousands, lost_in_rounding, shorten_rate
+from apps.common.number_text import (
+    lost_in_rounding,
+    money_text,
+    plain_amount,
+    shorten_rate,
+)
 from apps.countries.scene_presentation import (
     build_country_scene_map,
     country_scene_component,
@@ -54,14 +59,6 @@ def _decimal_text(value: Decimal) -> str:
     if "." in text:
         text = text.rstrip("0").rstrip(".")
     return text or "0"
-
-
-def _money_text(value: Decimal, *, minor_units: int) -> str:
-    return f"{value:.{minor_units}f}"
-
-
-def _grouped_money_text(value: Decimal, *, minor_units: int) -> str:
-    return group_thousands(_money_text(value, minor_units=minor_units))
 
 
 def _selected_value(form: CurrentConversionForm, field_name: str) -> str:
@@ -230,8 +227,8 @@ def build_result_component(
         else None
     )
     fetched_at = None if same_currency else moment_text(result.quote.fetched_at)
-    input_text = _grouped_money_text(result.input_amount, minor_units=base_minor_units)
-    output_text = _grouped_money_text(result.output_amount, minor_units=quote_minor_units)
+    input_text = plain_amount(result.input_amount)
+    output_text = money_text(result.output_amount, minor_units=quote_minor_units)
     smallest = lost_in_rounding(result.input_amount, result.output_amount)
     if smallest:
         output_text = f"< {smallest}"
