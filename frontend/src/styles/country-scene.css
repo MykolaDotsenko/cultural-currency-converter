@@ -241,8 +241,8 @@
 }
 
 /* The mark turns with the years, like the dial of a safe. */
-[data-past="year"] .qa-engraving--plate {
-  rotate: calc(var(--turn) * 1deg);
+:is([data-past="period"], [data-past="day"]) .qa-engraving--plate {
+  rotate: calc(var(--turn, 0) * 1deg);
 }
 
 .qa-shell .qa-country-plate .qa-workspace__role {
@@ -413,22 +413,28 @@
   font-weight: 600;
 }
 
-/* A past day is worked out on request, so today's figure does not stand in for it. */
+/* The rate of that time has words of its own, so today's stand back. */
 .qa-live-past,
-[data-current-conversion-form]:has([value="historical"]:checked) button > .qa-live-today,
-[data-has-result="false"]:has([value="historical"]:checked) .qa-live-line > .qa-live-today {
+.qa-past,
+.qa-when,
+[data-current-conversion-form]:has([value="historical"]:checked)
+  :is(.qa-live-line, button > .qa-live-today) {
   display: none;
 }
 
-[data-current-conversion-form]:has([value="historical"]:checked) button > .qa-live-past,
-[data-has-result="false"]:has([value="historical"]:checked) .qa-live-line > .qa-live-past {
-  display: block;
+[data-current-conversion-form]:has([value="historical"]:checked) {
+  & .qa-live-past {
+    display: block;
+  }
+
+  & :is(.qa-past, .qa-when) {
+    display: grid;
+  }
 }
 
-[data-has-result="false"]:not([data-past="year"]):has([value="historical"]:checked)
-  #live-answer
-  > * {
-  visibility: hidden;
+/* The average of a month or a year has no full answer behind it. */
+[data-past="period"] :is(.qa-workspace__action, .qa-workspace__result) {
+  display: none;
 }
 
 /* Today and then: two doors, in the two colours of the promise above them. */
@@ -544,11 +550,11 @@
    A street of another year does: there the coin stands alone and leaves room for them. */
 @container (max-width: 47.99rem) {
   .qa-country-preview:has(> [hidden]),
-  :not([data-past="year"], [data-past="day"]) > .qa-workspace__pair .qa-country-scene__caption {
+  :not([data-past="period"], [data-past="day"]) > .qa-workspace__pair .qa-country-scene__caption {
     display: none;
   }
 
-  :is([data-past="year"], [data-past="day"]) {
+  :is([data-past="period"], [data-past="day"]) {
     & .qa-culture-button {
       padding: 0.25rem;
       border: 0;
@@ -562,6 +568,9 @@
 
     & .qa-country-scene__caption {
       max-inline-size: calc(100% - 4rem);
+      min-inline-size: 0;
+      hyphens: auto;
+      overflow-wrap: anywhere;
     }
   }
 
@@ -622,8 +631,7 @@
     grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  .qa-workspace__stage > :not(.qa-live-line, .qa-workspace__action),
-  :is([data-past="year"], [data-past="day"]) > .qa-live-line {
+  .qa-workspace__stage > :not(.qa-live-line, .qa-past, .qa-workspace__action) {
     grid-column: 1 / -1;
   }
 

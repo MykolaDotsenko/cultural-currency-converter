@@ -56,7 +56,7 @@
           {% with route=request.resolver_match.url_name %}
             <a class="qa-primary-nav__link"
                href="{% url 'converter' %}"
-               {% if route == 'converter' %}aria-current="page"{% elif route|among:'historical_series current_destination_context' %}aria-current="true"{% endif %}>{% translate "Convert" context "menu" %}</a>
+               {% if route == 'converter' %}aria-current="page"{% elif route|among:'historical_rates historical_series current_destination_context' %}aria-current="true"{% endif %}>{% translate "Convert" context "menu" %}</a>
             <a class="qa-primary-nav__link"
                href="{% url 'destination_mode' %}"
                {% if route == 'destination_mode' %}aria-current="page"{% elif route|among:'is_it_enough usual_day' %}aria-current="true"{% endif %}>{% translate "Plan" %}</a>

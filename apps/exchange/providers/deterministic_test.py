@@ -113,6 +113,15 @@ class DeterministicTestFxProvider:
             if quote in _REFERENCE_PER_EUR
         }
 
+    def quotes_on(
+        self, base: str, quotes: Sequence[str], day: date, policy: FxSourcePolicy
+    ) -> dict[str, RateQuote]:
+        return {
+            quote: self.historical_quote(base, quote, day, policy)
+            for quote in quotes
+            if quote in _REFERENCE_PER_EUR
+        }
+
     def historical_quote(
         self,
         base: str,

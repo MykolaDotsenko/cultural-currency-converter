@@ -754,7 +754,7 @@ The first job of a converter is to say what a sum is in other money. Ours asked 
 
 ## ADR-050 — A past year answers beside the sum; an exact day is a separate question
 
-**Status:** active; amends ADR-049
+**Status:** replaced by ADR-055 in the converter; the slider of years stays on `/rates/`
 
 With "Historical date" chosen, the converter showed an empty answer and a date field, and asked for a press. People had to know a day before they could look around, and most of them want to know what a time was like, not what a Tuesday was.
 
@@ -780,7 +780,7 @@ With "Historical date" chosen, the converter showed an empty answer and a date f
 
 ## ADR-051 — Today and then are the two doors of the converter
 
-**Status:** active; amends ADR-049 and ADR-050
+**Status:** active; amends ADR-049 and ADR-050. Since ADR-055 the second door is called **Historical rate** and opens three lists instead of the slider
 
 The past was a radio button called "Historical date" under the two sums. A person who came for a rate of another year had to find it below the answer, and nothing on the first screen said that the converter knows other years at all.
 
@@ -822,7 +822,7 @@ A person who thinks "euros to forints" had to choose countries, and only money o
 - **By currency** a plate carries the name of the money, its sum, its code and its engraved mark. There are no photographs, because they would say something about a country that nobody chose.
 - Under the rate stands a table of eight round sums. They grow with small money, so one yen is never worth "0.01".
 - A link, **What this buys in Japan**, opens the countries with the same sum and shows the prices. It appears only when we have a guide. The green button gives way to a quiet **Fees and details**, because the answer is already there.
-- **In the past** works the same way: the slider for money with yearly rates, an exact day for the rest.
+- **Historical rate** works the same way for every pair with rates (ADR-055).
 - The way back finds the countries a person came from.
 
 **New people see the countries.** The prices behind a sum are what sets this product apart, and a list of currencies is what everybody else has. A person who chose by currency finds it that way next time: the `last-pair` cookie remembers it. `recent-money` keeps the last six currencies for the top of the list. Neither holds a sum.
@@ -879,6 +879,39 @@ The button appeared only after a full answer and never on a phone, so after the 
 - The styles come with the first person who opens the window, so the first screen does not grow.
 
 **Rejected:** the window as another country guide. It would be long, and the guide is one link away.
+
+## ADR-055 — The past rate is a historical converter as people know it
+
+**Status:** active; replaces ADR-050 in the converter and amends ADR-051 and ADR-052
+
+The door "In the past" opened a slider of years. It was pleasant to move, but it did not show what it was for: there was no way to choose a month, an exact day was a second question that needed a press, and the name said nothing to a person who came for a historical exchange rate.
+
+We looked at how XE, OANDA, X-Rates, Wise, OFX, fxtop, Minfin and the European Central Bank do it. They agree on a small set: a day, a month and a year to choose; the rate both ways; a line; a table with the highest, the lowest and the average; other currencies on the same day; a file. We took the functions and none of their data.
+
+**Decision:**
+
+- The door is called **Historical rate**, and it has an address of its own, `/historical-rates/`, with the title **Historical currency converter**.
+- The time is three lists: day, month, year. "All days" gives the average of a month and "All months" the average of a year, so one control answers all three questions. Two arrows step by whatever was chosen, and five links go 1, 5, 10, 25 and 50 years back.
+- The answer needs no press. It stands where today's answer stands, with the rate both ways, its day, and today's rate beside it when both kinds of money still exist.
+- Under the converter are the line and the table: the month by days, the year by months, ten years, all years, or a person's own dates. A row or a point of the line opens its own time. The highest, the lowest, the average and the change stand between them.
+- The table can be saved as a CSV file, the address holds the whole question, and every currency of that day is one press away.
+- What only we do stays: the sum is counted in the money of that time, the street in the photograph is of those years, and one sentence says what the sum bought then.
+
+**The figures.** Single days come from Frankfurter, as for a conversion. An average counts working days only, because at the weekend a source repeats Friday. Before the daily rates of a pair, the monthly rates of the Bank for International Settlements lead in, and before those the yearly averages of ADR-048 answer, and the page says so. A day without a rate takes the last one before it, at most seven days old.
+
+**What it costs.** The page opens with what is kept here and asks for the rest after that; an address with a date brings its answer along. The styles of the line and the table come with the first person who opens the past.
+
+The older page of daily charts, `/historical/series/`, still opens for people who kept its address. Nothing in the converter leads there now, because the line and the table stand under the answer.
+
+**On a phone** the three lists take the row of "Countries / Currencies", which moves under the answer. So the plates do not move, and the sum, the answer and the rate with its day stay on the first screen.
+
+**Rejected:**
+
+- Both the slider and the lists. Two ways to choose one year made the first screen hard to read.
+- A calendar window. It is slow for 1976: people press the arrow of a month hundreds of times.
+- The buttons `1D 5D 1M` of trading sites. Our sources give one rate a day.
+
+**Revisit when:** people open their own dates more often than the ready periods.
 
 ## Adding/changing a decision
 

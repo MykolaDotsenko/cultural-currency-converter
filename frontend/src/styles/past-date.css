@@ -1,0 +1,165 @@
+/* When: three lists between two arrows, as large as the doors above them. */
+.qa-when {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  gap: 0 var(--qa-space-5);
+}
+
+.qa-when__lists {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qa-space-2);
+}
+
+/* One row on every phone. Only enlarged text needs more of them. */
+.qa-when__lists label {
+  display: flex;
+  min-inline-size: 0;
+  flex: 1 1 4.1rem;
+}
+
+.qa-when__lists label:has(#id_month) {
+  flex: 1.4 1 5.2rem;
+}
+
+.qa-when select,
+.qa-when__step {
+  min-block-size: 2.75rem;
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.qa-when select {
+  inline-size: 100%;
+  padding-inline: min(0.6rem, 2.2cqi) 1.15rem;
+  appearance: none;
+  /* A small arrow of our own: the browser's one takes the room of two letters. */
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--color-muted) 50%),
+    linear-gradient(-45deg, transparent 50%, var(--color-muted) 50%);
+  background-position:
+    right 0.75rem center,
+    right 0.4rem center;
+  background-repeat: no-repeat;
+  background-size: 0.35rem 0.35rem;
+  font-family: var(--font-display);
+  font-size: max(0.78rem, min(1.15rem, 4.9cqi));
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.qa-when select:disabled {
+  color: var(--color-muted);
+  cursor: default;
+}
+
+.qa-when__step {
+  flex: none;
+  inline-size: 2.75rem;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.qa-when__step:hover,
+.qa-when select:enabled:hover {
+  border-color: var(--color-brand);
+}
+
+.qa-when :is(select, button):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.qa-when button[hidden] {
+  display: none;
+}
+
+.qa-past .qa-past__jumps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.qa-past__jumps a {
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  align-content: center;
+  color: var(--color-brand);
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  text-decoration: none;
+}
+
+.qa-past__jumps a:is(:hover, [aria-current]) {
+  text-decoration: underline;
+}
+
+.qa-past {
+  min-inline-size: 0;
+  margin-block-start: calc(-1 * var(--qa-space-1));
+  align-content: start;
+  gap: var(--qa-space-1);
+}
+
+.qa-past p {
+  max-width: 62ch;
+  margin: 0;
+}
+
+.qa-past .qa-live-line__date {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--qa-space-4);
+}
+
+.qa-past .qa-live-line__date span {
+  color: var(--color-ink);
+}
+
+.qa-past .qa-secondary-button {
+  justify-self: start;
+}
+
+/* On a phone the lists take the row of "Countries / Currencies", so the plates stay where they were
+   and the rate with its day stays on the first screen. The table steps through the days. */
+@container (max-width: 27rem) {
+  .qa-when__step {
+    display: none;
+  }
+
+  [data-current-conversion-form]:has([value="historical"]:checked) {
+    & .qa-doors {
+      display: contents;
+    }
+
+    & .qa-rate-date {
+      margin-block: calc(-0.6 * var(--stage-pad)) -0.25rem;
+    }
+
+    & .qa-choose {
+      order: 1;
+    }
+
+    & :is(.qa-workspace__action, .qa-scene-credits, .qa-workspace__result) {
+      order: 2;
+    }
+  }
+}
+
+@container (min-width: 48rem) {
+  .qa-when__lists {
+    justify-self: start;
+  }
+
+  .qa-when select {
+    min-inline-size: 7rem;
+  }
+}

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cultural Currency Converter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 10:04+0000\n"
+"POT-Creation-Date: 2026-12-26 10:47+0000\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2326,8 +2326,8 @@ msgstr[2] "%(label)s: щонайбільше %(count)s знаків після �
 msgid "Fee profile validation failed."
 msgstr "Не вдалося перевірити профіль комісій."
 
-msgid "In the past"
-msgstr "У минулому"
+msgid "Historical rate"
+msgstr "Історичний курс"
 
 msgid "Enter zero or a positive amount."
 msgstr "Введіть нуль або додатну суму."
@@ -2402,10 +2402,10 @@ msgstr "Ця дата не може бути в майбутньому."
 #, python-format
 msgid ""
 "%(name)s (%(code)s) is no longer in use, so it has no rate for today. Choose "
-"“In the past” to use it."
+"“Historical rate” to use it."
 msgstr ""
-"Валюта %(name)s (%(code)s) вийшла з обігу, тому сьогоднішнього курсу для неї "
-"немає. Щоб скористатися нею, виберіть «У минулому»."
+"%(name)s (%(code)s) уже не в обігу, тому сьогоднішнього курсу немає. Щоб "
+"порахувати в цій валюті, виберіть «Історичний курс»."
 
 msgid "Choose the destination country again to keep the selected city context."
 msgstr "Виберіть країну, куди їдете, ще раз, щоб зберегти вибране місто."
@@ -4036,6 +4036,125 @@ msgstr ""
 msgid "Choose one of the suggested questions for this conversion."
 msgstr "Виберіть одне із запропонованих запитань про цю конвертацію."
 
+msgid "Average"
+msgstr "Середній"
+
+msgid "Change"
+msgstr "Зміна"
+
+msgid "Day"
+msgstr "День"
+
+msgid "Month"
+msgstr "Місяць"
+
+#, python-format
+msgid "%(unit)s in %(money)s"
+msgstr "%(unit)s у %(money)s"
+
+msgid "Reference rates of central banks, gathered by Frankfurter."
+msgstr "Довідкові курси центральних банків, зібрані сервісом Frankfurter."
+
+msgid "Far back a source gives one rate for each month."
+msgstr "За давні роки джерело дає один курс на місяць."
+
+msgid "Average rate"
+msgstr "Середній курс"
+
+msgid ""
+"The line counts old money in the money that replaced it, so it does not "
+"break where the money changed. The table names the money of each year."
+msgstr ""
+"Лінія рахує старі гроші в тих, що їх замінили, тому не обривається там, де "
+"гроші змінилися. У таблиці біля кожного року вказано гроші саме того року."
+
+msgid "Yearly averages of the World Bank."
+msgstr "Середньорічні курси Світового банку."
+
+#, python-format
+msgid "Rate for the month, set on %(day)s"
+msgstr "Курс за місяць, встановлений %(day)s"
+
+#, python-format
+msgid "Rate of %(day)s"
+msgstr "Курс за %(day)s"
+
+#, python-format
+msgid "Average for %(period)s"
+msgstr "Середній курс за %(period)s"
+
+#, python-format
+msgid "Average for %(period)s, from %(count)s working day"
+msgid_plural "Average for %(period)s, from %(count)s working days"
+msgstr[0] "Середній курс за %(period)s, з %(count)s робочого дня"
+msgstr[1] "Середній курс за %(period)s, з %(count)s робочих днів"
+msgstr[2] "Середній курс за %(period)s, з %(count)s робочих днів"
+
+#, python-format
+msgctxt "a whole year inside a sentence"
+msgid "%(year)s"
+msgstr "%(year)s рік"
+
+#, python-format
+msgid "Today: %(rate)s (%(change)s)"
+msgstr "Сьогодні: %(rate)s (%(change)s)"
+
+msgid "Choose two currencies."
+msgstr "Виберіть дві валюти."
+
+msgid "Both sides used the same money then."
+msgstr "Тоді по обидва боки були ті самі гроші."
+
+#, python-format
+msgid "Banks set no rate on %(asked)s, so this is the last one before it."
+msgstr ""
+"%(asked)s, банки курсу не встановлювали, тож це останній курс перед цим днем."
+
+msgid "The rates of single days could not be loaded, so this is the year."
+msgstr "Курси окремих днів не завантажилися, тому це курс за рік."
+
+msgid "We have no rates of single days so far back, so this is the year."
+msgstr ""
+"Курсів окремих днів за такі давні часи в нас немає, тому це курс за рік."
+
+msgid "The table of these dates could not be loaded. Try again in a minute."
+msgstr "Таблиця за ці дати не завантажилася. Спробуйте ще раз за хвилину."
+
+msgid "There are no rates for these dates."
+msgstr "За ці дати курсів немає."
+
+#, python-format
+msgid "What if you mean %(amount)s %(chosen)s?"
+msgstr "А якщо йдеться саме про %(amount)s %(chosen)s?"
+
+msgid "We could not load this rate. Please try again in a minute."
+msgstr "Не вдалося завантажити цей курс. Спробуйте ще раз за хвилину."
+
+#, python-format
+msgid "The rates for these two begin on %(day)s."
+msgstr "Курси цих двох валют починаються %(day)s"
+
+msgid "We have no rate for these two at that time."
+msgstr "За той час курсу цих двох валют у нас немає."
+
+msgid "All years"
+msgstr "Усі роки"
+
+msgid "Own dates"
+msgstr "Свої дати"
+
+msgid "every day"
+msgstr "кожен день"
+
+msgid "averages of months"
+msgstr "середні за місяць"
+
+msgid "averages of years"
+msgstr "середні за рік"
+
+msgid "No bank rates are known for that day."
+msgstr "За той день банківських курсів немає."
+
 msgid "We cannot compare this with the newest rate yet."
 msgstr "Порівняти з найновішим курсом поки не можна."
 
@@ -4105,18 +4224,11 @@ msgstr "Сто євро, взяті до Японії у %(EXAMPLE_YEAR)s роц
 msgid "Both sides use the same currency."
 msgstr "З обох боків та сама валюта."
 
-#, python-format
-msgid "Rate of %(day)s"
-msgstr "Курс за %(day)s"
-
 msgid "This sum is too large."
 msgstr "Ця сума завелика."
 
 msgid "Choose two currencies that are in use today."
 msgstr "Виберіть дві валюти, які є в обігу сьогодні."
-
-msgid "We could not load this rate. Please try again in a minute."
-msgstr "Не вдалося завантажити цей курс. Спробуйте ще раз за хвилину."
 
 #, python-format
 msgid "How to read prices %(place)s"
@@ -4148,16 +4260,6 @@ msgid ""
 "%(code)s."
 msgstr ""
 "%(country)s, %(day)s. Тодішні гроші — %(money)s, тому відповідь у %(code)s."
-
-#, python-format
-msgid "What if you mean %(amount)s %(chosen)s?"
-msgstr "А якщо йдеться саме про %(amount)s %(chosen)s?"
-
-msgid "We have no yearly rates for these two. Choose an exact day."
-msgstr "Для цієї пари в нас немає річних курсів. Виберіть точний день."
-
-msgid "Choose two currencies."
-msgstr "Виберіть дві валюти."
 
 msgid "This payment estimate request is no longer valid."
 msgstr "Цей запит на оцінку оплати вже не діє."
@@ -6219,21 +6321,6 @@ msgstr ""
 msgid "Change destination currency. Current destination: %(currency_name)s"
 msgstr "Змінити валюту, яку отримаєте. Зараз: %(currency_name)s"
 
-msgid "One year earlier"
-msgstr "На рік раніше"
-
-msgid "One year later"
-msgstr "На рік пізніше"
-
-msgid "Need an exact day?"
-msgstr "Потрібен точний день?"
-
-msgid "Any past day."
-msgstr "Будь-який день у минулому."
-
-msgid "Or today’s date in another year:"
-msgstr "Або сьогоднішнє число в іншому році:"
-
 msgid "Historical currency suggestions"
 msgstr "Підказки щодо валюти того часу"
 
@@ -6263,6 +6350,9 @@ msgstr "Комісії й деталі"
 
 msgid "See what it buys there"
 msgstr "Що на це можна купити"
+
+msgid "Sources and sharing"
+msgstr "Джерела й поширення"
 
 msgid "Photos"
 msgstr "Фото"
@@ -6340,18 +6430,6 @@ msgstr "Чим там платять зараз і чим платили ран�
 msgid "More about this money"
 msgstr "Більше про ці гроші"
 
-msgid "Before that day"
-msgstr "До того дня"
-
-msgid "See this rate in the past"
-msgstr "Яким цей курс був раніше"
-
-msgid "A chart of the rate before that day."
-msgstr "Графік курсу до того дня."
-
-msgid "Show the chart"
-msgstr "Показати графік"
-
 #, python-format
 msgid "Prices and paying %(in_country_name)s today"
 msgstr "Ціни й оплата %(in_country_name)s сьогодні"
@@ -6416,9 +6494,6 @@ msgstr "Що на це можна купити %(in_country_name)s"
 
 msgid "Round sums"
 msgstr "Круглі суми"
-
-msgid "Choose the day, then press “Convert”."
-msgstr "Виберіть день і натисніть «Конвертувати»."
 
 msgid "Where to look next"
 msgstr "Що подивитися далі"
@@ -6505,9 +6580,78 @@ msgstr "Як змінювався курс із 1960 року?"
 msgid "What did our family’s money buy?"
 msgstr "Що купували на гроші нашої родини?"
 
+msgid "Earlier"
+msgstr "Раніше"
+
+msgid "All days"
+msgstr "Усі дні"
+
+msgid "All months"
+msgstr "Усі місяці"
+
+msgid "Later"
+msgstr "Пізніше"
+
+msgid "Show the rate"
+msgstr "Показати курс"
+
 #, python-format
-msgid "Average rate of %(year)s"
-msgstr "Середній курс за %(year)s рік"
+msgid "%(paid)s to %(got)s, %(period)s"
+msgstr "%(paid)s до %(got)s, %(period)s"
+
+msgid "Period"
+msgstr "Період"
+
+msgctxt "a date"
+msgid "From"
+msgstr "Від"
+
+msgctxt "a date"
+msgid "To"
+msgstr "До"
+
+msgid "Show"
+msgstr "Показати"
+
+msgid "Show these dates"
+msgstr "Показати ці дати"
+
+msgid "Download the table (CSV)"
+msgstr "Завантажити таблицю (CSV)"
+
+msgid "Link copied"
+msgstr "Посилання скопійовано"
+
+msgid "Copy the link"
+msgstr "Скопіювати посилання"
+
+#, python-format
+msgid "All currencies against %(money)s on %(period)s"
+msgstr "Усі валюти до %(money)s, %(period)s"
+
+msgid "Looking up the rate…"
+msgstr "Шукаємо курс…"
+
+#, python-format
+msgid "All currencies on %(day)s"
+msgstr "Усі валюти, %(day)s"
+
+msgid "The other way"
+msgstr "Навпаки"
+
+msgid "Years ago:"
+msgstr "Років тому:"
+
+#, python-format
+msgid "%(years)s year ago"
+msgid_plural "%(years)s years ago"
+msgstr[0] "%(years)s рік тому"
+msgstr[1] "%(years)s роки тому"
+msgstr[2] "%(years)s років тому"
+
+#, python-format
+msgid "Show %(day)s"
+msgstr "Показати %(day)s"
 
 msgid "What it bought:"
 msgstr "Що за це купували:"
@@ -6515,10 +6659,6 @@ msgstr "Що за це купували:"
 #, python-format
 msgid "Prices of %(year)s"
 msgstr "Ціни %(year)s року"
-
-#, python-format
-msgid "See every year since %(first)s"
-msgstr "Усі роки від %(first)s"
 
 msgid "Payment estimate"
 msgstr "Оцінка оплати"
@@ -7610,9 +7750,6 @@ msgstr ""
 msgid "Share the question"
 msgstr "Поділитися запитанням"
 
-msgid "Copy the link"
-msgstr "Скопіювати посилання"
-
 msgid "See the question"
 msgstr "Переглянути запитання"
 
@@ -8616,8 +8753,22 @@ msgstr "Конвертація за довідковим курсом, прос�
 msgid "The AI uses only the numbers of this conversion. It cannot change them."
 msgstr "ШІ використовує лише числа цієї конвертації. Змінити їх він не може."
 
+msgid "Historical currency converter: exchange rates by day, month and year"
+msgstr "Історичний конвертер валют: курс за день, місяць і рік"
+
 msgid "Cultural Currency Converter: what money buys, there and then"
 msgstr "Cultural Currency Converter: що купують гроші там і тоді"
+
+msgid ""
+"Convert money at the exchange rate of any past day, month or year. With a "
+"chart, a table, the highest, lowest and average rate, old currencies and a "
+"CSV file."
+msgstr ""
+"Перерахуйте гроші за курсом будь-якого минулого дня, місяця чи року. Графік, "
+"таблиця, найвищий, найнижчий і середній курс, старі валюти та файл CSV."
+
+msgid "Historical currency converter"
+msgstr "Історичний конвертер валют"
 
 msgid ""
 "Convert a sum and see what it buys in another country: everyday prices, "
@@ -8625,6 +8776,10 @@ msgid ""
 msgstr ""
 "Конвертер валют, який показує, що можна купити за ваші гроші в іншій країні, "
 "як там платити й чого ці гроші були варті в минулому, аж до 1960 року."
+
+msgid ""
+"Choose a day, a month or a whole year: see the rate, the chart and the table."
+msgstr "Виберіть день, місяць або цілий рік і побачите курс, графік і таблицю."
 
 msgid "Your money, <em>there</em> and <em>then</em>."
 msgstr "Ваші гроші <em>там</em> і <em>тоді</em>."
@@ -9919,9 +10074,6 @@ msgstr "Чи корисний сайт?"
 msgid "These are counts of actions, not of people."
 msgstr "Тут пораховано дії, а не людей."
 
-msgid "Period"
-msgstr "Період"
-
 #, python-format
 msgid "%(number)s day"
 msgid_plural "%(number)s days"
@@ -9964,9 +10116,6 @@ msgstr "Найбільше за день: %(most)s."
 
 msgid "The same numbers in a table"
 msgstr "Ті самі числа в таблиці"
-
-msgid "Day"
-msgstr "День"
 
 msgid "Everything we count"
 msgstr "Усе, що ми рахуємо"
@@ -10557,9 +10706,6 @@ msgstr "Або залишитися в одній країні й порівня
 
 msgid "Counted in"
 msgstr "Якими грошима рахувати"
-
-msgid "Show"
-msgstr "Показати"
 
 msgid "Swap the two countries"
 msgstr "Поміняти країни місцями"

@@ -1,0 +1,61 @@
+{% load i18n %}
+{# When: three lists, as people know them from other sites. A whole month and a whole year are in them. #}
+<fieldset class="qa-when"
+          data-when
+          data-today="{{ form.when.today.isoformat }}">
+  <legend class="qa-visually-hidden">{% translate "Date of the rate" %}</legend>
+  <div class="qa-when__lists">
+    <button type="button"
+            class="qa-when__step"
+            data-when-step="-1"
+            aria-label="{% translate 'Earlier' %}"
+            hidden>
+      <span aria-hidden="true">‹</span>
+    </button>
+    <label>
+      <span class="qa-visually-hidden">{% translate "Day" %}</span>
+      <select name="day"
+              id="id_day"
+              {% if form.requested_date.errors %}aria-invalid="true" aria-describedby="requested_date-error"{% endif %}>
+        <option value="0">{% translate "All days" %}</option>
+        {% for day in form.when.days %}
+          <option value="{{ day }}"
+                  {% if day == form.when.chosen.day %}selected{% endif %}>{{ day }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      <span class="qa-visually-hidden">{% translate "Month" %}</span>
+      <select name="month" id="id_month">
+        <option value="0">{% translate "All months" %}</option>
+        {% for number, name in form.when.months %}
+          <option value="{{ number }}"
+                  {% if number == form.when.chosen.month %}selected{% endif %}>{{ name|capfirst }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      <span class="qa-visually-hidden">{% translate "Year" %}</span>
+      <select name="year" id="id_year">
+        {% for year in form.when.years %}
+          <option value="{{ year }}"
+                  {% if year == form.when.chosen.year %}selected{% endif %}>{{ year }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button type="button"
+            class="qa-when__step"
+            data-when-step="1"
+            aria-label="{% translate 'Later' %}"
+            hidden>
+      <span aria-hidden="true">›</span>
+    </button>
+    <noscript>
+      <button type="submit" class="qa-secondary-button">{% translate "Show the rate" %}</button>
+    </noscript>
+  </div>
+  {% if form.requested_date.errors %}
+    <p class="qa-field__message qa-field__message--error"
+       id="requested_date-error">{{ form.requested_date.errors.0 }}</p>
+  {% endif %}
+</fieldset>

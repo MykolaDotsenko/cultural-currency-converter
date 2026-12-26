@@ -1589,6 +1589,11 @@ details.qa-tool-panel:not([open]) {
   max-width: 19ch;
 }
 
+/* Enlarged text breaks a long word such as "Історичний" at a syllable. */
+.qa-product-intro h1 {
+  hyphens: auto;
+}
+
 .qa-product-intro .qa-foundation-lede,
 .qa-foundation-intro .qa-foundation-lede {
   max-width: 64ch;

@@ -1095,7 +1095,9 @@ def test_historical_series_provider_failure_keeps_single_date_conversion_indepen
 
 
 @pytest.mark.django_db
-def test_historical_conversion_exposes_trend_entry_for_actual_observation(client, reference_data):
+def test_historical_conversion_keeps_the_table_of_its_date_and_offers_prices_of_today(
+    client, reference_data
+):
     gateway = FakeHistoricalGateway(effective_date=date(1998, 6, 12))
     with patch("apps.exchange.views.build_historical_quote_gateway", return_value=gateway):
         response = client.post(
@@ -1105,19 +1107,19 @@ def test_historical_conversion_exposes_trend_entry_for_actual_observation(client
         )
 
     assert response.status_code == 200
-    assert b"Show the chart" in response.content
-    assert b"selected_date=1998-06-12" in response.content
-    assert b"requested_date=1998-06-14" in response.content
+    # The line and the table of that time stand under the converter, not behind another link.
+    assert b'id="rate-history"' in response.content
+    assert b"Show the chart" not in response.content
+    assert re.search(rb'<option value="1998"\s+selected>', response.content)
 
     content = response.content
     assert b'class="qa-destination-context"' not in content
     assert b"Prices and paying in Japan today" in content
     result_index = content.index(b'id="current-conversion-result"')
     story_index = content.index(b'class="qa-cultural-portal"')
-    historical_index = content.index(b'id="historical-trend-entry-title"')
     current_context_index = content.index(b'id="current-destination-context-entry-title"')
     save_index = content.index(b'class="qa-local-save-control"')
-    assert result_index < story_index < historical_index < current_context_index < save_index
+    assert result_index < story_index < current_context_index < save_index
 
 
 @pytest.mark.django_db

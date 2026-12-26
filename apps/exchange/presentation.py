@@ -421,22 +421,6 @@ def build_result_component(
             if payment_estimate_form is not None
             else None
         ),
-        "historical_trend": (
-            {
-                "base_currency": result.quote.base_currency,
-                "quote_currency": result.quote.quote_currency,
-                "amount": format(result.input_amount, "f"),
-                "selected_date_iso": result.quote.effective_date.isoformat(),
-                "requested_date_iso": (
-                    result.quote.requested_date.isoformat()
-                    if result.quote.requested_date is not None
-                    else result.quote.effective_date.isoformat()
-                ),
-            }
-            # The chart draws daily rates; an old monthly one has none around it.
-            if historical and not same_currency and not periodic_historical
-            else None
-        ),
         "status": (
             {"kind": "historical", "label": _("Historical exact 1:1")}
             if historical and same_currency

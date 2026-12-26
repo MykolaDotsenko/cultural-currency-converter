@@ -51,7 +51,7 @@ Preserve user input while selections change. Do not erase a valid previous resul
 
 A tap on the sum selects it, so the next digit replaces it. While the sum changes, the old answer fades until the right one comes, and the page does not move. An empty field keeps the rate and shows no answer; it is not called a mistake. If the answer cannot come, the old figure leaves and the reason is given.
 
-When the past is chosen, a slider of years opens under the same sum and starts in 2000. The answer, the money and the street in the photo follow it at once (ADR-050). An exact day opens below on request. For a day nothing is shown until its answer is there, so that today's figure never stands beside a date in the past.
+When **Historical rate** is chosen, three lists open above the same sum: day, month and year, one year ago to begin with. "All days" and "All months" give the average of a month or a year (ADR-055). The answer, the money, the street in the photo and the address follow at once; until the answer is there no figure is shown, so today's figure never stands beside a date in the past. The line and the table below lead from a year to a month and from a month to a day.
 
 ### Loading/updating
 

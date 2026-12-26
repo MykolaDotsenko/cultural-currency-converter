@@ -54,13 +54,15 @@ def daily_policy(
     return otherwise
 
 
-def _monthly_since(base: str, quote: str) -> date | None:
+def monthly_rate_since(base: str, quote: str) -> date | None:
+    """The first month end both kinds of money have a monthly rate for."""
+
     first, second = _MONTHLY_SINCE.get(base), _MONTHLY_SINCE.get(quote)
     return max(first, second) if first and second else None
 
 
 def monthly_rate_possible(base: str, quote: str, day: date) -> bool:
-    since = _monthly_since(base, quote)
+    since = monthly_rate_since(base, quote)
     return since is not None and day >= since
 
 
@@ -77,7 +79,7 @@ def rates_since(base: HistoricalCurrencyMetadata, quote: HistoricalCurrencyMetad
     if first is None or second is None:
         return None
     daily = max(first, second)
-    monthly = _monthly_since(base.code, quote.code)
+    monthly = monthly_rate_since(base.code, quote.code)
     return min(daily, monthly) if monthly else daily
 
 

@@ -188,7 +188,6 @@ def test_a_country_of_1976_answers_in_its_own_money_at_once(client, places, monk
         "Finland, 25 Dec 1976. The money then was the Finnish markka, so this is 100 FIM, "
         "not 100 EUR." in text
     )
-    assert "FIM and AUD: rates since 17 Jul 1972." in text
     assert "There was no EUR" not in text
     # Whoever meant the euros can have them too.
     assert "What if you mean 100 EUR?" in text
@@ -243,7 +242,6 @@ def test_a_day_without_a_rate_leads_to_the_average_of_its_year(client, places, m
 
     assert response.status_code == 422
     assert "Convert 100 FIM to AUD" not in text
-    assert "FIM and AUD: rates since 17 Jul 1972." in text
     assert "/time-machine/?country=FI&amp;year=1967" in text
     assert "See the average rate of 1967" in text
     link = re.search(r'href="(/rates/[^"]+)"', text)[1].replace("&amp;", "&")

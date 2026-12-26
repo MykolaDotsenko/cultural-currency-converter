@@ -18,64 +18,37 @@ export function requestFocusRestore(id: string): void {
 
 const calm = (): boolean => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const dayOf = (form: HTMLFormElement): HTMLInputElement | null =>
-  form.querySelector<HTMLInputElement>("#id_requested_date");
-
-/** What the sum is asked for: today, one exact day, or a whole year under the slider. */
-function syncTime(form: HTMLFormElement): "today" | "day" | "year" {
-  const field = form.querySelector<HTMLElement>("[data-historical-date-field]");
+/** What the sum is asked for: today, one day in the past, or the average of a month or a year. */
+export function syncTime(form: HTMLFormElement): "today" | "day" | "period" {
   const past = form.querySelector<HTMLInputElement>('[name="rate_mode"][value="historical"]');
-  const time = !past?.checked ? "today" : dayOf(form)?.value ? "day" : "year";
-  if (field) field.hidden = time === "today";
+  const day = form.querySelector<HTMLSelectElement>("#id_day");
+  const time = !past?.checked ? "today" : day?.value !== "0" ? "day" : "period";
   form.dataset.past = time;
   return time;
 }
 
-/** The part for past years comes with the first person who asks for one. */
-function askPastYear(form: HTMLFormElement, justOpened: boolean): void {
-  void import("./past-year").then(({ showPastYear }) => {
+/** The part for the past comes with the first person who asks for it. */
+function askPast(form: HTMLFormElement, justArrived: boolean): void {
+  void import("./historical-rate").then(({ showPast }) => {
     // The person may have gone back to today, or the panel may be a new one.
-    if (!form.isConnected || syncTime(form) === "today") return;
-    showPastYear(form, () => {
-      const day = dayOf(form);
-      if (day) day.value = "";
-      syncTime(form);
-    });
-    if (justOpened)
-      form.querySelector("[data-past-years]")?.scrollIntoView({
-        block: "nearest",
-        behavior: calm() ? "auto" : "smooth",
-      });
+    if (form.isConnected && syncTime(form) !== "today") showPast(form, justArrived);
   }, tellMissingPart);
-}
-
-/** A year on a button is today's date in that year; the usual rules then ask for its rate. */
-function enhanceYearsAgo(form: HTMLFormElement): void {
-  const choices = form.querySelector<HTMLElement>("[data-years-ago]");
-  const day = dayOf(form);
-  if (!choices || !day) return;
-  choices.hidden = false;
-  choices.addEventListener("click", (event) => {
-    if (!(event.target instanceof HTMLButtonElement)) return;
-    day.value = event.target.value;
-    day.dispatchEvent(new Event("change", { bubbles: true }));
-  });
 }
 
 /** The answer on the page belongs to the sum before this one, so it steps back until it is right. */
 function markAnswerOld(form: HTMLFormElement): void {
   form.querySelector("#live-answer")?.classList.add("qa-live-sum--old");
   // An answer still on its way is for the old sum as well.
-  stopAsking(form.querySelector("#live-rate"));
+  for (const part of ["#live-rate", "#past-rate"]) stopAsking(form.querySelector(part));
 }
 
 /** Brings the answer for the sum, the places and the time as they are now. */
-export function refreshAnswer(form: HTMLFormElement, justOpened = false): void {
+export function refreshAnswer(form: HTMLFormElement): void {
   const time = syncTime(form);
   markAnswerOld(form);
-  if (time === "year") askPastYear(form, justOpened);
-  // A day needs the full answer, and an open full answer has to follow every change.
-  else if (time === "day" || form.dataset.hasResult === "true") form.requestSubmit();
+  // An open full answer has to follow every change. The average of a period has none.
+  if (time !== "period" && form.dataset.hasResult === "true") form.requestSubmit();
+  else if (time !== "today") askPast(form, false);
   else form.querySelector("#live-rate")?.dispatchEvent(new CustomEvent("live-rate"));
 }
 
@@ -101,24 +74,14 @@ function selectSumOnEntry(form: HTMLFormElement): void {
 function enhanceAutoRefresh(form: HTMLFormElement): void {
   if (form.dataset.autoRefreshWired === "true") return;
   form.dataset.autoRefreshWired = "true";
-  const time = syncTime(form);
-  form
-    .querySelector<HTMLDetailsElement>("[data-exact-day]")
-    ?.toggleAttribute(
-      "open",
-      time === "day" || dayOf(form)?.getAttribute("aria-invalid") === "true",
-    );
-  if (time === "year") refreshAnswer(form);
-  // After an exact day the slider waits in that year.
-  else if (time === "day") askPastYear(form, false);
-  enhanceYearsAgo(form);
+  if (syncTime(form) !== "today") askPast(form, true);
   selectSumOnEntry(form);
 
   form.querySelector("#id_amount")?.addEventListener("keydown", (event) => {
     if ((event as KeyboardEvent).key !== "Enter") return;
-    // A whole year has no full answer to open, and with money alone the figure is what was asked.
-    const enough = { year: true, day: false, today: "byCurrency" in form.dataset };
-    if (!enough[syncTime(form)] || form.dataset.hasResult === "true") return;
+    // In the past, and with money alone, the figure beside the sum is what was asked.
+    const enough = syncTime(form) !== "today" || "byCurrency" in form.dataset;
+    if (!enough || form.dataset.hasResult === "true") return;
     event.preventDefault();
     refreshAnswer(form);
   });
@@ -149,14 +112,8 @@ function enhanceAutoRefresh(form: HTMLFormElement): void {
   form.addEventListener("change", (event) => {
     const target = event.target;
     if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement)) return;
-    // The slider answers for itself, and the sum has been followed while it was typed.
-    if (target.type === "range" || target.type === "hidden" || target.id === "id_amount") return;
-
-    if (target.id === "id_requested_date") {
-      // A year being typed passes through 0001 and 0019 on its way to 1986.
-      if (!target.value || target.value >= "1900") refreshAfter(80);
-      return;
-    }
+    // The sum has been followed while it was typed.
+    if (target.type === "hidden" || target.id === "id_amount") return;
 
     if (target.name === "destination_country") {
       const city = form.querySelector<HTMLInputElement>('input[name="destination_city_slug"]');
@@ -164,16 +121,11 @@ function enhanceAutoRefresh(form: HTMLFormElement): void {
     }
 
     const side = /^(source|destination)_(?:country|currency)$/.exec(target.name)?.[1];
-    if (side) {
-      syncCountryScene(form, side);
-      // The note names the pair it was written for. The next answer brings a new one.
-      const since = form.querySelector("#requested-date-hint");
-      if (since) since.textContent = "";
-    }
+    if (side) syncCountryScene(form, side);
 
     if (target.name === "rate_mode" && target.value !== "historical")
-      void import("./past-year").then(({ leavePastYear }) => leavePastYear(form), tellMissingPart);
-    refreshAnswer(form, target.name === "rate_mode");
+      void import("./historical-rate").then(({ leavePast }) => leavePast(form), tellMissingPart);
+    refreshAnswer(form);
   });
 }
 
@@ -182,7 +134,7 @@ function announceConversionResult(target: EventTarget | null, status: number | u
   const words = {
     "converter-panel": "[data-conversion-announcement]",
     "live-rate": "[data-live-announcement]",
-    "past-year": "[data-live-announcement]",
+    "past-rate": "[data-live-announcement]",
   }[target.id];
   if (!words) return;
 
@@ -199,14 +151,12 @@ function announceConversionResult(target: EventTarget | null, status: number | u
 
 /** A figure for another sum must not stay when the right one did not come. */
 function loseLiveRate(asked: Element): void {
-  // The figures of all years are already here: a moved slider only misses its words.
   const answer = document.querySelector("#live-answer");
-  if (asked.id !== "past-year" || answer?.classList.contains("qa-live-sum--old")) {
-    const figure = answer?.querySelector(".qa-live-sum__figure");
-    if (figure) figure.textContent = "—";
-    answer?.querySelector(".qa-live-sum__sign")?.remove();
-  }
-  const line = asked.querySelector(".qa-live-today") ?? asked;
+  const figure = answer?.querySelector(".qa-live-sum__figure");
+  if (figure) figure.textContent = "—";
+  answer?.querySelector(".qa-live-sum__sign")?.remove();
+  const line =
+    asked.querySelector(".qa-live-today") ?? asked.querySelector(".qa-live-line__date") ?? asked;
   line.textContent = t("The rate could not be loaded. Check the connection.");
 }
 
@@ -344,7 +294,7 @@ export function listenToConverter(): void {
 
   for (const lost of ["htmx:responseError", "htmx:sendError"])
     document.addEventListener(lost, (event) => {
-      if (event.target instanceof Element && /^(live-rate|past-year)$/.test(event.target.id)) {
+      if (event.target instanceof Element && /^(live-rate|past-rate)$/.test(event.target.id)) {
         loseLiveRate(event.target);
         return;
       }

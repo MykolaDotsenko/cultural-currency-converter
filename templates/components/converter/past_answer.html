@@ -1,0 +1,7 @@
+{# Everything that changes with the date: the words, the sum on its plate, the marks and the table. #}
+{% include "components/converter/past_words.html" %}
+{% include "components/converter/live_answer.html" with live=past swap_in=True %}
+{% include "components/converter/past_history.html" with swap_in=True %}
+{% for side, code in past_marks.items %}
+  {% include "components/converter/plate_mark.html" with swap_in=True %}
+{% endfor %}

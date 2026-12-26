@@ -1,28 +1,49 @@
 {% extends "base.html" %}
 {% load i18n public_pages vite %}
 {% block title %}
-  {% translate "Cultural Currency Converter: what money buys, there and then" %}
+  {% if historical_page %}
+    {% translate "Historical currency converter: exchange rates by day, month and year" %}
+  {% else %}
+    {% translate "Cultural Currency Converter: what money buys, there and then" %}
+  {% endif %}
 {% endblock %}
 {% block head_meta %}
-  <meta name="description"
-        content="{% translate 'Convert a sum and see what it buys in another country: everyday prices, cards and tips. Then see what the same money meant in years back to 1960.' %}">
-  <meta property="og:title"
-        content="{% translate 'Your money, there and then.' %}">
+  {% if historical_page %}
+    <meta name="description"
+          content="{% translate 'Convert money at the exchange rate of any past day, month or year. With a chart, a table, the highest, lowest and average rate, old currencies and a CSV file.' %}">
+    <meta property="og:title"
+          content="{% translate 'Historical currency converter' %}">
+  {% else %}
+    <meta name="description"
+          content="{% translate 'Convert a sum and see what it buys in another country: everyday prices, cards and tips. Then see what the same money meant in years back to 1960.' %}">
+    <meta property="og:title"
+          content="{% translate 'Your money, there and then.' %}">
+  {% endif %}
+  {% if form.historical_mode %}
+    {% vite_asset "frontend/src/styles/pages/historical-rate.css" %}
+  {% endif %}
   {% site_details %}
 {% endblock %}
 {% block content %}
   <div class="qa-home-top">
     <section class="qa-foundation-intro qa-product-intro qa-home-hero"
              aria-labelledby="converter-page-title">
-      <h1 id="converter-page-title">
-        {% blocktranslate trimmed %}
-          Your money, <em>there</em> and <em>then</em>.
-        {% endblocktranslate %}
-      </h1>
-      <p class="qa-foundation-lede">
-        {% translate "See what a sum buys in another country today, and what it meant in another year." %}
-      </p>
-      {% if not returning_trip_home %}
+      {% if historical_page %}
+        <h1 id="converter-page-title">{% translate "Historical currency converter" %}</h1>
+        <p class="qa-foundation-lede">
+          {% translate "Choose a day, a month or a whole year: see the rate, the chart and the table." %}
+        </p>
+      {% else %}
+        <h1 id="converter-page-title">
+          {% blocktranslate trimmed %}
+            Your money, <em>there</em> and <em>then</em>.
+          {% endblocktranslate %}
+        </h1>
+        <p class="qa-foundation-lede">
+          {% translate "See what a sum buys in another country today, and what it meant in another year." %}
+        </p>
+      {% endif %}
+      {% if not historical_page and not returning_trip_home %}
         {% translate "Ask in your own words" as phrase_label %}
         {% include "components/converter/quick_phrase.html" with phrase_label=phrase_label %}
       {% endif %}
@@ -34,7 +55,9 @@
       {% include "travel/returning_trip_home.html" %}
     {% endif %}
     {% include "components/converter/current_panel.html" %}
-    {% include "components/culture/then_postcard.html" %}
+    {% if not historical_page %}
+      {% include "components/culture/then_postcard.html" %}
+    {% endif %}
   </div>
   {% if money_studio_visible %}
     <div class="qa-home-more">

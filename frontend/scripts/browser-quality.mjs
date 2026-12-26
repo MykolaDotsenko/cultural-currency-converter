@@ -483,7 +483,12 @@ async function assertKeyboardFocus(page, surfaceName) {
   }
 
   if (surfaceName === "current-converter") {
-    for (const expectedId of ["swap-contexts", "destination-picker-trigger"]) {
+    for (const expectedId of [
+      "culture-source",
+      "swap-contexts",
+      "destination-picker-trigger",
+      "culture-destination",
+    ]) {
       await page.keyboard.press("Tab");
       const nextId = await page.evaluate(() => document.activeElement?.id ?? "");
       assert(
@@ -1459,11 +1464,16 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
   await assertAxe(page, "current-converter/story");
 
   await page.locator("#id_rate_mode_1").check();
-  // One money on both sides has no yearly line, so the exact day opens by itself.
-  await page.locator("#id_requested_date").waitFor({ state: "visible" });
-  const historicalPost = waitForPost();
-  await page.locator("#id_requested_date").fill("1998-06-15");
-  await historicalPost;
+  // The full answer is open, so it follows every change of the date.
+  for (const [list, value] of [
+    ["#id_year", "1998"],
+    ["#id_month", "6"],
+    ["#id_day", "15"],
+  ]) {
+    const historicalPost = waitForPost();
+    await page.locator(list).selectOption(value);
+    await historicalPost;
+  }
   const historicalResult = page.locator("#current-conversion-result");
   await historicalResult.waitFor();
   await historicalResult.locator(".qa-rate-meta__date", { hasText: "15 Jun 1998" }).waitFor();
@@ -1487,12 +1497,7 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
     (await historicalSummary.innerText()).includes("What it could buy then is another question"),
     "current-converter: historical smart summary lost its purchasing-power boundary",
   );
-  const historicalUrl = new URL(page.url());
-  assert(
-    historicalUrl.searchParams.get("rate_mode") === "historical" &&
-      historicalUrl.searchParams.get("requested_date") === "1998-06-15",
-    "current-converter: historical conversion did not push a stable deep link",
-  );
+  await page.waitForURL(/\/historical-rates\/\?.*year=1998&month=6&day=15/);
 
   assert(
     (await page.locator(".qa-destination-context").count()) === 0,
@@ -1534,7 +1539,7 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
   await page.locator("#id_rate_mode_0").check();
   await latestPost;
   await page.locator("#current-conversion-result").waitFor();
-  await page.locator("[data-historical-date-field]").waitFor({ state: "hidden" });
+  await page.locator(".qa-when").waitFor({ state: "hidden" });
 
   const previousAmount = await page
     .locator("#current-conversion-result .qa-result__input")
@@ -4367,13 +4372,13 @@ async function assertOldVersionOfThePage() {
   }
 }
 
-/** The day of the person, and not the day in London, ends the calendar. */
+/** The day of the person, and not the day in London, ends the three lists. */
 async function assertTodayOfTheReader() {
   for (const timezoneId of ["Pacific/Kiritimati", "Pacific/Pago_Pago"]) {
     const context = await browser.newContext({ timezoneId, serviceWorkers: "block" });
     try {
       const page = await context.newPage();
-      const lastDay = () => page.locator("#id_requested_date").getAttribute("max");
+      const lastDay = () => page.locator("[data-when]").getAttribute("data-today");
       const today = () =>
         new Intl.DateTimeFormat("en-CA", { timeZone: timezoneId }).format(new Date());
       await page.goto(`${BASE_URL}/`);
@@ -4400,12 +4405,10 @@ async function assertOldMoney() {
     await assertAxe(page, "current-converter/old-money");
     await assertNoHorizontalOverflow(page, "current-converter/old-money");
 
-    // A button under the date asks for the same day another number of years ago.
-    await page.locator("[data-years-ago] button").first().click();
-    assert(
-      (await page.locator("#id_requested_date").inputValue()) !== "1976-12-25",
-      "current-converter: the button for ten years ago did not change the date",
-    );
+    // The full answer goes to another year together with the rate beside the sum.
+    await page.locator("#years-ago-10").click();
+    await note.getByText("this is 100 EUR, not 100 FIM").waitFor();
+    await page.locator("#current-conversion-result", { hasText: "EUR" }).waitFor();
 
     // A currency without a country is never replaced: the problem is named, the old money offered.
     await page.goto(
@@ -4786,58 +4789,120 @@ async function assertLiveRate() {
       "current-converter/live: the next visit did not open with the last pair",
     );
 
-    // Back to the first pair, and then to a year: the slider answers beside the same sum.
+    // Back to the first pair, and then to another time: three lists beside the same sum.
     await page.locator("#swap-contexts").click();
     await figure("1745000", "the pair did not turn back");
     await sum.fill("20");
     await figure("3490", "the sum of the turned pair has no answer");
-    const slider = page.locator("#past-year-slider");
     const money = page.locator("#amount-currency");
+    const list = (part) => page.locator(`#id_${part}`);
+    const chosen = async () =>
+      [
+        await list("year").inputValue(),
+        await list("month").inputValue(),
+        await list("day").inputValue(),
+      ].join("-");
     const today = await page.locator("[data-scene-landmark]").last().innerText();
-    await page.getByLabel("In the past", { exact: true }).check();
-    await slider.waitFor();
+    await page.getByLabel("Historical rate", { exact: true }).check();
+    await list("year").waitFor();
+    await page.locator("#past-rate").getByText("Rate of").waitFor();
+    // The day stands under the rate, and what the same money costs today may follow below.
+    const endOfDay = () =>
+      page.evaluate(() => {
+        const day = document.createRange();
+        day.selectNode(document.querySelector("#past-rate .qa-live-line__date").firstChild);
+        return day.getBoundingClientRect().bottom;
+      });
+    assert(
+      (await endOfDay()) <= 844,
+      `current-converter/past: the rate and its day end below the screen at ${await endOfDay()}`,
+    );
+    await page.setViewportSize({ width: 1280, height: 800 });
+    assert(
+      (await endOfDay()) <= 800,
+      `current-converter/past: on a laptop the rate and its day end at ${await endOfDay()}`,
+    );
+    await page.setViewportSize({ width: 390, height: 844 });
+    await list("year").selectOption("1971");
     await money.getByText("FIM").waitFor();
-    await slider.focus();
-    await page.keyboard.press("Home");
-    for (let step = 0; step < 11; step += 1) await page.keyboard.press("ArrowRight");
-    await page.getByText("Average rate of 1971").waitFor();
-    await figure("1676", "the slider did not bring the answer of its year");
+    await list("month").selectOption("0");
+    await page.getByText("Average for 1971, from 261 working days").waitFor();
     await page.getByText("so this is 20 FIM, not 20 EUR.").waitFor();
     await page.getByText("What it bought:").waitFor();
+    assert(await list("day").isDisabled(), "current-converter/past: a whole year has a day");
     // The card of the day may show the same street, so only the plate is asked.
     await page.locator("[data-scene-landmark]", { hasText: "Ginza, Tokyo, 1971" }).waitFor();
-    const [sumTop, sliderBottom] = await page.evaluate(() => {
-      const box = (part) => document.querySelector(part).getBoundingClientRect();
-      return [box("#id_amount").top, box("#past-year-slider").bottom];
-    });
-    assert(
-      sumTop >= 0 && sliderBottom <= 844,
-      `current-converter/live: the sum (top ${sumTop}) and the slider (bottom ${sliderBottom}) are not seen together`,
-    );
-    assert(
-      (await slider.getAttribute("aria-valuetext"))?.startsWith("1971: "),
-      "current-converter/live: the slider does not say its answer",
-    );
-    await assertAxe(page, "current-converter/past-year");
-    await assertNoHorizontalOverflow(page, "current-converter/past-year");
+    await assertAxe(page, "current-converter/past");
+    await assertNoHorizontalOverflow(page, "current-converter/past");
 
-    // The two places change sides and the year stays. Enter in the sum is not that button.
+    // The table leads from a year to a month and from a month to a day, and the address follows.
+    const history = page.locator("#rate-history");
+    await history.getByRole("link", { name: "June", exact: true }).click();
+    await page.getByText("Average for June 1971, from 22 working days").waitFor();
+    await history.getByRole("link", { name: "Tue, 15 June" }).press("Enter");
+    await page.locator("#past-rate").getByText("Rate of 15 June 1971").waitFor();
+    await page.waitForFunction(
+      () => document.activeElement?.closest("tr")?.getAttribute("aria-current") === "date",
+    );
+    assert((await chosen()) === "1971-6-15", `current-converter/past: ${await chosen()}`);
+    const address = page.url();
+    assert(
+      address.includes("/historical-rates/?") && address.includes("year=1971&month=6&day=15"),
+      `current-converter/past: the address does not name the day: ${address}`,
+    );
+
+    // The line says the rate under the pointer, and a press on it opens that time.
+    await history.locator("#history-span-year").click();
+    await history.getByRole("heading", { name: "FIM to JPY, 1971" }).waitFor();
+    const line = history.locator(".qa-history-svg:visible");
+    await line.hover();
+    assert(
+      /1971: \d/.test(await history.locator("[data-history-read]").innerText()),
+      "current-converter/past: the line does not say the rate under the pointer",
+    );
+    const { width } = await line.boundingBox();
+    await line.click({ position: { x: width - 40, y: 60 } });
+    await page.waitForFunction(() => Number(document.querySelector("#id_month").value) > 10);
+
+    // A person's own dates, a year in every row.
+    await history.locator("#history-span-own").click();
+    await page.locator("#own-from").fill("2010-01-01");
+    await page.locator("#own-to").fill("2015-12-31");
+    await page.locator("#own-step").selectOption("year");
+    await page.locator("#own-show").click();
+    await history.getByRole("heading", { name: "January 2010 – December 2015" }).waitFor();
+    // The lists follow a moment after the table.
+    await page.waitForFunction(() => document.querySelector("#id_year").value === "2015");
+    assert(
+      (await history.locator("tbody tr").count()) === 6 && (await chosen()) === "2015-12-31",
+      `current-converter/past: own dates show other rows or another day: ${await chosen()}`,
+    );
+    await assertAxe(page, "current-converter/past-own-dates");
+    await assertNoHorizontalOverflow(page, "current-converter/past-own-dates");
+    await history.locator("summary").click();
+    await history.getByRole("rowheader", { name: "US dollar" }).waitFor();
+
+    // The address brings all of it back, without a press.
+    await page.goto(address, { waitUntil: "networkidle" });
+    await page.getByRole("heading", { name: "Historical currency converter" }).waitFor();
+    await page.locator("#past-rate").getByText("Rate of 15 June 1971").waitFor();
+    assert((await sum.inputValue()) === "20", "current-converter/past: the address lost the sum");
+
+    // The two places change sides and the day stays. Enter in the sum is not that button.
     await sum.press("Enter");
-    await figure("1676", "Enter in the sum changed the question");
     await page.locator("#swap-contexts").click();
     await money.getByText("JPY").waitFor();
-    assert((await slider.inputValue()) === "1971", "current-converter/live: a swap lost the year");
+    assert((await chosen()) === "1971-6-15", "current-converter/past: a swap lost the day");
     await page.locator("#swap-contexts").click();
     await money.getByText("FIM").waitFor();
 
-    // Without a connection the years still answer; only the words under them are missing.
-    await figure("1676", "the first pair did not come back");
+    // Without a connection no old figure stays beside another date, and the reason is given.
     await context.setOffline(true);
-    await slider.press("ArrowRight");
-    await page.locator("#past-year", { hasText: "Check the connection." }).waitFor();
+    await list("year").selectOption("1980");
+    await page.locator("#past-rate", { hasText: "Check the connection." }).waitFor();
     assert(
-      /^\d/.test(await page.locator("#live-answer .qa-live-sum__figure").innerText()),
-      "current-converter/live: the slider lost its figures with the connection",
+      (await page.locator("#live-answer .qa-live-sum__figure").innerText()) === "—",
+      "current-converter/past: the answer of another day stayed",
     );
     await context.setOffline(false);
 

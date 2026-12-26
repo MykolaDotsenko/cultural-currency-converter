@@ -31,7 +31,11 @@ from apps.exchange.application import (
     run_converter_submission,
 )
 from apps.exchange.budget_presets import budget_presets_for_categories
-from apps.exchange.cache import HistoricalQuoteGateway, LatestQuoteGateway
+from apps.exchange.cache import (
+    HistoricalQuoteGateway,
+    HistoricalSeriesGateway,
+    LatestQuoteGateway,
+)
 from apps.exchange.domain import (
     HistoricalCoverageReason,
     HistoricalObservationUnavailable,
@@ -56,6 +60,7 @@ from apps.exchange.web.by_currency import (
 from apps.exchange.web.common import is_history_restore, is_htmx
 from apps.exchange.web.culture_window import culture_links
 from apps.exchange.web.enough import result_enough
+from apps.exchange.web.historical_rate import opening_past, past_context
 from apps.exchange.web.live_rate import (
     LiveRate,
     kept_rate,
@@ -65,12 +70,7 @@ from apps.exchange.web.live_rate import (
     sum_size,
 )
 from apps.exchange.web.look_next import result_look_next
-from apps.exchange.web.old_money import (
-    first_day_text,
-    historical_way_out,
-    old_money_notes,
-)
-from apps.exchange.web.past_year import START_YEAR
+from apps.exchange.web.old_money import historical_way_out, old_money_notes
 from apps.exchange.web.usual_day import result_day
 from apps.measurement.counting import note_conversion
 from apps.travel.home import build_returning_trip_home
@@ -147,6 +147,20 @@ def _default_initial(*, preferred_source_currency: str = "") -> dict[str, str]:
         "destination_country": country_for_currency(destination_currency, preferred="JP"),
         "destination_currency": destination_currency,
     }
+
+
+def _historical_initial(query: QueryDict, opening: dict[str, str]) -> dict[str, str]:
+    """The question of an address of the historical converter; without one, the usual places."""
+
+    names = ("amount", "choose", "places", "year", "month", "day", "requested_date")
+    given = {name: str(query.get(name) or "")[:64] for name in names if query.get(name)}
+    if query.get("source_currency") and query.get("destination_currency"):
+        given |= {
+            f"{side}_{part}": str(query.get(f"{side}_{part}") or "").upper()[:3]
+            for side in ("source", "destination")
+            for part in ("country", "currency")
+        }
+    return opening | given | {"rate_mode": RATE_MODE_HISTORICAL}
 
 
 def _canonical_conversion_url(form: CurrentConversionForm) -> str:
@@ -324,6 +338,8 @@ def converter_view(
     *,
     latest_gateway_factory: Callable[[], LatestQuoteGateway],
     historical_gateway_factory: Callable[[], HistoricalQuoteGateway],
+    series_gateway_factory: Callable[[], HistoricalSeriesGateway],
+    historical: bool = False,
     record_recent_conversion_fn: Callable[..., object | None],
     is_user_favourite_fn: Callable[..., bool],
 ) -> HttpResponse:
@@ -383,10 +399,12 @@ def converter_view(
             )
             if request.GET.get("choose") == BY_CURRENCY:
                 initial["choose"] = BY_CURRENCY
+            if historical:
+                initial = _historical_initial(request.GET, initial)
             form = CurrentConversionForm(initial=initial)
 
-    if form.past_year:
-        # The slider answers beside the sum, so the page only keeps the year (ADR-050).
+    if form.past_period:
+        # The average of a month or a year stands beside the sum and needs no conversion (ADR-055).
         convert_requested = conversion_active = False
 
     result = None
@@ -650,6 +668,7 @@ def converter_view(
         there = form.currency_for_code(result.quote.quote_currency)
         context["live"] = live_result(result, there, places=places)
     elif form.historical_mode:
+        # The rate of that time takes its place further down.
         context["live"] = LiveRate()
     else:
         # A sum with a mistake is named beside its field, so here it only leaves the answer empty.
@@ -665,14 +684,19 @@ def converter_view(
     context["culture_money"] = " ".join(SPOKEN_NAMES)
     context["amount_size"] = sum_size(str(form["amount"].value() or ""))
     if form.historical_mode:
-        context["rates_since"] = first_day_text(
-            *(
-                tuple(str(form[f"{side}_{part}"].value() or "") for part in ("country", "currency"))
-                for side in ("source", "destination")
-            )
+        chosen = {name: str(form[name].value() or "") for name in form.fields}
+        given = chosen | {name: str(part) for name, part in form.when.chosen.fields.items()}
+        asked = request.POST if request.method == "POST" else request.GET
+        given |= {name: str(asked.get(name) or "") for name in ("span", "from", "to", "step")}
+        past = opening_past(
+            request, given, latest=latest_gateway_factory, series=series_gateway_factory
         )
-    chosen_day = form.cleaned_data.get("requested_date") if form_valid else None
-    context["past_start_year"] = chosen_day.year if chosen_day else form.past_year or START_YEAR
+        context |= past_context(past, request)
+        if result is None:
+            context["live"] = LiveRate(
+                code=past.got.code if past.got else "", sign=past.sign, answer=past.answer
+            )
+    context["historical_page"] = historical
     context["old_money"] = old_money
     if result is not None:
         quote = result.quote
@@ -756,7 +780,10 @@ def converter_view(
     context["returning_trip_home"] = returning_trip_home
     # No provider calls are added on the initial home. Keep converter results primary.
     context["money_studio_visible"] = (
-        request.method == "GET" and not convert_requested and not load_pair_requested
+        not historical
+        and request.method == "GET"
+        and not convert_requested
+        and not load_pair_requested
     )
 
     fragment = is_htmx(request) and not is_history_restore(request)
