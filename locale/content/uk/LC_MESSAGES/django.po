@@ -2211,6 +2211,387 @@ msgctxt "of a place"
 msgid "złoty"
 msgstr "злотого"
 
+msgid "Afghan afghani"
+msgstr "афганський афгані"
+
+msgid "Albanian lek"
+msgstr "албанський лек"
+
+msgid "Algerian dinar"
+msgstr "алжирський динар"
+
+msgid "Angolan kwanza"
+msgstr "ангольська кванза"
+
+msgid "Argentine peso"
+msgstr "аргентинський песо"
+
+msgid "Armenian dram"
+msgstr "вірменський драм"
+
+msgid "Aruban florin"
+msgstr "арубський флорин"
+
+msgid "Azerbaijani manat"
+msgstr "азербайджанський манат"
+
+msgid "Bahamian dollar"
+msgstr "багамський долар"
+
+msgid "Bahraini dinar"
+msgstr "бахрейнський динар"
+
+msgid "Bangladeshi taka"
+msgstr "бангладеська така"
+
+msgid "Barbadian dollar"
+msgstr "барбадоський долар"
+
+msgid "Belarusian ruble"
+msgstr "білоруський рубль"
+
+msgid "Belize dollar"
+msgstr "белізький долар"
+
+msgid "Bermudian dollar"
+msgstr "бермудський долар"
+
+msgid "Bhutanese ngultrum"
+msgstr "бутанський нгултрум"
+
+msgid "Bolivian boliviano"
+msgstr "болівійський болівіано"
+
+msgid "Bosnian convertible mark"
+msgstr "конвертована марка Боснії і Герцеговини"
+
+msgid "Botswana pula"
+msgstr "ботсванська пула"
+
+msgid "Brunei dollar"
+msgstr "брунейський долар"
+
+msgid "Burundian franc"
+msgstr "бурундійський франк"
+
+msgid "CFP franc"
+msgstr "французький тихоокеанський франк"
+
+msgid "Cambodian riel"
+msgstr "камбоджійський рієль"
+
+msgid "Cape Verdean escudo"
+msgstr "ескудо Кабо-Верде"
+
+msgid "Caribbean guilder"
+msgstr "карибський гульден"
+
+msgid "Cayman Islands dollar"
+msgstr "долар Кайманових островів"
+
+msgid "Central African CFA franc"
+msgstr "центральноафриканський франк КФА"
+
+msgid "Chilean peso"
+msgstr "чилійський песо"
+
+msgid "Colombian peso"
+msgstr "колумбійський песо"
+
+msgid "Comorian franc"
+msgstr "коморський франк"
+
+msgid "Congolese franc"
+msgstr "конголезький франк"
+
+msgid "Costa Rican colón"
+msgstr "костариканський колон"
+
+msgid "Cuban peso"
+msgstr "кубинський песо"
+
+msgid "Djiboutian franc"
+msgstr "джибутійський франк"
+
+msgid "Dominican peso"
+msgstr "домініканський песо"
+
+msgid "East Caribbean dollar"
+msgstr "східнокарибський долар"
+
+msgid "Egyptian pound"
+msgstr "єгипетський фунт"
+
+msgid "Eritrean nakfa"
+msgstr "еритрейська накфа"
+
+msgid "Ethiopian birr"
+msgstr "ефіопський бир"
+
+msgid "Falkland Islands pound"
+msgstr "фунт Фолклендських островів"
+
+msgid "Fijian dollar"
+msgstr "фіджійський долар"
+
+msgid "Gambian dalasi"
+msgstr "гамбійський даласі"
+
+msgid "Georgian lari"
+msgstr "грузинський ларі"
+
+msgid "Ghanaian cedi"
+msgstr "ганський седі"
+
+msgid "Gibraltar pound"
+msgstr "гібралтарський фунт"
+
+msgid "Guatemalan quetzal"
+msgstr "гватемальський кетсаль"
+
+msgid "Guinean franc"
+msgstr "гвінейський франк"
+
+msgid "Guyanese dollar"
+msgstr "гаянський долар"
+
+msgid "Haitian gourde"
+msgstr "гаїтянський гурд"
+
+msgid "Honduran lempira"
+msgstr "гондураська лемпіра"
+
+msgid "Hong Kong dollar"
+msgstr "гонконгський долар"
+
+msgid "Hungarian forint"
+msgstr "угорський форинт"
+
+msgid "Icelandic króna"
+msgstr "ісландська крона"
+
+msgid "Iranian rial"
+msgstr "іранський ріал"
+
+msgid "Iraqi dinar"
+msgstr "іракський динар"
+
+msgid "Israeli new shekel"
+msgstr "новий ізраїльський шекель"
+
+msgid "Jamaican dollar"
+msgstr "ямайський долар"
+
+msgid "Jordanian dinar"
+msgstr "йорданський динар"
+
+msgid "Kazakhstani tenge"
+msgstr "казахстанський тенге"
+
+msgid "Kenyan shilling"
+msgstr "кенійський шилінг"
+
+msgid "Kuwaiti dinar"
+msgstr "кувейтський динар"
+
+msgid "Kyrgyz som"
+msgstr "киргизький сом"
+
+msgid "Lao kip"
+msgstr "лаоський кіп"
+
+msgid "Lebanese pound"
+msgstr "ліванський фунт"
+
+msgid "Lesotho loti"
+msgstr "лесотський лоті"
+
+msgid "Liberian dollar"
+msgstr "ліберійський долар"
+
+msgid "Libyan dinar"
+msgstr "лівійський динар"
+
+msgid "Macanese pataca"
+msgstr "патака Макао"
+
+msgid "Macedonian denar"
+msgstr "македонський денар"
+
+msgid "Malagasy ariary"
+msgstr "малагасійський аріарі"
+
+msgid "Malawian kwacha"
+msgstr "малавійська квача"
+
+msgid "Malaysian ringgit"
+msgstr "малайзійський рингіт"
+
+msgid "Maldivian rufiyaa"
+msgstr "мальдівська руфія"
+
+msgid "Mauritanian ouguiya"
+msgstr "мавританська угія"
+
+msgid "Mauritian rupee"
+msgstr "маврикійська рупія"
+
+msgid "Moldovan leu"
+msgstr "молдовський лей"
+
+msgid "Mongolian tögrög"
+msgstr "монгольський тугрик"
+
+msgid "Moroccan dirham"
+msgstr "марокканський дирхам"
+
+msgid "Mozambican metical"
+msgstr "мозамбіцький метикал"
+
+msgid "Myanmar kyat"
+msgstr "м’янманський к’ят"
+
+msgid "Namibian dollar"
+msgstr "намібійський долар"
+
+msgid "Nepalese rupee"
+msgstr "непальська рупія"
+
+msgid "New Taiwan dollar"
+msgstr "новий тайванський долар"
+
+msgid "Nicaraguan córdoba"
+msgstr "нікарагуанська кордоба"
+
+msgid "Nigerian naira"
+msgstr "нігерійська найра"
+
+msgid "North Korean won"
+msgstr "північнокорейський вон"
+
+msgid "Omani rial"
+msgstr "оманський ріал"
+
+msgid "Pakistani rupee"
+msgstr "пакистанська рупія"
+
+msgid "Panamanian balboa"
+msgstr "панамське бальбоа"
+
+msgid "Papua New Guinean kina"
+msgstr "кіна Папуа-Нової Гвінеї"
+
+msgid "Paraguayan guaraní"
+msgstr "парагвайський гуарані"
+
+msgid "Peruvian sol"
+msgstr "перуанський сол"
+
+msgid "Philippine peso"
+msgstr "філіппінський песо"
+
+msgid "Qatari riyal"
+msgstr "катарський ріал"
+
+msgid "Romanian leu"
+msgstr "румунський лей"
+
+msgid "Rwandan franc"
+msgstr "руандійський франк"
+
+msgid "Saint Helena pound"
+msgstr "фунт острова Святої Єлени"
+
+msgid "Samoan tala"
+msgstr "самоанська тала"
+
+msgid "Saudi riyal"
+msgstr "саудівський ріал"
+
+msgid "Serbian dinar"
+msgstr "сербський динар"
+
+msgid "Seychellois rupee"
+msgstr "сейшельська рупія"
+
+msgid "Sierra Leonean leone"
+msgstr "леоне Сьєрра-Леоне"
+
+msgid "Solomon Islands dollar"
+msgstr "долар Соломонових Островів"
+
+msgid "Somali shilling"
+msgstr "сомалійський шилінг"
+
+msgid "South Sudanese pound"
+msgstr "південносуданський фунт"
+
+msgid "Sri Lankan rupee"
+msgstr "шрі-ланкійська рупія"
+
+msgid "Sudanese pound"
+msgstr "суданський фунт"
+
+msgid "Surinamese dollar"
+msgstr "суринамський долар"
+
+msgid "Swazi lilangeni"
+msgstr "лілангені Есватіні"
+
+msgid "Syrian pound"
+msgstr "сирійський фунт"
+
+msgid "São Tomé and Príncipe dobra"
+msgstr "добра Сан-Томе і Принсіпі"
+
+msgid "Tajikistani somoni"
+msgstr "таджицький сомоні"
+
+msgid "Tanzanian shilling"
+msgstr "танзанійський шилінг"
+
+msgid "Tongan paʻanga"
+msgstr "тонганська паанга"
+
+msgid "Trinidad and Tobago dollar"
+msgstr "долар Тринідаду і Тобаго"
+
+msgid "Tunisian dinar"
+msgstr "туніський динар"
+
+msgid "Turkmenistani manat"
+msgstr "туркменський манат"
+
+msgid "Ugandan shilling"
+msgstr "угандійський шилінг"
+
+msgid "Uruguayan peso"
+msgstr "уругвайський песо"
+
+msgid "Uzbekistani som"
+msgstr "узбецький сум"
+
+msgid "Vanuatu vatu"
+msgstr "вануатський вату"
+
+msgid "Venezuelan bolívar"
+msgstr "венесуельський болівар"
+
+msgid "Vietnamese dong"
+msgstr "в’єтнамський донг"
+
+msgid "West African CFA franc"
+msgstr "західноафриканський франк КФА"
+
+msgid "Yemeni rial"
+msgstr "єменський ріал"
+
+msgid "Zambian kwacha"
+msgstr "замбійська квача"
+
+msgid "Zimbabwe gold"
+msgstr "зімбабвійське золото"
+
 msgid "Oceania"
 msgstr "Океанія"
 
@@ -2548,7 +2929,7 @@ msgid "Adult ticket with Palazzo Citterio. Price from 1 January 2027; 20 until t
 msgstr "Дорослий квиток разом із палацом Чіттеріо. Ціна з 1 січня 2027 року, до того 20"
 
 msgid "Rijksmuseum"
-msgstr "Рейксмузеум"
+msgstr "Рейксмузеум, Амстердам"
 
 msgid "Adult ticket from 1 January 2027; 25 until then"
 msgstr "Квиток для дорослих з 1 січня 2027 року; до того — 25"
@@ -5490,6 +5871,153 @@ msgstr "Одеський оперний театр"
 msgid "The curved, columned front of the Odesa Opera House under a deep blue sky"
 msgstr "Вигнутий фасад Одеського оперного театру з колонами під темно-синім небом"
 
+msgid "Europe’s first banknotes"
+msgstr "Перші банкноти Європи"
+
+msgid "A yellowed sheet with printed Swedish text, handwriting and small seals"
+msgstr "Пожовклий аркуш із друкованим шведським текстом, рукописом і маленькими печатками"
+
+msgid "In 1661 a bank in Stockholm gave Europe its first real banknotes. The bank failed, and its head was sentenced to death, then spared."
+msgstr "1661 року банк у Стокгольмі випустив перші справжні банкноти в Європі. Банк збанкрутував, а його голову засудили до смерті, але потім помилували."
+
+msgid "Sveriges Riksbank"
+msgstr "Банк Швеції"
+
+msgid "Paper that ruined its savers"
+msgstr "Папір, що розорив вкладників"
+
+msgid "A French note with a line of script, a number and three signatures"
+msgstr "Французька банкнота з рядком письма, номером і трьома підписами"
+
+msgid "John Law gave France paper money in 1716. By 1720 his bank had collapsed, many savers were ruined, and almost nobody in France wanted paper money any more."
+msgstr "1716 року Джон Ло дав Франції паперові гроші. 1720-го його банк упав, багато вкладників розорилися, і паперовим грошам у Франції вже майже ніхто не вірив."
+
+msgid "Citéco, museum of economics, Paris"
+msgstr "Citéco, музей економіки в Парижі"
+
+msgid "Money of the Revolution"
+msgstr "Гроші Революції"
+
+msgid "A French note with an eagle, a sun and the words République Française"
+msgstr "Французька банкнота з орлом, сонцем і словами République Française"
+
+msgid "The French Revolution paid its way with paper called assignats. They failed too, and many savers were ruined."
+msgstr "Французька революція розплачувалася паперами, які звали асигнатами. Вони теж знецінилися й розорили багатьох вкладників."
+
+msgid "One note, five languages"
+msgstr "Одна банкнота, п’ять мов"
+
+msgid "An Ottoman banknote with text in several scripts and an ornate frame"
+msgstr "Османська банкнота з текстом кількома письмами й пишною рамкою"
+
+msgid "The Ottoman Bank printed this note so that everyone in the empire could read it: in Turkish, French, Greek, Armenian and Arabic."
+msgstr "Османський банк надрукував цю банкноту так, щоб її міг прочитати кожен в імперії: турецькою, французькою, грецькою, вірменською й арабською."
+
+msgid "SALT archive, Istanbul"
+msgstr "Архів SALT, Стамбул"
+
+msgid "The first note with the trident"
+msgstr "Перша банкнота з тризубом"
+
+msgid "An orange Ukrainian note for one hundred karbovanets with rich ornament and a small trident on each side"
+msgstr "Помаранчева українська банкнота на сто карбованців із пишним орнаментом і маленьким тризубом з кожного боку"
+
+msgid "Artist Heorhiy Narbut drew this note for the new Ukrainian republic. He took the trident from the coins of Volodymyr the Great, nine centuries older."
+msgstr "Художник Георгій Нарбут намалював цю банкноту для нової Української республіки. Тризуб він узяв із монет Володимира Великого, на дев’ять століть старших."
+
+msgid "National Bank of Ukraine"
+msgstr "Національний банк України"
+
+msgid "A one with fourteen zeros"
+msgstr "Одиниця й чотирнадцять нулів"
+
+msgid "A German note for one hundred trillion marks with a portrait on the right"
+msgstr "Німецька банкнота на сто трильйонів марок із портретом праворуч"
+
+msgid "This note is for 100,000,000,000,000 marks. The new Rentenmark brought the zeros to an end."
+msgstr "Номінал цієї банкноти 100 000 000 000 000 марок. Нулям поклала край нова рентна марка."
+
+msgid "Deutsche Bundesbank"
+msgstr "Бундесбанк"
+
+msgid "Banana money"
+msgstr "Бананові гроші"
+
+msgid "A ten dollar note with a banana tree, a guava tree and a coconut palm"
+msgstr "Банкнота на десять доларів із банановим деревом, гуавою та кокосовою пальмою"
+
+msgid "Japan occupied Singapore and printed notes with a banana tree. It printed so many that ten dollars could buy one banana at best."
+msgstr "Японія окупувала Сінгапур і друкувала гроші з банановим деревом. Їх було так багато, що за десять доларів можна було купити хіба один банан."
+
+msgid "National Museum of Singapore"
+msgstr "Національний музей Сінгапуру"
+
+msgid "The deepest fall of money in history"
+msgstr "Найглибше падіння грошей в історії"
+
+msgid "A green Hungarian note for one milliard B-pengő with a woman’s portrait"
+msgstr "Зелена угорська банкнота на один мільярд Б-пенге з жіночим портретом"
+
+msgid "After the war the Hungarian pengő lost more of its value than any money in history. The forint took its place on 1 August 1946."
+msgstr "Після війни угорський пенге втратив більше вартості, ніж будь-які гроші в історії. 1 серпня 1946 року його замінив форинт."
+
+msgid "Magyar Nemzeti Bank"
+msgstr "Національний банк Угорщини"
+
+msgid "A wall of money in a Berlin bank"
+msgstr "Стіна з грошей у берлінському банку"
+
+msgid "A man reaches for the top of a wall built from bundles of banknotes"
+msgstr "Чоловік тягнеться до верху стіни, складеної з пачок банкнот"
+
+msgid "In 1923 German wages were often paid every day. People carried their notes in bags and suitcases and ran to the shops before prices rose again."
+msgstr "1923 року в Німеччині платню часто давали щодня. Люди носили банкноти в торбах і валізах і бігли до крамниць, доки ціни знову не зросли."
+
+msgid "Building blocks made of money"
+msgstr "Кубики з грошей"
+
+msgid "A girl and a boy build a tower from bundles of banknotes"
+msgstr "Дівчинка і хлопчик будують вежу з пачок банкнот"
+
+msgid "By December 1923 the old mark was worth so little that children played with it. The Rentenmark had taken its place a month before."
+msgstr "У грудні 1923 року стара марка коштувала так мало, що нею бавилися діти. За місяць до того її замінила рентна марка."
+
+msgid "Cheaper than wallpaper"
+msgstr "Дешевше за шпалери"
+
+msgid "A man with a pot of glue sticks rows of banknotes on a wall"
+msgstr "Чоловік із відерцем клею клеїть на стіну ряди банкнот"
+
+msgid "The caption of 1923 explains it: one-mark notes now cost much less than wallpaper."
+msgstr "Підпис 1923 року пояснює: банкноти в одну марку тепер набагато дешевші за шпалери."
+
+msgid "German Federal Archives"
+msgstr "Федеральний архів Німеччини"
+
+msgid "The hotel where money was planned"
+msgstr "Готель, де планували гроші"
+
+msgid "A long white hotel with red roofs and a road leading to its door"
+msgstr "Довгий білий готель із червоними дахами і дорога до його дверей"
+
+msgid "In July 1944 delegates from 44 nations met in this mountain hotel. They agreed to create the International Monetary Fund and the World Bank."
+msgstr "У липні 1944 року в цьому гірському готелі зібралися делегати 44 країн. Вони домовилися створити Міжнародний валютний фонд і Світовий банк."
+
+msgid "Federal Reserve History"
+msgstr "Історія Федеральної резервної системи"
+
+msgid "Money you needed a cart for"
+msgstr "Гроші, для яких потрібен віз"
+
+msgid "1600s–1700s"
+msgstr "XVII–XVIII ст."
+
+msgid "A large dark square copper plate with a round stamp in each corner"
+msgstr "Велика темна квадратна мідна плита з круглим клеймом у кожному куті"
+
+msgid "Copper was cheap, so a Swedish copper coin had to be big to be worth its sum. The heaviest weighed almost 20 kilos."
+msgstr "Мідь була дешева, тож шведська мідна монета мусила бути великою, щоб коштувати свою суму. Найважча важила майже 20 кілограмів."
+
 msgid "Aleksanterinkatu, Helsinki"
 msgstr "Алексантерінкату, Гельсінкі"
 
@@ -5714,384 +6242,3 @@ msgstr "Уряд Великої Британії радить утриматис
 
 msgid "While martial law lasts, public holidays in Ukraine are ordinary working days. Some shops and offices may still choose to close."
 msgstr "Поки діє воєнний стан, державні свята в Україні є звичайними робочими днями. Деякі магазини й установи все ж можуть зачинитися."
-
-msgid "Afghan afghani"
-msgstr "афганський афгані"
-
-msgid "Albanian lek"
-msgstr "албанський лек"
-
-msgid "Algerian dinar"
-msgstr "алжирський динар"
-
-msgid "Angolan kwanza"
-msgstr "ангольська кванза"
-
-msgid "Argentine peso"
-msgstr "аргентинський песо"
-
-msgid "Armenian dram"
-msgstr "вірменський драм"
-
-msgid "Aruban florin"
-msgstr "арубський флорин"
-
-msgid "Azerbaijani manat"
-msgstr "азербайджанський манат"
-
-msgid "Bahamian dollar"
-msgstr "багамський долар"
-
-msgid "Bahraini dinar"
-msgstr "бахрейнський динар"
-
-msgid "Bangladeshi taka"
-msgstr "бангладеська така"
-
-msgid "Barbadian dollar"
-msgstr "барбадоський долар"
-
-msgid "Belarusian ruble"
-msgstr "білоруський рубль"
-
-msgid "Belize dollar"
-msgstr "белізький долар"
-
-msgid "Bermudian dollar"
-msgstr "бермудський долар"
-
-msgid "Bhutanese ngultrum"
-msgstr "бутанський нгултрум"
-
-msgid "Bolivian boliviano"
-msgstr "болівійський болівіано"
-
-msgid "Bosnian convertible mark"
-msgstr "конвертована марка Боснії і Герцеговини"
-
-msgid "Botswana pula"
-msgstr "ботсванська пула"
-
-msgid "Brunei dollar"
-msgstr "брунейський долар"
-
-msgid "Burundian franc"
-msgstr "бурундійський франк"
-
-msgid "CFP franc"
-msgstr "французький тихоокеанський франк"
-
-msgid "Cambodian riel"
-msgstr "камбоджійський рієль"
-
-msgid "Cape Verdean escudo"
-msgstr "ескудо Кабо-Верде"
-
-msgid "Caribbean guilder"
-msgstr "карибський гульден"
-
-msgid "Cayman Islands dollar"
-msgstr "долар Кайманових островів"
-
-msgid "Central African CFA franc"
-msgstr "центральноафриканський франк КФА"
-
-msgid "Chilean peso"
-msgstr "чилійський песо"
-
-msgid "Colombian peso"
-msgstr "колумбійський песо"
-
-msgid "Comorian franc"
-msgstr "коморський франк"
-
-msgid "Congolese franc"
-msgstr "конголезький франк"
-
-msgid "Costa Rican colón"
-msgstr "костариканський колон"
-
-msgid "Cuban peso"
-msgstr "кубинський песо"
-
-msgid "Djiboutian franc"
-msgstr "джибутійський франк"
-
-msgid "Dominican peso"
-msgstr "домініканський песо"
-
-msgid "East Caribbean dollar"
-msgstr "східнокарибський долар"
-
-msgid "Egyptian pound"
-msgstr "єгипетський фунт"
-
-msgid "Eritrean nakfa"
-msgstr "еритрейська накфа"
-
-msgid "Ethiopian birr"
-msgstr "ефіопський бир"
-
-msgid "Falkland Islands pound"
-msgstr "фунт Фолклендських островів"
-
-msgid "Fijian dollar"
-msgstr "фіджійський долар"
-
-msgid "Gambian dalasi"
-msgstr "гамбійський даласі"
-
-msgid "Georgian lari"
-msgstr "грузинський ларі"
-
-msgid "Ghanaian cedi"
-msgstr "ганський седі"
-
-msgid "Gibraltar pound"
-msgstr "гібралтарський фунт"
-
-msgid "Guatemalan quetzal"
-msgstr "гватемальський кетсаль"
-
-msgid "Guinean franc"
-msgstr "гвінейський франк"
-
-msgid "Guyanese dollar"
-msgstr "гаянський долар"
-
-msgid "Haitian gourde"
-msgstr "гаїтянський гурд"
-
-msgid "Honduran lempira"
-msgstr "гондураська лемпіра"
-
-msgid "Hong Kong dollar"
-msgstr "гонконгський долар"
-
-msgid "Hungarian forint"
-msgstr "угорський форинт"
-
-msgid "Icelandic króna"
-msgstr "ісландська крона"
-
-msgid "Iranian rial"
-msgstr "іранський ріал"
-
-msgid "Iraqi dinar"
-msgstr "іракський динар"
-
-msgid "Israeli new shekel"
-msgstr "новий ізраїльський шекель"
-
-msgid "Jamaican dollar"
-msgstr "ямайський долар"
-
-msgid "Jordanian dinar"
-msgstr "йорданський динар"
-
-msgid "Kazakhstani tenge"
-msgstr "казахстанський тенге"
-
-msgid "Kenyan shilling"
-msgstr "кенійський шилінг"
-
-msgid "Kuwaiti dinar"
-msgstr "кувейтський динар"
-
-msgid "Kyrgyz som"
-msgstr "киргизький сом"
-
-msgid "Lao kip"
-msgstr "лаоський кіп"
-
-msgid "Lebanese pound"
-msgstr "ліванський фунт"
-
-msgid "Lesotho loti"
-msgstr "лесотський лоті"
-
-msgid "Liberian dollar"
-msgstr "ліберійський долар"
-
-msgid "Libyan dinar"
-msgstr "лівійський динар"
-
-msgid "Macanese pataca"
-msgstr "патака Макао"
-
-msgid "Macedonian denar"
-msgstr "македонський денар"
-
-msgid "Malagasy ariary"
-msgstr "малагасійський аріарі"
-
-msgid "Malawian kwacha"
-msgstr "малавійська квача"
-
-msgid "Malaysian ringgit"
-msgstr "малайзійський рингіт"
-
-msgid "Maldivian rufiyaa"
-msgstr "мальдівська руфія"
-
-msgid "Mauritanian ouguiya"
-msgstr "мавританська угія"
-
-msgid "Mauritian rupee"
-msgstr "маврикійська рупія"
-
-msgid "Moldovan leu"
-msgstr "молдовський лей"
-
-msgid "Mongolian tögrög"
-msgstr "монгольський тугрик"
-
-msgid "Moroccan dirham"
-msgstr "марокканський дирхам"
-
-msgid "Mozambican metical"
-msgstr "мозамбіцький метикал"
-
-msgid "Myanmar kyat"
-msgstr "м’янманський к’ят"
-
-msgid "Namibian dollar"
-msgstr "намібійський долар"
-
-msgid "Nepalese rupee"
-msgstr "непальська рупія"
-
-msgid "New Taiwan dollar"
-msgstr "новий тайванський долар"
-
-msgid "Nicaraguan córdoba"
-msgstr "нікарагуанська кордоба"
-
-msgid "Nigerian naira"
-msgstr "нігерійська найра"
-
-msgid "North Korean won"
-msgstr "північнокорейський вон"
-
-msgid "Omani rial"
-msgstr "оманський ріал"
-
-msgid "Pakistani rupee"
-msgstr "пакистанська рупія"
-
-msgid "Panamanian balboa"
-msgstr "панамське бальбоа"
-
-msgid "Papua New Guinean kina"
-msgstr "кіна Папуа-Нової Гвінеї"
-
-msgid "Paraguayan guaraní"
-msgstr "парагвайський гуарані"
-
-msgid "Peruvian sol"
-msgstr "перуанський сол"
-
-msgid "Philippine peso"
-msgstr "філіппінський песо"
-
-msgid "Qatari riyal"
-msgstr "катарський ріал"
-
-msgid "Romanian leu"
-msgstr "румунський лей"
-
-msgid "Rwandan franc"
-msgstr "руандійський франк"
-
-msgid "Saint Helena pound"
-msgstr "фунт острова Святої Єлени"
-
-msgid "Samoan tala"
-msgstr "самоанська тала"
-
-msgid "Saudi riyal"
-msgstr "саудівський ріал"
-
-msgid "Serbian dinar"
-msgstr "сербський динар"
-
-msgid "Seychellois rupee"
-msgstr "сейшельська рупія"
-
-msgid "Sierra Leonean leone"
-msgstr "леоне Сьєрра-Леоне"
-
-msgid "Solomon Islands dollar"
-msgstr "долар Соломонових Островів"
-
-msgid "Somali shilling"
-msgstr "сомалійський шилінг"
-
-msgid "South Sudanese pound"
-msgstr "південносуданський фунт"
-
-msgid "Sri Lankan rupee"
-msgstr "шрі-ланкійська рупія"
-
-msgid "Sudanese pound"
-msgstr "суданський фунт"
-
-msgid "Surinamese dollar"
-msgstr "суринамський долар"
-
-msgid "Swazi lilangeni"
-msgstr "лілангені Есватіні"
-
-msgid "Syrian pound"
-msgstr "сирійський фунт"
-
-msgid "São Tomé and Príncipe dobra"
-msgstr "добра Сан-Томе і Принсіпі"
-
-msgid "Tajikistani somoni"
-msgstr "таджицький сомоні"
-
-msgid "Tanzanian shilling"
-msgstr "танзанійський шилінг"
-
-msgid "Tongan paʻanga"
-msgstr "тонганська паанга"
-
-msgid "Trinidad and Tobago dollar"
-msgstr "долар Тринідаду і Тобаго"
-
-msgid "Tunisian dinar"
-msgstr "туніський динар"
-
-msgid "Turkmenistani manat"
-msgstr "туркменський манат"
-
-msgid "Ugandan shilling"
-msgstr "угандійський шилінг"
-
-msgid "Uruguayan peso"
-msgstr "уругвайський песо"
-
-msgid "Uzbekistani som"
-msgstr "узбецький сум"
-
-msgid "Vanuatu vatu"
-msgstr "вануатський вату"
-
-msgid "Venezuelan bolívar"
-msgstr "венесуельський болівар"
-
-msgid "Vietnamese dong"
-msgstr "в’єтнамський донг"
-
-msgid "West African CFA franc"
-msgstr "західноафриканський франк КФА"
-
-msgid "Yemeni rial"
-msgstr "єменський ріал"
-
-msgid "Zambian kwacha"
-msgstr "замбійська квача"
-
-msgid "Zimbabwe gold"
-msgstr "зімбабвійське золото"

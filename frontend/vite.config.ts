@@ -61,6 +61,7 @@ const cultureStyles = fileURLToPath(new URL("./src/styles/pages/culture.css", im
 const historicalRateStyles = fileURLToPath(
   new URL("./src/styles/pages/historical-rate.css", import.meta.url),
 );
+const picturesStyles = fileURLToPath(new URL("./src/styles/pages/pictures.css", import.meta.url));
 const askStyles = fileURLToPath(new URL("./src/styles/pages/ask.css", import.meta.url));
 const exploreStyles = fileURLToPath(new URL("./src/styles/pages/explore.css", import.meta.url));
 const whereStyles = fileURLToPath(new URL("./src/styles/pages/where.css", import.meta.url));
@@ -91,6 +92,7 @@ export default defineConfig(({ command }) => ({
         app: applicationEntry,
         "page-compare": compareStyles,
         "page-culture": cultureStyles,
+        "page-pictures": picturesStyles,
         "page-currency-pair": currencyPairStyles,
         "page-currency-story": currencyStoryStyles,
         "page-design-preview": designPreviewStyles,

@@ -37,6 +37,7 @@ Pages are written for a question that people type, one question per page. We hav
 | "do I need cash in Germany" | `/where/cash/`, country guides |
 | "what was 100 markkaa worth in 1972" | `/time-machine/` |
 | "why is it called the yen" | `/currency/JPY/` |
+| "first banknote in Europe", "old Finnish money" | `/pictures/` and the page of each picture |
 
 What the code does already: one address per page in each language, a sitemap, `robots.txt`, a title and description per page, structured data for the site and for the path to a guide, and a picture with words for every shared link. A page states only what differs; `link_preview` in `apps/common/templatetags/public_pages.py` fills in the rest. `apps/common/tests/test_link_preview.py` keeps it so.
 

@@ -101,7 +101,7 @@ def test_country_guide_shows_the_photographs_with_text_and_credit(client):
     html = client.get(reverse("country_money_profile", args=["JP"])).content.decode()
 
     assert "Japan, beyond the postcard" in html
-    assert html.count("data-landmark-deferred") == GUIDE_GALLERY_LIMIT
+    assert html.count('class="qa-country-photo" data-landmark-deferred') == GUIDE_GALLERY_LIMIT
     for photo in country_gallery("JP")[:GUIDE_GALLERY_LIMIT]:
         assert photo.title in html
         assert photo.source_url in html

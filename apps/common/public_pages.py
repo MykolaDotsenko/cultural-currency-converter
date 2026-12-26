@@ -29,6 +29,7 @@ OPEN_PAGES = (
     "rates_through_time",
     "time_machine",
     "daily_riddle",
+    "pictures",
     "trip_in_year",
     "family_sum",
     "how_it_works",
@@ -39,6 +40,7 @@ NAMED_PAGES: Mapping[str, Mapping[str, Callable[[str], str]]] = {
     "country_money_profile": {"country_code": str.upper},
     "city_money_profile": {"country_code": str.upper, "city_slug": str.lower},
     "currency_story": {"currency_code": str.upper},
+    "picture": {"slug": str.lower},
     "currency_pair": {"base": str.lower, "quote": str.lower},
 }
 

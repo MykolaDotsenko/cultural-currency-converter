@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cultural Currency Converter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 10:47+0000\n"
+"POT-Creation-Date: 2026-12-26 12:48+0000\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -814,6 +814,33 @@ msgstr "Попереднє"
 
 msgid "Estimate"
 msgstr "Оцінка"
+
+msgid "Banknotes"
+msgstr "Банкноти"
+
+msgid "Days that changed money"
+msgstr "Дні, що змінили гроші"
+
+msgid "Unusual money"
+msgstr "Незвичайні гроші"
+
+msgid "Famous places"
+msgstr "Визначні місця"
+
+msgid "Before 1700"
+msgstr "До 1700 року"
+
+msgid "1700s"
+msgstr "XVIII століття"
+
+msgid "1800s"
+msgstr "XIX століття"
+
+msgid "1900–1949"
+msgstr "1900–1949"
+
+msgid "1950 and later"
+msgstr "Від 1950 року"
 
 msgid "0 for this converted amount"
 msgstr "0 за цю суму"
@@ -7237,6 +7264,9 @@ msgstr "Скільки це коштує %(in_place)s?"
 msgid "What people paid with"
 msgstr "Чим тут платили"
 
+msgid "Pictures with a story"
+msgstr "Картинки з історією"
+
 #, python-format
 msgid "What money bought in %(year)s"
 msgstr "Що купували у %(year)s році"
@@ -7442,6 +7472,9 @@ msgid ""
 "Photograph: %(photo_caption)s. It is a street of those years, not the "
 "family’s own."
 msgstr "Фото: %(photo_caption)s. Це вулиця тих років, а не сімейний знімок."
+
+msgid "Read what they show"
+msgstr "Дізнатися, що на них"
 
 #, python-format
 msgid ", seen %(observed)s, %(quality)s"
@@ -9562,6 +9595,9 @@ msgstr "Розділи огляду"
 msgid "Regions &amp; cities"
 msgstr "Регіони й міста"
 
+msgid "Pictures"
+msgstr "Картинки"
+
 msgid "Same amount"
 msgstr "Та сама сума"
 
@@ -9632,6 +9668,9 @@ msgstr "Одна сума, один рік, п’ять спроб."
 
 msgid "Rates through time"
 msgstr "Курси крізь час"
+
+msgid "Money and the world in pictures"
+msgstr "Гроші та світ у картинках"
 
 msgid "Make it yours"
 msgstr "Про ваше життя"
@@ -10271,6 +10310,70 @@ msgid ""
 msgstr ""
 "Ми беремо довідковий курс і додаємо лише ті комісії, які ви ввели. Що бере "
 "ваш банк, ми не вгадуємо."
+
+msgid "Source of the fact"
+msgstr "Джерело факту"
+
+msgctxt "credit"
+msgid "Picture"
+msgstr "Зображення"
+
+#, python-format
+msgid "Prices and money %(in_country)s"
+msgstr "Ціни й гроші %(in_country)s"
+
+msgid "Other pictures"
+msgstr "Інші картинки"
+
+msgctxt "picture"
+msgid "Previous"
+msgstr "Попередня"
+
+msgctxt "picture"
+msgid "Next"
+msgstr "Наступна"
+
+#, python-format
+msgid "More pictures from %(name)s"
+msgstr "Ще картинки: %(name)s"
+
+#, python-format
+msgid "Pictures from %(name)s"
+msgstr "Картинки: %(name)s"
+
+msgid ""
+"Real old banknotes, days that changed money, unusual coins and famous "
+"places. Every picture has a short fact with its source."
+msgstr ""
+"Справжні старі банкноти, дні, що змінили гроші, незвичайні монети й визначні "
+"місця. До кожної картинки є короткий факт із джерелом."
+
+#, python-format
+msgid "%(counter)s real picture, with a short fact and its source."
+msgid_plural ""
+"%(counter)s real pictures, each with a short fact and its source."
+msgstr[0] "%(counter)s справжнє зображення, короткий факт і його джерело."
+msgstr[1] ""
+"%(counter)s справжні зображення, до кожного короткий факт і його джерело."
+msgstr[2] ""
+"%(counter)s справжніх зображень, до кожного короткий факт і його джерело."
+
+msgid "Kinds of pictures"
+msgstr "Види картинок"
+
+msgctxt "pictures"
+msgid "All"
+msgstr "Усі"
+
+msgid "Picture of the day"
+msgstr "Картинка дня"
+
+#, python-format
+msgid "See %(counter)s"
+msgid_plural "See all %(counter)s"
+msgstr[0] "Переглянути %(counter)s"
+msgstr[1] "Переглянути всі %(counter)s"
+msgstr[2] "Переглянути всі %(counter)s"
 
 #, python-format
 msgid "%(paid)s for %(what)s %(in_city)s · Cultural Currency Converter"

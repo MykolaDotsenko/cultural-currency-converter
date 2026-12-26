@@ -38,6 +38,8 @@ const SURFACES = [
   },
   { name: "currency-story", path: "/currency/CAD/" },
   { name: "currency-pair", path: "/convert/eur/jpy/" },
+  { name: "pictures", path: "/pictures/" },
+  { name: "picture", path: "/pictures/stockholm-credit-note/" },
   { name: "time-machine", path: "/time-machine/?country=FI&year=1972&amount=100" },
   { name: "rates-through-time", path: "/rates/?view=places&from=US&to=JP&year=1970&amount=100" },
   { name: "usual-day", path: "/my-day/?home=GB:london&there=JP:tokyo&coffee=2&lunch=1&rides=2" },
@@ -3604,6 +3606,32 @@ async function assertCurrencyStoryPage(page) {
   await assertAxe(page, "currency-story/yen");
 }
 
+async function assertPicturesPage(page) {
+  await page.getByRole("heading", { name: "Money and the world in pictures" }).waitFor();
+  await page.getByRole("link", { name: /^Banknotes/ }).click();
+  await page.waitForURL(/show=note/);
+  await page.getByRole("heading", { name: "Banknotes", exact: true, level: 1 }).waitFor();
+  const cards = page.locator(".qa-picture-card");
+  const count = await cards.count();
+  assert(count >= 8, `pictures: only ${count} banknotes`);
+  // A picture that was promised is really drawn, and the whole card opens it.
+  const first = cards.first();
+  await first.scrollIntoViewIfNeeded();
+  await page.waitForFunction(
+    () => document.querySelector(".qa-picture-card img")?.naturalWidth > 0,
+  );
+  await first.click({ position: { x: 40, y: 40 } });
+  await page.waitForURL(/\/pictures\/[a-z0-9-]+\/$/);
+  await page.getByText("Source of the fact", { exact: true }).waitFor();
+  await assertAxe(page, "pictures/one");
+  await page.goBack();
+  await page.getByLabel("Country", { exact: true }).selectOption("SE");
+  await page.getByRole("button", { name: "Show", exact: true }).click();
+  await page.waitForURL(/country=SE/);
+  await page.getByRole("heading", { name: "Sweden", exact: true, level: 1 }).waitFor();
+  await assertAxe(page, "pictures/country");
+}
+
 async function assertCurrencyPairPage(page) {
   const address = page.url();
   const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
@@ -6240,6 +6268,7 @@ const activeSurfaces =
           "money-culture-story",
           "currency-story",
           "currency-pair",
+          "pictures",
           "saved-state",
           "rate-series",
         ].includes(surface.name),
@@ -6374,6 +6403,7 @@ try {
         if (surface.name === "money-culture-story") await assertMoneyCultureStoryQuality(page);
         if (surface.name === "currency-story") await assertCurrencyStoryPage(page);
         if (surface.name === "currency-pair") await assertCurrencyPairPage(page);
+        if (surface.name === "pictures") await assertPicturesPage(page);
       }
 
       if (surface.name === "rate-series" && viewport.name === "wide-1440") {

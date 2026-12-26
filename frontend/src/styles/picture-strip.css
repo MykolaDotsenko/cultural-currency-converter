@@ -1,0 +1,61 @@
+/* Pictures with a story, to leaf through: the Culture window, a guide and Explore. */
+.qa-shell .qa-picture-strip {
+  display: flex;
+  overflow: auto hidden;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  scroll-snap-type: x proximity;
+}
+
+.qa-picture-strip li {
+  flex: 0 0 min(17rem, 78%);
+  scroll-snap-align: start;
+}
+
+.qa-shell .qa-picture-strip a {
+  display: grid;
+  gap: 0.6rem;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.qa-shell .qa-picture-strip a:hover span {
+  text-decoration: underline;
+}
+
+.qa-picture-strip__frame {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: color-mix(in oklab, var(--color-surface-soft) 88%, var(--qa-accent-metal));
+  aspect-ratio: 3 / 2;
+}
+
+.qa-picture-strip img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.qa-picture-strip [data-whole] img {
+  padding: 0.75rem;
+  object-fit: contain;
+}
+
+.qa-picture-strip strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-variant-numeric: lining-nums;
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.qa-picture-strip__all {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+}

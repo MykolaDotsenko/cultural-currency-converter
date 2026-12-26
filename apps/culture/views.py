@@ -51,6 +51,7 @@ from apps.culture.forms import (
 from apps.culture.hourly_pay import load_hourly_pay
 from apps.culture.link_pictures import landmark_picture_url
 from apps.culture.media import select_destination_media
+from apps.culture.pictures import country_pictures, pictures_for_today
 from apps.culture.presentation import build_destination_context_component
 from apps.culture.services import build_destination_context
 from apps.culture.story import compose_story
@@ -99,6 +100,7 @@ def country_money_profile(request: HttpRequest, country_code: str) -> HttpRespon
         "pages/country_money_profile.html",
         {
             "country_profile": build_country_money_profile_component(profile),
+            "pictures": country_pictures(profile.country_code, limit=5),
             "has_pay": load_hourly_pay().newest(profile.country_code) is not None,
             "country_profile_error": None,
             "social_preview": {
@@ -302,6 +304,7 @@ def explore(request: HttpRequest) -> HttpResponse:
         request,
         "pages/explore.html",
         {
+            "pictures": pictures_for_today(timezone.localdate(), 5),
             "explore_destinations": destination_cards,
             "explore_regions": region_components,
             "explore_collections": collection_components,

@@ -1,0 +1,27 @@
+{% load country_names data_text i18n %}
+{# One picture with its label, like the card beside an object in a museum. #}
+<li class="qa-picture-card" data-picture-kind="{{ picture.kind }}">
+  <div class="qa-picture-card__frame" data-landmark-deferred>
+    <noscript>
+      <img src="{{ picture.src }}"
+           srcset="{{ picture.srcset }}"
+           sizes="{{ sizes|default:'(min-width: 64rem) 22rem, (min-width: 40rem) 46vw,
+                  94vw' }}"
+           width="{{ picture.width }}"
+           height="{{ picture.height }}"
+           alt="{{ picture.alt|local_text }}"
+           loading="lazy"
+           decoding="async">
+    </noscript>
+  </div>
+  <div class="qa-picture-card__label">
+    <p>
+      {% if picture.when %}<strong>{{ picture.when|local_text }}</strong>{% endif %}
+      {% if country_name %}<span>{{ country_name|local_name }}</span>{% endif %}
+    </p>
+    <h3>
+      <a href="{{ picture.url }}">{{ picture.title|local_text }}</a>
+    </h3>
+    {% if not short %}<p>{{ picture.fact|marked_text }}</p>{% endif %}
+  </div>
+</li>

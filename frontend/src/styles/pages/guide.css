@@ -1,3 +1,5 @@
+@import "../picture-strip.css";
+
 /* Loaded only by the country and city money guides, so no other page pays for it. */
 
 .qa-country-gallery {
@@ -264,4 +266,15 @@
   .qa-shell .qa-guide-map__link:focus-visible {
     outline-color: Highlight;
   }
+}
+
+.qa-guide-pictures {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--qa-space-4);
+}
+
+.qa-guide-pictures .qa-picture-strip {
+  inline-size: 100%;
 }

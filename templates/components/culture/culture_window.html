@@ -159,6 +159,13 @@
         {% endif %}
       </section>
     {% endif %}
+    {% if window.pictures %}
+      <section class="qa-culture__pictures" aria-labelledby="culture-pictures-title">
+        <h4 id="culture-pictures-title">{% translate "Pictures with a story" %}</h4>
+        {% url "pictures" as pictures_url %}
+        {% include "components/culture/picture_strip.html" with pictures=window.pictures all_url=pictures_url|add:"?country="|add:window.country_code %}
+      </section>
+    {% endif %}
     {% if window.street %}
       {% with street=window.street %}
         <figure class="qa-culture__street">

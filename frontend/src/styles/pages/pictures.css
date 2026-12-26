@@ -1,0 +1,453 @@
+/* The collection of pictures and the page of one picture. Loaded only there. */
+
+.qa-pictures,
+.qa-picture {
+  --mat: color-mix(in oklab, var(--color-surface-soft) 88%, var(--qa-accent-metal));
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  inline-size: 100%;
+  max-inline-size: 76rem;
+  gap: clamp(2rem, 5vw, 3.5rem);
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+
+.qa-shell :is(.qa-pictures, .qa-picture) :is(h1, h2, h3, p, ul, dl, dd) {
+  margin: 0;
+}
+
+.qa-pictures img,
+.qa-picture img {
+  display: block;
+  inline-size: 100%;
+}
+
+.qa-pictures__top {
+  display: grid;
+  gap: var(--qa-space-3);
+}
+
+.qa-shell .qa-pictures__top h1 {
+  max-inline-size: 16ch;
+  font-size: clamp(2.4rem, 8vw, 5rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.qa-pictures__top p {
+  color: var(--color-muted);
+}
+
+/* Choosing: plain links and a plain form, so it works without a script. */
+.qa-pictures__choose {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--qa-space-4);
+}
+
+.qa-pictures__choose nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+
+.qa-shell .qa-pictures__choose nav a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  gap: 0.35rem;
+  color: var(--color-ink);
+  text-decoration: none;
+  box-shadow: inset 0 0 0 transparent;
+}
+
+.qa-shell .qa-pictures__choose nav a:hover {
+  text-decoration: underline;
+}
+
+.qa-shell .qa-pictures__choose nav a[aria-current] {
+  box-shadow: inset 0 -2px 0 var(--color-brand);
+  font-weight: 650;
+}
+
+.qa-pictures__choose small {
+  color: var(--color-muted);
+  font-variant-numeric: lining-nums;
+  font-weight: 400;
+}
+
+.qa-pictures__choose form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--qa-space-2) var(--qa-space-3);
+}
+
+.qa-pictures__choose select {
+  flex: 1 1 9rem;
+  min-inline-size: 0;
+  max-inline-size: 16rem;
+  min-block-size: 2.75rem;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+}
+
+/* One picture a day, as large as the page. */
+.qa-shell .qa-pictures__today {
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--qa-plate);
+  color: #fff;
+  text-decoration: none;
+}
+
+.qa-pictures__today-frame {
+  display: grid;
+  overflow: hidden;
+  background: var(--mat);
+}
+
+.qa-pictures__today-frame img {
+  block-size: clamp(14rem, 58vw, 30rem);
+  object-fit: cover;
+  transition: transform 700ms var(--qa-ease-enter);
+}
+
+.qa-pictures__today[data-whole] img {
+  padding: clamp(1rem, 4vw, 2.5rem);
+  object-fit: contain;
+}
+
+.qa-pictures__today:hover img {
+  transform: scale(1.025);
+}
+
+.qa-pictures__today-label {
+  display: grid;
+  align-content: end;
+  gap: 0.6rem;
+  padding: clamp(1.25rem, 5vw, 2.5rem);
+}
+
+.qa-pictures__today-label small {
+  color: rgb(255 255 255 / 0.82);
+  font-size: var(--text-meta);
+}
+
+.qa-pictures__today-label strong {
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 11vw, 4.75rem);
+  font-variant-numeric: lining-nums;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 0.9;
+}
+
+.qa-pictures__today-label b {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+/* The wall. */
+.qa-pictures__group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--qa-space-5);
+}
+
+.qa-pictures__heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--qa-space-4);
+  padding-block-end: 0.5rem;
+  border-block-end: 1px solid var(--qa-hairline);
+}
+
+.qa-shell .qa-pictures__heading h2 {
+  font-size: clamp(1.5rem, 4vw, 2.1rem);
+  font-weight: 500;
+}
+
+.qa-pictures__heading a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+}
+
+.qa-pictures__wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: clamp(2rem, 4vw, 3rem) clamp(1rem, 2.5vw, 2rem);
+  padding: 0;
+  list-style: none;
+}
+
+.qa-picture-card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  min-inline-size: 0;
+  gap: 0.9rem;
+}
+
+.qa-picture-card__frame {
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+  border-radius: var(--radius-sm);
+  background: var(--mat);
+}
+
+.qa-picture-card__frame img {
+  block-size: 100%;
+  object-fit: cover;
+  transition: transform 500ms var(--qa-ease-enter);
+}
+
+/* Faces are in the upper part of these photographs. */
+[data-picture-kind="event"] .qa-picture-card__frame img {
+  object-position: 50% 20%;
+}
+
+/* A note is shown whole, like a sheet on a mat. */
+.qa-picture-card:is([data-picture-kind="note"], [data-picture-kind="odd"]) img {
+  padding: 1.1rem;
+  object-fit: contain;
+}
+
+.qa-picture-card:hover .qa-picture-card__frame img {
+  transform: scale(1.03);
+}
+
+.qa-picture-card__label {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.qa-picture-card__label > p:first-child {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 0.6rem;
+  color: var(--color-muted);
+}
+
+.qa-picture-card__label > p:first-child strong {
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-variant-numeric: lining-nums;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.qa-shell .qa-picture-card h3 {
+  font-size: 1.15rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.qa-shell .qa-picture-card h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.qa-shell .qa-picture-card:hover h3 a {
+  text-decoration: underline;
+}
+
+/* The whole card opens the picture. */
+.qa-picture-card h3 a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+/* One picture. */
+.qa-picture__frame {
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--mat);
+}
+
+.qa-picture__frame img {
+  block-size: auto;
+  max-block-size: min(76dvh, 46rem);
+  object-fit: cover;
+}
+
+.qa-picture__frame[data-whole] img {
+  padding: clamp(1rem, 5vw, 3.5rem);
+  object-fit: contain;
+}
+
+.qa-picture__text {
+  display: grid;
+  gap: 1rem clamp(2rem, 6vw, 5rem);
+}
+
+.qa-shell .qa-picture__when {
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 15vw, 7rem);
+  font-variant-numeric: lining-nums;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 0.9;
+}
+
+.qa-picture__text > div {
+  display: grid;
+  justify-items: start;
+  max-inline-size: 42rem;
+  gap: 1rem;
+}
+
+.qa-picture__kind {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
+.qa-picture__kind a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+}
+
+.qa-shell .qa-picture h1 {
+  font-size: clamp(2rem, 6vw, 3.25rem);
+  font-weight: 500;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.qa-shell .qa-picture__fact {
+  font-size: clamp(1.1rem, 2.5vw, 1.3rem);
+  line-height: 1.55;
+}
+
+.qa-picture__credits {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--color-muted);
+  font-size: var(--text-meta);
+}
+
+.qa-picture__credits > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+}
+
+.qa-picture__turn {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--qa-space-4);
+  padding-block: var(--qa-space-4);
+  border-block: 1px solid var(--qa-hairline);
+}
+
+.qa-shell .qa-picture__turn a {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.qa-shell .qa-picture__turn a:hover span {
+  text-decoration: underline;
+}
+
+.qa-picture__thumb {
+  overflow: hidden;
+  inline-size: 7rem;
+  block-size: 4.5rem;
+  border-radius: var(--radius-sm);
+  background: var(--mat);
+}
+
+.qa-picture__thumb img {
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.qa-picture__turn small {
+  display: block;
+  color: var(--color-muted);
+}
+
+.qa-picture__turn a:last-child {
+  justify-items: end;
+  text-align: end;
+}
+
+/* On a phone the first page turns sideways, so four kinds fit in a short scroll. */
+@media (max-width: 39.99rem) {
+  .qa-pictures__today ~ .qa-pictures__group .qa-pictures__wall {
+    display: flex;
+    overflow: auto hidden;
+    gap: 0.875rem;
+    margin-inline: calc(var(--qa-page-gutter) * -1);
+    padding-inline: var(--qa-page-gutter);
+    scroll-padding-inline: var(--qa-page-gutter);
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  .qa-pictures__today ~ .qa-pictures__group .qa-picture-card {
+    flex: 0 0 82%;
+    scroll-snap-align: start;
+  }
+}
+
+@media (min-width: 60rem) {
+  .qa-shell .qa-pictures__today {
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  }
+
+  .qa-pictures__choose {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .qa-picture__text {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .qa-picture__turn a {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .qa-picture__turn a:last-child {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .qa-picture__turn a:last-child .qa-picture__thumb {
+    order: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qa-pictures img {
+    transition: none;
+  }
+}
+
+.qa-shell__main:has(> :is(.qa-pictures, .qa-picture)) {
+  padding-block-start: clamp(1rem, 3vw, 2rem);
+}

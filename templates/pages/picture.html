@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% load country_names data_text i18n public_pages vite %}
+{% block title %}
+  {{ picture.title|local_text }}{% if picture.when %}, {{ picture.when|local_text }}{% endif %} {% translate "· Cultural Currency Converter" %}
+{% endblock %}
+{% block head_meta %}
+  <meta name="description" content="{{ picture.fact|local_text }}">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="{{ picture.title|local_text }}">
+  <meta property="og:description" content="{{ picture.fact|local_text }}">
+  {% include "components/media/social_preview_meta.html" %}
+  {% url 'pictures' as pictures_url %}
+  {% translate "Money and the world in pictures" as pictures_name %}
+  {% with title=picture.title|local_text %}
+    {% page_trail pictures_name pictures_url title picture.url %}
+  {% endwith %}
+  <link rel="preload"
+        as="image"
+        href="{{ picture.src }}"
+        imagesrcset="{{ picture.srcset }}"
+        imagesizes="(min-width: 75rem) 72rem, 100vw">
+  {% vite_asset "frontend/src/styles/pages/pictures.css" %}
+{% endblock %}
+{% block content %}
+  <article class="qa-picture"
+           {% if theme %}data-country-theme="{{ theme }}"{% endif %}>
+    <div class="qa-picture__frame"
+         {% if picture.is_paper %}data-whole{% endif %}>
+      <img src="{{ picture.src }}"
+           srcset="{{ picture.srcset }}"
+           sizes="(min-width: 75rem) 72rem, 100vw"
+           width="{{ picture.width }}"
+           height="{{ picture.height }}"
+           alt="{{ picture.alt|local_text }}"
+           fetchpriority="high"
+           decoding="async">
+    </div>
+    <div class="qa-picture__text">
+      {% if picture.when %}<p class="qa-picture__when">{{ picture.when|local_text }}</p>{% endif %}
+      <div>
+        <p class="qa-picture__kind">
+          <a href="{% url 'pictures' %}?show={{ picture.kind }}">{{ kind_label }}</a>
+          {% if country_name %}
+            <a href="{% url 'pictures' %}?country={{ country }}">{{ country_name|local_name }}</a>
+          {% endif %}
+        </p>
+        <h1>{{ picture.title|local_text }}</h1>
+        <p class="qa-picture__fact">{{ picture.fact|marked_text }}</p>
+        <dl class="qa-picture__credits">
+          <div>
+            <dt>{% translate "Source of the fact" %}</dt>
+            <dd>
+              <a href="{{ picture.source_url }}">{{ picture.source_name|local_text }}</a>
+            </dd>
+          </div>
+          <div>
+            <dt>{% translate "Picture" context "credit" %}</dt>
+            <dd>
+              <a href="{{ picture.file_page }}">{{ picture.creator }}, {{ picture.licence }}</a>
+            </dd>
+          </div>
+        </dl>
+        {% if guide_url %}
+          <a class="qa-secondary-button" href="{{ guide_url }}">
+            {% blocktranslate trimmed with in_country=country_name|in_place %}
+              Prices and money {{ in_country }}
+            {% endblocktranslate %}
+          </a>
+        {% endif %}
+      </div>
+    </div>
+    <nav class="qa-picture__turn"
+         aria-label="{% translate 'Other pictures' %}">
+      <a href="{{ before.url }}" rel="prev">
+        <span class="qa-picture__thumb" data-landmark-deferred><noscript>
+          <img src="{{ before.src }}"
+               srcset="{{ before.srcset }}"
+               sizes="7rem"
+               width="{{ before.width }}"
+               height="{{ before.height }}"
+               alt=""
+               loading="lazy"
+               decoding="async">
+        </noscript></span>
+        <span><small>{% translate "Previous" context "picture" %}</small>{{ before.title|local_text }}</span>
+      </a>
+      <a href="{{ after.url }}" rel="next">
+        <span class="qa-picture__thumb" data-landmark-deferred><noscript>
+          <img src="{{ after.src }}"
+               srcset="{{ after.srcset }}"
+               sizes="7rem"
+               width="{{ after.width }}"
+               height="{{ after.height }}"
+               alt=""
+               loading="lazy"
+               decoding="async">
+        </noscript></span>
+        <span><small>{% translate "Next" context "picture" %}</small>{{ after.title|local_text }}</span>
+      </a>
+    </nav>
+    {% if more %}
+      <section class="qa-pictures__group" aria-labelledby="picture-more">
+        <div class="qa-pictures__heading">
+          <h2 id="picture-more">
+            {% blocktranslate trimmed with name=country_name|in_sentence %}
+              More pictures from {{ name }}
+            {% endblocktranslate %}
+          </h2>
+        </div>
+        <ul class="qa-pictures__wall" role="list">
+          {% for item, name in more %}
+            {% include "components/culture/picture_card.html" with picture=item country_name="" %}
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+  </article>
+{% endblock %}

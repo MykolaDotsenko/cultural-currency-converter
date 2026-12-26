@@ -68,7 +68,7 @@
                {% if route == 'price_check' %}aria-current="page"{% elif route|among:'shopping_calculation' %}aria-current="true"{% endif %}>{% translate "Check" context "menu" %}</a>
             <a class="qa-primary-nav__link"
                href="{% url 'explore' %}"
-               {% if route == 'explore' %}aria-current="page"{% elif route|among:'country_money_profile city_money_profile where_further where_dearer where_working_time where_cash money_feel time_machine daily_riddle trip_in_year family_sum money_culture_story currency_story currency_pair rates_through_time' %}aria-current="true"{% endif %}>{% translate "Explore" %}</a>
+               {% if route == 'explore' %}aria-current="page"{% elif route|among:'country_money_profile city_money_profile where_further where_dearer where_working_time where_cash money_feel time_machine daily_riddle trip_in_year family_sum money_culture_story currency_story currency_pair rates_through_time pictures picture' %}aria-current="true"{% endif %}>{% translate "Explore" %}</a>
             <a class="qa-primary-nav__link"
                href="{% url 'saved_state' %}"
                {% if route == 'saved_state' %}aria-current="page"{% elif route|among:'notification_inbox saved_scenario_detail edit_saved_scenario replan_saved_budget trip_check trip_cover camera_scan_saved_scenario' %}aria-current="true"{% endif %}>{% translate "Saved" %}</a>

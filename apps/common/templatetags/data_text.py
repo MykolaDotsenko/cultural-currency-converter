@@ -13,5 +13,12 @@ def marked_text(text: object) -> str:
 
 
 @register.filter
+def local_text(text: object) -> str:
+    """The same words as plain text, for titles and for what a picture shows."""
+
+    return data_text.local_text(str(text or ""))
+
+
+@register.filter
 def text_language(text: object) -> str:
     return data_text.text_language(str(text or ""))

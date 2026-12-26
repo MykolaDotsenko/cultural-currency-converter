@@ -1,3 +1,5 @@
+@import "../picture-strip.css";
+
 /* The collections are on this page only. */
 .qa-explore-collections > .qa-saved-state {
   gap: 0;
@@ -222,13 +224,22 @@
     display: none;
   }
 
+  /* The titles say enough on a small screen. */
+  .qa-explore-page .qa-foundation-kicker {
+    display: none;
+  }
+
+  .qa-explore-pictures .qa-picture-strip li {
+    flex-basis: min(12rem, 62%);
+  }
+
   /* One line for each tool and what it is for. */
   .qa-explore-page .qa-own-life {
     gap: 0;
   }
 
   .qa-explore-page .qa-own-life > li {
-    padding-block: var(--qa-space-3);
+    padding-block: var(--qa-space-2);
     border-block-start: 1px solid var(--qa-hairline);
   }
 
@@ -330,4 +341,15 @@
 .qa-explore-directory > .qa-saved-state {
   gap: clamp(2.5rem, 5vw, 4rem);
   margin-block-start: var(--qa-space-6);
+}
+
+.qa-explore-pictures {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--qa-space-4);
+}
+
+.qa-explore-pictures .qa-picture-strip {
+  inline-size: 100%;
 }
