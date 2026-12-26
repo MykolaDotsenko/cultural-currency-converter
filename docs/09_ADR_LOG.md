@@ -540,7 +540,7 @@ The product owner asked for the whole product in Ukrainian.
 
 ## ADR-039 — A setting loads the facts of a release
 
-**Status:** accepted, 24 December 2026.
+**Status:** accepted, 24 December 2026; amended by ADR-053: the facts are loaded once for each release, not at every start.
 
 **Context:** an ordinary start of the server changes the shape of the database and nothing else. Migration `culture.0013` removed the old prices from the live site, and the new ones waited for a command that nobody could run: the free plan has no console. Pages then said that a price was missing while the release held it.
 
@@ -839,6 +839,29 @@ A person who thinks "euros to forints" had to choose countries, and only money o
 - Opening with currencies for everybody. It would make the first screen the same as any other converter.
 - Putting currencies without a country into the list of countries. One search would answer two questions, and "Hungary" would promise a guide.
 - Crypto, metals and units of account. Nobody pays for a coffee with them.
+
+## ADR-053 — A start does only what is new
+
+**Status:** active; amends ADR-039
+
+The free server sleeps when nobody visits and starts again with the next person. That person waited about three minutes. We rebuilt the start on a tenth of a processor core with a PostgreSQL database beside it, and it took 177 seconds until the first page. Most of it was the facts of the release: about 6,200 questions to the database, at every start, to write what was already there. The rest was seven Python programs, one after another, each reading all the code again.
+
+**Decision:**
+
+- `prepare_start` does everything in one program: migrations, the check of the catalog, the facts of the release if the owner asks for them, and the rates for the first visitor.
+- The facts are loaded once for each release. The table `ReleaseData` holds the Git revision that loaded them last, in the same database and the same transaction. An empty or older database, a new release or a load that was cut off is therefore loaded again.
+- Without a known revision the facts are loaded at each start, as before.
+- The server reads the code once and then makes its workers (`--preload`, and `config/wsgi.py` reads the addresses of all pages).
+- The Google AI library is imported with the first question to AI.
+- The build compiles the code, because the server forgets its own compiled files when it sleeps.
+
+**Result:** 21 seconds in the same rebuilt start instead of 177. The first start of a new release still loads the facts. The numbers are from our copy; the live server has to be timed after a release.
+
+**What stays strict:** a database without a catalog or with a failed migration still stops the start. Only the rates may fail.
+
+**To load the facts of the same release again**, delete the row of `ReleaseData` and start the server.
+
+**Revisit when:** the site moves to a server that does not sleep.
 
 ## Adding/changing a decision
 

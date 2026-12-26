@@ -438,8 +438,8 @@ page supported it.
 Coffee, meals, groceries, city fares and Big Macs live in two files under `apps/culture/data/`
 ([ADR-034](09_ADR_LOG.md)). Updating a filled database removes the prices of Numbeo by itself
 (migration `culture.0013`); then run `seed_destination_context` to load the new ones.
-On Render without a console, set `RENDER_LOAD_RELEASE_DATA=true` once: every start then loads the
-facts of its release ([ADR-039](09_ADR_LOG.md)).
+On Render without a console, set `RENDER_LOAD_RELEASE_DATA=true` once and leave it: the first
+start of each release then loads its facts ([ADR-039](09_ADR_LOG.md), [ADR-053](09_ADR_LOG.md)).
 
 To refresh them:
 
@@ -896,7 +896,7 @@ Expected:
 - provider errors never fabricate a fresh rate;
 - stale fallback is labelled as stale only when the canonical policy permits it;
 - with an empty cache, the last rates kept in PostgreSQL answer for up to seven days, each with its own date (ADR-047);
-- the start script runs `warm_last_rates` before the server; a silent rate service prints "Rates read: 0." and does not stop the start (ADR-049);
+- `prepare_start` runs `warm_last_rates` before the server; a silent rate service prints "Rates read: 0." and does not stop the start (ADR-049);
 - after a failure the service is not asked again for 60 seconds;
 - provider failure cannot mutate saved immutable observations.
 

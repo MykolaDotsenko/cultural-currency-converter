@@ -34,9 +34,8 @@ if [[ "$load_release_data" != "false" && "$load_release_data" != "true" ]]; then
   exit 64
 fi
 
-python manage.py migrate --noinput
-
 if [[ "$bootstrap" == "true" ]]; then
+  python manage.py migrate --noinput
   # No user/reference-table writes until the database is confirmed to be
   # reachable PostgreSQL with all migrations applied.
   python manage.py audit_persistence --require-postgresql >/dev/null
@@ -50,25 +49,21 @@ if [[ "$bootstrap" == "true" ]]; then
   fi
 fi
 
-# Facts that ship with the release: countries, stories, prices, payment advice, holidays.
-# Off unless the owner asks for it. The loaders touch no account, trip or saved comparison,
-# and a catalog that is missing is an installation, not an update, so it still fails closed.
+# One process brings the database to this release: migrations, the check of the catalog and the
+# rates for the first visitor. A catalog that is missing is an installation, so it fails closed.
+# The facts that ship with the release (countries, stories, prices, payment advice, holidays) are
+# loaded only if the owner asks for it, and once for each release. The loaders touch no account,
+# trip or saved comparison.
+prepare=(python manage.py prepare_start)
 if [[ "$load_release_data" == "true" ]]; then
-  python manage.py check_reference_catalog
-  python manage.py seed_reference_data
-  python manage.py seed_story_data
-  python manage.py seed_destination_context
+  prepare+=(--load-release-data)
 fi
-
-# Never run automatically seeded writes in ordinary deploys or restarts.
-python manage.py check_reference_catalog
-
-# The first visitor should find an answer in the converter. Rates are no reason not to start.
-timeout 20 python manage.py warm_last_rates || echo "No rates were read before the start."
+"${prepare[@]}"
 
 # %(U)s is the path alone. The default format would also record the query and the referring page,
 # and a shared family sum carries the family's own words in its query.
 exec gunicorn config.wsgi:application \
+  --preload \
   --bind "0.0.0.0:${PORT:-10000}" \
   --workers "${WEB_CONCURRENCY:-2}" \
   --timeout 120 \
