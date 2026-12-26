@@ -103,7 +103,8 @@ function wireCombobox(dialog: HTMLDialogElement): void {
 
   const combobox = new Combobox(input, list, {
     tabInsertsSuggestions: false,
-    firstOptionSelectionMode: "none",
+    // After a search, Enter takes the first answer. An untouched list has nothing to take yet.
+    firstOptionSelectionMode: input.value.trim() ? "active" : "none",
     scrollIntoViewOptions: { block: "nearest" },
   });
   combobox.start();

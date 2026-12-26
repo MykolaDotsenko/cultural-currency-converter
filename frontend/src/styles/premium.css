@@ -880,7 +880,7 @@ select.qa-native-select {
 }
 
 .qa-picker-option:hover,
-.qa-picker-option[aria-selected="true"] {
+.qa-picker-option:is([aria-selected="true"], [data-combobox-option-default]) {
   border-block-end-color: var(--color-brand);
   background: color-mix(in srgb, var(--color-brand-soft) 45%, transparent);
 }
@@ -1419,7 +1419,7 @@ select.qa-native-select {
 .qa-destination-comparison-intro h1 {
   max-width: 24ch;
   margin-block-end: 0;
-  font-size: clamp(2.1rem, 4.4vw, 3.6rem);
+  font-size: min(clamp(2.1rem, 4.4vw, 3.6rem), 15vw);
 }
 
 .qa-destination-mode-intro .qa-foundation-lede,

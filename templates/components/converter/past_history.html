@@ -51,7 +51,7 @@
           </label>
           <label for="own-step">
             {% translate "Show" %}
-            <select id="own-step" name="step">
+            <select class="qa-native-select" id="own-step" name="step">
               {% for key, label in past_steps %}
                 <option value="{{ key }}"
                         {% if key == past.history.step %}selected{% endif %}>{{ label }}</option>

@@ -716,9 +716,11 @@
     background: none;
   }
 
+  /* One column on every screen: beside its name a long sum broke in two. */
   & .qa-country-plate {
     block-size: 100%;
     padding-block: 0.5rem;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   & .qa-workspace__swap {
@@ -731,6 +733,7 @@
   }
 
   & .qa-live-sum {
+    grid-area: auto;
     line-height: 1.2;
   }
 

@@ -32,6 +32,7 @@ from apps.exchange.ask_places import (
     UNLISTED_PEOPLE,
 )
 from apps.exchange.ask_things import SERVICES, SOMETHING_ELSE, THINGS
+from apps.exchange.number_words import in_digits
 from apps.exchange.ukrainian_words import in_english
 
 MAX_QUESTION_LENGTH = 200
@@ -116,7 +117,7 @@ class Asked:
     people: int = 0
     year: int = 0
     # The day or the month of a question about days off: "12-25", "05" or "sunday". For a rate,
-    # a day "12-25" or the number of days that have passed since: "-1" is yesterday.
+    # the same day or month, or the number of days that have passed since: "-1" is yesterday.
     on: str = ""
     # What was asked about but is not ours to answer: a token from the closed lists, never the
     # words of the question. `named` is a place without a guide, `thing` has no checked price.
@@ -391,18 +392,6 @@ _COUPLE_RE = re.compile(r"\b(?:couple|with my (?:wife|husband|partner|girlfriend
 _YEAR_RE = re.compile(r"\b(1[89]\d\d|20\d\d)\b|\b(?:the )?(?:19)?([2-9]0)'?s\b")
 
 
-# "A thousand dollars", "two hundred euros".
-_SPELLED_SUM_RE = re.compile(
-    rf"(?<!\d )(?<!\d)\b(?:(?P<count>{_any(_COUNTS)}) )?(?P<times>hundred|thousand)\b",
-    re.IGNORECASE,
-)
-
-
-def _spelled_sum(found: re.Match[str]) -> str:
-    count = _COUNTS[found["count"].lower()] if found["count"] else 1
-    return str(count * (100 if found["times"].lower() == "hundred" else 1000))
-
-
 def _count(text: str) -> int:
     return _COUNTS[text] if text in _COUNTS else int(text)
 
@@ -452,6 +441,21 @@ _FEASTS = {
     "new year": "01-01",
     "boxing day": "12-26",
 }
+# "15.03.2014" and "2014-03-15". With slashes nobody can tell the day from the month.
+_WRITTEN_DAY_RE = re.compile(
+    r"(?<![\d.-])(?:(?P<day>\d{1,2})\.(?P<month>\d{1,2})\.(?P<year>\d{4})"
+    r"|(?P<year2>\d{4})-(?P<month2>\d{1,2})-(?P<day2>\d{1,2}))(?![\d-])"
+)
+
+
+def _said_day(found: re.Match[str]) -> str:
+    month = int(found["month"] or found["month2"])
+    if not 1 <= month <= 12:
+        return found[0]
+    day, year = found["day"] or found["day2"], found["year"] or found["year2"]
+    return f"{int(day)} {_MONTHS[month - 1]} {year}"
+
+
 # "May" is also a verb.
 _MONTH_RE = re.compile(
     rf"\b(?:in|early|late|mid|during|of|holidays|beginning)[ -](?P<in>{'|'.join(_MONTHS)})\b"
@@ -474,8 +478,11 @@ def _find_date(text: str) -> str:
     return "sunday" if re.search(r"\bsundays?\b", text) else ""
 
 
+_MONTH_OF_YEAR_RE = re.compile(rf"\b({'|'.join(_MONTHS)}),? (?:of )?(?:1[89]|20)\d\d\b")
+
+
 def _find_rate_day(text: str) -> str:
-    """The past day of a rate. Only a whole day counts: a month has no rate of its own."""
+    """The past day of a rate, or the month when a year stands beside it."""
 
     if match := _DATE_RE.search(text):
         month = _MONTHS.index(match["month"] or match["month2"]) + 1
@@ -488,6 +495,8 @@ def _find_rate_day(text: str) -> str:
     if match := _AGO_RE.search(text):
         length = {"day": 1, "week": 7, "month": 30, "year": 365}[match[2] or match[3]]
         return f"-{length * (_count(match[1]) if match[1] else 1)}"
+    if match := _MONTH_OF_YEAR_RE.search(text):
+        return f"{_MONTHS.index(match[1]) + 1:02d}"
     return ""
 
 
@@ -976,6 +985,9 @@ def _choose_about(asked: _Question) -> About | None:
     two_moneys = bool(money.currency and money.into)
     if (two_moneys or ("rate" in text and money.into)) and _find_rate_day(text):
         return About.RATE
+    if asked.year and "exchange rate" in text:
+        # "What was the exchange rate of the euro in 2008" is about the border, not about prices.
+        return About.RATE
     if asked.year and _PAST_RE.search(text):
         return About.PAST
     if {money.currency, money.into} & set(_OLD_MONEY_OF):
@@ -1068,7 +1080,8 @@ def read_question(
 ) -> Asked:
     """Understand a question. ``place`` is where it was asked, used when it names no other."""
 
-    raw = _SPELLED_SUM_RE.sub(_spelled_sum, in_english(question[:MAX_QUESTION_LENGTH]))
+    raw = in_digits(in_english(question[:MAX_QUESTION_LENGTH]), counts=False)
+    raw = _WRITTEN_DAY_RE.sub(_said_day, raw)
     raw = _NICE_RE.sub(lambda found: f"{found['before'] or ''}Nizza", raw)
     text = _LEFT_OUT_RE.sub(" ", plain_text(raw))
     places = _find_places(raw, text)

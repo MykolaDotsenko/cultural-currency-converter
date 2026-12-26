@@ -277,12 +277,13 @@ def build_result_component(
         if not historical and not same_currency
         else None
     )
+    trip_place = money_context.destination_context if money_context is not None else None
     trip_save = (
         {
             "token": build_budget_context_snapshot_token(money_context),
-            "destination_name": (
-                destination_country.name if destination_country else destination_country_code
-            ),
+            # The city when one was chosen: the saved trip keeps it, so the words name it too.
+            "destination_name": (trip_place.city_name if trip_place is not None else "")
+            or (destination_country.name if destination_country else destination_country_code),
         }
         if money_context is not None
         and not historical

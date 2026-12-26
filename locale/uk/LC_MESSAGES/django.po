@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cultural Currency Converter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 12:59+0000\n"
+"POT-Creation-Date: 2026-12-26 19:29+0000\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2376,7 +2376,7 @@ msgid "Enter a valid decimal amount."
 msgstr "Введіть правильну суму."
 
 msgid "Enter an amount no greater than 1,000,000,000."
-msgstr "Введіть суму, не більшу за 1 000 000 000."
+msgstr "Введіть суму, не більшу за 1 000 000 000."
 
 msgid "Choose a country or city"
 msgstr "Виберіть країну або місто"
@@ -3498,11 +3498,18 @@ msgstr "%(subject)s %(where)s зазвичай коштує %(amounts)s. %(found
 msgid "We checked one price %(where)s: %(label)s, %(amounts)s. %(found)s"
 msgstr "Ми перевірили одну ціну %(where)s: %(label)s, %(amounts)s. %(found)s"
 
-msgid "How much? Add an amount, such as 100 euros in Tokyo."
-msgstr "Скільки? Додайте суму, наприклад: 100 євро в Токіо."
+msgid ""
+"How much? Add an amount, such as 100 euros in Tokyo, or ask about a rate or "
+"a price."
+msgstr ""
+"Скільки? Додайте суму, наприклад 100 євро в Токіо, або запитайте про курс чи "
+"ціну."
 
 msgid "Use one amount at a time, such as 100 euros in Tokyo."
 msgstr "Напишіть одну суму, наприклад: 100 євро в Токіо."
+
+msgid "We did not understand that. Name an amount and a place or a currency."
+msgstr "Ми цього не зрозуміли. Назвіть суму та місце або валюту."
 
 #, python-format
 msgid "We do not know “%(word)s” yet. Try another place or currency."
@@ -5129,7 +5136,7 @@ msgid "Confirmed spend must be a finite amount greater than zero."
 msgstr "Витрата має бути більша за нуль."
 
 msgid "Confirmed spend must be no greater than 1,000,000,000."
-msgstr "Витрата має бути не більша за 1 000 000 000."
+msgstr "Витрата має бути не більша за 1 000 000 000."
 
 #, python-format
 msgid ""

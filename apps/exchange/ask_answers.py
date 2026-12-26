@@ -209,16 +209,26 @@ def _rate_url(asked: Asked, *, place_currency: str, home_currency: str, home_cou
     if not source:
         source = "USD" if into != "USD" else "EUR"
     day = past_day(asked.on, year=asked.year, today=last_day_with_a_rate())
+    if asked.year and re.fullmatch(r"\d\d", asked.on):
+        # A month is read off the chart of its days.
+        month = {
+            "amount": _amount(asked.amount or Decimal(1)),
+            "source_currency": source if asked.amount is not None or asked.currency else into,
+            "destination_currency": into if asked.amount is not None or asked.currency else source,
+            "year": asked.year,
+            "month": int(asked.on),
+        }
+        return f"{reverse('historical_rates')}?{urlencode(month)}"
     if day is None and asked.year:
         # A year has no day of its own, but it has an average.
         url = _year_url(asked, source=source, into=into, places=(asked.country, home_country))
         if url:
             return url
+    if asked.amount is None and asked.into and not asked.currency:
+        # "The dollar rate" asks what a dollar is worth, not what it takes to buy one.
+        source, into = into, source
     if asked.amount is None and day is None:
         return reverse("currency_pair", args=(source.lower(), into.lower()))
-    if asked.amount is None and not asked.currency:
-        # "The dollar yesterday" asks what a dollar was worth, not what it takes to buy one.
-        source, into = into, source
     query = {
         "convert": "1",
         "amount": _amount(asked.amount or Decimal(100)),

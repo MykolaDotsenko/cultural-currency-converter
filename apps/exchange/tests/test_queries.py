@@ -92,3 +92,11 @@ def test_picker_result_limit_is_hard_bounded(picker_reference_data):
     options = search_currency_options(query="", historical_mode=False, limit=1)
 
     assert len(options) == 1
+
+
+@pytest.mark.django_db
+def test_the_beginning_of_a_country_offers_the_country_before_its_money(picker_reference_data):
+    options = search_currency_options(query="jap", historical_mode=False)
+
+    assert options[0].country_code == "JP"
+    assert ("", "JPY") in {(option.country_code, option.currency_code) for option in options}

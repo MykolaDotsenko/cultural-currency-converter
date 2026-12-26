@@ -177,7 +177,7 @@
 
 .qa-picker-option[aria-current],
 .qa-picker-option:hover,
-.qa-picker-option[aria-selected="true"] {
+.qa-picker-option:is([aria-selected="true"], [data-combobox-option-default]) {
   border-color: var(--color-brand);
   background: var(--color-brand-soft);
 }

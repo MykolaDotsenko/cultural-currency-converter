@@ -412,6 +412,13 @@ def test_an_address_with_a_date_brings_its_answer_along(client):
     assert 'data-past-styles="' in page
 
 
+def test_two_countries_are_enough_for_an_address(client):
+    asked = {"source_country": "FI", "destination_country": "JP", "year": "1986", "amount": "100"}
+    page = client.get(reverse("historical_rates"), asked).content.decode()
+
+    assert "FIM to JPY, 1986" in _words(page)
+
+
 def test_without_scripts_the_form_answers_a_whole_year(client):
     chosen = PLACES | {"rate_mode": "historical", "year": "1986", "month": "0", "day": "0"}
     page = _words(client.post(reverse("converter"), chosen).content.decode())

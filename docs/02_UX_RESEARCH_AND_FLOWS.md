@@ -27,7 +27,7 @@ Avoid repeating country/currency wording in multiple adjacent controls when one 
 
 ## Current country/currency picker behaviour
 
-The shipped picker searches country/currency options through temporal country/currency relationships.
+The shipped picker searches country/currency options through temporal country/currency relationships. The beginning of a country's name offers the country first and its money alone after it; an exact currency code offers the money first. After a search the first option is marked and Enter chooses it.
 
 Current behaviour includes:
 

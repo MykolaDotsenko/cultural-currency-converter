@@ -189,7 +189,7 @@ Supported fields:
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `amount` | decimal string | Required. Uses the same minor-unit/ambiguity validation as the web converter, except that a padded dot decimal such as `12.500` keeps meaning 12.5 here. |
+| `amount` | decimal string | Required. Uses the same minor-unit/ambiguity validation as the web converter: `1,234.56` and `1.234,56` are read, `1,500` is refused because it can mean two sums. The one difference: a padded dot decimal such as `12.500` keeps meaning 12.5 here. |
 | `sourceCurrency` | string | Required ISO-style currency code known to the canonical model. |
 | `destinationCurrency` | string | Required ISO-style currency code known to the canonical model. |
 | `sourceCountry` | string | Optional country context. Current mode validates the currency relationship. |

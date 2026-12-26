@@ -11,9 +11,11 @@ import unicodedata
 from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass, field
 
+from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 
 from apps.common.country_text import local_name
+from apps.exchange.number_words import in_digits
 from apps.exchange.ukrainian_words import in_english, is_cyrillic
 
 MAX_PHRASE_LENGTH = 120
@@ -266,10 +268,14 @@ def interpret_quick_phrase(
             ),
             typed,
         )
-    text = _fold(in_english(typed))
+    text = in_digits(_fold(in_english(typed)))
     numbers = list(_NUMBER_PATTERN.finditer(text))
     if not numbers:
-        raise QuickPhraseUnclear(_("How much? Add an amount, such as 100 euros in Tokyo."))
+        raise QuickPhraseUnclear(
+            _(
+                "How much? Add an amount, such as 100 euros in Tokyo, or ask about a rate or a price."
+            )
+        )
     if len(numbers) > 1:
         raise QuickPhraseUnclear(_("Use one amount at a time, such as 100 euros in Tokyo."))
     number = numbers[0]
@@ -287,6 +293,11 @@ def interpret_quick_phrase(
     known = {index for mention in mentions for index in range(mention.start, mention.end)}
     for index, word in enumerate(words):
         if index not in known and word != _AMOUNT and word not in _FILLER_WORDS:
+            if word not in _fold(typed):
+                # Our own English word for a Ukrainian one would only puzzle the person.
+                raise QuickPhraseUnclear(
+                    _("We did not understand that. Name an amount and a place or a currency.")
+                )
             raise QuickPhraseUnclear(
                 _("We do not know “%(word)s” yet. Try another place or currency.") % {"word": word}
             )
@@ -313,9 +324,14 @@ def interpret_quick_phrase(
             return next(iter(mention.codes))
         if hint is not None and hint.currency_code in mention.codes:
             return hint.currency_code
+        ukrainian = is_cyrillic(phrase) or get_language() == "uk"
+        nearby = place is not None and place.currency_code in mention.codes
+        if ukrainian and not nearby and "USD" in mention.codes:
+            # In Ukrainian a dollar without a country is the American one.
+            return "USD"
         raise QuickPhraseUnclear(
             _("Which money do you mean?")
-            if is_cyrillic(phrase)
+            if ukrainian
             else _("Which %(end)s do you mean?") % {"end": words[mention.end - 1]},
             tuple(
                 PhraseChoice(
@@ -329,7 +345,8 @@ def interpret_quick_phrase(
                         )
                     ),
                 )
-                for code in sorted(mention.codes)
+                # The dollar most people mean stands first.
+                for code in sorted(mention.codes, key=lambda code: (code != "USD", code))
             ),
         )
 

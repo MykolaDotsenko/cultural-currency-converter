@@ -1,5 +1,10 @@
 @import "../picture-strip.css";
 
+/* The tails of the large letters stay clear of the line below. */
+.qa-product-intro > h1 {
+  margin-block-end: 0.12em;
+}
+
 /* The collections are on this page only. */
 .qa-explore-collections > .qa-saved-state {
   gap: 0;

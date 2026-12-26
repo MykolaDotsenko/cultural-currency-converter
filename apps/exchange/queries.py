@@ -48,6 +48,9 @@ def _option_rank(
             and (option.country_code.casefold() == query or option.country_name.casefold() == query)
         ):
             match_rank = 0
+        elif option.country_context and option.country_name.casefold().startswith(query):
+            # "Ukr" asks for the country, whose name also begins the name of its money.
+            match_rank = 1
         else:
             match_rank = (
                 min(
@@ -56,7 +59,7 @@ def _option_rank(
                     _text_rank(option.country_code, query) if option.country_context else 3,
                     _text_rank(option.country_name, query) if option.country_context else 3,
                 )
-                + 1
+                + 2
             )
         context_rank = 1 if option.country_context else 0
         return (

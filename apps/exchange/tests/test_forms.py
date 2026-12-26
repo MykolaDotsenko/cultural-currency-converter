@@ -24,14 +24,18 @@ from apps.exchange.forms import (
         ("100.00", 0, Decimal("100.00")),
         ("0.500", 2, Decimal("0.500")),
         ("1.234", 3, Decimal("1.234")),
+        ("1,234.56", 2, Decimal("1234.56")),
+        ("1.234,56", 2, Decimal("1234.56")),
+        ("1,000,000", 2, Decimal("1000000")),
+        ("12.345.678,9", 2, Decimal("12345678.9")),
     ],
 )
 def test_amount_parser_accepts_unambiguous_decimal_input(raw, minor_units, expected):
     assert parse_amount_text(raw, minor_units=minor_units) == expected
 
 
-@pytest.mark.parametrize("raw", ["-1", "100 euros", "1,234.56"])
-def test_amount_parser_rejects_invalid_or_grouped_input(raw):
+@pytest.mark.parametrize("raw", ["-1", "100 euros", "1,23.456", "1,234,56", "1.234.56"])
+def test_amount_parser_rejects_invalid_input(raw):
     with pytest.raises(ValidationError):
         parse_amount_text(raw, minor_units=2)
 

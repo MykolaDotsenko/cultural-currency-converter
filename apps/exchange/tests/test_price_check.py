@@ -276,6 +276,14 @@ def test_a_mistake_is_named_and_gives_no_answer(page, query, message):  # noqa: 
     assert message in text
 
 
+def test_a_link_with_the_thing_alone_opens_without_a_complaint(page):  # noqa: F811
+    response, text = page("price_check", there="JP", item="coffee")
+
+    assert response.status_code == 200
+    assert "Enter the price." not in text
+    assert [item["key"] for item in response.context["items"] if item["is_chosen"]] == ["coffee"]
+
+
 def test_the_short_answer_is_only_a_fragment(page, client):  # noqa: F811
     query = {"there": "JP", "amount": "2500", "home": "EUR", "item": "meal"}
     page("price_check", **query)

@@ -4661,6 +4661,12 @@ async function assertMoneyAlone() {
         ),
       );
       assert(lowest <= height, `${label}: the rate ends at ${lowest} of ${height}`);
+      const lines = await page.locator(".qa-live-sum__figure").evaluate((figure) => {
+        const words = document.createRange();
+        words.selectNodeContents(figure);
+        return words.getClientRects().length;
+      });
+      assert(lines === 1, `${label}: the sum breaks into ${lines} lines at ${width} px`);
     }
     await page.setViewportSize({ width: 390, height: 844 });
 
@@ -4681,7 +4687,9 @@ async function assertMoneyAlone() {
       .catch(async () => {
         throw new Error(`${label}: the search for Hungary brought ${await found.count()} rows`);
       });
-    await forint.click();
+    await forint.waitFor();
+    // The only answer to a search needs no arrow key.
+    await page.keyboard.press("Enter");
     await answers("78000", "HUF");
     assert(
       (await page.locator(".qa-round-sums dt").count()) === 8,
