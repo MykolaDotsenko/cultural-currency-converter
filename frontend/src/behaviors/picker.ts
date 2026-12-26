@@ -23,20 +23,25 @@ function commitOption(dialog: HTMLDialogElement, option: HTMLElement): void {
   const countrySelect = form.querySelector<HTMLSelectElement>(`[name="${side}_country"]`);
   const currencySelect = form.querySelector<HTMLSelectElement>(`[name="${side}_currency"]`);
   const trigger = document.querySelector<HTMLButtonElement>(`[data-picker-trigger="${side}"]`);
-  if (!countrySelect || !currencySelect || !trigger) return;
+  if (!currencySelect || !trigger) return;
 
   const countryCode = option.dataset.countryCode ?? "";
   const currencyCode = option.dataset.currencyCode ?? "";
   if (!currencyCode) return;
 
-  if (side === "destination" && countrySelect.value !== countryCode) {
-    const city = form.querySelector<HTMLInputElement>('input[name="destination_city_slug"]');
-    if (city) city.value = "";
+  // There is no list of countries when currencies are chosen alone.
+  if (countrySelect) {
+    if (side === "destination" && countrySelect.value !== countryCode) {
+      const city = form.querySelector<HTMLInputElement>('input[name="destination_city_slug"]');
+      if (city) city.value = "";
+    }
+    countrySelect.value = countryCode;
   }
-
-  countrySelect.value = countryCode;
   currencySelect.value = currencyCode;
   syncCountryScene(form, side);
+  const { theme } = option.dataset;
+  const half = trigger.closest<HTMLElement>("[data-country-side]");
+  if (theme && half) half.dataset.countryTheme = theme;
   if (side === "destination") {
     const code = form.querySelector("#live-answer .qa-live-sum__code");
     if (code) code.textContent = currencyCode;
@@ -45,26 +50,45 @@ function commitOption(dialog: HTMLDialogElement, option: HTMLElement): void {
   const country = trigger.querySelector<HTMLElement>(".qa-selector-trigger__country");
   const currency = trigger.querySelector<HTMLElement>(".qa-selector-trigger__currency");
 
-  const countryName = option.dataset.countryName || t("Any country");
+  const countryName = option.dataset.countryName;
   const currencyName = option.dataset.currencyName || currencyCode;
 
-  if (country) country.textContent = countryName;
-  if (currency) currency.textContent = currencyName;
+  // Money without a country is the headline itself.
+  if (country)
+    country.textContent =
+      countryName || currencyName.charAt(0).toUpperCase() + currencyName.slice(1);
+  if (currency)
+    currency.textContent = countryName ? currencyName : countrySelect ? t("Currency only") : "";
 
-  trigger.setAttribute(
-    "aria-label",
-    t(
-      side === "source"
-        ? "Change source country or currency. Current source: {country}, {currency} {code}."
-        : "Change destination country or currency. Current destination: {country}, {currency} {code}.",
-      { country: countryName, currency: currencyName, code: currencyCode },
-    ),
-  );
+  const source = side === "source";
+  const chosen = { country: countryName ?? "", currency: currencyName, code: currencyCode };
+  const words = countryName
+    ? t(
+        source
+          ? "Change source country or currency. Current source: {country}, {currency} {code}."
+          : "Change destination country or currency. Current destination: {country}, {currency} {code}.",
+        chosen,
+      )
+    : t(
+        source
+          ? "Change source currency. Current source: {currency} {code}."
+          : "Change destination currency. Current destination: {currency} {code}.",
+        chosen,
+      );
+  trigger.setAttribute("aria-label", words);
 
   const input = dialog.querySelector<HTMLInputElement>('input[type="search"]');
   if (input) input.value = "";
 
   dialog.close();
+  // Two currencies and no country left: that is the other way to choose, so the page says so.
+  const other = form.querySelector<HTMLSelectElement>(
+    `[name="${source ? "destination" : "source"}_country"]`,
+  );
+  if (countrySelect && !countryCode && other?.value === "") {
+    form.querySelector<HTMLButtonElement>("#choose-currency")?.click();
+    return;
+  }
   refreshAfterSelection(form, trigger.id);
 }
 

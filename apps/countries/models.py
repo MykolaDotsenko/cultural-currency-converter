@@ -70,6 +70,12 @@ class City(models.Model):
 
 
 class CurrencyQuerySet(models.QuerySet):
+    def with_guide(self) -> CurrencyQuerySet:
+        """Money of the countries we have prices for. A plan or a comparison is about places."""
+
+        links = CountryCurrency.objects.current().primary().filter(country__is_active=True)
+        return self.filter(is_active=True, pk__in=links.values("currency"))
+
     def active_on(self, selected_date: date) -> CurrencyQuerySet:
         return self.filter(
             Q(active_from__isnull=True) | Q(active_from__lte=selected_date),

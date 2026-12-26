@@ -117,7 +117,7 @@ class HomeCurrencyPreferenceForm(forms.Form):
 
     def __init__(self, *args, current_code: str = "", **kwargs):
         super().__init__(*args, **kwargs)
-        currencies = list(Currency.objects.filter(is_active=True).order_by("code"))
+        currencies = list(Currency.objects.with_guide().order_by("code"))
         self._currency_by_code = {currency.code: currency for currency in currencies}
         self.fields["home_currency"].choices = [("", _("No saved default"))] + [
             (currency.code, f"{local_name(currency.name)} · {currency.code}")

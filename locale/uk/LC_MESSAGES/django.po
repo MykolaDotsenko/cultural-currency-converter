@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cultural Currency Converter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 23:12+0000\n"
+"POT-Creation-Date: 2026-12-26 08:23+0000\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2366,6 +2366,12 @@ msgstr "Ваша валюта"
 msgid "Where are you going?"
 msgstr "Куди ви їдете?"
 
+msgid "Often chosen"
+msgstr "Часто вибирають"
+
+msgid "Other currencies"
+msgstr "Інші валюти"
+
 msgid "Rate date"
 msgstr "Дата курсу"
 
@@ -3839,6 +3845,10 @@ msgstr "Скільки коштує кава в Токіо?"
 msgid "When is the next public holiday in Spain?"
 msgstr "Коли найближче державне свято в Іспанії?"
 
+#, python-format
+msgid "See the rate: %(base)s to %(quote)s"
+msgstr "Подивитися курс: %(base)s до %(quote)s"
+
 msgid "This payment-adjusted budget request is no longer valid."
 msgstr "Цей запит на бюджет з урахуванням комісій уже не діє."
 
@@ -3903,6 +3913,12 @@ msgstr "Розбір бюджету досі правильний, але наб
 #, python-format
 msgid "Saved budget preset \"%(name)s\"."
 msgstr "Набір для бюджету «%(name)s» збережено."
+
+#, python-format
+msgid ""
+"This is the official rate of %(money)s. The rate you get on the spot may be "
+"very different."
+msgstr "Це офіційний курс %(money)s. На місці курс може бути зовсім іншим."
 
 #, python-format
 msgid "%(side_name)s reference rate is unavailable"
@@ -4206,6 +4222,9 @@ msgstr "Зараз вибрано · %(meta)s"
 
 msgid " · Historical"
 msgstr " · Історична"
+
+msgid "Recent"
+msgstr "Нещодавні"
 
 #, python-format
 msgid ""
@@ -6144,6 +6163,12 @@ msgstr "Оновити курс"
 msgid "Check these fields"
 msgstr "Перевірте ці поля"
 
+msgid "What you choose"
+msgstr "Що ви вибираєте"
+
+msgid "Currencies"
+msgstr "Валюти"
+
 msgctxt "where the money comes from"
 msgid "Source"
 msgstr "Звідки"
@@ -6155,6 +6180,10 @@ msgid ""
 msgstr ""
 "Змінити країну або валюту, з якої конвертуєте. Зараз: %(country_name)s, "
 "%(currency_name)s"
+
+#, python-format
+msgid "Change source currency. Current source: %(currency_name)s"
+msgstr "Змінити валюту, яку маєте. Зараз: %(currency_name)s"
 
 msgid "Place atmosphere"
 msgstr "Атмосфера місця"
@@ -6178,6 +6207,10 @@ msgid ""
 msgstr ""
 "Змінити країну або валюту, у яку конвертуєте. Зараз: %(country_name)s, "
 "%(currency_name)s"
+
+#, python-format
+msgid "Change destination currency. Current destination: %(currency_name)s"
+msgstr "Змінити валюту, яку отримаєте. Зараз: %(currency_name)s"
 
 msgid "One year earlier"
 msgstr "На рік раніше"
@@ -6217,6 +6250,9 @@ msgstr "Звідки це відомо"
 
 msgid "Updating reference rate…"
 msgstr "Оновлюємо курс…"
+
+msgid "Fees and details"
+msgstr "Комісії й деталі"
 
 msgid "See what it buys there"
 msgstr "Що на це можна купити"
@@ -6366,6 +6402,13 @@ msgstr "приблизно"
 
 msgid "Looking up today’s rate…"
 msgstr "Шукаємо сьогоднішній курс…"
+
+#, python-format
+msgid "What this buys %(in_country_name)s"
+msgstr "Що на це можна купити %(in_country_name)s"
+
+msgid "Round sums"
+msgstr "Круглі суми"
 
 msgid "Choose the day, then press “Convert”."
 msgstr "Виберіть день і натисніть «Конвертувати»."
@@ -6593,6 +6636,9 @@ msgstr ""
 msgid "Search"
 msgstr "Пошук"
 
+msgid "Choose a currency"
+msgstr "Виберіть валюту"
+
 msgid "Choose source country or currency"
 msgstr "Виберіть країну чи валюту, звідки гроші"
 
@@ -6608,11 +6654,25 @@ msgstr "Закрити вибір «куди»"
 msgid "Close"
 msgstr "Закрити"
 
+msgid "Name, code or country"
+msgstr "Назва, код або країна"
+
 msgid "Search by country, currency name or code"
 msgstr "Країна, назва валюти або її код"
 
 msgid "Start typing, or focus the search field to see options."
 msgstr "Почніть вводити або торкніться поля пошуку, щоб побачити варіанти."
+
+msgid "Out of use"
+msgstr "Вийшла з обігу"
+
+#, python-format
+msgid ""
+"We found no currency for “%(query)s”. Try its name, its three-letter code or "
+"a country."
+msgstr ""
+"Валюти за запитом «%(query)s» немає. Спробуйте назву, код із трьох літер або "
+"країну."
 
 msgid "Source country and currency options"
 msgstr "Країни й валюти, звідки гроші"
@@ -10372,11 +10432,16 @@ msgid "Remember the language and the light or dark page you chose. One year."
 msgstr "Пам’ятають вибрану мову та світлу чи темну тему. Один рік."
 
 msgid ""
-"Opens the converter with the two countries you used last. It holds no sums. "
-"One year."
+"Opens the converter with the two countries or currencies you used last. It "
+"holds no sums. One year."
 msgstr ""
-"Відкриває конвертер із двома країнами, які ви вибирали востаннє. Сум не "
-"містить. Один рік."
+"Відкриває конвертер із двома країнами або валютами, які ви вибирали "
+"востаннє. Сум у ньому немає. Один рік."
+
+msgid ""
+"Keeps the last six currencies you chose at the top of the list. One year."
+msgstr ""
+"Тримає шість валют, які ви вибирали останніми, на початку списку. Один рік."
 
 msgid "Tells us which day it is where you are. One year."
 msgstr "Каже нам, який день там, де ви є. Один рік."

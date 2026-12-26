@@ -459,6 +459,8 @@ async function assertKeyboardFocus(page, surfaceName) {
         shortcut.locator("[type='submit']"),
         // Today or then: one stop, and the arrows move between the two.
         page.locator("[name='rate_mode']:checked"),
+        page.locator("#choose-country"),
+        page.locator("#choose-currency"),
         page.locator("#source-picker-trigger"),
       ];
       for (const stop of stops) {
@@ -1508,6 +1510,7 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
   await assertAxe(page, "current-converter/historical-current-context");
 
   await assertLiveRate();
+  await assertMoneyAlone();
   await assertQuestionFieldKeepsItsName();
   await assertPlatesWaitForScripts();
   await assertPlaceNamesStayWhole();
@@ -4532,6 +4535,118 @@ async function assertPlatesWaitForScripts() {
     assert(
       !(await page.locator("#source-picker-trigger").isVisible()),
       "current-converter/waiting: a button that cannot work stayed beside the lists",
+    );
+  } finally {
+    await context.close();
+  }
+}
+
+/**
+ * The ordinary converter: two currencies and no countries. The answer stands on the first screen,
+ * the list finds money by its country, and the way back keeps the sum and the places.
+ */
+async function assertMoneyAlone() {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const label = "current-converter/currencies";
+  try {
+    const page = await context.newPage();
+    const answers = async (figure, money) =>
+      page
+        .waitForFunction(
+          ([words, code]) => {
+            const answer = document.querySelector("#live-answer:not(.qa-live-sum--old)");
+            const plate = document.querySelector(".qa-workspace__context--destination");
+            return (
+              answer?.querySelector(".qa-live-sum__figure")?.textContent?.replace(/\s/g, "") ===
+                words && plate?.textContent?.includes(code)
+            );
+          },
+          [figure, money],
+          { timeout: 5000 },
+        )
+        .catch(async () => {
+          const got = await page.locator(".qa-workspace__context--destination").innerText();
+          throw new Error(`${label}: expected ${figure} ${money}, got ${got}`);
+        });
+    const inMoney = page.locator("[data-current-conversion-form][data-by-currency]");
+
+    await page.goto(`${BASE_URL}/`, { waitUntil: "networkidle" });
+    await page.locator("#id_amount").fill("200");
+    await answers("34900", "JPY");
+    await page.locator("#choose-currency").click();
+    await inMoney.waitFor();
+    await answers("34900", "JPY");
+    assert(
+      (await page.evaluate(() => document.activeElement?.id)) === "choose-currency",
+      `${label}: the switch loses the keyboard`,
+    );
+
+    for (const [width, height] of [
+      [390, 844],
+      [1280, 800],
+    ]) {
+      await page.setViewportSize({ width, height });
+      const lowest = await page.evaluate(() =>
+        Math.max(
+          ...["#id_amount", "#live-answer", ".qa-live-line__date"].map(
+            (part) => document.querySelector(part)?.getBoundingClientRect().bottom ?? Infinity,
+          ),
+        ),
+      );
+      assert(lowest <= height, `${label}: the rate ends at ${lowest} of ${height}`);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+
+    // Money whose country has no guide is found by that country.
+    await page.locator("[data-picker-trigger=destination]").click();
+    await page.keyboard.type("hung");
+    const found = page.locator("[data-picker-dialog='destination'] [data-picker-option]");
+    const forint = found.filter({ hasText: "Hungarian forint" });
+    // The whole list stands there until the answer to the search replaces it.
+    await page
+      .waitForFunction(
+        () =>
+          document.querySelectorAll("[data-picker-dialog='destination'] [data-picker-option]")
+            .length === 1,
+        null,
+        { timeout: 5000 },
+      )
+      .catch(async () => {
+        throw new Error(`${label}: the search for Hungary brought ${await found.count()} rows`);
+      });
+    await forint.click();
+    await answers("78000", "HUF");
+    assert(
+      (await page.locator(".qa-round-sums dt").count()) === 8,
+      `${label}: the table of round sums is missing`,
+    );
+    assert(
+      (await page.locator('[value="what-it-buys"]').count()) === 0,
+      `${label}: prices are promised for a country without a guide`,
+    );
+
+    // Enter gives a fresh rate and never opens the long result.
+    await page.locator("#id_amount").press("Enter");
+    await page.waitForTimeout(300);
+    assert(
+      (await page.locator("[data-has-result=true]").count()) === 0,
+      `${label}: Enter opened the long result`,
+    );
+
+    // The next visit opens the same way, and the way back finds the countries.
+    await page.goto(`${BASE_URL}/`, { waitUntil: "networkidle" });
+    await inMoney.waitFor();
+    await page.locator("#swap-contexts").click();
+    await page.waitForFunction(
+      () =>
+        document.querySelector("#id_source_currency")?.value === "HUF" &&
+        document.querySelector("#id_destination_currency")?.value === "EUR",
+    );
+    await page.locator('[value="what-it-buys"]').click();
+    await inMoney.waitFor({ state: "detached" });
+    assert(
+      (await page.locator("#id_destination_country").inputValue()) === "FI",
+      `${label}: the prices did not open for the country of the euro`,
     );
   } finally {
     await context.close();

@@ -1,8 +1,10 @@
 {% extends "base.html" %}
+{% load vite %}
 {% block title %}Quiet Atlas foundation · Cultural Currency Converter{% endblock %}
 {% block head_meta %}
   <meta name="description"
         content="Quiet Atlas design-foundation preview for Cultural Currency Converter.">
+  {% vite_asset "frontend/src/styles/pages/design-preview.css" %}
 {% endblock %}
 {% block content %}
   <section class="qa-foundation-intro" aria-labelledby="foundation-title">

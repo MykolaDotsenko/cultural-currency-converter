@@ -220,6 +220,31 @@ h2,
   --qa-note: #28321c;
 }
 
+/* Money without a country of ours still has an ink of its own. */
+[data-country-theme="atlas-fjord"] {
+  --qa-note: #1d3f4d;
+}
+
+[data-country-theme="atlas-moss"] {
+  --qa-note: #2c4327;
+}
+
+[data-country-theme="atlas-clay"] {
+  --qa-note: #552b1e;
+}
+
+[data-country-theme="atlas-slate"] {
+  --qa-note: #2c3452;
+}
+
+[data-country-theme="atlas-sand"] {
+  --qa-note: #4a3a14;
+}
+
+[data-country-theme="atlas-plum"] {
+  --qa-note: #46294a;
+}
+
 .qa-note-plate {
   --qa-note-ink: #f7f1e3;
   --color-ink: var(--qa-note-ink);
@@ -378,26 +403,6 @@ h2,
   .qa-rate-date__choice:not(:has(:checked)) {
     border-color: Canvas;
   }
-}
-
-/* Explore: one quiet row of links, and a region with two countries fills the width. */
-.qa-explore-page {
-  gap: clamp(2rem, 4vw, 3rem);
-}
-
-.qa-explore-page > .qa-explore-jump-nav {
-  padding-block: 0;
-  border-block-end: 0;
-}
-
-.qa-explore-page > .qa-explore-directory {
-  padding-block-start: 0;
-  border-block-start: 0;
-}
-
-.qa-explore-directory > .qa-saved-state {
-  gap: clamp(2.5rem, 5vw, 4rem);
-  margin-block-start: var(--qa-space-6);
 }
 
 @container (max-width: 24rem) {

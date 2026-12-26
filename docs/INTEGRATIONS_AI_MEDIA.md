@@ -25,6 +25,34 @@ The exchange layer owns bounded timeout/retry behaviour, normalization, attribut
 
 A successful HTTP response is not sufficient; validate semantic payloads before use or caching.
 
+### The list of currencies
+
+`apps/countries/data/currency_list.json` holds the 152 currencies the converter offers (ADR-052). It was built on 26 December 2026 from two sources:
+
+- which money has a daily rate, and since when: the Frankfurter list `v2/currencies`;
+- names in both languages, decimals and the places that use the money: Unicode CLDR 48, under the Unicode licence.
+
+Left out on purpose: crypto; gold, silver, platinum and palladium; units of account (XDR, CMD); the offshore yuan; money that has gone out of use (ANG, SVC); and the local pounds of Guernsey, Jersey and the Isle of Man, which are worth one pound sterling. The Russian ruble is left out until the owner of the product decides. The Belarusian ruble is in the list.
+
+#### Official rates that people do not get
+
+`OFFICIAL_RATE_DIFFERS` in `apps/countries/currency_list.py` names the money whose published rate is far from the one on the spot. We checked this on 26 December 2026 with a web search. We read the findings in the search results and did not open the pages, so the figures show the size of the gap and appear nowhere in the product.
+
+| Money | Published rate | Rate on the spot | Found at |
+| --- | --- | --- | --- |
+| CUP | 24 for a US dollar | 410 to 590 | cubanet.org, periodicocubano.com |
+| IRR | about 2.0 million | about 3.0 million | aljazeera.com, trend.az |
+| KPW | 100 to 130 | 63 000 to 72 000 | dailynk.com, 38north.org |
+| SDG | about 600 | 8800 to 12 700 | riotimesonline.com, allafrica.com |
+| TMT | 3.5 | about 20 | intellinews.com |
+| YER | 236 | about 1680 in Aden | worldbank.org |
+| BIF, DZD | official | about 107 % and 88 % more | africanexponent.com |
+| MWK | official | about 140 % more, report without a date | search result only |
+| ETB, VES | official | about 20 % and 15 % more | capitalethiopia.com, elcaribe.com.do |
+| MMK | several official rates | clearly higher on the market | World Bank monitor, through progressivevoicemyanmar.org |
+
+The list needs a new look once a year, and whenever one of these countries lets its money float.
+
 ## Country/currency metadata
 
 REST Countries is currently an import/reference source rather than a normal page-request dependency.

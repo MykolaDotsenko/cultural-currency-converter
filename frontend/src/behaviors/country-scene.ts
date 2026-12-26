@@ -84,14 +84,15 @@ export function syncCountryScene(form: HTMLFormElement, side: string): void {
   const half = form.querySelector<HTMLElement>(`[data-country-side="${side}"]`);
   const country = form.querySelector<HTMLSelectElement>(`[name="${side}_country"]`);
   const currency = form.querySelector<HTMLSelectElement>(`[name="${side}_currency"]`);
-  if (!half || !country || !currency) return;
+  if (!half || !currency) return;
 
   if (side === "source") {
     const label = form.querySelector<HTMLElement>("#amount-currency");
     if (label) label.textContent = currency.value || "—";
   }
 
-  if (half.dataset.sceneCountry === country.value) return;
+  // Money alone has no place to show.
+  if (!country || half.dataset.sceneCountry === country.value) return;
   half.dataset.sceneCountry = country.value;
 
   const next = countryScene(country.value);

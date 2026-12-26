@@ -308,6 +308,7 @@ The serif is self-hosted and preloaded. Its fallback has matching metrics, so th
 - Saved sums and names use the display serif, like the answers they came from. Section notes use everyday words: no storage terms, record counts or ownership labels.
 - The rosette turns into place once when an answer arrives. It stays still under reduced motion and is hidden in forced colours.
 - In the converter each of the two plates carries the rosette of its own money as a watermark, with the sum in the ink of its country and a band of that ink along the top (ADR-051). The mark comes again only when the money changes. Plates use `engraving_petals`, not `engraving`: it is about a tenth of the size.
+- A plate with money alone (ADR-052) has the same band, ink and mark and no photograph. The ink is that of the country in the first two letters of the code, or one of six inks from an atlas (`currency_theme_key`).
 
 The free-tier Gemini runtime explanation remains part of the product. Premium visual direction does not imply paid AI infrastructure.
 

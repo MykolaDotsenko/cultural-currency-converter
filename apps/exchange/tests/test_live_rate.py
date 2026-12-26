@@ -195,7 +195,7 @@ def test_a_full_answer_and_the_figure_above_it_are_the_same(client, service):
         ("174.5", "1 EUR = 174.5 JPY"),
         ("0.00573066", "100 EUR = 0.57307 JPY"),
         ("0.000055", "10\u00a0000 EUR = 0.55 JPY"),
-        ("20345.678", "1 EUR = 20345.7 JPY"),
+        ("20345.678", "1 EUR = 20\u00a0345.7 JPY"),
         ("1", "1 EUR = 1 JPY"),
     ],
 )

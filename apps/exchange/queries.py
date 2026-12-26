@@ -1,12 +1,15 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections.abc import Sequence
+from dataclasses import dataclass, replace
 from datetime import date
 
 from django.db.models import Q
+from django.utils.text import capfirst
 
 from apps.common.country_text import local_name, spelled_order
 from apps.common.language import page_language
+from apps.countries.currency_list import OFTEN_CHOSEN, currency_places
 from apps.countries.models import CountryCurrency, Currency
 
 
@@ -213,4 +216,106 @@ def search_currency_options(
             preferred_currency_code=preferred_currency,
         )
     )
-    return tuple(candidates[:limit])
+    if not normalized_query or len(candidates) >= limit:
+        return tuple(candidates[:limit])
+    # "Hungary" has no guide here, but its money has a rate. It comes after everything we know more.
+    known = {option.currency_code for option in candidates}
+    by_place = search_money(query=normalized_query, past=historical_mode).others
+    return (
+        *candidates,
+        *(
+            CurrencySearchOption(
+                country_code="",
+                country_name="",
+                currency_code=money.code,
+                currency_name=money.name,
+                country_context=False,
+                primary=False,
+                historical=not money.in_use,
+            )
+            for money in by_place
+            if money.code not in known
+        ),
+    )[:limit]
+
+
+@dataclass(frozen=True, slots=True)
+class MoneyOption:
+    code: str
+    name: str
+    in_use: bool
+    # The country that answered the search, when it was not the currency itself.
+    place: str = ""
+
+
+@dataclass(frozen=True, slots=True)
+class MoneyList:
+    """The money to choose from. Without a search it comes in groups, each currency once."""
+
+    recent: tuple[MoneyOption, ...] = ()
+    often: tuple[MoneyOption, ...] = ()
+    others: tuple[MoneyOption, ...] = ()
+
+
+def _word_rank(text: str, query: str) -> int:
+    """0 for the word itself, 1 for its beginning, 2 for the beginning of a later word."""
+
+    folded = text.casefold()
+    if folded == query:
+        return 0
+    if folded.startswith(query):
+        return 1
+    if f" {query}" in folded or f"-{query}" in folded:
+        return 2
+    return 3 if query in folded else 9
+
+
+def search_money(*, query: str, past: bool, recent: Sequence[str] = ()) -> MoneyList:
+    """Currencies alone, found by name, by code or by a country that uses them.
+
+    A past day also offers the money our countries gave up.
+    """
+
+    offered = Q(is_active=True) | Q(country_links__isnull=False) if past else Q(is_active=True)
+    rows = Currency.objects.filter(offered).distinct().only("code", "name", "is_active")
+    by_code = {
+        row.code: MoneyOption(row.code, capfirst(local_name(row.name)), row.is_active)
+        for row in rows
+    }
+    in_order = sorted(by_code.values(), key=lambda option: spelled_order(option.name))
+
+    wanted = " ".join(query.split())[:80].casefold()
+    if not wanted:
+        newest = [code for code in recent if code in by_code]
+        often = [code for code in OFTEN_CHOSEN if code in by_code and code not in newest]
+        return MoneyList(
+            recent=tuple(by_code[code] for code in newest),
+            often=tuple(by_code[code] for code in often),
+            others=tuple(option for option in in_order if option.code not in {*newest, *often}),
+        )
+
+    english = {row.code: row.name for row in rows}
+    languages = tuple(dict.fromkeys((page_language(), "en")))
+    found: list[tuple[int, int, MoneyOption]] = []
+    popular = {code: place - len(OFTEN_CHOSEN) for place, code in enumerate(OFTEN_CHOSEN)}
+    for by_name, option in enumerate(in_order):
+        place_in_order = popular.get(option.code, by_name)
+        names = (option.code, option.name, english[option.code])
+        rank = min(_word_rank(text, wanted) for text in names)
+        places = [
+            name
+            for language in languages
+            for name in currency_places(language).get(option.code, ())
+        ]
+        nearest = min(places, key=lambda name: _word_rank(name, wanted), default="")
+        place_rank = _word_rank(nearest, wanted) if nearest else 9
+        # "Iran" is a question about a country, although "Iranian rial" begins the same way.
+        if place_rank < rank or (place_rank == rank and place_rank < 9 and rank):
+            found.append((place_rank, place_in_order, replace(option, place=nearest)))
+        elif rank < 9:
+            found.append((rank, place_in_order, option))
+    return MoneyList(others=tuple(option for _rank, _place, option in sorted(found, key=_by_rank)))
+
+
+def _by_rank(item: tuple[int, int, MoneyOption]) -> tuple[int, int]:
+    return item[:2]

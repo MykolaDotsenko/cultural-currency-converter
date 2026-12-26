@@ -4,6 +4,9 @@ import { isOurs, tellMissingPart } from "./failures";
 import { drawPlateMarks } from "./plate-marks";
 import { stopAsking } from "./stop-asking";
 
+/** Buttons that change the question and leave the person where they are. */
+const STAYING = "#swap-contexts, .qa-choose button";
+
 let restoreFocusId: string | null = null;
 let focusValidationSummaryAfterSwap = false;
 let revealResultAfterSwap = false;
@@ -112,8 +115,10 @@ function enhanceAutoRefresh(form: HTMLFormElement): void {
   selectSumOnEntry(form);
 
   form.querySelector("#id_amount")?.addEventListener("keydown", (event) => {
-    // A whole year has no full answer to open: the figure beside the sum is all of it.
-    if ((event as KeyboardEvent).key !== "Enter" || syncTime(form) !== "year") return;
+    if ((event as KeyboardEvent).key !== "Enter") return;
+    // A whole year has no full answer to open, and with money alone the figure is what was asked.
+    const enough = { year: true, day: false, today: "byCurrency" in form.dataset };
+    if (!enough[syncTime(form)] || form.dataset.hasResult === "true") return;
     event.preventDefault();
     refreshAnswer(form);
   });
@@ -122,7 +127,7 @@ function enhanceAutoRefresh(form: HTMLFormElement): void {
     const submitter = (event as SubmitEvent).submitter;
     focusValidationSummaryAfterSwap = submitter !== null;
     // Swap keeps the person at the controls; Convert is a request to see the answer.
-    revealResultAfterSwap = submitter !== null && submitter.id !== "swap-contexts";
+    revealResultAfterSwap = submitter !== null && !submitter.matches(STAYING);
     tradePlacesAfterSwap = submitter?.id === "swap-contexts";
   });
 
@@ -257,8 +262,8 @@ export function listenToConverter(): void {
   document.addEventListener("click", (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
-    const swap = target.closest<HTMLButtonElement>("#swap-contexts");
-    if (swap) restoreFocusId = swap.id;
+    const pressed = target.closest<HTMLButtonElement>(STAYING);
+    if (pressed) restoreFocusId = pressed.id;
   });
 
   document.addEventListener("htmx:beforeRequest", (event) => {

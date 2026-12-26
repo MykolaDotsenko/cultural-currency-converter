@@ -1,8 +1,10 @@
 {% extends "base.html" %}
+{% load vite %}
 {% block title %}Historical trend · Quiet Atlas{% endblock %}
 {% block head_meta %}
   <meta name="description"
         content="Quiet Atlas historical trend component QA preview.">
+  {% vite_asset "frontend/src/styles/pages/design-preview.css" %}
 {% endblock %}
 {% block content %}
   <section class="qa-foundation-intro"

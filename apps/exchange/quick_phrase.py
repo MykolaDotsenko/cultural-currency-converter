@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from collections.abc import Iterable, Mapping
+from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass, field
 
 from django.utils.translation import gettext as _
@@ -32,11 +32,14 @@ _FILLER_TEXT = """
     your
 """
 _FILLER_WORDS = frozenset(_FILLER_TEXT.split())
-_IRREGULAR_PLURALS = {"krone": ("kroner",), "krona": ("kronor",), "yen": ()}
+_IRREGULAR_PLURALS = {"krone": ("kroner",), "krona": ("kronor", "kronur"), "yen": ()}
 _EXTRA_CURRENCY_NAMES = {
     "GBP": ("pound", "british pound", "sterling"),
     "USD": ("american dollar", "united states dollar"),
     "AUD": ("aussie dollar",),
+    "ARS": ("argentinian peso", "argentinean peso"),
+    "ILS": ("israeli shekel",),
+    "TWD": ("taiwan dollar", "taiwanese dollar"),
 }
 # Written forms that the reference symbol alone would leave ambiguous.
 _EXTRA_SYMBOLS = {"us$": "USD", "au$": "AUD", "ca$": "CAD", "c$": "CAD", "nz$": "NZD"}
@@ -121,9 +124,48 @@ def _with_plurals(words: tuple[str, ...]) -> Iterable[tuple[str, ...]]:
         yield (*head, plural)
 
 
+# Three letters that are an everyday word too: "a cup", "all of it", "on top".
+# In capitals they are money: "100 EUR to ALL".
+_CODES_THAT_ARE_WORDS = frozenset({"ALL", "CUP", "TOP"})
+_CAPITALS_PATTERN = re.compile(rf"\b(?:{'|'.join(sorted(_CODES_THAT_ARE_WORDS))})\b")
+# "Rubles" mean the Russian ones to most people. We have no rate for those, so we do not guess.
+_NEVER_ALONE = frozenset({"ruble"})
+
+
+def _add_money_alone(
+    names: dict[tuple[str, ...], set[str]],
+    currencies: Iterable[PhraseCurrency],
+    money_of_place: Mapping[str, str],
+    taken: Collection[tuple[str, ...]],
+) -> None:
+    """Money without a guide, under words that mean nothing else yet.
+
+    "Pesos" stay what they were, "Argentine pesos" are new, and "Hungary" stands for its money.
+    """
+
+    found: dict[tuple[str, ...], set[str]] = {}
+    for currency in currencies:
+        if currency.code not in _CODES_THAT_ARE_WORDS:
+            found.setdefault((currency.code.lower(),), set()).add(currency.code)
+        full_name = _words(currency.name)
+        extra = (_words(name) for name in _EXTRA_CURRENCY_NAMES.get(currency.code, ()))
+        alone = () if full_name[-1] in _NEVER_ALONE else (full_name[-1:],)
+        for words in {full_name, *alone, *extra}:
+            for form in _with_plurals(words):
+                found.setdefault(form, set()).add(currency.code)
+    for place, code in money_of_place.items():
+        found.setdefault(_words(place), set()).add(code)
+    for words, codes in found.items():
+        if words not in names and words not in taken:
+            names[words] = codes
+
+
 def build_phrase_vocabulary(
     currencies: Iterable[PhraseCurrency],
     places: Iterable[PhrasePlace],
+    *,
+    money_alone: Iterable[PhraseCurrency] = (),
+    money_of_place: Mapping[str, str] | None = None,
 ) -> PhraseVocabulary:
     by_code = {currency.code: currency for currency in currencies}
     names: dict[tuple[str, ...], set[str]] = {}
@@ -161,8 +203,11 @@ def build_phrase_vocabulary(
             if words not in by_name or place.city_slug:
                 by_name[words] = place
 
+    money_alone = tuple(money_alone)
+    _add_money_alone(names, money_alone, money_of_place or {}, by_name)
+
     return PhraseVocabulary(
-        currencies=by_code,
+        currencies=by_code | {currency.code: currency for currency in money_alone},
         names={words: frozenset(codes) for words, codes in names.items()},
         places=by_name,
         symbols=symbols,
@@ -211,7 +256,17 @@ def interpret_quick_phrase(
 ) -> QuickConversion:
     """Return one unambiguous conversion, or raise ``QuickPhraseUnclear`` with the next question."""
 
-    text = _fold(in_english(phrase.strip()))
+    typed = phrase.strip()
+    if not typed.isupper():
+        typed = _CAPITALS_PATTERN.sub(
+            lambda found: (
+                vocabulary.currencies[found[0]].name
+                if found[0] in vocabulary.currencies
+                else found[0]
+            ),
+            typed,
+        )
+    text = _fold(in_english(typed))
     numbers = list(_NUMBER_PATTERN.finditer(text))
     if not numbers:
         raise QuickPhraseUnclear(_("How much? Add an amount, such as 100 euros in Tokyo."))

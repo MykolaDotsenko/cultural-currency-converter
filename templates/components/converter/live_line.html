@@ -9,7 +9,7 @@
      hx-sync="this:replace"
      hx-indicator="this"
      hx-include="closest form"
-     hx-params="amount,source_currency,source_country,destination_currency,destination_country,source_mark,destination_mark">
+     hx-params="amount,source_currency,source_country,destination_currency,destination_country,source_mark,destination_mark,choose,places">
   <div class="qa-live-today">
     {% if live.rate_line %}
       <p class="qa-live-line__rate">
@@ -21,6 +21,29 @@
       <p class="qa-live-line__date">{% translate "Looking up today’s rate…" %}</p>
     {% endif %}
     {% if live.note %}<p class="qa-live-line__note">{{ live.note }}</p>{% endif %}
+    {% if live.caution %}<p class="qa-live-line__note">{{ live.caution }}</p>{% endif %}
+    {% if live.alone.buys_in %}
+      <button class="qa-text-button"
+              type="submit"
+              name="action"
+              value="what-it-buys">
+        {% blocktranslate trimmed with in_country_name=live.alone.buys_in %}
+          What this buys {{ in_country_name }}
+        {% endblocktranslate %}
+      </button>
+    {% endif %}
+    {% if live.alone.sums %}
+      <dl class="qa-round-sums" aria-label="{% translate "Round sums" %}">
+        {% for sum, worth in live.alone.sums %}
+          <div>
+            <dt>{{ sum }}</dt>
+            <dd>
+              {{ worth }}
+            </dd>
+          </div>
+        {% endfor %}
+      </dl>
+    {% endif %}
   </div>
   {% if swap_in and live.answer %}
     <span data-live-announcement hidden>{{ live.answer }} {{ live.code }}</span>

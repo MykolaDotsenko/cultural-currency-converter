@@ -21,9 +21,11 @@
         <section class="qa-workspace__context qa-workspace__context--source"
                  data-country-theme="fi"
                  aria-labelledby="workspace-source-label">
-          {% with component=workspace_source %}
-            {% include "components/converter/primitives.html#country-currency-trigger" %}
-          {% endwith %}
+          <div class="qa-country-plate">
+            {% with component=workspace_source %}
+              {% include "components/converter/primitives.html#country-currency-trigger" %}
+            {% endwith %}
+          </div>
         </section>
         <div class="qa-workspace__swap">
           {% include "components/converter/primitives.html#swap-button" %}
@@ -31,9 +33,11 @@
         <section class="qa-workspace__context qa-workspace__context--destination"
                  data-country-theme="jp"
                  aria-labelledby="workspace-destination-label">
-          {% with component=workspace_destination %}
-            {% include "components/converter/primitives.html#country-currency-trigger" %}
-          {% endwith %}
+          <div class="qa-country-plate">
+            {% with component=workspace_destination %}
+              {% include "components/converter/primitives.html#country-currency-trigger" %}
+            {% endwith %}
+          </div>
         </section>
       </div>
       <div class="qa-workspace__action">

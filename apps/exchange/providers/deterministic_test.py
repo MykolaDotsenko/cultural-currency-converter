@@ -44,6 +44,10 @@ _REFERENCE_PER_EUR = {
     "TRY": Decimal("55"),
     "UAH": Decimal("48.2"),
     "ZAR": Decimal("19"),
+    # Money without a country of ours: a usual one, a tiny one, one with three decimals.
+    "HUF": Decimal("390"),
+    "IRR": Decimal("2150000"),
+    "KWD": Decimal("0.332"),
     "FIM": Decimal("5.94573"),
     "FRF": Decimal("6.55957"),
     "DEM": Decimal("1.95583"),

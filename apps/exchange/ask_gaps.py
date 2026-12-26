@@ -85,12 +85,16 @@ def build_gap(
     prices: Mapping[str, TypicalPriceContext],
     onward: str,
     worth: str,
+    rate: Link | None = None,
 ) -> Gap:
-    """``onward`` is the page for the nearest city, ``worth`` the named sum in its money."""
+    """``onward`` is the page for the nearest city, ``worth`` the named sum in its money.
+
+    ``rate`` leads to the money of a country without a guide.
+    """
 
     name = local_name(shown_name(asked.named))
     if asked.named in UNLISTED_COUNTRIES or (name and not asked.country):
-        beside = None
+        beside = rate
         if other is not None:
             beside = Link(
                 _("What a day %(place)s costs") % {"place": in_place(other.city.name)},

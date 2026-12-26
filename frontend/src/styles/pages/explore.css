@@ -311,3 +311,23 @@
   padding-block: var(--qa-space-1);
   color: inherit;
 }
+
+/* Explore: one quiet row of links, and a region with two countries fills the width. */
+.qa-explore-page {
+  gap: clamp(2rem, 4vw, 3rem);
+}
+
+.qa-explore-page > .qa-explore-jump-nav {
+  padding-block: 0;
+  border-block-end: 0;
+}
+
+.qa-explore-page > .qa-explore-directory {
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
+.qa-explore-directory > .qa-saved-state {
+  gap: clamp(2.5rem, 5vw, 4rem);
+  margin-block-start: var(--qa-space-6);
+}

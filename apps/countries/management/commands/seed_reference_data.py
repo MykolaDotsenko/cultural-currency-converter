@@ -3,6 +3,7 @@ from datetime import date
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
+from apps.countries.currency_list import new_currencies
 from apps.countries.models import Country, CountryCurrency, Currency
 
 SOURCE = "curated-demo-seed-v1"
@@ -174,6 +175,12 @@ class Command(BaseCommand):
             "NLG": ("Dutch guilder", "ƒ", 2, False, None, date(2001, 12, 31)),
         }
 
+        listed = new_currencies()
+        currencies |= {
+            money.code: (money.name, money.symbol, money.minor_units, True, None, None)
+            for money in listed
+        }
+
         country_rows = {}
         for iso2, (iso3, name, region, subregion) in countries.items():
             country_rows[iso2], _ = Country.objects.update_or_create(
@@ -202,7 +209,8 @@ class Command(BaseCommand):
                 },
             )
 
-        for code, since in _RATES_SINCE.items():
+        since_when = _RATES_SINCE | {money.code: money.rates_since for money in listed}
+        for code, since in since_when.items():
             # A synchronised value is newer than the one in the release.
             Currency.objects.filter(code=code, coverage_fetched_at=None).update(
                 coverage_from=since, coverage_source=_RATES_SOURCE

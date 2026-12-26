@@ -470,7 +470,7 @@ def _currency_choices() -> list[Currency]:
     """Return the currencies to choose from, or none: what a browser keeps opens without us."""
 
     try:
-        return list(Currency.objects.filter(is_active=True).order_by("code"))
+        return list(Currency.objects.with_guide().order_by("code"))
     except DatabaseError:
         logger.warning("saved_currency_choices_unavailable", exc_info=True)
         return []

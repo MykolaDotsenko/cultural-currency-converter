@@ -96,6 +96,7 @@ function take(form: HTMLFormElement, words: Element): void {
   if (!figures) {
     if (form.dataset.past !== "year") return;
     put(form.querySelector("#live-answer .qa-live-sum__figure"), "—");
+    form.querySelector("#live-answer .qa-live-sum__sign")?.remove();
     // Without yearly rates the exact day is the way on.
     form.querySelector("[data-exact-day]")?.setAttribute("open", "");
     return;

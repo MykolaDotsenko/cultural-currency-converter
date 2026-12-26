@@ -24,6 +24,17 @@ _ROUND_SUMS = {
     "JPY": 10_000,
     "KRW": 100_000,
     "THB": 1000,
+    # Money of which one hundred buys nothing at all.
+    "HUF": 10_000,
+    "IRR": 10_000_000,
+    "KHR": 100_000,
+    "KZT": 10_000,
+    "LAK": 1_000_000,
+    "LBP": 1_000_000,
+    "NGN": 10_000,
+    "PYG": 100_000,
+    "UZS": 1_000_000,
+    "VND": 1_000_000,
 }
 _DEFAULT_SUM = 100
 _LADDER = tuple(map(Decimal, ("0.05", "0.1", "0.2", "0.5", "1", "2", "5", "10")))

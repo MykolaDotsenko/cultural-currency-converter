@@ -5714,3 +5714,384 @@ msgstr "Уряд Великої Британії радить утриматис
 
 msgid "While martial law lasts, public holidays in Ukraine are ordinary working days. Some shops and offices may still choose to close."
 msgstr "Поки діє воєнний стан, державні свята в Україні є звичайними робочими днями. Деякі магазини й установи все ж можуть зачинитися."
+
+msgid "Afghan afghani"
+msgstr "афганський афгані"
+
+msgid "Albanian lek"
+msgstr "албанський лек"
+
+msgid "Algerian dinar"
+msgstr "алжирський динар"
+
+msgid "Angolan kwanza"
+msgstr "ангольська кванза"
+
+msgid "Argentine peso"
+msgstr "аргентинський песо"
+
+msgid "Armenian dram"
+msgstr "вірменський драм"
+
+msgid "Aruban florin"
+msgstr "арубський флорин"
+
+msgid "Azerbaijani manat"
+msgstr "азербайджанський манат"
+
+msgid "Bahamian dollar"
+msgstr "багамський долар"
+
+msgid "Bahraini dinar"
+msgstr "бахрейнський динар"
+
+msgid "Bangladeshi taka"
+msgstr "бангладеська така"
+
+msgid "Barbadian dollar"
+msgstr "барбадоський долар"
+
+msgid "Belarusian ruble"
+msgstr "білоруський рубль"
+
+msgid "Belize dollar"
+msgstr "белізький долар"
+
+msgid "Bermudian dollar"
+msgstr "бермудський долар"
+
+msgid "Bhutanese ngultrum"
+msgstr "бутанський нгултрум"
+
+msgid "Bolivian boliviano"
+msgstr "болівійський болівіано"
+
+msgid "Bosnian convertible mark"
+msgstr "конвертована марка Боснії і Герцеговини"
+
+msgid "Botswana pula"
+msgstr "ботсванська пула"
+
+msgid "Brunei dollar"
+msgstr "брунейський долар"
+
+msgid "Burundian franc"
+msgstr "бурундійський франк"
+
+msgid "CFP franc"
+msgstr "французький тихоокеанський франк"
+
+msgid "Cambodian riel"
+msgstr "камбоджійський рієль"
+
+msgid "Cape Verdean escudo"
+msgstr "ескудо Кабо-Верде"
+
+msgid "Caribbean guilder"
+msgstr "карибський гульден"
+
+msgid "Cayman Islands dollar"
+msgstr "долар Кайманових островів"
+
+msgid "Central African CFA franc"
+msgstr "центральноафриканський франк КФА"
+
+msgid "Chilean peso"
+msgstr "чилійський песо"
+
+msgid "Colombian peso"
+msgstr "колумбійський песо"
+
+msgid "Comorian franc"
+msgstr "коморський франк"
+
+msgid "Congolese franc"
+msgstr "конголезький франк"
+
+msgid "Costa Rican colón"
+msgstr "костариканський колон"
+
+msgid "Cuban peso"
+msgstr "кубинський песо"
+
+msgid "Djiboutian franc"
+msgstr "джибутійський франк"
+
+msgid "Dominican peso"
+msgstr "домініканський песо"
+
+msgid "East Caribbean dollar"
+msgstr "східнокарибський долар"
+
+msgid "Egyptian pound"
+msgstr "єгипетський фунт"
+
+msgid "Eritrean nakfa"
+msgstr "еритрейська накфа"
+
+msgid "Ethiopian birr"
+msgstr "ефіопський бир"
+
+msgid "Falkland Islands pound"
+msgstr "фунт Фолклендських островів"
+
+msgid "Fijian dollar"
+msgstr "фіджійський долар"
+
+msgid "Gambian dalasi"
+msgstr "гамбійський даласі"
+
+msgid "Georgian lari"
+msgstr "грузинський ларі"
+
+msgid "Ghanaian cedi"
+msgstr "ганський седі"
+
+msgid "Gibraltar pound"
+msgstr "гібралтарський фунт"
+
+msgid "Guatemalan quetzal"
+msgstr "гватемальський кетсаль"
+
+msgid "Guinean franc"
+msgstr "гвінейський франк"
+
+msgid "Guyanese dollar"
+msgstr "гаянський долар"
+
+msgid "Haitian gourde"
+msgstr "гаїтянський гурд"
+
+msgid "Honduran lempira"
+msgstr "гондураська лемпіра"
+
+msgid "Hong Kong dollar"
+msgstr "гонконгський долар"
+
+msgid "Hungarian forint"
+msgstr "угорський форинт"
+
+msgid "Icelandic króna"
+msgstr "ісландська крона"
+
+msgid "Iranian rial"
+msgstr "іранський ріал"
+
+msgid "Iraqi dinar"
+msgstr "іракський динар"
+
+msgid "Israeli new shekel"
+msgstr "новий ізраїльський шекель"
+
+msgid "Jamaican dollar"
+msgstr "ямайський долар"
+
+msgid "Jordanian dinar"
+msgstr "йорданський динар"
+
+msgid "Kazakhstani tenge"
+msgstr "казахстанський тенге"
+
+msgid "Kenyan shilling"
+msgstr "кенійський шилінг"
+
+msgid "Kuwaiti dinar"
+msgstr "кувейтський динар"
+
+msgid "Kyrgyz som"
+msgstr "киргизький сом"
+
+msgid "Lao kip"
+msgstr "лаоський кіп"
+
+msgid "Lebanese pound"
+msgstr "ліванський фунт"
+
+msgid "Lesotho loti"
+msgstr "лесотський лоті"
+
+msgid "Liberian dollar"
+msgstr "ліберійський долар"
+
+msgid "Libyan dinar"
+msgstr "лівійський динар"
+
+msgid "Macanese pataca"
+msgstr "патака Макао"
+
+msgid "Macedonian denar"
+msgstr "македонський денар"
+
+msgid "Malagasy ariary"
+msgstr "малагасійський аріарі"
+
+msgid "Malawian kwacha"
+msgstr "малавійська квача"
+
+msgid "Malaysian ringgit"
+msgstr "малайзійський рингіт"
+
+msgid "Maldivian rufiyaa"
+msgstr "мальдівська руфія"
+
+msgid "Mauritanian ouguiya"
+msgstr "мавританська угія"
+
+msgid "Mauritian rupee"
+msgstr "маврикійська рупія"
+
+msgid "Moldovan leu"
+msgstr "молдовський лей"
+
+msgid "Mongolian tögrög"
+msgstr "монгольський тугрик"
+
+msgid "Moroccan dirham"
+msgstr "марокканський дирхам"
+
+msgid "Mozambican metical"
+msgstr "мозамбіцький метикал"
+
+msgid "Myanmar kyat"
+msgstr "м’янманський к’ят"
+
+msgid "Namibian dollar"
+msgstr "намібійський долар"
+
+msgid "Nepalese rupee"
+msgstr "непальська рупія"
+
+msgid "New Taiwan dollar"
+msgstr "новий тайванський долар"
+
+msgid "Nicaraguan córdoba"
+msgstr "нікарагуанська кордоба"
+
+msgid "Nigerian naira"
+msgstr "нігерійська найра"
+
+msgid "North Korean won"
+msgstr "північнокорейський вон"
+
+msgid "Omani rial"
+msgstr "оманський ріал"
+
+msgid "Pakistani rupee"
+msgstr "пакистанська рупія"
+
+msgid "Panamanian balboa"
+msgstr "панамське бальбоа"
+
+msgid "Papua New Guinean kina"
+msgstr "кіна Папуа-Нової Гвінеї"
+
+msgid "Paraguayan guaraní"
+msgstr "парагвайський гуарані"
+
+msgid "Peruvian sol"
+msgstr "перуанський сол"
+
+msgid "Philippine peso"
+msgstr "філіппінський песо"
+
+msgid "Qatari riyal"
+msgstr "катарський ріал"
+
+msgid "Romanian leu"
+msgstr "румунський лей"
+
+msgid "Rwandan franc"
+msgstr "руандійський франк"
+
+msgid "Saint Helena pound"
+msgstr "фунт острова Святої Єлени"
+
+msgid "Samoan tala"
+msgstr "самоанська тала"
+
+msgid "Saudi riyal"
+msgstr "саудівський ріал"
+
+msgid "Serbian dinar"
+msgstr "сербський динар"
+
+msgid "Seychellois rupee"
+msgstr "сейшельська рупія"
+
+msgid "Sierra Leonean leone"
+msgstr "леоне Сьєрра-Леоне"
+
+msgid "Solomon Islands dollar"
+msgstr "долар Соломонових Островів"
+
+msgid "Somali shilling"
+msgstr "сомалійський шилінг"
+
+msgid "South Sudanese pound"
+msgstr "південносуданський фунт"
+
+msgid "Sri Lankan rupee"
+msgstr "шрі-ланкійська рупія"
+
+msgid "Sudanese pound"
+msgstr "суданський фунт"
+
+msgid "Surinamese dollar"
+msgstr "суринамський долар"
+
+msgid "Swazi lilangeni"
+msgstr "лілангені Есватіні"
+
+msgid "Syrian pound"
+msgstr "сирійський фунт"
+
+msgid "São Tomé and Príncipe dobra"
+msgstr "добра Сан-Томе і Принсіпі"
+
+msgid "Tajikistani somoni"
+msgstr "таджицький сомоні"
+
+msgid "Tanzanian shilling"
+msgstr "танзанійський шилінг"
+
+msgid "Tongan paʻanga"
+msgstr "тонганська паанга"
+
+msgid "Trinidad and Tobago dollar"
+msgstr "долар Тринідаду і Тобаго"
+
+msgid "Tunisian dinar"
+msgstr "туніський динар"
+
+msgid "Turkmenistani manat"
+msgstr "туркменський манат"
+
+msgid "Ugandan shilling"
+msgstr "угандійський шилінг"
+
+msgid "Uruguayan peso"
+msgstr "уругвайський песо"
+
+msgid "Uzbekistani som"
+msgstr "узбецький сум"
+
+msgid "Vanuatu vatu"
+msgstr "вануатський вату"
+
+msgid "Venezuelan bolívar"
+msgstr "венесуельський болівар"
+
+msgid "Vietnamese dong"
+msgstr "в’єтнамський донг"
+
+msgid "West African CFA franc"
+msgstr "західноафриканський франк КФА"
+
+msgid "Yemeni rial"
+msgstr "єменський ріал"
+
+msgid "Zambian kwacha"
+msgstr "замбійська квача"
+
+msgid "Zimbabwe gold"
+msgstr "зімбабвійське золото"

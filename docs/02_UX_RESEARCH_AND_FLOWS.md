@@ -93,6 +93,15 @@ Historical charts and Then & Now are explanatory features, not trading/investmen
 
 When a country is chosen, a day before its present money needs no choice at all: the answer comes in the money of that day, with one sentence above it that says so and a link to the other reading (ADR-048). Four buttons under the date go to the same day 10, 25, 40 and 50 years ago.
 
+### Currencies without countries
+
+The words **Countries** and **Currencies** beside the two doors change what a person chooses (ADR-052). The sum and the money stay.
+
+1. The list opens with the last six currencies of this browser, then the eight chosen most often, then all the others by name. The search reads a name, a code or a country in either language.
+2. The answer follows every change without a press, as it does with countries. Enter asks for the newest rate and keeps the page where it is.
+3. Under the rate stands a table of round sums, and a link to the prices where we have a guide.
+4. Without JavaScript the switch is a button, the lists are ordinary lists and **Fees and details** gives the answer.
+
 ### Rates through time
 
 `/rates/` is for looking around. Three tabs ask three questions: **Two countries** (a sum taken across a border in one year), **Two years** (what the same foreign money cost in one country then and later) and **Both at once**. It opens with an answer, so the first visit needs no typing.

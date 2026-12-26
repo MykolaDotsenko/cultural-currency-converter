@@ -15,7 +15,7 @@ from decimal import Context, Decimal
 from django.core.cache import cache
 from django.db import transaction
 
-from apps.countries.models import CountryCurrency
+from apps.countries.models import Currency
 from apps.exchange.cache import deserialize_quote, serialize_quote
 from apps.exchange.domain import (
     DEFAULT_SOURCE_POLICY,
@@ -142,9 +142,7 @@ class LastRateStore:
         try:
             with transaction.atomic():
                 codes = set(
-                    CountryCurrency.objects.current()
-                    .primary()
-                    .values_list("currency__code", flat=True)
+                    Currency.objects.filter(is_active=True).values_list("code", flat=True)
                 ) - {TABLE_BASE}
                 recent = set(
                     LastRate.objects.filter(

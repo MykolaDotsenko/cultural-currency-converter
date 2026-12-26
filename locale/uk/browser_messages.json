@@ -156,7 +156,6 @@
   "This browser cannot keep an offline copy. Download a file instead.": "Цей браузер не може тримати офлайн-копію. Завантажте натомість файл.",
   "Checking this device…": "Перевіряємо цей пристрій…",
   "Offline app storage could not start. Use the portable HTML pack instead.": "Офлайн-сховище не запустилося. Скористайтеся натомість HTML-файлом.",
-  "Any country": "Будь-яка країна",
   "Change source country or currency. Current source: {country}, {currency} {code}.": "Змінити країну чи валюту, звідки гроші. Зараз: {country}, {currency} {code}.",
   "Change destination country or currency. Current destination: {country}, {currency} {code}.": "Змінити країну чи валюту, куди їдете. Зараз: {country}, {currency} {code}.",
   "Reading the price…": "Читаємо ціну…",
@@ -214,5 +213,8 @@
   "The site is starting up. Try again in a moment.": "Сайт запускається. Спробуйте ще раз за мить.",
   "This did not work. Reload the page and try again.": "Не вийшло. Перезавантажте сторінку й спробуйте ще раз.",
   "Result copied.": "Результат скопійовано.",
-  "The rate could not be loaded. Check the connection.": "Не вдалося завантажити курс. Перевірте з’єднання."
+  "The rate could not be loaded. Check the connection.": "Не вдалося завантажити курс. Перевірте з’єднання.",
+  "Currency only": "Лише валюта",
+  "Change source currency. Current source: {currency} {code}.": "Змінити валюту, яку маєте. Зараз: {currency} {code}.",
+  "Change destination currency. Current destination: {currency} {code}.": "Змінити валюту, яку отримаєте. Зараз: {currency} {code}."
 }

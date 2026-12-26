@@ -12,19 +12,24 @@ from django.views.decorators.http import require_http_methods
 
 from apps.accounts.preferences import home_currency_code
 from apps.common.result_link import result_url
+from apps.countries.currency_list import currency_of_place
+from apps.countries.models import Currency
 from apps.exchange.forms import (
+    BY_CURRENCY,
     parse_amount_text,
     phrase_reference_data,
 )
 from apps.exchange.quick_phrase import (
     MAX_PHRASE_LENGTH,
     PhraseChoice,
+    PhraseCurrency,
     QuickPhraseUnclear,
     build_phrase_vocabulary,
     interpret_quick_phrase,
 )
+from apps.exchange.ukrainian_money import money_in_english
 from apps.exchange.web.ask import LatestGatewayFactory, question_address
-from apps.exchange.web.converter import country_for_currency
+from apps.exchange.web.by_currency import country_for_currency, money_alone_url
 
 logger = logging.getLogger("cultural_currency.exchange")
 
@@ -44,13 +49,41 @@ def _home_currency(request: HttpRequest) -> str:
         return DEFAULT_HOME_CURRENCY
 
 
+def _rate_without_guide(phrase: str, *, home_currency: str) -> str:
+    """The rate of money whose country has no guide, or nothing when that was not asked.
+
+    Such a phrase names a country we cannot answer about, and still we know the rate.
+    """
+
+    try:
+        url = _conversion_url(phrase, home_currency=home_currency)
+    except QuickPhraseUnclear as exc:
+        # "Which dollars do you mean?" is one tap away from the rate.
+        if exc.choices and _rate_without_guide(exc.choices[0].phrase, home_currency=home_currency):
+            raise
+        return ""
+    return url if f"choose={BY_CURRENCY}" in url else ""
+
+
 def _conversion_url(phrase: str, *, home_currency: str) -> str:
     currencies, places, minor_units = phrase_reference_data()
+    with_guide = {currency.code for currency in currencies}
+    alone = [
+        currency
+        for currency in Currency.objects.filter(is_active=True)
+        if currency.code not in with_guide
+    ]
     request = interpret_quick_phrase(
-        phrase,
-        build_phrase_vocabulary(currencies, places),
+        money_in_english(phrase) if alone else phrase,
+        build_phrase_vocabulary(
+            currencies,
+            places,
+            money_alone=[PhraseCurrency(money.code, money.name) for money in alone],
+            money_of_place=currency_of_place() if alone else {},
+        ),
         home_currency=home_currency,
     )
+    minor_units |= {money.code: money.minor_units for money in alone}
     try:
         amount = parse_amount_text(
             request.amount_text,
@@ -58,6 +91,9 @@ def _conversion_url(phrase: str, *, home_currency: str) -> str:
         )
     except forms.ValidationError as exc:
         raise QuickPhraseUnclear(" ".join(exc.messages)) from exc
+
+    if not {request.source_currency, request.destination_currency} <= with_guide:
+        return money_alone_url(request.source_currency, request.destination_currency, amount)
 
     params = {
         "convert": "1",
@@ -93,9 +129,12 @@ def quick_phrase_view(
         try:
             if len(phrase) > MAX_PHRASE_LENGTH:
                 raise QuickPhraseUnclear(_("Keep it short, such as 100 euros in Tokyo."))
-            url = question_address(
-                request, phrase, gateway_factory=latest_gateway_factory
-            ) or _conversion_url(phrase, home_currency=_home_currency(request))
+            home = _home_currency(request)
+            url = (
+                _rate_without_guide(phrase, home_currency=home)
+                or question_address(request, phrase, gateway_factory=latest_gateway_factory)
+                or _conversion_url(phrase, home_currency=home)
+            )
         except QuickPhraseUnclear as exc:
             phrase = phrase[:MAX_PHRASE_LENGTH]
             message, choices, status = exc.message, exc.choices, 422

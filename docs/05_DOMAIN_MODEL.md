@@ -22,6 +22,8 @@ A monetary unit identified by a currency code plus metadata such as name, symbol
 
 Historical/archived currencies remain valid domain entities.
 
+An active currency may have no country here: the converter knows its rate and nothing else about it (ADR-052). `Currency.objects.with_guide()` gives the money of the countries we have prices for, and every page about places uses it. The names, decimals and places of the others come from `apps/countries/data/currency_list.json` through `seed_reference_data`.
+
 ## CountryCurrency
 
 Represents a country ↔ currency relationship over a period of time.

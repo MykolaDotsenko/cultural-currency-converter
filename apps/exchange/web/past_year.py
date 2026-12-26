@@ -76,12 +76,18 @@ def _money_names(country: MoneyCountry) -> dict[str, str]:
 
 
 def past_year(
-    amount_text: str, chosen: dict[str, str], base: Currency, there: Currency, asked: int
+    amount_text: str,
+    chosen: dict[str, str],
+    base: Currency,
+    there: Currency,
+    asked: int,
+    *,
+    places: str = "",
 ) -> PastYear:
     """The sum in the money of both countries in one year, or the reason why there is none."""
 
-    home = money_country(base.code, prefer=[chosen["source_country"]])
-    abroad = money_country(there.code, prefer=[chosen["destination_country"]])
+    home = money_country(base.code, prefer=[chosen["source_country"], *places.split("-")])
+    abroad = money_country(there.code, prefer=[chosen["destination_country"], *places.split("-")])
     if not home or not abroad or home == abroad:
         return PastYear(note=_("We have no yearly rates for these two. Choose an exact day."))
     source, destination = RATE_COUNTRIES[home], RATE_COUNTRIES[abroad]
@@ -197,6 +203,7 @@ def past_year_view(request: HttpRequest) -> HttpResponse:
             base,
             there,
             int(asked) if asked.isdecimal() and len(asked) == 4 else 0,
+            places=str(request.GET.get("places") or "").upper()[:5],
         )
     # A plate shows the mark of the money on it: the markka in 1972, and not the euro of the form.
     money = past.money or (chosen["source_currency"], chosen["destination_currency"])

@@ -7,8 +7,10 @@ from django.shortcuts import render
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET
 
-from apps.exchange.forms import RATE_MODE_HISTORICAL
-from apps.exchange.queries import search_currency_options
+from apps.countries.theme_profiles import currency_theme_key
+from apps.exchange.forms import BY_CURRENCY, RATE_MODE_HISTORICAL
+from apps.exchange.queries import MoneyOption, search_currency_options, search_money
+from apps.exchange.web.by_currency import recent_money
 
 
 @require_GET
@@ -19,6 +21,8 @@ def picker_options_view(request: HttpRequest) -> HttpResponse:
 
     query = " ".join(request.GET.get("q", "").split())[:80]
     historical_mode = request.GET.get("rate_mode") == RATE_MODE_HISTORICAL
+    if request.GET.get("choose") == BY_CURRENCY:
+        return _money_options(request, side, query, past=historical_mode)
     raw_requested_date = request.GET.get("requested_date", "")
     selected_date = None
     if historical_mode and raw_requested_date:
@@ -74,6 +78,7 @@ def picker_options_view(request: HttpRequest) -> HttpResponse:
                 "label": label,
                 "meta": meta,
                 "historical": option.historical,
+                "theme": "" if option.country_context else currency_theme_key(option.currency_code),
             }
         )
 
@@ -81,4 +86,38 @@ def picker_options_view(request: HttpRequest) -> HttpResponse:
         request,
         "components/converter/picker_results.html",
         {"side": side, "options": options, "query": query},
+    )
+
+
+def _money_options(request: HttpRequest, side: str, query: str, *, past: bool) -> HttpResponse:
+    """The same list for a person who chooses currencies and not countries."""
+
+    chosen = request.GET.get(f"{side}_currency", "").upper().strip()
+    found = search_money(query=query, past=past, recent=recent_money(request))
+
+    def shown(option: MoneyOption) -> dict[str, object]:
+        return {
+            "option": option,
+            "chosen": option.code == chosen,
+            "theme": currency_theme_key(option.code),
+        }
+
+    groups = [
+        (_("Recent"), found.recent),
+        (_("Often chosen"), found.often),
+        # The answer to a search needs no name: it is what was asked for.
+        ("" if query else _("Other currencies"), found.others),
+    ]
+    return render(
+        request,
+        "components/converter/picker_money.html",
+        {
+            "side": side,
+            "query": query,
+            "groups": [
+                (title, [shown(option) for option in options])
+                for title, options in groups
+                if options
+            ],
+        },
     )
