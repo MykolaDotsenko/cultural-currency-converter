@@ -5871,6 +5871,18 @@ msgstr "Одеський оперний театр"
 msgid "The curved, columned front of the Odesa Opera House under a deep blue sky"
 msgstr "Вигнутий фасад Одеського оперного театру з колонами під темно-синім небом"
 
+msgid "Paper money from the Ming court"
+msgstr "Паперові гроші династії Мін"
+
+msgid "A tall grey sheet with a dragon border and columns of Chinese characters"
+msgstr "Високий сірий аркуш із рамкою з драконів і стовпчиками китайських знаків"
+
+msgid "China had paper money about six centuries before Europe. The Ming state printed too much of it, and the notes became worthless."
+msgstr "У Китаї паперові гроші з’явилися приблизно на шість століть раніше, ніж у Європі. Держава Мін надрукувала їх забагато, і вони знецінилися."
+
+msgid "Bank of England"
+msgstr "Банк Англії"
+
 msgid "Europe’s first banknotes"
 msgstr "Перші банкноти Європи"
 
@@ -5916,6 +5928,18 @@ msgstr "Французька банкнота з орлом, сонцем і с�
 msgid "The French Revolution paid its way with paper called assignats. They failed too, and many savers were ruined."
 msgstr "Французька революція розплачувалася паперами, які звали асигнатами. Вони теж знецінилися й розорили багатьох вкладників."
 
+msgid "Printed in the middle of an uprising"
+msgstr "Надруковано посеред повстання"
+
+msgid "A tall narrow Polish note with a small emblem, the number five and a dotted border"
+msgstr "Висока вузька польська банкнота з маленькою емблемою, цифрою п’ять і рамкою з цяток"
+
+msgid "Tadeusz Kościuszko led a rising against Russia and Prussia. On 16 August 1794 its leaders in Warsaw put the first Polish banknotes into use."
+msgstr "Тадеуш Костюшко підняв повстання проти Росії та Пруссії. 16 серпня 1794 року його влада у Варшаві пустила в обіг перші польські банкноти."
+
+msgid "dzieje.pl, in Polish"
+msgstr "dzieje.pl, польською"
+
 msgid "When Rome was a republic again"
 msgstr "Коли Рим знову був республікою"
 
@@ -5952,6 +5976,18 @@ msgstr "Війна спустошила скарбницю. 5 січня 1813 р
 msgid "Norges Bank"
 msgstr "Банк Норвегії"
 
+msgid "Kopecks in Finland"
+msgstr "Копійки у Фінляндії"
+
+msgid "An old note with a two-headed eagle and words in Swedish, Russian and Finnish"
+msgstr "Стара банкнота з двоголовим орлом і написами шведською, російською та фінською"
+
+msgid "Russia took Finland from Sweden in 1809. For decades people there paid with both Russian and Swedish money. The markka came only in 1860."
+msgstr "1809 року Росія забрала Фінляндію у Швеції. Десятиліттями там платили і російськими, і шведськими грошима. Марка з’явилася аж 1860-го."
+
+msgid "Bank of Finland"
+msgstr "Банк Фінляндії"
+
 msgid "A four-dollar banknote"
 msgstr "Банкнота на чотири долари"
 
@@ -5975,6 +6011,30 @@ msgstr "Османський банк надрукував цю банкноту
 
 msgid "SALT archive, Istanbul"
 msgstr "Архів SALT, Стамбул"
+
+msgid "One pound in Māori"
+msgstr "Один фунт мовою маорі"
+
+msgid "1880s"
+msgstr "1880-ті"
+
+msgid "A pale yellow note with the words Ko Te Peeke o Aotearoa and Kotahi Pauna"
+msgstr "Блідо-жовта банкнота зі словами Ko Te Peeke o Aotearoa і Kotahi Pauna"
+
+msgid "Everything on this note is in Māori. Ko te Peeke o Aotearoa names the bank, and kotahi pauna means one pound."
+msgstr "Усе на цій банкноті написано мовою маорі. Ko te Peeke o Aotearoa: це назва банку, а kotahi pauna означає «один фунт»."
+
+msgid "The note itself, State Library of New South Wales"
+msgstr "Сама банкнота, Державна бібліотека Нового Південного Уельсу"
+
+msgid "Money from a town under siege"
+msgstr "Гроші обложеного міста"
+
+msgid "A pale green note with two men, a cannon and the words Mafeking Siege Note"
+msgstr "Блідо-зелена банкнота з двома чоловіками, гарматою і словами Mafeking Siege Note"
+
+msgid "This note was good only during the siege of Mafeking. It promises that the bank will change it for coins as soon as ordinary law returns."
+msgstr "Ця банкнота діяла лише під час облоги Мафекінга. Напис обіцяє: банк обміняє її на монети, щойно повернеться звичайний закон."
 
 msgid "Paper for old Siam"
 msgstr "Папір для давнього Сіаму"
@@ -6032,6 +6092,27 @@ msgstr "Художник Георгій Нарбут намалював цю б�
 
 msgid "National Bank of Ukraine"
 msgstr "Національний банк України"
+
+msgid "The night the borders closed"
+msgstr "Коли закрили кордони"
+
+msgid "A blue and red Austro-Hungarian note with an orange stamp stuck on it"
+msgstr "Синьо-червона австро-угорська банкнота з наклеєною помаранчевою маркою"
+
+msgid "The new Czechoslovakia sealed its borders for two weeks in 1919 and stuck stamps on the old empire’s notes. A note without a stamp was no longer money."
+msgstr "1919 року нова Чехословаччина на два тижні закрила кордони й наклеїла марки на банкноти колишньої імперії. Без марки банкнота вже не була грошима."
+
+msgid "Czech National Bank"
+msgstr "Чеський національний банк"
+
+msgid "A banknote by Alfons Mucha"
+msgstr "Банкнота Альфонса Мухи"
+
+msgid "A green Czechoslovak hundred korun note with a lion and a seated woman"
+msgstr "Зелена чехословацька банкнота на сто крон із левом і жінкою, що сидить"
+
+msgid "Alfons Mucha made theatre posters in Paris that the whole world knows. He also drew banknotes for his new country, Czechoslovakia."
+msgstr "Альфонс Муха малював у Парижі театральні афіші, які знає весь світ. А ще він створював банкноти для своєї нової країни, Чехословаччини."
 
 msgid "A one with fourteen zeros"
 msgstr "Одиниця й чотирнадцять нулів"
@@ -6098,9 +6179,6 @@ msgstr "Карикатура: велетень, повний золотих мо
 
 msgid "A French attack in 1797 started a panic, and banks had to stop giving gold for notes. The cartoonist drew the prime minister turning gold into paper."
 msgstr "1797 року напад французів викликав паніку, і банкам заборонили міняти банкноти на золото. Карикатурист показав, як прем’єр перетворює золото на папір."
-
-msgid "Bank of England"
-msgstr "Банк Англії"
 
 msgid "A wall of money in a Berlin bank"
 msgstr "Стіна з грошей у берлінському банку"
@@ -6186,6 +6264,15 @@ msgstr "1 січня 2002 року дванадцять країн змінил�
 msgid "European Central Bank"
 msgstr "Європейський центральний банк"
 
+msgid "Coins made of paper"
+msgstr "Монети з паперу"
+
+msgid "An old engraving of two coins, front and back, with a lion and Latin words"
+msgstr "Стара гравюра двох монет з обох боків: лев і латинські слова"
+
+msgid "Spanish troops surrounded Leiden and the town ran out of silver. Besieged Dutch towns made money from whatever they had, even paper."
+msgstr "Іспанські війська оточили Лейден, і в місті скінчилося срібло. Обложені нідерландські міста робили гроші з усього, що мали, навіть із паперу."
+
 msgid "Money you needed a cart for"
 msgstr "Гроші, для яких потрібен віз"
 
@@ -6197,6 +6284,168 @@ msgstr "Велика темна квадратна мідна плита з кр
 
 msgid "Copper was cheap, so a Swedish copper coin had to be big to be worth its sum. The heaviest weighed almost 20 kilos."
 msgstr "Мідь була дешева, тож шведська мідна монета мусила бути великою, щоб коштувати свою суму. Найважча важила майже 20 кілограмів."
+
+msgid "Money too heavy to steal"
+msgstr "Гроші, які не вкрадеш"
+
+msgid "1800s"
+msgstr "XIX століття"
+
+msgid "A large dark stone wheel with a hole in the middle, leaning in the grass"
+msgstr "Велике темне кам’яне колесо з отвором посередині лежить у траві"
+
+msgid "On the island of Yap people paid with stone wheels. The stone came by canoe from Palau, 400 kilometres away, and a pole through the hole helped to move it."
+msgstr "На острові Яп платили кам’яними колесами. Камінь везли на каное з Палау, за 400 кілометрів, а пересували його на жердині, просунутій в отвір."
+
+msgid "One coin for a hundred"
+msgstr "Одна монета за сотню"
+
+msgid "Eight round Korean coins with square holes, in four sizes"
+msgstr "Вісім круглих корейських монет із квадратними отворами, чотирьох розмірів"
+
+msgid "In 1866 Korea cast a coin worth one hundred small ones. It was 38 millimetres wide, and it weighed 26 grams."
+msgstr "1866 року в Кореї відлили монету, що дорівнювала сотні малих. Вона мала 38 міліметрів завширшки й важила 26 грамів."
+
+msgid "Bank of Korea"
+msgstr "Банк Кореї"
+
+msgid "Uluru"
+msgstr "Улуру"
+
+msgid "Uluru glows red at sunset"
+msgstr "Улуру червоніє на заході сонця"
+
+msgid "An immense single rock on the red plain of central Australia. The Anangu people are its traditional owners."
+msgstr "Величезна суцільна скеля на червоній рівнині в центрі Австралії. Її споконвічні господарі — народ анангу."
+
+msgid "UNESCO World Heritage Centre"
+msgstr "Центр всесвітньої спадщини ЮНЕСКО"
+
+msgid "Rideau Canal"
+msgstr "Канал Рідо"
+
+msgid "An empty stone lock with wooden gates on the Rideau Canal"
+msgstr "Порожній кам’яний шлюз із дерев’яними воротами на каналі Рідо"
+
+msgid "This canal of 202 kilometres was built for war, when Britain and the United States both wanted the region."
+msgstr "Цей канал завдовжки 202 кілометри будували для війни: за цей край змагалися Британія і Сполучені Штати."
+
+msgid "Castles of Bellinzona"
+msgstr "Замки Беллінцони"
+
+msgid "Castle walls with square towers in Bellinzona, mountains behind"
+msgstr "Мури замку з квадратними вежами в Беллінцоні, за ними гори"
+
+msgid "Three castles and long walls once blocked the way through the whole valley."
+msgstr "Три замки й довгі мури колись перекривали шлях через усю долину."
+
+msgid "Kronborg Castle"
+msgstr "Замок Кронборг"
+
+msgid "Kronborg Castle behind its brick ramparts"
+msgstr "Замок Кронборг за цегляними валами"
+
+msgid "The castle guards the narrow water between Denmark and Sweden. The world knows it as Elsinore, the home of Shakespeare’s Hamlet."
+msgstr "Замок стереже вузьку протоку між Данією та Швецією. Світ знає його як Ельсінор, дім шекспірівського Гамлета."
+
+msgid "Roskilde Cathedral"
+msgstr "Собор у Роскілле"
+
+msgid "The brick cathedral of Roskilde with two pointed towers"
+msgstr "Цегляний собор у Роскілле з двома гострими вежами"
+
+msgid "This was Scandinavia’s first Gothic cathedral built of brick. Danish kings and queens have been buried here since the 1400s."
+msgstr "Це перший у Скандинавії готичний собор із цегли. З XV століття тут ховають данських королів і королев."
+
+msgid "Aqueduct of Segovia"
+msgstr "Акведук у Сеговії"
+
+msgid "The long Roman aqueduct crosses the town of Segovia"
+msgstr "Довгий римський акведук перетинає місто Сеговія"
+
+msgid "The Romans built it around the year 50. Two rows of arches still stand in the middle of the town."
+msgstr "Римляни збудували його близько 50 року. Два яруси арок і досі стоять посеред міста."
+
+msgid "Mont-Saint-Michel"
+msgstr "Мон-Сен-Мішель"
+
+msgid "Mont-Saint-Michel at sunset, mirrored in still water"
+msgstr "Мон-Сен-Мішель на заході сонця відбивається у тихій воді"
+
+msgid "An abbey on a rock in the middle of huge sandbanks and strong tides. It took from the 1000s to the 1500s to build."
+msgstr "Абатство на скелі посеред величезних мілин і сильних припливів. Його будували з XI до XVI століття."
+
+msgid "Stonehenge"
+msgstr "Стоунгендж"
+
+msgid "The standing stones of Stonehenge from close by"
+msgstr "Камені Стоунгенджа зблизька"
+
+msgid "The great stones stand in a pattern linked to the sky. What exactly it meant is still being explored."
+msgstr "Велетенські камені розставлено за порядком, пов’язаним із небом. Що саме він означав, досі з’ясовують."
+
+msgid "Florence Cathedral"
+msgstr "Флорентійський собор"
+
+msgid "The painted inside of the cathedral dome in Florence"
+msgstr "Розписаний зсередини купол собору у Флоренції"
+
+msgid "Florence became the symbol of the Renaissance under the Medici, in the 1400s and 1500s. Its cathedral was begun even earlier, in the 1200s."
+msgstr "За Медічі, у XV–XVI століттях, Флоренція стала символом Відродження. Її собор почали ще раніше, у XIII столітті."
+
+msgid "Belém Tower"
+msgstr "Вежа Белен"
+
+msgid "The white Belém Tower by the water in Lisbon"
+msgstr "Біла Беленська вежа біля води в Лісабоні"
+
+msgid "Built at the entrance to Lisbon’s harbour in memory of Vasco da Gama’s voyage."
+msgstr "Її збудували біля входу до гавані Лісабона на згадку про подорож Васко да Гами."
+
+msgid "Drottningholm Palace"
+msgstr "Палац Дроттнінггольм"
+
+msgid "The yellow palace of Drottningholm behind a clipped garden"
+msgstr "Жовтий палац Дроттнінггольм за підстриженим садом"
+
+msgid "A royal home on an island near Stockholm, inspired by Versailles. Its theatre of 1766 is perfectly preserved."
+msgstr "Королівська оселя на острові біля Стокгольма, натхненна Версалем. Її театр 1766 року чудово зберігся."
+
+msgid "Visby city wall"
+msgstr "Міська стіна Вісбю"
+
+msgid "The stone wall and towers of Visby at sunset"
+msgstr "Кам’яна стіна й вежі Вісбю на заході сонця"
+
+msgid "Merchants made Visby rich from the 1100s to the 1300s. The town wall and more than 200 of their stores and houses still stand."
+msgstr "З XII до XIV століття Вісбю багатів на торгівлі. Міська стіна й понад 200 купецьких складів і будинків стоять досі."
+
+msgid "Thian Hock Keng Temple"
+msgstr "Храм Тянь Хок Кен"
+
+msgid "The low temple Thian Hock Keng with dragons on its roof"
+msgstr "Невисокий храм Тянь Хок Кенг із драконами на даху"
+
+msgid "Skilled Chinese builders finished this temple by 1842. They used no nails, and every material came from China."
+msgstr "Китайські майстри закінчили цей храм до 1842 року. Вони не забили жодного цвяха, а всі матеріали привезли з Китаю."
+
+msgid "Grand Canyon"
+msgstr "Гранд-Каньйон"
+
+msgid "Sunlit red walls of the Grand Canyon under rain clouds"
+msgstr "Освітлені сонцем червоні стіни Гранд-Каньйону під дощовими хмарами"
+
+msgid "The Colorado River cut this gorge almost 1,500 metres deep. The layers of rock in its walls tell the story of two billion years."
+msgstr "Річка Колорадо прорізала цю ущелину майже на 1500 метрів углиб. Шари каменю в її стінах розповідають історію двох мільярдів років."
+
+msgid "Yellowstone"
+msgstr "Єллоустоун"
+
+msgid "A blue hot spring with orange edges seen from above"
+msgstr "Блакитне гаряче джерело з помаранчевими краями, вид згори"
+
+msgid "Two thirds of all the geysers on Earth are here. The park was created in 1872."
+msgstr "Тут дві третини всіх гейзерів на Землі. Парк створили 1872 року."
 
 msgid "Aleksanterinkatu, Helsinki"
 msgstr "Алексантерінкату, Гельсінкі"

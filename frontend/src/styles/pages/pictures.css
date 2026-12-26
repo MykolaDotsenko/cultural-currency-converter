@@ -361,6 +361,7 @@
 
 .qa-shell .qa-picture__turn a {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 0.6rem;
   color: var(--color-ink);
@@ -374,6 +375,7 @@
 .qa-picture__thumb {
   overflow: hidden;
   inline-size: 7rem;
+  max-inline-size: 100%;
   block-size: 4.5rem;
   border-radius: var(--radius-sm);
   background: var(--mat);
