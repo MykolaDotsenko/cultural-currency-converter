@@ -1,0 +1,14 @@
+{% load l10n %}
+{% if rosette %}
+  {% localize off %}
+    <svg class="qa-engraving qa-engraving--{{ placement }}"
+         viewBox="-{{ radius }} -{{ radius }} {{ size }} {{ size }}"
+         data-engraving="{{ rosette.code }}"
+         aria-hidden="true"
+         focusable="false">
+      {% for ring in rosette.rings %}
+        <path data-petal="{{ ring.petal }}" data-petals="{{ ring.petals }}" />
+      {% endfor %}
+    </svg>
+  {% endlocalize %}
+{% endif %}

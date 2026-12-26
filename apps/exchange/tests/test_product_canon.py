@@ -40,7 +40,9 @@ def test_current_conversion_surfaces_canon_decision_layer_and_cultural_portal(
     assert body.count("qa-cultural-portal-trigger") >= 2
     # The answer sits on the plate of the destination, engraved with its currency.
     assert '<div class="qa-note-plate" data-country-theme="jp">' in " ".join(body.split())
-    assert body.count('data-engraving="JPY"') == 1
+    # Its rosette is drawn twice and no more: on the answer, and as the mark of the plate above.
+    assert body.count('data-engraving="JPY"') == 2
+    assert body.count('data-engraving="EUR"') == 1
     assert len(gateway.calls) == 1
 
 

@@ -119,6 +119,36 @@ def test_every_country_tone_is_readable_at_night(code):
     assert _contrast(_token("color-muted", "dark"), soft) >= 4.5
 
 
+def _blend(first: Colour, share: float, second: Colour) -> Colour:
+    return tuple(share * a + (1 - share) * b for a, b in zip(first, second, strict=True))  # type: ignore[return-value]
+
+
+@pytest.mark.parametrize("code", sorted(COUNTRY_THEME_PROFILES))
+def test_a_sum_in_the_ink_of_its_country_is_readable_on_its_plate(code):
+    """The converter writes each sum in the ink of its country, by day and at night."""
+
+    scene = (STYLES / "country-scene.css").read_text(encoding="utf-8")
+    ink = re.search(
+        r"--ink: light-dark\(\s*var\(--qa-note, [^)]+\)\),\s*"
+        r"color-mix\(in srgb, var\(--qa-note, #\w+\) (\d+)%, (#\w+)\)",
+        scene,
+    )
+    plate = re.search(
+        r"background: color-mix\(in srgb, var\(--qa-context-soft\) (\d+)%, var\(--color-surface\)\)",
+        scene,
+    )
+    assert ink and plate, "the ink or the plate of the converter is written another way now"
+    profile = COUNTRY_THEME_PROFILES[code]
+    note, tint = _rgb(profile.note_hex), int(plate[1]) / 100
+
+    by_day = _blend(_rgb(profile.soft_hex), tint, _token("color-surface", "light"))
+    assert _contrast(note, by_day) >= 7
+
+    night = _token("color-surface", "dark")
+    at_night = _blend(_mix(_rgb(profile.accent_hex), 0.3, night), tint, night)
+    assert _contrast(_blend(note, int(ink[1]) / 100, _rgb(ink[2])), at_night) >= 7
+
+
 @override_settings(VITE_DEV_SERVER_ENABLED=True)
 def test_the_device_decides_until_somebody_chooses(client, db):
     page = client.get(reverse("explore")).content.decode()

@@ -457,6 +457,8 @@ async function assertKeyboardFocus(page, surfaceName) {
         shortcut.locator("#quick-phrase-input"),
         shortcut.locator("[data-quick-phrase-voice]"),
         shortcut.locator("[type='submit']"),
+        // Today or then: one stop, and the arrows move between the two.
+        page.locator("[name='rate_mode']:checked"),
         page.locator("#source-picker-trigger"),
       ];
       for (const stop of stops) {
@@ -479,7 +481,7 @@ async function assertKeyboardFocus(page, surfaceName) {
   }
 
   if (surfaceName === "current-converter") {
-    for (const expectedId of ["swap-contexts", "destination-picker-trigger", "id_rate_mode_0"]) {
+    for (const expectedId of ["swap-contexts", "destination-picker-trigger"]) {
       await page.keyboard.press("Tab");
       const nextId = await page.evaluate(() => document.activeElement?.id ?? "");
       assert(
@@ -487,6 +489,12 @@ async function assertKeyboardFocus(page, surfaceName) {
         `current-converter: expected focus on ${expectedId}, got ${nextId}`,
       );
     }
+    // The date choice is above the two places now, so the button follows them.
+    await page.keyboard.press("Tab");
+    assert(
+      await page.evaluate(() => document.activeElement?.matches(".qa-workspace__action button")),
+      "current-converter: the button did not follow the two places",
+    );
   }
 }
 
@@ -789,15 +797,42 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
   );
   await page.getByText("Enter zero or a positive amount.").waitFor();
   // A single mistake must be on screen and focused, or Convert looks like it did nothing.
-  await page.waitForFunction(() => {
-    const box = document.getElementById("amount-error")?.getBoundingClientRect();
-    return (
-      document.activeElement?.id === "id_amount" &&
-      box !== undefined &&
-      box.top >= 0 &&
-      box.bottom <= window.innerHeight
-    );
+  await page
+    .waitForFunction(() => {
+      const box = document.getElementById("amount-error")?.getBoundingClientRect();
+      return (
+        document.activeElement?.id === "id_amount" &&
+        box !== undefined &&
+        box.top >= 0 &&
+        box.bottom <= window.innerHeight
+      );
+    })
+    .catch(async () => {
+      const seen = await page.evaluate(() => {
+        const box = document.getElementById("amount-error")?.getBoundingClientRect();
+        const focused = document.activeElement;
+        return `focus on ${focused?.id || focused?.tagName}, message from ${box?.top} to ${box?.bottom} of ${window.innerHeight}`;
+      });
+      throw new Error(`current-converter: a wrong sum is not focused and on screen: ${seen}`);
+    });
+
+  // The rate under the sums may answer before a slow Convert. The mistake is still focused.
+  await page.locator("#id_amount").fill("-2");
+  await page.route("**/", async (route) => {
+    if (route.request().method() === "POST") await new Promise((done) => setTimeout(done, 900));
+    await route.continue();
   });
+  const slowSubmit = waitForPost();
+  await page.locator(".qa-primary-button").click();
+  await slowSubmit;
+  await page.unroute("**/");
+  await page
+    .waitForFunction(() => document.activeElement?.id === "id_amount")
+    .catch(() => {
+      throw new Error(
+        "current-converter: a rate that answered first took the focus from the mistake",
+      );
+    });
 
   await page.locator("#id_source_currency").evaluate((element) => {
     if (!(element instanceof HTMLSelectElement)) {
@@ -1473,6 +1508,9 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
   await assertAxe(page, "current-converter/historical-current-context");
 
   await assertLiveRate();
+  await assertQuestionFieldKeepsItsName();
+  await assertPlatesWaitForScripts();
+  await assertPlaceNamesStayWhole();
   await assertOldMoney();
   await assertLostConnection();
   await assertOldVersionOfThePage();
@@ -4366,6 +4404,123 @@ async function assertOldMoney() {
   }
 }
 
+/** The name of the question field stays in sight and clear of the words typed under it. */
+async function assertQuestionFieldKeepsItsName() {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    const page = await context.newPage();
+    for (const path of ["/", "/uk/"]) {
+      await page.goto(`${BASE_URL}${path}`, { waitUntil: "networkidle" });
+      for (const [width, size] of [
+        [1280, 16],
+        [390, 16],
+        [360, 16],
+        [320, 16],
+        [320, 32],
+      ]) {
+        await page.setViewportSize({ width, height: 844 });
+        const where = await page.evaluate((fontSize) => {
+          document.documentElement.style.fontSize = `${fontSize}px`;
+          const input = document.querySelector("#quick-phrase-input");
+          const name = document.createRange();
+          name.selectNodeContents(document.querySelector("label[for='quick-phrase-input']"));
+          const style = getComputedStyle(input);
+          const box = input.getBoundingClientRect();
+          const top = box.top + Number.parseFloat(style.paddingTop);
+          const middle = (top + box.bottom - Number.parseFloat(style.paddingBottom)) / 2;
+          const words = name.getBoundingClientRect();
+          return {
+            height: words.height,
+            right: words.right,
+            page: document.documentElement.clientWidth,
+            // The tops of capitals start about 0.4 of the size of the letters above the middle.
+            gap: middle - Number.parseFloat(style.fontSize) * 0.4 - words.bottom,
+          };
+        }, size);
+        assert(
+          where.height > 0 && where.right <= where.page && where.gap >= 4,
+          `current-converter/question: at ${width} px and ${size} px text ${JSON.stringify(where)}`,
+        );
+      }
+    }
+  } finally {
+    await context.close();
+  }
+}
+
+/** No name of a country breaks inside a word, on the narrowest plates of a phone and a tablet. */
+async function assertPlaceNamesStayWhole() {
+  const context = await browser.newContext();
+  try {
+    const page = await context.newPage();
+    for (const path of ["/", "/uk/"]) {
+      await page.goto(`${BASE_URL}${path}`, { waitUntil: "networkidle" });
+      for (const width of [320, 360, 390, 768, 900, 1023, 1280]) {
+        await page.setViewportSize({ width, height: 900 });
+        const broken = await page.evaluate(() => {
+          const name = document.querySelector(
+            "#source-picker-trigger .qa-selector-trigger__country",
+          );
+          const shown = name.textContent;
+          const places = [...document.querySelectorAll("#id_source_country option")]
+            .filter((option) => option.value)
+            .flatMap((option) => option.textContent.trim().split(/\s+/));
+          const long = places.filter((word) => {
+            name.textContent = word;
+            const lines = document.createRange();
+            lines.selectNodeContents(name);
+            return lines.getClientRects().length > 1;
+          });
+          name.textContent = shown;
+          return places.length > 20 ? long : ["no places to check"];
+        });
+        assert(
+          broken.length === 0,
+          `current-converter/names: at ${width} px ${path} breaks ${broken.join(", ")}`,
+        );
+      }
+    }
+  } finally {
+    await context.close();
+  }
+}
+
+/** The button that chooses a place stands ready from the start, so nothing jumps when scripts come. */
+async function assertPlatesWaitForScripts() {
+  const context = await browser.newContext({
+    viewport: { width: 1023, height: 900 },
+    serviceWorkers: "block",
+  });
+  try {
+    const page = await context.newPage();
+    const plates = () =>
+      page.evaluate(async () => {
+        await document.fonts.ready;
+        return [...document.querySelectorAll(".qa-country-plate")].map(
+          (plate) => plate.offsetHeight,
+        );
+      });
+    await page.goto(`${BASE_URL}/uk/`, { waitUntil: "networkidle" });
+    const ready = await plates();
+
+    // The same page when its scripts are lost: first the same plates, then lists to choose from.
+    await page.route("**/*.js", (route) => route.abort());
+    await page.goto(`${BASE_URL}/uk/`, { waitUntil: "domcontentloaded" });
+    const waiting = await plates();
+    assert(
+      ready.length === 2 && ready.every((height, side) => Math.abs(height - waiting[side]) <= 1),
+      `current-converter/waiting: the plates jump from ${waiting} to ${ready}`,
+    );
+    await page.locator("#id_source_country").waitFor({ state: "visible", timeout: 8000 });
+    assert(
+      !(await page.locator("#source-picker-trigger").isVisible()),
+      "current-converter/waiting: a button that cannot work stayed beside the lists",
+    );
+  } finally {
+    await context.close();
+  }
+}
+
 /** The first job of the product: a sum and its answer, together, before anything is pressed. */
 async function assertLiveRate() {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -4399,10 +4554,54 @@ async function assertLiveRate() {
     );
     assert(lowest <= 844, `current-converter/live: the rate ends below the screen at ${lowest}`);
 
+    // The same on a small laptop: a photograph never pushes the rate off the first screen.
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const laptop = await page.evaluate(
+      () => document.querySelector("#live-rate").getBoundingClientRect().bottom,
+    );
+    assert(laptop <= 800, `current-converter/live: on a laptop the rate ends at ${laptop}`);
+    // A sum of billions stays on one line of its plate, clear of the code in the corner.
+    const apart = await page.evaluate(() => {
+      const part = document.querySelector("#live-answer .qa-live-sum__figure");
+      const [words, size] = [part.textContent, part.dataset.sum];
+      part.textContent = "2\u00a0393\u00a0759\u00a0575,00";
+      part.dataset.sum = "very-long";
+      const lines = document.createRange();
+      lines.selectNodeContents(part);
+      const rows = lines.getClientRects().length;
+      part.textContent = words;
+      if (size === undefined) delete part.dataset.sum;
+      else part.dataset.sum = size;
+      return rows === 1;
+    });
+    assert(apart, "current-converter/live: a long answer breaks into two lines on its plate");
+    await page.setViewportSize({ width: 390, height: 844 });
+
+    // Both plates carry the mark of their money, put together from the petals the page brings.
+    const marksAreDrawn = () =>
+      page.waitForFunction(() => {
+        const marks = [...document.querySelectorAll(".qa-engraving--plate")];
+        return (
+          marks.length === 2 &&
+          marks.every((mark) =>
+            [...mark.querySelectorAll("path")].every((ring) => ring.getBBox().width > 300),
+          )
+        );
+      });
+    await marksAreDrawn();
+
     // A tap selects the old sum, so typing replaces it. Nothing moves and nothing is pressed.
+    const mark = page.locator("#plate-mark-destination");
+    await mark.evaluate((plate) => {
+      plate.dataset.seen = "yes";
+    });
     await sum.click();
     await page.keyboard.type("20");
     await figure("3490", "typing did not bring the answer for the new sum");
+    assert(
+      (await mark.getAttribute("data-seen")) === "yes",
+      "current-converter/live: a new sum pressed the mark of the same money again",
+    );
     assert(
       (await sum.inputValue()) === "20",
       "current-converter/live: a tap did not select the sum",
@@ -4430,6 +4629,14 @@ async function assertLiveRate() {
     await figure("3490", "the answer did not come back");
     await page.locator("#swap-contexts").click();
     await figure("0.11", "the turned pair has no answer of its own");
+    await marksAreDrawn();
+    await page.locator("#plate-mark-destination [data-engraving='EUR']").waitFor({
+      state: "attached",
+    });
+    assert(
+      (await mark.getAttribute("data-seen")) === null,
+      "current-converter/live: the plate kept the mark of the money it had before",
+    );
     await page.goto(`${BASE_URL}/`, { waitUntil: "networkidle" });
     assert(
       (await page.locator("#id_source_currency").inputValue()) === "JPY",
@@ -4444,7 +4651,7 @@ async function assertLiveRate() {
     const slider = page.locator("#past-year-slider");
     const money = page.locator("#amount-currency");
     const today = await page.locator("[data-scene-landmark]").last().innerText();
-    await page.getByLabel("Historical date").check();
+    await page.getByLabel("In the past", { exact: true }).check();
     await slider.waitFor();
     await money.getByText("FIM").waitFor();
     await slider.focus();
@@ -4454,12 +4661,16 @@ async function assertLiveRate() {
     await figure("1676", "the slider did not bring the answer of its year");
     await page.getByText("so this is 20 FIM, not 20 EUR.").waitFor();
     await page.getByText("What it bought:").waitFor();
-    await page.getByText("Ginza, Tokyo, 1971", { exact: true }).waitFor();
-    const together = await page.evaluate(() => {
+    // The card of the day may show the same street, so only the plate is asked.
+    await page.locator("[data-scene-landmark]", { hasText: "Ginza, Tokyo, 1971" }).waitFor();
+    const [sumTop, sliderBottom] = await page.evaluate(() => {
       const box = (part) => document.querySelector(part).getBoundingClientRect();
-      return box("#id_amount").top >= 0 && box("#past-year-slider").bottom <= innerHeight;
+      return [box("#id_amount").top, box("#past-year-slider").bottom];
     });
-    assert(together, "current-converter/live: the sum and the slider are not seen together");
+    assert(
+      sumTop >= 0 && sliderBottom <= 844,
+      `current-converter/live: the sum (top ${sumTop}) and the slider (bottom ${sliderBottom}) are not seen together`,
+    );
     assert(
       (await slider.getAttribute("aria-valuetext"))?.startsWith("1971: "),
       "current-converter/live: the slider does not say its answer",
@@ -4488,13 +4699,48 @@ async function assertLiveRate() {
     await context.setOffline(false);
 
     // Today brings back the present money, the present places and the newest rate.
-    await page.getByLabel("Latest available").check();
+    await page.getByLabel("Today", { exact: true }).check();
     await figure("3490", "today did not come back");
     assert(
       (await money.innerText()) === "EUR" &&
         (await page.locator("[data-scene-landmark]").last().innerText()) === today,
       "current-converter/live: the old money or the old street stayed",
     );
+
+    // Two quick taps are two choices, so Today can be tapped in every frame after the past: nothing
+    // may cover it, not even for the length of a transition.
+    const covered = await page.evaluate(async () => {
+      const [now, then] = document.querySelectorAll("[name='rate_mode']");
+      let missed = 0;
+      then.click();
+      const end = performance.now() + 500;
+      while (performance.now() < end) {
+        await new Promise((frame) => requestAnimationFrame(frame));
+        const { left, top, width, height } = now.getBoundingClientRect();
+        if (document.elementFromPoint(left + width / 2, top + height / 2) !== now) missed += 1;
+      }
+      now.click();
+      return missed;
+    });
+    assert(covered === 0, `current-converter/live: Today took no taps for ${covered} frames`);
+    await figure("3490", "today did not come back after two quick taps");
+
+    // With the full answer open every sum brings a new panel. The same money is not pressed again.
+    await page.locator(".qa-workspace__action button").click();
+    await page.locator(".qa-note-plate").first().waitFor();
+    await page.evaluate(() => {
+      document.addEventListener("animationstart", ({ target, animationName }) => {
+        if (target.closest(".qa-plate-mark")) document.body.dataset.pressed = animationName;
+      });
+    });
+    await sum.fill("200");
+    await figure("34900", "the full answer did not follow the sum");
+    await page.waitForTimeout(400);
+    assert(
+      (await page.evaluate(() => document.body.dataset.pressed)) === undefined,
+      "current-converter/live: a new sum pressed the marks of the same money again",
+    );
+    await page.goto(`${BASE_URL}/`, { waitUntil: "networkidle" });
 
     // Without a connection the figure for another sum leaves, and the reason is given.
     await context.setOffline(true);
@@ -4527,6 +4773,27 @@ async function assertUkrainianConverterFlow(page) {
     "ukrainian-converter: the language link did not open the English page",
   );
   if (BROWSER_ENGINE === "chromium") await assertLanguageOutlivesTheWorker();
+}
+
+/** Nobody asked for the copy, so a copy that did not arrive, or a page left meanwhile, says nothing. */
+async function assertLostPocketCopyIsQuiet() {
+  const context = await browser.newContext({ serviceWorkers: "block" });
+  try {
+    const page = await context.newPage();
+    await page.route(/pocket-copies/, (route) => route.abort());
+    const lost = page.waitForEvent("requestfailed", (request) =>
+      request.url().includes("pocket-copies"),
+    );
+    await page.goto(`${BASE_URL}/city/JP/tokyo/`);
+    await lost;
+    await page.waitForTimeout(300);
+    assert(
+      (await page.locator("#page-notice").count()) === 0,
+      "pocket-guide: a lost copy in the background interrupts the person",
+    );
+  } finally {
+    await context.close();
+  }
 }
 
 /** A place that was looked at opens without a connection, and so does a conversion into its money. */
@@ -5894,7 +6161,7 @@ try {
         viewport.name === "mobile-390" &&
         BROWSER_ENGINE === "chromium"
       ) {
-        await assertPocketGuides();
+        await Promise.all([assertPocketGuides(), assertLostPocketCopyIsQuiet()]);
       }
 
       if (viewport.name === "mobile-390") {

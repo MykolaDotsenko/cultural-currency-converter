@@ -152,3 +152,16 @@ def test_the_first_day_counts_the_money_before_the_euro(client):
 
     assert first_day_text(("FI", "EUR"), yen).startswith("FIM and JPY: rates since")
     assert first_day_text(("", "EUR"), yen).startswith("EUR and JPY: rates since")
+
+
+def test_a_plate_has_the_mark_of_the_money_of_its_year(client):
+    def marks(**asked: str) -> str:
+        return _ask(client, destination_mark="JPY", **asked)[0].content.decode()
+
+    # The form says euro, and Finland paid in markka.
+    assert 'name="source_mark" value="FIM"' in marks(year="1972", source_mark="EUR")
+    assert "plate-mark" not in marks(year="1975", source_mark="FIM")
+    assert 'name="source_mark" value="EUR"' in marks(year="2010", source_mark="FIM")
+
+    place = {"destination_currency": "USD", "destination_country": "US"}
+    assert 'name="destination_mark" value="USD"' in marks(source_mark="FIM", **place)

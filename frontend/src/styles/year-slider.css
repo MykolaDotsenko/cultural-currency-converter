@@ -134,16 +134,53 @@
   stroke-width: 2;
 }
 
+/* The line of years draws itself when the past opens. */
+@media (prefers-reduced-motion: no-preference) {
+  .qa-past__line polyline {
+    animation: qa-draw 1.2s var(--qa-ease-standard) both;
+  }
+
+  @keyframes qa-draw {
+    from {
+      clip-path: inset(-10% 100% -10% 0);
+    }
+
+    to {
+      clip-path: inset(-10% 0);
+    }
+  }
+}
+
 .qa-past__line line {
   stroke: var(--panel-ink);
   stroke-opacity: 0.6;
   stroke-width: 1;
 }
 
+/* The year is the answer to "when", so it is as large as the sums. */
 .qa-past__years .qa-rates-slider output {
-  min-inline-size: 5rem;
-  font-size: 2rem;
+  min-inline-size: 2.6em;
+  font-size: min(clamp(2.4rem, 7cqi, 3.6rem), 13vw);
+  line-height: 1;
   text-align: center;
+}
+
+/* A ruler of years under the slider: a short line for each year, a long one for each decade. */
+.qa-past__years .qa-rates-slider input {
+  --year: calc((100% - 28px) / var(--span));
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgb(243 236 220 / 0.75) 0 1px,
+      transparent 1px calc(10 * var(--year))
+    )
+    calc(14px + var(--lead) * var(--year)) 100% / 100% 0.7rem no-repeat,
+    repeating-linear-gradient(90deg, rgb(243 236 220 / 0.4) 0 1px, transparent 1px var(--year)) 14px
+    100% / calc(100% - 27px) 0.35rem no-repeat;
+  block-size: 3.4rem;
+  padding-block-end: 0.65rem;
+  /* Reached by the keyboard, it stops a little above the edge of the screen. */
+  scroll-margin-block-end: var(--qa-space-3);
 }
 
 .qa-past__words {

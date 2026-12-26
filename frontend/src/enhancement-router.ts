@@ -39,6 +39,8 @@ function withPart<Name extends Part>(name: Name, use: (part: PartModule<Name>) =
     .then(use, (error: unknown) => {
       // Asked for again with the next part of the page: the connection may be back by then.
       arrived.delete(name);
+      // Nobody asked for the copies, and Safari also gives up their file when a page is being left.
+      if (name === "Pocket copies") return console.warn(`${name} did not load.`, error);
       failed(error);
       tellMissingPart();
     })

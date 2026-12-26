@@ -23,7 +23,8 @@
         {% translate "See what a sum buys in another country today, and what it meant in another year." %}
       </p>
       {% if not returning_trip_home %}
-        {% include "components/converter/quick_phrase.html" %}
+        {% translate "Ask in your own words" as phrase_label %}
+        {% include "components/converter/quick_phrase.html" with phrase_label=phrase_label %}
       {% endif %}
     </section>
     {% if returning_trip_home %}

@@ -239,3 +239,37 @@ def test_a_silent_service_does_not_stop_the_start(client, service):
     _start(service)
 
     assert "Looking up today" in _text(client.get(reverse("converter")))
+
+
+def test_today_and_then_are_the_two_doors_above_the_places(client, service):
+    text = _text(client.get(reverse("converter")))
+
+    doors = text.index('class="qa-rate-date"')
+    assert doors < text.index('class="qa-workspace__pair"')
+    assert re.search(r'value="latest"[^>]*checked[^>]*> ?<span>Today</span>', text)
+    assert re.search(r'value="historical"[^>]*> ?<span>In the past</span>', text)
+    assert "Historical date" not in text
+
+
+def test_each_plate_carries_the_mark_of_its_money(client, service):
+    text = _text(client.get(reverse("converter")))
+
+    for side, code in (("source", "EUR"), ("destination", "JPY")):
+        mark = text[text.index(f'id="plate-mark-{side}"') :][:400]
+        assert f'name="{side}_mark" value="{code}"' in mark
+        assert f'data-engraving="{code}"' in mark
+        assert "hx-swap-oob" not in mark
+
+
+def test_a_plate_changes_its_mark_with_its_money_and_not_with_the_sum(client, service):
+    shown = {"source_mark": "EUR", "destination_mark": "JPY"}
+
+    assert "plate-mark" not in _text(_ask(client, amount="250", **shown))
+
+    # After a past year the plate still shows the markka, so today brings the euro back.
+    back = _text(_ask(client, **(shown | {"source_mark": "FIM"})))
+    assert 'name="source_mark" value="EUR"' in back
+
+    text = _text(_ask(client, destination_currency="IDR", destination_country="ID", **shown))
+    assert 'id="plate-mark-destination" hx-swap-oob="true"' in text
+    assert 'name="destination_mark" value="IDR"' in text

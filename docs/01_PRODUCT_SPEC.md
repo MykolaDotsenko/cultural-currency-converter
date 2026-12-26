@@ -221,7 +221,7 @@ Avoid or qualify copy that can overstate financial precision.
 
 ### The first screen and the shared link
 
-The first screen holds, in this order: the slogan, the line that explains it, the field for a question in one's own words, and the converter with its answer already on it (ADR-049). On a phone of 390 × 844 the sum, the answer and the rate with its day all fit without scrolling. One postcard from the time machine stands beside the words on a wide screen and below the converter on a phone. It shows a real street of the years it asks about and changes every day. The converter must stay the first thing a person can finish, so nothing else joins this screen without something leaving it.
+The first screen holds, in this order: the slogan, the line that explains it, the field for a question in one's own words, and the converter with its answer already on it (ADR-049). The converter opens with two doors, **Today** and **In the past**: the first is the rate of today, the second a slider of years from 1960 (ADR-051). On a phone of 390 × 844 the sum, the answer and the rate with its day all fit without scrolling, and so they do on a laptop of 1280 × 800. One postcard from the time machine stands beside the words on a wide screen and below the converter on a phone. It shows a real street of the years it asks about and changes every day. The converter must stay the first thing a person can finish, so nothing else joins this screen without something leaving it.
 
 A shared link shows one place at two times: Japan today and Tokyo in 1971. `scripts/build_brand_images.py` draws it in both languages.
 

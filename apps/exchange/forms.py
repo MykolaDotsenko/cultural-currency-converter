@@ -40,8 +40,8 @@ MAX_CONVERSION_AMOUNT = Decimal("1000000000")
 RATE_MODE_LATEST = "latest"
 RATE_MODE_HISTORICAL = "historical"
 RATE_MODE_CHOICES = (
-    (RATE_MODE_LATEST, gettext_lazy("Latest available")),
-    (RATE_MODE_HISTORICAL, gettext_lazy("Historical date")),
+    (RATE_MODE_LATEST, gettext_lazy("Today")),
+    (RATE_MODE_HISTORICAL, gettext_lazy("In the past")),
 )
 _AMOUNT_PATTERN = re.compile(r"^\d+(?:[.,]\d+)?$")
 _API_PADDED_DECIMAL_PATTERN = re.compile(r"^\d{1,3}\.\d{2}0$")
@@ -511,7 +511,7 @@ class CurrentConversionForm(forms.Form):
                         f"{side}_currency",
                         _(
                             "%(name)s (%(code)s) is no longer in use, so it has no rate for "
-                            "today. Choose “Historical date” to use it."
+                            "today. Choose “In the past” to use it."
                         )
                         % {"name": local_name(currency.name), "code": currency.code},
                     )

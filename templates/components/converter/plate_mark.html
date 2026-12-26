@@ -1,0 +1,9 @@
+{% load engraving %}
+{# The engraved mark of the currency on its plate. The field tells the next answer which mark is shown. #}
+{# A mark that was already there stands still: the same money is not pressed twice. #}
+<span class="qa-plate-mark{% if shown and shown == code %} qa-plate-mark--still{% endif %}"
+      id="plate-mark-{{ side }}"
+      {% if swap_in %}hx-swap-oob="true"{% endif %}>
+  <input type="hidden" name="{{ side }}_mark" value="{{ code }}">
+  {% engraving_petals code "plate" %}
+</span>

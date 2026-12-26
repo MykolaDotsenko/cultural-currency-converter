@@ -33,7 +33,7 @@ from apps.culture.rates_through_time_presentation import rates_url, what_it_boug
 from apps.culture.time_machine import number_text, rounded
 from apps.culture.time_machine_presentation import streets_over_years
 from apps.exchange.forms import parse_amount_text
-from apps.exchange.web.live_rate import chosen_places, rate_line, remember_pair
+from apps.exchange.web.live_rate import chosen_places, new_marks, rate_line, remember_pair
 from apps.exchange.web.old_money import first_day_text, money_then_text
 
 # The slider opens here: far enough to surprise, near enough that most people remember it.
@@ -52,6 +52,8 @@ class PastYear:
     bought: dict[str, str] | None = None
     years_url: str = ""
     first: int = 0
+    # The codes of the two kinds of money in use that year.
+    money: tuple[str, ...] = ()
     note: str = ""
     # For the script: figures of each year, names of the money, the line, photographs.
     figures: dict[str, object] = field(default_factory=dict)
@@ -124,7 +126,10 @@ def past_year(
     }
     paid, got = eras[year]
     line = rate_line(_code(paid), _code(got), value(year, Decimal(1)))
-    first = PastYear(year=year, rate_line=line, first=years.first, note=note, figures=figures)
+    money = _code(paid), _code(got)
+    first = PastYear(
+        year=year, rate_line=line, money=money, first=years.first, note=note, figures=figures
+    )
     if not amount:
         return first
 
@@ -159,6 +164,7 @@ def past_year(
         year=year,
         announcement=f"{year}: {words['amount']} {_code(paid)} = {_figure(result, got)} {_code(got)}",
         rate_line=line,
+        money=money,
         lines=lines,
         other_reading={
             "href": rates_url(
@@ -192,7 +198,13 @@ def past_year_view(request: HttpRequest) -> HttpResponse:
             there,
             int(asked) if asked.isdecimal() and len(asked) == 4 else 0,
         )
-    response = render(request, "components/converter/past_year.html", {"past": past})
+    # A plate shows the mark of the money on it: the markka in 1972, and not the euro of the form.
+    money = past.money or (chosen["source_currency"], chosen["destination_currency"])
+    response = render(
+        request,
+        "components/converter/past_year.html",
+        {"past": past, "codes": new_marks(request, *money)},
+    )
     response["Cache-Control"] = "private, no-store"
     if base is not None and there is not None and base.is_active and there.is_active:
         remember_pair(request, response, chosen)

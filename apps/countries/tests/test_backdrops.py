@@ -70,6 +70,18 @@ def test_country_without_a_photograph_keeps_the_plain_atmosphere():
     assert italy["atmosphere"]
 
 
+def test_scene_map_leaves_out_what_the_page_can_put_together():
+    scenes = build_country_scene_map()
+
+    for code in COUNTRY_BACKDROPS:
+        assert set(scenes[code]) == {"theme", "scene"}
+        sent, whole = scenes[code]["scene"], country_scene_component(code)
+        assert "src" not in sent and "credit" not in sent
+        # The two rules of country-scene.ts, which must give the same picture and the same credit.
+        assert sent["srcset"].split(" ")[-2] == whole["src"]
+        assert f"{sent['landmark']}: {sent['author_line']}" == whole["credit"]
+
+
 @pytest.mark.django_db
 def test_city_landmarks_name_a_real_city_of_that_country():
     call_command("seed_reference_data", verbosity=0)
