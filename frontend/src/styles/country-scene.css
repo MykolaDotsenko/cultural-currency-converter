@@ -297,7 +297,8 @@
   font-variant-numeric: lining-nums tabular-nums;
   font-weight: 460;
   letter-spacing: -0.025em;
-  line-height: 1.5;
+  /* Whole pixels: the first picture came 70 ms later when a plate ended between two. */
+  line-height: round(1.5em, 2px);
 }
 
 .qa-live-sum__input {

@@ -252,8 +252,8 @@ export function enhanceCurrentConverterBehavior(): void {
 
 /** Requests and answers of the converter. Called once, and only on a page that has one. */
 export function listenToConverter(): void {
-  // The sums and the rate do not wait for an ornament.
-  window.setTimeout(drawPlateMarks);
+  // The sums and the rate do not wait for an ornament: it is drawn after the first picture.
+  new PerformanceObserver(drawPlateMarks).observe({ type: "paint", buffered: true });
   document.addEventListener("click", (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
