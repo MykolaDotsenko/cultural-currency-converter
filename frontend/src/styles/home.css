@@ -168,7 +168,7 @@
 .qa-shell .qa-birth-year {
   display: grid;
   overflow: hidden;
-  margin-block-start: var(--qa-space-12);
+  margin-block-start: clamp(3rem, 6vw, 5.5rem);
   padding: 0;
 }
 

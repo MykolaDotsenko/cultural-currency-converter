@@ -4661,7 +4661,8 @@ async function assertLiveRate() {
     await figure("1676", "the slider did not bring the answer of its year");
     await page.getByText("so this is 20 FIM, not 20 EUR.").waitFor();
     await page.getByText("What it bought:").waitFor();
-    await page.getByText("Ginza, Tokyo, 1971", { exact: true }).waitFor();
+    // The card of the day may show the same street, so only the plate is asked.
+    await page.locator("[data-scene-landmark]", { hasText: "Ginza, Tokyo, 1971" }).waitFor();
     const [sumTop, sliderBottom] = await page.evaluate(() => {
       const box = (part) => document.querySelector(part).getBoundingClientRect();
       return [box("#id_amount").top, box("#past-year-slider").bottom];
