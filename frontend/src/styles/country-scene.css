@@ -635,13 +635,13 @@
   .qa-selection-fallback[data-has-errors="false"] {
     position: absolute;
     visibility: hidden;
-    animation: qa-lists 1ms 4s forwards;
+    animation: qa-lists 0s 4s forwards;
   }
 
   .qa-selection-fallback[data-has-errors="false"]:not([hidden]) + .qa-selector-trigger {
     position: static;
     visibility: visible;
-    animation: qa-no-button 1ms 4s forwards;
+    animation: qa-no-button 0s 4s forwards;
   }
 }
 

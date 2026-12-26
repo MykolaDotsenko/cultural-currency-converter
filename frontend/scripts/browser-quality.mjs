@@ -4511,6 +4511,23 @@ async function assertPlatesWaitForScripts() {
       ready.length === 2 && ready.every((height, side) => Math.abs(height - waiting[side]) <= 1),
       `current-converter/waiting: the plates jump from ${waiting} to ${ready}`,
     );
+    // They change places in one step: a frame between the two would show both.
+    const between = await page.evaluate(() => {
+      const change = document
+        .getAnimations()
+        .filter(({ animationName }) => ["qa-lists", "qa-no-button"].includes(animationName));
+      const seen = (part) => getComputedStyle(document.querySelector(part)).visibility;
+      const both = [3999, 4000, 4000.5, 4001].filter((time) => {
+        for (const animation of change) animation.currentTime = time;
+        return seen("#id_source_country") === seen("#source-picker-trigger");
+      });
+      for (const animation of change) animation.currentTime = 0;
+      return change.length === 4 ? both : ["no change to look at"];
+    });
+    assert(
+      between.length === 0,
+      `current-converter/waiting: the lists and the button are both there at ${between} ms`,
+    );
     await page.locator("#id_source_country").waitFor({ state: "visible", timeout: 8000 });
     assert(
       !(await page.locator("#source-picker-trigger").isVisible()),
