@@ -42,6 +42,10 @@ class FxProvider(Protocol):
         self, base: str, quotes: Sequence[str], policy: FxSourcePolicy
     ) -> dict[str, RateQuote]: ...
 
+    def quotes_on(
+        self, base: str, quotes: Sequence[str], day: date, policy: FxSourcePolicy
+    ) -> dict[str, RateQuote]: ...
+
     def historical_quote(
         self,
         base: str,

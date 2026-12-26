@@ -64,14 +64,19 @@ def _daily_url(story: RateStory) -> str:
 
     codes = [story.home.era(story.year).code, story.there.era(story.year).code]
     known = Currency.objects.in_bulk(codes, field_name="code")
-    day = date(story.year, 12, 31)
     if len(known) < 2:
         return ""
     base, quote = (historical_currency_metadata(known[code]) for code in codes)
     if not rate_expected(base, quote, date(story.year, 1, 1)):
         return ""
-    query = {"base": codes[0], "quote": codes[1], "selected_date": day.isoformat(), "period": "1y"}
-    return f"{reverse('historical_series')}?{urlencode(query)}"
+    query = {
+        "source_currency": codes[0],
+        "source_country": story.home.iso2,
+        "destination_currency": codes[1],
+        "destination_country": story.there.iso2,
+        "year": story.year,
+    }
+    return f"{reverse('historical_rates')}?{urlencode(query)}"
 
 
 @require_GET

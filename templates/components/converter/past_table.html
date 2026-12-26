@@ -1,0 +1,27 @@
+{% load i18n %}
+{% if note %}<p>{{ note }}</p>{% endif %}
+{% if rows %}
+  <div class="qa-history__table"
+       role="region"
+       tabindex="0"
+       aria-label="{% blocktranslate trimmed %}All currencies on {{ day }}{% endblocktranslate %}">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{% translate "Currency" %}</th>
+          <th scope="col">{{ money }}</th>
+          <th scope="col">{% translate "The other way" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <th scope="row">{{ row.name }}</th>
+            <td>{{ row.rate }}</td>
+            <td>{{ row.back }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}

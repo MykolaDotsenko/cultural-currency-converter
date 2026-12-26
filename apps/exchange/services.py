@@ -205,7 +205,9 @@ def get_rate_series(
         raise RateSeriesRangeError(_("The end date cannot be before the start date."))
     if end_date > validation_date:
         raise RateSeriesRangeError(_("The end date cannot be in the future."))
-    if (end_date - start_date).days > MAX_RATE_SERIES_DAYS:
+    # Months are few, so their line may cover every year we have.
+    by_month = grouping is RateSeriesGrouping.MONTH or policy == MONTHLY_POLICY
+    if not by_month and (end_date - start_date).days > MAX_RATE_SERIES_DAYS:
         raise RateSeriesRangeError(
             _("The period cannot be longer than %(max_rate_series_days)s days.")
             % {"max_rate_series_days": MAX_RATE_SERIES_DAYS}

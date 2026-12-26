@@ -185,22 +185,6 @@
   background: var(--color-surface);
 }
 
-.qa-culture-panel .qa-story-surface {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.qa-culture-panel__body {
-  display: grid;
-  gap: var(--qa-space-8);
-}
-
-.qa-landmark-cover--panel {
-  block-size: 15rem;
-  border-radius: var(--radius-md);
-}
-
 #culture-panel-wait:not(.htmx-request) {
   display: none;
 }

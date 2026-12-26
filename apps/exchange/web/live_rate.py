@@ -79,7 +79,7 @@ def sum_size(text: str) -> str:
     return "very-long" if len(text) > 8 else "long" if len(text) > 6 else ""
 
 
-def _readable_unit(rate: Decimal) -> Decimal:
+def readable_unit(rate: Decimal) -> Decimal:
     """1, or the round sum that is worth something: 100 JPY = 0.57 EUR, not 1 JPY = 0.0057 EUR."""
 
     unit = Decimal(1)
@@ -89,7 +89,7 @@ def _readable_unit(rate: Decimal) -> Decimal:
 
 
 def rate_line(base: str, quote: str, rate: Decimal) -> str:
-    unit = _readable_unit(rate)
+    unit = readable_unit(rate)
     # Five digits are more than anybody pays by; the full rate stands with the full answer.
     worth = (rate * unit).normalize(Context(prec=5)) if rate * unit < 10_000 else rate * unit
     return f"{group_thousands(format(unit, 'f'))} {base} = {group_thousands(shorten_rate(worth))} {quote}"
@@ -137,7 +137,7 @@ def _without_places(
 
     if places is None or there is None:
         return live
-    unit = _readable_unit(quote.rate)
+    unit = readable_unit(quote.rate)
     return replace(live, alone=money_alone(quote, there, unit=unit, places=places))
 
 
@@ -232,11 +232,11 @@ def new_marks(request: HttpRequest, source: str, destination: str) -> dict[str, 
 
 
 def chosen_places(
-    request: HttpRequest, *, in_use: bool = True
+    given: Mapping[str, str], *, in_use: bool = True
 ) -> tuple[dict[str, str], Currency | None, Currency | None]:
     """The two places of the form around the answer, and their money when we know it."""
 
-    chosen = {name: str(request.GET.get(name) or "").upper().strip()[:3] for name in _PAIR_FIELDS}
+    chosen = {name: str(given.get(name) or "").upper().strip()[:3] for name in _PAIR_FIELDS}
     codes = chosen["source_currency"], chosen["destination_currency"]
     known = Currency.objects.filter(code__in=set(codes))
     found = {money.code: money for money in (known.filter(is_active=True) if in_use else known)}
@@ -249,7 +249,7 @@ def live_rate_view(
 ) -> HttpResponse:
     """The newest answer for the chosen places, without the rest of the page."""
 
-    chosen, base, there = chosen_places(request)
+    chosen, base, there = chosen_places(request.GET)
     if base is None or there is None:
         live = LiveRate(note=_("Choose two currencies that are in use today."))
     else:

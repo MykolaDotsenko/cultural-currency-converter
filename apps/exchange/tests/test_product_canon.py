@@ -37,7 +37,7 @@ def test_current_conversion_surfaces_canon_decision_layer_and_cultural_portal(
     # No story of the yen is published here, so the panel does not pretend to have one.
     assert "The money behind the number" in body
     assert body.count("qa-country-preview") >= 2
-    assert body.count("qa-cultural-portal-trigger") >= 2
+    assert body.count("data-culture-open=") == 2
     # The answer sits on the plate of the destination, engraved with its currency.
     assert '<div class="qa-note-plate" data-country-theme="jp">' in " ".join(body.split())
     # Its rosette is drawn twice and no more: on the answer, and as the mark of the plate above.

@@ -4,10 +4,8 @@ import json
 from collections.abc import Mapping
 from typing import Any
 
-import httpx
-from google import genai
-from google.genai import errors, types
-
+# The Google library is imported where it is used. It is a third of all code that the server reads,
+# and most starts never ask AI anything.
 from integrations.gemini.errors import (
     AIConfigurationError,
     AIInvalidResponse,
@@ -38,6 +36,9 @@ class GeminiStructuredClient:
             raise AIConfigurationError("Gemini timeout is outside the supported runtime range.")
         if max_attempts not in {1, 2}:
             raise AIConfigurationError("Gemini max attempts must be 1 or 2.")
+
+        from google import genai
+        from google.genai import types
 
         self._max_attempts = max_attempts
         self._client = genai.Client(
@@ -80,6 +81,8 @@ class GeminiStructuredClient:
         if image_mime_type not in {"image/jpeg", "image/png", "image/webp"}:
             raise AIConfigurationError("Gemini image input type is unsupported.")
 
+        from google.genai import types
+
         contents = [
             prompt,
             types.Part.from_bytes(data=image_bytes, mime_type=image_mime_type),
@@ -105,6 +108,9 @@ class GeminiStructuredClient:
             raise AIConfigurationError("Gemini model is required.")
         if not system_instruction.strip():
             raise AIConfigurationError("Gemini structured generation requires instructions.")
+
+        import httpx
+        from google.genai import errors, types
 
         for attempt in range(1, self._max_attempts + 1):
             try:

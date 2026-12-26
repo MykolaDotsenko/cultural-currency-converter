@@ -78,12 +78,11 @@ def test_the_zone_does_not_stay_for_the_next_reader():
 
 
 @pytest.mark.django_db
-def test_the_calendar_of_the_converter_ends_today_where_the_reader_is(client, settings):
+def test_the_dates_of_the_converter_end_today_where_the_reader_is(client, settings):
     settings.VITE_DEV_SERVER_ENABLED = True
     client.cookies["time-zone"] = "Pacific/Kiritimati"
 
     page = client.get("/").content.decode()
 
     there = datetime.now(UTC).astimezone(device_time.ZoneInfo("Pacific/Kiritimati")).date()
-    assert f'max="{there.isoformat()}"' in page
-    assert "data-latest-day" in page
+    assert f'data-today="{there.isoformat()}"' in page

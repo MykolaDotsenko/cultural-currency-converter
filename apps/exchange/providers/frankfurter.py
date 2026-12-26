@@ -282,12 +282,27 @@ class FrankfurterProvider:
     ) -> dict[str, RateQuote]:
         """The newest rate of many currencies in one request. One not returned is left out."""
 
+        return self._fetch_table(base, quotes, None, policy)
+
+    def quotes_on(
+        self, base: str, quotes: Sequence[str], day: date, policy: FxSourcePolicy
+    ) -> dict[str, RateQuote]:
+        """The same table for one day in the past."""
+
+        return self._fetch_table(base, quotes, day, policy)
+
+    def _fetch_table(
+        self, base: str, quotes: Sequence[str], day: date | None, policy: FxSourcePolicy
+    ) -> dict[str, RateQuote]:
+        operation = "latest_quotes" if day is None else "quotes_on"
         try:
             base_code = normalize_currency_code(base)
             quote_codes = sorted({normalize_currency_code(quote) for quote in quotes})
         except FxDomainError as exc:
             raise FxProviderUnsupportedPair("Invalid currency code for Frankfurter query.") from exc
         params = {"base": base_code, "quotes": ",".join(quote_codes)}
+        if day is not None:
+            params["date"] = day.isoformat()
         if policy.mode is ProviderPolicyMode.PINNED:
             params["providers"] = policy.provider_key or ""
         if policy.include_attribution:
@@ -297,7 +312,7 @@ class FrankfurterProvider:
             headers={"Accept": "application/json", "User-Agent": "cultural-currency-converter/0.1"},
         )
         payload = self._request_json(
-            request, max_response_bytes=MAX_SERIES_RESPONSE_BYTES, operation="latest_quotes"
+            request, max_response_bytes=MAX_SERIES_RESPONSE_BYTES, operation=operation
         )
         fetched_at = datetime.now(UTC)
         found: dict[str, RateQuote] = {}
@@ -314,12 +329,12 @@ class FrankfurterProvider:
                     row,
                     expected_base=base_code,
                     expected_quote=code,
-                    requested_date=None,
+                    requested_date=day,
                     policy=policy,
                     fetched_at=fetched_at,
                 )
         except FxProviderInvalidPayload as exc:
-            _log_invalid_payload(operation="latest_quotes", exc=exc)
+            _log_invalid_payload(operation=operation, exc=exc)
             raise
         return found
 

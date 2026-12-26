@@ -5,8 +5,9 @@ from types import SimpleNamespace
 
 import httpx
 import pytest
+from google import genai
+from google.genai import errors
 
-from integrations.gemini import client as client_module
 from integrations.gemini.client import GeminiStructuredClient
 from integrations.gemini.errors import (
     AIConfigurationError,
@@ -51,7 +52,7 @@ def _build_client(monkeypatch, outcomes, *, max_attempts=2):
     fake_models = FakeModels(outcomes)
     fake_sdk_client = SimpleNamespace(models=fake_models)
     monkeypatch.setattr(
-        client_module.genai,
+        genai,
         "Client",
         lambda **kwargs: fake_sdk_client,
     )
@@ -199,7 +200,7 @@ def test_429_never_retries(monkeypatch):
         def __init__(self, code):
             self.code = code
 
-    monkeypatch.setattr(client_module.errors, "APIError", FakeAPIError)
+    monkeypatch.setattr(errors, "APIError", FakeAPIError)
     client, fake_models = _build_client(
         monkeypatch,
         [FakeAPIError(429), _response(parsed={"headline": "should not run"})],
@@ -216,7 +217,7 @@ def test_transient_503_retries_once_then_succeeds(monkeypatch):
         def __init__(self, code):
             self.code = code
 
-    monkeypatch.setattr(client_module.errors, "APIError", FakeAPIError)
+    monkeypatch.setattr(errors, "APIError", FakeAPIError)
     client, fake_models = _build_client(
         monkeypatch,
         [FakeAPIError(503), _response(parsed={"headline": "Recovered"})],
@@ -243,7 +244,7 @@ def test_authentication_error_is_configuration_failure(monkeypatch):
         def __init__(self, code):
             self.code = code
 
-    monkeypatch.setattr(client_module.errors, "APIError", FakeAPIError)
+    monkeypatch.setattr(errors, "APIError", FakeAPIError)
     client, fake_models = _build_client(monkeypatch, [FakeAPIError(401)])
 
     with pytest.raises(AIConfigurationError):

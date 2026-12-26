@@ -1,0 +1,169 @@
+{% load i18n l10n %}
+{# The rates around the chosen time: a line, four figures and a table, one period at a time. #}
+<section class="qa-history"
+         id="rate-history"
+         aria-labelledby="rate-history-title"
+         {% if swap_in %}hx-swap-oob="true"{% endif %}
+         {% if not past.history %}hidden{% endif %}>
+  {% if past.history %}
+    <header class="qa-history__head">
+      <h2 id="rate-history-title">
+        {% blocktranslate trimmed with paid=past.paid.code got=past.got.code period=past.history.title %}
+          {{ paid }} to {{ got }}, {{ period }}
+        {% endblocktranslate %}
+      </h2>
+      <nav class="qa-history__spans" aria-label="{% translate 'Period' %}">
+        {% for one in past_spans %}
+          <a id="history-span-{{ one.key }}"
+             href="{% url 'historical_rates' %}?{{ past.base_query }}&{{ past.moment.query }}&span={{ one.key }}"
+             data-span="{{ one.key }}"
+             {% if one.pressed %}aria-current="true"{% endif %}>{{ one.label }}</a>
+        {% endfor %}
+      </nav>
+      {% if past.history.span == "own" %}
+        <form class="qa-history__own"
+              method="get"
+              action="{% url 'historical_rates' %}"
+              data-own-range>
+          {% for name, value in past.kept_fields %}
+            <input type="hidden" name="{{ name }}" value="{{ value }}">
+          {% endfor %}
+          <input type="hidden" name="span" value="own">
+          <label for="own-from">
+            {% translate "From" context "a date" %}
+            <input type="date"
+                   id="own-from"
+                   name="from"
+                   min="1950-01-01"
+                   max="{{ past_range.max }}"
+                   value="{{ past_range.from }}"
+                   required>
+          </label>
+          <label for="own-to">
+            {% translate "To" context "a date" %}
+            <input type="date"
+                   id="own-to"
+                   name="to"
+                   min="1950-01-01"
+                   max="{{ past_range.max }}"
+                   value="{{ past_range.to }}"
+                   required>
+          </label>
+          <label for="own-step">
+            {% translate "Show" %}
+            <select id="own-step" name="step">
+              {% for key, label in past_steps %}
+                <option value="{{ key }}"
+                        {% if key == past.history.step %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <button class="qa-secondary-button"
+                  type="submit"
+                  id="own-show">{% translate "Show these dates" %}</button>
+        </form>
+      {% endif %}
+    </header>
+    <div class="qa-history__body">
+      <div class="qa-history__picture">
+        {% if past.history.charts %}
+          <figure class="qa-history__chart" data-history-chart>
+            <figcaption>
+              <span>{{ past.history.unit_text }}</span>
+              <output data-history-read aria-live="off"></output>
+            </figcaption>
+            {% localize off %}
+              {% for chart in past.history.charts %}
+                <svg class="qa-history-svg qa-history-svg--{{ chart.name }}"
+                     viewBox="0 0 {{ chart.width }} {{ chart.height }}"
+                     data-left="{{ chart.left }}"
+                     data-right="{{ chart.right }}"
+                     data-top="{{ chart.top }}"
+                     data-baseline="{{ chart.baseline }}"
+                     aria-hidden="true"
+                     focusable="false">
+                  {% for tick in chart.ticks %}
+                    <line class="qa-history-svg__grid" x1="{{ chart.left }}" x2="{{ chart.right }}" y1="{{ tick.y }}" y2="{{ tick.y }}" />
+                  {% endfor %}
+                  <polygon class="qa-history-svg__area" points="{{ chart.area }}" />
+                  <polyline class="qa-history-svg__line" points="{{ chart.line }}" />
+                  {% for tick in chart.ticks %}<text class="qa-history-svg__scale" x="8" y="{{ tick.y }}" dy="4">{{ tick.label }}</text>{% endfor %}
+                  {% for day in chart.days %}<text x="{{ day.x }}" y="{{ chart.axis_y }}" text-anchor="middle">{{ day.label }}</text>{% endfor %}
+                  {% if chart.mark %}
+                    <line class="qa-history-svg__now" x1="{{ chart.mark.x }}" x2="{{ chart.mark.x }}" y1="{{ chart.top }}" y2="{{ chart.baseline }}" />
+                    <circle class="qa-history-svg__dot" cx="{{ chart.mark.x }}" cy="{{ chart.mark.y }}" r="6" />
+                  {% endif %}
+                  <g data-history-cross visibility="hidden">
+                  <line class="qa-history-svg__cross" y1="{{ chart.top }}" y2="{{ chart.baseline }}" />
+                  <circle class="qa-history-svg__spot" r="5" />
+                  </g>
+                </svg>
+              {% endfor %}
+            {% endlocalize %}
+            {{ past.history.points|json_script:"history-points" }}
+          </figure>
+        {% endif %}
+        {% if past.history.facts %}
+          <dl class="qa-history__facts">
+            {% for name, figure, when in past.history.facts %}
+              <div>
+                <dt>{{ name }}</dt>
+                <dd>
+                  <strong>{{ figure }}</strong>
+                  <span>{{ when }}</span>
+                </dd>
+              </div>
+            {% endfor %}
+          </dl>
+        {% endif %}
+        {% if past.history.note %}<p class="qa-history__source">{{ past.history.note }}</p>{% endif %}
+        <p class="qa-history__source">{{ past.history.source }}</p>
+        <p class="qa-history__tools">
+          <a class="qa-secondary-button"
+             href="{{ past.file_address }}"
+             download>{% translate "Download the table (CSV)" %}</a>
+          <button class="qa-secondary-button"
+                  type="button"
+                  data-copy-address="{{ past.address }}"
+                  data-copied="{% translate 'Link copied' %}"
+                  hidden>{% translate "Copy the link" %}</button>
+        </p>
+      </div>
+      <div class="qa-history__table"
+           role="region"
+           tabindex="0"
+           aria-labelledby="rate-history-title">
+        <table>
+          <thead>
+            <tr>
+              {% for name in past.history.head %}<th scope="col">{{ name }}</th>{% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in past.history.rows %}
+              <tr {% if row.chosen %}aria-current="date"{% endif %}>
+                <th scope="row">
+                  <a href="{% url 'historical_rates' %}?{{ past.base_query }}&{{ row.query }}"
+                     data-moment="{{ row.moment }}">{{ row.label }}</a>
+                </th>
+                {% for cell in row.cells %}<td>{{ cell }}</td>{% endfor %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <details class="qa-history__all" data-needs-script hidden>
+      <summary>
+        {% blocktranslate trimmed with money=past.paid.code period=past.day_text %}
+          All currencies against {{ money }} on {{ period }}
+        {% endblocktranslate %}
+      </summary>
+      <div hx-get="{% url 'historical_rates_table' %}?{{ past.base_query }}&{{ past.moment.query }}"
+           hx-trigger="toggle from:closest details once"
+           hx-swap="innerHTML">
+        <p>{% translate "Looking up the rate…" %}</p>
+      </div>
+    </details>
+  {% endif %}
+</section>

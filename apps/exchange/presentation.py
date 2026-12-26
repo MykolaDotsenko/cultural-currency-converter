@@ -366,20 +366,6 @@ def build_result_component(
         "currency_story": _currency_story(result.quote.quote_currency),
         "money_culture_story": {
             "href": f"{reverse('money_culture_story')}?{urlencode(story_params)}",
-            # Each half of the converter opens the money of its own country.
-            **{
-                f"{side}_href": (
-                    f"{reverse('money_culture_story')}?"
-                    + urlencode(
-                        {
-                            name: value
-                            for name, value in story_params.items()
-                            if name.startswith(side) or name in ("selected_date", "historical")
-                        }
-                    )
-                )
-                for side in ("source", "destination")
-            },
             "historical": historical,
         },
         "current_destination_context": (
@@ -433,22 +419,6 @@ def build_result_component(
                 "stale": result.stale,
             }
             if payment_estimate_form is not None
-            else None
-        ),
-        "historical_trend": (
-            {
-                "base_currency": result.quote.base_currency,
-                "quote_currency": result.quote.quote_currency,
-                "amount": format(result.input_amount, "f"),
-                "selected_date_iso": result.quote.effective_date.isoformat(),
-                "requested_date_iso": (
-                    result.quote.requested_date.isoformat()
-                    if result.quote.requested_date is not None
-                    else result.quote.effective_date.isoformat()
-                ),
-            }
-            # The chart draws daily rates; an old monthly one has none around it.
-            if historical and not same_currency and not periodic_historical
             else None
         ),
         "status": (

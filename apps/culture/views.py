@@ -64,8 +64,6 @@ from apps.media.presentation import (
 )
 
 logger = logging.getLogger("cultural_currency.culture")
-# The dialog that the Culture button of a country fills.
-CULTURE_PANEL = "culture-panel-body"
 
 
 @require_GET
@@ -587,13 +585,7 @@ def money_culture_story(request: HttpRequest) -> HttpResponse:
         ),
     }
     fragment = bool(request.htmx)
-    in_panel = fragment and request.htmx.target == CULTURE_PANEL
-    if story is not None and in_panel:
-        context |= {
-            "scene": country_scene_component(place_code),
-            "place": country if country is not None and country.is_active else None,
-        }
-    elif story is not None and fragment:
+    if story is not None and fragment:
         # Below a result, the card that asked for this has just told the destination's first story.
         context["told_above"] = story_request.destination_currency
     elif story is not None:
@@ -604,11 +596,9 @@ def money_culture_story(request: HttpRequest) -> HttpResponse:
                 "url": request.build_absolute_uri(landmark_picture_url(place_code)),
                 "alt": scene["landmark"],
             }
-    template = "pages/money_culture_story.html"
-    if fragment:
-        template = f"components/culture/{'story_panel' if in_panel else 'story'}.html"
+    template = "components/culture/story.html" if fragment else "pages/money_culture_story.html"
     response = render(request, template, context, status=response_status)
-    patch_vary_headers(response, ["HX-Request", "HX-Target"])
+    patch_vary_headers(response, ["HX-Request"])
     return response
 
 

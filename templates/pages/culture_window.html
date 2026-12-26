@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load country_names i18n vite %}
+{% block title %}
+  {% translate "Money and culture" %}{% if window.country_name %}: {{ window.country_name|local_name }}{% endif %} · Cultural Currency Converter
+{% endblock %}
+{% block head_meta %}
+  <meta name="robots" content="noindex">
+  <meta name="description"
+        content="{% translate 'Places, prices to guess, how people pay and the story of the money.' %}">
+  {% vite_asset "frontend/src/styles/pages/culture.css" %}
+{% endblock %}
+{% block content %}
+  <section class="qa-culture-page">
+    {% if not window.found %}
+      <h1>{% translate "Money and culture" %}</h1>
+    {% endif %}
+    {% include "components/culture/culture_window.html" %}
+    <p>
+      <a class="qa-primary-button"
+         href="{% url 'converter' %}">{% translate "Back to converter" %}</a>
+    </p>
+  </section>
+{% endblock %}

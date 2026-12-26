@@ -247,8 +247,8 @@ def test_today_and_then_are_the_two_doors_above_the_places(client, service):
     doors = text.index('class="qa-rate-date"')
     assert doors < text.index('class="qa-workspace__pair"')
     assert re.search(r'value="latest"[^>]*checked[^>]*> ?<span>Today</span>', text)
-    assert re.search(r'value="historical"[^>]*> ?<span>In the past</span>', text)
-    assert "Historical date" not in text
+    assert re.search(r'value="historical"[^>]*> ?<span>Historical rate</span>', text)
+    assert "In the past" not in text
 
 
 def test_each_plate_carries_the_mark_of_its_money(client, service):

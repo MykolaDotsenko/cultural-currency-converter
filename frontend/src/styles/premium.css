@@ -1589,6 +1589,11 @@ details.qa-tool-panel:not([open]) {
   max-width: 19ch;
 }
 
+/* Enlarged text breaks a long word such as "Історичний" at a syllable. */
+.qa-product-intro h1 {
+  hyphens: auto;
+}
+
 .qa-product-intro .qa-foundation-lede,
 .qa-foundation-intro .qa-foundation-lede {
   max-width: 64ch;
@@ -2230,35 +2235,6 @@ details.qa-tool-panel:not([open]) {
 
 /* Product-canon alignment: utility-first core with cultural soul. */
 
-.qa-cultural-portal-trigger {
-  display: inline-flex;
-  min-width: 3rem;
-  min-height: 3rem;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  padding-inline: 0.75rem;
-  border: 1px solid color-mix(in srgb, var(--qa-context-accent) 34%, var(--qa-hairline));
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--qa-context-soft) 58%, var(--color-surface));
-  color: color-mix(in srgb, var(--qa-context-accent) 82%, var(--color-ink));
-  font-size: 0.74rem;
-  font-weight: 720;
-  text-decoration: none;
-}
-
-.qa-cultural-portal-trigger > span:first-child {
-  font-size: 1rem;
-  line-height: 1;
-}
-
-.qa-cultural-portal-trigger:hover,
-.qa-cultural-portal-trigger:focus-visible {
-  border-color: var(--qa-context-accent);
-  color: var(--color-ink);
-}
-
 .qa-progressive-disclosure {
   margin-block: var(--qa-space-6);
   padding-block: var(--qa-space-4);
@@ -2349,15 +2325,6 @@ details.qa-tool-panel:not([open]) {
   .qa-product-intro .qa-foundation-lede,
   .qa-cultural-portal {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .qa-cultural-portal-trigger {
-    transition:
-      background-color var(--qa-duration-fast) var(--qa-ease-enter),
-      border-color var(--qa-duration-fast) var(--qa-ease-enter),
-      color var(--qa-duration-fast) var(--qa-ease-enter);
   }
 }
 

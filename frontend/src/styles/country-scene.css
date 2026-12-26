@@ -121,6 +121,49 @@
   pointer-events: none;
 }
 
+/* A coin with a question on it: the story of the country behind the photograph. */
+.qa-culture-button {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: var(--qa-space-2);
+  inset-inline-end: var(--qa-space-2);
+  display: inline-flex;
+  min-block-size: 2.75rem;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.25rem 0.8rem 0.25rem 0.3rem;
+  border: 1px solid rgb(255 255 255 / 0.4);
+  border-radius: var(--radius-pill);
+  background: rgb(16 20 18 / 0.72);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.qa-culture-button[hidden] {
+  display: none;
+}
+
+.qa-culture-button__coin {
+  display: grid;
+  inline-size: 2.1rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid #f6e3ab;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #f8e8b8, #d9b45c 58%, #a87c2c);
+  box-shadow: inset 0 0 0 3px rgb(120 82 20 / 0.32);
+  color: #3b2806;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.qa-culture-button:is(:hover, :focus-visible) {
+  background: #101412;
+}
+
 .qa-country-scene__caption {
   position: absolute;
   inset-block-start: var(--qa-space-3);
@@ -198,8 +241,8 @@
 }
 
 /* The mark turns with the years, like the dial of a safe. */
-[data-past="year"] .qa-engraving--plate {
-  rotate: calc(var(--turn) * 1deg);
+:is([data-past="period"], [data-past="day"]) .qa-engraving--plate {
+  rotate: calc(var(--turn, 0) * 1deg);
 }
 
 .qa-shell .qa-country-plate .qa-workspace__role {
@@ -370,22 +413,28 @@
   font-weight: 600;
 }
 
-/* A past day is worked out on request, so today's figure does not stand in for it. */
+/* The rate of that time has words of its own, so today's stand back. */
 .qa-live-past,
-[data-current-conversion-form]:has([value="historical"]:checked) button > .qa-live-today,
-[data-has-result="false"]:has([value="historical"]:checked) .qa-live-line > .qa-live-today {
+.qa-past,
+.qa-when,
+[data-current-conversion-form]:has([value="historical"]:checked)
+  :is(.qa-live-line, button > .qa-live-today) {
   display: none;
 }
 
-[data-current-conversion-form]:has([value="historical"]:checked) button > .qa-live-past,
-[data-has-result="false"]:has([value="historical"]:checked) .qa-live-line > .qa-live-past {
-  display: block;
+[data-current-conversion-form]:has([value="historical"]:checked) {
+  & .qa-live-past {
+    display: block;
+  }
+
+  & :is(.qa-past, .qa-when) {
+    display: grid;
+  }
 }
 
-[data-has-result="false"]:not([data-past="year"]):has([value="historical"]:checked)
-  #live-answer
-  > * {
-  visibility: hidden;
+/* The average of a month or a year has no full answer behind it. */
+[data-past="period"] :is(.qa-workspace__action, .qa-workspace__result) {
+  display: none;
 }
 
 /* Today and then: two doors, in the two colours of the promise above them. */
@@ -497,11 +546,32 @@
   margin: 0;
 }
 
-/* The answer below has the same story once, so on a phone the photograph stays in sight. */
+/* On a phone the way to the story names the place, so the photograph needs no words of its own.
+   A street of another year does: there the coin stands alone and leaves room for them. */
 @container (max-width: 47.99rem) {
   .qa-country-preview:has(> [hidden]),
-  .qa-current-converter .qa-cultural-portal-trigger {
+  :not([data-past="period"], [data-past="day"]) > .qa-workspace__pair .qa-country-scene__caption {
     display: none;
+  }
+
+  :is([data-past="period"], [data-past="day"]) {
+    & .qa-culture-button {
+      padding: 0.25rem;
+      border: 0;
+      background: none;
+    }
+
+    & .qa-culture-button__word {
+      position: absolute;
+      clip-path: inset(50%);
+    }
+
+    & .qa-country-scene__caption {
+      max-inline-size: calc(100% - 4rem);
+      min-inline-size: 0;
+      hyphens: auto;
+      overflow-wrap: anywhere;
+    }
   }
 
   .qa-workspace__action .qa-primary-button {
@@ -561,8 +631,7 @@
     grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  .qa-workspace__stage > :not(.qa-live-line, .qa-workspace__action),
-  :is([data-past="year"], [data-past="day"]) > .qa-live-line {
+  .qa-workspace__stage > :not(.qa-live-line, .qa-past, .qa-workspace__action) {
     grid-column: 1 / -1;
   }
 
@@ -616,6 +685,23 @@
 
 /* Money alone: two notes on the paper of the card, one above the other on a phone. */
 [data-by-currency] {
+  /* Without a photograph the coin alone lies on the rosette of the note, after the sum. */
+  & .qa-culture-button {
+    inset-block: auto 0.35rem;
+    padding: 0.25rem;
+    border: 0;
+    background: none;
+  }
+
+  & .qa-culture-button__word {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  & .qa-workspace__context:has(.qa-culture-button:not([hidden])) .qa-live-sum {
+    margin-inline-end: 3rem;
+  }
+
   & .qa-workspace__pair {
     gap: var(--qa-space-2);
     margin: -0.5rem 0;
@@ -708,7 +794,22 @@
   }
 }
 
+@keyframes qa-coin {
+  to {
+    transform: rotateY(1turn);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  /* It turns once after the page has settled, and again under a hand. */
+  .qa-culture-button__coin {
+    animation: qa-coin 900ms 1.6s var(--qa-ease-enter);
+  }
+
+  .qa-culture-button:hover .qa-culture-button__coin {
+    animation: qa-coin 700ms var(--qa-ease-enter);
+  }
+
   .qa-country-scene__image {
     transition:
       opacity 420ms var(--qa-ease-enter),

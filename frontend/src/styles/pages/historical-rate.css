@@ -1,0 +1,303 @@
+/* The rates around the chosen time: the line and its figures on the left, the table on the right. */
+.qa-history {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--qa-space-4);
+  margin-block-start: var(--qa-space-6);
+}
+
+.qa-history[hidden] {
+  display: none;
+}
+
+/* Only the past has a history, and going back to today leaves the last one out of sight. */
+[data-current-conversion-form]:has([value="latest"]:checked) ~ .qa-history {
+  display: none;
+}
+
+.qa-history__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--qa-space-2) var(--qa-space-5);
+}
+
+.qa-history h2 {
+  margin: 0;
+  font-size: min(var(--text-heading-2), 8vw);
+}
+
+.qa-history__spans {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 min(var(--qa-space-4), 2.4cqi);
+}
+
+.qa-history__spans a {
+  display: grid;
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  place-content: center;
+  text-align: center;
+  color: var(--color-muted);
+  text-decoration: none;
+}
+
+.qa-history__spans a:hover {
+  color: var(--color-ink);
+}
+
+.qa-history__spans [aria-current] {
+  color: var(--color-ink);
+  font-weight: 650;
+  text-decoration: underline 0.125rem var(--color-brand);
+  text-underline-offset: 0.45em;
+}
+
+.qa-history__own {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--qa-space-3);
+}
+
+.qa-history__own label {
+  display: grid;
+  gap: var(--qa-space-1);
+  color: var(--color-muted);
+  font-size: 0.86rem;
+}
+
+.qa-history__own :is(input, select) {
+  min-block-size: 2.75rem;
+  padding-inline: var(--qa-space-2);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.qa-history__body,
+.qa-history__picture {
+  display: grid;
+  min-inline-size: 0;
+  align-content: start;
+  gap: var(--qa-space-4);
+}
+
+.qa-history__chart {
+  margin: 0;
+  padding: var(--qa-space-3) var(--qa-space-2);
+  border-radius: var(--radius-lg);
+}
+
+.qa-history__chart figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--qa-space-4);
+  min-block-size: 1.6rem;
+  padding-inline: 0.4rem;
+  color: var(--panel-soft);
+  font-size: 0.9rem;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.qa-history__chart output {
+  color: var(--panel-ink);
+  font-weight: 620;
+}
+
+.qa-history-svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.qa-history-svg--wide {
+  display: none;
+}
+
+.qa-history-svg text {
+  fill: var(--panel-soft);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.qa-history-svg__grid {
+  stroke: rgb(243 236 220 / 0.14);
+}
+
+.qa-history-svg__area {
+  fill: var(--panel-gold);
+  fill-opacity: 0.12;
+}
+
+.qa-history-svg__line {
+  fill: none;
+  stroke: var(--panel-gold);
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.qa-history-svg :is(.qa-history-svg__now, .qa-history-svg__cross) {
+  stroke: var(--panel-ink);
+  stroke-opacity: 0.6;
+}
+
+.qa-history-svg__cross {
+  stroke-dasharray: 3 3;
+}
+
+.qa-history-svg__dot,
+.qa-history-svg__spot {
+  fill: var(--panel-ink);
+  stroke: #12332c;
+  stroke-width: 2.5;
+}
+
+.qa-history-svg__spot {
+  fill: var(--panel-gold);
+}
+
+/* Four figures in one ruled row, as at the foot of a ledger. */
+.qa-history__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  gap: var(--qa-space-3) var(--qa-space-4);
+  margin: 0;
+  padding-block: var(--qa-space-3);
+  border-block: 1px solid var(--color-border-subtle);
+}
+
+.qa-history__facts dt {
+  color: var(--color-muted);
+  font-size: 0.86rem;
+}
+
+.qa-history__facts dd {
+  display: grid;
+  margin: 0;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.qa-history__facts strong {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 520;
+}
+
+.qa-history__facts span,
+.qa-history__source {
+  color: var(--color-muted);
+  font-size: 0.86rem;
+}
+
+.qa-history__source {
+  max-width: 62ch;
+  margin: 0;
+}
+
+.qa-history__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qa-space-3);
+  margin: 0;
+}
+
+.qa-history__tools > * {
+  align-content: center;
+}
+
+.qa-history__table {
+  max-block-size: 36rem;
+  position: relative;
+  overflow: auto;
+}
+
+.qa-history__table:focus-visible,
+.qa-history :is(a, summary, input, select):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.qa-history table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.qa-history :is(th, td) {
+  padding: 0.45rem 0.5rem;
+  border-block-end: 1px solid var(--color-border-subtle);
+  font-weight: 400;
+  text-align: end;
+}
+
+.qa-history :is(th, td):first-child {
+  text-align: start;
+}
+
+.qa-history thead th {
+  position: sticky;
+  inset-block-start: 0;
+  background: var(--color-canvas);
+  color: var(--color-muted);
+  font-size: 0.86rem;
+}
+
+.qa-history td:nth-child(2) {
+  font-weight: 620;
+}
+
+.qa-history tbody a {
+  display: block;
+  color: inherit;
+  text-decoration: underline 1px var(--color-border-control);
+  text-underline-offset: 0.25em;
+}
+
+.qa-history tbody tr:hover {
+  background: var(--color-surface);
+}
+
+.qa-history tr[aria-current] {
+  background: color-mix(in srgb, var(--qa-accent-metal) 18%, transparent);
+}
+
+.qa-history__all summary {
+  min-block-size: 2.75rem;
+  align-content: center;
+  color: var(--color-brand);
+  cursor: pointer;
+}
+
+@container (max-width: 30rem) {
+  .qa-history :is(th, td) {
+    padding-inline: 0.25rem;
+    font-size: 0.92rem;
+  }
+}
+
+@container (min-width: 40rem) {
+  .qa-history-svg--wide {
+    display: block;
+  }
+
+  .qa-history-svg--narrow {
+    display: none;
+  }
+}
+
+@container (min-width: 62rem) {
+  .qa-history__body {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--qa-space-6);
+  }
+}

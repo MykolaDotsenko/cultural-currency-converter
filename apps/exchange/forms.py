@@ -28,6 +28,7 @@ from apps.exchange.city_prices import PricedCity
 from apps.exchange.domain import RateSeriesRangeError, normalize_currency_code
 from apps.exchange.enough import MAX_DAYS, MAX_PEOPLE
 from apps.exchange.further import ORDERED_ITEMS
+from apps.exchange.moments import Moment, MomentChoices, years_before
 from apps.exchange.payment_estimate import MAX_FX_MARKUP_PERCENT
 from apps.exchange.price_check import CHECK_ITEMS, MAX_COVERED
 from apps.exchange.quick_phrase import PhraseCurrency, PhrasePlace
@@ -43,7 +44,7 @@ RATE_MODE_LATEST = "latest"
 RATE_MODE_HISTORICAL = "historical"
 RATE_MODE_CHOICES = (
     (RATE_MODE_LATEST, gettext_lazy("Today")),
-    (RATE_MODE_HISTORICAL, gettext_lazy("In the past")),
+    (RATE_MODE_HISTORICAL, gettext_lazy("Historical rate")),
 )
 _AMOUNT_PATTERN = re.compile(r"^\d+(?:[.,]\d+)?$")
 _API_PADDED_DECIMAL_PATTERN = re.compile(r"^\d{1,3}\.\d{2}0$")
@@ -330,11 +331,6 @@ class DestinationModeForm(forms.Form):
         return cleaned
 
 
-def _years_before(day: date, years: int) -> date:
-    # 29 February has no twin in most years.
-    return day.replace(year=day.year - years, day=min(day.day, 28) if day.month == 2 else day.day)
-
-
 BY_COUNTRY = "country"
 BY_CURRENCY = "currency"
 _COUNTRY_FIELDS = ("source_country", "destination_country")
@@ -369,7 +365,7 @@ class CurrentConversionForm(forms.Form):
     requested_date = forms.DateField(
         required=False,
         label=gettext_lazy("Which day"),
-        widget=forms.DateInput(attrs={"type": "date"}),
+        widget=forms.HiddenInput(),
     )
     amount = forms.CharField(max_length=64, label=gettext_lazy("Amount"))
     source_country = forms.ChoiceField(required=False, label=gettext_lazy("Source country"))
@@ -399,6 +395,7 @@ class CurrentConversionForm(forms.Form):
             kwargs["data"] = data
 
         super().__init__(*args, **kwargs)
+        self.moment = self._read_moment()
         self.by_currency = self._without_countries()
 
         raw_mode = (
@@ -442,14 +439,6 @@ class CurrentConversionForm(forms.Form):
         self.fields["source_country"].choices = country_choices
         self.fields["destination_country"].choices = country_choices
 
-        self.fields["requested_date"].widget.attrs.update(
-            {
-                "class": "qa-date-input",
-                "max": timezone.localdate().isoformat(),
-                "data-latest-day": "",
-            }
-        )
-
         for field_name in (
             "source_country",
             "source_currency",
@@ -492,24 +481,38 @@ class CurrentConversionForm(forms.Form):
             self.initial = alone
         return True
 
+    def _read_moment(self) -> Moment | None:
+        """The chosen time. Three lists and a date in an old link are two ways to say it."""
+
+        last = last_day_with_a_rate()
+        given = self.data if self.is_bound else self.initial
+        moment = Moment.read(given, last=last)
+        if moment is None:
+            try:
+                return Moment.of(date.fromisoformat(str(given.get("requested_date") or "")))
+            except ValueError:
+                return None
+        said = given.copy()
+        said["requested_date"] = moment.first.isoformat() if moment.is_day else ""
+        if self.is_bound:
+            self.data = said
+        else:
+            self.initial = said
+        return moment
+
     @property
-    def past_year(self) -> int:
-        """The year under the slider, when no exact day was chosen; otherwise zero."""
+    def when(self) -> MomentChoices:
+        """The lists of the date. They open one year back, where the answer is not today's."""
 
-        if not self.is_bound or not self.historical_mode or self.data.get("requested_date"):
-            return 0
-        year = str(self.data.get("year") or "")
-        return int(year) if year.isdecimal() and len(year) == 4 else 0
+        today = timezone.localdate()
+        moment = self.moment or Moment.of(years_before(today, 1))
+        return MomentChoices(chosen=moment, today=today)
 
     @property
-    def past_days(self) -> list[dict[str, object]]:
-        """The same day some years ago, for one press instead of a long way through a calendar."""
+    def past_period(self) -> bool:
+        """A whole month or year is asked for. It has an average and no conversion of its own."""
 
-        today = last_day_with_a_rate()
-        return [
-            {"year": day.year, "day": day.isoformat()}
-            for day in (_years_before(today, years) for years in (10, 25, 40, 50))
-        ]
+        return bool(self.historical_mode and self.moment and not self.moment.is_day)
 
     @property
     def reference_data_ready(self) -> bool:
@@ -529,8 +532,8 @@ class CurrentConversionForm(forms.Form):
         requested_date = cleaned.get("requested_date")
         if rate_mode == RATE_MODE_HISTORICAL:
             if requested_date is None:
-                # A whole year is a question of its own; only a day can be converted here.
-                if not self.past_year:
+                # A whole month or year has its average; only a day can be converted here.
+                if not self.past_period:
                     self.add_error("requested_date", _("Choose a historical date."))
             elif requested_date > last_day_with_a_rate():
                 self.add_error("requested_date", _("Historical date cannot be in the future."))
@@ -562,7 +565,7 @@ class CurrentConversionForm(forms.Form):
                         f"{side}_currency",
                         _(
                             "%(name)s (%(code)s) is no longer in use, so it has no rate for "
-                            "today. Choose “In the past” to use it."
+                            "today. Choose “Historical rate” to use it."
                         )
                         % {"name": local_name(currency.name), "code": currency.code},
                     )

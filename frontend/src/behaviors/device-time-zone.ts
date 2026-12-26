@@ -18,9 +18,9 @@ export function tellServerTheTimeZone(): void {
   if (!zone || document.cookie.split("; ").includes(`time-zone=${zone}`)) return;
   rememberInBrowser("time-zone", zone);
 
-  // The first page was made before the server knew. Its calendar may end a day too early or late.
+  // The first page was made before the server knew. Its last day may be a day too early or late.
   const now = new Date();
   const local = new Date(now.getTime() - now.getTimezoneOffset() * 60_000);
-  for (const input of document.querySelectorAll<HTMLInputElement>("input[data-latest-day]"))
-    input.max = local.toISOString().slice(0, 10);
+  for (const lists of document.querySelectorAll<HTMLElement>("[data-when]"))
+    lists.dataset.today = local.toISOString().slice(0, 10);
 }

@@ -56,7 +56,9 @@ def _money_of_place(country_code: str, code: str) -> set[str]:
     return {era.code for era in country.eras}
 
 
-def first_day_text(source: tuple[str, ...], destination: tuple[str, ...]) -> str:
+def first_day(
+    source: tuple[str, ...], destination: tuple[str, ...]
+) -> tuple[date, Currency, Currency] | None:
     """How far back two places go, their older money included. Each is a country and a currency.
 
     The converter answers in marks for a day of 1986, so the first day of the euro is not the limit.
@@ -74,9 +76,9 @@ def first_day_text(source: tuple[str, ...], destination: tuple[str, ...]) -> str
         if since is not None and rate_expected(*money, since):
             ways.append((since, base.code, quote.code))
     if not ways:
-        return ""
+        return None
     since, one, other = min(ways)
-    return _since_words(known[one], known[other], since)
+    return since, known[one], known[other]
 
 
 def historical_way_out(

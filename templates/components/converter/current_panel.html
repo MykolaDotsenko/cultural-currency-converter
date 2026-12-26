@@ -1,4 +1,4 @@
-{% load country_names engraving i18n partials pocket travel_notices %}
+{% load country_names engraving i18n partials pocket travel_notices vite %}
 <section id="converter-panel"
          class="qa-workspace qa-current-converter"
          aria-labelledby="current-converter-title">
@@ -76,7 +76,8 @@
         hx-indicator="#conversion-loading"
         data-current-conversion-form
         data-has-result="{% if conversion_active %}true{% else %}false{% endif %}"
-        {% if form.by_currency %}data-by-currency{% endif %}>
+        data-past-styles="{% vite_style_url 'frontend/src/styles/pages/historical-rate.css' %}"
+        {% if form.by_currency %}data-by-currency="{{ culture_money }}"{% endif %}>
     {% csrf_token %}
     <input type="hidden"
            name="conversion_active"
@@ -115,6 +116,7 @@
                 aria-pressed="{% if form.by_currency %}true{% else %}false{% endif %}">{% translate "Currencies" %}</button>
       </div>
     </div>
+    {% include "components/converter/past_dates.html" %}
     <div class="qa-workspace__pair">
       <section class="qa-workspace__context qa-workspace__context--source"
                {% if source.theme %}data-country-theme="{{ source.theme }}"{% endif %}
@@ -194,21 +196,6 @@
                   <span>{{ source.editorial_cue|capfirst }}</span>
                 {% endif %}
               </div>
-              {% if result_component.money_culture_story %}
-                <a class="qa-cultural-portal-trigger"
-                   href="{{ result_component.money_culture_story.source_href }}"
-                   hx-get="{{ result_component.money_culture_story.source_href }}"
-                   hx-target="#culture-panel-body"
-                   hx-swap="innerHTML"
-                   hx-sync="#culture-panel-body:replace"
-                   hx-indicator="#culture-panel-wait"
-                   data-culture-open
-                   aria-haspopup="dialog"
-                   aria-label="{% translate "Culture" %}: {% if source.country_code %}{{ source.country_name|local_name }}{% else %}{{ source.currency_name|local_name }}{% endif %}">
-                  <span aria-hidden="true">?</span>
-                  <span>{% translate "Culture" %}</span>
-                </a>
-              {% endif %}
             </div>
           {% endif %}
           <div class="qa-live-sum{% if form.amount.errors %} qa-field--error{% endif %}">
@@ -242,6 +229,7 @@
         {% if not form.by_currency %}
           {% include "components/converter/country_scene.html" with scene=source.scene %}
         {% endif %}
+        {% include "components/culture/culture_button.html" with side="source" href=culture_links.source %}
       </section>
       <div class="qa-workspace__swap">
         <button class="qa-swap-button"
@@ -330,21 +318,6 @@
                   <span>{{ destination.editorial_cue|capfirst }}</span>
                 {% endif %}
               </div>
-              {% if result_component.money_culture_story %}
-                <a class="qa-cultural-portal-trigger"
-                   href="{{ result_component.money_culture_story.destination_href }}"
-                   hx-get="{{ result_component.money_culture_story.destination_href }}"
-                   hx-target="#culture-panel-body"
-                   hx-swap="innerHTML"
-                   hx-sync="#culture-panel-body:replace"
-                   hx-indicator="#culture-panel-wait"
-                   data-culture-open
-                   aria-haspopup="dialog"
-                   aria-label="{% translate "Culture" %}: {% if destination.country_code %}{{ destination.country_name|local_name }}{% else %}{{ destination.currency_name|local_name }}{% endif %}">
-                  <span aria-hidden="true">?</span>
-                  <span>{% translate "Culture" %}</span>
-                </a>
-              {% endif %}
             </div>
           {% endif %}
           {% include "components/converter/live_answer.html" %}
@@ -352,83 +325,11 @@
         {% if not form.by_currency %}
           {% include "components/converter/country_scene.html" with scene=destination.scene %}
         {% endif %}
+        {% include "components/culture/culture_button.html" with side="destination" href=culture_links.destination %}
       </section>
     </div>
     {% include "components/converter/live_line.html" %}
-    <div class="qa-past" data-historical-date-field>
-      {# Without scripts only the exact day is here. The slider needs them, so they open it. #}
-      <div class="qa-past__years" data-past-years hidden>
-        <svg class="qa-past__line"
-             viewBox="0 0 300 56"
-             preserveAspectRatio="none"
-             aria-hidden="true"
-             focusable="false">
-          <polyline points="" vector-effect="non-scaling-stroke" />
-          <line y1="0" y2="56" vector-effect="non-scaling-stroke" />
-        </svg>
-        <div class="qa-rates-slider">
-          <input id="past-year-slider"
-                 type="range"
-                 name="year"
-                 min="1960"
-                 max="2025"
-                 value="{{ past_start_year }}"
-                 step="1"
-                 autocomplete="off"
-                 disabled>
-          <p>
-            <label for="past-year-slider">{% translate "Year" %}</label>
-            <button type="button"
-                    data-past-step="-1"
-                    aria-label="{% translate 'One year earlier' %}">
-              <span aria-hidden="true">−</span>
-            </button>
-            <output for="past-year-slider"
-                    aria-live="off"
-                    data-past-year>{{ past_start_year }}</output>
-            <button type="button"
-                    data-past-step="1"
-                    aria-label="{% translate 'One year later' %}">
-              <span aria-hidden="true">+</span>
-            </button>
-          </p>
-        </div>
-      </div>
-      {% include "components/converter/past_year.html" %}
-      <details class="qa-past__day" data-exact-day open>
-        <summary>{% translate "Need an exact day?" %}</summary>
-        <div class="qa-field{% if form.requested_date.errors %} qa-field--error{% endif %}">
-          <label class="qa-field__label"
-                 for="{{ form.requested_date.id_for_label }}">{% translate "Which day" %}</label>
-          {{ form.requested_date }}
-          {% if form.requested_date.errors %}
-            <p class="qa-field__message qa-field__message--error"
-               id="requested_date-error">{{ form.requested_date.errors.0 }}</p>
-          {% else %}
-            <p class="qa-field__message" id="requested-date-hint">
-              {% if rates_since %}
-                {{ rates_since }}
-              {% else %}
-                {% translate "Any past day." %}
-              {% endif %}
-            </p>
-          {% endif %}
-          <div data-years-ago hidden>
-            <p class="qa-field__message"
-               id="years-ago-label">{% translate "Or today’s date in another year:" %}</p>
-            <div class="qa-result-actions"
-                 role="group"
-                 aria-labelledby="years-ago-label">
-              {% for jump in form.past_days %}
-                <button class="qa-secondary-button"
-                        type="button"
-                        value="{{ jump.day }}">{{ jump.year }}</button>
-              {% endfor %}
-            </div>
-          </div>
-        </div>
-      </details>
-    </div>
+    {% include "components/converter/past_words.html" %}
     {% if historical_currency_suggestions %}
       <div class="qa-historical-suggestions"
            aria-label="{% translate 'Historical currency suggestions' %}">
@@ -484,7 +385,7 @@
             {% translate "See what it buys there" %}
           {% endif %}
         </span>
-        <span class="qa-live-past">{% translate "Convert" %}</span>
+        <span class="qa-live-past">{% translate "Sources and sharing" %}</span>
       </button>
     </div>
     <p class="qa-scene-credits">
@@ -686,26 +587,6 @@
           </section>
           <div id="money-culture-story-slot"></div>
         {% endif %}
-        {% if result_component.historical_trend %}
-          {% with trend=result_component.historical_trend %}
-            <section class="qa-historical-trend-entry"
-                     aria-labelledby="historical-trend-entry-title">
-              <div>
-                <p class="qa-foundation-kicker">{% translate "Before that day" %}</p>
-                <h3 id="historical-trend-entry-title">{% translate "See this rate in the past" %}</h3>
-                <p>{% translate "A chart of the rate before that day." %}</p>
-              </div>
-              <a class="qa-secondary-button"
-                 href="{% url 'historical_series' %}?base={{ trend.base_currency }}&quote={{ trend.quote_currency }}&selected_date={{ trend.selected_date_iso }}&requested_date={{ trend.requested_date_iso }}&amount={{ trend.amount }}&period=1y"
-                 hx-get="{% url 'historical_series' %}?base={{ trend.base_currency }}&quote={{ trend.quote_currency }}&selected_date={{ trend.selected_date_iso }}&requested_date={{ trend.requested_date_iso }}&amount={{ trend.amount }}&period=1y"
-                 hx-target="#historical-trend-slot"
-                 hx-indicator="this"
-                 hx-swap="innerHTML"
-                 hx-sync="#historical-trend-slot:replace">{% translate "Show the chart" %}</a>
-            </section>
-            <div id="historical-trend-slot"></div>
-          {% endwith %}
-        {% endif %}
         {% if result_component.current_destination_context %}
           {% with current_context=result_component.current_destination_context %}
             <section class="qa-historical-trend-entry"
@@ -797,6 +678,7 @@
       {% endif %}
     </div>
   </form>
+  {% include "components/converter/past_history.html" %}
   {% if result_component.trip_save %}
     {% include "components/converter/trip_save.html" %}
   {% endif %}
@@ -832,7 +714,4 @@
   {% endif %}
   {% include "components/converter/picker_dialog.html" with side="source" by_currency=form.by_currency %}
   {% include "components/converter/picker_dialog.html" with side="destination" by_currency=form.by_currency %}
-  {% if result_component.currency_story or result_component and not form.by_currency %}
-    {% include "components/culture/culture_panel.html" %}
-  {% endif %}
 </section>

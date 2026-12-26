@@ -54,7 +54,7 @@ class Scale:
         return (value - self.low) / (self.high - self.low)
 
 
-def _scale(values: list[float]) -> Scale:
+def scale_of(values: list[float]) -> Scale:
     lowest, highest = min(values), max(values)
     if highest / lowest >= _LOG_FROM:
         first, last = math.floor(math.log10(lowest)), math.ceil(math.log10(highest))
@@ -110,7 +110,7 @@ def build_rate_line(
 
     values = {year: float(value) for year, value in sorted(story.line.items())}
     years = Years(min(values), max(values))
-    scale = _scale(list(values.values()))
+    scale = scale_of(list(values.values()))
     marked = [story.year] if story.view == VIEW_PLACES else [story.year, story.later]
     return tuple(_chart(story, size, values, years, scale, marked, label) for size in CHART_SIZES)
 
@@ -120,7 +120,7 @@ def spark_line(line: Mapping[int, Decimal]) -> str:
 
     values = {year: float(value) for year, value in sorted(line.items())}
     years = Years(min(values), max(values))
-    scale = _scale(list(values.values()))
+    scale = scale_of(list(values.values()))
     return " ".join(
         f"{round((year - years.first) / (years.last - years.first) * 300, 1)},"
         f"{round(54 - scale.share(value) * 52, 1)}"

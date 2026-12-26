@@ -17,6 +17,7 @@ from apps.exchange.web.contextual_explanation import (
     comparison_explanation_view,
 )
 from apps.exchange.web.converter import converter_view
+from apps.exchange.web.culture_window import culture_window_view
 from apps.exchange.web.destination import destination_mode_view
 from apps.exchange.web.enough import enough_picture_view, enough_view
 from apps.exchange.web.explanation import conversion_explanation_view
@@ -25,13 +26,18 @@ from apps.exchange.web.gateways import (
     build_historical_quote_gateway,
     build_historical_series_gateway,
     build_latest_quote_gateway,
+    build_rate_provider,
+)
+from apps.exchange.web.historical_rate import (
+    historical_file_view,
+    historical_rate_view,
+    historical_table_view,
 )
 from apps.exchange.web.history import historical_series_view
 from apps.exchange.web.how_it_works import how_it_works_view
 from apps.exchange.web.live_rate import live_rate_view
 from apps.exchange.web.money_feel import money_feel_picture_view, money_feel_view
 from apps.exchange.web.pair import currency_pair_picture_view, currency_pair_view
-from apps.exchange.web.past_year import past_year_view
 from apps.exchange.web.payment_estimate import payment_estimate_view
 from apps.exchange.web.picker import picker_options_view
 from apps.exchange.web.place_preview import place_preview_view
@@ -58,13 +64,15 @@ from apps.travel.history import record_recent_conversion
 from apps.travel.queries import is_user_favourite
 
 
-def converter(request: HttpRequest) -> HttpResponse:
+def converter(request: HttpRequest, *, historical: bool = False) -> HttpResponse:
     """Compatibility façade for the main converter endpoint and its patch seams."""
 
     return converter_view(
         request,
         latest_gateway_factory=build_latest_quote_gateway,
         historical_gateway_factory=build_historical_quote_gateway,
+        series_gateway_factory=build_historical_series_gateway,
+        historical=historical,
         record_recent_conversion_fn=record_recent_conversion,
         is_user_favourite_fn=is_user_favourite,
     )
@@ -74,8 +82,30 @@ def live_rate(request: HttpRequest) -> HttpResponse:
     return live_rate_view(request, build_gateway=build_latest_quote_gateway)
 
 
-def past_year(request: HttpRequest) -> HttpResponse:
-    return past_year_view(request)
+def culture_window(request: HttpRequest) -> HttpResponse:
+    return culture_window_view(request, build_gateway=build_latest_quote_gateway)
+
+
+def historical_rates(request: HttpRequest) -> HttpResponse:
+    """The same converter, opened at its second door."""
+
+    return converter(request, historical=True)
+
+
+def historical_rate(request: HttpRequest) -> HttpResponse:
+    return historical_rate_view(
+        request,
+        build_series=build_historical_series_gateway,
+        build_latest=build_latest_quote_gateway,
+    )
+
+
+def historical_rates_file(request: HttpRequest) -> HttpResponse:
+    return historical_file_view(request, build_series=build_historical_series_gateway)
+
+
+def historical_rates_table(request: HttpRequest) -> HttpResponse:
+    return historical_table_view(request, build_provider=build_rate_provider)
 
 
 def quick_phrase(request: HttpRequest) -> HttpResponse:
