@@ -75,7 +75,9 @@ def pictures(request: HttpRequest) -> HttpResponse:
                 continue
             # Another window onto the same kind each day, still from old to new.
             start = today * _TASTE % len(items)
-            taste = sorted((items + items)[start : start + min(_TASTE, len(items))], key=items.index)
+            taste = sorted(
+                (items + items)[start : start + min(_TASTE, len(items))], key=items.index
+            )
             groups.append((gettext(label), taste, name))
     return render(
         request,

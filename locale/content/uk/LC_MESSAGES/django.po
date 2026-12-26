@@ -5883,6 +5883,18 @@ msgstr "1661 року банк у Стокгольмі випустив перш
 msgid "Sveriges Riksbank"
 msgstr "Банк Швеції"
 
+msgid "Notes nobody trusted"
+msgstr "Гроші, яким ніхто не вірив"
+
+msgid "A yellowed paper note with old Danish print and several signatures"
+msgstr "Пожовкла паперова банкнота зі старим данським друком і кількома підписами"
+
+msgid "War took Denmark’s coins abroad, so the king put paper in their place. People had no confidence in it, its value fell, and the notes were gone by 1728."
+msgstr "Через війну данські монети пішли за кордон, і король замінив їх папером. Люди йому не довіряли, він дешевшав, і до 1728 року банкнот не стало."
+
+msgid "Danmarks Nationalbank"
+msgstr "Національний банк Данії"
+
 msgid "Paper that ruined its savers"
 msgstr "Папір, що розорив вкладників"
 
@@ -5904,6 +5916,54 @@ msgstr "Французька банкнота з орлом, сонцем і с�
 msgid "The French Revolution paid its way with paper called assignats. They failed too, and many savers were ruined."
 msgstr "Французька революція розплачувалася паперами, які звали асигнатами. Вони теж знецінилися й розорили багатьох вкладників."
 
+msgid "When Rome was a republic again"
+msgstr "Коли Рим знову був республікою"
+
+msgid "An Italian note with an eagle, two round emblems and the words Repubblica Romana"
+msgstr "Італійська банкнота з орлом, двома круглими емблемами і словами Repubblica Romana"
+
+msgid "This paper for eight paoli counts time anew: it is dated year seven of the republic. It says it is good in every department of the Roman Republic."
+msgstr "Цей папірець на вісім паоло рахує час наново: на ньому стоїть сьомий рік республіки. Напис каже, що він дійсний у всіх департаментах Римської республіки."
+
+msgid "The note itself, Smithsonian collection"
+msgstr "Сама банкнота, колекція Смітсонівського музею"
+
+msgid "A loan that people spent"
+msgstr "Позика, якою платили"
+
+msgid "A Portuguese note with two cherubs, small views of buildings and handwriting"
+msgstr "Португальська банкнота з двома ангелятами, маленькими краєвидами й рукописом"
+
+msgid "It began as a paper for a loan to the Portuguese treasury. From 1 August 1797 people could pay with it, and prices went up."
+msgstr "Спершу це був папір про позику португальській скарбниці. З 1 серпня 1797 року ним можна було платити, і ціни пішли вгору."
+
+msgid "Caixa Geral de Depósitos, in Portuguese"
+msgstr "Caixa Geral de Depósitos, португальською"
+
+msgid "After the state bank fell"
+msgstr "Після краху державного банку"
+
+msgid "A printed Norwegian note for five rigsbankdaler with a number and signatures"
+msgstr "Друкована норвезька банкнота на п’ять ріксбанкдалерів із номером і підписами"
+
+msgid "War had emptied the treasury. On 5 January 1813 a new bank opened for Denmark and Norway, and the money lost much of its value at the same moment."
+msgstr "Війна спустошила скарбницю. 5 січня 1813 року для Данії й Норвегії відкрили новий банк, і тієї ж миті гроші різко здешевіли."
+
+msgid "Norges Bank"
+msgstr "Банк Норвегії"
+
+msgid "A four-dollar banknote"
+msgstr "Банкнота на чотири долари"
+
+msgid "A Canadian note with a queen’s portrait, a standing woman and a large number four"
+msgstr "Канадська банкнота з портретом королеви, фігурою жінки й великою цифрою чотири"
+
+msgid "Canada once had notes for four dollars. In the 1890s the government still issued them, and private banks could print nothing below five."
+msgstr "Колись у Канаді були банкноти на чотири долари. У 1890-х їх ще випускав уряд, а приватним банкам не можна було друкувати нічого меншого за п’ять."
+
+msgid "Statistics Canada, yearbook of 1892"
+msgstr "Статистична служба Канади, щорічник 1892 року"
+
 msgid "One note, five languages"
 msgstr "Одна банкнота, п’ять мов"
 
@@ -5915,6 +5975,51 @@ msgstr "Османський банк надрукував цю банкноту
 
 msgid "SALT archive, Istanbul"
 msgstr "Архів SALT, Стамбул"
+
+msgid "Paper for old Siam"
+msgstr "Папір для давнього Сіаму"
+
+msgid "Seven old Thai notes in different colours with ornate borders"
+msgstr "Сім старих тайських банкнот різного кольору з пишними рамками"
+
+msgid "Siam once ordered paper money from Germany and never used it. These notes did work: people could get them from 23 September 1902."
+msgstr "Колись Сіам уже замовив паперові гроші в Німеччині, але так і не пустив їх в обіг. Із цими вийшло: вони діяли з 23 вересня 1902 року."
+
+msgid "Bank of Thailand"
+msgstr "Банк Таїланду"
+
+msgid "Banknotes cut in half for the post"
+msgstr "Банкноти, розрізані для пошти"
+
+msgid "A plain Indian note for ten rupees with the value in several scripts"
+msgstr "Проста індійська банкнота на десять рупій із сумою кількома письмами"
+
+msgid "People in India sent money by post in two halves. When the first half arrived safely, the second one followed."
+msgstr "В Індії гроші слали поштою двома половинками. Коли перша доходила, відправляли другу."
+
+msgid "Reserve Bank of India"
+msgstr "Резервний банк Індії"
+
+msgid "Ready six days after war broke out"
+msgstr "Готова на шостий день війни"
+
+msgid "A brown and green Swiss five franc note with a bearded man in a round frame"
+msgstr "Коричнево-зелена швейцарська банкнота на п’ять франків із бородатим чоловіком у круглій рамці"
+
+msgid "Switzerland feared for its silver coins, so it had a paper five francs in reserve. The note came out on 3 August 1914, six days after the first declaration of war."
+msgstr "Швейцарія боялася за свої срібні монети й мала про запас паперові п’ять франків. Банкнота вийшла 3 серпня 1914 року, через шість днів після першого оголошення війни."
+
+msgid "Swiss National Museum"
+msgstr "Національний музей Швейцарії"
+
+msgid "A one-rupee note because of a war"
+msgstr "Одна рупія через війну"
+
+msgid "A small Indian one rupee note with a coin showing King George V"
+msgstr "Маленька індійська банкнота на одну рупію із зображенням монети короля Георга V"
+
+msgid "The First World War made India print small notes. One rupee came out on 30 November 1917, and the notes were dropped in 1926 because of their cost."
+msgstr "Перша світова війна змусила Індію друкувати дрібні банкноти. Одна рупія вийшла 30 листопада 1917 року, а 1926-го такі банкноти скасували через їхню ціну."
 
 msgid "The first note with the trident"
 msgstr "Перша банкнота з тризубом"
@@ -5964,6 +6069,39 @@ msgstr "Після війни угорський пенге втратив бі�
 msgid "Magyar Nemzeti Bank"
 msgstr "Національний банк Угорщини"
 
+msgid "Money announced on the radio"
+msgstr "Гроші, оголошені по радіо"
+
+msgid "A blue Indonesian one rupiah note with a man in a black cap and a volcano"
+msgstr "Синя індонезійська банкнота в одну рупію: чоловік у чорній шапці й вулкан"
+
+msgid "Indonesia had declared independence but still paid with foreign money. On 29 October 1946 the vice president announced its own on the radio. It was valid the next day."
+msgstr "Індонезія проголосила незалежність, але платила чужими грошима. 29 жовтня 1946 року віцепрезидент оголосив по радіо про власні. Вони діяли вже наступного дня."
+
+msgid "Bank Indonesia, in Indonesian"
+msgstr "Банк Індонезії, індонезійською"
+
+msgid "The year tulips cost a fortune"
+msgstr "Рік, коли тюльпани коштували статки"
+
+msgid "A painting of a sailing cart with the goddess of flowers on top and people walking behind it"
+msgstr "Картина: віз під вітрилом, на ньому богиня квітів, а позаду йдуть люди"
+
+msgid "Dutch people bought and sold tulip bulbs at wild prices until the market broke in 1637. This painting laughs at them: the goddess of flowers rides in a wagon of fools."
+msgstr "Нідерландці перепродували цибулини тюльпанів за шалені гроші, доки 1637 року ринок не обвалився. Картина з них сміється: богиня квітів їде у возі дурнів."
+
+msgid "The bank that stopped paying gold"
+msgstr "Банк, що перестав видавати золото"
+
+msgid "A cartoon of a giant man full of gold coins standing over the Bank of England and spitting out notes"
+msgstr "Карикатура: велетень, повний золотих монет, стоїть над Банком Англії й сипле банкнотами"
+
+msgid "A French attack in 1797 started a panic, and banks had to stop giving gold for notes. The cartoonist drew the prime minister turning gold into paper."
+msgstr "1797 року напад французів викликав паніку, і банкам заборонили міняти банкноти на золото. Карикатурист показав, як прем’єр перетворює золото на папір."
+
+msgid "Bank of England"
+msgstr "Банк Англії"
+
 msgid "A wall of money in a Berlin bank"
 msgstr "Стіна з грошей у берлінському банку"
 
@@ -5976,8 +6114,8 @@ msgstr "1923 року в Німеччині платню часто давали
 msgid "Building blocks made of money"
 msgstr "Кубики з грошей"
 
-msgid "A girl and a boy build a tower from bundles of banknotes"
-msgstr "Дівчинка і хлопчик будують вежу з пачок банкнот"
+msgid "One child stacks bundles of banknotes into a tower, another sits beside it"
+msgstr "Одна дитина складає вежу з пачок банкнот, друга сидить поруч"
 
 msgid "By December 1923 the old mark was worth so little that children played with it. The Rentenmark had taken its place a month before."
 msgstr "У грудні 1923 року стара марка коштувала так мало, що нею бавилися діти. За місяць до того її замінила рентна марка."
@@ -5994,6 +6132,27 @@ msgstr "Підпис 1923 року пояснює: банкноти в одну 
 msgid "German Federal Archives"
 msgstr "Федеральний архів Німеччини"
 
+msgid "The week Wall Street fell"
+msgstr "Тиждень, коли впала Волл-стрит"
+
+msgid "A crowd of people and cars fills the street by the New York Stock Exchange"
+msgstr "Натовп і автомобілі заповнили вулицю біля Нью-Йоркської біржі"
+
+msgid "On Monday 28 October 1929 New York shares lost almost 13 percent, and on Tuesday 12 more. People stood outside the exchange and waited."
+msgstr "У понеділок 28 жовтня 1929 року акції в Нью-Йорку впали майже на 13 відсотків, а у вівторок ще на 12. Люди стояли біля біржі й чекали."
+
+msgid "Federal Reserve History"
+msgstr "Історія Федеральної резервної системи"
+
+msgid "Everybody wants the money back"
+msgstr "Усі хочуть свої гроші назад"
+
+msgid "A dense crowd on the corner in front of the American Union Bank in New York"
+msgstr "Щільний натовп на розі біля American Union Bank у Нью-Йорку"
+
+msgid "When one bank failed, people hurried to empty the next. The fear went from town to town and closed hundreds of American banks."
+msgstr "Щойно падав один банк, люди бігли забирати гроші з іншого. Страх ішов від міста до міста й закрив сотні американських банків."
+
 msgid "The hotel where money was planned"
 msgstr "Готель, де планували гроші"
 
@@ -6003,8 +6162,29 @@ msgstr "Довгий білий готель із червоними дахам�
 msgid "In July 1944 delegates from 44 nations met in this mountain hotel. They agreed to create the International Monetary Fund and the World Bank."
 msgstr "У липні 1944 року в цьому гірському готелі зібралися делегати 44 країн. Вони домовилися створити Міжнародний валютний фонд і Світовий банк."
 
-msgid "Federal Reserve History"
-msgstr "Історія Федеральної резервної системи"
+msgid "The day the shilling went away"
+msgstr "День, коли зник шилінг"
+
+msgid "A blue folder with five new British coins and the words Decimal Day"
+msgstr "Синя папка з п’ятьма новими британськими монетами і словами Decimal Day"
+
+msgid "A British pound had 240 pence in twenty shillings. On 15 February 1971 it became 100 new pence, after years of preparation."
+msgstr "Британський фунт мав 240 пенсів, або двадцять шилінгів. 15 лютого 1971 року він став дорівнювати 100 новим пенсам, і до цього дня готувалися роками."
+
+msgid "Royal Mint Museum"
+msgstr "Музей Королівського монетного двору"
+
+msgid "New money for 308 million people"
+msgstr "Нові гроші для 308 мільйонів людей"
+
+msgid "A clear plastic pouch of new euro coins from France"
+msgstr "Прозорий пакетик нових євромонет із Франції"
+
+msgid "On 1 January 2002 twelve countries changed their money on the same day. The new notes laid end to end would reach the moon and back two and a half times."
+msgstr "1 січня 2002 року дванадцять країн змінили гроші того самого дня. Якби викласти нові банкноти в ряд, вони сягнули б Місяця й назад два з половиною рази."
+
+msgid "European Central Bank"
+msgstr "Європейський центральний банк"
 
 msgid "Money you needed a cart for"
 msgstr "Гроші, для яких потрібен віз"

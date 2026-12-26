@@ -203,7 +203,9 @@ def test_every_listed_page_opens_and_names_the_same_address(public, monkeypatch)
     paths = [path for path in paths if not path.startswith("/uk/")]
     assert sorted(twins) == sorted("/uk" + path for path in paths)
     assert {"/convert/eur/jpy/", "/country/JP/", "/city/JP/tokyo/", "/explore/"} <= set(paths)
-    named = [path for path in paths if re.match(r"/(convert|country|city|currency)/", path)]
+    named = [
+        path for path in paths if re.match(r"/(convert|country|city|currency|pictures)/.", path)
+    ]
     assert len(paths) - len(named) == len(OPEN_PAGES)
 
     def check(path):
