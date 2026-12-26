@@ -811,6 +811,35 @@ The past was a radio button called "Historical date" under the two sums. A perso
 - A dissolve of the whole page between today and then (View Transitions). The page takes no taps while it runs, so a quick second tap was lost, and the photographs already fade by themselves.
 - Dark glass, gradients and glow. They would look like any other product and not like money.
 
+## ADR-052 — The converter can also be asked by currency alone
+
+**Status:** active; amends ADR-049 and ADR-051
+
+A person who thinks "euros to forints" had to choose countries, and only money of the countries with a guide was on offer: 25 currencies. For a plain rate that is a detour, and for a forint there was no way at all.
+
+**Decision:** a quiet pair of words, **Countries** and **Currencies**, stands beside the two doors of the converter. It is the same form, the same address and the same answer; only what stands on the two plates changes.
+
+- **By currency** a plate carries the name of the money, its sum, its code and its engraved mark. There are no photographs, because they would say something about a country that nobody chose.
+- Under the rate stands a table of eight round sums. They grow with small money, so one yen is never worth "0.01".
+- A link, **What this buys in Japan**, opens the countries with the same sum and shows the prices. It appears only when we have a guide. The green button gives way to a quiet **Fees and details**, because the answer is already there.
+- **In the past** works the same way: the slider for money with yearly rates, an exact day for the rest.
+- The way back finds the countries a person came from.
+
+**New people see the countries.** The prices behind a sum are what sets this product apart, and a list of currencies is what everybody else has. A person who chose by currency finds it that way next time: the `last-pair` cookie remembers it. `recent-money` keeps the last six currencies for the top of the list. Neither holds a sum.
+
+**The list has 152 currencies:** the 25 with a guide and 127 more, in `apps/countries/data/currency_list.json`. A country that uses the money finds it too: "Hungary" brings the forint. Money without a guide is offered only where a rate is the whole answer. Plan, Compare, Shopping, the price check and the account still list only money we have prices for (`Currency.objects.with_guide()`).
+
+**A rate nobody gets says so.** For twelve currencies the published rate is an official one, and people on the spot meet a clearly different one. The page says this beside the rate. `docs/INTEGRATIONS_AI_MEDIA.md` has the list and the findings.
+
+**A phrase understands the new money** in both languages, in any Ukrainian form: "100 євро в аргентинських песо". A word that already had a meaning keeps it, so "pesos" are still Mexican. "Rubles" alone are not understood, because most people mean the Russian ones, which are not in the list.
+
+**Rejected:**
+
+- A page of its own for the plain converter. The sum would be typed twice, and the prices would be one more page away.
+- Opening with currencies for everybody. It would make the first screen the same as any other converter.
+- Putting currencies without a country into the list of countries. One search would answer two questions, and "Hungary" would promise a guide.
+- Crypto, metals and units of account. Nobody pays for a coffee with them.
+
 ## Adding/changing a decision
 
 Create or update an ADR when a change affects a durable project-wide choice.

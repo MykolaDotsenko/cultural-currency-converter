@@ -19,7 +19,11 @@ from apps.countries.scene_presentation import (
     country_scene_component,
     landmarks_of_the_day,
 )
-from apps.countries.theme_profiles import country_theme_key, country_theme_profile
+from apps.countries.theme_profiles import (
+    country_theme_key,
+    country_theme_profile,
+    currency_theme_key,
+)
 from apps.culture.currency_stories import CurrencyStories, currency_stories
 from apps.culture.daily_riddle import riddle_of
 from apps.culture.daily_riddle_presentation import riddle_question
@@ -77,7 +81,7 @@ def _selection_context(form: CurrentConversionForm, side: str) -> dict[str, str]
         "country_name": country.name if country else _("Any country"),
         "currency_code": currency.code if currency else currency_code,
         "currency_name": currency.name if currency else _("Choose currency"),
-        "theme": country_theme_key(country.iso2) if country else "",
+        "theme": country_theme_key(country.iso2) if country else currency_theme_key(currency_code),
         "scene": country_scene_component(country.iso2) if country else None,
         "atmosphere": local_text(theme_profile.atmosphere) if theme_profile else "",
         "editorial_cue": (

@@ -15,6 +15,7 @@ from django.views.decorators.http import require_http_methods
 
 from apps.common.country_text import place_label
 from apps.common.number_text import plain_amount
+from apps.countries.currency_list import currency_of_place
 from apps.countries.models import City, Country, CountryCurrency, Currency
 from apps.countries.scene_presentation import landmarks_of_the_day, place_scene_component
 from apps.countries.theme_profiles import country_theme_key
@@ -36,6 +37,7 @@ from apps.exchange.ask_ai import build_question_sorter, sort_question
 from apps.exchange.ask_answers import (
     HOLIDAY_WINDOW_DAYS,
     Answer,
+    Link,
     Place,
     ask_url,
     build_answer,
@@ -60,6 +62,7 @@ from apps.exchange.city_prices import (
 )
 from apps.exchange.forms import AskForm
 from apps.exchange.price_check import ITEMS_BY_KEY
+from apps.exchange.web.by_currency import money_alone_url
 from apps.exchange.web.city_rates import rates_from_home
 from apps.exchange.web.usual_day import starting_home
 
@@ -278,6 +281,21 @@ def _gap(
         prices=place_prices(city, as_of=world.as_of) if city else {},
         onward=onward,
         worth=worth,
+        rate=_rate_link(asked, home=starting_home(request, world.cities), world=world),
+    )
+
+
+def _rate_link(asked: Asked, *, home: str, world: _World) -> Link | None:
+    """Without a guide to a country, the rate of its money is still something we know."""
+
+    money = currency_of_place().get(shown_name(asked.named))
+    city = world.at(home)
+    source = asked.currency or (city.currency.code if city else "")
+    if not money or not source or source == money:
+        return None
+    return Link(
+        _("See the rate: %(base)s to %(quote)s") % {"base": source, "quote": money},
+        money_alone_url(source, money, asked.amount if asked.currency else None),
     )
 
 

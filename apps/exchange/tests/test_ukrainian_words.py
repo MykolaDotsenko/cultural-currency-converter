@@ -106,7 +106,7 @@ def test_every_place_and_currency_is_understood_in_the_forms_we_print(seeded):
                 read = _read(f"Яка валюта: {form}?").place
                 if read != token and read.partition(":")[0] != token:
                     missed.append((form, in_english(form)))
-        for currency in Currency.objects.filter(is_active=True):
+        for currency in Currency.objects.with_guide():
             name = local_name(currency.name)
             code = _read(f"5 {name}").currency
             if code != currency.code:

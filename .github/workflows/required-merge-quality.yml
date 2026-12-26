@@ -187,7 +187,7 @@ jobs:
           python manage.py check --database default
           python manage.py makemigrations --check --dry-run
           python manage.py migrate --noinput
-          pytest -q
+          sh scripts/ci_tests_in_parts.sh
 
       - name: PostgreSQL backup and restore recovery drill
         env:

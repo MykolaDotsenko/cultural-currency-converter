@@ -15,7 +15,7 @@ from decimal import Context, Decimal
 from django.core.cache import cache
 from django.db import transaction
 
-from apps.countries.models import CountryCurrency
+from apps.countries.models import Currency
 from apps.exchange.cache import deserialize_quote, serialize_quote
 from apps.exchange.domain import (
     DEFAULT_SOURCE_POLICY,
@@ -25,7 +25,7 @@ from apps.exchange.domain import (
     RateQuote,
 )
 from apps.exchange.models import LastRate
-from apps.exchange.providers.base import FxProvider, FxProviderError
+from apps.exchange.providers.base import FxProvider, FxProviderError, FxProviderUnsupportedPair
 
 logger = logging.getLogger("cultural_currency.exchange")
 
@@ -141,11 +141,9 @@ class LastRateStore:
 
         try:
             with transaction.atomic():
-                codes = set(
-                    CountryCurrency.objects.current()
-                    .primary()
-                    .values_list("currency__code", flat=True)
-                ) - {TABLE_BASE}
+                active = Currency.objects.filter(is_active=True)
+                codes = set(active.values_list("code", flat=True)) - {TABLE_BASE}
+                with_guide = codes & set(active.with_guide().values_list("code", flat=True))
                 recent = set(
                     LastRate.objects.filter(
                         base=TABLE_BASE,
@@ -158,13 +156,19 @@ class LastRateStore:
             return 0
         if not codes - recent:
             return 0
-        try:
-            table = provider.latest_quotes(TABLE_BASE, sorted(codes), DEFAULT_SOURCE_POLICY)
-        except FxProviderError:
-            # The provider has already logged why. People still get the rate of their own pair.
-            return 0
-        self.keep(table.values())
-        return len(table)
+        # The service refuses the whole question when it no longer knows one of the currencies. Then
+        # the money of the countries with a guide is asked for alone.
+        for asked in (codes, with_guide):
+            try:
+                table = provider.latest_quotes(TABLE_BASE, sorted(asked), DEFAULT_SOURCE_POLICY)
+            except FxProviderUnsupportedPair:
+                continue
+            except FxProviderError:
+                # The provider has already logged why. People still get the rate of their own pair.
+                return 0
+            self.keep(table.values())
+            return len(table)
+        return 0
 
 
 def _joined(base: str, quote: str, rate: Decimal, legs: tuple[RateQuote, ...]) -> RateQuote:

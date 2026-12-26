@@ -11,6 +11,7 @@ from django.db import DatabaseError, connection
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
+from apps.countries.currency_list import new_currencies
 from apps.countries.models import Currency
 from apps.culture import currency_story_seed
 from apps.culture.currency_stories import (
@@ -61,9 +62,12 @@ def test_every_story_can_be_read_in_half_a_minute():
 
 @pytest.mark.django_db
 def test_gaps_are_exactly_the_ones_we_know(stories):
-    codes = Currency.objects.values_list("code", flat=True)
+    # Money without a guide has a rate and no story, and no page promises one.
+    codes = set(Currency.objects.values_list("code", flat=True)) - {
+        currency.code for currency in new_currencies()
+    }
 
-    assert set(codes) == set(SPOKEN_NAMES) | WITHOUT_STORIES
+    assert codes == set(SPOKEN_NAMES) | WITHOUT_STORIES
     assert story_gaps(codes) == KNOWN_GAPS | dict.fromkeys(WITHOUT_STORIES, tuple(StoryPart))
 
 

@@ -32,7 +32,9 @@ def test_saved_state_page_is_anonymous_browser_local_shell(client):
 
 @override_settings(VITE_DEV_SERVER_ENABLED=True)
 def test_saved_opens_even_when_the_database_does_not_answer(client):
-    with patch("apps.travel.views.Currency.objects.filter", side_effect=OperationalError("down")):
+    with patch(
+        "apps.travel.views.Currency.objects.with_guide", side_effect=OperationalError("down")
+    ):
         response = client.get(reverse("saved_state"))
 
     assert response.status_code == 200

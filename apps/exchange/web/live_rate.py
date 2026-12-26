@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from decimal import Context, Decimal
 
@@ -31,9 +31,15 @@ from apps.exchange.domain import (
     convert_amount,
     same_currency_quote,
 )
-from apps.exchange.forms import parse_amount_text
+from apps.exchange.forms import BY_CURRENCY, parse_amount_text
 from apps.exchange.providers.base import FxProviderError
 from apps.exchange.services import quote_conversion
+from apps.exchange.web.by_currency import (
+    MoneyAlone,
+    money_alone,
+    official_rate_caution,
+    remember_money,
+)
 
 logger = logging.getLogger("cultural_currency.exchange")
 
@@ -56,6 +62,10 @@ class LiveRate:
     back_line: str = ""
     date_line: str = ""
     note: str = ""
+    # Why a figure that is right may still not be the one a person gets.
+    caution: str = ""
+    # Only when currencies were chosen without countries.
+    alone: MoneyAlone = field(default_factory=MoneyAlone)
     ask_newest: bool = False
 
     @property
@@ -82,7 +92,7 @@ def rate_line(base: str, quote: str, rate: Decimal) -> str:
     unit = _readable_unit(rate)
     # Five digits are more than anybody pays by; the full rate stands with the full answer.
     worth = (rate * unit).normalize(Context(prec=5)) if rate * unit < 10_000 else rate * unit
-    return f"{group_thousands(format(unit, 'f'))} {base} = {shorten_rate(worth)} {quote}"
+    return f"{group_thousands(format(unit, 'f'))} {base} = {group_thousands(shorten_rate(worth))} {quote}"
 
 
 def _of_quote(quote: RateQuote) -> LiveRate:
@@ -95,6 +105,7 @@ def _of_quote(quote: RateQuote) -> LiveRate:
         back_line=rate_line(there, base, 1 / quote.rate),
         date_line=_("Rate of %(day)s")
         % {"day": date_format(quote.effective_date, "SHORT_DATE_FORMAT")},
+        caution=official_rate_caution(base, there),
     )
 
 
@@ -108,12 +119,26 @@ def _with_answer(live: LiveRate, amount: Decimal, output: Decimal, quote: RateQu
     )
 
 
-def live_result(result: ConversionResult) -> LiveRate:
+def live_result(
+    result: ConversionResult, there: Currency | None, *, places: str | None = None
+) -> LiveRate:
     """The same words for an answer that is already worked out in full."""
 
-    return _with_answer(
+    live = _with_answer(
         _of_quote(result.quote), result.input_amount, result.output_amount, result.quote
     )
+    return _without_places(live, result.quote, there, places)
+
+
+def _without_places(
+    live: LiveRate, quote: RateQuote, there: Currency | None, places: str | None
+) -> LiveRate:
+    """The table and the way to the prices, when the plates hold money without a country."""
+
+    if places is None or there is None:
+        return live
+    unit = _readable_unit(quote.rate)
+    return replace(live, alone=money_alone(quote, there, unit=unit, places=places))
 
 
 def _live(quote: RateQuote, amount_text: str, base: Currency, there: Currency) -> LiveRate:
@@ -143,24 +168,24 @@ def kept_rate(
     build_gateway: Callable[[], LatestQuoteGateway],
     now: datetime | None = None,
     ask: bool = True,
+    places: str | None = None,
 ) -> LiveRate:
     """The answer from what is kept here. It never asks the provider.
 
     ``ask`` lets the page look for a newer one by itself. A page that has just failed to get it
-    does not try again behind the message about that.
+    does not try again behind the message about that. ``places`` is None when countries are chosen.
     """
 
     if base is None or there is None:
         return LiveRate()
     current_time = now or datetime.now(UTC)
     if base.code == there.code:
-        return _live(
-            same_currency_quote(base.code, fetched_at=current_time), amount_text, base, there
-        )
+        same = same_currency_quote(base.code, fetched_at=current_time)
+        return _without_places(_live(same, amount_text, base, there), same, there, places)
     kept = build_gateway().stored(base.code, there.code, DEFAULT_SOURCE_POLICY, now=current_time)
     if kept is None:
         return LiveRate(code=there.code, ask_newest=ask)
-    live = _live(kept, amount_text, base, there)
+    live = _without_places(_live(kept, amount_text, base, there), kept, there, places)
     return live if _is_fresh(kept, current_time) else replace(live, ask_newest=ask)
 
 
@@ -174,21 +199,25 @@ def read_last_pair(request: HttpRequest) -> dict[str, str]:
 
 
 def remember_pair(request: HttpRequest, response: HttpResponse, chosen: Mapping[str, str]) -> None:
-    """So that the next visit opens with the two places the person last asked about."""
+    """So that the next visit opens with the two places the person last asked about.
+
+    Two currencies without a country say as well that this person chooses by currency.
+    """
 
     pair = "-".join(str(chosen.get(name) or "")[:3] for name in _PAIR_FIELDS)
     # Nobody has chosen anything yet: the page has only asked for the rate it opened with.
     unchosen = _OPENING_PAIR if LAST_PAIR_COOKIE not in request.COOKIES else ""
     if pair in {request.COOKIES.get(LAST_PAIR_COOKIE), unchosen}:
         return
-    response.set_cookie(
-        LAST_PAIR_COOKIE,
-        pair,
-        max_age=_ONE_YEAR,
-        httponly=True,
-        samesite="Lax",
-        secure=settings.SESSION_COOKIE_SECURE,
-    )
+    cookie = {
+        "max_age": _ONE_YEAR,
+        "httponly": True,
+        "samesite": "Lax",
+        "secure": settings.SESSION_COOKIE_SECURE,
+    }
+    response.set_cookie(LAST_PAIR_COOKIE, pair, **cookie)
+    money = (str(chosen.get(f"{side}_currency") or "") for side in ("source", "destination"))
+    remember_money(request, response, *money, **cookie)
 
 
 def new_marks(request: HttpRequest, source: str, destination: str) -> dict[str, str]:
@@ -233,6 +262,9 @@ def live_rate_view(
                 gateway=build_gateway(),
             ).quote
             live = _live(quote, str(request.GET.get("amount") or "")[:64], base, there)
+            if request.GET.get("choose") == BY_CURRENCY:
+                places = str(request.GET.get("places") or "")[:5]
+                live = _without_places(live, quote, there, places)
         except (FxProviderError, FxDomainError) as exc:
             logger.warning(
                 "live_rate_unavailable",

@@ -38,7 +38,7 @@ from apps.exchange.domain import (
 )
 from apps.exchange.everyday_value import build_everyday_rows
 from apps.exchange.fee_profiles import fee_profiles_for_pair
-from apps.exchange.forms import RATE_MODE_HISTORICAL, CurrentConversionForm
+from apps.exchange.forms import BY_CURRENCY, RATE_MODE_HISTORICAL, CurrentConversionForm
 from apps.exchange.pair_page import round_sum
 from apps.exchange.presentation import build_converter_context
 from apps.exchange.providers.base import (
@@ -46,6 +46,11 @@ from apps.exchange.providers.base import (
     FxProviderInvalidPayload,
     FxProviderUnavailable,
     FxProviderUnsupportedPair,
+)
+from apps.exchange.web.by_currency import (
+    country_for_currency,
+    with_countries,
+    without_countries,
 )
 from apps.exchange.web.common import is_history_restore, is_htmx
 from apps.exchange.web.enough import result_enough
@@ -71,19 +76,10 @@ from apps.travel.home import build_returning_trip_home
 logger = logging.getLogger("cultural_currency.exchange")
 
 
-def country_for_currency(currency_code: str, *, preferred: str = "") -> str:
-    links = CountryCurrency.objects.current().filter(currency__code=currency_code).primary()
-    if preferred:
-        preferred_match = (
-            links.filter(country__iso2=preferred).values_list("country__iso2", flat=True).first()
-        )
-        if preferred_match:
-            return preferred_match
-    return links.values_list("country__iso2", flat=True).first() or ""
-
-
 def _loaded_pair_initial(query) -> dict[str, str]:
     initial = _default_initial()
+    if choose := str(query.get("choose") or "")[:8]:
+        initial["choose"] = choose
 
     for side in ("source", "destination"):
         currency_code = str(query.get(f"{side}_currency") or "").upper().strip()
@@ -164,6 +160,8 @@ def _canonical_conversion_url(form: CurrentConversionForm) -> str:
     destination_city_slug = str(cleaned.get("destination_city_slug") or "")
     if destination_city_slug:
         params["destination_city_slug"] = destination_city_slug
+    if cleaned.get("choose"):
+        params["choose"] = cleaned["choose"]
     if cleaned.get("rate_mode") == RATE_MODE_HISTORICAL:
         params["rate_mode"] = RATE_MODE_HISTORICAL
         params["requested_date"] = cleaned["requested_date"].isoformat()
@@ -330,10 +328,14 @@ def converter_view(
     convert_requested = False
     load_pair_requested = False
     conversion_active = False
+    switching = False
     data = request.POST
 
     if request.method == "POST":
-        swapping = request.POST.get("action") == "swap"
+        action = request.POST.get("action")
+        swapping = action == "swap"
+        # Another way to choose asks nothing new, so only an open answer for a day comes along.
+        switching = action in {"by-country", "by-currency"}
         using_historical_currency = bool(request.POST.get("historical_currency_action"))
         conversion_active = request.POST.get("conversion_active") == "1"
         if using_historical_currency:
@@ -342,9 +344,17 @@ def converter_view(
             )
         elif swapping:
             data = _swap_payload(request)
+        elif action in {"by-country", "what-it-buys"}:
+            data = with_countries(request.POST)
+        elif action == "by-currency":
+            data = without_countries(request.POST)
         data = _in_present_money(data)
         form = CurrentConversionForm(data)
-        convert_requested = using_historical_currency or not swapping or conversion_active
+        if switching:
+            conversion_active = conversion_active and form.historical_mode
+        convert_requested = (
+            using_historical_currency or not (swapping or switching) or conversion_active
+        )
     else:
         convert_requested = request.GET.get("convert") == "1"
         load_pair_requested = request.GET.get("load") == "1"
@@ -364,11 +374,14 @@ def converter_view(
                         extra={"error_code": exc.__class__.__name__},
                     )
             last_pair = read_last_pair(request)
-            form = CurrentConversionForm(
-                initial=_loaded_pair_initial(last_pair)
+            initial = (
+                _loaded_pair_initial(last_pair)
                 if last_pair
                 else _default_initial(preferred_source_currency=preferred_source_currency)
             )
+            if request.GET.get("choose") == BY_CURRENCY:
+                initial["choose"] = BY_CURRENCY
+            form = CurrentConversionForm(initial=initial)
 
     if form.past_year:
         # The slider answers beside the sum, so the page only keeps the year (ADR-050).
@@ -629,8 +642,11 @@ def converter_view(
     )
     context["everyday_has_source"] = any(row.source for row in context["everyday_rows"])
     context["usual_day"] = usual_day
+    # Where the money without a country came from. None while countries are chosen.
+    places = str(form["places"].value() or "") if form.by_currency else None
     if result is not None:
-        context["live"] = live_result(result)
+        there = form.currency_for_code(result.quote.quote_currency)
+        context["live"] = live_result(result, there, places=places)
     elif form.historical_mode:
         context["live"] = LiveRate()
     else:
@@ -641,6 +657,7 @@ def converter_view(
             form.currency_for_code(str(form["destination_currency"].value() or "")),
             build_gateway=latest_gateway_factory,
             ask=not convert_requested,
+            places=places,
         )
     context["amount_size"] = sum_size(str(form["amount"].value() or ""))
     if form.historical_mode:
@@ -743,6 +760,9 @@ def converter_view(
     response = render(request, template, context, status=response_status)
     patch_vary_headers(response, ["HX-Request", "HX-History-Restore-Request"])
 
+    if fragment and switching and result is None:
+        # The address still named the last answer, which had been asked for in the other way.
+        response["HX-Replace-Url"] = reverse("converter")
     if fragment and result is not None:
         response["HX-Push-Url"] = _canonical_conversion_url(form)
     turned_round = request.method == "POST" and not convert_requested

@@ -425,3 +425,13 @@ def country_theme_key(country_code: str) -> str:
 
     checksum = sum((index + 1) * ord(character) for index, character in enumerate(code))
     return _ATLAS_FALLBACK_THEME_KEYS[checksum % len(_ATLAS_FALLBACK_THEME_KEYS)]
+
+
+def currency_theme_key(currency_code: str) -> str:
+    """The ink of money without a country: its home country's, when it has a profile here.
+
+    The first two letters of a currency code name the country, as in JPY and Japan. Money shared by
+    several countries, such as the euro, gets one of the generic inks.
+    """
+
+    return country_theme_key(currency_code.strip()[:2])

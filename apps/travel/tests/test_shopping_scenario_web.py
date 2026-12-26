@@ -32,7 +32,9 @@ def shopping_save_reference_data(db):
     us = Country.objects.create(iso2="US", iso3="USA", name="United States")
     usd = Currency.objects.create(code="USD", name="US dollar", symbol="$", minor_units=2)
     eur = Currency.objects.create(code="EUR", name="Euro", symbol="€", minor_units=2)
+    de = Country.objects.create(iso2="DE", iso3="DEU", name="Germany")
     CountryCurrency.objects.create(country=us, currency=usd, is_primary=True, source="test")
+    CountryCurrency.objects.create(country=de, currency=eur, is_primary=True, source="test")
     return us, usd, eur
 
 

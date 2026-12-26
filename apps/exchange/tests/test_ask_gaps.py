@@ -25,20 +25,31 @@ def _answered(client, question: str):
 
 
 @pytest.mark.parametrize(
-    ("question", "title"),
+    ("question", "title", "rate"),
     [
-        ("How much is a coffee in Vienna?", "Austria is not in our list yet."),
-        ("Is 700 euros enough for a week in Montenegro?", "Montenegro is not in our list yet."),
-        ("Santorini", "Greece is not in our list yet."),
-        ("How many forints for 90 euros?", "Hungary is not in our list yet."),
+        ("How much is a coffee in Vienna?", "Austria is not in our list yet.", ""),
+        ("Is 700 euros enough for a week in Montenegro?", "Montenegro is not in our list yet.", ""),
+        ("Santorini", "Greece is not in our list yet.", ""),
+        (
+            "How many forints for 90 euros?",
+            "Hungary is not in our list yet.",
+            "/?convert=1&amount=90&source_currency=EUR&destination_currency=HUF&choose=currency",
+        ),
     ],
 )
-def test_a_country_we_do_not_have_is_named_and_never_replaced(client, world, question, title):  # noqa: F811
+def test_a_country_we_do_not_have_is_named_and_never_replaced(
+    client,
+    world,  # noqa: F811
+    question,
+    title,
+    rate,
+):
     _, page = _answered(client, question)
     gap = page.context["gap"]
 
     assert gap.title == title
-    assert gap.link is None and gap.rows == ()
+    # Money that both places share needs no rate.
+    assert (gap.link.url if gap.link else "") == rate and gap.rows == ()
     assert "answer" not in page.context
 
 

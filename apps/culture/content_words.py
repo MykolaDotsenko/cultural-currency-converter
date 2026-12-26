@@ -10,6 +10,7 @@ from collections.abc import Iterator
 
 from apps.common.country_text import IN_PLACE, OF_PLACE
 from apps.countries.backdrops import COUNTRY_BACKDROPS
+from apps.countries.currency_list import new_currencies
 from apps.countries.gallery import COUNTRY_GALLERIES, TOPIC_LABELS
 from apps.countries.models import City, Country, Currency
 from apps.countries.theme_profiles import COUNTRY_THEME_PROFILES
@@ -53,8 +54,12 @@ def _names() -> Iterator[tuple[str, str]]:
         *SPOKEN_NAMES.values(),
         *(era.name for country in RATE_COUNTRIES.values() for era in country.eras),
     }
-    for name in sorted(money):
+    # The converter alone names this money, and never inside a sentence.
+    listed = {currency.name for currency in new_currencies()}
+    for name in sorted(money - listed):
         yield from (("", name), (OF_PLACE, name))
+    for name in sorted(listed):
+        yield "", name
     for areas in Country.objects.filter(is_active=True).values_list("region", "subregion"):
         yield from (("", area) for area in areas)
 

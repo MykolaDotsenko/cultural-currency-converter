@@ -16,7 +16,7 @@ class Command(BaseCommand):
         parser.add_argument("--strict", action="store_true", help="Fail when any part is missing.")
 
     def handle(self, *args, **options):
-        codes = tuple(Currency.objects.order_by("code").values_list("code", flat=True))
+        codes = tuple(Currency.objects.with_guide().order_by("code").values_list("code", flat=True))
         gaps = {
             code: [part.value for part in missing] for code, missing in story_gaps(codes).items()
         }

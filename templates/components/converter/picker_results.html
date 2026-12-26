@@ -11,7 +11,8 @@
         data-country-code="{{ option.country_code }}"
         data-country-name="{{ option.country_name|local_name }}"
         data-currency-code="{{ option.currency_code }}"
-        data-currency-name="{{ option.currency_name|local_name }}">
+        data-currency-name="{{ option.currency_name|local_name }}"
+        {% if option.theme %}data-theme="{{ option.theme }}"{% endif %}>
       <span>{{ option.label }}</span>
       <span class="qa-picker-option__meta">{{ option.meta }}</span>
     </li>

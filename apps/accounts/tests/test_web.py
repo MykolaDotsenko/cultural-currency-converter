@@ -122,6 +122,10 @@ class AccountWebTests(TestCase):
     def test_home_currency_preference_is_explicit_and_clearable(self):
         user = User.objects.create_user(username="home-currency-member", password=PASSWORD)
         eur = Currency.objects.create(code="EUR", name="Euro")
+        germany = Country.objects.create(iso2="DE", iso3="DEU", name="Germany")
+        CountryCurrency.objects.create(
+            country=germany, currency=eur, is_primary=True, source="test"
+        )
         self.client.force_login(user)
 
         response = self.client.get(reverse("profile"))

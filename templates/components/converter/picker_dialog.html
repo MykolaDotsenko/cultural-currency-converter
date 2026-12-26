@@ -7,7 +7,9 @@
       <div>
         <p class="qa-foundation-kicker">{% translate "Search" %}</p>
         <h2 id="{{ side }}-picker-title">
-          {% if side == "source" %}
+          {% if by_currency %}
+            {% translate "Choose a currency" %}
+          {% elif side == "source" %}
             {% translate "Choose source country or currency" %}
           {% else %}
             {% translate "Choose destination country or currency" %}
@@ -21,7 +23,11 @@
     </div>
     <div class="qa-field">
       <label class="qa-field__label" for="{{ side }}-picker-search">
-        {% translate "Search by country, currency name or code" %}
+        {% if by_currency %}
+          {% translate "Name, code or country" %}
+        {% else %}
+          {% translate "Search by country, currency name or code" %}
+        {% endif %}
       </label>
       <input class="qa-picker-search"
              id="{{ side }}-picker-search"
@@ -35,7 +41,7 @@
              hx-get="{% url 'picker_options' %}"
              hx-trigger="focus, input changed delay:250ms, search"
              hx-target="#{{ side }}-picker-results"
-             hx-include="#{{ side }}-picker-side, #id_{{ side }}_country, #id_{{ side }}_currency, input[name='rate_mode']:checked, #id_requested_date"
+             hx-include="#{{ side }}-picker-side, #id_{{ side }}_country, #id_{{ side }}_currency, input[name='rate_mode']:checked, #id_requested_date, #current-conversion-form [name='choose']"
              hx-sync="this:replace">
       <input id="{{ side }}-picker-side"
              type="hidden"

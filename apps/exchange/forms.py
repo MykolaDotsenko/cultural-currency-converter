@@ -7,12 +7,14 @@ from decimal import Decimal, InvalidOperation
 from django import forms
 from django.urls import reverse_lazy
 from django.utils import timezone
+from django.utils.text import capfirst
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy, ngettext
 
 from apps.common.country_text import local_name, local_order, place_label, spelled_order
 from apps.common.device_time import last_day_with_a_rate
 from apps.common.language import page_language
+from apps.countries.currency_list import OFTEN_CHOSEN
 from apps.countries.models import City, Country, CountryCurrency, Currency
 from apps.culture.models import TypicalPriceCategory
 from apps.exchange.ask import MAX_QUESTION_LENGTH
@@ -118,7 +120,7 @@ def _destination_reference_choices() -> tuple[
     list[tuple[str, str]],
     list[object],
 ]:
-    currencies = list(Currency.objects.filter(is_active=True).order_by("code"))
+    currencies = list(Currency.objects.with_guide().order_by("code"))
     currency_by_code = {currency.code: currency for currency in currencies}
     currency_choices = [
         (currency.code, f"{local_name(currency.name)} · {currency.code}") for currency in currencies
@@ -333,6 +335,29 @@ def _years_before(day: date, years: int) -> date:
     return day.replace(year=day.year - years, day=min(day.day, 28) if day.month == 2 else day.day)
 
 
+BY_COUNTRY = "country"
+BY_CURRENCY = "currency"
+_COUNTRY_FIELDS = ("source_country", "destination_country")
+
+
+def _grouped_currencies(currencies: list[Currency]) -> list[tuple[str, list[tuple[str, str]]]]:
+    """The few that most people ask for, then all the others by name."""
+
+    def choice(currency: Currency) -> tuple[str, str]:
+        return currency.code, f"{capfirst(local_name(currency.name))} · {currency.code}"
+
+    by_code = {currency.code: currency for currency in currencies}
+    often = [choice(by_code[code]) for code in OFTEN_CHOSEN if code in by_code]
+    others = sorted(
+        (currency for currency in currencies if currency.code not in OFTEN_CHOSEN),
+        key=lambda currency: local_order(currency.name),
+    )
+    return [
+        (_("Often chosen"), often),
+        (_("Other currencies"), [choice(currency) for currency in others]),
+    ]
+
+
 class CurrentConversionForm(forms.Form):
     rate_mode = forms.ChoiceField(
         required=False,
@@ -358,6 +383,10 @@ class CurrentConversionForm(forms.Form):
         max_length=140,
         widget=forms.HiddenInput(),
     )
+    # What a person picks on the two plates: countries with their money, or money alone.
+    choose = forms.CharField(required=False, max_length=8, widget=forms.HiddenInput())
+    # The two countries from before the switch to money alone, for the way back: "DE-JP".
+    places = forms.CharField(required=False, max_length=5, widget=forms.HiddenInput())
 
     def __init__(self, *args, **kwargs):
         if args and args[0] is not None and "rate_mode" not in args[0]:
@@ -370,6 +399,7 @@ class CurrentConversionForm(forms.Form):
             kwargs["data"] = data
 
         super().__init__(*args, **kwargs)
+        self.by_currency = self._without_countries()
 
         raw_mode = (
             self.data.get("rate_mode")
@@ -401,10 +431,7 @@ class CurrentConversionForm(forms.Form):
         self._currency_by_code = {currency.code: currency for currency in currencies}
         self._country_by_code = {country.iso2: country for country in countries}
 
-        currency_choices = [
-            (currency.code, f"{local_name(currency.name)} · {currency.code}")
-            for currency in currencies
-        ]
+        currency_choices = _grouped_currencies(currencies)
         country_choices = [("", _("Any country"))] + [
             (country.iso2, f"{local_name(country.name)} · {country.iso2}")
             for country in sorted(countries, key=lambda country: local_order(country.name))
@@ -440,6 +467,30 @@ class CurrentConversionForm(forms.Form):
                     "aria-describedby": f"{field}-error",
                 }
             )
+
+    def _without_countries(self) -> bool:
+        """Money alone when it was asked for, and when two currencies came without a country."""
+
+        given = self.data if self.is_bound else self.initial
+        countries = [str(given.get(name) or "") for name in _COUNTRY_FIELDS]
+        choose = given.get("choose")
+        if choose != BY_CURRENCY and (
+            choose == BY_COUNTRY
+            or any(countries)
+            or not (given.get("source_currency") and given.get("destination_currency"))
+        ):
+            return False
+        alone = given.copy()
+        alone["choose"] = BY_CURRENCY
+        if any(countries):
+            alone["places"] = "-".join(countries)[:5]
+        for name in (*_COUNTRY_FIELDS, "destination_city_slug"):
+            alone[name] = ""
+        if self.is_bound:
+            self.data = alone
+        else:
+            self.initial = alone
+        return True
 
     @property
     def past_year(self) -> int:
@@ -727,7 +778,7 @@ class ShoppingCalculationForm(forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        currencies = list(Currency.objects.filter(is_active=True).order_by("code"))
+        currencies = list(Currency.objects.with_guide().order_by("code"))
         countries = list(Country.objects.filter(is_active=True).order_by("name"))
         self._currency_by_code = {currency.code: currency for currency in currencies}
         self._country_by_code = {country.iso2: country for country in countries}
@@ -1513,8 +1564,7 @@ class EnoughForm(forms.Form):
     def __init__(self, *args, cities: dict[str, PricedCity], **kwargs):
         super().__init__(*args, **kwargs)
         self._currencies = {
-            currency.code: currency
-            for currency in Currency.objects.filter(is_active=True).order_by("code")
+            currency.code: currency for currency in Currency.objects.with_guide().order_by("code")
         }
         self.fields["currency"].choices = [
             (code, f"{local_name(currency.name)} \u00b7 {code}")
@@ -1671,8 +1721,7 @@ class PriceCheckForm(forms.Form):
         super().__init__(*args, **kwargs)
         self._cities = cities
         self.home_currencies = {
-            currency.code: currency
-            for currency in Currency.objects.filter(is_active=True).order_by("code")
+            currency.code: currency for currency in Currency.objects.with_guide().order_by("code")
         }
         self.fields["home"].choices = [
             (code, f"{local_name(currency.name)} \u00b7 {code}")

@@ -21,6 +21,9 @@ const sharePlacesStyles = fileURLToPath(
   new URL("./src/styles/pages/share-places.css", import.meta.url),
 );
 const shoppingStyles = fileURLToPath(new URL("./src/styles/pages/shopping.css", import.meta.url));
+const designPreviewStyles = fileURLToPath(
+  new URL("./src/styles/pages/design-preview.css", import.meta.url),
+);
 const privacyStyles = fileURLToPath(new URL("./src/styles/pages/privacy.css", import.meta.url));
 const measurementStyles = fileURLToPath(
   new URL("./src/styles/pages/measurement.css", import.meta.url),
@@ -85,6 +88,7 @@ export default defineConfig(({ command }) => ({
         "page-compare": compareStyles,
         "page-currency-pair": currencyPairStyles,
         "page-currency-story": currencyStoryStyles,
+        "page-design-preview": designPreviewStyles,
         "page-enough": enoughStyles,
         "page-guide": guideStyles,
         "page-how-it-works": howItWorksStyles,

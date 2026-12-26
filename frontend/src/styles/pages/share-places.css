@@ -1,4 +1,5 @@
-/* Loaded only by /share/places/, so no other page pays for it. */
+/* Loaded only by the shared pages, so no other page pays for it. */
+@import "../share-page.css";
 @import "../place-card.css";
 
 .qa-shared-places,

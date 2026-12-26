@@ -7,7 +7,7 @@ from django.db import IntegrityError, transaction
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from apps.countries.models import Currency
+from apps.countries.models import Country, CountryCurrency, Currency
 from apps.travel.models import SavedCurrency
 from apps.travel.personalization import sync_user_saved_currencies
 
@@ -107,10 +107,18 @@ class SavedCurrencyTests(TestCase):
         self.assertIn("Move currencies to my account", content)
 
     def test_currency_choices_come_with_the_page_in_one_request(self):
+        for iso2, iso3, currency in (("DE", "DEU", self.eur), ("JP", "JPN", self.jpy)):
+            country = Country.objects.create(iso2=iso2, iso3=iso3, name=iso3)
+            CountryCurrency.objects.create(
+                country=country, currency=currency, is_primary=True, source="test"
+            )
+        Currency.objects.create(code="HUF", name="Hungarian forint")
         content = self.client.get(reverse("saved_state")).content.decode()
 
         self.assertIn('data-currency-name="Euro">EUR · Euro</option>', content)
         self.assertIn(">JPY · Japanese yen</option>", content)
+        # The page leads to guides and prices, which money without a country here does not have.
+        self.assertNotIn("Hungarian forint", content)
 
     def test_status_returns_only_owner_active_currency_codes(self):
         SavedCurrency.objects.create(user=self.user, currency=self.eur)

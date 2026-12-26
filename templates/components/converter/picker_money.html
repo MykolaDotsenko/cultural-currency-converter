@@ -1,0 +1,41 @@
+{% load i18n %}
+<div class="qa-picker-options"
+     id="{{ side }}-picker-listbox"
+     role="listbox"
+     aria-label="{% if side == "source" %}{% translate "Source currency" %}{% else %}{% translate "Destination currency" %}{% endif %}">
+  {% for title, options in groups %}
+    <div class="qa-picker-group"
+         role="group"
+         {% if title %}aria-labelledby="{{ side }}-picker-group-{{ forloop.counter }}"{% endif %}>
+      {% if title %}
+        <p class="qa-picker-group__title"
+           id="{{ side }}-picker-group-{{ forloop.counter }}">{{ title }}</p>
+      {% endif %}
+      {% for item in options %}
+        <div class="qa-picker-option"
+             id="{{ side }}-money-{{ item.option.code|lower }}"
+             role="option"
+             {% if item.chosen %}aria-current="true"{% endif %}
+             data-picker-option
+             data-currency-code="{{ item.option.code }}"
+             data-currency-name="{{ item.option.name }}"
+             data-theme="{{ item.theme }}">
+          <span>
+            {{ item.option.name }}
+            {% if item.option.place %}<small>{{ item.option.place }}</small>{% endif %}
+            {% if not item.option.in_use %}
+              <small>{% translate "Out of use" %}</small>
+            {% endif %}
+          </span>
+          <strong>{{ item.option.code }}</strong>
+        </div>
+      {% endfor %}
+    </div>
+  {% empty %}
+    <p class="qa-picker-results__empty">
+      {% blocktranslate trimmed %}
+        We found no currency for “{{ query }}”. Try its name, its three-letter code or a country.
+      {% endblocktranslate %}
+    </p>
+  {% endfor %}
+</div>
