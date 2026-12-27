@@ -148,12 +148,14 @@
   display: flex;
   min-block-size: 2.75rem;
   align-items: center;
-  color: var(--color-ink);
-  text-decoration: none;
+  color: var(--color-brand);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
 }
 
 .qa-pair__others a:hover {
-  text-decoration: underline;
+  text-decoration-thickness: 2px;
 }
 
 @media (min-width: 40rem) {

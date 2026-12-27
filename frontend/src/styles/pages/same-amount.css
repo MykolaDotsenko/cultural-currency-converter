@@ -134,15 +134,54 @@
   outline-offset: 2px;
 }
 
-.qa-same-amount__countries > summary {
-  min-block-size: 2.75rem;
-  align-content: center;
-  color: var(--color-brand);
-  font-weight: 600;
+.qa-same-amount__regions {
+  margin-block-start: var(--qa-space-4);
+  border-block-end: 1px solid var(--qa-hairline);
 }
 
-.qa-same-amount__countries[open] > summary {
-  margin-block-end: var(--qa-space-3);
+.qa-same-amount__region {
+  border-block-start: 1px solid var(--qa-hairline);
+}
+
+.qa-same-amount__region > summary {
+  display: flex;
+  min-block-size: 3rem;
+  align-items: center;
+  gap: var(--qa-space-2);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.qa-same-amount__region > summary > small {
+  color: var(--color-muted);
+  font-weight: 450;
+}
+
+.qa-same-amount__region > summary::after {
+  content: "";
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  margin-inline: auto var(--qa-space-2);
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+}
+
+.qa-same-amount__region[open] > summary::after {
+  rotate: 225deg;
+}
+
+/* A closed region still says that something in it is chosen. */
+.qa-same-amount__region:has(:checked) > summary {
+  color: var(--color-brand);
+}
+
+.qa-same-amount__region:has(:checked) > summary > small::after {
+  content: " ✓";
+}
+
+.qa-same-amount__region > ul {
+  padding-block-end: var(--qa-space-4);
 }
 
 .qa-same-amount__action {

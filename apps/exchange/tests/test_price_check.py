@@ -148,6 +148,19 @@ def test_a_price_is_named_before_it_is_compared(page):  # noqa: F811
     assert response.status_code == 200
     assert "check" not in response.context
     assert "Now say what this price is for." in text
+    assert "One step left: choose what this price is for." in text
+    assert "HX-Reswap" not in response.headers
+
+
+def test_a_price_without_a_thing_leads_the_eye_to_the_choice(client, priced_places, _assets):  # noqa: F811
+    # On a phone the choice stood below the button, so pressing it seemed to do nothing.
+    query = {"there": "JP", "amount": "2500", "home": "EUR"}
+    waiting = client.get(reverse("price_check"), query, HTTP_HX_REQUEST="true")
+    assert waiting.headers["HX-Reswap"] == "outerHTML show:#price-check-items:top"
+    assert 'id="price-check-items"' in waiting.content.decode()
+
+    answered = client.get(reverse("price_check"), {**query, "item": "meal"}, HTTP_HX_REQUEST="true")
+    assert "HX-Reswap" not in answered.headers
 
 
 def test_the_answer_shows_the_price_its_range_and_the_source(page):  # noqa: F811

@@ -106,3 +106,6 @@ def test_country_guide_shows_the_photographs_with_text_and_credit(client):
         assert photo.title in html
         assert photo.source_url in html
     assert html.index("country-guide-map-title") < html.index("country-gallery-title")
+    # People open a guide for prices and paying; the photographs come after them.
+    for section in ("country-profile-prices-title", "country-profile-payment-title"):
+        assert html.index(section) < html.index("country-gallery-title")

@@ -30,6 +30,7 @@
 }
 
 .qa-destination-comparison__form,
+.qa-destination-comparison__more-fields,
 .qa-destination-comparison__money,
 .qa-destination-comparison__trip,
 .qa-destination-comparison__basket-grid {
@@ -78,6 +79,58 @@
 
 .qa-destination-comparison__half > .qa-field {
   padding: var(--qa-space-4) min(var(--qa-space-5), 5vw) var(--qa-space-5);
+}
+
+.qa-destination-comparison__more {
+  border-block: 1px solid var(--qa-hairline);
+}
+
+.qa-destination-comparison__more > summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--qa-space-1) var(--qa-space-4);
+  min-block-size: 2.75rem;
+  padding-block: var(--qa-space-3);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.qa-destination-comparison__more > summary::after {
+  content: "";
+  grid-area: 1 / 2;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  margin-inline-end: var(--qa-space-2);
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+}
+
+.qa-destination-comparison__more[open] > summary::after {
+  rotate: 225deg;
+}
+
+.qa-destination-comparison__more small {
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  font-weight: 450;
+}
+
+.qa-destination-comparison__more[open] small {
+  display: none;
+}
+
+.qa-destination-comparison__more-fields {
+  padding-block: var(--qa-space-3) var(--qa-space-5);
+}
+
+/* Nothing is chosen yet: on a phone two empty plates must not push the choice off the screen. */
+@media (max-width: 43.99rem) {
+  .qa-shell .qa-destination-comparison__half .qa-place-preview__plate--waiting {
+    min-block-size: 4.5rem;
+    padding-block: var(--qa-space-4);
+  }
 }
 
 .qa-destination-comparison__basket {

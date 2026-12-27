@@ -169,9 +169,12 @@ def test_same_amount_get_is_provider_free_and_exposes_premium_contract(
     assert b"Choose two to four destinations." in response.content
     assert b"See it in each place" in response.content
     form = response.context["form"]
-    assert {"Tokyo", "Toronto"} <= {place["name"] for place in form.place_groups["cities"]}
-    assert {"Japan", "Canada"} <= {place["name"] for place in form.place_groups["countries"]}
-    assert response.content.count(b'type="checkbox"') == sum(map(len, form.place_groups.values()))
+    groups = form.place_groups
+    in_regions = [place for region in groups["regions"] for place in region["places"]]
+    cities = [place["name"] for place in [*groups["chosen"], *in_regions]]
+    assert {"Tokyo", "Toronto"} <= set(cities)
+    assert {"Japan", "Canada"} <= {place["name"] for place in groups["countries"]}
+    assert response.content.count(b'type="checkbox"') == len(cities) + len(groups["countries"])
     # The dropdown prompt must never become a selectable destination.
     assert b"Choose a country or city" not in response.content
     assert b'name="destinations" value=""' not in response.content

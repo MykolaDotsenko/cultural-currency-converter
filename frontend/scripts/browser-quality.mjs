@@ -3419,7 +3419,7 @@ async function assertQuickPhrase(browser) {
   }
 }
 
-// A phone shows one region at a time. The tabs are plain links, so they need no JavaScript.
+// Every screen shows one region at a time. The tabs are plain links, so they need no JavaScript.
 async function assertExploreRegionTabs(page) {
   const visibleRegions = () =>
     page
@@ -3865,6 +3865,14 @@ async function assertSameAmountQuality(page) {
   const form = page.locator(".qa-same-amount__form");
   await form.locator('input[name="amount"]').fill("100");
   await form.locator('select[name="source_currency"]').selectOption("EUR");
+  // Every chosen place is on the screen, and the rest waits in its region.
+  assert(
+    (await form.locator("details:not([open]) input:checked").count()) === 0,
+    "same-amount: a chosen place is hidden in a closed region",
+  );
+  for (const summary of await form.locator(".qa-same-amount__region > summary").all()) {
+    await summary.click();
+  }
   for (const destination of await form.locator('input[name="destinations"]').all()) {
     if (await destination.isChecked()) {
       await destination.uncheck();
@@ -3899,8 +3907,9 @@ async function assertSameAmountQuality(page) {
     `same-amount: expected 2 result cards, found ${await cards.count()}`,
   );
 
+  // Tokyo was chosen when the page opened, so it leads the list; Helsinki waits in its region.
   assert(
-    JSON.stringify(selectedOrder) === JSON.stringify(["FI:helsinki", "JP:tokyo"]),
+    JSON.stringify(selectedOrder) === JSON.stringify(["JP:tokyo", "FI:helsinki"]),
     `same-amount: deterministic checkbox selection drifted: ${JSON.stringify(selectedOrder)}`,
   );
   const renderedOrder = await cards.evaluateAll((elements) =>
@@ -3976,7 +3985,7 @@ async function assertSameAmountQuality(page) {
     await paying.evaluate((element) => element.hasAttribute("open")),
     "same-amount: the payment advice did not open",
   );
-  await assertSharedPlaces(page, "100 EUR in Helsinki or Tokyo?");
+  await assertSharedPlaces(page, "100 EUR in Tokyo or Helsinki?");
 
   await assertPremiumResponsiveTargets(
     page,
@@ -5666,7 +5675,11 @@ async function assertExploreFlow(page) {
       `explore: missing direct link to the ${country} guide`,
     );
   }
+  const openRegions = page.locator(".qa-explore-region:visible");
+  assert((await openRegions.count()) === 1, "explore: more than one region is open at first");
   await regionNav.getByRole("link", { name: "Asia", exact: true }).click();
+  const opened = await openRegions.evaluateAll((regions) => regions.map((region) => region.id));
+  assert(String(opened) === "region-asia", `explore: a click on Asia opened ${opened}`);
   assert(
     new URL(page.url()).hash === "#region-asia",
     "explore: region anchor did not update location",
@@ -5988,6 +6001,12 @@ async function assertDestinationComparisonQuality(page) {
     "destination-comparison: the first photograph did not follow the choice",
   );
   await form.locator('select[name="right_destination"]').selectOption("NO");
+  // The trip and the day are one line until somebody wants other numbers.
+  assert(
+    await form.locator("#id_duration_days").isHidden(),
+    "destination-comparison: the trip fields must stay folded until they are needed",
+  );
+  await form.locator(".qa-destination-comparison__more > summary").click();
   await form.locator("#id_duration_days").fill("3");
   await form.locator("#id_travelers").fill("1");
 

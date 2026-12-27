@@ -354,7 +354,8 @@
 }
 
 .qa-tm-form__fields {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.25rem), 1fr));
+  align-items: end;
 }
 
 .qa-tm-form .qa-primary-button {
@@ -514,5 +515,12 @@
 
   .qa-tm-chart text {
     fill: CanvasText;
+  }
+}
+
+/* Five short fields in two columns: the last one takes the whole row. */
+@media (max-width: 30rem) {
+  .qa-tm-form__fields > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 }

@@ -182,15 +182,12 @@
 }
 
 .qa-scene-credits {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1rem;
-  margin: 0;
   color: var(--color-muted);
   font-size: 0.75rem;
 }
 
 .qa-scene-credits a {
+  display: block;
   padding-block: 0.2rem;
   color: inherit;
   text-decoration: underline;

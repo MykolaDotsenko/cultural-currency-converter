@@ -236,6 +236,9 @@ def price_check_view(
         response = render(request, "pages/price_check.html", context, status=status)
         if canonical and is_htmx(request):
             response["HX-Push-Url"] = canonical
+        elif context.get("needs_item") and is_htmx(request):
+            # The one thing left to do is on the screen, not above it.
+            response["HX-Reswap"] = "outerHTML show:#price-check-items:top"
     patch_vary_headers(response, ["HX-Request"])
     return response
 

@@ -286,7 +286,7 @@
   }
 
   .qa-country-gallery {
-    margin-block: 0 var(--qa-space-7);
+    margin-block: var(--qa-space-8) var(--qa-space-7);
   }
 
   .qa-shell .qa-place-guide {
@@ -341,6 +341,7 @@
 }
 
 .qa-guide-pictures {
+  margin-block-end: clamp(2.5rem, 6vw, 4.5rem);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   justify-items: start;
@@ -349,4 +350,31 @@
 
 .qa-guide-pictures .qa-picture-strip {
   inline-size: 100%;
+}
+
+/* The other guides of the country: plain links, easy to tell from the tools above them. */
+.qa-guide-cities {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--qa-space-5);
+}
+
+.qa-guide-cities > strong {
+  flex-basis: 100%;
+}
+
+.qa-guide-cities > a {
+  display: inline-flex;
+  min-block-size: 2.75rem;
+  align-items: center;
+  color: var(--color-brand);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+/* The main step never shares a narrow column. */
+.qa-place-guide .qa-city-profile__next-actions > .qa-primary-button {
+  grid-column: 1 / -1;
 }

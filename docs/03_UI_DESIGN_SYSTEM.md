@@ -75,7 +75,7 @@ The same photographs identify a place elsewhere: country cards in Explore, the c
 
 With 31 countries the Explore directory is long, so it opens with a plain index: one row per region, every country a direct link to its guide. The region name jumps to its photo cards further down. It is ordinary HTML, works without JavaScript and names no country as better or cheaper. A card offers Convert and Compare next to the city whose prices were checked; the country itself keeps only its guide and Save.
 
-On a phone the index becomes a row of tabs, one per region with its number of countries, and the page shows one region at a time. It opens the region with the most guides; "All" shows every card. The tabs are plain links to the regions, so they work without JavaScript, Back returns to the last region and a shared address opens the same one. The tabs stay on the screen after a tap.
+On a phone the index becomes a row of tabs, one per region with its number of countries, and the page shows one region at a time. It opens the region with the most guides; "All" shows every card. The tabs are plain links to the regions, so they work without JavaScript, Back returns to the last region and a shared address opens the same one. The tabs stay on the screen after a tap. A computer shows one region at a time in the same way, but keeps the full index above it, so every country is still one click away; all 31 cards at once made the page nine screens long.
 
 The cards stand two in a row on a phone; there the first country takes the free space when a region would end in a gap. From a tablet up they stand three in a row and all have one size: a region of four is one full row on a computer, and the two regions with one and two countries come last and share a row. A card is a photograph, a name and, for each city, the name with its save mark and the two actions on the line below. The whole photograph opens the guide, saving is one round mark with its full name for screen readers, and photo credits are listed once under the directory. A phone card leaves Convert and Compare to the guide, where they are the first buttons, and shows one save mark: for the city with its own prices, or for the country when it has none.
 
@@ -103,7 +103,7 @@ The same list carries every other short fact, so there are no price cards. On a 
 
 ### Country gallery
 
-A country guide continues below its map with four more photographs (ADR-029): one large, one wide and two small on a desktop, two columns on a tablet or phone, and one column on a phone with enlarged text. Each carries its topic, place name and linked credit as text below the picture, never on it. The frames keep their shape before a photograph arrives, and a photograph is requested only when its frame is on screen.
+A country guide shows prices and how to pay first, because that is what people open it for. Four more photographs follow (ADR-029): one large, one wide and two small on a desktop, two columns on a tablet or phone, and one column on a phone with enlarged text. Each carries its topic, place name and linked credit as text below the picture, never on it. The frames keep their shape before a photograph arrives, and a photograph is requested only when its frame is on screen.
 
 The bilateral workspace may show two different country atmospheres at once, but both sides must still feel like one **Quiet Atlas Premium** product.
 

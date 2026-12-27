@@ -753,6 +753,7 @@ a.qa-secondary-button {
 .qa-trip-save-form__dates {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  align-items: end;
   gap: var(--qa-space-3);
 }
 

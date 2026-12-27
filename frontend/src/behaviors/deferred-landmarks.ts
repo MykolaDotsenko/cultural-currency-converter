@@ -6,6 +6,9 @@
  */
 const DEFERRED = "[data-landmark-deferred]";
 
+// A thin edge at the bottom of the first screen is not a photo anyone sees yet.
+const ON_SCREEN = "0px 0px -5% 0px";
+
 let observer: IntersectionObserver | null = null;
 
 function reveal(cover: Element): void {
@@ -25,13 +28,16 @@ export function enhanceDeferredLandmarks(root: Document | Element): void {
       reveal(cover);
       continue;
     }
-    observer ??= new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        observer?.unobserve(entry.target);
-        reveal(entry.target);
-      }
-    });
+    observer ??= new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          observer?.unobserve(entry.target);
+          reveal(entry.target);
+        }
+      },
+      { rootMargin: ON_SCREEN },
+    );
     observer.observe(cover);
   }
 }

@@ -144,51 +144,7 @@
       {% endblocktranslate %}
       {% include "components/exchange/ask_form.html" with where=country_profile.country_code label=ask_label placeholder=_("How much do I tip here?") %}
     {% endwith %}
-    {% if country_profile.photos %}
-      {% include "components/country/photo_gallery.html" with photos=country_profile.photos country_name=country_profile.country_name %}
-    {% endif %}
-    {% if pictures %}
-      <section class="qa-guide-pictures" aria-labelledby="guide-pictures-title">
-        <h2 id="guide-pictures-title">{% translate "Pictures with a story" %}</h2>
-        {% url "pictures" as pictures_url %}
-        {% include "components/culture/picture_strip.html" with all_url=pictures_url|add:"?country="|add:country_profile.country_code %}
-      </section>
-    {% endif %}
     <div class="qa-saved-state qa-place-guide">
-      <section class="qa-saved-section"
-               aria-labelledby="country-profile-payment-title">
-        <div class="qa-saved-section__heading">
-          <div>
-            <p class="qa-foundation-kicker">{% translate "Paying locally" %}</p>
-            <h2 id="country-profile-payment-title">{% translate "Cards, cash, ATMs &amp; tips" %}</h2>
-          </div>
-        </div>
-        {% if country_profile.payment %}
-          <p>{{ country_profile.payment.summary }}</p>
-          <dl class="qa-context-facts">
-            {% for row in country_profile.payment.rows %}
-              <div>
-                <dt>{{ row.label }}</dt>
-                <dd>
-                  {{ row.text }}
-                </dd>
-              </div>
-            {% endfor %}
-          </dl>
-          <p class="qa-context-source">
-            {% blocktranslate trimmed with verified=country_profile.payment.verified %}
-              Checked {{ verified }} ·
-            {% endblocktranslate %}
-            <a href="{{ country_profile.payment.source_url }}">
-              {% blocktranslate trimmed with source_name=country_profile.payment.source_name %}
-                Source: {{ source_name }}
-              {% endblocktranslate %}
-            </a>
-          </p>
-        {% else %}
-          <p class="qa-saved-empty">{% translate "We have not checked how people pay in this country yet." %}</p>
-        {% endif %}
-      </section>
       <section class="qa-saved-section"
                aria-labelledby="country-profile-prices-title">
         <div class="qa-saved-section__heading">
@@ -233,14 +189,10 @@
           <p class="qa-saved-empty">{% translate "We have no checked everyday prices here yet." %}</p>
         {% endif %}
         {% if country_profile.reviewed_cities %}
-          <nav class="qa-city-profile__next-actions"
-               aria-label="{% translate 'Reviewed city money guides' %}">
+          <nav class="qa-guide-cities" aria-labelledby="guide-cities-title">
+            <strong id="guide-cities-title">{% translate "City money guides" %}</strong>
             {% for city in country_profile.reviewed_cities %}
-              <a class="qa-saved-row__text-action" href="{{ city.profile_url }}">
-                {% blocktranslate trimmed with in_name=city.name|in_place %}
-                  Money {{ in_name }}
-                {% endblocktranslate %}
-              </a>
+              <a href="{{ city.profile_url }}">{{ city.name|local_name }}</a>
             {% endfor %}
           </nav>
           <p class="qa-context-freshness-note">{% translate "A city guide shows the prices of that city first, then those of the whole country." %}</p>
@@ -249,6 +201,52 @@
           {% translate "These are examples with a source, not today's shelf prices and not a cost-of-living ranking." %}
         </p>
       </section>
+      <section class="qa-saved-section"
+               aria-labelledby="country-profile-payment-title">
+        <div class="qa-saved-section__heading">
+          <div>
+            <p class="qa-foundation-kicker">{% translate "Paying locally" %}</p>
+            <h2 id="country-profile-payment-title">{% translate "Cards, cash, ATMs &amp; tips" %}</h2>
+          </div>
+        </div>
+        {% if country_profile.payment %}
+          <p>{{ country_profile.payment.summary }}</p>
+          <dl class="qa-context-facts">
+            {% for row in country_profile.payment.rows %}
+              <div>
+                <dt>{{ row.label }}</dt>
+                <dd>
+                  {{ row.text }}
+                </dd>
+              </div>
+            {% endfor %}
+          </dl>
+          <p class="qa-context-source">
+            {% blocktranslate trimmed with verified=country_profile.payment.verified %}
+              Checked {{ verified }} ·
+            {% endblocktranslate %}
+            <a href="{{ country_profile.payment.source_url }}">
+              {% blocktranslate trimmed with source_name=country_profile.payment.source_name %}
+                Source: {{ source_name }}
+              {% endblocktranslate %}
+            </a>
+          </p>
+        {% else %}
+          <p class="qa-saved-empty">{% translate "We have not checked how people pay in this country yet." %}</p>
+        {% endif %}
+      </section>
+    </div>
+    {% if country_profile.photos %}
+      {% include "components/country/photo_gallery.html" with photos=country_profile.photos country_name=country_profile.country_name %}
+    {% endif %}
+    {% if pictures %}
+      <section class="qa-guide-pictures" aria-labelledby="guide-pictures-title">
+        <h2 id="guide-pictures-title">{% translate "Pictures with a story" %}</h2>
+        {% url "pictures" as pictures_url %}
+        {% include "components/culture/picture_strip.html" with all_url=pictures_url|add:"?country="|add:country_profile.country_code %}
+      </section>
+    {% endif %}
+    <div class="qa-saved-state qa-place-guide">
       {% if country_profile.currency_stories.lead %}
         {% with stories=country_profile.currency_stories %}
           <section class="qa-saved-section"

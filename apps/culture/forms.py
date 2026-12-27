@@ -6,7 +6,7 @@ from urllib.parse import urlencode
 from django import forms
 from django.utils import timezone
 from django.utils.translation import gettext as _
-from django.utils.translation import gettext_lazy
+from django.utils.translation import gettext_lazy, pgettext_lazy
 
 from apps.common.country_text import local_name, spelled_order
 from apps.common.device_time import last_day_with_a_rate
@@ -150,10 +150,10 @@ class TimeMachineForm(forms.Form):
         error_messages={"required": gettext_lazy("Enter an amount.")},
     )
     direction = forms.ChoiceField(
-        label=gettext_lazy("This is"),
+        label=pgettext_lazy("year or today", "Money of"),
         choices=(
-            (DIRECTION_THEN, gettext_lazy("money of that year")),
-            (DIRECTION_NOW, gettext_lazy("today's money")),
+            (DIRECTION_THEN, pgettext_lazy("money of", "that year")),
+            (DIRECTION_NOW, pgettext_lazy("money of", "today")),
         ),
         required=False,
     )
