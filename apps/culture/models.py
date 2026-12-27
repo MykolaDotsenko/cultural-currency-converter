@@ -401,6 +401,9 @@ class TypicalPrice(models.Model):
 
     def clean(self) -> None:
         super().clean()
+        # The checks below compare this name too, so it cannot wait until the row is saved.
+        if self.city_ref_id is not None:
+            self.city = normalize_price_label(self.city_ref.name)
         from apps.countries.models import CountryCurrency
 
         country_code = self.country.iso2 if self.country_id is not None else ""

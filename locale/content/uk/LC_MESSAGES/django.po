@@ -2664,14 +2664,17 @@ msgstr "Середня ціна, без напою"
 msgid "Lunch at a fonda, taco or torta place"
 msgstr "Обід у їдальні-фонді, закладі з тако або сендвічами торта"
 
-msgid "One order with a drink; the middle half of 44 places"
-msgstr "Одне замовлення з напоєм; середня половина цін із 44 закладів"
+msgid "One order with a drink; half of 44 places are in this range"
+msgstr "Одне замовлення з напоєм; у половини з 44 закладів ціна в цих межах"
 
 msgid "Main course in a pub or restaurant"
 msgstr "Основна страва в пабі або ресторані"
 
 msgid "Average price of a main course, without a drink"
 msgstr "Середня ціна основної страви, без напою"
+
+msgid "Without a drink; half of 83 prices seen in London are in this range"
+msgstr "Без напою; половина з 83 цін, записаних у Лондоні, у цих межах"
 
 msgid "Meal at a food stall"
 msgstr "Обід у ятці з їжею"
@@ -2739,6 +2742,9 @@ msgstr "Кава із собою або в кав’ярні"
 msgid "Average price of a takeaway hot drink and of a café coffee"
 msgstr "Середня ціна гарячого напою із собою та кави в кав’ярні"
 
+msgid "Half of 68 prices seen in London are in this range"
+msgstr "Половина з 68 цін, записаних у Лондоні, у цих межах"
+
 msgid "Cup of coffee"
 msgstr "Чашка кави"
 
@@ -2786,6 +2792,21 @@ msgstr "Середні ціни за місяць: найнижча в січн�
 
 msgid "Helsinki region: lowest in July 2026, highest in November 2025"
 msgstr "Регіон Гельсінкі: найнижча ціна в липні 2026 року, найвища в листопаді 2025 року"
+
+msgid "Before VAT, without breakfast: lowest in August 2026, highest in October 2026"
+msgstr "Без ПДВ і сніданку: найнижча в серпні 2026 року, найвища в жовтні 2026 року"
+
+msgid "Before VAT, without breakfast: lowest in December 2025, highest in May 2026"
+msgstr "Без ПДВ і сніданку: найнижча в грудні 2025 року, найвища в травні 2026 року"
+
+msgid "Before VAT, without breakfast: lowest in January 2026, highest in September 2026"
+msgstr "Без ПДВ і сніданку: найнижча в січні 2026 року, найвища у вересні 2026 року"
+
+msgid "Monthly averages: lowest in October 2026, highest in July 2026"
+msgstr "Середні ціни за місяць: найнижча в жовтні 2026 року, найвища в липні 2026 року"
+
+msgid "Double room, November 2026; half of 60 hotels are in this range"
+msgstr "Двомісний номер, листопад 2026 року; у половини з 60 готелів ціна в цих межах"
 
 msgid "Aga Khan Museum"
 msgstr "Музей Ага-хана"

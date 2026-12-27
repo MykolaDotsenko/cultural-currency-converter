@@ -30,6 +30,10 @@ OUTPUT = Path(__file__).resolve().parent.parent / "apps/culture/data/everyday_pr
 RAW_FILES = {
     "avgprice.csv": "https://github.com/ONSdigital/cpi-items-actions",
     "metadata.csv": "https://github.com/ONSdigital/cpi-items-actions",
+    "gb_quotes.csv": (
+        "https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/"
+        "consumerpriceindicescpiandretailpricesindexrpiitemindicesandpricequotes"
+    ),
     "jp.xls": "https://www.e-stat.go.jp/en/stat-search/file-download?statInfId=000040545258&fileKind=4",
     "ca.json": "https://www150.statcan.gc.ca/t1/wds/rest/getDataFromCubePidCoordAndLatestNPeriods",
     "sg.json": (
@@ -64,6 +68,7 @@ SOURCES = {
         "https://www.ons.gov.uk/economy/inflationandpriceindices/articles/"
         "shoppingpricescomparisontool/latest",
     ),
+    "LONDON": ("Office for National Statistics, price quotes", RAW_FILES["gb_quotes.csv"]),
     "JP": ("Statistics Bureau of Japan, Retail Price Survey", RAW_FILES["jp.xls"]),
     "CA": (
         "Statistics Canada",
@@ -90,6 +95,7 @@ SOURCES = {
 }
 LICENCES = {
     "GB": "Open Government Licence v3.0",
+    "LONDON": "Open Government Licence v3.0; the middle half is worked out here",
     "JP": "Government of Japan Standard Terms of Use 2.0 (compatible with CC BY 4.0)",
     "CA": "Statistics Canada Open Licence",
     "SG": "Singapore Open Data Licence v1.0",
@@ -214,6 +220,49 @@ def united_kingdom(raw: Path) -> list[Row]:
                 "eggs": (eggs, Decimal(12)),
             },
             observed=observed,
+        ),
+    ]  # fmt: skip
+
+
+def middle_half(prices: list[Decimal]) -> tuple[Decimal, Decimal]:
+    """From the first quarter to the third, so that one odd place moves neither end."""
+
+    first, _middle, third = statistics.quantiles(prices, n=4, method="inclusive")
+    return Decimal(first), Decimal(third)
+
+
+def london(raw: Path) -> list[Row]:
+    """The prices that the collectors of the consumer price index wrote down in London."""
+
+    with (raw / "gb_quotes.csv").open(encoding="latin-1", newline="") as file:
+        quotes = [
+            row
+            for row in csv.DictReader(file)
+            if row["REGION"] == "2" and row["VALIDITY"] == "True" and Decimal(row["PRICE"]) > 0
+        ]
+    (month,) = {row["QUOTE_DATE"] for row in quotes}
+
+    def seen(*items: str) -> list[Decimal]:
+        found = [Decimal(row["PRICE"]) for row in quotes if row["CS_ID"] in items]
+        if len(found) < 60:  # Fewer would say little about a whole city.
+            raise ValueError("GB: too few prices from London.")
+        return found
+
+    coffee = seen("220121", "220329")
+    meals = seen("220107", "220128")
+    common = {
+        "country": "GB",
+        "city": "london",
+        "observed": month_end(int(month[:4]), int(month[4:])),
+    }
+    return [
+        price(
+            "LONDON", "coffee", "Coffee, takeaway or in a café", *middle_half(coffee),
+            detail=f"Half of {len(coffee)} prices seen in London are in this range", **common,
+        ),
+        price(
+            "LONDON", "casual_meal", "Main course in a pub or restaurant", *middle_half(meals),
+            detail=f"Without a drink; half of {len(meals)} prices seen in London are in this range", **common,
         ),
     ]  # fmt: skip
 
@@ -382,7 +431,7 @@ def mexico(raw: Path) -> list[Row]:
         return [Decimal(row[13]) for row in rows if row[10] == kind and row[15].strip() == unit]
 
     meals = seen("Loncherías, fondas, torterías y taquerías", "ORDEN")
-    first, _middle, third = statistics.quantiles(meals, n=4, method="inclusive")
+    first, third = middle_half(meals)
     eggs = []
     for row in rows:
         if row[10] == "Huevo" and row[15].strip() in {"PAQ", "DOCENA"}:
@@ -396,8 +445,8 @@ def mexico(raw: Path) -> list[Row]:
     return [
         price(
             "MX", "casual_meal", "Lunch at a fonda, taco or torta place",
-            Decimal(str(first)), Decimal(str(third)), step=WHOLE,
-            detail=f"One order with a drink; the middle half of {len(meals)} places", **common,
+            first, third, step=WHOLE,
+            detail=f"One order with a drink; half of {len(meals)} places are in this range", **common,
         ),
         basket(
             "MX",
@@ -553,7 +602,7 @@ def burgers(raw: Path) -> list[Row]:
 
 
 BUILDERS: tuple[Callable[[Path], list[Row]], ...] = (
-    united_kingdom, japan, canada, singapore, ukraine, mexico, czechia, switzerland, new_zealand,
+    united_kingdom, london, japan, canada, singapore, ukraine, mexico, czechia, switzerland, new_zealand,
     united_states, turkiye, burgers,
 )  # fmt: skip
 

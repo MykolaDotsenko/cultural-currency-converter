@@ -77,11 +77,12 @@ These indicators are broad statistical context only. They must not replace revie
 
 ## Museum, taxi and hotel prices
 
-`apps/culture/data/visitor_prices.json` holds 75 prices read from official pages in December 2026 and 66 named gaps, together one entry for each of the 47 cities and three kinds. A taxi row may carry `ride_amount` when the tariff office publishes the price of an example ride itself, as Lombardy does for Milan. Nothing is fetched at run time. `load_visitor_prices` works out the taxi fares from the tariffs, checks every row by the same rules as other prices and never replaces a row that an editor changed.
+`apps/culture/data/visitor_prices.json` holds 91 prices read from official pages in December 2026 and 50 named gaps, together one entry for each of the 47 cities and three kinds. A taxi row may carry `ride_amount` when the tariff office publishes the price of an example ride itself, as Lombardy does for Milan. Nothing is fetched at run time. `load_visitor_prices` works out the taxi fares from the tariffs, checks every row by the same rules as other prices and never replaces a row that an editor changed.
 
 - A page of a city, a ministry, a statistics office or the museum itself makes an "official figure". The price list of one taxi company is a "checked fact" and names the company.
 - A site that refuses automated reading is not worked around. Its city stays a gap with the reason, and `report_city_coverage` prints it.
-- Hotel figures are averages of a statistics office and state their month or season. Most offices publish only the number of nights, not the price, so 22 countries have a gap. Booking sites are not a source.
+- Hotel figures are averages of a statistics office and state their month or season. Most offices publish only the number of nights, not the price, so 34 of the 47 cities have a gap. Booking sites are not a source.
+- Two rooms are not always priced alike. Spain gives the average before VAT and without breakfast, and Mexico City is the middle half of 60 listed hotels. The line under each price says so.
 
 ## Public holiday context
 

@@ -110,8 +110,11 @@ def test_prices_stand_where_they_were_observed(places):
     assert _price("IT", "transit", "rome").amount_low == Decimal("1.50")
     assert _price("TR", "transit", "istanbul").amount_low == Decimal("46.20")
     assert _price("AU", "transit", "sydney").amount_high == Decimal("4.33")
+    assert _price("GB", "coffee", "london").amount_high == Decimal("3.99")
+    assert _price("GB", "casual_meal", "london").amount_low == Decimal("12.63")
+    assert "68 prices seen in London" in _price("GB", "coffee", "london").detail
     # A country average never pretends to come from its city.
-    assert not TypicalPrice.objects.filter(city_ref__slug="london", category="coffee").exists()
+    assert not TypicalPrice.objects.filter(city_ref__slug="zurich", category="coffee").exists()
     assert set(everyday_cities()) == {
         f"{city.country.iso2}:{city.slug}" for city in City.objects.select_related("country")
     }
