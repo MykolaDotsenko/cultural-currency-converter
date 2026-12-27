@@ -73,38 +73,39 @@
             <legend class="qa-field__label">{{ form.destinations.label }}</legend>
             <p class="qa-field__message">{% translate "A city has its own prices. A whole country stands for a trip around it." %}</p>
             {% with groups=form.place_groups %}
-              <ul class="qa-same-amount__places">
-                {% for place in groups.cities %}
-                  <li>
-                    <label>
-                      <input type="checkbox"
-                             name="destinations"
-                             value="{{ place.token }}"
-                             {% if place.chosen %}checked{% endif %}
-                             {% if form.destinations.errors %}aria-invalid="true" aria-describedby="destinations-error"{% endif %}>
-                      <span>{{ place.name|local_name }} <small>{{ place.detail|local_name }}</small></span>
-                    </label>
-                  </li>
-                {% endfor %}
-              </ul>
-              <details class="qa-same-amount__countries"
-                       {% if form.has_chosen_country %}open{% endif %}>
-                <summary>{% translate "Whole countries" %}</summary>
+              {% if groups.chosen %}
                 <ul class="qa-same-amount__places">
-                  {% for place in groups.countries %}
-                    <li>
-                      <label>
-                        <input type="checkbox"
-                               name="destinations"
-                               value="{{ place.token }}"
-                               {% if place.chosen %}checked{% endif %}
-                               {% if form.destinations.errors %}aria-invalid="true" aria-describedby="destinations-error"{% endif %}>
-                        <span>{{ place.name|local_name }} <small>{{ place.detail|local_name }}</small></span>
-                      </label>
-                    </li>
+                  {% for place in groups.chosen %}
+                    {% include "components/comparison/place_choice.html" %}
                   {% endfor %}
                 </ul>
-              </details>
+              {% endif %}
+              <div class="qa-same-amount__regions">
+                {% for region in groups.regions %}
+                  <details class="qa-same-amount__region">
+                    <summary>
+                      {{ region.name|local_name }} <small>{{ region.places|length }}</small>
+                    </summary>
+                    <ul class="qa-same-amount__places">
+                      {% for place in region.places %}
+                        {% include "components/comparison/place_choice.html" %}
+                      {% endfor %}
+                    </ul>
+                  </details>
+                {% endfor %}
+                {% if groups.countries %}
+                  <details class="qa-same-amount__region">
+                    <summary>
+                      {% translate "Whole countries" %} <small>{{ groups.countries|length }}</small>
+                    </summary>
+                    <ul class="qa-same-amount__places">
+                      {% for place in groups.countries %}
+                        {% include "components/comparison/place_choice.html" %}
+                      {% endfor %}
+                    </ul>
+                  </details>
+                {% endif %}
+              </div>
             {% endwith %}
             {% if form.destinations.errors %}
               <p class="qa-field__message qa-field__message--error"

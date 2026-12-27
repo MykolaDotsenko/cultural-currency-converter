@@ -65,7 +65,8 @@
       {% if reference_data_ready %}
         <form method="post"
               action="{% url 'destination_comparison' %}"
-              class="qa-destination-comparison__form">
+              class="qa-destination-comparison__form"
+              novalidate>
           {% csrf_token %}
           <div class="qa-destination-comparison__destinations">
             <div class="qa-destination-comparison__half">
@@ -115,44 +116,56 @@
               {% endif %}
             </label>
           </div>
-          <div class="qa-destination-comparison__trip">
-            <label class="qa-field{% if form.duration_days.errors %} qa-field--error{% endif %}">
-              <span class="qa-field__label">{{ form.duration_days.label }}</span>
-              {{ form.duration_days }}
-              {% if form.duration_days.errors %}
-                <span class="qa-field__message qa-field__message--error"
-                      id="duration_days-error">{{ form.duration_days.errors.0 }}</span>
-              {% endif %}
-              <span class="qa-field__message" id="duration_days-hint">{% translate "Days" %}</span>
-            </label>
-            <label class="qa-field{% if form.travelers.errors %} qa-field--error{% endif %}">
-              <span class="qa-field__label">{{ form.travelers.label }}</span>
-              {{ form.travelers }}
-              {% if form.travelers.errors %}
-                <span class="qa-field__message qa-field__message--error"
-                      id="travelers-error">{{ form.travelers.errors.0 }}</span>
-              {% endif %}
-              <span class="qa-field__message" id="travelers-hint">{% translate "People" %}</span>
-            </label>
-          </div>
-          <fieldset class="qa-destination-comparison__basket">
-            <legend class="qa-field__label">{% translate "A normal day" %}</legend>
-            <p class="qa-field__message" id="comparison-day-hint">
-              {% translate "How many of each one person has in a day. Change them to match your habits." %}
-            </p>
-            <div class="qa-destination-comparison__basket-grid">
-              {% for field in comparison_category_fields %}
-                <label class="qa-field{% if field.errors %} qa-field--error{% endif %}">
-                  <span class="qa-field__label">{{ field.label }}</span>
-                  {{ field }}
-                  {% if field.errors %}
+          {# Good without a change, so it is one line until somebody wants another trip. #}
+          <details class="qa-destination-comparison__more"
+                   {% if form.trip_differs %}open{% endif %}>
+            <summary>
+              <span>{% translate "Days, people and a normal day" %}</span>
+              <small>{% translate "Without changes: 3 days, 1 person, 1 coffee, 1 meal, 1 Big Mac and 2 rides a day." %}</small>
+            </summary>
+            <div class="qa-destination-comparison__more-fields">
+              <div class="qa-destination-comparison__trip">
+                <label class="qa-field{% if form.duration_days.errors %} qa-field--error{% endif %}">
+                  <span class="qa-field__label">{{ form.duration_days.label }}</span>
+                  {{ form.duration_days }}
+                  {% if form.duration_days.errors %}
                     <span class="qa-field__message qa-field__message--error"
-                          id="{{ field.html_name }}-error">{{ field.errors.0 }}</span>
+                          id="duration_days-error">{{ form.duration_days.errors.0 }}</span>
                   {% endif %}
+                  <span class="qa-field__message"
+                        id="duration_days-hint">{% translate "Days" %}</span>
                 </label>
-              {% endfor %}
+                <label class="qa-field{% if form.travelers.errors %} qa-field--error{% endif %}">
+                  <span class="qa-field__label">{{ form.travelers.label }}</span>
+                  {{ form.travelers }}
+                  {% if form.travelers.errors %}
+                    <span class="qa-field__message qa-field__message--error"
+                          id="travelers-error">{{ form.travelers.errors.0 }}</span>
+                  {% endif %}
+                  <span class="qa-field__message"
+                        id="travelers-hint">{% translate "People" %}</span>
+                </label>
+              </div>
+              <fieldset class="qa-destination-comparison__basket">
+                <legend class="qa-field__label">{% translate "A normal day" %}</legend>
+                <p class="qa-field__message" id="comparison-day-hint">
+                  {% translate "How many of each one person has in a day. Change them to match your habits." %}
+                </p>
+                <div class="qa-destination-comparison__basket-grid">
+                  {% for field in comparison_category_fields %}
+                    <label class="qa-field{% if field.errors %} qa-field--error{% endif %}">
+                      <span class="qa-field__label">{{ field.label }}</span>
+                      {{ field }}
+                      {% if field.errors %}
+                        <span class="qa-field__message qa-field__message--error"
+                              id="{{ field.html_name }}-error">{{ field.errors.0 }}</span>
+                      {% endif %}
+                    </label>
+                  {% endfor %}
+                </div>
+              </fieldset>
             </div>
-          </fieldset>
+          </details>
           <div class="qa-destination-comparison__action">
             <button class="qa-primary-button"
                     type="submit">{% translate "Compare destinations" %}</button>

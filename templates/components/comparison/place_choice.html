@@ -1,0 +1,11 @@
+{% load country_names %}
+<li>
+  <label>
+    <input type="checkbox"
+           name="destinations"
+           value="{{ place.token }}"
+           {% if place.chosen %}checked{% endif %}
+           {% if form.destinations.errors %}aria-invalid="true" aria-describedby="destinations-error"{% endif %}>
+    <span>{{ place.name|local_name }} <small>{{ place.detail|local_name }}</small></span>
+  </label>
+</li>

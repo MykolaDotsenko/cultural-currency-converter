@@ -388,8 +388,8 @@
         <span class="qa-live-past">{% translate "Sources and sharing" %}</span>
       </button>
     </div>
-    <p class="qa-scene-credits">
-      <span>{% translate "Photos" %}</span>
+    <details class="qa-scene-credits">
+      <summary>{% translate "Who took these photographs" %}</summary>
       <a data-scene-credit="source"
          href="{{ source.scene.source_url }}"
          rel="noopener"
@@ -402,7 +402,7 @@
         <a href="{{ riddle.scene.source_url }}"
            rel="noopener">{{ riddle.scene.landmark }}: {{ riddle.scene.author_line }}</a>
       {% endif %}
-    </p>
+    </details>
     <div class="qa-workspace__result"
          id="conversion-result-region"
          {% if preserve_previous_result %}hx-preserve="true"{% endif %}>

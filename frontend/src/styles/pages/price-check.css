@@ -144,6 +144,23 @@
   font-family: var(--font-display);
 }
 
+.qa-price-check__items > p {
+  margin: var(--qa-space-2) 0 0;
+  color: var(--color-muted);
+}
+
+/* Enter without a choice brings the person here, not back to the top. */
+#price-check-items {
+  scroll-margin-block-start: 8.5rem;
+}
+
+.qa-price-check__items > [data-needs-item] {
+  padding-inline-start: var(--qa-space-3);
+  border-inline-start: 3px solid var(--qa-accent-metal);
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
 .qa-price-check__items > div,
 .qa-price-check__read ul {
   display: flex;

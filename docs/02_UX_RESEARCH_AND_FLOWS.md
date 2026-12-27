@@ -470,7 +470,11 @@ The Camera flow for saved budget scenarios is explicit end to end:
 
 ### Is this a usual price?
 
-**Check** in the menu opens one screen: a frame that takes a photo, a price field and seven things a price can be for. The thing is the button: naming it gives the answer, so there is no separate step to confirm. After a photo the form comes first and asks "Is this the price?"; other amounts in the photo are one tap each. The answer opens at the top with the range drawn on one line under it, and another thing, city or number needs no new photo. Choosing a photo sends it by itself; it is made smaller on the device first, because people use this on a connection abroad. Without scripts the same photo form has a button. When photos cannot be read, the page says so and the typed price gives the same answer.
+**Check** in the menu opens one screen: a frame that takes a photo, a price field and seven things a price can be for. The thing is the button: naming it gives the answer, so there is no separate step to confirm. A line above the things says so. Enter in the price field without a thing moves the screen to them and says that one step is left. After a photo the form comes first and asks "Is this the price?"; other amounts in the photo are one tap each. The answer opens at the top with the range drawn on one line under it, and another thing, city or number needs no new photo. Choosing a photo sends it by itself; it is made smaller on the device first, because people use this on a connection abroad. Without scripts the same photo form has a button. When photos cannot be read, the page says so and the typed price gives the same answer.
+
+### Long forms on a phone
+
+A form first shows only what has no sensible answer of its own. In **Compare** these are two places and a sum; the days, the people and the normal day stay in one fold that says in words what is counted without them. The fold opens by itself when a value in it was changed or is wrong. **Same amount** shows the chosen places first, then one closed row for each part of the world with the number of its cities, then whole countries. A chosen place is never inside a closed row.
 
 ### Where money goes further
 

@@ -171,6 +171,60 @@
   }
 }
 
+/* One part of the world at a time: nine screens of cards hid everything below them.
+   No region in the address: the one with the most guides is open. */
+.qa-explore-regions:not(:target):not(:has(> :target)) > :not([data-opens-first]),
+.qa-explore-regions:has(> :target) > :not(:target) {
+  display: none;
+}
+
+/* On a computer every country stays one click away in the index, which a jump keeps in sight. */
+@media (min-width: 44rem) {
+  .qa-shell .qa-explore-page .qa-explore-index__all {
+    display: inline-flex;
+    min-block-size: 2.75rem;
+    align-items: center;
+    color: var(--color-ink);
+    font-weight: 600;
+    text-underline-offset: 0.25em;
+  }
+
+  .qa-explore-page :is(.qa-explore-region, .qa-explore-regions) {
+    scroll-margin-block-start: 22rem;
+  }
+
+  .qa-explore-directory > .qa-explore-regions:not(:target) > .qa-explore-region {
+    grid-column: 1 / -1;
+  }
+
+  .qa-shell
+    .qa-explore-directory:not(:has(.qa-explore-regions:target, .qa-explore-region:target))
+    .qa-explore-index[data-opens-first]
+    > a,
+  .qa-explore-page .qa-explore-directory:has(.qa-explore-regions:target) .qa-explore-index__all,
+  .qa-explore-directory:has(.qa-explore-region:nth-child(1):target)
+    .qa-explore-index:nth-child(1)
+    > a,
+  .qa-explore-directory:has(.qa-explore-region:nth-child(2):target)
+    .qa-explore-index:nth-child(2)
+    > a,
+  .qa-explore-directory:has(.qa-explore-region:nth-child(3):target)
+    .qa-explore-index:nth-child(3)
+    > a,
+  .qa-explore-directory:has(.qa-explore-region:nth-child(4):target)
+    .qa-explore-index:nth-child(4)
+    > a,
+  .qa-explore-directory:has(.qa-explore-region:nth-child(5):target)
+    .qa-explore-index:nth-child(5)
+    > a {
+    color: var(--color-brand);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.4em;
+  }
+}
+
 @media (max-width: 43.99rem) {
   /* Every section also brings its own line and the space above its title. */
   .qa-shell .qa-explore-page {
@@ -228,12 +282,6 @@
     color: var(--color-muted);
     font-size: 0.8rem;
     font-weight: 500;
-  }
-
-  /* No region in the address: the one with the most guides is open. */
-  .qa-explore-regions:not(:target):not(:has(> :target)) > :not([data-opens-first]),
-  .qa-explore-regions:has(> :target) > :not(:target) {
-    display: none;
   }
 
   .qa-shell

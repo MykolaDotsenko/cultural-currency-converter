@@ -121,8 +121,15 @@
 }
 
 .qa-planning-tool > summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 var(--qa-space-4);
   padding-block: var(--qa-space-4);
-  cursor: pointer;
+}
+
+.qa-planning-tool > summary::after {
+  grid-area: 1 / 2;
 }
 
 .qa-planning-tool > summary span {

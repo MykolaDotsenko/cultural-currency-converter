@@ -7,6 +7,7 @@ from decimal import Decimal, InvalidOperation
 from django import forms
 from django.urls import reverse_lazy
 from django.utils import timezone
+from django.utils.functional import cached_property
 from django.utils.text import capfirst
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy, ngettext
@@ -1133,28 +1134,37 @@ class SameAmountDestinationsForm(forms.Form):
             if len(preferred_destinations) >= self.MIN_DESTINATIONS:
                 self.initial.setdefault("destinations", preferred_destinations)
 
-    @property
+    @cached_property
     def place_groups(self) -> dict[str, list[dict[str, object]]]:
-        """The cities and the whole countries as short names, in the order of the list."""
+        """The chosen places first, then the cities of each region and the whole countries.
 
-        chosen = {str(token) for token in self["destinations"].value() or ()}
-        groups: dict[str, list[dict[str, object]]] = {"cities": [], "countries": []}
+        Forty cities in one list are a wall. A person looks for a part of the world, so every
+        region opens on its own and what is already chosen never hides in a closed one.
+        """
+
+        tokens = {str(token) for token in self["destinations"].value() or ()}
+        chosen: list[dict[str, object]] = []
+        countries: list[dict[str, object]] = []
+        cities: dict[str, list[dict[str, object]]] = {}
         for token, (country, city, currency) in self._destination_by_token.items():
-            groups["cities" if city else "countries"].append(
-                {
-                    "token": token,
-                    "name": city.name if city else country.name,
-                    "detail": country.name if city else currency.code,
-                    "chosen": token in chosen,
-                }
-            )
-        for places in groups.values():
+            place = {
+                "token": token,
+                "name": city.name if city else country.name,
+                "detail": country.name if city else currency.code,
+                "chosen": token in tokens,
+            }
+            if place["chosen"]:
+                chosen.append(place)
+            elif city:
+                region = country.region.strip() or _("Other reviewed destinations")
+                cities.setdefault(region, []).append(place)
+            else:
+                countries.append(place)
+        for places in (chosen, countries, *cities.values()):
             places.sort(key=lambda place: local_order(str(place["name"])))
-        return groups
-
-    @property
-    def has_chosen_country(self) -> bool:
-        return any(place["chosen"] for place in self.place_groups["countries"])
+        regions = [{"name": name, "places": places} for name, places in cities.items()]
+        regions.sort(key=lambda region: local_order(str(region["name"])))
+        return {"chosen": chosen, "regions": regions, "countries": countries}
 
     @property
     def reference_data_ready(self) -> bool:
@@ -1315,6 +1325,23 @@ class DestinationComparisonForm(BudgetInterpretationForm):
     @property
     def places(self) -> dict[str, DestinationResolution]:
         return self._destination_by_token
+
+    @property
+    def trip_differs(self) -> bool:
+        """Whether the folded part of the form holds anything a person must see."""
+
+        names = ["duration_days", "travelers"]
+        names += [self.units_field_name(category) for category in self.comparison_categories]
+        if self.is_bound and any(name in self.errors for name in names):
+            return True
+        for name in names:
+            try:
+                given = Decimal(str(self[name].value()))
+            except InvalidOperation:
+                return True
+            if given != self.fields[name].initial:
+                return True
+        return False
 
     @property
     def comparison_categories(self) -> tuple[str, ...]:
@@ -1724,6 +1751,7 @@ class PriceCheckForm(forms.Form):
     # Chosen last, so a price can be entered first and named afterwards.
     item = forms.ChoiceField(
         required=False,
+        label=gettext_lazy("What is it for?"),
         choices=[(item.key, item.name) for item in CHECK_ITEMS],
         widget=forms.HiddenInput(),
     )

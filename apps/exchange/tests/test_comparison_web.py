@@ -749,3 +749,30 @@ def test_a_new_day_has_a_big_mac_and_a_kept_day_stays_as_it_was(client, comparis
     assert kept["units_coffee"].value() == "2"
     assert kept["units_burger"].value() == ""
     assert kept["units_transit"].value() == ""
+
+
+FOLD = '<details class="qa-destination-comparison__more"'
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("changed", "open_"),
+    [({}, False), ({"travelers": "2"}, True), ({"duration_days": "x"}, True)],
+)
+def test_the_trip_is_folded_until_it_holds_something_to_see(
+    client, comparison_reference_data, changed, open_
+):
+    form = client.get(reverse("destination_comparison")).context["form"]
+    names = ["duration_days", "travelers"]
+    names += [form.units_field_name(category) for category in form.comparison_categories]
+    same = {name: str(form.fields[name].initial) for name in names}
+
+    with patch("apps.exchange.views.build_latest_quote_gateway"):
+        # A sum that cannot be read brings the form back with every value kept.
+        response = client.post(
+            reverse("destination_comparison"), _payload(**{**same, "amount": "-", **changed})
+        )
+
+    body = response.content.decode()
+    fold = body[body.index(FOLD) :]
+    assert (" open" in fold[: fold.index(">")]) is open_

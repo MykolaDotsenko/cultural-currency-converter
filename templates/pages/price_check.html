@@ -220,6 +220,14 @@
           </div>
           <fieldset id="price-check-items" class="qa-price-check__items">
             <legend class="qa-day__heading">{% translate "What is it for?" %}</legend>
+            {# The buttons below are the answer, so the page says so in words. #}
+            <p {% if needs_item %}data-needs-item{% endif %}>
+              {% if needs_item %}
+                {% translate "One step left: choose what this price is for." %}
+              {% else %}
+                {% translate "Choose one, and we answer at once." %}
+              {% endif %}
+            </p>
             {% if items %}
               <div>
                 {% for item in items %}
