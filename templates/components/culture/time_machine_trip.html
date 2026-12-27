@@ -266,6 +266,7 @@
      href="{% url 'time_machine' %}?surprise=1"
      rel="nofollow">{% translate "Surprise me" %}</a>
   <a href="{% url 'time_machine' %}">{% translate "Trip of the day" %}</a>
+  <a href="{% url 'life_in_money' %}">{% translate "The money of one life" %}</a>
   <a href="{% url 'family_sum' %}">{% translate "A sum your family remembers" %}</a>
   <a href="{{ trip.guide_url }}">
     {% blocktranslate trimmed with country_name=trip.country_name|local_name %}

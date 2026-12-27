@@ -13,6 +13,7 @@ from apps.common.device_time import last_day_with_a_rate
 from apps.countries.models import Country, Currency
 from apps.culture.explore_ai import available_explore_explanation_intents
 from apps.culture.family_sum import MAX_STORY, MAX_WHOSE, clean_words
+from apps.culture.life_in_money import birth_years
 from apps.culture.money_history import MONEY_COUNTRIES, load_money_history
 from apps.culture.rate_history import RATE_COUNTRIES, money_named, price_years
 from apps.culture.rates_through_time import VIEW_BOTH, VIEW_PLACES, VIEW_TIMES, VIEWS
@@ -314,6 +315,66 @@ class TripInYearForm(forms.Form):
                 if amount <= 0:
                     self.add_error("amount", _("Enter an amount above zero."))
                 cleaned["amount"] = amount
+        return cleaned
+
+
+class LifeInMoneyForm(forms.Form):
+    """Where and when somebody was born, and the same for a second person if there is one."""
+
+    country = forms.ChoiceField(
+        label=gettext_lazy("Country of childhood"),
+        error_messages={"required": gettext_lazy("Choose a country.")},
+    )
+    born = forms.IntegerField(
+        label=gettext_lazy("Year of birth"),
+        error_messages={
+            "required": gettext_lazy("Enter a year such as 1985."),
+            "invalid": gettext_lazy("Enter a year such as 1985."),
+        },
+    )
+    other = forms.ChoiceField(label=gettext_lazy("Country of the other person"), required=False)
+    other_born = forms.IntegerField(
+        label=gettext_lazy("Year of birth of the other person"),
+        required=False,
+        error_messages={"invalid": gettext_lazy("Enter a year such as 1985.")},
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        choices = _money_country_choices()
+        self.fields["country"].choices = choices
+        self.fields["other"].choices = [("", _("Nobody")), *choices]
+        for name in ("country", "other"):
+            self.fields[name].widget.attrs["class"] = "qa-native-select"
+        for name in ("born", "other_born"):
+            self.fields[name].widget.attrs.update(
+                {"class": "qa-text-input", "inputmode": "numeric", "autocomplete": "off"}
+            )
+
+    @property
+    def asks_for_two(self) -> bool:
+        return bool(self.data.get("other") or self.data.get("other_born"))
+
+    def _check_year(self, cleaned: dict, country_name: str, year_name: str) -> None:
+        code, born = cleaned.get(country_name), cleaned.get(year_name)
+        if not code or born is None:
+            return
+        first, last = birth_years(code)
+        if not first <= born <= last:
+            self.add_error(
+                year_name,
+                _("Choose a year from %(first)s to %(last)s.") % {"first": first, "last": last},
+            )
+
+    def clean(self):
+        cleaned = super().clean()
+        self._check_year(cleaned, "country", "born")
+        self._check_year(cleaned, "other", "other_born")
+        # Half an answer about the second person is a question, not a reason to drop them.
+        if cleaned.get("other") and "other_born" in cleaned and cleaned["other_born"] is None:
+            self.add_error("other_born", _("Enter a year such as 1985."))
+        if cleaned.get("other_born") and not cleaned.get("other") and "other" not in self.errors:
+            self.add_error("other", _("Choose a country."))
         return cleaned
 
 

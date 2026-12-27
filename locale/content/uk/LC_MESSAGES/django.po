@@ -3033,6 +3033,9 @@ msgstr "Проїзд автобусом або поїздом в Окленді,
 msgid "BVG adult AB single ticket"
 msgstr "Разовий квиток BVG для дорослих, зони AB"
 
+msgid "Bangkok MRT Blue Line single ride"
+msgstr "Поїздка синьою лінією MRT у Бангкоку"
+
 msgid "Barcelona metro or bus ticket"
 msgstr "Квиток на метро або автобус у Барселоні"
 
@@ -3065,6 +3068,9 @@ msgstr "Квиток на трамвай у Хіросімі"
 
 msgid "Adult, one price for the whole network"
 msgstr "Дорослий, одна ціна на всю мережу"
+
+msgid "Istanbul bus, metro or tram ride"
+msgstr "Поїздка автобусом, метро чи трамваєм у Стамбулі"
 
 msgid "Kraków 60-minute ticket"
 msgstr "60-хвилинний квиток у Кракові"
@@ -3114,6 +3120,9 @@ msgstr "Середня вартість проїзду у Львівській �
 msgid "Average fare in the Odesa region"
 msgstr "Середня вартість проїзду в Одеській області"
 
+msgid "Rome BIT single ticket"
+msgstr "Разовий квиток BIT у Римі"
+
 msgid "Ruter adult Zone 1 single ticket"
 msgstr "Разовий квиток Ruter для дорослих, зона 1"
 
@@ -3122,6 +3131,12 @@ msgstr "Квиток SL на одну поїздку для дорослих"
 
 msgid "Sapporo Subway ticket"
 msgstr "Квиток на метро Саппоро"
+
+msgid "Shanghai Metro shortest ride"
+msgstr "Найкоротша поїздка в метро Шанхая"
+
+msgid "Sydney train ride up to 10 km"
+msgstr "Поїздка потягом у Сіднеї до 10 км"
 
 msgid "TTC adult single fare"
 msgstr "Разовий проїзд TTC для дорослих"

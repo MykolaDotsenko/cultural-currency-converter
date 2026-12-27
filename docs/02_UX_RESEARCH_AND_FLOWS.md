@@ -124,7 +124,7 @@ The time machine starts with a question, not a form: the riddle of the day names
 
 ### From a person's own life
 
-Five pages measure a place by the visitor instead of an average tourist: is it enough, my usual day, a feel for the money, a trip in another year and a family sum. They share one shape. The page opens with an answer, already filled in, and the form comes after it, so the first visit needs no typing. Every step is a link or an ordinary form and works without JavaScript; the address holds the state, so a page can be sent or reopened. The exception is a family's words, which never enter an address until the person asks for a link.
+Six pages measure a place by the visitor instead of an average tourist: is it enough, my usual day, a feel for the money, a trip in another year, the money of one life and a family sum. They share one shape. The page opens with an answer, already filled in, and the form comes after it, so the first visit needs no typing. Every step is a link or an ordinary form and works without JavaScript; the address holds the state, so a page can be sent or reopened. The exception is a family's words, which never enter an address until the person asks for a link.
 
 They are reached where the question comes up: under a conversion result, in the country and city guides, on a saved trip ("Before you go"), in the time machine and in Explore. They stay optional and never delay the conversion.
 

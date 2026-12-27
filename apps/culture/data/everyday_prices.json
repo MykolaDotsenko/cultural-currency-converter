@@ -1,5 +1,5 @@
 {
- "retrieved": "2026-12-24",
+ "retrieved": "2026-12-27",
  "files": {
   "avgprice.csv": {
    "url": "https://github.com/ONSdigital/cpi-items-actions",
@@ -40,6 +40,14 @@
   "nz.csv": {
    "url": "https://www.stats.govt.nz/information-releases/selected-price-indexes-november-2026/",
    "sha256": "2c4dc32dfc26a5d308d6984366e2cb62ff8c5441fc666ba71bab854d6f803bd2"
+  },
+  "us.csv": {
+   "url": "https://www.bls.gov/regions/mid-atlantic/data/averageretailfoodandenergyprices_usandnortheast_table.htm",
+   "sha256": "652d80dd42d241ff99b92c9265fdd68c6b67a35428dd33dcb58f719923ae8835"
+  },
+  "tr.csv": {
+   "url": "https://data.humdata.org/dataset/7d7224ed-eff6-421f-9f96-9c8d43905f3c/resource/1e2fc8c9-a192-4019-96fa-9280554d6488/download/wfp_food_prices_tur.csv",
+   "sha256": "c4dc9c3db3f84fc825cfd356e88529743181b2a7d251da71e9e60a2bcc484339"
   },
   "bigmac.csv": {
    "url": "https://raw.githubusercontent.com/TheEconomist/big-mac-data/master/source-data/big-mac-source-data-v2.csv",
@@ -800,6 +808,66 @@
     "eggs": {
      "price": "8.49",
      "holds": "12"
+    }
+   }
+  },
+  {
+   "country": "US",
+   "city": "",
+   "category": "groceries",
+   "label": "Bag of basic groceries",
+   "detail": "1 litre of milk, 500 g of bread, 1 kg of rice and 12 eggs",
+   "amount_low": "7.93",
+   "observed_at": "2026-11-30",
+   "source_name": "U.S. Bureau of Labor Statistics",
+   "source_url": "https://www.bls.gov/regions/mid-atlantic/data/averageretailfoodandenergyprices_usandnortheast_table.htm",
+   "licence": "Public domain",
+   "parts": {
+    "milk": {
+     "price": "4.187",
+     "holds": "3.785"
+    },
+    "bread": {
+     "price": "1.875",
+     "holds": "0.4536"
+    },
+    "rice": {
+     "price": "1.115",
+     "holds": "0.4536"
+    },
+    "eggs": {
+     "price": "2.301",
+     "holds": "12"
+    }
+   }
+  },
+  {
+   "country": "TR",
+   "city": "",
+   "category": "groceries",
+   "label": "Bag of basic groceries",
+   "detail": "1 litre of milk, 500 g of bread, 1 kg of rice and 12 eggs",
+   "amount_low": "241.03",
+   "observed_at": "2026-11-30",
+   "source_name": "World Food Programme, data of the Turkish Statistical Institute",
+   "source_url": "https://data.humdata.org/dataset/wfp-food-prices-for-turkiye",
+   "licence": "CC BY 3.0 IGO; the basket is derived from the published averages",
+   "parts": {
+    "milk": {
+     "price": "55.77",
+     "holds": "1"
+    },
+    "bread": {
+     "price": "68.5",
+     "holds": "1"
+    },
+    "rice": {
+     "price": "85.25",
+     "holds": "1"
+    },
+    "eggs": {
+     "price": "5.48",
+     "holds": "1"
     }
    }
   },

@@ -68,6 +68,8 @@ Suggested order: T-01 → turn on [measurement](01_PRODUCT_SPEC.md#product-measu
 
 The gaps have their reasons in the data. Four transport offices (Venice, Nice, Lyon, Valencia) refuse automated requests or did not answer, so their fares were not taken from anywhere else.
 
+**Prices added on 27 December 2026** to cities that were already there: a fare in Shanghai, Bangkok, Rome, Istanbul and Sydney, set by a public act or published as open data ([ADR-057](09_ADR_LOG.md)), and a bag of groceries for the United States and Turkey. 32 of 47 cities now have a fare, 17 have groceries.
+
 **Next:** Munich, Hamburg, Edinburgh, Manchester, Los Angeles, San Francisco, Antalya, Izmir, Chiang Mai, Phuket.
 
 **Build:** at least two more cities in each of the ten countries with the strongest demand (from the owner's page of numbers and Search Console, or the owner's list before that). Each city needs at least one price of its own, a reviewed photograph and a source per price. `report_city_coverage` is the check.

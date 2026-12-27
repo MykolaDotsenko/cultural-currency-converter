@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% load country_names i18n vite %}
+{% block title %}
+  {% if life and not example %}
+    {% blocktranslate trimmed with in_place=life.place|in_place year=life.born %}
+      Born {{ in_place }} in {{ year }}: the money of one life · Cultural Currency Converter
+    {% endblocktranslate %}
+  {% else %}
+    {% translate "The money of one life: prices from the year you were born · Cultural Currency Converter" %}
+  {% endif %}
+{% endblock %}
+{% block head_meta %}
+  <meta name="description"
+        content="{% translate 'Enter a year of birth and see what today’s money was worth at 7, 18 and 30, and how old you were when the money itself changed.' %}">
+  {% if life and not example %}
+    {% blocktranslate trimmed with in_place=life.place|in_place year=life.born asvar meta_og_title %}
+      Born {{ in_place }} in {{ year }}: the money of one life
+    {% endblocktranslate %}
+    <meta property="og:title" content="{{ meta_og_title }}">
+    {% blocktranslate trimmed with amount=life.amount year=life.first_year money=life.first_money asvar meta_og_description %}
+      What {{ amount }} buys now cost {{ money }} in {{ year }}.
+    {% endblocktranslate %}
+    <meta property="og:description" content="{{ meta_og_description }}">
+  {% endif %}
+  <meta property="og:type" content="website">
+  {% include "components/media/social_preview_meta.html" %}
+  {% vite_asset "frontend/src/styles/pages/time-stories.css" %}
+{% endblock %}
+{% block content %}
+  <div class="qa-story-page">
+    {% if life %}
+      <section class="qa-year-trip"
+               data-country-theme="{{ life.theme }}"
+               aria-labelledby="life-title">
+        {% if life.scene %}
+          {% include "components/country/landmark_cover.html" with scene=life.scene modern_photo=life.modern_photo modifier="year-trip" sizes="(min-width: 60rem) 34rem, 100vw" %}
+        {% endif %}
+        <div class="qa-year-trip__body">
+          <h1 id="life-title">
+            {% if example %}
+              {% translate "The money of one life. For example, born" %}
+            {% else %}
+              {% translate "The money of one life. Born" %}
+            {% endif %}
+            {{ life.place|in_place }}
+            <span class="qa-year-trip__year">{{ life.born }}</span>
+          </h1>
+          {% if life.before_record %}
+            <p class="qa-story-page__note">
+              {% blocktranslate trimmed count age=life.start_age with year=life.first_year %}
+                The price record starts in {{ year }}, at the age of {{ age }}.
+              {% plural %}
+                The price record starts in {{ year }}, at the age of {{ age }}.
+              {% endblocktranslate %}
+            </p>
+          {% endif %}
+          <p class="qa-year-trip__sum">
+            {% blocktranslate trimmed with amount=life.amount year=life.first_year %}
+              What {{ amount }} buys today cost about this much in {{ year }}:
+            {% endblocktranslate %}
+            <strong>{{ life.first_money }}</strong>
+          </p>
+          <p class="qa-year-trip__insight">{{ life.factor }}</p>
+          {% if life.caution %}<p class="qa-story-page__note">{{ life.caution }}</p>{% endif %}
+        </div>
+      </section>
+    {% else %}
+      <header class="qa-story-page__intro">
+        <h1>{% translate "The money of one life" %}</h1>
+        <p class="qa-foundation-lede">{% translate "A year of birth is enough. See the same sum at every age, and the day the money changed." %}</p>
+      </header>
+    {% endif %}
+    {% if example or not life %}
+      {% include "components/culture/life_form.html" %}
+    {% endif %}
+    {% if life %}
+      {% if life.other %}
+        <section class="qa-life-pair" aria-labelledby="life-pair-title">
+          <h2 id="life-pair-title">{% translate "Two lives at the same age" %}</h2>
+          <p>
+            {% blocktranslate trimmed with first=life.amount second=life.other.amount first_place=life.place|in_place second_place=life.other.place|in_place %}
+              What today’s {{ first }} {{ first_place }} and today’s {{ second }} {{ second_place }} cost when each of them was that old.
+            {% endblocktranslate %}
+          </p>
+          {% if life.shared %}
+            <table class="qa-life-table">
+              <caption class="qa-visually-hidden">{% translate "Two lives at the same age" %}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">{% translate "Age" %}</th>
+                  <th scope="col">{{ life.country|local_name }}, {{ life.born }}</th>
+                  <th scope="col">{{ life.other.country|local_name }}, {{ life.other.born }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in life.shared %}
+                  <tr>
+                    <th scope="row">{{ row.age }}</th>
+                    <td>
+                      <strong>{{ row.one.money }}</strong> <span>{{ row.one.year }}</span>
+                    </td>
+                    <td>
+                      <strong>{{ row.other.money }}</strong> <span>{{ row.other.year }}</span>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          {% else %}
+            <p>{% translate "The two price records share no age. Try a later year of birth." %}</p>
+          {% endif %}
+          <ul class="qa-life-pair__factors">
+            <li>
+              <strong>{{ life.country|local_name }}, {{ life.first_year }}</strong> {{ life.factor }}
+            </li>
+            <li>
+              <strong>{{ life.other.country|local_name }}, {{ life.other.first_year }}</strong> {{ life.other.factor }}
+            </li>
+          </ul>
+        </section>
+      {% endif %}
+      <div class="qa-life-lines">
+        {% include "components/culture/life_line.html" with person=life line_id="life-line" %}
+        {% if life.other %}
+          {% include "components/culture/life_line.html" with person=life.other line_id="other-life-line" %}
+        {% endif %}
+      </div>
+      {% blocktranslate trimmed with amount=life.amount year=life.first_year money=life.first_money asvar share_text %}
+        What {{ amount }} buys now cost {{ money }} in {{ year }}.
+      {% endblocktranslate %}
+      {% include "components/share_actions.html" with share_title=_("The money of one life") share_text=share_text picture_url=life.picture_url picture_name="one-life.jpg" %}
+      {% if not example %}
+        {% include "components/culture/life_form.html" %}
+      {% endif %}
+      <p class="qa-story-page__links">
+        <a href="{% url 'family_sum' %}">{% translate "Is there a sum your family remembers?" %}</a>
+        <a href="{% url 'trip_in_year' %}">{% translate "Take your next trip in another year" %}</a>
+      </p>
+      <details class="qa-tool-panel">
+        <summary class="qa-tool-panel__toggle">{% translate "How we worked this out" %}</summary>
+        <p>
+          {% blocktranslate trimmed with amount=life.amount today_year=life.today_year %}
+            We carry {{ amount }} back by the change in shop prices between each year and {{ today_year }}, the latest full year on record, and count it in the money people used at the end of that year. It is an estimate of ordinary shop prices, not of wages or rent. The Big Mac prices are real ones from those years.
+          {% endblocktranslate %}
+        </p>
+        <ul>
+          <li>{% translate "Prices:" %} <a href="https://data.worldbank.org/indicator/FP.CPI.TOTL">{% translate "World Bank" %}</a>{% translate ", consumer price index from the IMF, CC BY 4.0" %}</li>
+          <li>{% translate "Big Mac prices:" %} <a href="https://github.com/TheEconomist/big-mac-data">The Economist</a>, CC BY 4.0</li>
+        </ul>
+      </details>
+    {% endif %}
+  </div>
+{% endblock %}

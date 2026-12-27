@@ -6,7 +6,8 @@ named in ``RAW_FILES`` into one folder, reviews them, then runs::
     python scripts/build_everyday_prices.py --raw folder --retrieved 2026-12-24
 
 ``openpyxl`` and ``xlrd`` are needed for the Swiss and the Japanese workbook. The application itself
-does not use them. Every source allows commercial reuse when it is named; ``LICENCES`` says how.
+does not use them. ``us.csv`` is the exception: the four rows copied by hand from the page, because
+that office refuses scripts. Every source allows commercial reuse when it is named; ``LICENCES`` says how.
 """
 
 from __future__ import annotations
@@ -44,6 +45,14 @@ RAW_FILES = {
     "cz.csv": "https://data.csu.gov.cz/api/dotaz/v1/data/vybery/CEN0101NT01?format=CSV",
     "ch.xlsx": "https://dam-api.bfs.admin.ch/hub/api/dam/assets/37071026/master",
     "nz.csv": "https://www.stats.govt.nz/information-releases/selected-price-indexes-november-2026/",
+    "us.csv": (
+        "https://www.bls.gov/regions/mid-atlantic/data/"
+        "averageretailfoodandenergyprices_usandnortheast_table.htm"
+    ),
+    "tr.csv": (
+        "https://data.humdata.org/dataset/7d7224ed-eff6-421f-9f96-9c8d43905f3c/resource/"
+        "1e2fc8c9-a192-4019-96fa-9280554d6488/download/wfp_food_prices_tur.csv"
+    ),
     "bigmac.csv": (
         "https://raw.githubusercontent.com/TheEconomist/big-mac-data/master/source-data/"
         "big-mac-source-data-v2.csv"
@@ -72,6 +81,11 @@ SOURCES = {
     "CZ": ("Czech Statistical Office", RAW_FILES["cz.csv"]),
     "CH": ("Swiss Federal Statistical Office", RAW_FILES["ch.xlsx"]),
     "NZ": ("Stats NZ", RAW_FILES["nz.csv"]),
+    "US": ("U.S. Bureau of Labor Statistics", RAW_FILES["us.csv"]),
+    "TR": (
+        "World Food Programme, data of the Turkish Statistical Institute",
+        "https://data.humdata.org/dataset/wfp-food-prices-for-turkiye",
+    ),
     "BURGER": ("The Economist, Big Mac index", "https://github.com/TheEconomist/big-mac-data"),
 }
 LICENCES = {
@@ -84,6 +98,8 @@ LICENCES = {
     "CZ": "CC BY 4.0; the basket is derived from the published averages",
     "CH": "OPEN-BY: open use, source named",
     "NZ": "CC BY 4.0",
+    "US": "Public domain",
+    "TR": "CC BY 3.0 IGO; the basket is derived from the published averages",
     "BURGER": "CC BY 4.0",
 }
 BURGER_COUNTRIES = {
@@ -472,6 +488,49 @@ def new_zealand(raw: Path) -> list[Row]:
     ]  # fmt: skip
 
 
+def united_states(raw: Path) -> list[Row]:
+    head, *rows = table(raw / "us.csv")
+    found = {(row[0], row[1]): Decimal(row[-1]) for row in rows}
+    year, month = map(int, head[-1].split("-"))
+    # One pound is 0.4536 kg and one gallon 3.785 litres.
+    return [
+        basket(
+            "US",
+            {
+                "milk": (found["Milk, fresh, whole, fortified", "gal"], Decimal("3.785")),
+                "bread": (found["Bread, white, pan", "lb"], Decimal("0.4536")),
+                "rice": (found["Rice, white, long grain, uncooked", "lb"], Decimal("0.4536")),
+                "eggs": (found["Eggs, grade A, large", "doz"], Decimal(12)),
+            },
+            observed=month_end(year, month),
+        )
+    ]
+
+
+def turkiye(raw: Path) -> list[Row]:
+    with (raw / "tr.csv").open(encoding="utf-8", newline="") as file:
+        rows = [row for row in csv.DictReader(file) if "national average" in row["market"]]
+    newest = max(row["date"] for row in rows)
+    found = {
+        (row["commodity"], row["unit"]): Decimal(row["price"])
+        for row in rows
+        if row["date"] == newest and row["pricetype"] == "Retail" and row["priceflag"] == "actual"
+    }
+    year, month, _day = map(int, newest.split("-"))
+    return [
+        basket(
+            "TR",
+            {
+                "milk": (found["Milk (pasteurized)", "L"], Decimal(1)),
+                "bread": (found["Bread (common)", "KG"], Decimal(1)),
+                "rice": (found["Rice", "KG"], Decimal(1)),
+                "eggs": (found["Eggs", "Unit"], Decimal(1)),
+            },
+            observed=month_end(year, month),
+        )
+    ]
+
+
 def burgers(raw: Path) -> list[Row]:
     newest: dict[str, tuple[str, Decimal]] = {}
     with (raw / "bigmac.csv").open(encoding="utf-8", newline="") as file:
@@ -495,7 +554,7 @@ def burgers(raw: Path) -> list[Row]:
 
 BUILDERS: tuple[Callable[[Path], list[Row]], ...] = (
     united_kingdom, japan, canada, singapore, ukraine, mexico, czechia, switzerland, new_zealand,
-    burgers,
+    united_states, turkiye, burgers,
 )  # fmt: skip
 
 

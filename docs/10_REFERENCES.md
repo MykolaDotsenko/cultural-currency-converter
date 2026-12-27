@@ -46,6 +46,9 @@ Verify time-sensitive framework/provider details against current official docume
 - The Economist Big Mac index data, for the time machine and today's Big Mac prices: https://github.com/TheEconomist/big-mac-data
 - Finnish Tax Administration, tax-exempt allowances in 2027 for business travel, for the upper mark of "Is it enough?": https://www.vero.fi/en/detailed-guidance/decisions/47405/tax-exempt-allowances-in-2027-for-business-travel/
 - OECD average annual wages and usual weekly hours, for prices in working time: https://www.oecd.org/en/data/indicators/average-annual-wages.html, terms: https://www.oecd.org/en/about/terms-conditions.html
+- Terms of the U.S. Bureau of Labor Statistics, public domain: https://www.bls.gov/opub/copyright-information.htm
+- World Food Programme, food prices of Turkey, CC BY 3.0 IGO: https://data.humdata.org/dataset/wfp-food-prices-for-turkiye
+- Opal fares, Transport for NSW, CC BY: https://opendata.transport.nsw.gov.au/dataset/opal-fares
 - Everyday prices from statistical offices: each file and its address in `apps/culture/data/everyday_prices.json`, fares in `apps/culture/data/everyday_reviewed.json`
 - Europeana: https://www.europeana.eu/
 

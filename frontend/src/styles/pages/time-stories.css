@@ -1,4 +1,4 @@
-/* Loaded only by /time-machine/trip/ and /time-machine/family/, so no other page pays for it. */
+/* Loaded only by the trip, the family sum and the life in /time-machine/, so no other page pays for it. */
 
 .qa-story-page {
   display: grid;
@@ -218,6 +218,7 @@
   font-weight: 420;
   letter-spacing: var(--qa-track-display);
   line-height: 0.95;
+  white-space: nowrap;
 }
 
 .qa-shell .qa-year-trip__sum {
@@ -304,6 +305,164 @@
   font-size: clamp(1.7rem, 3.4vw, 2.3rem);
 }
 
+/* The money of one life */
+
+.qa-life-second {
+  grid-column: 1 / -1;
+}
+
+.qa-life-second > summary {
+  min-block-size: 2.75rem;
+  align-content: center;
+  color: var(--color-brand);
+  cursor: pointer;
+}
+
+.qa-life-second > div {
+  margin-block-start: var(--qa-space-3);
+}
+
+.qa-life-lines {
+  display: grid;
+  gap: var(--qa-space-8, 3rem) clamp(2rem, 5vw, 5rem);
+}
+
+.qa-shell :is(.qa-life, .qa-life-pair) {
+  display: grid;
+  align-content: start;
+  gap: var(--qa-space-5);
+}
+
+.qa-shell :is(.qa-life, .qa-life-pair) :is(h2, h3, p) {
+  max-inline-size: 48rem;
+  margin: 0;
+}
+
+.qa-shell :is(.qa-life, .qa-life-pair) > h2 {
+  font-size: var(--text-heading-2);
+}
+
+.qa-life__line {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qa-life__line > li {
+  display: grid;
+  grid-template-columns: minmax(4.75rem, max-content) minmax(0, 1fr);
+  gap: var(--qa-space-2) var(--qa-space-4);
+  align-items: start;
+  padding-block: var(--qa-space-4);
+  border-block-start: 1px solid var(--qa-hairline);
+}
+
+.qa-life__year {
+  color: var(--qa-context-accent);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 6vw, 3.4rem);
+  font-weight: 420;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+a.qa-life__year {
+  min-block-size: 2.75rem;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.qa-shell .qa-life__age {
+  color: var(--color-muted);
+}
+
+.qa-shell .qa-life__money {
+  overflow-wrap: anywhere;
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 3.6vw, 2.1rem);
+  line-height: 1.2;
+}
+
+.qa-life__money small {
+  display: block;
+  color: var(--color-muted);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+}
+
+.qa-life__line > .qa-life__change {
+  margin-inline: calc(-1 * var(--qa-space-3));
+  padding-inline: var(--qa-space-3);
+  border-block-start: 2px solid var(--qa-accent-metal);
+  background: var(--qa-context-soft);
+}
+
+.qa-shell .qa-life__change h3 {
+  font-size: 1.25rem;
+}
+
+.qa-life__picture {
+  grid-column: 2;
+  inline-size: 11rem;
+  max-inline-size: 100%;
+}
+
+.qa-life__picture > span {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: var(--color-surface);
+}
+
+.qa-life__picture img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.qa-shell .qa-life__drawer {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2.6vw, 1.6rem);
+  line-height: 1.4;
+}
+
+.qa-life-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+
+.qa-life-table :is(th, td) {
+  padding: var(--qa-space-3) var(--qa-space-3) var(--qa-space-3) 0;
+  border-block-end: 1px solid var(--qa-hairline);
+  overflow-wrap: anywhere;
+  text-align: start;
+  vertical-align: baseline;
+}
+
+.qa-life-table :is(strong, span) {
+  display: block;
+}
+
+.qa-life-table strong {
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 3.4vw, 1.7rem);
+  font-weight: 500;
+}
+
+.qa-life-table span {
+  color: var(--color-muted);
+}
+
+.qa-life-pair__factors {
+  display: grid;
+  gap: var(--qa-space-3) var(--qa-space-6);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 @media (min-width: 60rem) {
   .qa-keepsake:has(> .qa-landmark-cover) {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -311,6 +470,31 @@
 
   .qa-year-trip:has(> .qa-landmark-cover) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .qa-life__line > li {
+    grid-template-columns: 9rem minmax(0, 1fr);
+  }
+
+  .qa-life-lines:has(> .qa-life + .qa-life) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* One life alone: its years on the left, what became of the sum in the drawer on the right. */
+  .qa-shell .qa-life:only-child {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    column-gap: clamp(2rem, 6vw, 6rem);
+  }
+
+  .qa-life:only-child > h2 {
+    grid-column: 1 / -1;
+  }
+
+  .qa-life:only-child > .qa-life__drawer {
+    align-self: start;
+    padding-block-start: var(--qa-space-4);
+    border-block-start: 2px solid var(--qa-accent-metal);
+    font-size: 1.9rem;
   }
 
   .qa-landmark-cover:is(.qa-landmark-cover--keepsake, .qa-landmark-cover--year-trip) {

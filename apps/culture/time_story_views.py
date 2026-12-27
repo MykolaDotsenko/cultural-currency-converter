@@ -1,4 +1,4 @@
-"""Two personal ways into the time machine: a trip's own budget and a sum a family remembers."""
+"""Personal ways into the time machine: a trip's budget, a family's sum and the money of a life."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from django.utils.cache import add_never_cache_headers
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
-from apps.common.country_text import of_place
+from apps.common.country_text import in_place, of_place
 from apps.countries.share_picture import draw_share_picture, picture_response
 from apps.culture.family_sum import (
     FamilySum,
@@ -34,7 +34,14 @@ from apps.culture.family_sum_presentation import (
     build_family_sum_picture,
     shared_family_url,
 )
-from apps.culture.forms import FamilySumForm, FamilyWordsForm, TripInYearForm
+from apps.culture.forms import (
+    FamilySumForm,
+    FamilyWordsForm,
+    LifeInMoneyForm,
+    TripInYearForm,
+)
+from apps.culture.life_in_money import Life, build_life
+from apps.culture.life_in_money_presentation import build_life_component, build_life_picture
 from apps.culture.models import FamilySumReport
 from apps.culture.money_history import MONEY_COUNTRIES
 from apps.culture.time_machine import DIRECTION_THEN, build_trip, journey_years
@@ -52,6 +59,7 @@ logger = logging.getLogger("cultural_currency.security")
 _REPORT_WINDOW_SECONDS = 600
 _REPORTS_PER_WINDOW = 10
 _EXAMPLE_TRIP = {"from": "FI", "to": "JP", "amount": "600", "year": "1985"}
+_EXAMPLE_LIFE = {"country": "FI", "born": "1968", "other": "", "other_born": ""}
 _EXAMPLE_SUM = {"country": "IT", "year": "1965", "amount": "80000"}
 
 
@@ -112,6 +120,46 @@ def trip_in_year_picture(request: HttpRequest) -> HttpResponse:
     if view is None:
         raise Http404("This trip cannot be drawn.")
     return picture_response(draw_share_picture(build_trip_in_year_picture(view)), "my-trip.jpg")
+
+
+def _lives(data: dict[str, Any]) -> tuple[Life, Life | None]:
+    one = build_life(MONEY_COUNTRIES[data["country"]], data["born"])
+    if not data["other"]:
+        return one, None
+    return one, build_life(MONEY_COUNTRIES[data["other"]], data["other_born"])
+
+
+@require_GET
+def life_in_money(request: HttpRequest) -> HttpResponse:
+    """One sum of today at the ages of a life. A year of birth is read, never kept."""
+
+    asked = "country" in request.GET
+    form = LifeInMoneyForm(request.GET if asked else _EXAMPLE_LIFE)
+    context: dict[str, Any] = {"form": form, "example": not asked}
+    status = 200
+    if form.is_valid():
+        if asked:
+            note(request, Event.THEN_AND_NOW)
+        component = build_life_component(*_lives(form.cleaned_data))
+        context["life"] = component
+        context["share_url"] = request.build_absolute_uri(component["url"])
+        context["social_preview"] = {
+            "url": request.build_absolute_uri(component["picture_url"]),
+            "alt": _("The money of a life that began %(place)s in %(year)s")
+            % {"place": in_place(component["country"]), "year": component["born"]},
+        }
+    else:
+        status = 400
+    return render(request, "pages/life_in_money.html", context, status=status)
+
+
+@require_GET
+def life_in_money_picture(request: HttpRequest) -> HttpResponse:
+    form = LifeInMoneyForm(request.GET)
+    if not form.is_valid():
+        raise Http404("This life cannot be drawn.")
+    life, _other = _lives(form.cleaned_data)
+    return picture_response(draw_share_picture(build_life_picture(life)), "one-life.jpg")
 
 
 def _family(data: dict[str, Any]) -> FamilySum:

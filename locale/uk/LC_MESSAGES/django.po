@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cultural Currency Converter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 06:25+0000\n"
+"POT-Creation-Date: 2026-12-27 15:24+0000\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -733,6 +733,25 @@ msgstr "Виберіть країну"
 msgid "Choose two different countries."
 msgstr "Виберіть дві різні країни."
 
+msgid "Country of childhood"
+msgstr "Країна дитинства"
+
+msgid "Year of birth"
+msgstr "Рік народження"
+
+msgid "Country of the other person"
+msgstr "Країна іншої людини"
+
+msgid "Year of birth of the other person"
+msgstr "Рік народження іншої людини"
+
+msgid "Nobody"
+msgstr "Нікого"
+
+#, python-format
+msgid "Choose a year from %(first)s to %(last)s."
+msgstr "Виберіть рік від %(first)s до %(last)s."
+
 msgid "Money of"
 msgstr "Гроші якої країни"
 
@@ -744,6 +763,34 @@ msgstr "Скільки це коштувало в країні"
 
 msgid "To"
 msgstr "Куди"
+
+msgid "The year of birth"
+msgstr "Рік народження"
+
+#, python-format
+msgid "Age %(age)s"
+msgid_plural "Age %(age)s"
+msgstr[0] "%(age)s рік"
+msgstr[1] "%(age)s роки"
+msgstr[2] "%(age)s років"
+
+msgid "under 1%"
+msgstr "менше 1%"
+
+#, python-format
+msgid "only %(percent)s%%"
+msgstr "лише %(percent)s%%"
+
+#, python-format
+msgid "cost in %(year)s what %(amount)s buys now."
+msgstr "коштувало у %(year)s році те, що зараз коштує %(amount)s."
+
+msgid "The money of one life"
+msgstr "Гроші одного життя"
+
+#, python-format
+msgid "Born %(place)s in %(year)s"
+msgstr "Народження %(place)s, %(year)s"
 
 msgid "Money guide"
 msgstr "Гід по грошах"
@@ -1465,6 +1512,10 @@ msgstr "Скільки були варті %(sum)s %(place)s у %(year)s роц�
 #, python-format
 msgid "%(component)s taken to %(component_2)s in %(year)s"
 msgstr "%(component)s у подорожі до %(component_2)s, %(year)s рік"
+
+#, python-format
+msgid "The money of a life that began %(place)s in %(year)s"
+msgstr "Гроші життя, що почалося %(place)s у %(year)s році"
 
 #, python-format
 msgid "%(component)s in %(component_2)s, %(component_3)s"
@@ -7658,6 +7709,65 @@ msgid ""
 "family’s own."
 msgstr "Фото: %(photo_caption)s. Це вулиця тих років, а не сімейний знімок."
 
+msgid "Whose life?"
+msgstr "Чиє життя?"
+
+msgid "Another life"
+msgstr "Інше життя"
+
+msgid "Check these details"
+msgstr "Перевірте ці дані"
+
+msgid "Put another person beside: a parent, a friend abroad"
+msgstr "Поставити поруч іншу людину: когось із батьків, друга за кордоном"
+
+msgid "Show the years"
+msgstr "Показати роки"
+
+msgid "We do not keep the years. They stay only in the address of this page."
+msgstr "Ми не зберігаємо ці роки. Вони є лише в адресі цієї сторінки."
+
+#, python-format
+msgid "%(amount)s of today through the years %(in_place)s"
+msgstr "Сьогоднішні %(amount)s крізь роки %(in_place)s"
+
+#, python-format
+msgid "The %(money)s is counted in a new way"
+msgstr "Нова лічба: %(money)s"
+
+#, python-format
+msgid "New money: %(before)s → %(after)s"
+msgstr "Нові гроші: %(before)s → %(after)s"
+
+#, python-format
+msgid "A Big Mac cost %(price)s"
+msgstr "Біг мак коштував %(price)s"
+
+msgid "The latest year on record"
+msgstr "Останній рік у записах"
+
+#, python-format
+msgid "%(amount)s put in a drawer in %(year)s would buy as much today as then."
+msgstr ""
+"%(amount)s, покладені в шухляду у %(year)s році, сьогодні купили б стільки "
+"ж, як тоді."
+
+#, python-format
+msgid ""
+"%(amount)s put in a drawer in %(year)s would count as %(counts_as)s today "
+"and buy %(kept)s of what it bought then."
+msgstr ""
+"%(amount)s, покладені в шухляду у %(year)s році, сьогодні були б "
+"%(counts_as)s і купили б %(kept)s від тодішнього."
+
+#, python-format
+msgid ""
+"%(amount)s put in a drawer in %(year)s would buy %(kept)s today of what it "
+"bought then."
+msgstr ""
+"%(amount)s, покладені в шухляду у %(year)s році, сьогодні купили б %(kept)s "
+"від тодішнього."
+
 msgid "All the pictures"
 msgstr "Усі картинки"
 
@@ -7751,9 +7861,6 @@ msgstr "Скільки ті самі покупки коштували %(in_plac
 msgid "The same shopping cost"
 msgstr "Ті самі покупки коштували"
 
-msgid "Check these details"
-msgstr "Перевірте ці дані"
-
 #, python-format
 msgid "See %(year)s instead"
 msgstr "Показати %(year)s рік"
@@ -7800,6 +7907,16 @@ msgstr "Не знаєте, куди вирушити? Спробуйте рік 
 
 msgid "Make it personal"
 msgstr "Додайте особисте"
+
+msgid "See the money of one life"
+msgstr "Побачити гроші одного життя"
+
+msgid ""
+"The same sum at 7, 18 and 30, and the day the money changed. Alone or beside "
+"a parent."
+msgstr ""
+"Та сама сума у 7, 18 і 30 років і день, коли змінилися гроші. Самостійно або "
+"поруч із мамою чи татом."
 
 msgid "Is there a sum your family remembers?"
 msgstr "Чи є сума, яку пам’ятає ваша родина?"
@@ -9899,6 +10016,12 @@ msgid ""
 msgstr ""
 "Одне просте правило й п’ять швидких запитань, щоб телефон лишався в кишені."
 
+msgid ""
+"The same sum at every age since you were born, alone or beside a parent."
+msgstr ""
+"Та сама сума в кожному віці від народження, самостійно або поруч із мамою чи "
+"татом."
+
 msgid "Your trip in another year"
 msgstr "Ваша подорож в іншому році"
 
@@ -10302,6 +10425,98 @@ msgstr "Переглянути країни"
 
 msgid "Photographs, prices and customs."
 msgstr "Фото, ціни та звичаї."
+
+#, python-format
+msgid ""
+"Born %(in_place)s in %(year)s: the money of one life · Cultural Currency "
+"Converter"
+msgstr ""
+"Народження %(in_place)s, %(year)s: гроші одного життя · Cultural Currency "
+"Converter"
+
+msgid ""
+"The money of one life: prices from the year you were born · Cultural "
+"Currency Converter"
+msgstr ""
+"Гроші одного життя: ціни від року вашого народження · Cultural Currency "
+"Converter"
+
+msgid ""
+"Enter a year of birth and see what today’s money was worth at 7, 18 and 30, "
+"and how old you were when the money itself changed."
+msgstr ""
+"Введіть рік народження й побачите, скільки важили сьогоднішні гроші у 7, 18 "
+"і 30 років і скільки вам було, коли змінилися самі гроші."
+
+#, python-format
+msgid "Born %(in_place)s in %(year)s: the money of one life"
+msgstr "Народження %(in_place)s, %(year)s: гроші одного життя"
+
+#, python-format
+msgid "What %(amount)s buys now cost %(money)s in %(year)s."
+msgstr "Те, що зараз коштує %(amount)s, у %(year)s році коштувало %(money)s."
+
+msgid "The money of one life. For example, born"
+msgstr "Гроші одного життя. Наприклад, народження"
+
+msgid "The money of one life. Born"
+msgstr "Гроші одного життя. Народження"
+
+#, python-format
+msgid "The price record starts in %(year)s, at the age of %(age)s."
+msgid_plural "The price record starts in %(year)s, at the age of %(age)s."
+msgstr[0] ""
+"Записи цін починаються з %(year)s року, коли людині був %(age)s рік."
+msgstr[1] ""
+"Записи цін починаються з %(year)s року, коли людині було %(age)s роки."
+msgstr[2] ""
+"Записи цін починаються з %(year)s року, коли людині було %(age)s років."
+
+#, python-format
+msgid "What %(amount)s buys today cost about this much in %(year)s:"
+msgstr ""
+"Те, що сьогодні коштує %(amount)s, у %(year)s році коштувало приблизно:"
+
+msgid ""
+"A year of birth is enough. See the same sum at every age, and the day the "
+"money changed."
+msgstr ""
+"Досить року народження. Побачите ту саму суму в кожному віці й день, коли "
+"змінилися гроші."
+
+msgid "Two lives at the same age"
+msgstr "Два життя в одному віці"
+
+#, python-format
+msgid ""
+"What today’s %(first)s %(first_place)s and today’s %(second)s "
+"%(second_place)s cost when each of them was that old."
+msgstr ""
+"Скільки коштувало те, що сьогодні коштує %(first)s %(first_place)s і "
+"%(second)s %(second_place)s, коли кожному було стільки років."
+
+msgid "Age"
+msgstr "Вік"
+
+msgid "The two price records share no age. Try a later year of birth."
+msgstr ""
+"У двох записах цін немає спільного віку. Спробуйте пізніший рік народження."
+
+#, python-format
+msgid ""
+"We carry %(amount)s back by the change in shop prices between each year and "
+"%(today_year)s, the latest full year on record, and count it in the money "
+"people used at the end of that year. It is an estimate of ordinary shop "
+"prices, not of wages or rent. The Big Mac prices are real ones from those "
+"years."
+msgstr ""
+"Ми переносимо %(amount)s у минуле за зміною цін у магазинах між кожним роком "
+"і %(today_year)s, останнім повним роком у записах, і рахуємо в грошах, якими "
+"люди платили наприкінці того року. Це оцінка звичайних магазинних цін, а не "
+"зарплат чи оренди. Ціни на біг мак справжні, з тих років."
+
+msgid "Big Mac prices:"
+msgstr "Ціни на біг мак:"
 
 msgid "Is the site useful? · Cultural Currency Converter"
 msgstr "Чи корисний сайт? · Cultural Currency Converter"
