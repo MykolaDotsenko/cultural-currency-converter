@@ -63,12 +63,12 @@ Suggested order: T-01 → turn on [measurement](01_PRODUCT_SPEC.md#product-measu
 | Gdańsk | yes | yes | no | no |
 | Nice, Lyon | no | yes | yes | no |
 | Venice | no | yes | no | no |
-| Valencia | no | no | yes | no |
-| Lviv, Odesa | region average | no | no | region average |
+| Valencia | no | yes | yes | no |
+| Lviv, Odesa | region average | yes | no | region average |
 
 The gaps have their reasons in the data. Four transport offices (Venice, Nice, Lyon, Valencia) refuse automated requests or did not answer, so their fares were not taken from anywhere else.
 
-**Prices added on 27 December 2026** to cities that were already there: a fare in Shanghai, Bangkok, Rome, Istanbul and Sydney, set by a public act or published as open data ([ADR-057](09_ADR_LOG.md)), and a bag of groceries for the United States and Turkey. 32 of 47 cities now have a fare, 17 have groceries.
+**Prices added on 27 December 2026** to cities that were already there: a fare in Shanghai, Bangkok, Rome, Istanbul and Sydney, set by a public act or published as open data ([ADR-057](09_ADR_LOG.md)), and a bag of groceries for the United States and Turkey. 32 of 47 cities now have a fare, 17 have groceries. The same day brought tickets for nine museums (Madrid, Valencia, Singapore, Auckland, Toronto, Kyiv, Lviv, Odesa, Turku) and taxi tariffs for Rome, Prague and Turku.
 
 **Next:** Munich, Hamburg, Edinburgh, Manchester, Los Angeles, San Francisco, Antalya, Izmir, Chiang Mai, Phuket.
 

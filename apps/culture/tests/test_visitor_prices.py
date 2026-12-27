@@ -37,7 +37,7 @@ def test_every_city_has_each_price_or_a_reason(places):
     assert priced | explained == {
         (code, slug, str(kind)) for code, slug in cities for kind in CATEGORIES
     }
-    assert Counter(kind for *_, kind in priced) == {"museum": 36, "taxi": 30, "lodging": 9}
+    assert Counter(kind for *_, kind in priced) == {"museum": 45, "taxi": 33, "lodging": 9}
     assert len(explained) == len(gaps)
     assert all(len(gap.reason) > 20 for gap in gaps)
 
@@ -65,7 +65,11 @@ def test_rides_are_worked_out_and_estimates_have_no_small_change(places):
     assert _amounts("PL", "taxi", "krakow") == (Decimal("29.00"), None)
     assert _amounts("US", "taxi") == (Decimal("15.70"), None)
     assert _amounts("DE", "taxi") == (Decimal("17.90"), None)
-    assert _amounts("FI", "taxi") == (Decimal("22.80"), None)
+    assert _amounts("FI", "taxi", "helsinki") == (Decimal("22.80"), None)
+    # Turku always counts time beside distance.
+    assert _amounts("FI", "taxi", "turku") == (Decimal("24.15"), None)
+    assert _amounts("IT", "taxi", "rome") == (Decimal("10.15"), None)
+    assert _amounts("CZ", "taxi") == (Decimal(280), None)
     assert _amounts("KR", "taxi") == (Decimal(7400), None)
     # From 100 up an estimate has no small change.
     assert _amounts("SE", "taxi") == (Decimal(233), None)
@@ -76,7 +80,7 @@ def test_loading_again_repairs_rows_and_the_report_explains_gaps(places):
     TypicalPrice.objects.filter(country__iso2="JP", category="museum").update(amount_low=1)
     TypicalPrice.objects.get(city_ref__slug="tokyo", category="taxi").delete()
 
-    assert load_visitor_prices() == (1, 74)
+    assert load_visitor_prices() == (1, 86)
     assert _amounts("JP", "museum", "tokyo") == (Decimal(1000), None)
 
     out = StringIO()
