@@ -27,7 +27,7 @@ python -m pip_audit --skip-editable --ignore-vuln CVE-2026-137940
 
 The audit has one accepted exception, approved on 2026-12-22. CVE-2026-137940 lets a crafted image crash Pillow 13.0.0 through `ImageMath`; this project does not use `ImageMath`, no fixed release exists and older releases have more known vulnerabilities. Remove the exception when upgrading Pillow, and do not use `ImageMath` while it stands.
 
-The coverage threshold and source packages are configured in `pyproject.toml`; treat that file as authoritative. Coverage includes application, configuration and integration code. Static typing is intentionally introduced first at the financial/provider/config boundaries rather than pretending the entire Django surface is strict-typed.
+The coverage threshold and source packages are configured in `pyproject.toml`; treat that file as authoritative. CI runs the same tests with `sh scripts/ci_tests_in_parts.sh 4 coverage`: four parts at the same time, joined into one coverage report, because one after another they can take more than the 20 minutes a job has. Coverage includes application, configuration and integration code. Static typing is intentionally introduced first at the financial/provider/config boundaries rather than pretending the entire Django surface is strict-typed.
 
 PostgreSQL also has a dedicated CI job because SQLite alone cannot validate all persistence/concurrency behaviour.
 

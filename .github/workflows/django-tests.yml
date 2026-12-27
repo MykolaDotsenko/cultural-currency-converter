@@ -126,10 +126,7 @@ jobs:
           scripts/update_translations.sh --check
 
       - name: Tests with branch coverage
-        run: |
-          coverage erase
-          coverage run -m pytest -q
-          coverage report
+        run: sh scripts/ci_tests_in_parts.sh 4 coverage
 
       - name: Dependency audit
         if: matrix.python-version == '3.13'
