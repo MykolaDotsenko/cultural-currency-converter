@@ -1,5 +1,7 @@
 .qa-shell {
+  display: flex;
   min-height: 100vh;
+  flex-direction: column;
 }
 
 .qa-shell__frame {
@@ -61,28 +63,130 @@
   padding: clamp(2rem, 6vw, 4.5rem) var(--qa-page-gutter) var(--qa-space-20);
 }
 
+/* The foot of the page is a field of ink that stays dark in both themes, so it brings its own
+   colours. */
 .qa-shell__footer {
-  border-block-start: 1px solid var(--color-border-subtle);
+  --color-ink: #f2ede1;
+  --color-muted: #c3cfc8;
+  --color-brand: #f2ede1;
+  --color-focus: #f2ede1;
+  --qa-accent-metal: #d3b67d;
+  --qa-hairline: rgb(242 237 225 / 0.2);
+
+  margin-block-start: auto;
+  /* Seen only in forced colours, where the field is gone. */
+  border-block-start: 1px solid transparent;
+  background: var(--qa-plate);
   color: var(--color-muted);
+  font-size: var(--text-body-sm);
 }
 
-.qa-shell__footer-inner {
+@media print {
+  .qa-shell__footer {
+    display: none;
+  }
+}
+
+.qa-footer {
+  display: grid;
+  gap: var(--qa-space-6);
+  padding-block: var(--qa-space-10) var(--qa-space-6);
+}
+
+.qa-footer p,
+.qa-footer ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qa-footer__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--qa-space-4);
+}
+
+.qa-footer__brand p {
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-heading-2);
+  line-height: 1.15;
+}
+
+.qa-footer__groups {
+  columns: 2 8rem;
+  column-gap: var(--qa-space-4);
+}
+
+.qa-footer__groups > div {
+  break-inside: avoid;
+  padding-block-end: var(--qa-space-6);
+}
+
+.qa-footer__groups p {
+  color: var(--qa-accent-metal);
+  font-weight: 650;
+}
+
+.qa-footer a {
+  display: inline-flex;
+  min-block-size: 2.75rem;
+  align-items: center;
+  color: var(--color-ink);
+  line-height: 1.25;
+}
+
+.qa-footer a:hover,
+.qa-footer a[aria-current] {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.qa-footer__base {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--qa-space-3) var(--qa-space-6);
+  gap: var(--qa-space-2) var(--qa-space-8);
+  padding-block-start: var(--qa-space-6);
+  border-block-start: 1px solid var(--qa-hairline);
 }
 
-.qa-shell__footer p {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--qa-space-4);
-  margin: 0;
+.qa-footer__base > :first-child {
+  flex: 1 1 100%;
+}
+
+.qa-footer__base > :last-child {
+  margin-inline-start: auto;
 }
 
 @media (min-width: 48rem) {
-  .qa-appearance {
-    margin-inline-start: auto;
+  .qa-footer__groups {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
+  }
+}
+
+@media (min-width: 64rem) {
+  .qa-footer {
+    grid-template-columns: 1fr 3fr;
+  }
+
+  .qa-footer__brand {
+    flex-direction: column;
+    align-items: start;
+  }
+
+  .qa-footer__groups a {
+    min-block-size: 2.25rem;
+  }
+
+  .qa-footer__base {
+    grid-column: 1 / -1;
+  }
+
+  .qa-footer__base > :first-child {
+    flex: 1 1 0;
   }
 }
 
@@ -410,21 +514,22 @@
   }
 
   .qa-shell__header-inner,
-  .qa-shell__footer-inner,
   .qa-brand {
     min-inline-size: 0;
   }
 
-  .qa-brand > span:last-child,
-  .qa-shell__footer p {
+  .qa-brand > span:last-child {
     overflow-wrap: anywhere;
   }
 }
 
 @media (forced-colors: active) {
-  .qa-shell__header,
-  .qa-shell__footer {
+  .qa-shell__header {
     border-color: CanvasText;
+  }
+
+  .qa-brand__mark {
+    color: CanvasText;
   }
 }
 

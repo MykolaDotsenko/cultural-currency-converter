@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cultural Currency Converter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 18:23+0000\n"
+"POT-Creation-Date: 2026-12-27 23:19+0000\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -415,6 +415,66 @@ msgstr "Cultural Currency Converter"
 msgid "Your money, there and then."
 msgstr "Ваші гроші там і тоді."
 
+msgid "Rates"
+msgstr "Курси"
+
+msgid "Currency converter"
+msgstr "Конвертер валют"
+
+msgid "Historical rates"
+msgstr "Історичні курси"
+
+msgid "Rates through time"
+msgstr "Курси крізь час"
+
+msgid "Your trip"
+msgstr "Ваша подорож"
+
+msgid "Countries and cities"
+msgstr "Країни й міста"
+
+msgid "Is it enough?"
+msgstr "Чи вистачить?"
+
+msgid "A usual day there"
+msgstr "Звичайний день там"
+
+msgid "Where money buys more"
+msgstr "Де гроші варті більше"
+
+msgid "Shopping abroad"
+msgstr "Покупки за кордоном"
+
+msgid "Money through time"
+msgstr "Гроші крізь час"
+
+msgid "Time machine"
+msgstr "Машина часу"
+
+msgid "The money of one life"
+msgstr "Гроші одного життя"
+
+msgid "A family sum"
+msgstr "Сімейна сума"
+
+msgid "Money in pictures"
+msgstr "Гроші в картинках"
+
+msgid "Riddle of the day"
+msgstr "Загадка дня"
+
+msgid "About this site"
+msgstr "Про сайт"
+
+msgid "How it works"
+msgstr "Як це працює"
+
+msgid "Privacy"
+msgstr "Приватність"
+
+msgid "Write to us"
+msgstr "Написати нам"
+
 #, python-format
 msgid "%(creator)s, %(licence)s, cropped"
 msgstr "%(creator)s, %(licence)s, обрізано"
@@ -784,9 +844,6 @@ msgstr "лише %(percent)s%%"
 #, python-format
 msgid "cost in %(year)s what %(amount)s buys now."
 msgstr "коштувало у %(year)s році те, що зараз коштує %(amount)s."
-
-msgid "The money of one life"
-msgstr "Гроші одного життя"
 
 #, python-format
 msgid "Born %(place)s in %(year)s"
@@ -2506,9 +2563,6 @@ msgstr "Готель і перельоти не враховано."
 #, python-format
 msgid "A day of %(component)s costs %(component_2)s."
 msgstr "День коштує %(component_2)s: %(component)s."
-
-msgid "Is it enough?"
-msgstr "Чи вистачить?"
 
 #, python-format
 msgid "%(component)s for %(component_2)s in %(component_3)s:"
@@ -5714,9 +5768,6 @@ msgstr "Перейти до конвертера"
 msgid "Delete account · Cultural Currency Converter"
 msgstr "Видалити акаунт · Cultural Currency Converter"
 
-msgid "Privacy"
-msgstr "Приватність"
-
 msgid "Delete account"
 msgstr "Видалити акаунт"
 
@@ -6108,9 +6159,6 @@ msgstr "Огляд"
 msgid "Saved"
 msgstr "Збережене"
 
-msgid "How it works"
-msgstr "Як це працює"
-
 msgctxt "a password"
 msgid "Show"
 msgstr "Показати"
@@ -6338,9 +6386,6 @@ msgstr "Бракує ціни"
 msgid "Your money there"
 msgstr "Ваші гроші там"
 
-msgid "Your trip"
-msgstr "Ваша подорож"
-
 msgid "This basket costs"
 msgstr "Цей кошик коштує"
 
@@ -6499,9 +6544,6 @@ msgstr ""
 #, python-format
 msgid "Prices as known on %(as_of)s."
 msgstr "Ціни станом на %(as_of)s."
-
-msgid "Currency converter"
-msgstr "Конвертер валют"
 
 msgid "The list of countries is not ready."
 msgstr "Список країн ще не готовий."
@@ -7432,9 +7474,6 @@ msgstr "Попередження для мандрівників"
 msgid ", updated %(source_updated_on)s."
 msgstr ", оновлено %(source_updated_on)s."
 
-msgid "Time machine"
-msgstr "Машина часу"
-
 msgid "What was money worth the year you were born?"
 msgstr "Чого варті були гроші в рік вашого народження?"
 
@@ -7812,9 +7851,6 @@ msgstr ". Перевірено %(verified_label)s"
 #, python-format
 msgid ". Checked %(checked)s"
 msgstr ". Перевірено %(checked)s"
-
-msgid "Riddle of the day"
-msgstr "Загадка дня"
 
 #, python-format
 msgid "How prices climbed %(in_place)s"
@@ -8496,6 +8532,19 @@ msgstr "Світла"
 
 msgid "Dark"
 msgstr "Темна"
+
+msgid "All pages"
+msgstr "Усі сторінки"
+
+msgid ""
+"Reference rates and checked examples of prices, not financial advice. Your "
+"bank may use another rate."
+msgstr ""
+"Довідкові курси й перевірені приклади цін, а не фінансова порада. Курс "
+"вашого банку може бути іншим."
+
+msgid "Back to top"
+msgstr "Вгору"
 
 msgid "What does it cost?"
 msgstr "Скільки це коштує?"
@@ -9945,9 +9994,6 @@ msgstr ""
 
 msgid "One sum, one year, five guesses."
 msgstr "Одна сума, один рік, п’ять спроб."
-
-msgid "Rates through time"
-msgstr "Курси крізь час"
 
 msgid "Money and the world in pictures"
 msgstr "Гроші та світ у картинках"

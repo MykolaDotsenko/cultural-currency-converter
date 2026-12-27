@@ -137,7 +137,7 @@ def test_the_page_answers_in_plain_words(page):  # noqa: F811
         "Moderate",
         "Comfortable",
     ]
-    assert "not financial advice" in text
+    assert "not financial advice" in text.split("<footer")[0]
 
 
 def test_money_set_aside_is_not_spent_twice(page):  # noqa: F811
@@ -346,7 +346,7 @@ def test_a_conversion_answers_for_a_short_stay(page):  # noqa: F811
     enough = response.context["enough"]
     # 1275 zloty for 3 days that cost 330 to 570.
     assert (enough["level"], enough["stay"]) == ("comfortable", "3 days")
-    assert "Is it enough?" in text
+    assert "Is it enough?" in text.split("<footer")[0]
     assert "without your hotel" in text
 
     # 50 euros are 212.50 zloty: too little for three such days, so one day is asked about.
@@ -363,10 +363,10 @@ def test_a_conversion_says_nothing_when_a_price_is_missing(page):  # noqa: F811
     response, text = _convert(page, "300")
     assert response.status_code == 200
     assert response.context["enough"] is None
-    assert "Is it enough?" not in text
+    assert "Is it enough?" not in text.split("<footer")[0]
 
 
 def test_guides_and_explore_lead_to_the_answer(client, page):  # noqa: F811
     address = reverse("is_it_enough")
     for name, args in (("explore", ()), ("city_money_profile", ("PL", "warsaw"))):
-        assert address in client.get(reverse(name, args=args)).content.decode()
+        assert address in client.get(reverse(name, args=args)).content.decode().split("<footer")[0]

@@ -3434,8 +3434,9 @@ async function assertExploreRegionTabs(page) {
 
   const first = await visibleRegions();
   assert(first.length === 1, `explore/tabs: expected one open region, got ${first}`);
-  const height = await page.evaluate(() => document.documentElement.scrollHeight);
-  assert(height < 7000, `explore/tabs: the phone page grew back to ${height}px`);
+  // The directory itself, without the header and the footer that every page shares.
+  const height = await page.locator("main").evaluate((main) => main.offsetHeight);
+  assert(height < 6700, `explore/tabs: the phone page grew back to ${height}px`);
 
   await tabs.getByRole("link", { name: "Europe", exact: true }).click();
   const europe = await visibleRegions();
@@ -5992,7 +5993,8 @@ async function assertAppearance(browser) {
   await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
   assert((await paper()) === light, "appearance: a light choice lost to a dark device");
   await page.emulateMedia({ colorScheme: "dark", media: "print" });
-  await choice.getByRole("button", { name: "Dark", exact: true }).evaluate((b) => b.click());
+  assert(!(await page.locator(".qa-shell__footer").isVisible()), "appearance: the foot is printed");
+  await choice.locator("button[value='dark']").evaluate((button) => button.click());
   await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
   assert((await paper()) !== dark, "appearance: paper was printed dark");
   assert((await theme()) === "dark", "appearance: printing changed the choice");

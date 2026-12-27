@@ -31,7 +31,7 @@ def test_idle_money_studio_links_existing_tools_without_requesting_fx(client, re
         ("explore", "explore"),
     ):
         assert f'data-money-studio-action="{action}"' in body
-        assert f'href="{reverse(route)}"' in body
+        assert f'href="{reverse(route)}"' in body.split("<footer")[0]
     assert f'href="{reverse("saved_state")}"' in body
     assert body.index('id="converter-panel"') < body.index("data-money-studio")
     assert gateway.calls == []

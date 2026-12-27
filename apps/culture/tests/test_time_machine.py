@@ -38,7 +38,7 @@ def test_the_start_page_asks_the_question_of_the_day_without_giving_it_away(visi
     response, text = visit()
 
     assert response.status_code == 200
-    assert "Riddle of the day" in text
+    assert "Riddle of the day" in text.split("<footer")[0]
     assert "Guess the sum" in text
     assert "guess=" not in text
     assert "Years when money itself changed" in text

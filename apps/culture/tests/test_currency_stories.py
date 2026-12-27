@@ -132,7 +132,7 @@ def test_page_tells_the_story_with_sources_and_ways_on(client, stories):
     assert body.count("data-story-part=") == 3
     assert "https://www.mint.ca/en/blog/2022-07-a-tale-of-two-designs-loonie" in body
     assert 'href="/country/CA/"' in body
-    assert "/time-machine/" in body
+    assert "/time-machine/" in body.split("<footer")[0]
     assert 'data-country-theme="ca"' in body
 
 

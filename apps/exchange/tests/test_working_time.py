@@ -129,7 +129,7 @@ def test_the_page_names_the_kind_of_pay_and_needs_no_rate(page):  # noqa: F811
     assert "Where a Big Mac takes the least work" in html
     assert "before tax" in html and "full-time" in html
     assert "not about your own pay" in html
-    assert "Reference rates" not in html
+    assert "Reference rates" not in html.split("<footer")[0]
     assert 'href="https://www.oecd.org/' in html
 
 
