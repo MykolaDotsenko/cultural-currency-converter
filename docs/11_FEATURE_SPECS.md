@@ -68,7 +68,7 @@ Suggested order: T-01 → turn on [measurement](01_PRODUCT_SPEC.md#product-measu
 
 The gaps have their reasons in the data. Four transport offices (Venice, Nice, Lyon, Valencia) refuse automated requests or did not answer, so their fares were not taken from anywhere else.
 
-**Prices added on 27 December 2026** to cities that were already there: a fare in Shanghai, Bangkok, Rome, Istanbul and Sydney, set by a public act or published as open data ([ADR-057](09_ADR_LOG.md)), and a bag of groceries for the United States and Turkey. 32 of 47 cities now have a fare, 17 have groceries. The same day brought tickets for nine museums (Madrid, Valencia, Singapore, Auckland, Toronto, Kyiv, Lviv, Odesa, Turku) and taxi tariffs for Rome, Prague and Turku.
+**Prices added on 27 December 2026** to cities that were already there: a fare in Shanghai, Bangkok, Rome, Istanbul and Sydney, set by a public act or published as open data ([ADR-057](09_ADR_LOG.md)), and a bag of groceries for the United States and Turkey. 33 of 47 cities now have a fare, 17 have groceries. The same day brought tickets for nine museums (Madrid, Valencia, Singapore, Auckland, Toronto, Kyiv, Lviv, Odesa, Turku) and taxi tariffs for Rome, Prague and Turku. A second search the same day added hotel rooms in Barcelona, Valencia, Turku and Mexico City, a newer hotel figure for Madrid, and coffee and a main course seen in London itself. 13 of 47 cities now have a hotel price. The other hotel gaps name what was looked for.
 
 **Next:** Munich, Hamburg, Edinburgh, Manchester, Los Angeles, San Francisco, Antalya, Izmir, Chiang Mai, Phuket.
 

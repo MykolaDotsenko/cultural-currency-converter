@@ -457,6 +457,7 @@ Ukrainians, their families abroad and people who work there need the hryvnia, Ky
 **Decision:** an everyday price ships only when its source allows commercial reuse in writing. The licence is read before the first value is taken.
 
 - **Averages of statistical offices** for coffee, a meal and groceries: the United Kingdom, Japan, Canada, Singapore, Czechia, Switzerland, New Zealand, Mexico and Ukraine.
+- **Single prices of the same offices** when they publish no average for the city, as for London and Mexico City. The row then runs from the first quarter of those prices to the third and says how many there were.
 - **Fares of the operator** or of the statistical office.
 - **The Big Mac prices of The Economist** (CC BY 4.0) for all 31 countries, as their own kind of price and never called a meal. They are the only everyday price here that means the same thing everywhere, so rankings, suggestions and the starting day rest on them.
 - A price without a city is the average of the whole country and always says so.

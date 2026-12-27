@@ -449,6 +449,7 @@ To refresh them:
    script never downloads anything. Months and file numbers in it are written by hand: update
    them. `us.csv` is typed by hand from the page in `RAW_FILES`, four rows with their months,
    because that office refuses scripts. The Mexican file is saved with the export button of its page.
+   `gb_quotes.csv` is the newest file of price quotes on the page of that name; London is region 2.
 3. Run the script and read the changed numbers. It stops when a pack changed its size.
 4. Check the fares in `everyday_reviewed.json` by hand and set their `checked` date.
 5. Try the sources that were unreachable, listed as gaps: Denmark and Italy (connection

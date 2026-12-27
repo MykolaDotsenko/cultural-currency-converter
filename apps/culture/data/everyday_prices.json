@@ -9,6 +9,10 @@
    "url": "https://github.com/ONSdigital/cpi-items-actions",
    "sha256": "acf33b59a7445bb8b73e8cdf4cd0cff81514d8e81b84d593f0196cdbaa23a025"
   },
+  "gb_quotes.csv": {
+   "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/consumerpriceindicescpiandretailpricesindexrpiitemindicesandpricequotes",
+   "sha256": "87d5276e63eca1b5c227cc403d927917a1727868eb31ded7fce096c450c57399"
+  },
   "jp.xls": {
    "url": "https://www.e-stat.go.jp/en/stat-search/file-download?statInfId=000040545258&fileKind=4",
    "sha256": "152151d8c192a3c05d7e9a8036131e8f89430818b5536e3e733d7626247c89d5"
@@ -110,6 +114,32 @@
      "holds": "12"
     }
    }
+  },
+  {
+   "country": "GB",
+   "city": "london",
+   "category": "coffee",
+   "label": "Coffee, takeaway or in a café",
+   "detail": "Half of 68 prices seen in London are in this range",
+   "amount_low": "3.15",
+   "observed_at": "2026-11-30",
+   "source_name": "Office for National Statistics, price quotes",
+   "source_url": "https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/consumerpriceindicescpiandretailpricesindexrpiitemindicesandpricequotes",
+   "licence": "Open Government Licence v3.0; the middle half is worked out here",
+   "amount_high": "3.99"
+  },
+  {
+   "country": "GB",
+   "city": "london",
+   "category": "casual_meal",
+   "label": "Main course in a pub or restaurant",
+   "detail": "Without a drink; half of 83 prices seen in London are in this range",
+   "amount_low": "12.63",
+   "observed_at": "2026-11-30",
+   "source_name": "Office for National Statistics, price quotes",
+   "source_url": "https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/consumerpriceindicescpiandretailpricesindexrpiitemindicesandpricequotes",
+   "licence": "Open Government Licence v3.0; the middle half is worked out here",
+   "amount_high": "19.23"
   },
   {
    "country": "JP",
@@ -664,7 +694,7 @@
    "city": "mexico-city",
    "category": "casual_meal",
    "label": "Lunch at a fonda, taco or torta place",
-   "detail": "One order with a drink; the middle half of 44 places",
+   "detail": "One order with a drink; half of 44 places are in this range",
    "amount_low": "90",
    "observed_at": "2026-11-30",
    "source_name": "INEGI, average consumer prices",

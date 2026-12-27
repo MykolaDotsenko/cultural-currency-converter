@@ -704,11 +704,14 @@
       "country": "ES",
       "city": "madrid",
       "category": "lodging",
-      "amount_low": "168.60",
-      "detail": "City average for 2025, all seasons",
+      "amount_low": "129.68",
+      "amount_high": "229.40",
+      "detail": "Before VAT, without breakfast: lowest in August 2026, highest in October 2026",
       "source_kind": "official",
-      "source_name": "Madrid Destino, data by INE",
-      "source_url": "https://www.madrid-destino.com/sites/default/files/2026-06/AnuarioTurismo_2026_ISSU.pdf"
+      "source_name": "Statistics Spain (INE)",
+      "source_url": "https://www.ine.es/jaxiT3/Tabla.htm?t=46298",
+      "checked": "2026-12-27",
+      "notes": "Table 46298, average daily rate by tourist place, December 2025 to November 2026. The figures of 2026 are provisional."
     },
     {
       "country": "SG",
@@ -1113,6 +1116,58 @@
       "source_url": "https://www.turuntaksi.fi/hinnasto",
       "checked": "2026-12-27",
       "notes": "The start fee is 8.90 euros in the evening and on Sundays."
+    },
+    {
+      "country": "ES",
+      "city": "barcelona",
+      "category": "lodging",
+      "amount_low": "131.41",
+      "amount_high": "223.37",
+      "detail": "Before VAT, without breakfast: lowest in December 2025, highest in May 2026",
+      "source_kind": "official",
+      "source_name": "Statistics Spain (INE)",
+      "source_url": "https://www.ine.es/jaxiT3/Tabla.htm?t=46298",
+      "checked": "2026-12-27",
+      "notes": "Table 46298, average daily rate by tourist place, December 2025 to November 2026. The figures of 2026 are provisional."
+    },
+    {
+      "country": "ES",
+      "city": "valencia",
+      "category": "lodging",
+      "amount_low": "87.66",
+      "amount_high": "138.44",
+      "detail": "Before VAT, without breakfast: lowest in January 2026, highest in September 2026",
+      "source_kind": "official",
+      "source_name": "Statistics Spain (INE)",
+      "source_url": "https://www.ine.es/jaxiT3/Tabla.htm?t=46298",
+      "checked": "2026-12-27",
+      "notes": "Table 46298, average daily rate by tourist place, December 2025 to November 2026. The figures of 2026 are provisional."
+    },
+    {
+      "country": "FI",
+      "city": "turku",
+      "category": "lodging",
+      "amount_low": "102.68",
+      "amount_high": "131.23",
+      "detail": "Monthly averages: lowest in October 2026, highest in July 2026",
+      "source_kind": "official",
+      "source_name": "Statistics Finland",
+      "source_url": "https://stat.fi/en/statistics/matk",
+      "checked": "2026-12-27",
+      "notes": "Table 11lm, hotels in Turku, November 2025 to October 2026."
+    },
+    {
+      "country": "MX",
+      "city": "mexico-city",
+      "category": "lodging",
+      "amount_low": "762.50",
+      "amount_high": "2417.13",
+      "detail": "Double room, November 2026; half of 60 hotels are in this range",
+      "source_kind": "official",
+      "source_name": "INEGI, average consumer prices",
+      "source_url": "https://www.inegi.org.mx/app/preciospromedio/?bs=18A",
+      "checked": "2026-12-27",
+      "notes": "Tourist rate for two people. The middle half is worked out from the listed prices."
     }
   ],
   "gaps": [
@@ -1192,7 +1247,7 @@
       "country": "JP",
       "city": "kyoto",
       "category": "lodging",
-      "reason": "No official average room price for the city was found."
+      "reason": "The tourism association publishes an average each month, but does not allow it to be copied."
     },
     {
       "country": "JP",
@@ -1261,12 +1316,6 @@
       "reason": "No official average room price for the city was found."
     },
     {
-      "country": "MX",
-      "city": "mexico-city",
-      "category": "lodging",
-      "reason": "No official average room price for the city was found."
-    },
-    {
       "country": "GB",
       "city": "london",
       "category": "lodging",
@@ -1282,19 +1331,19 @@
       "country": "PT",
       "city": "lisbon",
       "category": "lodging",
-      "reason": "The official page cannot be read automatically. Open it by hand: Statistics Portugal publishes the Lisbon region each month."
+      "reason": "The pages of the city and of Statistics Portugal could not be read automatically, so nothing was taken."
     },
     {
       "country": "NL",
       "city": "amsterdam",
       "category": "lodging",
-      "reason": "Only the change in per cent is published, not an amount."
+      "reason": "The city publishes hotels, rooms and nights, but no price. Other reports give only the change in per cent."
     },
     {
       "country": "SE",
       "city": "stockholm",
       "category": "lodging",
-      "reason": "Only revenue per available room was found, which is a different figure."
+      "reason": "The statistics agency shows hotel income and rooms sold, but its terms of reuse could not be found."
     },
     {
       "country": "PL",
@@ -1336,7 +1385,7 @@
       "country": "ZA",
       "city": "cape-town",
       "category": "lodging",
-      "reason": "Only the growth in per cent is published, not an amount."
+      "reason": "Only the growth in per cent is published for the city. The amount is for the whole country."
     },
     {
       "country": "UA",
@@ -1375,28 +1424,16 @@
       "reason": "No published tariff of the city was found. Rides are ordered in apps that set their own prices."
     },
     {
-      "country": "ES",
-      "city": "barcelona",
-      "category": "lodging",
-      "reason": "No official average room price for the city was found."
-    },
-    {
-      "country": "ES",
-      "city": "valencia",
-      "category": "lodging",
-      "reason": "No official average room price for the city was found."
-    },
-    {
       "country": "FR",
       "city": "nice",
       "category": "lodging",
-      "reason": "No official average room price for the city was found."
+      "reason": "The monthly report uses the figures of a private research company, with no permission to reuse them."
     },
     {
       "country": "FR",
       "city": "lyon",
       "category": "lodging",
-      "reason": "No official average room price for the city was found."
+      "reason": "Only news reports repeat an average. The report of the hotel observatory itself is sold."
     },
     {
       "country": "IT",
@@ -1433,12 +1470,6 @@
       "city": "odesa",
       "category": "lodging",
       "reason": "No official average room price for the city was found."
-    },
-    {
-      "country": "FI",
-      "city": "turku",
-      "category": "lodging",
-      "reason": "No official price was looked up for this city yet."
     }
   ]
 }

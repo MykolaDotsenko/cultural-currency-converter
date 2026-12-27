@@ -37,7 +37,7 @@ def test_every_city_has_each_price_or_a_reason(places):
     assert priced | explained == {
         (code, slug, str(kind)) for code, slug in cities for kind in CATEGORIES
     }
-    assert Counter(kind for *_, kind in priced) == {"museum": 45, "taxi": 33, "lodging": 9}
+    assert Counter(kind for *_, kind in priced) == {"museum": 45, "taxi": 33, "lodging": 13}
     assert len(explained) == len(gaps)
     assert all(len(gap.reason) > 20 for gap in gaps)
 
@@ -74,13 +74,17 @@ def test_rides_are_worked_out_and_estimates_have_no_small_change(places):
     # From 100 up an estimate has no small change.
     assert _amounts("SE", "taxi") == (Decimal(233), None)
     assert _amounts("US", "lodging") == (Decimal(334), None)
+    assert _amounts("ES", "lodging", "barcelona") == (Decimal(131), Decimal(223))
+    assert _amounts("ES", "lodging", "valencia") == (Decimal("87.66"), Decimal(138))
+    assert _amounts("FI", "lodging", "turku") == (Decimal(103), Decimal(131))
+    assert _amounts("MX", "lodging") == (Decimal(763), Decimal(2417))
 
 
 def test_loading_again_repairs_rows_and_the_report_explains_gaps(places):
     TypicalPrice.objects.filter(country__iso2="JP", category="museum").update(amount_low=1)
     TypicalPrice.objects.get(city_ref__slug="tokyo", category="taxi").delete()
 
-    assert load_visitor_prices() == (1, 86)
+    assert load_visitor_prices() == (1, 90)
     assert _amounts("JP", "museum", "tokyo") == (Decimal(1000), None)
 
     out = StringIO()
