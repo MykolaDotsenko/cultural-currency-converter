@@ -2787,6 +2787,12 @@ msgstr "Середні ціни за місяць: найнижча в січн�
 msgid "Helsinki region: lowest in July 2026, highest in November 2025"
 msgstr "Регіон Гельсінкі: найнижча ціна в липні 2026 року, найвища в листопаді 2025 року"
 
+msgid "Aga Khan Museum"
+msgstr "Музей Ага-хана"
+
+msgid "Adult ticket"
+msgstr "Квиток для дорослих"
+
 msgid "Ateneum Art Museum"
 msgstr "Художній музей «Атенеум»"
 
@@ -2795,9 +2801,6 @@ msgstr "Квиток для дорослих: онлайн дешевше, на 
 
 msgid "Castel Sant'Angelo"
 msgstr "Замок Святого Ангела"
-
-msgid "Adult ticket"
-msgstr "Квиток для дорослих"
 
 msgid "Churchill War Rooms"
 msgstr "Музей «Воєнні кімнати Черчилля»"
@@ -2846,6 +2849,9 @@ msgstr "Дім-музей Джима Томпсона"
 
 msgid "Adult ticket with a guide"
 msgstr "Квиток для дорослих з екскурсоводом"
+
+msgid "Korniakt House, Royal Halls"
+msgstr "Кам’яниця Корнякта, Королівські зали"
 
 msgid "Kunsthaus Zürich"
 msgstr "Kunsthaus Zürich"
@@ -2901,14 +2907,38 @@ msgstr "Національний музей Індонезії"
 msgid "Adult ticket for visitors from abroad; residents pay 50,000"
 msgstr "Квиток для дорослих відвідувачів з-за кордону; мешканці платять 50 000"
 
+msgid "National Museum of Singapore"
+msgstr "Національний музей Сінгапуру"
+
+msgid "Adult ticket for tourists and foreign residents"
+msgstr "Квиток для дорослих: туристи й іноземці, які живуть у країні"
+
+msgid "National Museum of the History of Ukraine"
+msgstr "Національний музей історії України"
+
+msgid "Adult ticket without a guide"
+msgstr "Квиток для дорослих без екскурсовода"
+
 msgid "Neues Museum"
 msgstr "Новий музей"
 
 msgid "Adult ticket for this museum only"
 msgstr "Квиток для дорослих лише до цього музею"
 
+msgid "New Zealand Maritime Museum"
+msgstr "Морський музей Нової Зеландії"
+
+msgid "Adult ticket without sailing; free for people who live in Auckland"
+msgstr "Квиток для дорослих без прогулянки під вітрилом; для мешканців Окленда безплатно"
+
 msgid "Ny Carlsberg Glyptotek"
 msgstr "Нова гліптотека Карлсберга"
+
+msgid "Odesa National Fine Arts Museum"
+msgstr "Одеський національний художній музей"
+
+msgid "Adult ticket for the current exhibitions"
+msgstr "Квиток для дорослих на поточні виставки"
 
 msgid "Osaka Museum of History"
 msgstr "Музей історії Осаки"
@@ -2937,14 +2967,26 @@ msgstr "Квиток для дорослих з 1 січня 2027 року; до
 msgid "Shanghai Natural History Museum"
 msgstr "Шанхайський музей природознавства"
 
+msgid "Silk Exchange (Lonja de la Seda)"
+msgstr "Шовкова біржа (Лонха-де-ла-Седа)"
+
+msgid "Adult ticket; free on Sundays and public holidays"
+msgstr "Квиток для дорослих; у неділі та свята безплатно"
+
 msgid "São Paulo Museum of Art"
 msgstr "Художній музей Сан-Паулу"
 
 msgid "Adult ticket; free on Tuesdays"
 msgstr "Квиток для дорослих; у вівторок безкоштовно"
 
+msgid "Thyssen-Bornemisza Museum"
+msgstr "Музей Тіссен-Борнеміса"
+
 msgid "Tokyo National Museum"
 msgstr "Токійський національний музей"
+
+msgid "Turku Castle"
+msgstr "Замок Турку"
 
 msgid "Vasa Museum"
 msgstr "Музей «Васа»"
@@ -3023,6 +3065,9 @@ msgstr "Удень у будній день, близько 10 хвилин, б�
 
 msgid "Weekday daytime, about 10 minutes, without waiting in traffic. Highest price allowed when the driver returns empty"
 msgstr "Удень у будній день, близько 10 хвилин, без стояння в заторах. Найвища дозволена ціна, коли водій повертається без пасажира"
+
+msgid "Weekday daytime, about 10 minutes. Price list of Turun Taksi"
+msgstr "Удень у будній день, близько 10 хвилин. Прайс-лист Turun Taksi"
 
 msgid "Adult MRT/LRT card fare"
 msgstr "Проїзд у MRT/LRT за карткою для дорослих"
@@ -6254,9 +6299,6 @@ msgstr "Банкнота на десять доларів із бананови�
 
 msgid "Japan occupied Singapore and printed notes with a banana tree. It printed so many that ten dollars could buy one banana at best."
 msgstr "Японія окупувала Сінгапур і друкувала гроші з банановим деревом. Їх було так багато, що за десять доларів можна було купити хіба один банан."
-
-msgid "National Museum of Singapore"
-msgstr "Національний музей Сінгапуру"
 
 msgid "The deepest fall of money in history"
 msgstr "Найглибше падіння грошей в історії"

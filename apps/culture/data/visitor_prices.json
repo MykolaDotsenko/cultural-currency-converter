@@ -959,44 +959,174 @@
       "source_name": "Pantheon e Castel Sant'Angelo, National Museums of Rome",
       "source_url": "https://direzionemuseiroma.cultura.gov.it/museo-nazionale-di-castel-santangelo/",
       "checked": "2026-12-25"
-    }
-  ],
-  "gaps": [
+    },
     {
       "country": "ES",
       "city": "madrid",
       "category": "museum",
-      "reason": "The official page cannot be read automatically. Open it by hand: the Prado is said to cost 15 EUR."
-    },
-    {
-      "country": "IN",
-      "city": "delhi",
-      "category": "museum",
-      "reason": "The National Museum site did not answer, and its pages are said to give two prices for visitors from abroad."
+      "label": "Thyssen-Bornemisza Museum",
+      "amount_low": "14",
+      "detail": "Adult ticket",
+      "source_kind": "official",
+      "source_name": "Thyssen-Bornemisza National Museum",
+      "source_url": "https://www.museothyssen.org/en/visit/opening-hours-prices",
+      "checked": "2026-12-27"
     },
     {
       "country": "SG",
       "city": "singapore",
       "category": "museum",
-      "reason": "The official page cannot be read automatically. Open it by hand: National Gallery Singapore is said to cost 20 SGD for visitors from abroad."
+      "label": "National Museum of Singapore",
+      "amount_low": "18",
+      "detail": "Adult ticket for tourists and foreign residents",
+      "source_kind": "official",
+      "source_name": "National Museum of Singapore",
+      "source_url": "https://www.nationalmuseum.nhb.gov.sg/plan-your-visit/visitor-information/admissions",
+      "checked": "2026-12-27"
+    },
+    {
+      "country": "NZ",
+      "city": "auckland",
+      "category": "museum",
+      "label": "New Zealand Maritime Museum",
+      "amount_low": "24",
+      "detail": "Adult ticket without sailing; free for people who live in Auckland",
+      "source_kind": "official",
+      "source_name": "New Zealand Maritime Museum",
+      "source_url": "https://www.maritimemuseum.co.nz/visit/admission",
+      "checked": "2026-12-27"
+    },
+    {
+      "country": "CA",
+      "city": "toronto",
+      "category": "museum",
+      "label": "Aga Khan Museum",
+      "amount_low": "20",
+      "detail": "Adult ticket",
+      "source_kind": "official",
+      "source_name": "Aga Khan Museum",
+      "source_url": "https://agakhanmuseum.org/plan-your-visit/",
+      "checked": "2026-12-27"
+    },
+    {
+      "country": "UA",
+      "city": "kyiv",
+      "category": "museum",
+      "label": "National Museum of the History of Ukraine",
+      "amount_low": "200",
+      "detail": "Adult ticket without a guide",
+      "source_kind": "official",
+      "source_name": "National Museum of the History of Ukraine",
+      "source_url": "https://nmiu.org/en/planvisit",
+      "checked": "2026-12-27"
+    },
+    {
+      "country": "UA",
+      "city": "lviv",
+      "category": "museum",
+      "label": "Korniakt House, Royal Halls",
+      "amount_low": "100",
+      "detail": "Adult ticket",
+      "source_kind": "official",
+      "source_name": "Lviv Historical Museum",
+      "source_url": "https://www.lhm.lviv.ua/services.html",
+      "checked": "2026-12-27"
+    },
+    {
+      "country": "UA",
+      "city": "odesa",
+      "category": "museum",
+      "label": "Odesa National Fine Arts Museum",
+      "amount_low": "200",
+      "detail": "Adult ticket for the current exhibitions",
+      "source_kind": "official",
+      "source_name": "Odesa National Fine Arts Museum",
+      "source_url": "https://www.ofam.ua/en/visit",
+      "checked": "2026-12-27"
+    },
+    {
+      "country": "ES",
+      "city": "valencia",
+      "category": "museum",
+      "label": "Silk Exchange (Lonja de la Seda)",
+      "amount_low": "2",
+      "detail": "Adult ticket; free on Sundays and public holidays",
+      "source_kind": "official",
+      "source_name": "City of Valencia",
+      "source_url": "https://www.valencia.es/cas/cultura/museos-y-monumentos/-/content/lonja",
+      "checked": "2026-12-27"
+    },
+    {
+      "country": "FI",
+      "city": "turku",
+      "category": "museum",
+      "label": "Turku Castle",
+      "amount_low": "18",
+      "detail": "Adult ticket",
+      "source_kind": "official",
+      "source_name": "Turku Castle",
+      "source_url": "https://turunlinna.fi/en/opening-times-and-prices/",
+      "checked": "2026-12-27"
+    },
+    {
+      "country": "IT",
+      "city": "rome",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "3.50",
+        "per_km": "1.33"
+      },
+      "detail": "Weekday daytime, about 10 minutes, without waiting in traffic",
+      "source_kind": "official",
+      "source_name": "Roma Servizi per la Mobilità",
+      "source_url": "https://romamobilita.it/muoversi-a-roma/taxi/",
+      "checked": "2026-12-27",
+      "notes": "The price per kilometre rises after 7 euros on the meter, beyond a ride of 5 km."
+    },
+    {
+      "country": "CZ",
+      "city": "prague",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "70",
+        "per_km": "42"
+      },
+      "detail": "Weekday daytime, about 10 minutes, without waiting in traffic. Highest price allowed",
+      "source_kind": "official",
+      "source_name": "City of Prague, price bulletin 106/2026",
+      "source_url": "https://mf.gov.cz/assets/attachments/2026-10-20_Cenovy-vestnik-106-2026.pdf",
+      "checked": "2026-12-27",
+      "notes": "Waiting costs 7 koruna a minute."
+    },
+    {
+      "country": "FI",
+      "city": "turku",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "6.90",
+        "per_km": "1.25",
+        "per_minute": "1.10"
+      },
+      "detail": "Weekday daytime, about 10 minutes. Price list of Turun Taksi",
+      "source_kind": "company",
+      "source_name": "Turun Taksi",
+      "source_url": "https://www.turuntaksi.fi/hinnasto",
+      "checked": "2026-12-27",
+      "notes": "The start fee is 8.90 euros in the evening and on Sundays."
+    }
+  ],
+  "gaps": [
+    {
+      "country": "IN",
+      "city": "delhi",
+      "category": "museum",
+      "reason": "The price for visitors from abroad at Humayun's Tomb is not certain: until spring 2027 a festival sells its own passes there."
     },
     {
       "country": "KR",
       "city": "seoul",
       "category": "museum",
       "reason": "The best-known museums of the city show their collections for free."
-    },
-    {
-      "country": "NZ",
-      "city": "auckland",
-      "category": "museum",
-      "reason": "The official page cannot be read automatically. Open it by hand: Auckland Museum is said to cost 32 NZD for visitors from abroad."
-    },
-    {
-      "country": "CA",
-      "city": "toronto",
-      "category": "museum",
-      "reason": "The official page cannot be read automatically. Open it by hand: search results show both 30 and 32 CAD for the Art Gallery of Ontario."
     },
     {
       "country": "GB",
@@ -1008,31 +1138,19 @@
       "country": "FR",
       "city": "paris",
       "category": "taxi",
-      "reason": "The city page names only the start fee of 3 EUR and the minimum of 8 EUR, not the price per kilometre."
-    },
-    {
-      "country": "IT",
-      "city": "rome",
-      "category": "taxi",
-      "reason": "The city site did not answer. The tariff of June 2026 is a PDF there."
+      "reason": "The order of January 2026 with the price per kilometre stands on a site that was not opened yet."
     },
     {
       "country": "ES",
       "city": "madrid",
       "category": "taxi",
-      "reason": "The official page cannot be read automatically. Open it by hand. The tariff changes on 1 January 2027."
+      "reason": "The tariff of 2026 ends on 31 December, and the text of the one for 2027 was not found."
     },
     {
       "country": "CH",
       "city": "zurich",
       "category": "taxi",
       "reason": "The city tariff is no longer in force and no current price list was found."
-    },
-    {
-      "country": "CZ",
-      "city": "prague",
-      "category": "taxi",
-      "reason": "The official page cannot be read automatically. Open it by hand. The price cap was withdrawn and brought back in October 2026."
     },
     {
       "country": "AE",
@@ -1056,7 +1174,7 @@
       "country": "MX",
       "city": "mexico-city",
       "category": "taxi",
-      "reason": "The city site did not answer."
+      "reason": "The only official tariff that could be opened dates from 2013."
     },
     {
       "country": "ZA",
@@ -1223,12 +1341,6 @@
     {
       "country": "UA",
       "city": "kyiv",
-      "category": "museum",
-      "reason": "The site of the National Museum of the History of Ukraine opens, but its page shows no ticket price."
-    },
-    {
-      "country": "UA",
-      "city": "kyiv",
       "category": "taxi",
       "reason": "No published tariff of the city was found. Rides are ordered in apps that set their own prices."
     },
@@ -1239,28 +1351,10 @@
       "reason": "No average price of a night from a statistics office was found."
     },
     {
-      "country": "ES",
-      "city": "valencia",
-      "category": "museum",
-      "reason": "The site of the City of Arts and Sciences did not answer."
-    },
-    {
-      "country": "UA",
-      "city": "lviv",
-      "category": "museum",
-      "reason": "The site of the Lviv National Art Gallery sent the request to a browser check."
-    },
-    {
-      "country": "UA",
-      "city": "odesa",
-      "category": "museum",
-      "reason": "The old address of the art museum now belongs to another site, and no official price was found."
-    },
-    {
       "country": "IT",
       "city": "venice",
       "category": "taxi",
-      "reason": "No official tariff for the mainland taxis was found. The old city has water taxis only."
+      "reason": "The only tariff found for the mainland taxis dates from 2013, and the city's own page refused the request."
     },
     {
       "country": "PL",
@@ -1339,18 +1433,6 @@
       "city": "odesa",
       "category": "lodging",
       "reason": "No official average room price for the city was found."
-    },
-    {
-      "country": "FI",
-      "city": "turku",
-      "category": "museum",
-      "reason": "No official price was looked up for this city yet."
-    },
-    {
-      "country": "FI",
-      "city": "turku",
-      "category": "taxi",
-      "reason": "No official price was looked up for this city yet."
     },
     {
       "country": "FI",
