@@ -17,15 +17,21 @@
             <p class="qa-life__age">{{ entry.age }}</p>
             <h3>
               {% if entry.same_name %}
-                {% blocktranslate trimmed with money=entry.after %}The {{ money }} is counted in a new way{% endblocktranslate %}
+                {% blocktranslate trimmed with money=entry.after %}
+                  The {{ money }} is counted in a new way
+                {% endblocktranslate %}
               {% else %}
-                {% blocktranslate trimmed with before=entry.before after=entry.after %}New money: {{ before }} → {{ after }}{% endblocktranslate %}
+                {% blocktranslate trimmed with before=entry.before after=entry.after %}
+                  New money: {{ before }} → {{ after }}
+                {% endblocktranslate %}
               {% endif %}
             </h3>
             <p>{{ entry.note }}</p>
           </div>
           {% if entry.picture %}
-            <a class="qa-life__picture" href="{{ entry.picture.url }}">
+            <a class="qa-life__picture"
+               href="{{ entry.picture.url }}"
+               aria-label="{{ entry.picture.alt|local_text }}">
               <span data-landmark-deferred><noscript>
                 <img src="{{ entry.picture.src }}"
                      srcset="{{ entry.picture.srcset }}"

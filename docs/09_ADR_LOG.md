@@ -938,6 +938,25 @@ People asked for more to look at: old banknotes, days that changed money, more f
 
 **Revisit when:** a country has a story of money we could not tell because no free picture exists.
 
+## ADR-057 — A fare may come from the public act that sets it
+
+**Status:** active; adds one kind of source to ADR-034
+
+ADR-034 asks for a written licence before the first price is taken. Most cities publish their fares on the operator's site, where all rights are reserved or scripts are refused. Eighteen cities had no fare, among them Rome, Istanbul and Bangkok.
+
+**Decision:** a fare is also taken from the act of the public authority that sets it: a decision of a city council, an order of a ministry or a transport office, a tariff attached to a regional contract, an official gazette. Copyright law leaves such texts free in the countries where we use them, as it does for the Finnish allowances of ADR-044. We take the number and the day it starts, never the text.
+
+- The address points to the act itself, and the note names its number or day when it has one.
+- A price in the news of a city is not an act. São Paulo names its fare in the news only, and Cape Town announced its fares before the council voted, so both gaps stay.
+- A public body can still keep rights in some countries. London names its fares in a decision of the Mayor, but British law protects such texts and its terms allow no reuse that we could find, so its gap stays.
+- Open data with a licence come first when there are both, as in Sydney.
+
+**What this costs:** acts change without notice to us. The day of the check stands beside each fare, and the half-yearly round of the runbook covers them.
+
+**Rejected:** fares from travel sites and from news, because nobody answers for them; reading a site that refuses scripts through another door.
+
+**Revisit when:** an operator complains, or London and New York open their fares.
+
 ## Adding/changing a decision
 
 Create or update an ADR when a change affects a durable project-wide choice.

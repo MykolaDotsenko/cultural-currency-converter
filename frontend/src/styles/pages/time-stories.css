@@ -218,6 +218,7 @@
   font-weight: 420;
   letter-spacing: var(--qa-track-display);
   line-height: 0.95;
+  white-space: nowrap;
 }
 
 .qa-shell .qa-year-trip__sum {

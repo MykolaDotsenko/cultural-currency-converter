@@ -57,6 +57,10 @@ const SURFACES = [
   { name: "daily-riddle", path: "/riddle/" },
   { name: "trip-in-year", path: "/time-machine/trip/?from=FI&to=JP&amount=600&year=1971" },
   { name: "family-sum", path: "/time-machine/family/?country=IT&year=1965&amount=80000" },
+  {
+    name: "life-in-money",
+    path: "/time-machine/life/?country=FI&born=1968&other=UA&other_born=1990",
+  },
   { name: "how-it-works", path: "/how-it-works/" },
   { name: "privacy", path: "/privacy/" },
   { name: "ukrainian-converter", path: "/uk/" },
@@ -5551,6 +5555,28 @@ async function assertTripInYearFlow(page) {
   await assertAxe(page, "trip-in-year/next-year");
 }
 
+async function assertLifeInMoneyFlow(page, consoleErrors) {
+  await page.locator("[data-copy-share-link]").waitFor({ state: "visible" });
+  assert(
+    (await page.locator(".qa-life").count()) === 2,
+    "life-in-money: two people need two lines of years",
+  );
+  const consoleStart = consoleErrors.length;
+  await page.locator("#id_other_born").fill("");
+  await page.getByRole("button", { name: "Show the years" }).click();
+  await page.locator('a[href="#id_other_born"]').click();
+  assert(
+    (await page.evaluate(() => document.activeElement?.id)) === "id_other_born",
+    "life-in-money: the list of mistakes must lead to its field",
+  );
+  consumeExpectedConsoleErrors(consoleErrors, consoleStart, {
+    label: "life-in-money: a mistake in the form",
+    expected: ["status of 400"],
+  });
+  await assertAxe(page, "life-in-money/mistake");
+  await assertNoHorizontalOverflow(page, "life-in-money/mistake");
+}
+
 async function assertFamilySumFlow(page) {
   const words = "Grandmother\u2019s first pay";
   await page.locator("[name=whose]").fill(words);
@@ -6348,6 +6374,7 @@ const activeSurfaces =
           "money-feel",
           "trip-in-year",
           "family-sum",
+          "life-in-money",
           "how-it-works",
           "ukrainian-converter",
           "money-culture-story",
@@ -6477,6 +6504,7 @@ try {
         if (surface.name === "money-feel") await assertMoneyFeelFlow(page);
         if (surface.name === "trip-in-year") await assertTripInYearFlow(page);
         if (surface.name === "family-sum") await assertFamilySumFlow(page);
+        if (surface.name === "life-in-money") await assertLifeInMoneyFlow(page, consoleErrors);
         if (surface.name === "how-it-works") await assertHowItWorksScroll(page);
         if (surface.name.startsWith("ukrainian-")) {
           await assertNoForgottenEnglish(page, `${surface.name}/${viewport.name}`);

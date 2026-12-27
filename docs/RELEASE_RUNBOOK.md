@@ -447,11 +447,12 @@ To refresh them:
    reuse or automatic reading, and nothing whose terms are unclear.
 2. Download the files named in `RAW_FILES` of `scripts/build_everyday_prices.py` into one folder. The
    script never downloads anything. Months and file numbers in it are written by hand: update
-   them. The Mexican file is saved with the export button of its page.
+   them. `us.csv` is typed by hand from the page in `RAW_FILES`, four rows with their months,
+   because that office refuses scripts. The Mexican file is saved with the export button of its page.
 3. Run the script and read the changed numbers. It stops when a pack changed its size.
 4. Check the fares in `everyday_reviewed.json` by hand and set their `checked` date.
-5. Try the sources that were unreachable, listed as gaps: the United States (its data service
-   had no requests left), Denmark and Italy (connection closed).
+5. Try the sources that were unreachable, listed as gaps: Denmark and Italy (connection
+   closed) and the Korean file of shop prices (download it in a browser).
 6. Run `seed_destination_context`, then `report_city_coverage`. Every missing price must have a reason.
 
 Do not read Numbeo by script and do not take prices from it.

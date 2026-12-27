@@ -547,17 +547,6 @@
    "source_name": "Transport for NSW",
    "source_url": "https://opendata.transport.nsw.gov.au/dataset/opal-fares",
    "notes": "Adult Opal fares from 29 June 2026 (CC BY): 3.03 outside the busy hours, 4.33 in them. Airport stations add a fee."
-  },
-  {
-   "country": "ZA",
-   "city": "cape-town",
-   "label": "MyCiTi bus ride up to 5 km",
-   "amount_low": "15",
-   "amount_high": "19.50",
-   "checked": "2026-12-27",
-   "source_name": "MyCiTi, City of Cape Town",
-   "source_url": "https://www.myciti.org.za/en/contact/media-releases/fare-adjustments-2026/",
-   "notes": "Fares from 1 July 2026: R15 outside the busy hours, R19.50 in them. A myconnect card costs R40."
   }
  ],
  "gaps": [
@@ -848,6 +837,13 @@
     "transit"
    ],
    "reason": "The New York operator forbids commercial use of its pages."
+  },
+  {
+   "country": "ZA",
+   "categories": [
+    "transit"
+   ],
+   "reason": "MyCiTi announced R15 to R19.50 before the council voted; the approved table with the fare in force was not found."
   },
   {
    "country": "ZA",

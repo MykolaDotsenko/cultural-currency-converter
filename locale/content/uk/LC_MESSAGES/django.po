@@ -3102,9 +3102,6 @@ msgstr "Квиток на міський транспорт у Мілані"
 msgid "Adult, 90 minutes from the first validation, zones Mi1-Mi3"
 msgstr "Дорослий, 90 хвилин від першої валідації, зони Mi1–Mi3"
 
-msgid "MyCiTi bus ride up to 5 km"
-msgstr "Поїздка автобусом MyCiTi до 5 км"
-
 msgid "Osaka Metro ticket"
 msgstr "Квиток Osaka Metro"
 

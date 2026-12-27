@@ -125,7 +125,10 @@
           {% include "components/culture/life_line.html" with person=life.other line_id="other-life-line" %}
         {% endif %}
       </div>
-      {% include "components/share_actions.html" with share_title=_("The money of one life") share_text=life.first_money picture_url=life.picture_url picture_name="one-life.jpg" %}
+      {% blocktranslate trimmed with amount=life.amount year=life.first_year money=life.first_money asvar share_text %}
+        What {{ amount }} buys now cost {{ money }} in {{ year }}.
+      {% endblocktranslate %}
+      {% include "components/share_actions.html" with share_title=_("The money of one life") share_text=share_text picture_url=life.picture_url picture_name="one-life.jpg" %}
       {% if not example %}
         {% include "components/culture/life_form.html" %}
       {% endif %}

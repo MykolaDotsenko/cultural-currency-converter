@@ -10,6 +10,7 @@ const SHAREABLE_PATHS = new Map([
   ["/time-machine/", "ask"],
   ["/time-machine/trip/", "year"],
   ["/time-machine/family/kept/", "t"],
+  ["/time-machine/life/", "born"],
   ["/my-day/", "there"],
   ["/money-feel/", "there"],
   ["/enough/", "there"],
