@@ -244,8 +244,7 @@
  {
   "ask": "How much is a beer in Munich?",
   "about": "price",
-  "place": "DE",
-  "named": "munich",
+  "place": "DE:munich",
   "thing": "beer"
  },
  {
@@ -1045,8 +1044,7 @@
  {
   "ask": "Is 250 euros enough for a weekend in Munich?",
   "about": "enough",
-  "place": "DE",
-  "named": "munich",
+  "place": "DE:munich",
   "amount": 250,
   "days": 2
  },

@@ -41,9 +41,24 @@
    "name": "Berlin"
   },
   {
+   "country": "DE",
+   "slug": "hamburg",
+   "name": "Hamburg"
+  },
+  {
+   "country": "DE",
+   "slug": "munich",
+   "name": "Munich"
+  },
+  {
    "country": "DK",
    "slug": "copenhagen",
    "name": "Copenhagen"
+  },
+  {
+   "country": "ES",
+   "slug": "barcelona",
+   "name": "Barcelona"
   },
   {
    "country": "ES",
@@ -52,8 +67,8 @@
   },
   {
    "country": "ES",
-   "slug": "barcelona",
-   "name": "Barcelona"
+   "slug": "seville",
+   "name": "Seville"
   },
   {
    "country": "ES",
@@ -67,13 +82,18 @@
   },
   {
    "country": "FI",
+   "slug": "rovaniemi",
+   "name": "Rovaniemi"
+  },
+  {
+   "country": "FI",
    "slug": "turku",
    "name": "Turku"
   },
   {
    "country": "FR",
-   "slug": "paris",
-   "name": "Paris"
+   "slug": "lyon",
+   "name": "Lyon"
   },
   {
    "country": "FR",
@@ -82,13 +102,23 @@
   },
   {
    "country": "FR",
-   "slug": "lyon",
-   "name": "Lyon"
+   "slug": "paris",
+   "name": "Paris"
+  },
+  {
+   "country": "GB",
+   "slug": "edinburgh",
+   "name": "Edinburgh"
   },
   {
    "country": "GB",
    "slug": "london",
    "name": "London"
+  },
+  {
+   "country": "GB",
+   "slug": "manchester",
+   "name": "Manchester"
   },
   {
    "country": "ID",
@@ -102,13 +132,13 @@
   },
   {
    "country": "IT",
-   "slug": "rome",
-   "name": "Rome"
+   "slug": "milan",
+   "name": "Milan"
   },
   {
    "country": "IT",
-   "slug": "milan",
-   "name": "Milan"
+   "slug": "rome",
+   "name": "Rome"
   },
   {
    "country": "IT",
@@ -117,13 +147,23 @@
   },
   {
    "country": "JP",
-   "slug": "tokyo",
-   "name": "Tokyo"
+   "slug": "fukuoka",
+   "name": "Fukuoka"
+  },
+  {
+   "country": "JP",
+   "slug": "hiroshima",
+   "name": "Hiroshima"
   },
   {
    "country": "JP",
    "slug": "kyoto",
    "name": "Kyoto"
+  },
+  {
+   "country": "JP",
+   "slug": "nara",
+   "name": "Nara"
   },
   {
    "country": "JP",
@@ -137,18 +177,18 @@
   },
   {
    "country": "JP",
-   "slug": "fukuoka",
-   "name": "Fukuoka"
-  },
-  {
-   "country": "JP",
-   "slug": "hiroshima",
-   "name": "Hiroshima"
+   "slug": "tokyo",
+   "name": "Tokyo"
   },
   {
    "country": "KR",
    "slug": "seoul",
    "name": "Seoul"
+  },
+  {
+   "country": "MX",
+   "slug": "cancun",
+   "name": "Cancún"
   },
   {
    "country": "MX",
@@ -162,6 +202,11 @@
   },
   {
    "country": "NO",
+   "slug": "bergen",
+   "name": "Bergen"
+  },
+  {
+   "country": "NO",
    "slug": "oslo",
    "name": "Oslo"
   },
@@ -172,8 +217,8 @@
   },
   {
    "country": "PL",
-   "slug": "warsaw",
-   "name": "Warsaw"
+   "slug": "gdansk",
+   "name": "Gdańsk"
   },
   {
    "country": "PL",
@@ -182,8 +227,8 @@
   },
   {
    "country": "PL",
-   "slug": "gdansk",
-   "name": "Gdańsk"
+   "slug": "warsaw",
+   "name": "Warsaw"
   },
   {
    "country": "PT",
@@ -206,9 +251,24 @@
    "name": "Bangkok"
   },
   {
+   "country": "TH",
+   "slug": "chiang-mai",
+   "name": "Chiang Mai"
+  },
+  {
+   "country": "TH",
+   "slug": "phuket",
+   "name": "Phuket"
+  },
+  {
    "country": "TR",
    "slug": "istanbul",
    "name": "Istanbul"
+  },
+  {
+   "country": "TR",
+   "slug": "izmir",
+   "name": "Izmir"
   },
   {
    "country": "UA",
@@ -227,8 +287,18 @@
   },
   {
    "country": "US",
+   "slug": "los-angeles",
+   "name": "Los Angeles"
+  },
+  {
+   "country": "US",
    "slug": "new-york",
    "name": "New York"
+  },
+  {
+   "country": "US",
+   "slug": "san-francisco",
+   "name": "San Francisco"
   },
   {
    "country": "ZA",
@@ -547,6 +617,27 @@
    "source_name": "Transport for NSW",
    "source_url": "https://opendata.transport.nsw.gov.au/dataset/opal-fares",
    "notes": "Adult Opal fares from 29 June 2026 (CC BY): 3.03 outside the busy hours, 4.33 in them. Airport stations add a fee."
+  },
+  {
+   "country": "ES",
+   "city": "seville",
+   "label": "Seville bus ticket",
+   "detail": "One journey on a city bus",
+   "amount_low": "1.40",
+   "checked": "2026-12-27",
+   "source_name": "City of Seville, provincial gazette",
+   "source_url": "https://bopsevilla.dipusevilla.es/export/sites/bop/.galleries/Documentos-Anuncios-en-PDF/firmado-1785279627416-final-3f7ff780.pdf",
+   "notes": "Single ticket of TUSSAM, decree published in the gazette of the province, number 145 of July 2026. During the April fair special services cost 1.60."
+  },
+  {
+   "country": "TR",
+   "city": "izmir",
+   "label": "Izmir bus, metro, tram or ferry ride",
+   "amount_low": "35.00",
+   "checked": "2026-12-27",
+   "source_name": "Izmir Metropolitan Municipality",
+   "source_url": "https://tuhim.izmir.bel.tr/YuklenenDosyalar/TasitlarDosya/09042026_090458_2026-334%20Say%C4%B1l%C4%B1%20Meclis%20Karar%C4%B1.pdf",
+   "notes": "Full fare with Izmirim Kart in the central districts from 1 April 2026, decision 334 of the city council. A bank card costs 39."
   }
  ],
  "gaps": [
@@ -673,7 +764,8 @@
    "categories": [
     "transit"
    ],
-   "reason": "The Mayor's decision names the fare, but its terms do not say that prices may be reused; the operator's site refuses automated reading."
+   "reason": "The Mayor's decision names the fare, but its terms do not say that prices may be reused; the operator's site refuses automated reading.",
+   "city": "london"
   },
   {
    "country": "ID",
@@ -836,7 +928,8 @@
    "categories": [
     "transit"
    ],
-   "reason": "The New York operator forbids commercial use of its pages."
+   "reason": "The New York operator forbids commercial use of its pages.",
+   "city": "new-york"
   },
   {
    "country": "ZA",
@@ -885,6 +978,102 @@
     "transit"
    ],
    "reason": "The operator's site did not answer, and the city page names no price of a single ticket."
+  },
+  {
+   "country": "DE",
+   "city": "munich",
+   "categories": [
+    "transit"
+   ],
+   "reason": "The Munich transport network keeps all rights to its pages and allows no commercial use without permission."
+  },
+  {
+   "country": "DE",
+   "city": "hamburg",
+   "categories": [
+    "transit"
+   ],
+   "reason": "The Hamburg transport network keeps all rights to its pages and allows no commercial use without permission."
+  },
+  {
+   "country": "GB",
+   "city": "edinburgh",
+   "categories": [
+    "transit"
+   ],
+   "reason": "The tram operator names a fare of £2.40, but no terms that allow reuse were found."
+  },
+  {
+   "country": "GB",
+   "city": "manchester",
+   "categories": [
+    "transit"
+   ],
+   "reason": "The city region names a fare of £2, but only in the news, and no terms that allow reuse were found."
+  },
+  {
+   "country": "US",
+   "city": "los-angeles",
+   "categories": [
+    "transit"
+   ],
+   "reason": "The Los Angeles operator forbids any reuse of its pages without written consent."
+  },
+  {
+   "country": "US",
+   "city": "san-francisco",
+   "categories": [
+    "transit"
+   ],
+   "reason": "The San Francisco agency reserves all rights to its pages."
+  },
+  {
+   "country": "TH",
+   "city": "chiang-mai",
+   "categories": [
+    "transit"
+   ],
+   "reason": "No official page names a fare of the city buses."
+  },
+  {
+   "country": "TH",
+   "city": "phuket",
+   "categories": [
+    "transit"
+   ],
+   "reason": "The bus company's page named no fare that could be read."
+  },
+  {
+   "country": "JP",
+   "city": "nara",
+   "categories": [
+    "transit"
+   ],
+   "reason": "The bus company's pages name no fare in the text; read them by hand."
+  },
+  {
+   "country": "FI",
+   "city": "rovaniemi",
+   "categories": [
+    "transit"
+   ],
+   "reason": "The official page of the city bus did not answer; read its fare page by hand."
+  },
+  {
+   "country": "NO",
+   "city": "bergen",
+   "categories": [
+    "transit"
+   ],
+   "reason": "The Bergen operator names NOK 51 for one zone, but its terms do not say that prices may be reused."
+  },
+  {
+   "country": "MX",
+   "city": "cancun",
+   "categories": [
+    "transit"
+   ],
+   "reason": "The page of the state transport office with the fares did not answer."
   }
  ]
 }

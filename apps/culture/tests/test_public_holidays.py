@@ -82,6 +82,13 @@ def test_calendar_agrees_with_dates_checked_by_hand():
         ]
 
     assert days("GB", 2027, "Easter Monday") == [("2027-03-29", ("GB-ENG",), "Public")]
+    # Regions that share a day share its row, and each city gets the days of its own region.
+    assert days("ES", 2027, "Maundy Thursday") == [("2027-03-25", ("ES-AN", "ES-MD"), "Public")]
+    assert days("DE", 2027, "Epiphany") == [("2027-01-06", ("DE-BY",), "Public")]
+    assert days("DE", 2027, "Assumption Day") == [("2027-08-15", ("DE-BY",), "Public")]
+    assert days("GB", 2027, "Saint Andrew's Day") == [("2027-11-30", ("GB-SCT",), "Public")]
+    # Nothing closes for it in California.
+    assert days("US", 2027, "Diwali") == []
     assert days("FI", 2027, "Independence Day") == [("2027-12-06", (), "Public")]
     assert days("JP", 2027, "Vernal Equinox Day")[0][0] == "2027-03-21"
     assert days("SE", 2027, "Midsummer Eve") == [("2027-06-25", (), "Customary")]

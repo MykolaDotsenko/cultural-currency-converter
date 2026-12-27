@@ -8,13 +8,20 @@ from __future__ import annotations
 
 # Only countries with more than one city need an entry.
 MAIN_CITIES = {
+    "DE": "berlin",
     "ES": "madrid",
     "FI": "helsinki",
     "FR": "paris",
+    "GB": "london",
     "IT": "rome",
     "JP": "tokyo",
+    "MX": "mexico-city",
+    "NO": "oslo",
     "PL": "warsaw",
+    "TH": "bangkok",
+    "TR": "istanbul",
     "UA": "kyiv",
+    "US": "new-york",
 }
 
 

@@ -13,12 +13,23 @@ CITY_HOLIDAY_REGIONS: dict[tuple[str, str], str] = {
     ("CA", "toronto"): "CA-ON",
     ("CH", "zurich"): "CH-ZH",
     ("DE", "berlin"): "DE-BE",
+    ("DE", "hamburg"): "DE-HH",
+    ("DE", "munich"): "DE-BY",
+    ("ES", "barcelona"): "ES-CT",
     ("ES", "madrid"): "ES-MD",
+    ("ES", "seville"): "ES-AN",
+    ("ES", "valencia"): "ES-VC",
+    ("GB", "edinburgh"): "GB-SCT",
     ("GB", "london"): "GB-ENG",
+    ("GB", "manchester"): "GB-ENG",
+    ("IT", "milan"): "IT-MI",
     ("IT", "rome"): "IT-RM",
+    ("IT", "venice"): "IT-VE",
     ("NZ", "auckland"): "NZ-AUK",
     ("PT", "lisbon"): "PT-11",
+    ("US", "los-angeles"): "US-CA",
     ("US", "new-york"): "US-NY",
+    ("US", "san-francisco"): "US-CA",
 }
 
 

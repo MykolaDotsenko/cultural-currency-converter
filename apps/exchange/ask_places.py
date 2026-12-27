@@ -18,11 +18,15 @@ CITY_NAMES: Mapping[str, tuple[str, str]] = {
     "copenhagen": ("DK", "copenhagen"),
     "helsinki": ("FI", "helsinki"),
     "turku": ("FI", "turku"),
+    "rovaniemi": ("FI", "rovaniemi"),
     "paris": ("FR", "paris"),
     "lyon": ("FR", "lyon"),
     # "Nice" is also an everyday word, so ``ask`` turns the city into its other name first.
     "nizza": ("FR", "nice"),
     "berlin": ("DE", "berlin"),
+    "munich": ("DE", "munich"),
+    "munchen": ("DE", "munich"),
+    "hamburg": ("DE", "hamburg"),
     "new delhi": ("IN", "delhi"),
     "delhi": ("IN", "delhi"),
     "jakarta": ("ID", "jakarta"),
@@ -38,10 +42,13 @@ CITY_NAMES: Mapping[str, tuple[str, str]] = {
     "sapporo": ("JP", "sapporo"),
     "fukuoka": ("JP", "fukuoka"),
     "hiroshima": ("JP", "hiroshima"),
+    "nara": ("JP", "nara"),
     "mexico city": ("MX", "mexico-city"),
+    "cancun": ("MX", "cancun"),
     "amsterdam": ("NL", "amsterdam"),
     "auckland": ("NZ", "auckland"),
     "oslo": ("NO", "oslo"),
+    "bergen": ("NO", "bergen"),
     "warsaw": ("PL", "warsaw"),
     "warszawa": ("PL", "warsaw"),
     "krakow": ("PL", "krakow"),
@@ -55,10 +62,15 @@ CITY_NAMES: Mapping[str, tuple[str, str]] = {
     "madrid": ("ES", "madrid"),
     "barcelona": ("ES", "barcelona"),
     "valencia": ("ES", "valencia"),
+    "seville": ("ES", "seville"),
+    "sevilla": ("ES", "seville"),
     "stockholm": ("SE", "stockholm"),
     "zurich": ("CH", "zurich"),
     "bangkok": ("TH", "bangkok"),
+    "chiang mai": ("TH", "chiang-mai"),
+    "phuket": ("TH", "phuket"),
     "istanbul": ("TR", "istanbul"),
+    "izmir": ("TR", "izmir"),
     "kyiv": ("UA", "kyiv"),
     "kiev": ("UA", "kyiv"),
     "lviv": ("UA", "lviv"),
@@ -66,8 +78,12 @@ CITY_NAMES: Mapping[str, tuple[str, str]] = {
     "odessa": ("UA", "odesa"),
     "dubai": ("AE", "dubai"),
     "london": ("GB", "london"),
+    "edinburgh": ("GB", "edinburgh"),
+    "manchester": ("GB", "manchester"),
     "new york": ("US", "new-york"),
     "nyc": ("US", "new-york"),
+    "los angeles": ("US", "los-angeles"),
+    "san francisco": ("US", "san-francisco"),
 }
 # Sights that people name instead of the city. The first group is the museum whose ticket we have
 # checked in that city; for the others we know only where they stand.
@@ -89,6 +105,15 @@ OUR_MUSEUMS: Mapping[str, tuple[str, str]] = {
     "warsaw rising museum": ("PL", "warsaw"),
     "istanbul modern": ("TR", "istanbul"),
     "pinacoteca di brera": ("IT", "milan"),
+    "alte pinakothek": ("DE", "munich"),
+    "hamburger kunsthalle": ("DE", "hamburg"),
+    "edinburgh castle": ("GB", "edinburgh"),
+    "lacma": ("US", "los-angeles"),
+    "sfmoma": ("US", "san-francisco"),
+    "royal alcazar": ("ES", "seville"),
+    "real alcazar": ("ES", "seville"),
+    "alcazar of seville": ("ES", "seville"),
+    "arktikum": ("FI", "rovaniemi"),
 }
 OTHER_SIGHTS: Mapping[str, tuple[str, str]] = {
     "alhambra": ("ES", ""),
@@ -135,6 +160,21 @@ OTHER_SIGHTS: Mapping[str, tuple[str, str]] = {
     "skytree": ("JP", "tokyo"),
     "wawel": ("PL", "krakow"),
     "tivoli": ("DK", "copenhagen"),
+    "oktoberfest": ("DE", "munich"),
+    "marienplatz": ("DE", "munich"),
+    "elbphilharmonie": ("DE", "hamburg"),
+    "miniatur wunderland": ("DE", "hamburg"),
+    "royal mile": ("GB", "edinburgh"),
+    "old trafford": ("GB", "manchester"),
+    "hollywood": ("US", "los-angeles"),
+    "santa monica": ("US", "los-angeles"),
+    "golden gate bridge": ("US", "san-francisco"),
+    "alcatraz": ("US", "san-francisco"),
+    "ephesus": ("TR", "izmir"),
+    "todai-ji": ("JP", "nara"),
+    "todaiji": ("JP", "nara"),
+    "santa claus village": ("FI", "rovaniemi"),
+    "bryggen": ("NO", "bergen"),
 }
 # Airports of the cities we know, so that the way from one is never read as a ride across town.
 AIRPORTS: Mapping[str, tuple[str, str]] = {
@@ -168,6 +208,9 @@ AIRPORTS: Mapping[str, tuple[str, str]] = {
     "arlanda": ("SE", "stockholm"),
     "gardermoen": ("NO", "oslo"),
     "changi": ("SG", "singapore"),
+    "lax": ("US", "los-angeles"),
+    "sfo": ("US", "san-francisco"),
+    "flesland": ("NO", "bergen"),
 }
 # Money that the euro replaced. Its worth is a question about the past (ADR-024).
 OLD_MONEY: Mapping[str, tuple[str, tuple[str, ...]]] = {
@@ -264,8 +307,6 @@ OTHER_PLACES: Mapping[str, tuple[str, ...]] = {
         "olomouc",
     ),
     "DE": (
-        "munich",
-        "hamburg",
         "frankfurt",
         "cologne",
         "dresden",
@@ -281,7 +322,6 @@ OTHER_PLACES: Mapping[str, tuple[str, ...]] = {
     ),
     "DK": ("aarhus", "odense"),
     "ES": (
-        "seville",
         "malaga",
         "mallorca",
         "ibiza",
@@ -296,7 +336,7 @@ OTHER_PLACES: Mapping[str, tuple[str, ...]] = {
         "marbella",
         "toledo",
     ),
-    "FI": ("tampere", "rovaniemi", "lapland", "oulu"),
+    "FI": ("tampere", "lapland", "oulu"),
     "FR": (
         "marseille",
         "bordeaux",
@@ -313,8 +353,6 @@ OTHER_PLACES: Mapping[str, tuple[str, ...]] = {
         "reims",
     ),
     "GB": (
-        "edinburgh",
-        "manchester",
         "scotland",
         "wales",
         "liverpool",
@@ -367,7 +405,6 @@ OTHER_PLACES: Mapping[str, tuple[str, ...]] = {
         "puglia",
     ),
     "JP": (
-        "nara",
         "okinawa",
         "hokkaido",
         "yokohama",
@@ -378,7 +415,6 @@ OTHER_PLACES: Mapping[str, tuple[str, ...]] = {
     ),
     "KR": ("busan", "jeju"),
     "MX": (
-        "cancun",
         "oaxaca",
         "tulum",
         "guadalajara",
@@ -395,7 +431,6 @@ OTHER_PLACES: Mapping[str, tuple[str, ...]] = {
         "delft",
     ),
     "NO": (
-        "bergen",
         "tromso",
         "lofoten",
         "trondheim",
@@ -435,8 +470,6 @@ OTHER_PLACES: Mapping[str, tuple[str, ...]] = {
         "uppsala",
     ),
     "TH": (
-        "phuket",
-        "chiang mai",
         "krabi",
         "pattaya",
         "koh samui",
@@ -448,7 +481,6 @@ OTHER_PLACES: Mapping[str, tuple[str, ...]] = {
         "ankara",
         "antalya",
         "cappadocia",
-        "izmir",
         "bodrum",
         "pamukkale",
         "bursa",
@@ -467,8 +499,6 @@ OTHER_PLACES: Mapping[str, tuple[str, ...]] = {
         "vinnytsia",
     ),
     "US": (
-        "los angeles",
-        "san francisco",
         "chicago",
         "miami",
         "las vegas",

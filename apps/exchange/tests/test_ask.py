@@ -102,7 +102,22 @@ def test_the_pronoun_us_is_not_the_united_states():
         ("Do I need cash in Cracow?", "PL:krakow"),
         ("What does a taxi cost in Barcelona?", "ES:barcelona"),
         # No guide of its own yet: the country answers.
-        ("Do I need cash in Seville?", "ES"),
+        ("Do I need cash in Granada?", "ES"),
+        ("Do I need cash in Seville?", "ES:seville"),
+        ("How much is the Real Alcázar?", "ES:seville"),
+        ("What does a taxi cost in München?", "DE:munich"),
+        ("Hotel in Hamburg for 100 euros?", "DE:hamburg"),
+        ("How much is a coffee in Edinburgh?", "GB:edinburgh"),
+        ("Is 20 pounds normal for a dinner in Manchester?", "GB:manchester"),
+        ("What does a taxi cost in Los Angeles?", "US:los-angeles"),
+        ("How do people pay in San Francisco?", "US:san-francisco"),
+        ("What does a taxi cost in İzmir?", "TR:izmir"),
+        ("Do I need cash in Chiang Mai?", "TH:chiang-mai"),
+        ("Do I need cash in Phuket?", "TH:phuket"),
+        ("How much is a coffee in Nara?", "JP:nara"),
+        ("What does a night in Rovaniemi cost?", "FI:rovaniemi"),
+        ("How much is a museum in Bergen?", "NO:bergen"),
+        ("How much is lunch in Cancún?", "MX:cancun"),
     ],
 )
 def test_the_second_cities_are_read_and_nice_is_not_always_a_city(question, place):

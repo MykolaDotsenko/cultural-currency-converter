@@ -41,7 +41,9 @@
   "ZA": 61
  },
  "cities": {
+  "GB:edinburgh": 92,
   "GB:london": 92,
+  "US:los-angeles": 97,
   "US:new-york": 97,
   "TR:istanbul": 51
  }

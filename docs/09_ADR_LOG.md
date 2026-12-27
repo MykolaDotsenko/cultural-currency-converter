@@ -502,6 +502,8 @@ The product owner asked for the whole product in Ukrainian.
 
 **Ten more cities (25 December 2026):** Italy, Spain, France, Poland and Ukraine now have three cities each, led by Rome, Madrid, Paris, Warsaw and Kyiv. The statistics office of Ukraine publishes prices by region, not by city, so Lviv and Odesa show the average of their region and the page says so. Such a figure belongs to the city guide, because it is the closest official one, and never to the whole country.
 
+**Fourteen more cities (27 December 2026):** Germany, the United Kingdom, the United States, Turkey, Thailand, Mexico and Norway now have more than one city and got a main one: Berlin, London, New York, Istanbul, Bangkok, Mexico City and Oslo. The office of the United Kingdom marks its single prices by region, so Edinburgh shows what was seen across Scotland and Manchester what was seen across North West England, and the line under the price says so.
+
 **Photographs:** a country guide shows its landmark and at most five more photographs (`GUIDE_GALLERY_LIMIT`), because its page spread is drawn for five. A photograph listed after them opens the guide of its own city.
 
 ## ADR-037 — Working time uses one OECD definition of pay

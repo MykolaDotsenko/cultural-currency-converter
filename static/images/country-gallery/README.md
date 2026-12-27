@@ -2,7 +2,7 @@
 
 Photographs that join the landmark in a country guide. Registry: `apps/countries/gallery_catalog.py`. Decision: ADR-029.
 
-Every file here is a derivative of a Wikimedia Commons photograph: cropped to 4:3, resized to 960 and 480 pixels wide and re-encoded as WebP. Share-alike photographs and these crops stay under the licence listed below; the repository licence does not replace it. Authors and licences were read from the Commons API on 2026-12-23.
+Every file here is a derivative of a Wikimedia Commons photograph: cropped to 4:3, resized to 960 and 480 pixels wide and re-encoded as WebP. Share-alike photographs and these crops stay under the licence listed below; the repository licence does not replace it. Authors and licences were read from the Commons API on 2026-12-23, 2026-12-25 and 2026-12-27.
 
 | Country | Photograph | Creator | Licence | Source |
 |---|---|---|---|---|
@@ -10,6 +10,7 @@ Every file here is a derivative of a Wikimedia Commons photograph: cropped to 4:
 | FI | Pallastunturi, Lapland | Ximonic (Simo Räsänen) | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Pallastunturi_and_Hanhij%C3%A4rvi_in_Muonio%2C_Lapland%2C_Finland%2C_2023_September.jpg) |
 | FI | A train on the lift bridge at Kuopio | Kabelleger / David Gubler | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:VR_Sr1_3015_Kuopio_Drawbridge.jpg) |
 | FI | Karelian pasties | Apinanaivot | CC0 | [original](https://commons.wikimedia.org/wiki/File:Karjalanpiirakka_in_a_supermarket.jpg) |
+| FI | Northern lights above Arktikum, Rovaniemi | Pekka Koski | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Arktikum_and_Northern_Lights.jpg) |
 | JP | Shibuya Crossing, Tokyo | Benh LIEU SONG | CC BY-SA 2.0 | [original](https://commons.wikimedia.org/wiki/File:Tokyo_Shibuya_Scramble_Crossing_2018-10-09.jpg) |
 | JP | Higashiyama, Kyoto | Basile Morin | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Pedestrian_road_with_pavements_and_paper_umbrellas%2C_Higashiyama-ku%2C_Kyoto%2C_Japan%2C_early_morning.jpg) |
 | JP | Osaka Castle | Otto Domes | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Osaka_Castle_Japan.jpg) |
@@ -18,10 +19,13 @@ Every file here is a derivative of a Wikimedia Commons photograph: cropped to 4:
 | JP | Sapporo TV Tower and Odori Park | 掬茶 | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Sapporo_TV_Tower_at_night_20250725.jpg) |
 | JP | Nakasu on the Naka River, Fukuoka | STA3816 | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Nakasu02.jpg) |
 | JP | Hiroshima Castle gate | Jakub Hałun | CC BY 4.0 | [original](https://commons.wikimedia.org/wiki/File:Main_Gate_of_Hiroshima_Castle%2C_20240817_1510_4303.jpg) |
+| JP | A stand with deer crackers in Nara | merec0 | CC BY 2.0 | [original](https://commons.wikimedia.org/wiki/File:2008-10-11_deer_near_a_stand_selling_deer_cookies_in_Nara.jpg) |
 | US | Lower Manhattan, New York | King of Hearts | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Lower_Manhattan_from_Brooklyn_May_2015_panorama.jpg) |
 | US | Bixby Creek Bridge, California | Diliff | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Bixby_Creek_Bridge%2C_California%2C_USA_-_May_2013.jpg) |
 | US | The California Zephyr in Utah | Kabelleger / David Gubler | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Amtrak_California_Zephyr_Green_River_-_Floy%2C_Utah.jpg) |
 | US | A diner in New York | Frank Schulenburg | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Brooklyn_Diner%2C_New_York_City_%282024%29-L1006207.jpg) |
+| US | Griffith Observatory, Los Angeles | Prayitno | CC BY 2.0 | [original](https://commons.wikimedia.org/wiki/File:Griffith_Observatory_%285966219788%29.jpg) |
+| US | The Golden Gate Bridge in fog, San Francisco | Brocken Inaglory | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge_at_sunset_1.jpg) |
 | SE | Gamla Stan, Stockholm | Ximonic (Simo Räsänen) | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Corner_between_S%C3%B6dra_Benickebrinken_and_%C3%96sterl%C3%A5nggatan_in_Gamla_Stan%2C_Stockholm%2C_Sweden%2C_2022_December.jpg) |
 | SE | The Stockholm archipelago | Christof46 | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Stockholm_Sch%C3%A4rengarten.jpg) |
 | SE | Stockholm Central Station | Calle Eklund | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:SJ_Rc_1383_Stockholm_Central.jpg) |
@@ -34,10 +38,13 @@ Every file here is a derivative of a Wikimedia Commons photograph: cropped to 4:
 | NO | Reine, Lofoten | Ximonic (Simo Räsänen) | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Houses_of_Reine_by_Gravdalsbukta%2C_Moskenes%2C_Nordland%2C_Norway%2C_2022_June.jpg) |
 | NO | The Nordland Line | Kabelleger / David Gubler | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:SJ_Norge_Di_4_654_Nattog_475_Trondheim_-_Bod%C3%B8_near_Dalselv.jpg) |
 | NO | Brown cheese and its slicer | Arnstein Bjone | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Geitost_%28og_en_gammel_osteh%C3%B8vel_i_s%C3%B8lv%29.jpg) |
+| NO | The wooden houses of Bryggen, Bergen | Bingar1234 | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Bergen_brygge_28_BG.jpg) |
 | DE | Berlin Mitte | ArildV | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Berlin_Mitte_June_2023_01.jpg) |
 | DE | Little Venice, Bamberg | Ermell | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Bamberg_klein_Venedig-20200421-RM-160802.jpg) |
 | DE | Alpsee and Hohenschwangau | Llez | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Alpsee_-_Hohenschwangau_Castle_-_Alpenrose_-_Neuschwanstein_Castle_01.jpg) |
 | DE | Currywurst in Berlin style | Richard Mischau, Britta Mischau | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Currywurst-2024.jpg) |
+| DE | The New Town Hall, Munich | Maksym Kozlenko | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:2019-08-03_New_Town_Hall%2C_Munich%2C_Germany_05.jpg) |
+| DE | The harbour and the Elbphilharmonie, Hamburg | JoachimKohler-HB | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:%22Cap_San_Diego%22_%26_Elbphilharmonie_%28Hamburg%2C_2019%29.jpg) |
 | FR | Colmar | Krzysztof Golik | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Little_Venice_in_Colmar_01.jpg) |
 | FR | Les Baux-de-Provence | Benh LIEU SONG | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Baux_de_Provence.jpg) |
 | FR | Under the metro viaduct, Paris | Gloumouth1 | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Viaduc_de_Passy_-_Paris_-_novembre_2005.jpg) |
@@ -60,6 +67,8 @@ Every file here is a derivative of a Wikimedia Commons photograph: cropped to 4:
 | GB | Tower Bridge, London | The Cosmonaut | CC BY-SA 2.5 ca | [original](https://commons.wikimedia.org/wiki/File:Tower_Bridge_golden_hour.jpg) |
 | GB | Eilean Donan Castle, Scotland | Diliff | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Eilean_Donan_Castle%2C_Scotland_-_Jan_2011.jpg) |
 | GB | Borough Market, London | Daniel | CC BY 2.0 | [original](https://commons.wikimedia.org/wiki/File:Friday_at_Borough_Market_%2851658746892%29.jpg) |
+| GB | Victoria Street, Edinburgh | Jorge Franganillo | CC BY 2.0 | [original](https://commons.wikimedia.org/wiki/File:Edinburgh_Victoria_Street_%2849188910783%29.jpg) |
+| GB | The canal at Castlefield, Manchester | Heikki Immonen | CC BY 3.0 | [original](https://commons.wikimedia.org/wiki/File:Castlefield_Canals_and_Beetham_Tower_-_panoramio.jpg) |
 | CH | The old town of Zurich | Thomas Wolf | CC BY-SA 3.0 de | [original](https://commons.wikimedia.org/wiki/File:Altstadt_Z%C3%BCrich_2015.jpg) |
 | CH | Lago Bianco, Bernina Pass | Kabelleger / David Gubler | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:RhB_ABe_4-4_III_mit_Bernina-Express_am_Lago_Bianco.jpg) |
 | CH | The Glacier Express at the Landwasser Viaduct | Kabelleger / David Gubler | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:RhB_Ge_4-4_II_614_Glacier_Express_on_Landwasser_Viaduct.jpg) |
@@ -99,6 +108,7 @@ Every file here is a derivative of a Wikimedia Commons photograph: cropped to 4:
 | TR | A balloon being filled in Cappadocia | Benh LIEU SONG | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Cappadocia_Balloon_Inflating_Wikimedia_Commons.JPG) |
 | TR | Uçhisar, Cappadocia | Wolfgang Moroder | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Castle_U%C3%A7hisar_in_Cappadocia.jpg) |
 | TR | Spices and tea in Istanbul | Maks Karochkin | CC BY 2.0 | [original](https://commons.wikimedia.org/wiki/File:Tea_and_spices_-_Istanbul_spice_market.jpg) |
+| TR | The Clock Tower on Konak Square, Izmir | Koray | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:%C4%B0zmir_Clock_Tower%2C_2026.jpg) |
 | KR | Bukchon Hanok Village, Seoul | Basile Morin | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Traditional_hanok_house_with_wooden_doors_along_a_steeply_sloping_street_in_Bukchon_Hanok_Village_Seoul.jpg) |
 | KR | Woljeonggyo Bridge, Gyeongju | Basile Morin | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Illuminated_Woljeonggyo_Bridge_at_blue_hour_in_Gyeongju_South_Korea.jpg) |
 | KR | A trail on Hallasan, Jeju | Basile Morin | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Wooden_staircase_steps_in_the_forest_of_Hallasan_Park_Eorimok_Trail_at_dusk_on_Jeju_Island_in_South_Korea.jpg) |
@@ -107,6 +117,8 @@ Every file here is a derivative of a Wikimedia Commons photograph: cropped to 4:
 | TH | Khao Tapu, Phang Nga Bay | Diego Delso | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Isla_Tapu%2C_Phuket%2C_Tailandia%2C_2013-08-20%2C_DD_36.JPG) |
 | TH | BTS Skytrain, Bangkok | Diliff | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Bangkok_skytrain_sunset.jpg) |
 | TH | Lunch from a boat, Damnoen Saduak | Dennis G. Jarvis | CC BY-SA 2.0 | [original](https://commons.wikimedia.org/wiki/File:Thailand-3560_%283694967409%29.jpg) |
+| TH | Wat Phra That Doi Suthep, Chiang Mai | Christophe95 | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Chedi_of_Wat_Phra_That_Doi_Suthep_1.jpg) |
+| TH | Soi Rommanee in the old town, Phuket | Christophe95 | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Soi_Rommanee%2C_Phuket_Town.jpg) |
 | AE | Burj Khalifa at sunset, Dubai | Christian Raggini | CC0 | [original](https://commons.wikimedia.org/wiki/File:The_Dubai_Fountain_%26_Burj_Khalifa_Pixabay.jpg) |
 | AE | Al Fahidi, old Dubai | MrT HK | CC BY 2.0 | [original](https://commons.wikimedia.org/wiki/File:Bastikya_-_With_Old_City_Wall.jpg) |
 | AE | Hatta Dam | Robert Haandrikman | CC BY 2.0 | [original](https://commons.wikimedia.org/wiki/File:Hatta_Dam_-_UAE.jpg) |
@@ -127,6 +139,7 @@ Every file here is a derivative of a Wikimedia Commons photograph: cropped to 4:
 | MX | A field under a summer cloud | Tomascastelazo | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Large_cloud_over_Mexican_landscape.jpg) |
 | MX | A floating stall in Xochimilco | KatyaMSL | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Se%C3%B1or_en_chalupa_vendiendo_artesanias.JPG) |
 | MX | The Mezcala Bridge, Guerrero | Jujutacular | CC BY-SA 3.0 | [original](https://commons.wikimedia.org/wiki/File:Mezcala_Bridge_-_Mexico_edit1.jpg) |
+| MX | A beach in Cancún | dronepicr | CC BY 2.0 | [original](https://commons.wikimedia.org/wiki/File:Beach_in_Cancun_-_Strand_%2819853212519%29.jpg) |
 | BR | Pelourinho, Salvador | Paul R. Burley | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Largo_do_Pelourinho_Salvador_2019-9754_%28cropped%29.jpg) |
 | BR | The falls at Iguaçu | Mayra Villas Boas Francisco Zamulko | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Cataratas_do_Igua%C3%A7u_-_Vista_de_cima_alt.jpg) |
 | BR | The metro in São Paulo | Wilfredo Rodríguez (Wilfredor) | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File:Metro_de_S%C3%A3o_Paulo%2C_Luz_Station%2C_Brazil.jpg) |
