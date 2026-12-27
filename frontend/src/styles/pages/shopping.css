@@ -45,7 +45,7 @@
 
 .qa-shopping-trip-handoff__intro h3 {
   margin-block: var(--qa-space-3);
-  font-size: clamp(1.5rem, 3.6vw, 2.4rem);
+  font-size: var(--text-heading-2);
   line-height: 1.15;
   letter-spacing: var(--qa-track-display);
   font-weight: 520;
@@ -154,13 +154,13 @@
 
 .qa-shell .qa-shopping-intro h1 {
   max-inline-size: 24ch;
-  font-size: min(clamp(2.1rem, 4.4vw, 3.6rem), 15vw);
+  font-size: var(--text-title);
 }
 
 /* The price is the big number; what is added to it stays quiet. */
 .qa-shell .qa-shop-form__second .qa-text-input {
   font-family: inherit;
-  font-size: 1.1rem;
+  font-size: var(--text-body-lg);
 }
 
 /* Two short answers fit side by side even on a phone; the currency code comes first. */
@@ -201,7 +201,7 @@
 
 .qa-shell .qa-shop-result__plate h2 {
   margin: 0;
-  font-size: clamp(1.3rem, 2.4vw, 1.8rem);
+  font-size: var(--text-heading-3);
 }
 
 .qa-shop-result__plate p {
@@ -246,7 +246,7 @@
 
 .qa-shop-result__side ul {
   margin: 0 0 var(--qa-space-3);
-  padding-inline-start: 1.2rem;
+  padding: 0;
 }
 
 .qa-shop-receipt dl {
@@ -273,7 +273,7 @@
 
 .qa-shop-receipt dl > .qa-shop-receipt__total {
   border-block: 2px solid var(--color-ink);
-  font-size: 1.2rem;
+  font-size: var(--text-body-lg);
   font-weight: 650;
 }
 

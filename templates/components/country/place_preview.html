@@ -23,16 +23,8 @@
     {% endif %}
     {% travel_notice place.country_code %}
   {% elif order %}
-    <div class="qa-note-plate qa-place-preview__plate qa-place-preview__plate--waiting">
-      {% engraving "CCC" "note" %}
-      <p class="qa-place-preview__name">
-        {% if order == "first" %}
-          {% translate "Your first place" %}
-        {% else %}
-          {% translate "Your second place" %}
-        {% endif %}
-      </p>
-    </div>
+    {# The photograph of the place comes here. The label of the field already says which place it is. #}
+    <div class="qa-note-plate qa-place-preview__plate qa-place-preview__plate--waiting">{% engraving "CCC" "note" %}</div>
   {% elif suggested_places %}
     <p class="qa-place-preview__lead">
       {% if shopping_picks %}

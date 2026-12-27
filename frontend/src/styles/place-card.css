@@ -18,7 +18,7 @@
 .qa-shell .qa-place-card h3 {
   margin: 0;
   color: inherit;
-  font-size: 1.2rem;
+  font-size: var(--text-body-lg);
 }
 
 .qa-place-card :is(p, dl, dd) {
@@ -60,7 +60,7 @@
 
 .qa-place-card dd strong {
   font-family: var(--font-display);
-  font-size: 1.45rem;
+  font-size: 1.5rem;
   font-variant-numeric: lining-nums;
   font-weight: 460;
 }

@@ -23,7 +23,7 @@
 .qa-money-studio__heading h2 {
   max-width: 18ch;
   margin-block-end: var(--qa-space-3);
-  font-size: clamp(1.75rem, 4vw, 3rem);
+  font-size: var(--text-heading-2);
   font-weight: 480;
   line-height: 1.05;
   letter-spacing: var(--qa-track-display);
@@ -74,28 +74,23 @@
   overflow-wrap: anywhere;
 }
 
-/* The whole card opens the tool; the photographer's name keeps its own link above it. */
+/* The whole card opens the tool. */
 .qa-money-studio__route > a::after {
   position: absolute;
   inset: 0;
   content: "";
 }
 
-.qa-money-studio__route .qa-landmark-cover__credit {
-  position: relative;
-  z-index: 1;
-}
-
 .qa-money-studio__number {
   color: var(--qa-accent-metal);
-  font-size: 0.72rem;
+  font-size: var(--text-caption);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .qa-money-studio__title {
-  font-size: clamp(1.3rem, 2vw, 1.6rem);
+  font-size: var(--text-heading-3);
   font-weight: 525;
   line-height: 1.12;
   letter-spacing: var(--qa-track-display);
@@ -139,7 +134,7 @@
   border-block-start: 1px solid var(--qa-hairline);
   color: var(--color-ink);
   font-family: var(--font-display);
-  font-size: 1.12rem;
+  font-size: var(--text-body-lg);
   text-decoration: none;
 }
 

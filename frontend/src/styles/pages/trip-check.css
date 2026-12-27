@@ -22,13 +22,13 @@
 }
 
 .qa-shell .qa-check .qa-answer-hero__plate > h1 {
-  font-size: clamp(2.2rem, 5.6vw, 4rem);
+  font-size: var(--text-answer);
   overflow-wrap: break-word;
   text-wrap: balance;
 }
 
 .qa-shell .qa-check h2 {
-  font-size: clamp(1.5rem, 2.8vw, 2rem);
+  font-size: var(--text-heading-2);
   line-height: 1.15;
   text-wrap: balance;
 }
@@ -150,7 +150,7 @@ a.qa-check__meta {
 .qa-check__level {
   display: block;
   font-family: var(--font-display);
-  font-size: 1.7rem;
+  font-size: 1.75rem;
   font-weight: 500;
   line-height: 1.2;
 }

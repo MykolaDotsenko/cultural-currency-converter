@@ -136,8 +136,9 @@ def _route_name(request: HttpRequest) -> str:
     return str(resolver_match.url_name or "") if resolver_match else ""
 
 
-def _policy_for_request(request: HttpRequest) -> str:
-    route_name = _route_name(request)
+def _policy_for_request(request: HttpRequest, status_code: int = 200) -> str:
+    # An error is an ordinary page of the site. The strict policy of a saved copy took its styles away.
+    route_name = _route_name(request) if status_code < 400 else ""
     if route_name in {"offline_shell", "pocket_guide"} or getattr(request, "is_plain_page", False):
         return OFFLINE_SHELL_CONTENT_SECURITY_POLICY
     if route_name in {"offline_trip_snapshot", "download_offline_destination_pack"}:
@@ -169,7 +170,7 @@ class ContentSecurityPolicyMiddleware:
         if not header_name:
             return response
 
-        policy = _policy_for_request(request)
+        policy = _policy_for_request(request, response.status_code)
         response.headers.pop("Content-Security-Policy", None)
         response.headers.pop("Content-Security-Policy-Report-Only", None)
         response[header_name] = policy

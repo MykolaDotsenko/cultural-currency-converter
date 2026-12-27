@@ -22,7 +22,7 @@
 
 .qa-shell .qa-shared-places__details > h2 {
   margin: 0;
-  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  font-size: var(--text-heading-2);
 }
 
 .qa-shared-places__grid {

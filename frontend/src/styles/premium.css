@@ -14,7 +14,7 @@ body {
 
 h1 {
   max-width: 12ch;
-  font-size: var(--text-display-page);
+  font-size: var(--text-title);
   font-weight: 460;
   letter-spacing: var(--qa-track-display);
   line-height: 0.96;
@@ -87,7 +87,7 @@ h3 {
 .qa-foundation-kicker {
   margin-block-end: var(--qa-space-4);
   color: var(--qa-accent-metal);
-  font-size: 0.72rem;
+  font-size: var(--text-caption);
   font-weight: 700;
   letter-spacing: 0.13em;
 }
@@ -96,7 +96,7 @@ h3 {
   max-width: 42rem;
   margin-block-start: var(--qa-space-6);
   color: var(--color-muted);
-  font-size: clamp(1.05rem, 2vw, 1.3rem);
+  font-size: var(--text-body-lg);
   line-height: 1.7;
 }
 
@@ -124,7 +124,7 @@ h3 {
   grid-column: 2;
   max-width: 31rem;
   margin: 0 0 0.25rem;
-  font-size: clamp(0.98rem, 1.6vw, 1.16rem);
+  font-size: var(--text-body-lg);
   line-height: 1.7;
 }
 
@@ -143,7 +143,7 @@ h3 {
 
 .qa-field__message {
   color: var(--color-tertiary);
-  font-size: 0.78rem;
+  font-size: var(--text-caption);
 }
 
 .qa-field__message--error {
@@ -153,7 +153,7 @@ h3 {
 .qa-workspace__role {
   margin-block-end: var(--qa-space-2) !important;
   color: var(--qa-accent-metal) !important;
-  font-size: 0.7rem;
+  font-size: var(--text-caption);
   font-weight: 700;
   letter-spacing: 0.12em;
 }
@@ -184,9 +184,9 @@ h3 {
   max-width: 100%;
   padding-inline: 1.75rem;
   border-color: var(--color-brand);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--color-brand);
-  font-size: 0.9rem;
+  font-size: var(--text-body-sm);
   font-weight: 650;
   letter-spacing: 0.01em;
   box-shadow: 0 0.75rem 1.75rem rgb(23 63 54 / 0.14);
@@ -223,7 +223,7 @@ h3 {
   border-radius: 0;
   background: transparent;
   color: var(--color-muted);
-  font-size: 0.72rem;
+  font-size: var(--text-caption);
   font-weight: 650;
   letter-spacing: 0.035em;
 }
@@ -277,7 +277,7 @@ h3 {
 }
 
 .qa-rate-meta__rate {
-  font-size: 0.92rem;
+  font-size: var(--text-body-sm);
   font-weight: 600;
 }
 
@@ -287,13 +287,13 @@ h3 {
 
 .qa-rate-meta__facts dt {
   color: var(--color-tertiary);
-  font-size: 0.72rem;
+  font-size: var(--text-caption);
   letter-spacing: 0.02em;
 }
 
 .qa-rate-meta__facts dd {
   color: var(--color-ink);
-  font-size: 0.85rem;
+  font-size: var(--text-body-sm);
 }
 
 .qa-source-details {
@@ -307,7 +307,7 @@ h3 {
   align-items: center;
   padding-block: 0;
   color: var(--color-muted);
-  font-size: 0.8rem;
+  font-size: var(--text-meta);
   font-weight: 600;
 }
 
@@ -325,7 +325,7 @@ h3 {
 
 .qa-destination-context__heading h3 {
   max-width: 18ch;
-  font-size: clamp(1.8rem, 4vw, 3rem);
+  font-size: var(--text-heading-2);
   font-weight: 480;
   letter-spacing: var(--qa-track-display);
   line-height: 1.02;
@@ -343,7 +343,7 @@ h3 {
   border-radius: 0;
   background: transparent;
   color: var(--color-muted);
-  font-size: 0.8rem;
+  font-size: var(--text-meta);
   font-weight: 600;
   text-decoration: none;
 }
@@ -375,12 +375,12 @@ h3 {
   max-width: 42rem;
   margin: 0;
   color: var(--color-muted);
-  font-size: 0.92rem;
+  font-size: var(--text-body-sm);
   line-height: 1.72;
 }
 
 .qa-context-section h4 {
-  font-size: clamp(1.25rem, 2.4vw, 1.65rem);
+  font-size: var(--text-heading-3);
   font-weight: 520;
   letter-spacing: var(--qa-track-display);
 }
@@ -389,13 +389,14 @@ h3 {
 .qa-context-disclaimer,
 .qa-context-empty {
   color: var(--color-tertiary);
-  font-size: 0.72rem;
+  font-size: var(--text-caption);
   line-height: 1.58;
 }
 
 .qa-context-source a {
   color: var(--color-muted);
-  font-size: 0.76rem;
+  font-size: var(--text-caption);
+  text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--color-muted) 40%, transparent);
 }
 
@@ -412,7 +413,7 @@ h3 {
 
 .qa-payment-list dt {
   color: var(--color-tertiary);
-  font-size: 0.7rem;
+  font-size: var(--text-caption);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -420,7 +421,7 @@ h3 {
 
 .qa-payment-list dd {
   color: var(--color-ink);
-  font-size: 0.88rem;
+  font-size: var(--text-body-sm);
   line-height: 1.62;
 }
 
@@ -459,7 +460,7 @@ h3 {
 .qa-ai-explanation h3,
 .qa-story-surface h2,
 .qa-historical-trend-entry h3 {
-  font-size: clamp(1.3rem, 2.6vw, 1.75rem);
+  font-size: var(--text-heading-3);
   font-weight: 500;
   letter-spacing: var(--qa-track-display);
   line-height: 1.12;
@@ -470,19 +471,19 @@ h3 {
 .qa-historical-trend-entry p:not(.qa-foundation-kicker) {
   max-width: 60ch;
   color: var(--color-muted);
-  font-size: 0.86rem;
+  font-size: var(--text-body-sm);
   line-height: 1.65;
 }
 
 .qa-secondary-button {
   min-height: 2.75rem;
   padding: 0.55rem 0.95rem;
-  border-color: var(--qa-hairline);
-  border-radius: var(--radius-sm);
+  border-color: var(--color-border-control);
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--color-ink);
-  font-size: 0.82rem;
-  font-weight: 620;
+  font-size: var(--text-body-sm);
+  font-weight: 600;
 }
 
 .qa-secondary-button:hover {
@@ -508,7 +509,7 @@ h3 {
 
 .qa-payment-estimate__heading h3 {
   max-width: 20ch;
-  font-size: clamp(1.55rem, 3vw, 2.25rem);
+  font-size: var(--text-heading-2);
   font-weight: 500;
   letter-spacing: var(--qa-track-display);
   line-height: 1.05;
@@ -518,7 +519,7 @@ h3 {
 .qa-payment-estimate__caveat {
   max-width: 64ch;
   color: var(--color-muted);
-  font-size: 0.84rem;
+  font-size: var(--text-body-sm);
   line-height: 1.65;
 }
 
@@ -574,7 +575,7 @@ h3 {
 
 .qa-payment-estimate__facts dt {
   color: var(--color-tertiary);
-  font-size: 0.7rem;
+  font-size: var(--text-caption);
   font-weight: 700;
   letter-spacing: 0.045em;
   text-transform: uppercase;
@@ -583,7 +584,7 @@ h3 {
 .qa-payment-estimate__facts dd {
   margin-block-start: var(--qa-space-2);
   color: var(--color-ink);
-  font-size: 0.9rem;
+  font-size: var(--text-body-sm);
 }
 
 .qa-payment-estimate__form {
@@ -636,7 +637,7 @@ h3 {
 
 /* Saved/account surfaces: lists and form rhythm instead of dashboard cards. */
 .qa-saved-state {
-  max-width: 70rem;
+  max-width: 72rem;
   gap: var(--qa-space-12);
 }
 
@@ -647,7 +648,7 @@ h3 {
 }
 
 .qa-saved-section__heading h2 {
-  font-size: clamp(1.45rem, 2.5vw, 1.9rem);
+  font-size: var(--text-heading-2);
   font-weight: 520;
   letter-spacing: var(--qa-track-display);
 }
@@ -684,7 +685,7 @@ h3 {
 
 .qa-account-panel h1 {
   max-width: none;
-  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-size: var(--text-title);
   font-weight: 460;
 }
 
@@ -703,7 +704,7 @@ h3 {
 
 .qa-account-form .qa-field__label {
   color: var(--color-tertiary);
-  font-size: 0.72rem;
+  font-size: var(--text-caption);
   letter-spacing: 0.055em;
 }
 
@@ -780,7 +781,7 @@ select.qa-native-select {
 
 .qa-rate-chart__heading h3,
 .qa-then-now__heading h3 {
-  font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+  font-size: var(--text-heading-3);
   font-weight: 520;
   letter-spacing: var(--qa-track-display);
 }
@@ -804,7 +805,7 @@ select.qa-native-select {
 
 .qa-rate-series__facts dt {
   color: var(--color-tertiary);
-  font-size: 0.72rem;
+  font-size: var(--text-caption);
   letter-spacing: 0.045em;
   text-transform: uppercase;
 }
@@ -812,7 +813,7 @@ select.qa-native-select {
 .qa-rate-series__facts dd {
   margin-block-start: var(--qa-space-2);
   color: var(--color-ink);
-  font-size: 0.94rem;
+  font-size: 1rem;
 }
 
 .qa-then-now,
@@ -848,7 +849,7 @@ select.qa-native-select {
 
 .qa-rate-series__table summary {
   color: var(--color-muted);
-  font-size: 0.82rem;
+  font-size: var(--text-meta);
   font-weight: 620;
 }
 
@@ -856,7 +857,7 @@ select.qa-native-select {
   border-color: var(--qa-hairline);
   border-radius: var(--radius-sm);
   background: transparent;
-  font-size: 0.82rem;
+  font-size: var(--text-meta);
 }
 
 /* Picker: quiet editorial sheet. */
@@ -899,7 +900,7 @@ select.qa-native-select {
 
 .qa-shell__footer-inner {
   padding-block: var(--qa-space-8);
-  font-size: 0.76rem;
+  font-size: var(--text-body-sm);
 }
 
 /* Wide editorial dividers. */
@@ -983,7 +984,7 @@ select.qa-native-select {
 @media (max-width: 30rem) {
   .qa-brand__wordmark {
     min-width: 0;
-    font-size: 1.12rem;
+    font-size: var(--text-body-lg);
     line-height: 1.12;
     overflow-wrap: normal;
     white-space: normal;
@@ -999,7 +1000,7 @@ select.qa-native-select {
 
   .qa-product-intro .qa-foundation-lede {
     margin-block-start: var(--qa-space-4);
-    font-size: 0.98rem;
+    font-size: 1rem;
     line-height: 1.6;
   }
 
@@ -1127,7 +1128,7 @@ select.qa-native-select {
 
 .qa-budget-interpretation__daily {
   color: var(--color-ink);
-  font-size: clamp(1.2rem, 2.5vw, 1.65rem);
+  font-size: var(--text-heading-3);
   font-weight: 650;
   letter-spacing: var(--qa-track-display);
 }
@@ -1316,7 +1317,7 @@ select.qa-native-select {
 .qa-budget-interpretation__save h4 {
   margin: 0;
   color: var(--color-ink);
-  font-size: clamp(1.2rem, 2.4vw, 1.55rem);
+  font-size: var(--text-heading-3);
   font-weight: 600;
   letter-spacing: var(--qa-track-display);
 }
@@ -1419,13 +1420,13 @@ select.qa-native-select {
 .qa-destination-comparison-intro h1 {
   max-width: 24ch;
   margin-block-end: 0;
-  font-size: min(clamp(2.1rem, 4.4vw, 3.6rem), 15vw);
+  font-size: var(--text-title);
 }
 
 .qa-destination-mode-intro .qa-foundation-lede,
 .qa-destination-comparison-intro .qa-foundation-lede {
   margin-block-start: var(--qa-space-4);
-  font-size: 1.05rem;
+  font-size: 1rem;
 }
 
 .qa-shell__main:has(> .qa-destination-mode-intro, > .qa-destination-comparison-intro) {
@@ -1692,14 +1693,14 @@ details.qa-tool-panel:not([open]) {
 .qa-bilateral-result__place {
   min-width: 0;
   overflow-wrap: anywhere;
-  font-size: clamp(0.95rem, 2.2vw, 1.2rem);
+  font-size: var(--text-body-lg);
   font-weight: 560;
   line-height: 1.15;
 }
 
 .qa-bilateral-result__currency {
   color: var(--qa-route-accent);
-  font-size: 0.7rem;
+  font-size: var(--text-caption);
   font-weight: 700;
   letter-spacing: 0.08em;
 }
@@ -1711,7 +1712,7 @@ details.qa-tool-panel:not([open]) {
 .qa-media-role-label {
   margin: 0;
   color: var(--color-tertiary);
-  font-size: 0.65rem;
+  font-size: var(--text-caption);
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1848,7 +1849,7 @@ details.qa-tool-panel:not([open]) {
 
 .qa-budget-interpretation__reference strong {
   color: var(--color-ink);
-  font-size: clamp(1.2rem, 2vw, 1.55rem);
+  font-size: var(--text-heading-3);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1878,7 +1879,7 @@ details.qa-tool-panel:not([open]) {
 
 .qa-payment-guide__list dt {
   color: var(--color-tertiary);
-  font-size: 0.7rem;
+  font-size: var(--text-caption);
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -1916,7 +1917,7 @@ details.qa-tool-panel:not([open]) {
 
 .qa-ai-explanation__fact-list code {
   color: var(--color-tertiary);
-  font-size: 0.7rem;
+  font-size: var(--text-caption);
   overflow-wrap: anywhere;
 }
 
@@ -1972,7 +1973,7 @@ details.qa-tool-panel:not([open]) {
 }
 
 .qa-money-context-trust__grid strong {
-  font-size: 0.72rem;
+  font-size: var(--text-caption);
   letter-spacing: 0.035em;
   text-transform: uppercase;
 }
@@ -2054,7 +2055,7 @@ details.qa-tool-panel:not([open]) {
 
 .qa-media__provenance-list dt {
   color: var(--color-tertiary);
-  font-size: 0.68rem;
+  font-size: var(--text-caption);
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -2173,7 +2174,7 @@ details.qa-tool-panel:not([open]) {
   padding-inline-start: var(--qa-space-3);
   border-inline-start: 0.2rem solid var(--qa-state-accent);
   color: var(--color-ink);
-  font-size: 0.7rem;
+  font-size: var(--text-caption);
   font-weight: 750;
   letter-spacing: 0.08em;
   line-height: 1.35;
@@ -2244,7 +2245,7 @@ details.qa-tool-panel:not([open]) {
 .qa-progressive-disclosure > summary {
   width: fit-content;
   color: var(--color-ink);
-  font-size: 0.82rem;
+  font-size: var(--text-meta);
   font-weight: 680;
   cursor: pointer;
 }
@@ -2289,7 +2290,7 @@ details.qa-tool-panel:not([open]) {
 }
 
 .qa-cultural-portal__copy h3 {
-  font-size: clamp(1.45rem, 3vw, 1.75rem);
+  font-size: var(--text-heading-2);
   line-height: 1.15;
 }
 
@@ -2305,7 +2306,7 @@ details.qa-tool-panel:not([open]) {
 
 .qa-advanced-planning__heading h2 {
   margin-block-end: var(--qa-space-3);
-  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-size: var(--text-heading-2);
 }
 
 .qa-advanced-planning__heading > p:last-child {

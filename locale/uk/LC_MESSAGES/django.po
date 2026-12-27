@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cultural Currency Converter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 15:24+0000\n"
+"POT-Creation-Date: 2026-12-27 18:23+0000\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2742,11 +2742,11 @@ msgstr "Виберіть від %(MIN_DESTINATIONS)s до %(MAX_DESTINATIONS)s �
 msgid "One selected destination is no longer available."
 msgstr "Одне з вибраних місць більше не доступне."
 
-msgid "Destination A"
-msgstr "Місце А"
+msgid "First place"
+msgstr "Перше місце"
 
-msgid "Destination B"
-msgstr "Місце Б"
+msgid "Second place"
+msgstr "Друге місце"
 
 msgid "Choose a different place."
 msgstr "Виберіть інше місце."
@@ -4186,16 +4186,11 @@ msgid ""
 "very different."
 msgstr "Це офіційний курс %(money)s. На місці курс може бути зовсім іншим."
 
-#, python-format
-msgid "%(side_name)s reference rate is unavailable"
-msgstr "%(side_name)s: довідковий курс недоступний"
+msgid "The rate is not loading right now."
+msgstr "Зараз курс не завантажується."
 
-msgid ""
-"The comparison needs two trusted current conversions. Nothing has been "
-"inferred for the unavailable side; try again shortly."
-msgstr ""
-"Для порівняння потрібні дві надійні конвертації за поточним курсом. Для "
-"недоступного боку ми нічого не вигадували. Спробуйте трохи згодом."
+msgid "We need a rate for both places. Please try again in a minute."
+msgstr "Потрібен курс для обох місць. Спробуйте ще раз за хвилину."
 
 msgid "These destinations cannot be compared yet"
 msgstr "Ці місця поки що не можна порівняти"
@@ -5931,9 +5926,6 @@ msgstr ""
 "Це змінює лише формулювання відповідей ШІ, але ніколи не змінює курс, ціну "
 "чи розрахунок."
 
-msgid "Built-in answers stay in English."
-msgstr "Вбудовані відповіді лишаються англійською."
-
 msgid "The facts stay the same at every length."
 msgstr "Факти ті самі за будь-якої довжини відповіді."
 
@@ -6119,9 +6111,6 @@ msgstr "Збережене"
 msgid "How it works"
 msgstr "Як це працює"
 
-msgid "Reference data is attributed where shown."
-msgstr "Джерела довідкових даних указано поруч із ними."
-
 msgctxt "a password"
 msgid "Show"
 msgstr "Показати"
@@ -6297,10 +6286,6 @@ msgstr "Гід по грошах у місті"
 #, python-format
 msgid "%(price)s each · %(scope)s, %(observed)s"
 msgstr "по %(price)s · %(scope)s, %(observed)s"
-
-#, python-format
-msgid "· %(confidence)s confidence"
-msgstr "· надійність: %(confidence)s"
 
 msgid "Daily budget"
 msgstr "Бюджет на день"
@@ -7430,12 +7415,6 @@ msgstr "Валюта для оплати: %(currency_name)s · %(currency_code)s
 
 msgid "Prices and paying there"
 msgstr "Ціни та оплата там"
-
-msgid "Your first place"
-msgstr "Ваше перше місце"
-
-msgid "Your second place"
-msgstr "Ваше друге місце"
 
 msgid "Or pick a country"
 msgstr "Або виберіть країну"
@@ -8883,12 +8862,8 @@ msgstr "Планувати за місцем"
 msgid "Local currency:"
 msgstr "Місцева валюта:"
 
-msgid ""
-". Everyday prices and how to pay, from checked sources. No live rate and no "
-"ranking."
-msgstr ""
-". Повсякденні ціни та способи оплати з перевірених джерел. Без поточного "
-"курсу й без рейтингів."
+msgid ". Everyday prices and how to pay, from checked sources."
+msgstr ". Повсякденні ціни та способи оплати з перевірених джерел."
 
 #, python-format
 msgid "As of %(as_of)s. Every fact below shows its own date and source."
@@ -9538,25 +9513,14 @@ msgstr "Місце, вибране в огляді"
 msgid "From Explore"
 msgstr "З розділу «Огляд»"
 
-msgid ""
-"Destination A is already selected. Choose Destination B to complete the "
-"pair; you can still change A before comparing."
-msgstr ""
-"Одне місце вже вибрано. Додайте друге, щоб скласти пару. Перше можна змінити "
-"до порівняння."
+msgid "The first place is already chosen. Pick the second one and compare."
+msgstr "Перше місце вже вибрано. Виберіть друге й порівняйте."
 
 msgid "Change the amount, places or trip"
 msgstr "Змінити суму, місця або подорож"
 
 msgid "Your budget and two places"
 msgstr "Ваш бюджет і два місця"
-
-msgid ""
-"You see both sides. We never pick a winner, and a price we have not checked "
-"is marked as missing."
-msgstr ""
-"Ви бачите обидві сторони. Ми не обираємо переможця, а ціну, якої не "
-"перевірили, позначаємо як відсутню."
 
 msgid "The same sum goes to both places."
 msgstr "Для обох місць береться та сама сума."
@@ -13053,7 +13017,7 @@ msgstr ""
 "можна й без нього."
 
 msgid "Continue your trip"
-msgstr "Ваша подорож триває"
+msgstr "Ваша подорож"
 
 msgid "Pick up where you left off"
 msgstr "Продовжте з того самого місця"

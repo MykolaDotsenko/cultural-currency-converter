@@ -20,10 +20,6 @@
   inset: 0;
 }
 
-.qa-landmark-cover--entry .qa-landmark-cover__credit {
-  font-size: 0.68rem;
-}
-
 .qa-account-entry__desk {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -38,12 +34,12 @@
 
 .qa-shell .qa-account-entry h1 {
   margin-block: var(--qa-space-2) var(--qa-space-3);
-  font-size: min(clamp(2.1rem, 4.2vw, 3.2rem), 10.5vw);
+  font-size: var(--text-title);
   overflow-wrap: anywhere;
 }
 
 .qa-account-entry .qa-account-panel__lede {
-  font-size: 1.05rem;
+  font-size: 1rem;
 }
 
 .qa-shell .qa-account-entry__benefits {

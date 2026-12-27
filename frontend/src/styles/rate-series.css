@@ -541,7 +541,7 @@
   align-items: center;
   width: fit-content;
   color: var(--color-muted);
-  font-size: 0.82rem;
+  font-size: var(--text-meta);
   font-weight: 650;
   text-decoration: none;
   text-underline-offset: 0.2em;
@@ -836,7 +836,7 @@
 
 .qa-historical-replay h3 {
   margin-block: var(--qa-space-2);
-  font-size: clamp(1.15rem, 2.4vw, 1.55rem);
+  font-size: var(--text-heading-3);
   line-height: 1.25;
   letter-spacing: -0.025em;
 }

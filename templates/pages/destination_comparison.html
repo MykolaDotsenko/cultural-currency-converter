@@ -23,9 +23,7 @@
     <aside class="qa-continuity-note"
            aria-label="{% translate 'Explore comparison handoff' %}">
       <strong>{% translate "From Explore" %}</strong>
-      <span>
-        {% translate "Destination A is already selected. Choose Destination B to complete the pair; you can still change A before comparing." %}
-      </span>
+      <span>{% translate "The first place is already chosen. Pick the second one and compare." %}</span>
     </aside>
   {% endif %}
   <section class="qa-destination-comparison"
@@ -36,7 +34,6 @@
                {% if not comparison %}hidden{% endif %}>{% translate "Change the amount, places or trip" %}</summary>
       <div class="qa-destination-comparison__heading">
         <h2 id="destination-comparison-form-title">{% translate "Your budget and two places" %}</h2>
-        <p>{% translate "You see both sides. We never pick a winner, and a price we have not checked is marked as missing." %}</p>
       </div>
       {% if form.errors %}
         <div class="qa-inline-alert qa-inline-alert--error"

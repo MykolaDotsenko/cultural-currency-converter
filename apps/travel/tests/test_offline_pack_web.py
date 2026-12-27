@@ -275,12 +275,15 @@ def test_offline_pack_download_is_owner_scoped_and_requires_login(
         reverse("download_offline_destination_pack", args=(scenario.pk,)),
     )
     assert forbidden.status_code == 404
+    # The error is an ordinary page of the site, so it may load the site's styles.
+    assert "style-src 'self'" in forbidden["Content-Security-Policy"]
 
     client.force_login(owner)
     allowed = client.get(
         reverse("download_offline_destination_pack", args=(scenario.pk,)),
     )
     assert allowed.status_code == 200
+    assert "style-src 'self'" not in allowed["Content-Security-Policy"]
 
 
 @pytest.mark.django_db

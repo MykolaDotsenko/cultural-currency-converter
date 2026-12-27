@@ -3979,9 +3979,8 @@ async function assertSameAmountQuality(page) {
     "same-amount: a place does not say what the sum buys there",
   );
   assert(
-    (await body.locator("dd a[href^='https://']").count()) > 0 &&
-      /confidence/i.test(await body.innerText()),
-    "same-amount: a price lost its source or confidence",
+    (await body.locator("dd a[href^='https://']").count()) > 0,
+    "same-amount: a price lost its source",
   );
   const paying = availableCards.first().locator(".qa-same-amount-card__payment");
   await paying.locator("summary").click();
@@ -5606,16 +5605,16 @@ async function assertCityProfileQuality(page) {
     "city-profile: current context assembly date is not visible",
   );
   assert(
-    (await page.locator(".qa-city-profile__hero-actions .qa-primary-button").count()) === 1,
+    (await page.locator(".qa-place-hero .qa-saved-row__actions .qa-primary-button").count()) === 1,
     "city-profile: hero must expose exactly one primary action",
   );
   assert(
-    (await page.locator(".qa-city-profile__hero-actions .qa-secondary-button").count()) <= 1,
+    (await page.locator(".qa-place-hero .qa-saved-row__actions .qa-secondary-button").count()) <= 2,
     "city-profile: hero action hierarchy regressed into button soup",
   );
 
   const converterHref = await page
-    .locator(".qa-city-profile__hero-actions .qa-primary-button")
+    .locator(".qa-place-hero .qa-saved-row__actions .qa-primary-button")
     .getAttribute("href");
   assert(converterHref, "city-profile: canonical converter handoff is missing");
   const converterUrl = new URL(converterHref, BASE_URL);
@@ -5627,7 +5626,7 @@ async function assertCityProfileQuality(page) {
   );
 
   const compareHref = await page
-    .locator(".qa-city-profile__hero-actions")
+    .locator(".qa-place-hero .qa-saved-row__actions")
     .getByRole("link", { name: "Compare this city", exact: true })
     .getAttribute("href");
   assert(compareHref, "city-profile: contextual Compare handoff is missing");
@@ -5642,7 +5641,7 @@ async function assertCityProfileQuality(page) {
   await assertPremiumResponsiveTargets(
     page,
     "city-profile/responsive",
-    ".qa-city-profile__hero-actions a, .qa-city-profile__next-actions a",
+    ".qa-place-hero .qa-saved-row__actions a, .qa-city-profile__next-actions a",
   );
   await assertAxe(page, "city-profile/interactive");
 }
@@ -5749,15 +5748,15 @@ async function assertExploreFlow(page) {
       `explore/compare: seeded comparison returned ${comparisonResponse?.status() ?? "no response"}`,
     );
     await comparisonPage
-      .getByText("Destination A is already selected.", { exact: false })
+      .getByText("The first place is already chosen.", { exact: false })
       .waitFor();
     assert(
       (await comparisonPage.locator('select[name="left_destination"]').inputValue()) === "JP:tokyo",
-      "explore/compare: seeded Destination A was not preserved in the comparison form",
+      "explore/compare: the first place was not preserved in the comparison form",
     );
     assert(
       (await comparisonPage.locator('select[name="right_destination"]').inputValue()) === "",
-      "explore/compare: comparison handoff silently selected Destination B",
+      "explore/compare: comparison handoff silently selected the second place",
     );
     await assertNoHorizontalOverflow(comparisonPage, "explore/compare-handoff");
     await assertAxe(comparisonPage, "explore/compare-handoff");

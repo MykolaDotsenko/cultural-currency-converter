@@ -74,6 +74,10 @@ def _texts() -> Iterator[str]:
         yield from (getattr(profile, field) for field in _PROFILE_FIELDS)
     for title, summary in StoryMoment.objects.order_by("pk").values_list("title", "summary"):
         yield from (title, summary)
+    # The name of a bank stays as it is. Only "in Japanese" after it is a word of ours.
+    for column in ("source_name", "second_source_name"):
+        names = StoryMoment.objects.order_by(column).values_list(column, flat=True).distinct()
+        yield from (name for name in names if ", in " in name)
     yield from PublicHolidayObservation.objects.order_by("name").values_list("name", flat=True)
     holidays = PublicHolidayObservation.objects.order_by("source_name")
     yield from holidays.values_list("source_name", flat=True).distinct()

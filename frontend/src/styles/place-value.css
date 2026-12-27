@@ -5,7 +5,7 @@
 
 .qa-place-value > h3 {
   margin-block-end: var(--qa-space-5);
-  font-size: clamp(1.45rem, 3.5vw, 2.1rem);
+  font-size: var(--text-heading-2);
   font-weight: 530;
   letter-spacing: var(--qa-track-display);
 }
@@ -246,12 +246,12 @@
 
 .qa-shell .qa-look-next :is(h3, h4) {
   font-family: var(--font-display);
-  font-size: clamp(1.6rem, 3vw, 2rem);
+  font-size: var(--text-heading-2);
   font-weight: 460;
 }
 
 .qa-shell .qa-look-next h4 {
-  font-size: 1.45rem;
+  font-size: 1.5rem;
 }
 
 .qa-look-next__text h4 span {
@@ -298,7 +298,7 @@
 }
 
 .qa-shell .qa-enough-short__answer {
-  font-size: 1.1rem;
+  font-size: var(--text-body-lg);
 }
 
 .qa-enough-short__answer > strong {

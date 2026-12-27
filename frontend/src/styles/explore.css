@@ -8,7 +8,7 @@
 .qa-explore-collections > .qa-saved-section__heading h2,
 .qa-explore-directory > .qa-saved-section__heading h2 {
   max-width: 16ch;
-  font-size: clamp(1.8rem, 4vw, 3rem);
+  font-size: var(--text-heading-2);
   font-weight: 480;
   letter-spacing: var(--qa-track-display);
   line-height: 1.02;
@@ -20,7 +20,7 @@
 
 .qa-explore-collection-item h4 {
   max-width: 28ch;
-  font-size: 1.03rem;
+  font-size: 1rem;
   line-height: 1.25;
 }
 
@@ -38,7 +38,7 @@
   align-items: center;
   color: var(--color-muted);
   cursor: pointer;
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
   font-weight: 650;
 }
 
@@ -56,7 +56,7 @@
   flex-wrap: wrap;
   gap: 0.2rem var(--qa-space-2);
   color: var(--color-tertiary);
-  font-size: 0.73rem;
+  font-size: var(--text-caption);
 }
 
 /* Every guide is one tap away: the region jumps down the page, a country opens its guide. */
@@ -94,7 +94,7 @@
   flex: 0 0 9rem;
   align-self: start;
   color: var(--color-tertiary);
-  font-size: 0.86rem;
+  font-size: var(--text-body-sm);
 }
 
 .qa-explore-index a:hover {
@@ -118,7 +118,7 @@
 }
 
 .qa-explore-region > .qa-saved-section__heading h3 {
-  font-size: clamp(1.7rem, 3.4vw, 2.6rem);
+  font-size: var(--text-heading-2);
   font-weight: 480;
   letter-spacing: var(--qa-track-display);
 }
@@ -133,7 +133,7 @@
 }
 
 .qa-explore-country > .qa-saved-row__copy > h4 {
-  font-size: clamp(1.25rem, 2.5vw, 1.65rem);
+  font-size: var(--text-heading-3);
   font-weight: 540;
   letter-spacing: var(--qa-track-display);
 }
@@ -162,7 +162,7 @@
 
 .qa-explore-city-row h5 {
   margin: 0;
-  font-size: 0.98rem;
+  font-size: 1rem;
   font-weight: 650;
 }
 
@@ -286,14 +286,13 @@
 }
 
 .qa-explore-jump-link,
-.qa-explore-action,
-.qa-city-profile__text-action {
+.qa-explore-action {
   min-height: 2.75rem;
   display: inline-flex;
   align-items: center;
   width: fit-content;
   color: var(--color-muted);
-  font-size: 0.82rem;
+  font-size: var(--text-meta);
   font-weight: 650;
   line-height: 1.25;
   text-decoration: none;
@@ -308,7 +307,6 @@
 .qa-explore-action:focus-visible,
 .qa-explore-save-button:focus-visible,
 .qa-explore-prompt:focus-visible,
-.qa-city-profile__text-action:focus-visible,
 .qa-city-profile__evidence summary:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 3px;
@@ -333,7 +331,7 @@
   color: var(--color-muted);
   cursor: pointer;
   font: inherit;
-  font-size: 0.82rem;
+  font-size: var(--text-meta);
   font-weight: 650;
 }
 
@@ -378,7 +376,7 @@
 
 .qa-explore-ai .qa-saved-section__heading h2 {
   max-width: 22ch;
-  font-size: clamp(1.55rem, 3vw, 2.15rem);
+  font-size: var(--text-heading-2);
   font-weight: 500;
   letter-spacing: var(--qa-track-display);
 }
@@ -403,7 +401,7 @@
   color: var(--color-ink);
   cursor: pointer;
   font: inherit;
-  font-size: 0.8rem;
+  font-size: var(--text-meta);
   font-weight: 650;
   line-height: 1.2;
 }
@@ -427,7 +425,6 @@
   max-width: 64rem;
 }
 
-.qa-city-profile__hero-actions,
 .qa-city-profile__next-actions {
   display: flex;
   flex-wrap: wrap;
@@ -475,7 +472,7 @@
   border-radius: 999px;
   background: var(--color-brand-soft);
   color: var(--color-brand-hover);
-  font-size: 0.68rem;
+  font-size: var(--text-caption);
   font-weight: 700;
   letter-spacing: 0.025em;
 }
@@ -513,7 +510,7 @@
   width: fit-content;
   cursor: pointer;
   color: var(--color-muted);
-  font-size: 0.76rem;
+  font-size: var(--text-caption);
   font-weight: 650;
 }
 
@@ -523,7 +520,7 @@
   padding-block-start: var(--qa-space-3);
   border-block-start: 1px solid var(--qa-hairline);
   color: var(--color-tertiary);
-  font-size: 0.74rem;
+  font-size: var(--text-caption);
   line-height: 1.55;
 }
 
@@ -540,22 +537,13 @@
   margin-block: 0;
 }
 
-/* Two buttons, then two quiet links under them, never a link left alone on a line. */
-.qa-city-profile__hero-links {
-  display: flex;
-  flex: 1 0 100%;
-  flex-wrap: wrap;
-  gap: 0 var(--qa-space-5);
-}
-
 .qa-city-profile__next-actions {
   margin-block-start: 0;
 }
 
 @media (hover: hover) {
   .qa-explore-jump-link:hover,
-  .qa-explore-action:hover,
-  .qa-city-profile__text-action:hover {
+  .qa-explore-action:hover {
     color: var(--color-brand-hover);
     text-decoration: underline;
   }
@@ -586,12 +574,10 @@
     padding-inline: var(--qa-space-5);
   }
 
-  .qa-city-profile__hero-actions,
   .qa-city-profile__next-actions {
     align-items: stretch;
   }
 
-  .qa-city-profile__hero-actions .qa-primary-button,
   .qa-city-profile__next-actions .qa-primary-button {
     min-block-size: 44px;
     width: 100%;
@@ -624,10 +610,6 @@
     width: 100%;
     border-radius: var(--radius-md);
     text-align: start;
-  }
-
-  .qa-city-profile__hero-actions .qa-secondary-button {
-    width: fit-content;
   }
 }
 
@@ -667,7 +649,7 @@
 }
 
 .qa-explore-collection-item__media .qa-media__caption {
-  font-size: 0.68rem;
+  font-size: var(--text-caption);
 }
 
 @media (max-width: 52rem) {
@@ -703,7 +685,7 @@
 .qa-own-life a {
   color: inherit;
   font-family: var(--font-display);
-  font-size: 1.45rem;
+  font-size: 1.5rem;
   font-weight: 460;
   text-decoration: none;
 }

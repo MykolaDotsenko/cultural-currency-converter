@@ -4047,6 +4047,30 @@ msgstr "Колись гривня важила 160 грамів"
 msgid "From the 12th to the 14th century Kyiv Rus minted no coins. People paid mostly with bars of silver called hryvnias, about 160 grams each."
 msgstr "З XII до XIV століття Київська Русь не карбувала монет. Люди платили здебільшого срібними зливками, які називали гривнями, приблизно по 160 грамів кожен."
 
+msgid "Banco Central do Brasil, in Portuguese"
+msgstr "Центральний банк Бразилії, португальською"
+
+msgid "Banco de México, in Spanish"
+msgstr "Banco de México, іспанською"
+
+msgid "Bank Indonesia, in Indonesian"
+msgstr "Банк Індонезії, індонезійською"
+
+msgid "Bank of Japan, in Japanese"
+msgstr "Банк Японії, японською"
+
+msgid "Czech National Bank, in Czech"
+msgstr "Чеський національний банк, чеською"
+
+msgid "Danmarks Nationalbank, in Danish"
+msgstr "Danmarks Nationalbank, данською"
+
+msgid "Decree of 5 February 1919, in Polish"
+msgstr "Декрет від 5 лютого 1919 року, польською"
+
+msgid "Dzieje.pl, in Polish"
+msgstr "Dzieje.pl, польською"
+
 msgid "ANZAC Day"
 msgstr "День АНЗАК"
 
@@ -6285,9 +6309,6 @@ msgstr "Велика бразильська банкнота на тисячу �
 msgid "The smallest unit was so tiny that Brazil counted in thousands. This note is for a million réis, a sum with its own name: one conto."
 msgstr "Найменша одиниця була така дрібна, що в Бразилії рахували тисячами. Ця банкнота на мільйон рейсів, і така сума мала власну назву: один конто."
 
-msgid "Banco Central do Brasil, in Portuguese"
-msgstr "Центральний банк Бразилії, португальською"
-
 msgid "A one with fourteen zeros"
 msgstr "Одиниця й чотирнадцять нулів"
 
@@ -6341,9 +6362,6 @@ msgstr "Синя індонезійська банкнота в одну руп�
 
 msgid "Indonesia had declared independence but still paid with foreign money. On 29 October 1946 the vice president announced its own on the radio. It was valid the next day."
 msgstr "Індонезія проголосила незалежність, але платила чужими грошима. 29 жовтня 1946 року віцепрезидент оголосив по радіо про власні. Вони діяли вже наступного дня."
-
-msgid "Bank Indonesia, in Indonesian"
-msgstr "Банк Індонезії, індонезійською"
 
 msgid "The year tulips cost a fortune"
 msgstr "Рік, коли тюльпани коштували статки"

@@ -27,7 +27,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: clamp(1.6rem, 3.4vw, 2.2rem);
+  font-size: var(--text-heading-2);
 }
 
 .qa-story-currency__heading > a {
@@ -95,7 +95,7 @@
 
 .qa-shell .qa-money-story > :is(h2, h4) {
   font-family: var(--font-display);
-  font-size: clamp(1.3rem, 2.4vw, 1.6rem);
+  font-size: var(--text-heading-3);
   font-weight: 500;
   line-height: 1.2;
   text-wrap: balance;
@@ -103,12 +103,12 @@
 
 .qa-shell .qa-money-story--lead > :is(h2, h4) {
   max-inline-size: 24ch;
-  font-size: clamp(1.75rem, 4.6vw, 2.9rem);
+  font-size: var(--text-heading-2);
   line-height: 1.08;
 }
 
 .qa-shell .qa-money-story--lead > p:not([class]) {
-  font-size: clamp(1.05rem, 1.6vw, 1.2rem);
+  font-size: var(--text-body-lg);
 }
 
 .qa-shell .qa-money-story__year {
@@ -121,7 +121,7 @@
 
 .qa-shell .qa-money-story__source {
   color: var(--color-muted);
-  font-size: 0.8rem;
+  font-size: var(--text-meta);
   line-height: 1.9;
 }
 
@@ -159,7 +159,7 @@
   color: var(--qa-accent-metal);
   font-family: var(--font-display);
   flex: 0 0 clamp(3.5rem, 9vw, 7rem);
-  font-size: 1.35rem;
+  font-size: 1.25rem;
   font-variant-numeric: lining-nums;
   line-height: 1.2;
 }

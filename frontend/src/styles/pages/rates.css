@@ -22,7 +22,7 @@
 }
 
 .qa-rates__intro h1 {
-  font-size: min(clamp(1.9rem, 4vw, 3rem), 11vw);
+  font-size: var(--text-title);
   overflow-wrap: anywhere;
 }
 
@@ -103,9 +103,9 @@
 .qa-landmark-cover--rates {
   --year: min(4rem, 26cqi);
   display: grid;
-  min-block-size: clamp(10rem, 26vw, 15rem);
+  min-block-size: clamp(11.75rem, 27vw, 15rem);
   /* The year and the country stand over the photo, and its caption never climbs into them. */
-  padding: calc(var(--year) + min(1.25rem, 6cqi) + 1.9rem) var(--qa-space-2) var(--qa-space-2);
+  padding: calc(var(--year) + min(1.25rem, 6cqi) + 1.9rem) 0 0;
 }
 
 .qa-landmark-cover--rates .qa-landmark-cover__image {
@@ -117,7 +117,13 @@
   position: relative;
   z-index: 1;
   inset: auto;
+  /* Room for two lines, so both photographs end at one height. */
+  min-block-size: 5.75rem;
   align-self: end;
+  align-items: end;
+  /* The round button of the seam stands under the words. */
+  padding-block-end: 1.65rem;
+  padding-inline: min(1.25rem, 6cqi);
 }
 
 .qa-landmark-cover--rates::after {
@@ -186,7 +192,9 @@
 
 .qa-rates-stage__swap {
   position: absolute;
-  inset-block-start: clamp(10rem, 26vw, 15rem);
+  /* Above the shade of the captions. */
+  z-index: 2;
+  inset-block-start: clamp(11.75rem, 27vw, 15rem);
   inset-inline-start: 50%;
   translate: -50% -50%;
 }
@@ -392,7 +400,7 @@
   align-self: center;
   color: var(--color-brand);
   font-family: var(--font-display);
-  font-size: 1.7rem;
+  font-size: 1.75rem;
   font-weight: 460;
 }
 
@@ -425,7 +433,7 @@
 }
 
 .qa-rates-journeys ul {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
   gap: var(--qa-space-4);
 }
 
@@ -446,7 +454,7 @@
 }
 
 .qa-rates-journey h3 {
-  font-size: 1.15rem;
+  font-size: var(--text-body-lg);
 }
 
 .qa-rates-journey a {
@@ -547,6 +555,10 @@
 
   .qa-rates-stage__swap {
     inset-block-start: 40%;
+  }
+
+  .qa-shell .qa-landmark-cover--rates .qa-landmark-cover__caption {
+    padding-block-end: var(--qa-space-3);
   }
 
   .qa-rates-chart {

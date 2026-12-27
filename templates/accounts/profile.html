@@ -93,8 +93,6 @@
               {{ explanation_preferences_form.preferred_language }}
               {% if explanation_preferences_form.preferred_language.errors %}
                 <p class="qa-field__message qa-field__message--error">{{ explanation_preferences_form.preferred_language.errors.0 }}</p>
-              {% else %}
-                <p class="qa-field__message">{% translate "Built-in answers stay in English." %}</p>
               {% endif %}
             </div>
             <div class="qa-field{% if explanation_preferences_form.answer_detail.errors %} qa-field--error{% endif %}">

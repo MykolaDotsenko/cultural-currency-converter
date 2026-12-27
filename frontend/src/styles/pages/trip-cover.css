@@ -2,7 +2,7 @@
 
 .qa-cover-page {
   display: grid;
-  max-inline-size: 70rem;
+  max-inline-size: 72rem;
   gap: var(--qa-space-4);
   margin-inline: auto;
 }
@@ -17,7 +17,7 @@
 }
 
 .qa-shell .qa-cover-page__intro > h1 {
-  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  font-size: var(--text-title);
 }
 
 .qa-shell .qa-cover-page__intro > p {
