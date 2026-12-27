@@ -16,7 +16,7 @@
        aria-label="{% translate 'Travel money tools' %}">
     <div class="qa-money-studio__route">
       {% with scene=studio_scenes.0 %}
-        {% include "components/country/landmark_cover.html" with modifier="card" lazy=True sizes="(min-width: 70rem) 18rem, (min-width: 38rem) 46vw, 40vw" %}
+        {% include "components/country/landmark_cover.html" with modifier="card" hide_credit=True lazy=True sizes="(min-width: 70rem) 18rem, (min-width: 38rem) 46vw, 40vw" %}
       {% endwith %}
       <a data-money-studio-action="destination"
          href="{% url 'destination_mode' %}">
@@ -29,7 +29,7 @@
     </div>
     <div class="qa-money-studio__route">
       {% with scene=studio_scenes.1 %}
-        {% include "components/country/landmark_cover.html" with modifier="card" lazy=True sizes="(min-width: 70rem) 18rem, (min-width: 38rem) 46vw, 40vw" %}
+        {% include "components/country/landmark_cover.html" with modifier="card" hide_credit=True lazy=True sizes="(min-width: 70rem) 18rem, (min-width: 38rem) 46vw, 40vw" %}
       {% endwith %}
       <a data-money-studio-action="compare"
          href="{% url 'destination_comparison' %}">
@@ -42,7 +42,7 @@
     </div>
     <div class="qa-money-studio__route">
       {% with scene=studio_scenes.2 %}
-        {% include "components/country/landmark_cover.html" with modifier="card" lazy=True sizes="(min-width: 70rem) 18rem, (min-width: 38rem) 46vw, 40vw" %}
+        {% include "components/country/landmark_cover.html" with modifier="card" hide_credit=True lazy=True sizes="(min-width: 70rem) 18rem, (min-width: 38rem) 46vw, 40vw" %}
       {% endwith %}
       <a data-money-studio-action="shopping"
          href="{% url 'shopping_calculation' %}">
@@ -55,7 +55,7 @@
     </div>
     <div class="qa-money-studio__route">
       {% with scene=studio_scenes.3 %}
-        {% include "components/country/landmark_cover.html" with modifier="card" lazy=True sizes="(min-width: 70rem) 18rem, (min-width: 38rem) 46vw, 40vw" %}
+        {% include "components/country/landmark_cover.html" with modifier="card" hide_credit=True lazy=True sizes="(min-width: 70rem) 18rem, (min-width: 38rem) 46vw, 40vw" %}
       {% endwith %}
       <a data-money-studio-action="explore" href="{% url 'explore' %}">
         <span class="qa-money-studio__number">{% translate "Understand the place" %}</span>
@@ -66,6 +66,10 @@
       </a>
     </div>
   </nav>
+  <details class="qa-scene-credits">
+    <summary>{% translate "Who took these photographs" %}</summary>
+    {% for scene in studio_scenes %}<a href="{{ scene.source_url }}">{{ scene.credit }}</a>{% endfor %}
+  </details>
   <nav class="qa-money-studio__quick"
        aria-label="{% translate 'Quick questions' %}">
     <ul>

@@ -67,7 +67,7 @@
   display: grid;
   gap: var(--qa-space-1);
   color: var(--color-muted);
-  font-size: 0.86rem;
+  font-size: var(--text-body-sm);
 }
 
 .qa-history__own :is(input, select) {
@@ -103,7 +103,7 @@
   min-block-size: 1.6rem;
   padding-inline: 0.4rem;
   color: var(--panel-soft);
-  font-size: 0.9rem;
+  font-size: var(--text-body-sm);
   font-variant-numeric: lining-nums tabular-nums;
 }
 
@@ -178,7 +178,7 @@
 
 .qa-history__facts dt {
   color: var(--color-muted);
-  font-size: 0.86rem;
+  font-size: var(--text-body-sm);
 }
 
 .qa-history__facts dd {
@@ -189,14 +189,14 @@
 
 .qa-history__facts strong {
   font-family: var(--font-display);
-  font-size: 1.45rem;
+  font-size: 1.5rem;
   font-weight: 520;
 }
 
 .qa-history__facts span,
 .qa-history__source {
   color: var(--color-muted);
-  font-size: 0.86rem;
+  font-size: var(--text-body-sm);
 }
 
 .qa-history__source {
@@ -249,7 +249,7 @@
   inset-block-start: 0;
   background: var(--color-canvas);
   color: var(--color-muted);
-  font-size: 0.86rem;
+  font-size: var(--text-body-sm);
 }
 
 .qa-history td:nth-child(2) {
@@ -281,7 +281,7 @@
 @container (max-width: 30rem) {
   .qa-history :is(th, td) {
     padding-inline: 0.2rem;
-    font-size: 0.86rem;
+    font-size: var(--text-body-sm);
   }
 }
 

@@ -46,7 +46,9 @@ def test_each_side_of_a_comparison_keeps_its_own_plate(client, places):
     empty = client.get(reverse("place_preview"), {"right_destination": ""}).content.decode()
     chosen = client.get(reverse("place_preview"), {"right_destination": "NO"}).content.decode()
 
-    assert "Your second place" in empty
+    # An empty side is only a plate: the list under it says what to do.
+    assert "qa-note-plate" in empty
+    assert "data-landmark-cover" not in empty
     assert "data-pick-place" not in empty
     assert "data-landmark-cover" in chosen
 
@@ -65,7 +67,7 @@ def test_a_link_with_a_place_shows_it_without_scripts(client, places):
     assert "qa-landmark-cover--preview" in plan
     assert "data-pick-place" not in plan
     assert compare.count("qa-landmark-cover--preview") == 1
-    assert "Your second place" in compare
+    assert "Second place" in compare
 
 
 def test_every_place_has_a_photograph(places):

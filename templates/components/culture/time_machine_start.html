@@ -55,7 +55,8 @@
   <p class="qa-tm-hint">{% translate "Not sure where to go? Try the year you were born." %}</p>
   {% include "components/culture/time_machine_form.html" %}
 </section>
-<ul class="qa-tm-cards" aria-label="{% translate 'Make it personal' %}">
+<ul class="qa-tm-cards qa-tm-cards--pairs"
+    aria-label="{% translate 'Make it personal' %}">
   <li>
     <a class="qa-tm-card qa-tm-card--link" href="{% url 'life_in_money' %}">
       <strong class="qa-tm-card__sum">{% translate "See the money of one life" %}</strong>

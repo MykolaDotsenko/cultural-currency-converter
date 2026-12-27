@@ -3,7 +3,7 @@
 }
 
 .qa-current-converter {
-  max-width: 70rem;
+  max-width: 72rem;
 }
 
 .qa-selection-fallback {
@@ -262,7 +262,7 @@ a.qa-secondary-button {
 
 .qa-error-summary {
   margin-block: var(--qa-space-3) 0;
-  padding-inline-start: 1.25rem;
+  padding: 0;
 }
 
 .qa-rate-meta__disclaimer {
@@ -729,7 +729,7 @@ a.qa-secondary-button {
 }
 
 .qa-trip-save-entry__copy h2 {
-  font-size: clamp(1.45rem, 3.4vw, 2rem);
+  font-size: var(--text-heading-2);
   line-height: 1.15;
 }
 

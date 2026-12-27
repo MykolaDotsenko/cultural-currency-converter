@@ -958,6 +958,24 @@ ADR-034 asks for a written licence before the first price is taken. Most cities 
 
 **Revisit when:** an operator complains, or London and New York open their fares.
 
+## ADR-058 — One scale of text sizes for the whole site
+
+**Status:** active; builds on ADR-028
+
+Every page had been polished on its own. Together the style sheets set the size of text in more than two hundred different ways, and two pages next to each other in the menu had titles of different sizes. A person feels that as untidiness without being able to name it.
+
+**Decision:** nine sizes in `tokens.css` serve the titles, headings and running text of all pages: answer, title, two headings, large body, body, small, note and caption. The header, content and footer share one width.
+
+- A page has one title or one answer.
+- Sums and years on a plate follow the width of the plate, because they are pictures as much as text. In a list they are 1.25, 1.5 or 1.75rem.
+- The sizes that depend on the width of the screen also have an upper limit, so a long word stays whole on a small phone with enlarged text.
+
+**What this costs:** a new page cannot fit a long heading by making it a little smaller. The words have to become shorter.
+
+**Rejected:** a separate scale for each kind of page. That is how the difference grew.
+
+**Revisit when:** a third language needs longer headings.
+
 ## Adding/changing a decision
 
 Create or update an ADR when a change affects a durable project-wide choice.

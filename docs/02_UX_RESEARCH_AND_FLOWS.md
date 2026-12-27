@@ -310,7 +310,7 @@ The shipped comparison surface answers a bounded question: **what does the same 
 
 The current flow is:
 
-**Source amount/currency → Destination A + Destination B → shared duration/traveller/reference basket → two trusted conversions → side-by-side Money Context**
+**Source amount/currency → First place + Second place → shared duration/traveller/reference basket → two trusted conversions → side-by-side Money Context**
 
 UX rules:
 

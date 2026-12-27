@@ -19,7 +19,7 @@
 .qa-shell .qa-tour__hero > h1 {
   max-inline-size: 15em;
   margin: 0;
-  font-size: clamp(2.6rem, 7.4vw, 5.6rem);
+  font-size: var(--text-title);
   line-height: 1.02;
   text-wrap: balance;
 }
@@ -47,7 +47,7 @@
 .qa-shell .qa-tour__table > p {
   margin: 0;
   overflow-wrap: anywhere;
-  font-size: clamp(1.1rem, 1.6vw, 1.3rem);
+  font-size: var(--text-body-lg);
   line-height: 1.55;
 }
 
@@ -212,7 +212,7 @@
 
 .qa-tour__next li > a {
   min-block-size: 2rem;
-  font-size: 1.15rem;
+  font-size: var(--text-body-lg);
   font-weight: 650;
 }
 

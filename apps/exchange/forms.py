@@ -1252,8 +1252,8 @@ class DestinationComparisonForm(BudgetInterpretationForm):
 
     amount = forms.CharField(max_length=64, label=gettext_lazy("Amount"))
     source_currency = forms.ChoiceField(label=gettext_lazy("Your currency"))
-    left_destination = forms.ChoiceField(label=gettext_lazy("Destination A"))
-    right_destination = forms.ChoiceField(label=gettext_lazy("Destination B"))
+    left_destination = forms.ChoiceField(label=gettext_lazy("First place"))
+    right_destination = forms.ChoiceField(label=gettext_lazy("Second place"))
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, category_options=_COMPARISON_CATEGORY_OPTIONS, **kwargs)

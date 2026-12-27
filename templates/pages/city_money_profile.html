@@ -61,14 +61,14 @@
       <p class="qa-foundation-kicker">{% translate "City money guide" %}</p>
       <h1 id="city-profile-title">{{ city_profile.scope_label|local_name }}</h1>
       <p class="qa-foundation-lede">
-        {% translate "Local currency:" %} <strong>{{ city_profile.currency_name|local_name }} · {{ city_profile.currency_code }}</strong>{% translate ". Everyday prices and how to pay, from checked sources. No live rate and no ranking." %}
+        {% translate "Local currency:" %} <strong>{{ city_profile.currency_name|local_name }} · {{ city_profile.currency_code }}</strong>{% translate ". Everyday prices and how to pay, from checked sources." %}
       </p>
       <p class="qa-context-freshness-note">
         {% blocktranslate trimmed with as_of=city_profile.as_of %}
           As of {{ as_of }}. Every fact below shows its own date and source.
         {% endblocktranslate %}
       </p>
-      <div class="qa-city-profile__hero-actions"
+      <div class="qa-saved-row__actions"
            aria-label="{% translate 'City money guide actions' %}">
         <a class="qa-primary-button" href="{{ city_profile.converter_url }}">
           {% blocktranslate trimmed with city_name=city_profile.city_name|of_place %}
@@ -77,12 +77,10 @@
         </a>
         <a class="qa-secondary-button"
            href="{{ city_profile.budget_url }}">{% translate "Build a budget" %}</a>
-        <div class="qa-city-profile__hero-links">
-          <a class="qa-city-profile__text-action"
-             href="{{ city_profile.compare_url }}">{% translate "Compare this city" %}</a>
-          <a class="qa-city-profile__text-action"
-             href="{% url 'country_money_profile' city_profile.country_code %}">{% translate "Country money guide" %}</a>
-        </div>
+        <a class="qa-secondary-button"
+           href="{{ city_profile.compare_url }}">{% translate "Compare this city" %}</a>
+        <a class="qa-saved-row__text-action"
+           href="{% url 'country_money_profile' city_profile.country_code %}">{% translate "Country money guide" %}</a>
       </div>
     </section>
     {% travel_notice city_profile.country_code %}
@@ -310,9 +308,9 @@
         <div class="qa-city-profile__next-actions">
           <a class="qa-primary-button"
              href="{{ city_profile.budget_url }}">{% translate "Build a budget" %}</a>
-          <a class="qa-city-profile__text-action"
+          <a class="qa-saved-row__text-action"
              href="{{ city_profile.compare_url }}">{% translate "Compare this city" %}</a>
-          <a class="qa-city-profile__text-action"
+          <a class="qa-saved-row__text-action"
              href="{{ city_profile.saved_url }}">{% translate "Saved &amp; recent" %}</a>
         </div>
         <p class="qa-saved-state__privacy">{% translate "Trips you save appear in Saved." %}</p>

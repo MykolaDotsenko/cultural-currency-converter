@@ -15,7 +15,6 @@ from django.views.decorators.http import require_http_methods
 
 from apps.accounts.ai_preferences import explanation_preferences
 from apps.accounts.preferences import home_currency_code
-from apps.common.country_text import local_name
 from apps.culture.services import DestinationContext
 from apps.exchange.application import ConverterSubmissionCommand, run_converter_submission
 from apps.exchange.cache import LatestQuoteGateway
@@ -126,16 +125,10 @@ def _historical_gateway_not_allowed() -> Never:
     raise AssertionError("Destination comparison must never request a historical quote.")
 
 
-def _provider_error(side_name: str) -> dict[str, str]:
+def _provider_error() -> dict[str, str]:
     return {
-        "title": _("%(side_name)s reference rate is unavailable")
-        % {"side_name": local_name(side_name)},
-        "detail": (
-            _(
-                "The comparison needs two trusted current conversions. "
-                "Nothing has been inferred for the unavailable side; try again shortly."
-            )
-        ),
+        "title": _("The rate is not loading right now."),
+        "detail": _("We need a rate for both places. Please try again in a minute."),
     }
 
 
@@ -199,7 +192,7 @@ def destination_comparison_view(
                 context_as_of=context_as_of,
             )
             if left_submission.error is not None or left_submission.planning_context is None:
-                comparison_error = _provider_error(_("Destination A"))
+                comparison_error = _provider_error()
                 status = 503
             else:
                 right_submission = run_converter_submission(
@@ -217,7 +210,7 @@ def destination_comparison_view(
                     context_as_of=context_as_of,
                 )
                 if right_submission.error is not None or right_submission.planning_context is None:
-                    comparison_error = _provider_error(_("Destination B"))
+                    comparison_error = _provider_error()
                     status = 503
                 else:
                     try:

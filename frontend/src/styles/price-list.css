@@ -42,14 +42,20 @@
   margin: 0 0 0 auto;
   font-family: var(--font-display);
   font-optical-sizing: none;
-  font-size: 1.3rem;
+  font-size: 1.25rem;
   font-variant-numeric: tabular-nums;
+}
+
+/* "About" stands over the count, and the name of the thing gets the room. */
+.qa-price-list__row dd:not(:has(abbr)) {
+  max-inline-size: 7rem;
+  text-align: end;
 }
 
 .qa-price-list__row abbr {
   color: var(--color-muted);
   font-family: var(--font-sans);
-  font-size: 0.8rem;
+  font-size: var(--text-meta);
   text-decoration: none;
 }
 
@@ -57,9 +63,10 @@
   inline-size: fit-content;
   padding-block: 0.8rem;
   color: var(--color-muted);
-  font-size: 0.85rem;
+  font-size: var(--text-body-sm);
   line-height: 1.4;
   cursor: pointer;
+  text-wrap: balance;
 }
 
 .qa-price-list__sources {
@@ -71,14 +78,14 @@
   padding: 0;
   list-style: none;
   color: var(--color-muted);
-  font-size: 0.85rem;
+  font-size: var(--text-body-sm);
   line-height: 1.6;
 }
 
 .qa-price-list__row dt small {
   display: block;
   color: var(--color-muted);
-  font-size: 0.85rem;
+  font-size: var(--text-body-sm);
   line-height: 1.5;
 }
 

@@ -69,13 +69,13 @@
   padding: 3rem 1rem 0.75rem;
   background: linear-gradient(transparent, rgb(10 14 12 / 0.86) 70%);
   color: #fff;
-  font-size: 0.9rem;
+  font-size: var(--text-body-sm);
   font-weight: 650;
 }
 
 .qa-shell .qa-culture figcaption a {
   color: inherit;
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
   font-weight: 400;
 }
 
@@ -128,7 +128,7 @@
   margin-block: 0.3rem 1rem;
   color: var(--color-ink);
   font-family: var(--font-display);
-  font-size: clamp(1.7rem, 6vw, 2.3rem);
+  font-size: var(--text-heading-2);
   font-weight: 500;
   line-height: 1.1;
 }
@@ -198,7 +198,7 @@
 }
 
 .qa-culture__answer a {
-  font-size: 0.8rem;
+  font-size: var(--text-meta);
 }
 
 .qa-culture__pay {
@@ -208,7 +208,7 @@
 
 .qa-shell .qa-culture__lead {
   font-family: var(--font-display);
-  font-size: clamp(1.35rem, 5vw, 1.7rem);
+  font-size: var(--text-heading-3);
   line-height: 1.25;
 }
 
@@ -239,7 +239,7 @@
 
 .qa-shell .qa-culture h5 {
   font-family: var(--font-display);
-  font-size: 1.35rem;
+  font-size: 1.25rem;
   font-weight: 500;
   line-height: 1.2;
 }
@@ -303,7 +303,7 @@
 
 .qa-culture__eras strong {
   font-family: var(--font-display);
-  font-size: 1.3rem;
+  font-size: 1.25rem;
   font-weight: 500;
 }
 
@@ -353,7 +353,7 @@
   margin-block-start: calc(clamp(2.25rem, 6vw, 3rem) * -1);
   border-block-end: 1px solid var(--qa-hairline);
   font-family: var(--font-display);
-  font-size: 1.3rem;
+  font-size: 1.25rem;
   text-decoration: none;
 }
 

@@ -22,7 +22,7 @@
 }
 
 .qa-shell .qa-pair h2 {
-  font-size: clamp(1.6rem, 3.2vw, 2.3rem);
+  font-size: var(--text-heading-2);
   line-height: 1.12;
   text-wrap: balance;
 }
@@ -114,7 +114,7 @@
   max-inline-size: 24ch;
   color: var(--color-ink);
   font-family: var(--font-display);
-  font-size: min(clamp(1.6rem, 3.4vw, 2.4rem), 9vw);
+  font-size: var(--text-heading-2);
   line-height: 1.12;
   text-wrap: balance;
 }

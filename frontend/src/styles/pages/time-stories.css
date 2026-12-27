@@ -21,7 +21,7 @@
 }
 
 .qa-shell .qa-story-page__intro > h1 {
-  font-size: clamp(2.2rem, 5.6vw, 3.8rem);
+  font-size: var(--text-title);
 }
 
 .qa-shell .qa-story-page__intro > * + * {
@@ -134,7 +134,7 @@
 }
 
 .qa-shell .qa-keepsake__plate > h2 {
-  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-size: var(--text-heading-2);
   font-weight: 460;
   line-height: 1.2;
 }
@@ -157,7 +157,7 @@
 .qa-keepsake__story {
   max-inline-size: 34rem;
   font-family: var(--font-display);
-  font-size: clamp(1.15rem, 2.2vw, 1.4rem);
+  font-size: var(--text-heading-3);
   line-height: 1.4;
 }
 
@@ -176,7 +176,7 @@
 }
 
 .qa-shell .qa-keepsake__plate > .qa-keepsake__source {
-  font-size: 0.82rem;
+  font-size: var(--text-meta);
 }
 
 /* The trip in another year */
@@ -204,7 +204,7 @@
 .qa-shell .qa-year-trip__body > h1 {
   max-inline-size: none;
   margin: 0;
-  font-size: clamp(1.35rem, 3vw, 1.9rem);
+  font-size: var(--text-heading-3);
   font-weight: 560;
   letter-spacing: -0.01em;
   line-height: 1.2;
@@ -302,7 +302,7 @@
 .qa-shell .qa-year-trip__steps .qa-year-trip__figure {
   margin-block: var(--qa-space-2);
   font-family: var(--font-display);
-  font-size: clamp(1.7rem, 3.4vw, 2.3rem);
+  font-size: var(--text-heading-2);
 }
 
 /* The money of one life */
@@ -380,7 +380,7 @@ a.qa-life__year {
 .qa-shell .qa-life__money {
   overflow-wrap: anywhere;
   font-family: var(--font-display);
-  font-size: clamp(1.45rem, 3.6vw, 2.1rem);
+  font-size: var(--text-heading-2);
   line-height: 1.2;
 }
 
@@ -388,7 +388,7 @@ a.qa-life__year {
   display: block;
   color: var(--color-muted);
   font-family: var(--font-sans);
-  font-size: 0.95rem;
+  font-size: 1rem;
 }
 
 .qa-life__line > .qa-life__change {
@@ -423,7 +423,7 @@ a.qa-life__year {
 
 .qa-shell .qa-life__drawer {
   font-family: var(--font-display);
-  font-size: clamp(1.25rem, 2.6vw, 1.6rem);
+  font-size: var(--text-heading-3);
   line-height: 1.4;
 }
 
@@ -494,7 +494,7 @@ a.qa-life__year {
     align-self: start;
     padding-block-start: var(--qa-space-4);
     border-block-start: 2px solid var(--qa-accent-metal);
-    font-size: 1.9rem;
+    font-size: 1.75rem;
   }
 
   .qa-landmark-cover:is(.qa-landmark-cover--keepsake, .qa-landmark-cover--year-trip) {

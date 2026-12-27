@@ -20,10 +20,6 @@
   inset: 0;
 }
 
-.qa-landmark-cover--preview .qa-landmark-cover__credit {
-  font-size: 0.68rem;
-}
-
 .qa-shell .qa-place-preview__plate {
   padding: clamp(1.25rem, 3vw, 2rem);
   border-radius: 0;
@@ -45,7 +41,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-optical-sizing: none;
-  font-size: min(clamp(1.5rem, 3vw, 2.2rem), 8vw);
+  font-size: var(--text-heading-2);
   letter-spacing: var(--qa-track-display);
   line-height: 1.1;
 }

@@ -14,7 +14,7 @@ from apps.common.result_link import result_url
 from apps.countries.scene_presentation import place_scene_component
 from apps.countries.theme_profiles import country_theme_key
 from apps.culture.presentation import purchase_count_text
-from apps.culture.price_list import confidence_text, price_amounts_text
+from apps.culture.price_list import price_amounts_text
 from apps.culture.services import TypicalPriceContext
 from apps.exchange.same_amount import SameAmountAcrossDestinations, SameAmountDestinationSnapshot
 
@@ -49,7 +49,6 @@ def _price_line(price: TypicalPriceContext) -> dict[str, str]:
         "price": f"{price_amounts_text(price)} {price.currency_code}",
         "scope": price.city or _("Whole country"),
         "observed": date_format(price.observed_at, "YEAR_MONTH_FORMAT"),
-        "confidence": confidence_text(price.confidence).lower(),
         "source_name": price.source_name,
         "source_url": price.source_url,
     }

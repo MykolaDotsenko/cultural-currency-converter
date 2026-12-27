@@ -5,7 +5,7 @@
 .qa-shell .qa-trip-money-pass {
   display: grid;
   gap: var(--qa-space-6);
-  max-inline-size: 70rem;
+  max-inline-size: 72rem;
   margin-block-end: var(--qa-space-5);
   padding: clamp(1.25rem, 4vw, 2.5rem);
   overflow: hidden;
@@ -30,7 +30,7 @@
 
 .qa-shell .qa-trip-money-pass__answer h2 {
   margin-block-start: var(--qa-space-2);
-  font-size: 1.35rem;
+  font-size: 1.25rem;
   line-height: 1.2;
 }
 
@@ -165,7 +165,7 @@
 .qa-trip-rates strong {
   font-family: var(--font-display);
   font-optical-sizing: none;
-  font-size: 1.35rem;
+  font-size: 1.25rem;
   font-variant-numeric: lining-nums;
   font-weight: 460;
 }
@@ -309,6 +309,7 @@
 }
 
 .qa-trip-reminder__state {
+  margin-inline-start: auto;
   flex: 0 0 auto;
   color: var(--color-brand);
   font-weight: 600;

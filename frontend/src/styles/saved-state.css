@@ -180,11 +180,18 @@
 .qa-saved-row__actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: stretch;
   justify-content: flex-end;
   gap: var(--qa-space-2);
 }
 
+/* Buttons in one row are equally tall. The main one differs by its colour. */
+.qa-saved-row__actions > :is(.qa-primary-button, .qa-secondary-button) {
+  min-block-size: 3rem;
+}
+
 button.qa-saved-row__text-action {
+  padding: 0;
   border: 0;
   background: none;
   font-family: inherit;
@@ -196,11 +203,12 @@ button.qa-saved-row__text-action {
   display: inline-flex;
   align-items: center;
   width: fit-content;
-  padding-inline: var(--qa-space-2);
-  color: var(--color-muted);
+  color: var(--color-brand);
   font-size: var(--text-body-sm);
-  font-weight: 650;
-  text-decoration: none;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
 }
 
 .qa-saved-row__text-action:focus-visible {
@@ -242,7 +250,6 @@ button.qa-saved-row__text-action {
 
 .qa-saved-state .qa-saved-row__actions {
   max-inline-size: none;
-  align-items: center;
 }
 
 .qa-saved-state .qa-saved-row__actions .qa-primary-button {
@@ -273,7 +280,7 @@ button.qa-saved-row__text-action {
 
 .qa-shell .qa-saved-state .qa-saved-row__copy :is(h3, h4),
 .qa-shell .qa-saved-state .qa-saved-section__heading h3 {
-  font-size: 1.35rem;
+  font-size: 1.25rem;
   line-height: 1.2;
 }
 
@@ -295,12 +302,12 @@ button.qa-saved-row__text-action {
 }
 
 .qa-shell .qa-saved-intro h1 {
-  font-size: min(clamp(2.4rem, 5.5vw, 4rem), 11vw);
+  font-size: var(--text-title);
 }
 
 .qa-shell .qa-saved-intro .qa-foundation-lede {
   margin-block-start: var(--qa-space-4);
-  font-size: 1.05rem;
+  font-size: 1rem;
 }
 
 .qa-shell__main:has(> .qa-saved-intro) {
@@ -436,7 +443,7 @@ button.qa-saved-row__text-action {
 }
 
 .qa-device-trip__sum {
-  font-size: 1.6rem;
+  font-size: 1.5rem;
 }
 
 .qa-device-trip__latest:not(:empty) p {
@@ -445,7 +452,7 @@ button.qa-saved-row__text-action {
 
 .qa-device-trip__latest strong {
   display: block;
-  font-size: 1.6rem;
+  font-size: 1.5rem;
 }
 
 .qa-device-trip__actions {
@@ -505,7 +512,7 @@ button.qa-saved-row__text-action {
 }
 
 .qa-saved-trip-focus__heading h2 {
-  font-size: clamp(1.5rem, 4vw, 2.25rem);
+  font-size: var(--text-heading-2);
   font-weight: 520;
   letter-spacing: var(--qa-track-display);
 }
@@ -550,7 +557,7 @@ button.qa-saved-row__text-action {
   border-radius: var(--radius-pill);
   background: var(--color-surface-soft);
   color: var(--color-muted);
-  font-size: 0.7rem;
+  font-size: var(--text-caption);
   font-weight: 720;
   letter-spacing: 0.035em;
   line-height: 1.3;
@@ -629,7 +636,7 @@ button.qa-saved-row__text-action {
 
 .qa-shell .qa-saved-welcome__copy :is(h1, h2) {
   margin: 0;
-  font-size: clamp(1.7rem, 3.4vw, 2.6rem);
+  font-size: var(--text-heading-2);
 }
 
 .qa-saved-welcome__copy > p {
@@ -639,7 +646,6 @@ button.qa-saved-row__text-action {
 }
 
 .qa-saved-welcome .qa-saved-row__actions {
-  align-items: center;
   justify-content: flex-start;
 }
 
@@ -654,10 +660,6 @@ button.qa-saved-row__text-action {
 .qa-landmark-cover--welcome .qa-landmark-cover__image {
   position: absolute;
   inset: 0;
-}
-
-.qa-landmark-cover--welcome .qa-landmark-cover__credit {
-  font-size: 0.68rem;
 }
 
 @media (min-width: 60rem) {

@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load data_text i18n %}
 <p class="qa-money-story__source">
-  {% for source in sources %}<a href="{{ source.url }}">{{ source.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% if checked %}{% blocktranslate trimmed %}. Checked {{ checked }}{% endblocktranslate %}{% endif %}
+  {% for source in sources %}<a href="{{ source.url }}">{{ source.name|local_text }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% if checked %}{% blocktranslate trimmed %}. Checked {{ checked }}{% endblocktranslate %}{% endif %}
 </p>

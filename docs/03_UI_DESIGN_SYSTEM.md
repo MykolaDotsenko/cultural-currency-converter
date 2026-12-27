@@ -174,7 +174,15 @@ Prefer simplifying an existing pattern before adding another component abstracti
 
 **Many places to choose from** are chips that wrap, with whole countries behind one line. A bar that compares places starts at zero, and the home place is an ink tick on the same scale.
 
+**Buttons.** One filled button for the main step of a page (`.qa-primary-button`). Other steps are outlined (`.qa-secondary-button`). A step that only leads further is an underlined word (`.qa-saved-row__text-action`). Buttons in one row share one height (`.qa-saved-row__actions`), and in a page's hero there are at most two outlined ones.
+
+**A chosen chip** is filled with the brand green, in every list of chips.
+
 **A guide on a wide screen** keeps each heading beside its content. The heading stays in view while the reader scrolls.
+
+### Words on a photograph
+
+A photograph carries its place and its author at the bottom, white on a shade that runs the full width. The caption has no box of its own. Small photographs of a row name the place only; the authors stand together under the row, behind one line. No control covers a caption.
 
 ### Words on the page
 
@@ -284,6 +292,12 @@ Prefer:
 - a large monetary result as a primary visual moment;
 - source/destination as one bilateral instrument rather than two independent cards;
 - contextual sections that read like an editorial spread rather than a dashboard.
+
+### One scale of sizes
+
+Titles, headings and running text take their size from the tokens in `tokens.css` (ADR-058): one title or one answer on a page, two sizes of headings, and body, small, note and caption sizes. A page style sheet does not invent a size for them. Sums and years have more freedom: in a list they are 1.25, 1.5 or 1.75rem, and on a plate they follow the width of the plate.
+
+The header, the content and the footer share one width, so their left edges stand on one line.
 
 Two faces share the work (ADR-028). An editorial serif, `--font-display`, sets page and section titles, place names and large sums. The platform-native sans stack sets navigation, labels, controls, evidence, small currency codes and body text. Do not set the serif below about 20px or use it for form controls other than the large amount.
 

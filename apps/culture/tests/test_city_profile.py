@@ -170,8 +170,7 @@ def test_city_money_profile_view_renders_reviewed_scope_without_fx(client, seede
     assert b"Japanese yen" in response.content
     assert b"As of " in response.content
     assert b"Tokyo Metro regular ticket" in response.content
-    assert b"No live rate" in response.content
-    assert b"no ranking" in response.content
+    assert b"Every fact below shows its own date and source" in response.content
     assert b"Convert for Tokyo" in response.content
     # The country landmark was not photographed in Tokyo; the page shows the city itself.
     assert b"Shibuya Crossing, Tokyo" in response.content

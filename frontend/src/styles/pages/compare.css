@@ -24,7 +24,7 @@
 
 .qa-shell :is(.qa-destination-comparison__heading, .qa-destination-comparison__results-heading) h2 {
   margin: 0;
-  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  font-size: var(--text-heading-2);
   letter-spacing: var(--qa-track-display);
   line-height: 1.05;
 }
@@ -113,7 +113,7 @@
 
 .qa-destination-comparison__more small {
   color: var(--color-muted);
-  font-size: 0.85rem;
+  font-size: var(--text-body-sm);
   font-weight: 450;
 }
 
@@ -128,8 +128,7 @@
 /* Nothing is chosen yet: on a phone two empty plates must not push the choice off the screen. */
 @media (max-width: 43.99rem) {
   .qa-shell .qa-destination-comparison__half .qa-place-preview__plate--waiting {
-    min-block-size: 4.5rem;
-    padding-block: var(--qa-space-4);
+    display: none;
   }
 }
 
@@ -154,7 +153,7 @@
   max-width: 34rem;
   margin: 0;
   color: var(--color-tertiary);
-  font-size: 0.78rem;
+  font-size: var(--text-caption);
   line-height: 1.6;
 }
 
@@ -287,7 +286,7 @@
 }
 
 .qa-shell :is(.qa-destination-comparison__day, .qa-destination-comparison__save) h3 {
-  font-size: clamp(1.45rem, 3.5vw, 2.1rem);
+  font-size: var(--text-heading-2);
 }
 
 .qa-destination-comparison__results
@@ -310,7 +309,7 @@
 }
 
 .qa-shell .qa-destination-comparison-side > h3 {
-  font-size: 1.45rem;
+  font-size: 1.5rem;
 }
 
 .qa-destination-comparison-side :is(p, dl, h4) {
@@ -465,7 +464,7 @@
 .qa-shell .qa-destination-comparison-side__band[data-enough-level] {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  font-size: var(--text-heading-2);
   font-weight: 480;
   line-height: 1.15;
 }

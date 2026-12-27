@@ -180,8 +180,8 @@ def test_comparison_get_is_provider_free(client, comparison_reference_data):
     assert b"Same money. Two places." in response.content
     assert b"Tokyo, Japan" in response.content
     assert b"Norway" in response.content
-    assert b"Your first place" in response.content
-    assert b"Your second place" in response.content
+    assert b"First place" in response.content
+    assert b"Second place" in response.content
     provider_factory.assert_not_called()
 
 
@@ -400,8 +400,8 @@ def test_second_rate_failure_returns_neutral_error_without_leaking_provider_deta
 
     assert response.status_code == 503
     assert gateway.calls == [("EUR", "JPY"), ("EUR", "NOK")]
-    assert b"Destination B reference rate is unavailable" in response.content
-    assert b"Nothing has been inferred for the unavailable side" in response.content
+    assert b"The rate is not loading right now" in response.content
+    assert b"We need a rate for both places. Please try again in a minute." in response.content
     assert b"upstream comparison test failure" not in response.content
     assert b"Side-by-side context" not in response.content
 

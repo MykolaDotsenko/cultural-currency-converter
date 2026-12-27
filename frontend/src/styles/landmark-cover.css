@@ -18,40 +18,46 @@
 
 .qa-landmark-cover__caption {
   position: absolute;
-  inset-block-end: var(--qa-space-3);
-  inset-inline: var(--qa-space-3);
+  inset-block-end: 0;
+  inset-inline: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem;
-  align-items: end;
+  gap: 0 var(--qa-space-4);
+  align-items: baseline;
   justify-content: space-between;
   overflow-wrap: anywhere;
   hyphens: auto;
-  font-size: 0.75rem;
+  padding: 1.75rem var(--qa-space-4) var(--qa-space-3);
+  background: linear-gradient(transparent, rgb(16 20 18 / 0.64) 1.7rem, rgb(16 20 18 / 0.76));
+  color: #fff;
+  font-size: var(--text-caption);
   line-height: 1.4;
+  pointer-events: none;
 }
 
-.qa-landmark-cover__name,
-.qa-landmark-cover__credit {
-  padding: 0.15rem 0.5rem;
-  border-radius: var(--radius-sm);
-  background: rgb(16 20 18 / 0.74);
-  color: #fff;
+.qa-landmark-cover__caption > a {
+  pointer-events: auto;
 }
 
 .qa-landmark-cover__name {
-  font-size: 0.82rem;
-  font-weight: 650;
+  font-size: var(--text-meta);
+  font-weight: 600;
 }
 
+/* The author stays named on the photograph, in a voice lower than the place. */
 .qa-landmark-cover__credit {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
+  color: rgb(255 255 255 / 0.86);
+  text-decoration: none;
 }
 
-.qa-landmark-cover--card .qa-landmark-cover__credit {
-  font-size: 0.68rem;
+.qa-landmark-cover__credit:is(:hover, :focus-visible) {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.qa-landmark-cover__credit:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
 
 .qa-landmark-cover--card {
@@ -64,10 +70,6 @@
   block-size: clamp(9rem, 20vw, 15rem);
   margin-block-end: var(--qa-space-5);
   border-radius: var(--radius-lg);
-}
-
-.qa-landmark-cover--side .qa-landmark-cover__credit {
-  font-size: 0.68rem;
 }
 
 .qa-landmark-cover--hero {
@@ -209,10 +211,6 @@
   }
 }
 
-.qa-returning-trip-home--cover .qa-landmark-cover__credit {
-  font-size: 0.68rem;
-}
-
 @media (min-width: 64rem) {
   .qa-returning-trip-home--cover.qa-returning-trip-home {
     display: grid;
@@ -254,7 +252,7 @@
 
 .qa-explore-country .qa-foundation-kicker {
   margin: 0;
-  font-size: 0.68rem;
+  font-size: var(--text-caption);
 }
 
 .qa-explore-country__head {
@@ -265,7 +263,7 @@
 
 .qa-explore-country__head h4 {
   margin: 0;
-  font-size: clamp(1.2rem, 2vw, 1.6rem);
+  font-size: var(--text-heading-3);
   overflow-wrap: break-word;
 }
 
@@ -380,7 +378,7 @@
 
 .qa-explore-region > .qa-saved-section__heading h3 {
   margin: 0;
-  font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+  font-size: var(--text-heading-2);
 }
 
 .qa-explore-region > .qa-saved-section__heading {
@@ -428,11 +426,12 @@
 
 .qa-place-hero h1 {
   margin-block-end: var(--qa-space-4);
-  font-size: clamp(2.25rem, 5vw, 4rem);
+  font-size: var(--text-title);
 }
 
 .qa-place-hero .qa-foundation-lede {
-  font-size: 1.05rem;
+  margin-block-start: 0;
+  font-size: 1rem;
 }
 
 .qa-place-hero > .qa-context-freshness-note {
@@ -448,19 +447,13 @@
 }
 
 @media (max-width: 40rem) {
-  .qa-landmark-cover--card .qa-landmark-cover__credit {
-    font-size: 0.68rem;
-  }
-
   .qa-landmark-cover--card {
     aspect-ratio: 2 / 1;
   }
 }
 
 @media (forced-colors: active) {
-  .qa-landmark-cover__name,
-  .qa-landmark-cover__credit {
-    border: 1px solid CanvasText;
+  .qa-landmark-cover__caption {
     background: Canvas;
     color: CanvasText;
   }
