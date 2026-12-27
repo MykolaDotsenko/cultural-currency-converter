@@ -134,3 +134,12 @@ def test_the_same_city_twice_is_a_mistake_to_fix(page):  # noqa: F811
 
     assert response.status_code == 422
     assert "two different cities" in text
+
+
+@pytest.mark.django_db
+def test_a_place_that_is_not_in_the_list_is_said_in_plain_words(page):  # noqa: F811
+    response, text = page("money_feel", home="EUR", there="JP:tokyo")
+
+    assert response.status_code == 422
+    assert "Choose one from the list." in text
+    assert "EUR is not one of" not in text

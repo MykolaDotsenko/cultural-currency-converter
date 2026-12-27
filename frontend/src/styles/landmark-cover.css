@@ -398,54 +398,6 @@
   padding-block: var(--qa-space-1);
 }
 
-/* No region ends in a gap: the first country takes the space that would be left over. */
-@media (max-width: 63.99rem) {
-  .qa-explore-region > .qa-saved-list:has(> :nth-child(odd):last-child) > :first-child {
-    grid-column: 1 / -1;
-  }
-
-  .qa-explore-region
-    > .qa-saved-list:has(> :nth-child(odd):last-child)
-    > :first-child
-    .qa-landmark-cover {
-    aspect-ratio: 2 / 1;
-  }
-}
-
-@media (min-width: 64rem) {
-  .qa-explore-directory .qa-explore-region > .qa-saved-list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .qa-explore-directory .qa-explore-region > .qa-saved-list:has(> :nth-child(4):last-child) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .qa-explore-region > .qa-saved-list:has(> :nth-child(3n + 2):last-child) > :first-child {
-    grid-column: span 2;
-  }
-
-  .qa-explore-region
-    > .qa-saved-list:has(> :nth-child(3n + 2):last-child)
-    > :first-child
-    .qa-landmark-cover {
-    block-size: 100%;
-    aspect-ratio: auto;
-  }
-
-  .qa-explore-region > .qa-saved-list > :only-child {
-    grid-column: 1 / -1;
-  }
-
-  .qa-explore-region > .qa-saved-list > :only-child .qa-landmark-cover {
-    aspect-ratio: 3 / 1;
-  }
-
-  .qa-explore-region > .qa-saved-list > :only-child .qa-landmark-cover__image {
-    object-position: 50% 62%;
-  }
-}
-
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .qa-explore-country .qa-landmark-cover__image {
     transition: scale 600ms var(--qa-ease-enter);
@@ -488,14 +440,6 @@
   padding: 0;
   border: 0;
   color: var(--color-muted);
-}
-
-.qa-place-hero a.qa-secondary-button,
-.qa-same-amount-card a.qa-secondary-button,
-.qa-returning-trip-home--cover a.qa-secondary-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .qa-place-hero .qa-saved-row__actions {

@@ -428,7 +428,7 @@ def test_invalid_deep_link_currency_is_validation_state_not_500(client, referenc
         )
 
     assert response.status_code == 200
-    assert b"Select a valid choice" in response.content
+    assert b"Choose one from the list" in response.content
     factory.assert_not_called()
 
 

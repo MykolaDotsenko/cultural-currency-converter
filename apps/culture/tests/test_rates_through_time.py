@@ -24,7 +24,11 @@ from apps.culture.rates_through_time import (
     tell_rate_story,
 )
 from apps.culture.rates_through_time_chart import build_rate_line
-from apps.culture.rates_through_time_presentation import JOURNEYS, build_rates_component
+from apps.culture.rates_through_time_presentation import (
+    JOURNEYS,
+    _percent,
+    build_rates_component,
+)
 from apps.exchange.tests.test_usual_day import _assets  # noqa: F401
 
 
@@ -224,3 +228,11 @@ def test_a_rate_in_one_year_also_says_what_the_sum_bought(client):
     # The streets of both countries come along, so they change with the slider.
     assert '"photos": {"JP"' in page
     assert 'data-rates-country="US"' in page
+
+
+@pytest.mark.parametrize(
+    ("ratio", "text"),
+    [("0.42", "58%"), ("1.32", "32%"), ("0.004", "99.6%"), ("0.00000001", "99.9%")],
+)
+def test_a_loss_is_never_called_complete_while_something_is_left(ratio, text):
+    assert _percent(Decimal(ratio)) == text

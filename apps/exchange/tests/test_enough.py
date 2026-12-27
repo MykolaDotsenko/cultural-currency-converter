@@ -278,8 +278,8 @@ def test_every_country_with_a_guide_has_an_allowance_until_its_year_ends():
         ({"days": "0"}, "Use 1 or more."),
         ({"people": "21"}, "Use 20 or fewer."),
         ({"coffee": "0"}, "Count at least one thing in the day."),
-        ({"there": "XX:nowhere"}, "Select a valid choice"),
-        ({"currency": "XXX"}, "Select a valid choice"),
+        ({"there": "XX:nowhere"}, "Choose one from the list"),
+        ({"currency": "XXX"}, "Choose one from the list"),
     ],
 )
 def test_a_mistake_is_named_and_gives_no_answer(page, query, expected):  # noqa: F811

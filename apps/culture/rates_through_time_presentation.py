@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from decimal import Decimal
+from decimal import ROUND_DOWN, Decimal
 from urllib.parse import urlencode
 
 from django.urls import reverse
@@ -10,6 +10,7 @@ from django.utils.translation import gettext_lazy
 from apps.common.country_text import in_place, local_name
 from apps.common.counts import times_text
 from apps.common.data_text import local_text
+from apps.common.number_text import group_thousands
 from apps.countries.place_photos import place_photos
 from apps.countries.share_picture import DEFAULT_INK, SharePicture
 from apps.countries.theme_profiles import country_theme_key, country_theme_profile
@@ -204,7 +205,11 @@ def _tabs(story: RateStory) -> list[dict[str, object]]:
 
 
 def _percent(ratio: Decimal) -> str:
-    return f"{abs(ratio - 1) * 100:.0f}%"
+    change = abs(ratio - 1) * 100
+    if ratio < 1 and change >= Decimal("99.5"):
+        # Something is always left, and "100% less" would say that nothing is.
+        return group_thousands(f"{change.quantize(Decimal('0.1'), ROUND_DOWN)}") + "%"
+    return f"{change:.0f}%"
 
 
 def _then_and_later(story: RateStory) -> list[str]:

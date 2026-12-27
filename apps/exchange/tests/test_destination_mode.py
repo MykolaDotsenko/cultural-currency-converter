@@ -148,7 +148,7 @@ def test_destination_mode_rejects_tampered_destination_without_redirect(
 
     assert response.status_code == 422
     assert not response.has_header("Location")
-    assert b"Select a valid choice" in response.content
+    assert b"Choose one from the list" in response.content
 
 
 @pytest.mark.django_db

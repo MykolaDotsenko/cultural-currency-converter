@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from decimal import Decimal
+from urllib.parse import urlencode
 
 from django import forms
 from django.utils import timezone
@@ -178,6 +179,18 @@ class TimeMachineForm(forms.Form):
         )
         self.fields["amount"].widget.attrs.update({"inputmode": "decimal", "autocomplete": "off"})
 
+    # The same question for the closest year with prices, when the asked one has none.
+    nearest_year = 0
+
+    @property
+    def nearest_query(self) -> str:
+        """The address that asks for ``nearest_year``. Empty when the year is not the trouble."""
+
+        if not self.nearest_year or set(self.errors) != {"year"}:
+            return ""
+        asked = {name: self.data.get(name, "") for name in self.fields if name in self.data}
+        return urlencode(asked | {"year": self.nearest_year})
+
     def clean_direction(self) -> str:
         return self.cleaned_data["direction"] or DIRECTION_THEN
 
@@ -189,12 +202,13 @@ class TimeMachineForm(forms.Form):
             return cleaned
         first, last = year_range(country.iso2)
         if not first <= year <= last:
+            self.nearest_year = max(first, min(year, last))
             self.add_error(
                 "year",
                 _("For %(name)s, choose a year from %(first)s to %(last)s.")
                 % {"name": local_name(country.name), "first": first, "last": last},
             )
-            return cleaned
+            year = self.nearest_year
         if "amount" in cleaned:
             era = (
                 country.current_era

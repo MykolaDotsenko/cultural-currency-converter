@@ -1348,5 +1348,51 @@
   "place": "CZ:prague",
   "amount": "100",
   "currency": "EUR"
+ },
+ {
+  "ask": "eur pln",
+  "about": "rate",
+  "place": "",
+  "currency": "EUR",
+  "into": "PLN"
+ },
+ {
+  "ask": "євро злотий",
+  "about": "rate",
+  "place": "",
+  "currency": "EUR",
+  "into": "PLN"
+ },
+ {
+  "ask": "курс у травні 2015 долар гривня",
+  "about": "rate",
+  "place": "",
+  "currency": "USD",
+  "into": "UAH"
+ },
+ {
+  "ask": "хочу поміняти 200 євро на злоті",
+  "about": "rate",
+  "place": "",
+  "amount": "200",
+  "currency": "EUR"
+ },
+ {
+  "ask": "what is a yen",
+  "about": "story",
+  "place": "JP",
+  "currency": "JPY"
+ },
+ {
+  "ask": "коли вихідні в Японії",
+  "about": "holidays",
+  "place": "JP"
+ },
+ {
+  "ask": "50 dollars a day in Bangkok",
+  "about": "enough",
+  "place": "TH:bangkok",
+  "amount": "50",
+  "currency": "USD"
  }
 ]

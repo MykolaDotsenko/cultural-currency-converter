@@ -1,5 +1,9 @@
 import { listenToCultureButtons } from "./culture-panel";
-import { enhanceCurrentConverterBehavior, listenToConverter } from "./current-converter";
+import {
+  bringBackSum,
+  enhanceCurrentConverterBehavior,
+  listenToConverter,
+} from "./current-converter";
 import { enhanceCurrentConverter } from "./picker";
 
 let listening = false;
@@ -13,4 +17,5 @@ export function enhanceConverterSurface(): void {
   listening = true;
   listenToConverter();
   listenToCultureButtons();
+  bringBackSum();
 }

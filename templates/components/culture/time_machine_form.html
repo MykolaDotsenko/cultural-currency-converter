@@ -12,6 +12,13 @@
           {% endfor %}
         {% endfor %}
       </ul>
+      {% if form.nearest_query %}
+        <a class="qa-secondary-button" href="?{{ form.nearest_query }}">
+          {% blocktranslate trimmed with year=form.nearest_year %}
+            See {{ year }} instead
+          {% endblocktranslate %}
+        </a>
+      {% endif %}
     </div>
   {% endif %}
   <div class="qa-tm-form__fields">

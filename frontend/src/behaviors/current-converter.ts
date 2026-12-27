@@ -71,6 +71,23 @@ function selectSumOnEntry(form: HTMLFormElement): void {
   });
 }
 
+/**
+ * Back and reload bring the sum that was typed, not the one the page starts with. A press on the
+ * logo also keeps the history entry, but there the person starts anew.
+ */
+export function bringBackSum(): void {
+  const form = document.querySelector<HTMLFormElement>("[data-current-conversion-form]");
+  const sum = form?.querySelector<HTMLInputElement>("#id_amount");
+  const typed: unknown = (window.history.state as { sum?: unknown } | null)?.sum;
+  const [visit] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+  if (visit?.type === "navigate") return;
+  if (!form || !sum || typeof typed !== "string" || typed === sum.value) return;
+  sum.value = typed;
+  markAnswerOld(form);
+  // This runs before the page is parsed to its end, and HTMX starts to listen only then.
+  document.addEventListener("DOMContentLoaded", () => refreshAnswer(form), { once: true });
+}
+
 function enhanceAutoRefresh(form: HTMLFormElement): void {
   if (form.dataset.autoRefreshWired === "true") return;
   form.dataset.autoRefreshWired = "true";
@@ -105,6 +122,8 @@ function enhanceAutoRefresh(form: HTMLFormElement): void {
     if (!(target instanceof HTMLInputElement) || target.id !== "id_amount") return;
     const { length } = target.value;
     target.dataset.sum = length > 8 ? "very-long" : length > 6 ? "long" : "";
+    const state = window.history.state as Record<string, unknown> | null;
+    window.history.replaceState({ ...state, sum: target.value }, "");
     markAnswerOld(form);
     refreshAfter(form.dataset.hasResult === "true" ? 400 : 220);
   });
