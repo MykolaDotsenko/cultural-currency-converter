@@ -5410,8 +5410,8 @@ async function assertAskFlow(page) {
   assert(page.url().includes("thing=beer"), `ask: the beer was forgotten at ${page.url()}`);
   assert((await page.locator(".qa-ask__checked a").count()) >= 3, "ask: no checked prices shown");
   await assertAxe(page, "ask/no-price");
-  await ask("Is 300 euros enough for 3 days in Munich?");
-  await title.getByText("Munich has no prices here yet.").waitFor();
+  await ask("Is 300 euros enough for 3 days in Frankfurt?");
+  await title.getByText("Frankfurt has no prices here yet.").waitFor();
   await page.getByRole("link", { name: "See Berlin instead" }).waitFor();
   await assertAxe(page, "ask/no-city");
   await ask("Do I need cash in Vienna?");

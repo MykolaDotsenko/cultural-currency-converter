@@ -123,11 +123,11 @@ def test_city_money_profile_keeps_national_fallback_explicit(seeded_city_context
 @pytest.mark.django_db
 def test_city_money_profile_requires_direct_city_evidence(seeded_city_context):
     japan = Country.objects.get(iso2="JP")
-    City.objects.create(country=japan, slug="nara", name="Nara")
+    City.objects.create(country=japan, slug="nikko", name="Nikko")
 
     profile = build_city_money_profile(
         country_code="JP",
-        city_slug="nara",
+        city_slug="nikko",
         as_of=date(2026, 12, 24),
     )
 
@@ -221,8 +221,8 @@ def test_city_money_profile_view_404s_for_unknown_or_unreviewed_city(client, see
     assert unknown.status_code == 404
 
     japan = Country.objects.get(iso2="JP")
-    City.objects.create(country=japan, slug="nara", name="Nara")
-    unreviewed = client.get(reverse("city_money_profile", args=("JP", "nara")))
+    City.objects.create(country=japan, slug="nikko", name="Nikko")
+    unreviewed = client.get(reverse("city_money_profile", args=("JP", "nikko")))
     assert unreviewed.status_code == 404
 
 

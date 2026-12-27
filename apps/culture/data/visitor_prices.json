@@ -1168,6 +1168,295 @@
       "source_url": "https://www.inegi.org.mx/app/preciospromedio/?bs=18A",
       "checked": "2026-12-27",
       "notes": "Tourist rate for two people. The middle half is worked out from the listed prices."
+    },
+    {
+      "country": "DE",
+      "city": "munich",
+      "category": "museum",
+      "label": "Alte Pinakothek",
+      "amount_low": "12",
+      "detail": "Adult ticket; 4 on Sundays. The price changes to 9 on 6 April 2027",
+      "source_kind": "official",
+      "source_name": "Bavarian State Painting Collections",
+      "source_url": "https://www.pinakothek.de/en/visit",
+      "checked": "2026-12-27"
+    },
+    {
+      "country": "DE",
+      "city": "hamburg",
+      "category": "museum",
+      "label": "Hamburger Kunsthalle",
+      "amount_low": "18",
+      "detail": "Adult ticket",
+      "source_kind": "official",
+      "source_name": "Hamburger Kunsthalle",
+      "source_url": "https://www.hamburger-kunsthalle.de/en/prices-tickets-vouchers",
+      "checked": "2026-12-27"
+    },
+    {
+      "country": "GB",
+      "city": "edinburgh",
+      "category": "museum",
+      "label": "Edinburgh Castle",
+      "amount_low": "23.50",
+      "detail": "Adult ticket: lower online in advance, higher at the gate",
+      "source_kind": "official",
+      "source_name": "Historic Environment Scotland",
+      "source_url": "https://www.edinburghcastle.scot/visit/tickets",
+      "checked": "2026-12-27",
+      "amount_high": "26"
+    },
+    {
+      "country": "US",
+      "city": "los-angeles",
+      "category": "museum",
+      "label": "Los Angeles County Museum of Art",
+      "amount_low": "30",
+      "detail": "Adult ticket; 25 for people who live in the county",
+      "source_kind": "official",
+      "source_name": "LACMA",
+      "source_url": "https://www.lacma.org/visit/plan-your-visit/tickets",
+      "checked": "2026-12-27"
+    },
+    {
+      "country": "US",
+      "city": "san-francisco",
+      "category": "museum",
+      "label": "San Francisco Museum of Modern Art",
+      "amount_low": "30",
+      "detail": "Adult ticket",
+      "source_kind": "official",
+      "source_name": "SFMOMA",
+      "source_url": "https://www.sfmoma.org/visit/",
+      "checked": "2026-12-27"
+    },
+    {
+      "country": "TH",
+      "city": "chiang-mai",
+      "category": "museum",
+      "label": "Chiang Mai National Museum",
+      "amount_low": "200",
+      "detail": "Ticket for visitors from abroad; citizens of Thailand pay 20",
+      "source_kind": "official",
+      "source_name": "Fine Arts Department",
+      "source_url": "https://finearts.go.th/storage/contents/2025/07/detail_file/mBis93YNAxh8KdUSu2sxgw2zIf4LJ4KLvn3zF8AU.pdf",
+      "checked": "2026-12-27",
+      "notes": "Ministerial Regulation on fees (No. 2) of 2568 (2025), Royal Gazette of 27 May 2025."
+    },
+    {
+      "country": "TH",
+      "city": "phuket",
+      "category": "museum",
+      "label": "Thalang National Museum",
+      "amount_low": "120",
+      "detail": "Ticket for visitors from abroad; citizens of Thailand pay 20",
+      "source_kind": "official",
+      "source_name": "Fine Arts Department",
+      "source_url": "https://finearts.go.th/storage/contents/2025/07/detail_file/mBis93YNAxh8KdUSu2sxgw2zIf4LJ4KLvn3zF8AU.pdf",
+      "checked": "2026-12-27",
+      "notes": "Ministerial Regulation on fees (No. 2) of 2568 (2025), Royal Gazette of 27 May 2025."
+    },
+    {
+      "country": "ES",
+      "city": "seville",
+      "category": "museum",
+      "label": "Royal Alcázar of Seville",
+      "amount_low": "15.50",
+      "detail": "Adult ticket",
+      "source_kind": "official",
+      "source_name": "Real Alcázar de Sevilla",
+      "source_url": "https://alcazarsevilla.org/prepara-la-visita/",
+      "checked": "2026-12-27"
+    },
+    {
+      "country": "FI",
+      "city": "rovaniemi",
+      "category": "museum",
+      "label": "Arktikum",
+      "amount_low": "22",
+      "detail": "Adult ticket",
+      "source_kind": "official",
+      "source_name": "Arktikum",
+      "source_url": "https://arktikum.fi/en/visit/tickets/",
+      "checked": "2026-12-27"
+    },
+    {
+      "country": "NO",
+      "city": "bergen",
+      "category": "museum",
+      "label": "Kode art museums",
+      "amount_low": "200",
+      "detail": "Adult ticket",
+      "source_kind": "official",
+      "source_name": "Kode",
+      "source_url": "https://www.kodebergen.no/en/visit",
+      "checked": "2026-12-27"
+    },
+    {
+      "country": "DE",
+      "city": "munich",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "5.90",
+        "included_metres": "74.07",
+        "step_metres": "74.07",
+        "step_amount": "0.20"
+      },
+      "detail": "Weekday daytime, about 10 minutes, without waiting in traffic",
+      "source_kind": "official",
+      "source_name": "City of Munich",
+      "source_url": "https://stadt.muenchen.de/rathaus/stadtrecht/vorschrift/410/version8/0.html",
+      "checked": "2026-12-27",
+      "notes": "Taxi tariff of the city, section 2: 0.20 for each 74.07 metres up to 7 km."
+    },
+    {
+      "country": "DE",
+      "city": "hamburg",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "4.50",
+        "per_km": "2.70"
+      },
+      "detail": "Weekday daytime, about 10 minutes, without waiting in traffic. A higher tariff is announced for February 2027",
+      "source_kind": "official",
+      "source_name": "Hamburg law gazette",
+      "source_url": "https://www.luewu.de/wp-content/uploads/2025/08/GVBL_HH_2024-36.pdf",
+      "checked": "2026-12-27",
+      "notes": "Fifteenth decree on taxis of 3 December 2024, in force since 1 February 2025; 2.70 a kilometre up to 9 km."
+    },
+    {
+      "country": "US",
+      "city": "los-angeles",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "3.10",
+        "included_metres": "178.816",
+        "step_metres": "178.816",
+        "step_amount": "0.33"
+      },
+      "detail": "Weekday daytime, about 10 minutes, without waiting in traffic",
+      "source_kind": "official",
+      "source_name": "Los Angeles Department of Transportation",
+      "source_url": "https://ladot.lacity.gov/docs/taxicab-rates-2023",
+      "checked": "2026-12-27",
+      "notes": "33 cents for each ninth of a mile. Rate card of 2023, shown as the current one."
+    },
+    {
+      "country": "US",
+      "city": "san-francisco",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "4.15",
+        "included_metres": "321.8688",
+        "step_metres": "321.8688",
+        "step_amount": "0.65"
+      },
+      "detail": "Weekday daytime, about 10 minutes, without waiting in traffic",
+      "source_kind": "official",
+      "source_name": "San Francisco Municipal Transportation Agency",
+      "source_url": "https://www.sfmta.com/getting-around/taxi/taxi-rates",
+      "checked": "2026-12-27",
+      "notes": "65 cents for each fifth of a mile."
+    },
+    {
+      "country": "ES",
+      "city": "seville",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "1.70",
+        "per_km": "1.16",
+        "minimum": "4.62"
+      },
+      "detail": "Weekday daytime, about 10 minutes, without waiting in traffic",
+      "source_kind": "official",
+      "source_name": "City of Seville",
+      "source_url": "https://www.sevilla.org/servicios/movilidad/instituto-del-taxi/tablon-de-anuncios/23-publicacion-tarifas-tablon-anuncios.pdf",
+      "checked": "2026-12-27",
+      "notes": "Tariff 1, authorised by the Regional Government of Andalusia on 27 January 2026."
+    },
+    {
+      "country": "JP",
+      "city": "nara",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "750",
+        "included_metres": "1300",
+        "step_metres": "246",
+        "step_amount": "100"
+      },
+      "detail": "Weekday daytime, about 10 minutes, without waiting in traffic. Highest official fare",
+      "source_kind": "official",
+      "source_name": "Kinki District Transport Bureau",
+      "source_url": "https://wwwtb.mlit.go.jp/kinki/content/kouteihaba.pdf",
+      "checked": "2026-12-27"
+    },
+    {
+      "country": "TR",
+      "city": "izmir",
+      "category": "taxi",
+      "tariff": {
+        "flag_fall": "40",
+        "per_km": "54",
+        "minimum": "210"
+      },
+      "detail": "Weekday daytime, about 10 minutes, without waiting in traffic",
+      "source_kind": "official",
+      "source_name": "Izmir Metropolitan Municipality",
+      "source_url": "https://tuhim.izmir.bel.tr/YuklenenDosyalar/TasitlarDosya/29042026_110652_2026_524_MECL%C4%B0S_KARARI.pdf",
+      "checked": "2026-12-27",
+      "notes": "Decision 524 of the city council, 17 April 2026."
+    },
+    {
+      "country": "ES",
+      "city": "seville",
+      "category": "lodging",
+      "amount_low": "87.39",
+      "amount_high": "204.57",
+      "detail": "Before VAT, without breakfast: lowest in August 2026, highest in April 2026",
+      "source_kind": "official",
+      "source_name": "Statistics Spain (INE)",
+      "source_url": "https://www.ine.es/jaxiT3/Tabla.htm?t=46298",
+      "checked": "2026-12-27",
+      "notes": "Table 46298, average daily rate by tourist place, December 2025 to November 2026. The figures of 2026 are provisional."
+    },
+    {
+      "country": "FI",
+      "city": "rovaniemi",
+      "category": "lodging",
+      "amount_low": "97.27",
+      "amount_high": "482.04",
+      "detail": "Monthly averages: lowest in July 2026, highest in December 2025",
+      "source_kind": "official",
+      "source_name": "Statistics Finland",
+      "source_url": "https://stat.fi/en/statistics/matk",
+      "checked": "2026-12-27",
+      "notes": "Table 11lm, hotels in Rovaniemi, November 2025 to October 2026."
+    },
+    {
+      "country": "NO",
+      "city": "bergen",
+      "category": "lodging",
+      "amount_low": "1181",
+      "amount_high": "2145",
+      "detail": "Bergen region: lowest in January 2026, highest in August 2026",
+      "source_kind": "official",
+      "source_name": "Statistics Norway",
+      "source_url": "https://www.ssb.no/en/statbank/table/14176",
+      "checked": "2026-12-27",
+      "notes": "Table 14176, Bergen region, November 2025 to October 2026."
+    },
+    {
+      "country": "MX",
+      "city": "cancun",
+      "category": "lodging",
+      "amount_low": "1509.11",
+      "amount_high": "4823.50",
+      "detail": "Double room, November 2026; half of 12 hotels are in this range",
+      "source_kind": "official",
+      "source_name": "INEGI, average consumer prices",
+      "source_url": "https://www.inegi.org.mx/app/preciospromedio/?bs=18A",
+      "checked": "2026-12-27",
+      "notes": "Tourist rate for two people. The middle half is worked out from the listed prices."
     }
   ],
   "gaps": [
@@ -1468,6 +1757,132 @@
     {
       "country": "UA",
       "city": "odesa",
+      "category": "lodging",
+      "reason": "No official average room price for the city was found."
+    },
+    {
+      "country": "GB",
+      "city": "manchester",
+      "category": "museum",
+      "reason": "The official page cannot be read automatically. Open it by hand: the National Football Museum shows its ticket prices there. The large city museums are free."
+    },
+    {
+      "country": "TR",
+      "city": "izmir",
+      "category": "museum",
+      "reason": "State museums and Ephesus charge visitors from abroad in euros, not in lira."
+    },
+    {
+      "country": "JP",
+      "city": "nara",
+      "category": "museum",
+      "reason": "The official page cannot be read automatically. Open it by hand: the Nara National Museum shows its admission fee there."
+    },
+    {
+      "country": "MX",
+      "city": "cancun",
+      "category": "museum",
+      "reason": "The page of the Maya Museum did not answer, and no other official page names its fee for 2026."
+    },
+    {
+      "country": "GB",
+      "city": "edinburgh",
+      "category": "taxi",
+      "reason": "The council publishes the meter tariff, but its terms allow only personal, non-commercial use."
+    },
+    {
+      "country": "GB",
+      "city": "manchester",
+      "category": "taxi",
+      "reason": "The official page cannot be read automatically. Open it by hand: Manchester City Council publishes the meter tariff."
+    },
+    {
+      "country": "TH",
+      "city": "chiang-mai",
+      "category": "taxi",
+      "reason": "No tariff for metered taxis of the province was found in the Royal Gazette."
+    },
+    {
+      "country": "TH",
+      "city": "phuket",
+      "category": "taxi",
+      "reason": "No tariff for metered taxis of the province was found in the Royal Gazette."
+    },
+    {
+      "country": "FI",
+      "city": "rovaniemi",
+      "category": "taxi",
+      "reason": "No price list of a local taxi company was found. Companies set their own prices."
+    },
+    {
+      "country": "NO",
+      "city": "bergen",
+      "category": "taxi",
+      "reason": "No price list of a local taxi company was found. Companies set their own prices."
+    },
+    {
+      "country": "MX",
+      "city": "cancun",
+      "category": "taxi",
+      "reason": "The page of the state transport office with the tariff did not answer."
+    },
+    {
+      "country": "US",
+      "city": "san-francisco",
+      "category": "lodging",
+      "reason": "The city names only a forecast, and the averages belong to a private research company."
+    },
+    {
+      "country": "TH",
+      "city": "chiang-mai",
+      "category": "lodging",
+      "reason": "The official figure covers the whole north of Thailand, not the city."
+    },
+    {
+      "country": "TH",
+      "city": "phuket",
+      "category": "lodging",
+      "reason": "The official figure covers the whole south of Thailand, not the island."
+    },
+    {
+      "country": "DE",
+      "city": "munich",
+      "category": "lodging",
+      "reason": "No official average room price for the city was found."
+    },
+    {
+      "country": "DE",
+      "city": "hamburg",
+      "category": "lodging",
+      "reason": "No official average room price for the city was found."
+    },
+    {
+      "country": "GB",
+      "city": "edinburgh",
+      "category": "lodging",
+      "reason": "No official average room price for the city was found."
+    },
+    {
+      "country": "GB",
+      "city": "manchester",
+      "category": "lodging",
+      "reason": "No official average room price for the city was found."
+    },
+    {
+      "country": "US",
+      "city": "los-angeles",
+      "category": "lodging",
+      "reason": "No official average room price for the city was found."
+    },
+    {
+      "country": "TR",
+      "city": "izmir",
+      "category": "lodging",
+      "reason": "No official average room price for the city was found."
+    },
+    {
+      "country": "JP",
+      "city": "nara",
       "category": "lodging",
       "reason": "No official average room price for the city was found."
     }

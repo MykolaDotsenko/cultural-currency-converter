@@ -79,7 +79,7 @@ def test_every_price_names_its_source_and_licence(places):
 
 def test_each_basket_can_be_worked_out_again():
     baskets = [row for row in STATISTICS["prices"] if row["category"] == "groceries"]
-    assert len(baskets) == 17
+    assert len(baskets) == 19
     for row in baskets:
         total = sum(
             Decimal(part["price"]) / Decimal(part["holds"]) * BASKET[thing]
@@ -97,6 +97,8 @@ def test_prices_stand_where_they_were_observed(places):
     assert _price("JP", "coffee", "osaka").amount_low == Decimal(345)
     assert _price("JP", "casual_meal", "fukuoka").amount_high == Decimal(1607)
     assert _price("JP", "coffee", "sapporo").amount_low == Decimal(415)
+    assert _price("JP", "coffee", "nara").amount_low == Decimal(403)
+    assert _price("MX", "casual_meal", "cancun").amount_high == Decimal(195)
     assert _price("JP", "transit", "hiroshima").amount_low == Decimal(240)
     assert _price("UA", "transit", "kyiv").amount_low == Decimal(30)
     assert _price("UA", "groceries", "lviv").amount_low == Decimal("220.60")
@@ -113,6 +115,9 @@ def test_prices_stand_where_they_were_observed(places):
     assert _price("GB", "coffee", "london").amount_high == Decimal("3.99")
     assert _price("GB", "casual_meal", "london").amount_low == Decimal("12.63")
     assert "68 prices seen in London" in _price("GB", "coffee", "london").detail
+    # A figure of a wider region says so on the city's own page.
+    assert "seen across Scotland" in _price("GB", "coffee", "edinburgh").detail
+    assert "seen across North West England" in _price("GB", "coffee", "manchester").detail
     # A country average never pretends to come from its city.
     assert not TypicalPrice.objects.filter(city_ref__slug="zurich", category="coffee").exists()
     assert set(everyday_cities()) == {

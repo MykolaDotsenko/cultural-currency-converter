@@ -448,8 +448,9 @@ To refresh them:
 2. Download the files named in `RAW_FILES` of `scripts/build_everyday_prices.py` into one folder. The
    script never downloads anything. Months and file numbers in it are written by hand: update
    them. `us.csv` is typed by hand from the page in `RAW_FILES`, four rows with their months,
-   because that office refuses scripts. The Mexican file is saved with the export button of its page.
-   `gb_quotes.csv` is the newest file of price quotes on the page of that name; London is region 2.
+   because that office refuses scripts. The Mexican files are saved with the export button of their page.
+   `gb_quotes.csv` is the newest file of price quotes on the page of that name; London is region 2, North West England 9 and Scotland 12.
+   There are two Mexican files, one saved for Mexico City (01) and one for Cancún (48).
 3. Run the script and read the changed numbers. It stops when a pack changed its size.
 4. Check the fares in `everyday_reviewed.json` by hand and set their `checked` date.
 5. Try the sources that were unreachable, listed as gaps: Denmark and Italy (connection

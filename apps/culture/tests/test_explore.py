@@ -524,7 +524,7 @@ def test_every_place_fits_in_explore_and_the_main_city_leads():
 
     assert len(places) < EXPLORE_DESTINATION_LIMIT
     japan = [place.city_slug for place in places if place.country_code == "JP"]
-    assert japan == ["", "tokyo", "fukuoka", "hiroshima", "kyoto", "osaka", "sapporo"]
+    assert japan == ["", "tokyo", "fukuoka", "hiroshima", "kyoto", "nara", "osaka", "sapporo"]
 
 
 @pytest.mark.django_db
@@ -532,8 +532,8 @@ def test_every_place_fits_in_explore_and_the_main_city_leads():
 @pytest.mark.parametrize(
     ("prefix", "main", "more"),
     (
-        ("", "Tokyo", "Fukuoka, Hiroshima, Kyoto, Osaka, Sapporo"),
-        ("/uk", "Токіо", "Кіото, Осака, Саппоро, Фукуока, Хіросіма"),
+        ("", "Tokyo", "Fukuoka, Hiroshima, Kyoto, Nara, Osaka, Sapporo"),
+        ("/uk", "Токіо", "Кіото, Нара, Осака, Саппоро, Фукуока, Хіросіма"),  # noqa: RUF001
     ),
 )
 def test_a_country_with_many_cities_shows_its_main_one_and_folds_the_rest(
@@ -550,9 +550,9 @@ def test_a_country_with_many_cities_shows_its_main_one_and_folds_the_rest(
     assert f">{main}</a>" in before
     assert f"<small>{more}</small>" in folded
     folded = folded.split("</details>", 1)[0]
-    assert folded.count("qa-explore-city-row") == 5
+    assert folded.count("qa-explore-city-row") == 6
     # Every country with more than two cities folds them, and the others stay as they were.
-    assert page.count("qa-explore-more-cities") == 6
-    finland = page[page.index('data-place-token="FI"') :].split("qa-explore-country__head", 1)[0]
-    assert "Turku" in finland or "Турку" in finland
-    assert "qa-explore-more-cities" not in finland
+    assert page.count("qa-explore-more-cities") == 11
+    norway = page[page.index('data-place-token="NO"') :].split("qa-explore-country__head", 1)[0]
+    assert "Bergen" in norway or "Берген" in norway
+    assert "qa-explore-more-cities" not in norway

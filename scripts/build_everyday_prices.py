@@ -46,6 +46,7 @@ RAW_FILES = {
         "?lastNObservations=1"
     ),
     "mx.csv": "https://www.inegi.org.mx/app/preciospromedio/?bs=18A",
+    "mx_cancun.csv": "https://www.inegi.org.mx/app/preciospromedio/?bs=18A",
     "cz.csv": "https://data.csu.gov.cz/api/dotaz/v1/data/vybery/CEN0101NT01?format=CSV",
     "ch.xlsx": "https://dam-api.bfs.admin.ch/hub/api/dam/assets/37071026/master",
     "nz.csv": "https://www.stats.govt.nz/information-releases/selected-price-indexes-november-2026/",
@@ -68,7 +69,7 @@ SOURCES = {
         "https://www.ons.gov.uk/economy/inflationandpriceindices/articles/"
         "shoppingpricescomparisontool/latest",
     ),
-    "LONDON": ("Office for National Statistics, price quotes", RAW_FILES["gb_quotes.csv"]),
+    "QUOTES": ("Office for National Statistics, price quotes", RAW_FILES["gb_quotes.csv"]),
     "JP": ("Statistics Bureau of Japan, Retail Price Survey", RAW_FILES["jp.xls"]),
     "CA": (
         "Statistics Canada",
@@ -95,7 +96,7 @@ SOURCES = {
 }
 LICENCES = {
     "GB": "Open Government Licence v3.0",
-    "LONDON": "Open Government Licence v3.0; the middle half is worked out here",
+    "QUOTES": "Open Government Licence v3.0; the middle half is worked out here",
     "JP": "Government of Japan Standard Terms of Use 2.0 (compatible with CC BY 4.0)",
     "CA": "Statistics Canada Open Licence",
     "SG": "Singapore Open Data Licence v1.0",
@@ -231,40 +232,52 @@ def middle_half(prices: list[Decimal]) -> tuple[Decimal, Decimal]:
     return Decimal(first), Decimal(third)
 
 
-def london(raw: Path) -> list[Row]:
-    """The prices that the collectors of the consumer price index wrote down in London."""
+# The index knows regions, not cities. London is a region of its own; the other two are named as such.
+QUOTE_REGIONS = (("2", "london", "in London"), ("12", "edinburgh", "across Scotland"),
+                 ("9", "manchester", "across North West England"))  # fmt: skip
+
+
+def price_quotes(raw: Path) -> list[Row]:
+    """The prices that the collectors of the consumer price index wrote down in three regions."""
 
     with (raw / "gb_quotes.csv").open(encoding="latin-1", newline="") as file:
         quotes = [
             row
             for row in csv.DictReader(file)
-            if row["REGION"] == "2" and row["VALIDITY"] == "True" and Decimal(row["PRICE"]) > 0
+            if row["VALIDITY"] == "True" and Decimal(row["PRICE"]) > 0
         ]
     (month,) = {row["QUOTE_DATE"] for row in quotes}
 
-    def seen(*items: str) -> list[Decimal]:
-        found = [Decimal(row["PRICE"]) for row in quotes if row["CS_ID"] in items]
-        if len(found) < 60:  # Fewer would say little about a whole city.
-            raise ValueError("GB: too few prices from London.")
+    def seen(region: str, *items: str) -> list[Decimal]:
+        found = [
+            Decimal(row["PRICE"])
+            for row in quotes
+            if row["REGION"] == region and row["CS_ID"] in items
+        ]
+        if len(found) < 40:  # Fewer would say little about a whole city.
+            raise ValueError(f"GB: too few prices from region {region}.")
         return found
 
-    coffee = seen("220121", "220329")
-    meals = seen("220107", "220128")
-    common = {
-        "country": "GB",
-        "city": "london",
-        "observed": month_end(int(month[:4]), int(month[4:])),
-    }
-    return [
-        price(
-            "LONDON", "coffee", "Coffee, takeaway or in a café", *middle_half(coffee),
-            detail=f"Half of {len(coffee)} prices seen in London are in this range", **common,
-        ),
-        price(
-            "LONDON", "casual_meal", "Main course in a pub or restaurant", *middle_half(meals),
-            detail=f"Without a drink; half of {len(meals)} prices seen in London are in this range", **common,
-        ),
-    ]  # fmt: skip
+    rows: list[Row] = []
+    for region, city, place in QUOTE_REGIONS:
+        coffee = seen(region, "220121", "220329")
+        meals = seen(region, "220107", "220128")
+        common = {
+            "country": "GB",
+            "city": city,
+            "observed": month_end(int(month[:4]), int(month[4:])),
+        }
+        rows += [
+            price(
+                "QUOTES", "coffee", "Coffee, takeaway or in a café", *middle_half(coffee),
+                detail=f"Half of {len(coffee)} prices seen {place} are in this range", **common,
+            ),
+            price(
+                "QUOTES", "casual_meal", "Main course in a pub or restaurant", *middle_half(meals),
+                detail=f"Without a drink; half of {len(meals)} prices seen {place} are in this range", **common,
+            ),
+        ]  # fmt: skip
+    return rows
 
 
 def japan(raw: Path) -> list[Row]:
@@ -276,6 +289,7 @@ def japan(raw: Path) -> list[Row]:
     for city, heading, place in (
         ("tokyo", "Ku-area of", "central Tokyo"),
         ("kyoto", "Kyoto", "Kyoto"),
+        ("nara", "Nara", "Nara"),
         ("osaka", "Osaka", "Osaka"),
         ("sapporo", "Sapporo", "Sapporo"),
         ("fukuoka", "Fukuoka", "Fukuoka"),
@@ -423,14 +437,22 @@ def ukraine(raw: Path) -> list[Row]:
 
 
 def mexico(raw: Path) -> list[Row]:
-    rows = [row for row in table(raw / "mx.csv", "latin-1")[7:] if len(row) > 15]
-    if {row[3] for row in rows} != {"01"}:
-        raise ValueError("MX: expected only the metropolitan area of Mexico City.")
+    return [
+        *mexican_city(raw / "mx.csv", "01", "mexico-city"),
+        *mexican_city(raw / "mx_cancun.csv", "48", "cancun"),
+    ]
 
-    def seen(kind: str, unit: str) -> list[Decimal]:
-        return [Decimal(row[13]) for row in rows if row[10] == kind and row[15].strip() == unit]
 
-    meals = seen("Loncherías, fondas, torterías y taquerías", "ORDEN")
+def mexican_city(file: Path, code: str, city: str) -> list[Row]:
+    rows = [row for row in table(file, "latin-1")[7:] if len(row) > 15]
+    if {row[3] for row in rows} != {code}:
+        raise ValueError(f"MX: expected only prices of {city}.")
+
+    def seen(kind: str, *units: str) -> list[Decimal]:
+        return [Decimal(row[13]) for row in rows if row[10] == kind and row[15].strip() in units]
+
+    # A combined order is written down as a pack in some places and as an order in others.
+    meals = seen("Loncherías, fondas, torterías y taquerías", "ORDEN", "PAQ")
     first, third = middle_half(meals)
     eggs = []
     for row in rows:
@@ -440,8 +462,8 @@ def mexico(raw: Path) -> list[Row]:
                 for word in row[12].replace("C/", " ").replace("PZAS", " ").split()
                 if word.isdigit()
             ]
-            eggs.append(Decimal(row[13]) / pieces[-1])
-    common = {"city": "mexico-city", "observed": month_end(int(rows[0][0]), int(rows[0][1]))}
+            eggs.append(Decimal(row[13]) / (pieces[-1] if pieces else 12))
+    common = {"city": city, "observed": month_end(int(rows[0][0]), int(rows[0][1]))}
     return [
         price(
             "MX", "casual_meal", "Lunch at a fonda, taco or torta place",
@@ -602,7 +624,7 @@ def burgers(raw: Path) -> list[Row]:
 
 
 BUILDERS: tuple[Callable[[Path], list[Row]], ...] = (
-    united_kingdom, london, japan, canada, singapore, ukraine, mexico, czechia, switzerland, new_zealand,
+    united_kingdom, price_quotes, japan, canada, singapore, ukraine, mexico, czechia, switzerland, new_zealand,
     united_states, turkiye, burgers,
 )  # fmt: skip
 

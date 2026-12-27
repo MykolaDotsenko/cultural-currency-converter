@@ -51,7 +51,7 @@ Suggested order: T-01 → turn on [measurement](01_PRODUCT_SPEC.md#product-measu
 
 **Outcome:** the cities people really go to, not only one for each country.
 
-**Today:** 47 cities for 31 countries. Six countries have three cities or more. Kyoto, Osaka, Sapporo, Fukuoka and Hiroshima stand next to Tokyo, each with its own coffee, meal, groceries, fares, museum, taxi and photograph.
+**Today:** 61 cities for 31 countries. Eleven countries have three cities or more. Kyoto, Osaka, Sapporo, Fukuoka and Hiroshima stand next to Tokyo, each with its own coffee, meal, groceries, fares, museum, taxi and photograph.
 
 **Prices:** only sources that allow commercial reuse ([ADR-034](09_ADR_LOG.md)). The Japanese table prices about eighty cities one by one, so another Japanese city needs only fares, a museum, a taxi tariff and a photograph. Most other countries have only a price for the whole country, so a second city there differs only by what its own operator, museum, taxi office or regional statistics publish.
 
@@ -70,7 +70,24 @@ The gaps have their reasons in the data. Four transport offices (Venice, Nice, L
 
 **Prices added on 27 December 2026** to cities that were already there: a fare in Shanghai, Bangkok, Rome, Istanbul and Sydney, set by a public act or published as open data ([ADR-057](09_ADR_LOG.md)), and a bag of groceries for the United States and Turkey. 33 of 47 cities now have a fare, 17 have groceries. The same day brought tickets for nine museums (Madrid, Valencia, Singapore, Auckland, Toronto, Kyiv, Lviv, Odesa, Turku) and taxi tariffs for Rome, Prague and Turku. A second search the same day added hotel rooms in Barcelona, Valencia, Turku and Mexico City, a newer hotel figure for Madrid, and coffee and a main course seen in London itself. 13 of 47 cities now have a hotel price. The other hotel gaps name what was looked for.
 
-**Next:** Munich, Hamburg, Edinburgh, Manchester, Los Angeles, San Francisco, Antalya, Izmir, Chiang Mai, Phuket.
+**Third step, 27 December 2026:** Munich and Hamburg, Edinburgh and Manchester, Los Angeles and San Francisco, Izmir, Chiang Mai and Phuket, and five cities that were not on the first list: Seville, Nara, Rovaniemi, Bergen and Cancún. Their own prices:
+
+| City | Coffee, meal | Groceries | Ticket | Museum | Taxi | Hotel |
+|---|---|---|---|---|---|---|
+| Munich, Hamburg, Los Angeles, San Francisco | no | no | no | yes | yes | no |
+| Edinburgh | seen across Scotland | no | no | yes | no | no |
+| Manchester | seen across North West England | no | no | no | no | no |
+| Izmir | no | no | yes | no | yes | no |
+| Chiang Mai, Phuket | no | no | no | yes | no | no |
+| Seville | no | no | yes | yes | yes | yes |
+| Nara | yes | yes | no | no | yes | no |
+| Rovaniemi | no | no | no | yes | no | yes |
+| Bergen | no | no | no | yes | no | average of the region |
+| Cancún | meal only | yes | no | no | no | yes |
+
+With them 35 of 61 cities have a fare and 17 have a hotel price. Many fares are known but not taken: the operators of Munich, Hamburg, Los Angeles and San Francisco forbid reuse, and those of Bergen, Edinburgh and Manchester do not say that they allow it. Every gap has its reason in the data.
+
+**Next:** Antalya. It was looked at in the third step and left out, because no price of its own could be shown. Its museums are priced in euros while a guide shows prices in lira, the page with the fares gives no terms for reuse, and the council's document site did not answer. A city page never opens empty.
 
 **Build:** at least two more cities in each of the ten countries with the strongest demand (from the owner's page of numbers and Search Console, or the owner's list before that). Each city needs at least one price of its own, a reviewed photograph and a source per price. `report_city_coverage` is the check.
 

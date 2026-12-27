@@ -37,7 +37,7 @@ def test_every_city_has_each_price_or_a_reason(places):
     assert priced | explained == {
         (code, slug, str(kind)) for code, slug in cities for kind in CATEGORIES
     }
-    assert Counter(kind for *_, kind in priced) == {"museum": 45, "taxi": 33, "lodging": 13}
+    assert Counter(kind for *_, kind in priced) == {"museum": 55, "taxi": 40, "lodging": 17}
     assert len(explained) == len(gaps)
     assert all(len(gap.reason) > 20 for gap in gaps)
 
@@ -63,8 +63,16 @@ def test_rides_are_worked_out_and_estimates_have_no_small_change(places):
     assert _amounts("FR", "taxi", "nice") == (Decimal("17.00"), None)
     assert _amounts("FR", "taxi", "lyon") == (Decimal("13.10"), None)
     assert _amounts("PL", "taxi", "krakow") == (Decimal("29.00"), None)
-    assert _amounts("US", "taxi") == (Decimal("15.70"), None)
-    assert _amounts("DE", "taxi") == (Decimal("17.90"), None)
+    assert _amounts("ES", "taxi", "seville") == (Decimal("7.50"), None)
+    assert _amounts("US", "taxi", "new-york") == (Decimal("15.70"), None)
+    # A step of a tenth and of a fifth of a mile.
+    assert _amounts("US", "taxi", "los-angeles") == (Decimal("12.01"), None)
+    assert _amounts("US", "taxi", "san-francisco") == (Decimal("13.90"), None)
+    assert _amounts("DE", "taxi", "berlin") == (Decimal("17.90"), None)
+    assert _amounts("DE", "taxi", "munich") == (Decimal("19.30"), None)
+    assert _amounts("DE", "taxi", "hamburg") == (Decimal("18.00"), None)
+    assert _amounts("JP", "taxi", "nara") == (Decimal(2350), None)
+    assert _amounts("TR", "taxi", "izmir") == (Decimal(310), None)
     assert _amounts("FI", "taxi", "helsinki") == (Decimal("22.80"), None)
     # Turku always counts time beside distance.
     assert _amounts("FI", "taxi", "turku") == (Decimal("24.15"), None)
@@ -73,18 +81,22 @@ def test_rides_are_worked_out_and_estimates_have_no_small_change(places):
     assert _amounts("KR", "taxi") == (Decimal(7400), None)
     # From 100 up an estimate has no small change.
     assert _amounts("SE", "taxi") == (Decimal(233), None)
-    assert _amounts("US", "lodging") == (Decimal(334), None)
+    assert _amounts("US", "lodging", "new-york") == (Decimal(334), None)
     assert _amounts("ES", "lodging", "barcelona") == (Decimal(131), Decimal(223))
-    assert _amounts("ES", "lodging", "valencia") == (Decimal("87.66"), Decimal(138))
+    assert _amounts("ES", "lodging", "valencia") == (Decimal(88), Decimal(138))
     assert _amounts("FI", "lodging", "turku") == (Decimal(103), Decimal(131))
-    assert _amounts("MX", "lodging") == (Decimal(763), Decimal(2417))
+    assert _amounts("ES", "lodging", "seville") == (Decimal(87), Decimal(205))
+    assert _amounts("FI", "lodging", "rovaniemi") == (Decimal(97), Decimal(482))
+    assert _amounts("NO", "lodging", "bergen") == (Decimal(1181), Decimal(2145))
+    assert _amounts("MX", "lodging", "mexico-city") == (Decimal(763), Decimal(2417))
+    assert _amounts("MX", "lodging", "cancun") == (Decimal(1509), Decimal(4824))
 
 
 def test_loading_again_repairs_rows_and_the_report_explains_gaps(places):
     TypicalPrice.objects.filter(country__iso2="JP", category="museum").update(amount_low=1)
     TypicalPrice.objects.get(city_ref__slug="tokyo", category="taxi").delete()
 
-    assert load_visitor_prices() == (1, 90)
+    assert load_visitor_prices() == (1, 111)
     assert _amounts("JP", "museum", "tokyo") == (Decimal(1000), None)
 
     out = StringIO()

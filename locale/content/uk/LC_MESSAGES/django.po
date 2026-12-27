@@ -63,6 +63,17 @@ msgctxt "of a place"
 msgid "Barcelona"
 msgstr "Барселони"
 
+msgid "Bergen"
+msgstr "Берген"
+
+msgctxt "in a place"
+msgid "Bergen"
+msgstr "у Бергені"
+
+msgctxt "of a place"
+msgid "Bergen"
+msgstr "Бергена"
+
 msgid "Berlin"
 msgstr "Берлін"
 
@@ -96,6 +107,17 @@ msgctxt "of a place"
 msgid "Canada"
 msgstr "Канади"
 
+msgid "Cancún"
+msgstr "Канкун"
+
+msgctxt "in a place"
+msgid "Cancún"
+msgstr "у Канкуні"
+
+msgctxt "of a place"
+msgid "Cancún"
+msgstr "Канкуна"
+
 msgid "Cape Town"
 msgstr "Кейптаун"
 
@@ -106,6 +128,17 @@ msgstr "у Кейптауні"
 msgctxt "of a place"
 msgid "Cape Town"
 msgstr "Кейптауна"
+
+msgid "Chiang Mai"
+msgstr "Чіангмай"
+
+msgctxt "in a place"
+msgid "Chiang Mai"
+msgstr "у Чіангмаї"
+
+msgctxt "of a place"
+msgid "Chiang Mai"
+msgstr "Чіангмая"
 
 msgid "China"
 msgstr "Китай"
@@ -173,6 +206,17 @@ msgctxt "of a place"
 msgid "Dubai"
 msgstr "Дубая"
 
+msgid "Edinburgh"
+msgstr "Единбург"
+
+msgctxt "in a place"
+msgid "Edinburgh"
+msgstr "в Единбурзі"
+
+msgctxt "of a place"
+msgid "Edinburgh"
+msgstr "Единбурга"
+
 msgid "Finland"
 msgstr "Фінляндія"
 
@@ -227,6 +271,17 @@ msgstr "у Німеччині"
 msgctxt "of a place"
 msgid "Germany"
 msgstr "Німеччини"
+
+msgid "Hamburg"
+msgstr "Гамбург"
+
+msgctxt "in a place"
+msgid "Hamburg"
+msgstr "у Гамбурзі"
+
+msgctxt "of a place"
+msgid "Hamburg"
+msgstr "Гамбурга"
 
 msgid "Helsinki"
 msgstr "Гельсінкі"
@@ -293,6 +348,17 @@ msgstr "в Італії"
 msgctxt "of a place"
 msgid "Italy"
 msgstr "Італії"
+
+msgid "Izmir"
+msgstr "Ізмір"
+
+msgctxt "in a place"
+msgid "Izmir"
+msgstr "в Ізмірі"
+
+msgctxt "of a place"
+msgid "Izmir"
+msgstr "Ізміра"
 
 msgid "Jakarta"
 msgstr "Джакарта"
@@ -371,6 +437,17 @@ msgctxt "of a place"
 msgid "London"
 msgstr "Лондона"
 
+msgid "Los Angeles"
+msgstr "Лос-Анджелес"
+
+msgctxt "in a place"
+msgid "Los Angeles"
+msgstr "у Лос-Анджелесі"
+
+msgctxt "of a place"
+msgid "Los Angeles"
+msgstr "Лос-Анджелеса"
+
 msgid "Lviv"
 msgstr "Львів"
 
@@ -404,6 +481,17 @@ msgctxt "of a place"
 msgid "Madrid"
 msgstr "Мадрида"
 
+msgid "Manchester"
+msgstr "Манчестер"
+
+msgctxt "in a place"
+msgid "Manchester"
+msgstr "у Манчестері"
+
+msgctxt "of a place"
+msgid "Manchester"
+msgstr "Манчестера"
+
 msgid "Mexico"
 msgstr "Мексика"
 
@@ -436,6 +524,28 @@ msgstr "у Мілані"
 msgctxt "of a place"
 msgid "Milan"
 msgstr "Мілана"
+
+msgid "Munich"
+msgstr "Мюнхен"
+
+msgctxt "in a place"
+msgid "Munich"
+msgstr "у Мюнхені"
+
+msgctxt "of a place"
+msgid "Munich"
+msgstr "Мюнхена"
+
+msgid "Nara"
+msgstr "Нара"
+
+msgctxt "in a place"
+msgid "Nara"
+msgstr "у Нарі"
+
+msgctxt "of a place"
+msgid "Nara"
+msgstr "Нари"
 
 msgid "Netherlands"
 msgstr "Нідерланди"
@@ -536,6 +646,17 @@ msgctxt "of a place"
 msgid "Paris"
 msgstr "Парижа"
 
+msgid "Phuket"
+msgstr "Пхукет"
+
+msgctxt "in a place"
+msgid "Phuket"
+msgstr "на Пхукеті"
+
+msgctxt "of a place"
+msgid "Phuket"
+msgstr "Пхукета"
+
 msgid "Poland"
 msgstr "Польща"
 
@@ -580,6 +701,28 @@ msgctxt "of a place"
 msgid "Rome"
 msgstr "Рима"
 
+msgid "Rovaniemi"
+msgstr "Рованіємі"
+
+msgctxt "in a place"
+msgid "Rovaniemi"
+msgstr "у Рованіємі"
+
+msgctxt "of a place"
+msgid "Rovaniemi"
+msgstr "Рованіємі"
+
+msgid "San Francisco"
+msgstr "Сан-Франциско"
+
+msgctxt "in a place"
+msgid "San Francisco"
+msgstr "у Сан-Франциско"
+
+msgctxt "of a place"
+msgid "San Francisco"
+msgstr "Сан-Франциско"
+
 msgid "Sapporo"
 msgstr "Саппоро"
 
@@ -601,6 +744,17 @@ msgstr "у Сеулі"
 msgctxt "of a place"
 msgid "Seoul"
 msgstr "Сеула"
+
+msgid "Seville"
+msgstr "Севілья"
+
+msgctxt "in a place"
+msgid "Seville"
+msgstr "у Севільї"
+
+msgctxt "of a place"
+msgid "Seville"
+msgstr "Севільї"
 
 msgid "Shanghai"
 msgstr "Шанхай"
@@ -942,9 +1096,6 @@ msgstr "Белфаст"
 msgid "Belgium"
 msgstr "Бельгія"
 
-msgid "Bergen"
-msgstr "Берген"
-
 msgid "Bern"
 msgstr "Берн"
 
@@ -1029,9 +1180,6 @@ msgstr "Канарські острови"
 msgid "Canberra"
 msgstr "Канберра"
 
-msgid "Cancún"
-msgstr "Канкун"
-
 msgid "Cannes"
 msgstr "Канни"
 
@@ -1052,9 +1200,6 @@ msgstr "Ченнаї"
 
 msgid "Chernivtsi"
 msgstr "Чернівці"
-
-msgid "Chiang Mai"
-msgstr "Чіангмай"
 
 msgid "Chicago"
 msgstr "Чикаго"
@@ -1131,9 +1276,6 @@ msgstr "Дурбан"
 msgid "Dusseldorf"
 msgstr "Дюссельдорф"
 
-msgid "Edinburgh"
-msgstr "Единбург"
-
 msgid "Egypt"
 msgstr "Єгипет"
 
@@ -1206,9 +1348,6 @@ msgstr "Хаконе"
 msgid "Halifax"
 msgstr "Галіфакс"
 
-msgid "Hamburg"
-msgstr "Гамбург"
-
 msgid "Hangzhou"
 msgstr "Ханчжоу"
 
@@ -1262,9 +1401,6 @@ msgstr "Ізраїль"
 
 msgid "Ivano-Frankivsk"
 msgstr "Івано-Франківськ"
-
-msgid "Izmir"
-msgstr "Ізмір"
 
 msgid "Jaipur"
 msgstr "Джайпур"
@@ -1362,9 +1498,6 @@ msgstr "Лофотенські острови"
 msgid "Lombok"
 msgstr "Ломбок"
 
-msgid "Los Angeles"
-msgstr "Лос-Анджелес"
-
 msgid "Lublin"
 msgstr "Люблін"
 
@@ -1394,9 +1527,6 @@ msgstr "Мальме"
 
 msgid "Malta"
 msgstr "Мальта"
-
-msgid "Manchester"
-msgstr "Манчестер"
 
 msgid "Marbella"
 msgstr "Марбелья"
@@ -1437,9 +1567,6 @@ msgstr "Марокко"
 msgid "Mumbai"
 msgstr "Мумбаї"
 
-msgid "Munich"
-msgstr "Мюнхен"
-
 msgid "Málaga"
 msgstr "Малага"
 
@@ -1451,9 +1578,6 @@ msgstr "Нант"
 
 msgid "Naples"
 msgstr "Неаполь"
-
-msgid "Nara"
-msgstr "Нара"
 
 msgid "Nashville"
 msgstr "Нашвілл"
@@ -1536,9 +1660,6 @@ msgstr "Філадельфія"
 msgid "Philippines"
 msgstr "Філіппіни"
 
-msgid "Phuket"
-msgstr "Пхукет"
-
 msgid "Pisa"
 msgstr "Піза"
 
@@ -1596,17 +1717,11 @@ msgstr "Роторуа"
 msgid "Rotterdam"
 msgstr "Роттердам"
 
-msgid "Rovaniemi"
-msgstr "Рованіємі"
-
 msgid "Salvador"
 msgstr "Салвадор"
 
 msgid "San Diego"
 msgstr "Сан-Дієго"
-
-msgid "San Francisco"
-msgstr "Сан-Франциско"
 
 msgid "San Sebastian"
 msgstr "Сан-Себастьян"
@@ -1628,9 +1743,6 @@ msgstr "Сенегал"
 
 msgid "Serbia"
 msgstr "Сербія"
-
-msgid "Seville"
-msgstr "Севілья"
 
 msgid "Sharjah"
 msgstr "Шарджа"
@@ -2667,6 +2779,9 @@ msgstr "Обід у їдальні-фонді, закладі з тако або
 msgid "One order with a drink; half of 44 places are in this range"
 msgstr "Одне замовлення з напоєм; у половини з 44 закладів ціна в цих межах"
 
+msgid "One order with a drink; half of 8 places are in this range"
+msgstr "Одне замовлення з напоєм; у половини з 8 закладів ціна в цих межах"
+
 msgid "Main course in a pub or restaurant"
 msgstr "Основна страва в пабі або ресторані"
 
@@ -2675,6 +2790,12 @@ msgstr "Середня ціна основної страви, без напою
 
 msgid "Without a drink; half of 83 prices seen in London are in this range"
 msgstr "Без напою; половина з 83 цін, записаних у Лондоні, у цих межах"
+
+msgid "Without a drink; half of 53 prices seen across Scotland are in this range"
+msgstr "Без напою; половина з 53 цін, записаних по всій Шотландії, у цих межах"
+
+msgid "Without a drink; half of 69 prices seen across North West England are in this range"
+msgstr "Без напою; половина з 69 цін, записаних по всій Північно-Західній Англії, у цих межах"
 
 msgid "Meal at a food stall"
 msgstr "Обід у ятці з їжею"
@@ -2702,6 +2823,9 @@ msgstr "Середні ціни двох страв у Фукуоці"
 
 msgid "Average prices of the two dishes in Hiroshima"
 msgstr "Середні ціни двох страв у Хіросімі"
+
+msgid "Average prices of the two dishes in Nara"
+msgstr "Середні ціни двох страв у Нарі"
 
 msgid "Takeaway lunch"
 msgstr "Обід із собою"
@@ -2736,6 +2860,9 @@ msgstr "Середня ціна однієї чашки у Фукуоці"
 msgid "Average price of one cup in Hiroshima"
 msgstr "Середня ціна однієї чашки в Хіросімі"
 
+msgid "Average price of one cup in Nara"
+msgstr "Середня ціна однієї чашки в Нарі"
+
 msgid "Coffee, takeaway or in a café"
 msgstr "Кава із собою або в кав’ярні"
 
@@ -2744,6 +2871,12 @@ msgstr "Середня ціна гарячого напою із собою та
 
 msgid "Half of 68 prices seen in London are in this range"
 msgstr "Половина з 68 цін, записаних у Лондоні, у цих межах"
+
+msgid "Half of 45 prices seen across Scotland are in this range"
+msgstr "Половина з 45 цін, записаних по всій Шотландії, у цих межах"
+
+msgid "Half of 65 prices seen across North West England are in this range"
+msgstr "Половина з 65 цін, записаних по всій Північно-Західній Англії, у цих межах"
 
 msgid "Cup of coffee"
 msgstr "Чашка кави"
@@ -2808,11 +2941,32 @@ msgstr "Середні ціни за місяць: найнижча в жовт�
 msgid "Double room, November 2026; half of 60 hotels are in this range"
 msgstr "Двомісний номер, листопад 2026 року; у половини з 60 готелів ціна в цих межах"
 
+msgid "Before VAT, without breakfast: lowest in August 2026, highest in April 2026"
+msgstr "Без ПДВ і сніданку: найнижча в серпні 2026 року, найвища у квітні 2026 року"
+
+msgid "Monthly averages: lowest in July 2026, highest in December 2025"
+msgstr "Середні ціни за місяць: найнижча в липні 2026 року, найвища в грудні 2025 року"
+
+msgid "Bergen region: lowest in January 2026, highest in August 2026"
+msgstr "Регіон Бергена: найнижча в січні 2026 року, найвища в серпні 2026 року"
+
+msgid "Double room, November 2026; half of 12 hotels are in this range"
+msgstr "Двомісний номер, листопад 2026 року; у половини з 12 готелів ціна в цих межах"
+
 msgid "Aga Khan Museum"
 msgstr "Музей Ага-хана"
 
 msgid "Adult ticket"
 msgstr "Квиток для дорослих"
+
+msgid "Alte Pinakothek"
+msgstr "Стара пінакотека"
+
+msgid "Adult ticket; 4 on Sundays. The price changes to 9 on 6 April 2027"
+msgstr "Дорослий квиток; у неділю 4. З 6 квітня 2027 року коштуватиме 9"
+
+msgid "Arktikum"
+msgstr "Музей «Арктикум»"
 
 msgid "Ateneum Art Museum"
 msgstr "Художній музей «Атенеум»"
@@ -2822,6 +2976,12 @@ msgstr "Квиток для дорослих: онлайн дешевше, на 
 
 msgid "Castel Sant'Angelo"
 msgstr "Замок Святого Ангела"
+
+msgid "Chiang Mai National Museum"
+msgstr "Національний музей Чіангмая"
+
+msgid "Ticket for visitors from abroad; citizens of Thailand pay 20"
+msgstr "Квиток для відвідувачів з-за кордону; громадяни Таїланду платять 20"
 
 msgid "Churchill War Rooms"
 msgstr "Музей «Воєнні кімнати Черчилля»"
@@ -2834,6 +2994,12 @@ msgstr "Палац дожів"
 
 msgid "Adult ticket with the museums of St Mark's Square: 30 online a month ahead, otherwise 35"
 msgstr "Дорослий квиток разом із музеями площі Святого Марка: 30 онлайн за місяць наперед, інакше 35"
+
+msgid "Edinburgh Castle"
+msgstr "Единбурзький замок"
+
+msgid "Adult ticket: lower online in advance, higher at the gate"
+msgstr "Дорослий квиток: дешевше онлайн заздалегідь, дорожче біля входу"
 
 msgid "Etihad Museum"
 msgstr "Музей «Етіхад»"
@@ -2849,6 +3015,9 @@ msgstr "Міський музей Фукуоки"
 
 msgid "Adult ticket for the main collection. Special exhibitions cost more"
 msgstr "Дорослий квиток на основну колекцію. Спеціальні виставки дорожчі"
+
+msgid "Hamburger Kunsthalle"
+msgstr "Гамбурзький Кунстгалле"
 
 msgid "Hiroshima Peace Memorial Museum"
 msgstr "Меморіальний музей миру в Хіросімі"
@@ -2871,6 +3040,9 @@ msgstr "Дім-музей Джима Томпсона"
 msgid "Adult ticket with a guide"
 msgstr "Квиток для дорослих з екскурсоводом"
 
+msgid "Kode art museums"
+msgstr "Художні музеї Kode"
+
 msgid "Korniakt House, Royal Halls"
 msgstr "Кам’яниця Корнякта, Королівські зали"
 
@@ -2882,6 +3054,12 @@ msgstr "Квиток для дорослих на огляд колекції"
 
 msgid "Kyoto National Museum"
 msgstr "Національний музей Кіото"
+
+msgid "Los Angeles County Museum of Art"
+msgstr "Музей мистецтв округу Лос-Анджелес"
+
+msgid "Adult ticket; 25 for people who live in the county"
+msgstr "Дорослий квиток; для мешканців округу 25"
 
 msgid "Louvre Museum"
 msgstr "Лувр"
@@ -2985,6 +3163,12 @@ msgstr "Рейксмузеум, Амстердам"
 msgid "Adult ticket from 1 January 2027; 25 until then"
 msgstr "Квиток для дорослих з 1 січня 2027 року; до того — 25"
 
+msgid "Royal Alcázar of Seville"
+msgstr "Королівський Алькасар Севільї"
+
+msgid "San Francisco Museum of Modern Art"
+msgstr "Музей сучасного мистецтва Сан-Франциско"
+
 msgid "Shanghai Natural History Museum"
 msgstr "Шанхайський музей природознавства"
 
@@ -2999,6 +3183,9 @@ msgstr "Художній музей Сан-Паулу"
 
 msgid "Adult ticket; free on Tuesdays"
 msgstr "Квиток для дорослих; у вівторок безкоштовно"
+
+msgid "Thalang National Museum"
+msgstr "Національний музей Таланг"
 
 msgid "Thyssen-Bornemisza Museum"
 msgstr "Музей Тіссен-Борнеміса"
@@ -3090,6 +3277,9 @@ msgstr "Удень у будній день, близько 10 хвилин, б�
 msgid "Weekday daytime, about 10 minutes. Price list of Turun Taksi"
 msgstr "Удень у будній день, близько 10 хвилин. Прайс-лист Turun Taksi"
 
+msgid "Weekday daytime, about 10 minutes, without waiting in traffic. A higher tariff is announced for February 2027"
+msgstr "Удень у будній день, близько 10 хвилин, без стояння в заторах. На лютий 2027 року оголошено вищий тариф"
+
 msgid "Adult MRT/LRT card fare"
 msgstr "Проїзд у MRT/LRT за карткою для дорослих"
 
@@ -3137,6 +3327,9 @@ msgstr "Дорослий, одна ціна на всю мережу"
 
 msgid "Istanbul bus, metro or tram ride"
 msgstr "Поїздка автобусом, метро чи трамваєм у Стамбулі"
+
+msgid "Izmir bus, metro, tram or ferry ride"
+msgstr "Поїздка автобусом, метро, трамваєм або поромом в Ізмірі"
 
 msgid "Kraków 60-minute ticket"
 msgstr "60-хвилинний квиток у Кракові"
@@ -3197,6 +3390,12 @@ msgstr "Квиток SL на одну поїздку для дорослих"
 
 msgid "Sapporo Subway ticket"
 msgstr "Квиток на метро Саппоро"
+
+msgid "Seville bus ticket"
+msgstr "Квиток на автобус у Севільї"
+
+msgid "One journey on a city bus"
+msgstr "Одна поїздка міським автобусом"
 
 msgid "Shanghai Metro shortest ride"
 msgstr "Найкоротша поїздка в метро Шанхая"
@@ -4083,6 +4282,9 @@ msgstr "День усіх святих, День національної єдн
 msgid "All Souls' Day"
 msgstr "День поминання всіх померлих"
 
+msgid "Andalusia Day"
+msgstr "День Андалусії"
+
 msgid "Anzac Day"
 msgstr "День АНЗАК"
 
@@ -4136,6 +4338,9 @@ msgstr "День Канади"
 
 msgid "Carnival"
 msgstr "Карнавал"
+
+msgid "Cesar Chavez Day"
+msgstr "День Сесара Чавеса"
 
 msgid "Chakri Memorial Day"
 msgstr "День пам’яті династії Чакрі"
@@ -4193,6 +4398,9 @@ msgstr "Свято Тіла і Крові Христових"
 
 msgid "Culture Day"
 msgstr "День культури"
+
+msgid "Day After Thanksgiving"
+msgstr "День після Дня подяки"
 
 msgid "Day after New Year's Day"
 msgstr "День після Нового року"
@@ -4452,6 +4660,9 @@ msgstr "Національний день дітей"
 msgid "National Day"
 msgstr "Національний день"
 
+msgid "National Day of Catalonia"
+msgstr "Національний день Каталонії"
+
 msgid "National Day of Zumbi and Black Awareness"
 msgstr "Національний день Зумбі та чорної самосвідомості"
 
@@ -4479,6 +4690,9 @@ msgstr "День національної єдності"
 msgid "National Women's Day"
 msgstr "Національний день жінок"
 
+msgid "New Year Holiday"
+msgstr "Новорічний вихідний"
+
 msgid "New Year's Day"
 msgstr "Новий рік"
 
@@ -4487,6 +4701,9 @@ msgstr "Переддень Нового року"
 
 msgid "Our Lady of Aparecida"
 msgstr "День Богоматері Апаресідської"
+
+msgid "Our Lady of Health"
+msgstr "День Богоматері Цілительки"
 
 msgid "Pancasila Day"
 msgstr "День Панчасіли"
@@ -4503,6 +4720,9 @@ msgstr "День народження Пророка"
 msgid "Ram Navami"
 msgstr "Рама Навамі"
 
+msgid "Reformation Day"
+msgstr "День Реформації"
+
 msgid "Republic Day"
 msgstr "День Республіки"
 
@@ -4518,11 +4738,20 @@ msgstr "День відновлення незалежності"
 msgid "Revolution Day"
 msgstr "День революції"
 
+msgid "Saint Ambrose's Day"
+msgstr "День святого Амвросія"
+
+msgid "Saint Andrew's Day"
+msgstr "День святого Андрія"
+
 msgid "Saint Anthony's Day"
 msgstr "День святого Антонія"
 
 msgid "Saint Francis of Assisi, Patron Saint of Italy"
 msgstr "День святого Франциска Ассізького, покровителя Італії"
+
+msgid "Saint John the Baptist"
+msgstr "День святого Івана Хрестителя"
 
 msgid "Saint Joseph's Day"
 msgstr "День святого Йосипа"
@@ -4535,6 +4764,9 @@ msgstr "День святих Кирила і Мефодія"
 
 msgid "Saints Peter and Paul's Day"
 msgstr "День святих Петра і Павла"
+
+msgid "Scotland's participation in the FIFA World Cup final"
+msgstr "Вихідний на честь участі Шотландії у Чемпіонаті світу з футболу"
 
 msgid "Second Day of Christmas"
 msgstr "Другий день Різдва"
@@ -4557,6 +4789,9 @@ msgstr "День державності"
 msgid "Struggle for Freedom and Democracy Day and International Students' Day"
 msgstr "День боротьби за свободу і демократію та Міжнародний день студентів"
 
+msgid "Summer Bank Holiday"
+msgstr "Літній банківський вихідний"
+
 msgid "Thanksgiving Day"
 msgstr "День подяки"
 
@@ -4565,6 +4800,9 @@ msgstr "День Тірадентеса"
 
 msgid "Tomb-Sweeping Day"
 msgstr "Цінмін, День поминання предків"
+
+msgid "Valencian Community Day"
+msgstr "День Валенсійської спільноти"
 
 msgid "Vernal Equinox Day"
 msgstr "День весняного рівнодення"
@@ -4932,6 +5170,12 @@ msgstr "Карельські пиріжки"
 msgid "A pile of oval rye pasties with golden rice filling"
 msgstr "Гірка овальних житніх пиріжків із золотистою рисовою начинкою"
 
+msgid "Northern lights above Arktikum, Rovaniemi"
+msgstr "Північне сяйво над «Арктикумом», Рованіємі"
+
+msgid "Green northern lights over the long glass roof of the museum at night"
+msgstr "Зелене північне сяйво вночі над довгим скляним дахом музею"
+
 msgid "urban precision + layered calm"
 msgstr "міська точність + багатошаровий спокій"
 
@@ -4988,6 +5232,12 @@ msgstr "Брама замку Хіросіми"
 
 msgid "A white-walled gate and tower on stone foundations reflected in a moat, with city blocks behind"
 msgstr "Брама й вежа з білими стінами на кам’яній основі відбиваються в рові, позаду міські будинки"
+
+msgid "A stand with deer crackers in Nara"
+msgstr "Лоток із печивом для оленів у Нарі"
+
+msgid "A young deer waiting beside a stall under a red, white and green parasol"
+msgstr "Молодий олень чекає біля лотка під червоно-біло-зеленою парасолькою"
 
 msgid "understated elegance + cultured restraint"
 msgstr "стримана елегантність + культурна витонченість"
@@ -5067,6 +5317,18 @@ msgstr "Дайнер у Нью-Йорку"
 msgid "The red neon front of a diner in New York at night"
 msgstr "Червоний неоновий фасад дайнера в Нью-Йорку вночі"
 
+msgid "Griffith Observatory, Los Angeles"
+msgstr "Обсерваторія Гріффіта, Лос-Анджелес"
+
+msgid "The dark dome and white walls of the observatory high above the city"
+msgstr "Темний купол і білі стіни обсерваторії високо над містом"
+
+msgid "The Golden Gate Bridge in fog, San Francisco"
+msgstr "Міст «Золоті Ворота» в тумані, Сан-Франциско"
+
+msgid "A red bridge tower rising from a sea of fog under a pink evening sky"
+msgstr "Червона опора моста здіймається з туману під рожевим вечірнім небом"
+
 msgid "moody polish + classic-modern restraint"
 msgstr "похмурий лиск + стриманість сучасної класики"
 
@@ -5100,6 +5362,18 @@ msgstr "Ринок Боро, Лондон"
 msgid "Lit fruit and food stalls under the green iron roof of Borough Market"
 msgstr "Освітлені прилавки з фруктами та їжею під зеленим залізним дахом ринку Боро"
 
+msgid "Victoria Street, Edinburgh"
+msgstr "Вулиця Вікторії, Единбург"
+
+msgid "A curved cobbled street with orange, blue and pink shop fronts below stone houses"
+msgstr "Вигнута брукована вулиця з помаранчевими, синіми й рожевими крамницями під кам’яними будинками"
+
+msgid "The canal at Castlefield, Manchester"
+msgstr "Канал у Каслфілді, Манчестер"
+
+msgid "Yellow willows mirrored in a canal with a glass tower and a narrowboat"
+msgstr "Жовті верби відбиваються в каналі, поруч скляна вежа й вузький човен"
+
 msgid "disciplined clarity + material honesty"
 msgstr "дисциплінована ясність + чесність матеріалів"
 
@@ -5132,6 +5406,18 @@ msgstr "Карівурст по-берлінськи"
 
 msgid "Sliced sausage in red sauce in a paper tray with a wooden fork"
 msgstr "Нарізана ковбаска в червоному соусі на паперовій тарілці з дерев’яною виделкою"
+
+msgid "The New Town Hall, Munich"
+msgstr "Нова ратуша, Мюнхен"
+
+msgid "The tall spire and long carved front of the town hall above a crowded square"
+msgstr "Високий шпиль і довгий різьблений фасад ратуші над людною площею"
+
+msgid "The harbour and the Elbphilharmonie, Hamburg"
+msgstr "Порт і Ельбфілармонія, Гамбург"
+
+msgid "A white and red ship moored in front of a glass concert hall with a wave-shaped roof"
+msgstr "Біло-червоний корабель біля скляної концертної зали з хвилястим дахом"
 
 msgid "warm sophistication + relaxed confidence"
 msgstr "тепла вишуканість + невимушена впевненість"
@@ -5382,6 +5668,12 @@ msgstr "Коричневий сир і сирорізка"
 msgid "A block of brown cheese with a silver cheese slicer resting on top"
 msgstr "Брусок коричневого сиру, на якому лежить срібляста сирорізка"
 
+msgid "The wooden houses of Bryggen, Bergen"
+msgstr "Дерев’яні будинки Брюггена, Берген"
+
+msgid "A row of dark red, orange and white wooden houses with pointed gables"
+msgstr "Ряд темно-червоних, помаранчевих і білих дерев’яних будинків із гострими фронтонами"
+
 msgid "human design culture + warm functionality"
 msgstr "культура людяного дизайну + тепла функціональність"
 
@@ -5513,6 +5805,12 @@ msgstr "Прянощі та чай у Стамбулі"
 
 msgid "Heaps of spices and dried flowers with yellow price tags at a market stall"
 msgstr "Гірки прянощів і сушених квітів із жовтими цінниками на ринковому прилавку"
+
+msgid "The Clock Tower on Konak Square, Izmir"
+msgstr "Годинникова вежа на площі Конак, Ізмір"
+
+msgid "A carved stone clock tower between palms on a square with pigeons"
+msgstr "Різьблена кам’яна вежа з годинником серед пальм на площі з голубами"
 
 msgid "open modernity + calm cosmopolitan polish"
 msgstr "відкрита сучасність + спокійний космополітичний лиск"
@@ -5706,6 +6004,18 @@ msgstr "Обід із човна, Дамноен-Садуак"
 msgid "Two cooks in straw hats grilling food on a boat at a floating market"
 msgstr "Двоє кухарів у солом’яних капелюхах смажать їжу на грилі в човні на плавучому ринку"
 
+msgid "Wat Phra That Doi Suthep, Chiang Mai"
+msgstr "Храм Дой-Сутхеп, Чіангмай"
+
+msgid "A golden bell-shaped tower among temple roofs with orange tiles"
+msgstr "Золота дзвоноподібна ступа серед храмових дахів з помаранчевої черепиці"
+
+msgid "Soi Rommanee in the old town, Phuket"
+msgstr "Вулиця Романі у старому місті, Пхукет"
+
+msgid "A narrow street of pink and yellow houses with white columns and red lanterns"
+msgstr "Вузька вулиця рожевих і жовтих будинків з білими колонами й червоними ліхтарями"
+
 msgid "restrained cosmopolitan luxury + architectural calm"
 msgstr "стримана космополітична розкіш + архітектурний спокій"
 
@@ -5870,6 +6180,12 @@ msgstr "Міст Мескала, Герреро"
 
 msgid "A tall cable-stayed road bridge crossing a deep green valley"
 msgstr "Високий вантовий автомобільний міст перетинає глибоку зелену долину"
+
+msgid "A beach in Cancún"
+msgstr "Пляж у Канкуні"
+
+msgid "A pair of sandals on pale sand in front of a turquoise sea"
+msgstr "Пара сандалів на світлому піску перед бірюзовим морем"
 
 msgid "urban vitality + composed density"
 msgstr "міська жвавість + зібрана щільність"
@@ -6767,9 +7083,6 @@ msgstr "Три ряди арок Пон-дю-Гар над річкою"
 
 msgid "The Romans built this bridge to carry water to Nîmes. It is almost 50 metres high and stands on three rows of arches."
 msgstr "Римляни збудували цей міст, щоб подавати воду до Німа. Він майже 50 метрів заввишки й має три яруси арок."
-
-msgid "Edinburgh Castle"
-msgstr "Единбурзький замок"
 
 msgid "Edinburgh Castle on its rock above dark trees"
 msgstr "Единбурзький замок на скелі над темними деревами"

@@ -88,8 +88,11 @@ KNOWN_AS = {
     "Universal Fraternization Day": "New Year's Day",
     "Independent Czech State Restoration Day": "New Year's Day",
 }
-# Observances that the law calls public holidays although nothing closes.
-OPEN_AS_USUAL = {"Susan B. Anthony Day"}
+# Observances that the law calls public holidays although nothing closes. In California people may
+# take Diwali off, but offices stay open. In India the same day is a holiday for everyone.
+OPEN_AS_USUAL = {"US": {"Susan B. Anthony Day", "Diwali"}}
+# In Bavaria a town with a Catholic majority also rests on Assumption Day, and Munich is one.
+REGION_CATEGORIES = {"DE-BY": ("public", "catholic")}
 
 _NAMELESS = re.compile(r"^(Day off \(substituted from [^)]*\)|Substitute Holiday)$")
 _ESTIMATED = re.compile(r"\s*\((?:[^)]*, )?estimated\)$")
@@ -133,10 +136,11 @@ def _calendar(code: str, years: list[int], region: str = "") -> dict[date, tuple
         subdiv=region.partition("-")[2] or None,
         years=years,
         language=LOCAL_ENGLISH.get(code, "en_US"),
+        categories=REGION_CATEGORIES.get(region),
     )
     days: dict[date, tuple[str, str]] = {}
     for day in sorted(source):
-        if day.year not in years or source[day] in OPEN_AS_USUAL:
+        if day.year not in years or source[day] in OPEN_AS_USUAL.get(code, ()):
             continue
         names = source[day].split("; ")
         if all(_NAMELESS.match(name) for name in names):
@@ -180,12 +184,15 @@ def build(years: list[int], retrieved: str) -> dict[str, object]:
         rows: list[list[object]] = [
             [day.isoformat(), name, mark, []] for day, (name, mark) in national.items()
         ]
+        # One row for a day that several regions share, so that a country page names it once.
+        shared: dict[tuple[date, str, str], list[str]] = {}
         for region in sorted({r for (country, _), r in regions.items() if country == code}):
-            rows += [
-                [day.isoformat(), name, mark, [region]]
-                for day, (name, mark) in _calendar(code, years, region).items()
-                if day not in national
-            ]
+            for day, (name, mark) in _calendar(code, years, region).items():
+                if day not in national:
+                    shared.setdefault((day, name, mark), []).append(region)
+        rows += [
+            [day.isoformat(), name, mark, where] for (day, name, mark), where in shared.items()
+        ]
         for year in years:
             count = sum(str(row[0]).startswith(str(year)) for row in rows)
             if not 4 <= count <= 40:

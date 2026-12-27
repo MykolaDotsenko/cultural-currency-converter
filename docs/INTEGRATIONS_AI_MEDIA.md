@@ -77,12 +77,12 @@ These indicators are broad statistical context only. They must not replace revie
 
 ## Museum, taxi and hotel prices
 
-`apps/culture/data/visitor_prices.json` holds 91 prices read from official pages in December 2026 and 50 named gaps, together one entry for each of the 47 cities and three kinds. A taxi row may carry `ride_amount` when the tariff office publishes the price of an example ride itself, as Lombardy does for Milan. Nothing is fetched at run time. `load_visitor_prices` works out the taxi fares from the tariffs, checks every row by the same rules as other prices and never replaces a row that an editor changed.
+`apps/culture/data/visitor_prices.json` holds 112 prices read from official pages in December 2026 and 71 named gaps, together one entry for each of the 61 cities and three kinds. A taxi row may carry `ride_amount` when the tariff office publishes the price of an example ride itself, as Lombardy does for Milan. Nothing is fetched at run time. `load_visitor_prices` works out the taxi fares from the tariffs, checks every row by the same rules as other prices and never replaces a row that an editor changed.
 
 - A page of a city, a ministry, a statistics office or the museum itself makes an "official figure". The price list of one taxi company is a "checked fact" and names the company.
 - A site that refuses automated reading is not worked around. Its city stays a gap with the reason, and `report_city_coverage` prints it.
-- Hotel figures are averages of a statistics office and state their month or season. Most offices publish only the number of nights, not the price, so 34 of the 47 cities have a gap. Booking sites are not a source.
-- Two rooms are not always priced alike. Spain gives the average before VAT and without breakfast, and Mexico City is the middle half of 60 listed hotels. The line under each price says so.
+- Hotel figures are averages of a statistics office and state their month or season. Most offices publish only the number of nights, not the price, so 44 of the 61 cities have a gap. Booking sites are not a source.
+- Two rooms are not always priced alike. Spain gives the average before VAT and without breakfast, and Mexico City is the middle half of 60 listed hotels, Cancún of 12. The line under each price says so.
 
 ## Public holiday context
 
@@ -92,7 +92,7 @@ Ukraine is left out on purpose. Under martial law its holidays are ordinary work
 
 `sync_public_holidays` checks the whole file before it writes, makes the stored rows match it and leaves rows that an editor added from another source. It then fails with the names of countries that have no list for this year or, from October, for the next one.
 
-- **Regions:** `apps/culture/holiday_regions.py` names the region of a city. Easter Monday is therefore listed for London and not for the United Kingdom as a whole.
+- **Regions:** `apps/culture/holiday_regions.py` names the region of a city. Easter Monday is therefore listed for London and not for the United Kingdom as a whole. Edinburgh has 2 January and Saint Andrew's Day instead. A new city in Australia, Brazil, Canada, Germany, Italy, New Zealand, Portugal, Spain, Switzerland, the United Kingdom or the United States needs its region here and a new run of the script. A saint's day that only one town keeps is listed for Rome, Milan, Venice and Lisbon, not for the others.
 - **Periods:** the days of one holiday are shown together, such as 6–12 Feb, also when a weekend lies between them.
 - **Marks:** a date that depends on the moon "may move by a day or two"; a day off in place of a weekend says so; days such as Carnival or Midsummer Eve are "not a public holiday, but many places close".
 

@@ -33,6 +33,10 @@
    "url": "https://www.inegi.org.mx/app/preciospromedio/?bs=18A",
    "sha256": "4ef51f0e12b99de44fcc69fe8f23b0fdf7f1054bbcc381da67079368470d7614"
   },
+  "mx_cancun.csv": {
+   "url": "https://www.inegi.org.mx/app/preciospromedio/?bs=18A",
+   "sha256": "bb7eeb800f85ad41d250cb059a4509d1e1b9e5d4d5cdfad9ddcf7c8e94a41038"
+  },
   "cz.csv": {
    "url": "https://data.csu.gov.cz/api/dotaz/v1/data/vybery/CEN0101NT01?format=CSV",
    "sha256": "258f9eaa5359b5f4bb7d54b7756e3d37801c5e7516c3dbce72499049cf04c567"
@@ -142,6 +146,58 @@
    "amount_high": "19.23"
   },
   {
+   "country": "GB",
+   "city": "edinburgh",
+   "category": "coffee",
+   "label": "Coffee, takeaway or in a café",
+   "detail": "Half of 45 prices seen across Scotland are in this range",
+   "amount_low": "2.25",
+   "observed_at": "2026-11-30",
+   "source_name": "Office for National Statistics, price quotes",
+   "source_url": "https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/consumerpriceindicescpiandretailpricesindexrpiitemindicesandpricequotes",
+   "licence": "Open Government Licence v3.0; the middle half is worked out here",
+   "amount_high": "3.75"
+  },
+  {
+   "country": "GB",
+   "city": "edinburgh",
+   "category": "casual_meal",
+   "label": "Main course in a pub or restaurant",
+   "detail": "Without a drink; half of 53 prices seen across Scotland are in this range",
+   "amount_low": "12.45",
+   "observed_at": "2026-11-30",
+   "source_name": "Office for National Statistics, price quotes",
+   "source_url": "https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/consumerpriceindicescpiandretailpricesindexrpiitemindicesandpricequotes",
+   "licence": "Open Government Licence v3.0; the middle half is worked out here",
+   "amount_high": "18.79"
+  },
+  {
+   "country": "GB",
+   "city": "manchester",
+   "category": "coffee",
+   "label": "Coffee, takeaway or in a café",
+   "detail": "Half of 65 prices seen across North West England are in this range",
+   "amount_low": "2.70",
+   "observed_at": "2026-11-30",
+   "source_name": "Office for National Statistics, price quotes",
+   "source_url": "https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/consumerpriceindicescpiandretailpricesindexrpiitemindicesandpricequotes",
+   "licence": "Open Government Licence v3.0; the middle half is worked out here",
+   "amount_high": "3.95"
+  },
+  {
+   "country": "GB",
+   "city": "manchester",
+   "category": "casual_meal",
+   "label": "Main course in a pub or restaurant",
+   "detail": "Without a drink; half of 69 prices seen across North West England are in this range",
+   "amount_low": "11.29",
+   "observed_at": "2026-11-30",
+   "source_name": "Office for National Statistics, price quotes",
+   "source_url": "https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/consumerpriceindicescpiandretailpricesindexrpiitemindicesandpricequotes",
+   "licence": "Open Government Licence v3.0; the middle half is worked out here",
+   "amount_high": "17.95"
+  },
+  {
    "country": "JP",
    "city": "tokyo",
    "category": "coffee",
@@ -249,6 +305,62 @@
     },
     "eggs": {
      "price": "322.0",
+     "holds": "10"
+    }
+   }
+  },
+  {
+   "country": "JP",
+   "city": "nara",
+   "category": "coffee",
+   "label": "Coffee in a self-service or a classic café",
+   "detail": "Average price of one cup in Nara",
+   "amount_low": "403",
+   "observed_at": "2026-11-30",
+   "source_name": "Statistics Bureau of Japan, Retail Price Survey",
+   "source_url": "https://www.e-stat.go.jp/en/stat-search/file-download?statInfId=000040545258&fileKind=4",
+   "licence": "Government of Japan Standard Terms of Use 2.0 (compatible with CC BY 4.0)",
+   "amount_high": "528"
+  },
+  {
+   "country": "JP",
+   "city": "nara",
+   "category": "casual_meal",
+   "label": "Ramen to a fried pork set meal",
+   "detail": "Average prices of the two dishes in Nara",
+   "amount_low": "749",
+   "observed_at": "2026-11-30",
+   "source_name": "Statistics Bureau of Japan, Retail Price Survey",
+   "source_url": "https://www.e-stat.go.jp/en/stat-search/file-download?statInfId=000040545258&fileKind=4",
+   "licence": "Government of Japan Standard Terms of Use 2.0 (compatible with CC BY 4.0)",
+   "amount_high": "1131"
+  },
+  {
+   "country": "JP",
+   "city": "nara",
+   "category": "groceries",
+   "label": "Bag of basic groceries",
+   "detail": "1 litre of milk, 500 g of bread, 1 kg of rice and 12 eggs",
+   "amount_low": "1537",
+   "observed_at": "2026-11-30",
+   "source_name": "Statistics Bureau of Japan, Retail Price Survey",
+   "source_url": "https://www.e-stat.go.jp/en/stat-search/file-download?statInfId=000040545258&fileKind=4",
+   "licence": "Government of Japan Standard Terms of Use 2.0 (compatible with CC BY 4.0)",
+   "parts": {
+    "milk": {
+     "price": "252.0",
+     "holds": "1"
+    },
+    "bread": {
+     "price": "540.0",
+     "holds": "1"
+    },
+    "rice": {
+     "price": "3192.0",
+     "holds": "5"
+    },
+    "eggs": {
+     "price": "314.0",
      "holds": "10"
     }
    }
@@ -728,6 +840,49 @@
     },
     "eggs": {
      "price": "2.75",
+     "holds": "1"
+    }
+   }
+  },
+  {
+   "country": "MX",
+   "city": "cancun",
+   "category": "casual_meal",
+   "label": "Lunch at a fonda, taco or torta place",
+   "detail": "One order with a drink; half of 8 places are in this range",
+   "amount_low": "95",
+   "observed_at": "2026-11-30",
+   "source_name": "INEGI, average consumer prices",
+   "source_url": "https://www.inegi.org.mx/app/preciospromedio/?bs=18A",
+   "licence": "INEGI free-use terms (commercial use allowed, source named)",
+   "amount_high": "195"
+  },
+  {
+   "country": "MX",
+   "city": "cancun",
+   "category": "groceries",
+   "label": "Bag of basic groceries",
+   "detail": "1 litre of milk, 500 g of bread, 1 kg of rice and 12 eggs",
+   "amount_low": "166",
+   "observed_at": "2026-11-30",
+   "source_name": "INEGI, average consumer prices",
+   "source_url": "https://www.inegi.org.mx/app/preciospromedio/?bs=18A",
+   "licence": "INEGI free-use terms (commercial use allowed, source named)",
+   "parts": {
+    "milk": {
+     "price": "30",
+     "holds": "1"
+    },
+    "bread": {
+     "price": "106.62",
+     "holds": "1"
+    },
+    "rice": {
+     "price": "43.805",
+     "holds": "1"
+    },
+    "eggs": {
+     "price": "3.27",
      "holds": "1"
     }
    }

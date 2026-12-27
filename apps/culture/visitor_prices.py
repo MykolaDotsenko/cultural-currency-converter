@@ -87,7 +87,10 @@ def _amounts(row: Mapping[str, Any], *, minor_units: int) -> tuple[Decimal, Deci
         return _plain(ride_fare(_tariff(row["tariff"]), minor_units=minor_units)), None
     low, high = Decimal(row["amount_low"]), row.get("amount_high")
     if row["category"] == TypicalPriceCategory.LODGING:
-        return _plain(low), _plain(Decimal(high)) if high else None
+        if high and Decimal(high) >= 100:
+            # Both ends alike: 87-205, never 87.39-205.
+            return low.quantize(Decimal(1), rounding=ROUND_HALF_UP), _plain(Decimal(high))
+        return _plain(low), Decimal(high) if high else None
     return low, Decimal(high) if high else None
 
 

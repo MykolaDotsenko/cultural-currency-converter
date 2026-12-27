@@ -211,7 +211,7 @@ def test_country_guide_links_only_reviewed_canonical_city_evidence(client, revie
 @pytest.mark.django_db
 def test_country_guide_links_no_city_without_its_own_price(reviewed_country_data):
     japan = Country.objects.get(iso2="JP")
-    City.objects.create(country=japan, slug="nara", name="Nara")
+    City.objects.create(country=japan, slug="nikko", name="Nikko")
     # Neither a national price nor a price that is not published makes a city guide.
     TypicalPrice.objects.filter(city_ref__slug="osaka").update(is_published=False)
 
@@ -223,6 +223,7 @@ def test_country_guide_links_no_city_without_its_own_price(reviewed_country_data
         ("fukuoka", "Fukuoka"),
         ("hiroshima", "Hiroshima"),
         ("kyoto", "Kyoto"),
+        ("nara", "Nara"),
         ("sapporo", "Sapporo"),
     )
 
@@ -241,6 +242,7 @@ def test_country_guide_takes_city_prices_from_its_main_city_and_links_the_others
         "Fukuoka",
         "Hiroshima",
         "Kyoto",
+        "Nara",
         "Osaka",
         "Sapporo",
     ]
