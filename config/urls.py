@@ -31,6 +31,8 @@ from apps.culture.time_machine_views import time_machine
 from apps.culture.time_story_views import (
     family_sum,
     family_sum_picture,
+    life_in_money,
+    life_in_money_picture,
     report_family_sum,
     share_family_sum,
     shared_family_sum,
@@ -284,6 +286,8 @@ urlpatterns += i18n_patterns(
     path("time-machine/", time_machine, name="time_machine"),
     path("time-machine/trip/", trip_in_year, name="trip_in_year"),
     path("time-machine/trip/picture.jpg", trip_in_year_picture, name="trip_in_year_picture"),
+    path("time-machine/life/", life_in_money, name="life_in_money"),
+    path("time-machine/life/picture.jpg", life_in_money_picture, name="life_in_money_picture"),
     path("time-machine/family/", family_sum, name="family_sum"),
     path("time-machine/family/share/", share_family_sum, name="share_family_sum"),
     path("time-machine/family/kept/", shared_family_sum, name="shared_family_sum"),

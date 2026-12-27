@@ -97,6 +97,7 @@
         </form>
       </section>
       <p class="qa-story-page__links">
+        <a href="{% url 'life_in_money' %}">{% translate "See the money of one life" %}</a>
         <a href="{{ family.time_machine_url }}">
           {% blocktranslate trimmed with in_place=family.place|in_place year=family.year %}
             More about money {{ in_place }} in {{ year }}

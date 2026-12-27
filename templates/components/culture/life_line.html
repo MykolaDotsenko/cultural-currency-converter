@@ -1,0 +1,85 @@
+{% load country_names data_text i18n %}
+{# The years of one person, oldest first. A change of the money itself stands between the ages. #}
+<section class="qa-life"
+         data-country-theme="{{ person.theme }}"
+         aria-labelledby="{{ line_id }}">
+  <h2 id="{{ line_id }}">
+    {% blocktranslate trimmed with amount=person.amount in_place=person.place|in_place %}
+      {{ amount }} of today through the years {{ in_place }}
+    {% endblocktranslate %}
+  </h2>
+  <ol class="qa-life__line">
+    {% for entry in person.entries %}
+      {% if entry.kind == "change" %}
+        <li class="qa-life__change">
+          <span class="qa-life__year">{{ entry.year }}</span>
+          <div>
+            <p class="qa-life__age">{{ entry.age }}</p>
+            <h3>
+              {% if entry.same_name %}
+                {% blocktranslate trimmed with money=entry.after %}The {{ money }} is counted in a new way{% endblocktranslate %}
+              {% else %}
+                {% blocktranslate trimmed with before=entry.before after=entry.after %}New money: {{ before }} → {{ after }}{% endblocktranslate %}
+              {% endif %}
+            </h3>
+            <p>{{ entry.note }}</p>
+          </div>
+          {% if entry.picture %}
+            <a class="qa-life__picture" href="{{ entry.picture.url }}">
+              <span data-landmark-deferred><noscript>
+                <img src="{{ entry.picture.src }}"
+                     srcset="{{ entry.picture.srcset }}"
+                     sizes="11rem"
+                     width="{{ entry.picture.width }}"
+                     height="{{ entry.picture.height }}"
+                     alt="{{ entry.picture.alt|local_text }}"
+                     loading="lazy"
+                     decoding="async">
+              </noscript></span>
+            </a>
+          {% endif %}
+        </li>
+      {% else %}
+        <li>
+          <a class="qa-life__year" href="{{ entry.url }}">{{ entry.year }}</a>
+          <div>
+            <p class="qa-life__age">{{ entry.age }}</p>
+            <p class="qa-life__money">
+              {{ entry.money }}
+              {% if entry.spelled %}<small>{{ entry.spelled }}</small>{% endif %}
+            </p>
+            {% if entry.burger %}
+              <p>
+                {% blocktranslate trimmed with price=entry.burger %}
+                  A Big Mac cost {{ price }}
+                {% endblocktranslate %}
+              </p>
+            {% endif %}
+          </div>
+        </li>
+      {% endif %}
+    {% endfor %}
+    <li>
+      <span class="qa-life__year">{{ person.today_year }}</span>
+      <div>
+        <p class="qa-life__age">{% translate "The latest year on record" %}</p>
+        <p class="qa-life__money">{{ person.amount }}</p>
+      </div>
+    </li>
+  </ol>
+  <p class="qa-life__drawer">
+    {% if person.drawer.grew %}
+      {% blocktranslate trimmed with amount=person.drawer.amount year=person.drawer.year %}
+        {{ amount }} put in a drawer in {{ year }} would buy as much today as then.
+      {% endblocktranslate %}
+    {% elif person.drawer.new_money %}
+      {% blocktranslate trimmed with amount=person.drawer.amount year=person.drawer.year counts_as=person.drawer.counts_as kept=person.drawer.kept %}
+        {{ amount }} put in a drawer in {{ year }} would count as {{ counts_as }} today and buy {{ kept }} of what it bought then.
+      {% endblocktranslate %}
+    {% else %}
+      {% blocktranslate trimmed with amount=person.drawer.amount year=person.drawer.year kept=person.drawer.kept %}
+        {{ amount }} put in a drawer in {{ year }} would buy {{ kept }} today of what it bought then.
+      {% endblocktranslate %}
+    {% endif %}
+  </p>
+</section>

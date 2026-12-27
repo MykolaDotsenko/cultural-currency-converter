@@ -32,6 +32,7 @@ OPEN_PAGES = (
     "pictures",
     "trip_in_year",
     "family_sum",
+    "life_in_money",
     "how_it_works",
     "privacy",
 )

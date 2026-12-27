@@ -495,6 +495,69 @@
    "source_name": "ZTM Gdańsk",
    "source_url": "https://ztm.gda.pl/bilety/bilety-jednorazowe,a,3019",
    "notes": "A single ride costs 4.80 zloty."
+  },
+  {
+   "country": "CN",
+   "city": "shanghai",
+   "label": "Shanghai Metro shortest ride",
+   "amount_low": "3",
+   "checked": "2026-12-27",
+   "source_name": "Shanghai Municipal Transport Commission",
+   "source_url": "https://jtw.sh.gov.cn/zxzfxx/20261120/cf0d77dcb4414d5dbdc13b0edb455bba.html",
+   "notes": "Fare for up to 4 km from 1 December 2026, set by order 477 of 2026. Each further 4 to 15 km adds 1 yuan."
+  },
+  {
+   "country": "TH",
+   "city": "bangkok",
+   "label": "Bangkok MRT Blue Line single ride",
+   "amount_low": "17",
+   "amount_high": "44",
+   "checked": "2026-12-27",
+   "source_name": "Mass Rapid Transit Authority, Royal Gazette",
+   "source_url": "https://ratchakitcha.soc.go.th/documents/113789.pdf",
+   "notes": "Adult fare from 3 July 2026: 17 baht for one station, 44 baht for twelve or more. Other lines have their own fares."
+  },
+  {
+   "country": "IT",
+   "city": "rome",
+   "label": "Rome BIT single ticket",
+   "amount_low": "1.50",
+   "checked": "2026-12-27",
+   "source_name": "Regione Lazio",
+   "source_url": "https://regione.lazio.it/sites/default/files/documentazione/2026/Allegato-6-Sistema-Tariffario-agg-10-08-2026.pdf",
+   "notes": "Regional tariff 41/8, June 2026. Valid for 100 minutes on buses and trams with one metro ride."
+  },
+  {
+   "country": "TR",
+   "city": "istanbul",
+   "label": "Istanbul bus, metro or tram ride",
+   "amount_low": "46.20",
+   "checked": "2026-12-27",
+   "source_name": "Istanbul Metropolitan Municipality",
+   "source_url": "https://tuhim.ibb.gov.tr/media/27491/%C4%B0stanbulkart.pdf",
+   "notes": "Full fare with Istanbulkart from 20 July 2026, set by decision 813 of the city council. A change of line costs less."
+  },
+  {
+   "country": "AU",
+   "city": "sydney",
+   "label": "Sydney train ride up to 10 km",
+   "amount_low": "3.03",
+   "amount_high": "4.33",
+   "checked": "2026-12-27",
+   "source_name": "Transport for NSW",
+   "source_url": "https://opendata.transport.nsw.gov.au/dataset/opal-fares",
+   "notes": "Adult Opal fares from 29 June 2026 (CC BY): 3.03 outside the busy hours, 4.33 in them. Airport stations add a fee."
+  },
+  {
+   "country": "ZA",
+   "city": "cape-town",
+   "label": "MyCiTi bus ride up to 5 km",
+   "amount_low": "15",
+   "amount_high": "19.50",
+   "checked": "2026-12-27",
+   "source_name": "MyCiTi, City of Cape Town",
+   "source_url": "https://www.myciti.org.za/en/contact/media-releases/fare-adjustments-2026/",
+   "notes": "Fares from 1 July 2026: R15 outside the busy hours, R19.50 in them. A myconnect card costs R40."
   }
  ],
  "gaps": [
@@ -524,13 +587,6 @@
    "reason": "The Australian Bureau of Statistics stopped its average prices in 2011."
   },
   {
-   "country": "AU",
-   "categories": [
-    "transit"
-   ],
-   "reason": "No fare page with terms that allow reuse was read."
-  },
-  {
    "country": "BR",
    "categories": [
     "coffee",
@@ -544,7 +600,7 @@
    "categories": [
     "transit"
    ],
-   "reason": "No fare page with terms that allow reuse was read."
+   "reason": "The city news names a fare of R$5.30, but the act that sets it and its terms were not found."
   },
   {
    "country": "CA",
@@ -569,13 +625,6 @@
     "groceries"
    ],
    "reason": "No official average prices could be read under terms that allow reuse."
-  },
-  {
-   "country": "CN",
-   "categories": [
-    "transit"
-   ],
-   "reason": "No fare page with terms that allow reuse was read."
   },
   {
    "country": "CZ",
@@ -635,7 +684,7 @@
    "categories": [
     "transit"
    ],
-   "reason": "Transport for London does not let its pages be read automatically."
+   "reason": "The Mayor's decision names the fare, but its terms do not say that prices may be reused; the operator's site refuses automated reading."
   },
   {
    "country": "ID",
@@ -651,7 +700,7 @@
    "categories": [
     "transit"
    ],
-   "reason": "No fare page with terms that allow reuse was read."
+   "reason": "The fare appears only in the news; the act that sets it was not found."
   },
   {
    "country": "IN",
@@ -679,28 +728,20 @@
    "reason": "The ministry's price observatory closed the connection. It lists espresso and pizza by province; check by hand."
   },
   {
-   "country": "IT",
-   "categories": [
-    "transit"
-   ],
-   "reason": "The Rome operator's site sent the request to a bot check.",
-   "city": "rome"
-  },
-  {
    "country": "KR",
    "categories": [
     "coffee",
     "casual_meal",
     "groceries"
    ],
-   "reason": "No official average prices could be read under terms that allow reuse."
+   "reason": "The consumer agency shows meal prices of Seoul with all rights reserved; its open file of shop prices could not be downloaded."
   },
   {
    "country": "KR",
    "categories": [
     "transit"
    ],
-   "reason": "The Seoul fare page is not free for commercial use."
+   "reason": "The Seoul fare page has a licence without commercial use."
   },
   {
    "country": "MX",
@@ -741,7 +782,7 @@
     "casual_meal",
     "groceries"
    ],
-   "reason": "The table of average prices by Statistics Poland ends in 2019."
+   "reason": "The free tables of Statistics Poland give bread and milk, but no rice, eggs, coffee or meal for 2026."
   },
   {
    "country": "PT",
@@ -778,27 +819,12 @@
    "reason": "No official average prices could be read under terms that allow reuse."
   },
   {
-   "country": "TH",
-   "categories": [
-    "transit"
-   ],
-   "reason": "No fare page with terms that allow reuse was read."
-  },
-  {
    "country": "TR",
    "categories": [
     "coffee",
-    "casual_meal",
-    "groceries"
+    "casual_meal"
    ],
-   "reason": "TurkStat stopped publishing average prices in 2022."
-  },
-  {
-   "country": "TR",
-   "categories": [
-    "transit"
-   ],
-   "reason": "No fare page with terms that allow reuse was read."
+   "reason": "The open data set of average prices has no cup of coffee and no meal out."
   },
   {
    "country": "UA",
@@ -812,10 +838,9 @@
    "country": "US",
    "categories": [
     "coffee",
-    "casual_meal",
-    "groceries"
+    "casual_meal"
    ],
-   "reason": "The Bureau of Labor Statistics publishes average food prices, but its data service had no requests left for the day. It has no coffee or meal."
+   "reason": "The Bureau of Labor Statistics publishes average prices of food in shops, but none of a cup of coffee or a meal out."
   },
   {
    "country": "US",
@@ -832,13 +857,6 @@
     "groceries"
    ],
    "reason": "No official average prices could be read under terms that allow reuse."
-  },
-  {
-   "country": "ZA",
-   "categories": [
-    "transit"
-   ],
-   "reason": "No fare page with terms that allow reuse was read."
   },
   {
    "country": "IT",
