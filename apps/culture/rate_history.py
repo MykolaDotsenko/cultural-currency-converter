@@ -142,6 +142,19 @@ def price_ratio(country: str, start: int, end: int) -> Decimal | None:
     return index[end] / index[start]
 
 
+def called_old_since(code: str, currency: str, year: int) -> bool:
+    """Whether the people of a country then used the same word for money that is now called old.
+
+    "A million lira" in 1995 were the lira before six zeros were taken off.
+    """
+
+    country = RATE_COUNTRIES[code]
+    era = next(
+        (one for one in country.eras if one.last_year is None or year <= one.last_year), None
+    )
+    return era is not None and era.code != currency and era.name.startswith("old ")
+
+
 def money_named(country: MoneyCountry, code: str) -> CurrencyEra | None:
     """The money of a country with this code. A pound that only changed its parts is one money."""
 

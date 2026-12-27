@@ -25,6 +25,7 @@ from apps.culture.currency_stories import spoken_name, story_url
 from apps.culture.hourly_pay import SOURCE_NAME, SOURCE_URL, load_hourly_pay
 from apps.culture.models import CashLevel
 from apps.culture.price_list import price_amounts_text
+from apps.culture.rate_history import called_old_since
 from apps.culture.rate_teaser import money_country
 from apps.culture.rates_through_time import VIEW_PLACES, RateQuestion
 from apps.culture.rates_through_time_presentation import rates_url
@@ -193,7 +194,9 @@ def _year_url(asked: Asked, *, source: str, into: str, places: tuple[str, str]) 
     if not home or not there or home == there:
         return ""
     amount = asked.amount or Decimal(100)
-    question = RateQuestion(VIEW_PLACES, home, there, asked.year, 0, amount, money=source)
+    # Wages of "120 złoty in 1965" were paid in the old ones, and the page finds those by itself.
+    money = "" if called_old_since(home, source, asked.year) else source
+    question = RateQuestion(VIEW_PLACES, home, there, asked.year, 0, amount, money=money)
     return rates_url(question)
 
 

@@ -167,6 +167,34 @@ class TestQuickPhraseView:
         assert "no-store" in response["Cache-Control"]
 
     @pytest.mark.parametrize(
+        ("phrase", "money"),
+        [
+            ("a million lira in 1995", ""),
+            ("100 pesos in 1985", ""),
+            ("a million lira in 2010", "money=TRY"),
+            ("100 pounds in 1975", "money=GBP"),
+        ],
+    )
+    def test_a_sum_of_long_ago_is_in_the_money_of_that_year(self, client, phrase, money):
+        """New lira and new pesos came later and took six and three zeros off."""
+
+        response = client.post(reverse("quick_phrase"), {"phrase": phrase})
+
+        assert response.status_code == 303
+        assert ("money=" in response["Location"]) is bool(money)
+        assert money in response["Location"]
+
+    @pytest.mark.parametrize(
+        ("phrase", "word"),
+        [("курс йены", "йены"), ("доллар евро", "доллар"), ("rate of the wampum", "wampum")],
+    )
+    def test_an_unknown_word_is_named_even_without_a_sum(self, client, phrase, word):
+        response = client.post(reverse("quick_phrase"), {"phrase": phrase})
+
+        assert response.status_code == 422
+        assert f"“{word}”" in response.content.decode()
+
+    @pytest.mark.parametrize(
         ("phrase", "address"),
         [
             ("dollar rate", "/convert/usd/eur/"),
@@ -180,6 +208,30 @@ class TestQuickPhraseView:
             # There was no such day, so the year answers.
             ("dollar rate 29 february 2021", "year=2021"),
             ("100 dollars in 1970", "year=1970&amount=100&money=USD"),
+            # Two kinds of money and no sum ask for the rate, and so does one kind alone.
+            ("eur pln", "/convert/eur/pln/"),
+            ("євро злотий", "/convert/eur/pln/"),
+            ("грн до євро", "/convert/uah/eur/"),
+            ("yen", "/convert/jpy/eur/"),
+            # The year of a month is not a sum of the money named after it.
+            ("may 2015 dollars to hryvnia", "amount=1&source_currency=USD"),
+            ("курс у травні 2015 долар гривня", "year=2015&month=5"),
+            # Naming both sides is a conversion, not a search for a cash machine.
+            ("I want to change 200 euros for zloty", "destination_currency=PLN"),
+            ("хочу поміняти 200 євро на злоті", "destination_currency=PLN"),
+            ("where can I change 200 euros for zloty", "about=machines"),
+            ("what is a yen", "/currency/JPY/"),
+            ("що таке злотий", "/currency/PLN/"),
+            # The sum has no money of its own, so it is in the money of home.
+            ("how much is 100 in Spain", "amount=100&source_country=FI"),
+            ("скільки буде 100 в іспанії", "amount=100&source_country=FI"),
+            ("сума 1500, їду в Лісабон", "amount=1500"),
+            ("скільки гривень дадуть за 300 доларів", "source_currency=USD"),
+            ("100 kr in Sweden", "source_currency=SEK"),
+            ("коли вихідні в Японії", "about=holidays"),
+            ("50 dollars a day in Bangkok", "amount=50&currency=USD"),
+            # Wages of long ago open the prices of that year.
+            ("мама заробляла 200000 злотих у 1985", "/time-machine/?country=PL&year=1985"),
         ],
     )
     def test_a_question_about_the_rate_itself_opens_the_rate(self, client, phrase, address):

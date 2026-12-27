@@ -479,6 +479,18 @@ def _find_date(text: str) -> str:
 
 
 _MONTH_OF_YEAR_RE = re.compile(rf"\b({'|'.join(_MONTHS)}),? (?:of )?(?:1[89]|20)\d\d\b")
+# A number with no day, hour or person counted by it.
+_LOOSE_SUM_RE = re.compile(
+    rf"(?<![\w.,])(?P<number>{_NUMBER})(?! ?(?:%|days?|nights?|weeks?|months?|hours?|minutes?|people))"
+)
+
+
+def names_a_loose_sum(question: str) -> bool:
+    """Whether "how much is 100 in Spain" holds a sum whose money was left unsaid."""
+
+    text = plain_text(in_digits(in_english(question[:MAX_QUESTION_LENGTH]), counts=False))
+    text = _DATE_RE.sub(" ", _WRITTEN_DAY_RE.sub(" ", text))
+    return any(not _YEAR_RE.fullmatch(found["number"]) for found in _LOOSE_SUM_RE.finditer(text))
 
 
 def _find_rate_day(text: str) -> str:
@@ -650,12 +662,14 @@ _TIPPING_RE = re.compile(
     r"|\btip(?:s|ping|ped)?\b|\bgratuit|\bservice charge|\bround(?:ing)? up\b"
 )
 _STORY_RE = re.compile(
+    # "What is a yen" asks about the money itself, "what is the yen worth" about its rate.
+    rf"^\W*what(?:'s| is)? (?:an? |the )?(?:{_any(word for word in _WORDS if word != 'all')})\W*$|"
     r"\bdecimal|\bwhy\b.*\b(?:called|named?)\b|\bname\b.*\bcome from\b|\bhistory\b|\borigins?\b|\bstory\b"
     r"|\bwhen\b.*\b(?:introduced?|created|invented|born|first|appear(?:ed)?|come into)\b"
-    r"|\bwho is on\b|\bhow old is the\b"
+    r"|\bwho is on\b|\blooks? like\b|\bhow old is the\b"
 )
 _PAST_RE = re.compile(
-    r"\bworth\b|\bbuy\b|\bbought\b|\bcost\b|\bwas\b|\bwere\b|\bback (?:then|in)\b|\bprices?\b"
+    r"\bearned\b|\bpension\b|\bsalary\b|\bworth\b|\bbuy\b|\bbought\b|\bcost\b|\bwas\b|\bwere\b|\bback (?:then|in)\b|\bprices?\b"
 )
 _JUDGE_RE = re.compile(
     r"\ba lot\b|\bexpensive\b|\bnormal\b|\busual\b|\bfair\b|\btoo (?:much|high)\b|\brip.?off\b"
@@ -733,6 +747,7 @@ _RATE_RE = re.compile(
     r"\bconvert|\bexchange rate|\brates?\b|\bhow (?:much|many)\b|\bwhat(?:'s| is| are)\b|\bworth\b"
     r"|\bin my (?:money|currency)\b"
 )
+_RATE_WORDS_RE = re.compile(r"\b(?:exchange|rates?|convert\w*|current|live|latest)\b")
 _CURRENCY_ASKED_RE = re.compile(
     r"\b(?:what|which)(?:'s| is| kind of| type of)? ?(?:the )?(?:local )?(?:currency|money)\b"
     r"|\b(?:bank ?)?notes? (?:are|do|does|is)\b|\bcurrency (?:of|in|do|does|is|used)\b|\blocal (?:currency|money)\b"
@@ -1010,7 +1025,9 @@ def _choose_about(asked: _Question) -> About | None:
             and not _PER_DAY_RE.search(text)
         ):
             return About.BUYS
-        by_the_day = not priced and _JUDGE_RE.search(text) and _PER_DAY_RE.search(text)
+        by_the_day = (
+            not priced and _PER_DAY_RE.search(text) and (asked.placed or _JUDGE_RE.search(text))
+        )
         if _ENOUGH_RE.search(text) or by_the_day or (_find_days(text) and not priced):
             return About.USUAL if asked.thing else About.ENOUGH
         if _JUDGE_RE.search(text) or (priced and not money.into):
@@ -1023,7 +1040,9 @@ def _choose_about(asked: _Question) -> About | None:
             return About.DEARER
         if _FURTHER_RE.search(text):
             return About.FURTHER
-    if _MACHINES_RE.search(text) and "exchange rate" not in text:
+    # "I want to change 200 euros for zloty" names both sides, so it is a sum and not a search.
+    a_swap = two_moneys and money.amount is not None and not re.search(r"\b(?:where|atm)\b", text)
+    if _MACHINES_RE.search(text) and "exchange rate" not in text and not a_swap:
         return About.MACHINES
     if _WHICH_MONEY_RE.search(text) and money.amount is None:
         return About.CURRENCY
@@ -1050,6 +1069,9 @@ def _choose_about(asked: _Question) -> About | None:
         return About.CURRENCY
     if priced and (asked.placed or _DAY_RE.search(text)):
         return About.PRICE
+    if (money.currency or money.into) and not _something_else(text, asked.places):
+        # "EUR PLN" and "yen" say nothing else, so they ask for the rate.
+        return About.RATE
     if _DAY_RE.search(text):
         if _WHOLE_DAY_RE.search(text) or not _something_else(text, asked.places):
             return About.DAY
@@ -1096,12 +1118,11 @@ def read_question(
     # Money we do not have must never be read as money of the same name that we do have.
     text = _UNLISTED_MONEY_RE.sub(lambda found: " " * len(found[0]), text)
     # "St Mark's Square" holds no German marks.
+    spoken = _SIGHT_RE.sub(lambda found: " " * len(found[0]), text)
+    # "Zloty to hryvnia 1 November" names no sum, and in "May 2015 dollars" 2015 is a year.
+    spoken = _MONTH_OF_YEAR_RE.sub(lambda found: f"{found[0]} \u00b7", spoken)
     money = _find_money(
-        # "Zloty to hryvnia 1 November" names no sum.
-        _DATE_RE.sub(
-            lambda found: " " * len(found[0]),
-            _SIGHT_RE.sub(lambda found: " " * len(found[0]), text),
-        ),
+        _DATE_RE.sub(lambda found: " " * len(found[0]), spoken),
         currency_of.get(country, ""),
     )
     if old := OLD_MONEY_THERE.get((country, money.currency)):
@@ -1144,8 +1165,12 @@ def read_question(
     if about is About.ENOUGH and _PER_DAY_RE.search(text):
         # A sum for each day is judged as one day, however long the stay.
         days = 1
-    if foreign and about is None:
+    searching = re.search(r"\b(?:where|atm)\b", text)
+    if foreign and (about is None or (about is About.MACHINES and money.amount and not searching)):
         about = About.RATE
+    if about is About.RATE and not (money.amount or money.currency or money.into or named):
+        # "The rate of" a word we cannot read must not become the rate of the euro.
+        about = None if _something_else(_RATE_WORDS_RE.sub(" ", plain), places) else about
     other = ""
     if about is About.COMPARE and two:
         # The unknown place of the two decides what can be said, so it is the one named.

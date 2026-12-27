@@ -118,6 +118,8 @@ def build_explore_regions(
     regions.sort(
         key=lambda region: (
             region.name == _("Other reviewed destinations"),
+            # Two short regions stand side by side on a computer, so they come last.
+            len(region.countries) < 3,
             spelled_order(region.name),
         )
     )

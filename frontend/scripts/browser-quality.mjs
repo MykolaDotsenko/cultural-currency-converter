@@ -1550,6 +1550,7 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
 
   await assertChoiceAtTheInstantOfAnswer(page);
   await assertLiveRate();
+  await assertSumComesBack();
   await assertMoneyAlone();
   await assertQuestionFieldKeepsItsName();
   await assertPlatesWaitForScripts();
@@ -4729,6 +4730,35 @@ async function assertMoneyAlone() {
 }
 
 /** The first job of the product: a sum and its answer, together, before anything is pressed. */
+/** A person looks at another page and returns: the sum and its own answer are still there. */
+async function assertSumComesBack() {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    const page = await context.newPage();
+    const answered = (sum, figure) =>
+      page.waitForFunction(
+        ([typed, words]) =>
+          document.querySelector("#id_amount")?.value === typed &&
+          document
+            .querySelector("#live-answer:not(.qa-live-sum--old) .qa-live-sum__figure")
+            ?.textContent?.replace(/\s/g, "") === words,
+        [sum, figure],
+        { timeout: 5000 },
+      );
+
+    await page.goto(`${BASE_URL}/`, { waitUntil: "networkidle" });
+    await page.locator("#id_amount").fill("1234");
+    await answered("1234", "215333");
+    await page.goto(`${BASE_URL}/explore/`);
+    await page.goBack();
+    await answered("1234", "215333");
+    await page.reload();
+    await answered("1234", "215333");
+  } finally {
+    await context.close();
+  }
+}
+
 async function assertLiveRate() {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   try {

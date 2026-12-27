@@ -27,11 +27,11 @@ _WORD_PATTERN = re.compile(r"[a-zа-яґєії']+|#")  # noqa: RUF001
 # Words that carry no choice. Any other unknown word stops the conversion instead of being ignored,
 # otherwise "100 pesos to yen" would quietly become euros.
 _FILLER_TEXT = """
-    a about an and are around as at be buy by can change convert converted cost costs do does
-    equal equals exchange for from get give go going have hello hey hi how i if in into is it like
-    many me money much my need of off on or our please price s show spend spending swap t tell that
-    the there these this to trip turn value visit visiting want what when will with worth would you
-    your
+    a about an and are around as at be buy by can change convert converted cost costs current
+    do does equal equals exchange for from get give go going have hello hey hi how i if in
+    into is it latest like live many me money much my need of off on or our please price rate
+    rates s show spend spending swap t tell that the there these this to trip turn value visit
+    visiting want what when will with worth would you your
 """
 _FILLER_WORDS = frozenset(_FILLER_TEXT.split())
 _IRREGULAR_PLURALS = {"krone": ("kroner",), "krona": ("kronor", "kronur"), "yen": ()}
@@ -216,7 +216,9 @@ def build_phrase_vocabulary(
         # A lettered symbol must start its own word: "us$" never contains "s$".
         symbol_pattern=re.compile(
             "|".join(
-                rf"(?<![a-z]){re.escape(symbol)}" if symbol[0].isalpha() else re.escape(symbol)
+                f"{'(?<![a-z])' if symbol[0].isalpha() else ''}{re.escape(symbol)}"
+                # Nor is "zł" the beginning of "zloty".
+                f"{'(?![a-z])' if symbol[-1].isalpha() else ''}"
                 for symbol in sorted(symbols, key=len, reverse=True)
             )
         ),
@@ -250,6 +252,30 @@ def _follows_from(mention: _Mention, words: tuple[str, ...]) -> bool:
     return bool(before) and before[-1] == "from"
 
 
+def _first_strange_word(text: str, typed: str, vocabulary: PhraseVocabulary) -> str:
+    """The first word the person wrote that names nothing we know."""
+
+    words = tuple(
+        _WORD_PATTERN.findall(
+            vocabulary.symbol_pattern.sub(lambda found: vocabulary.symbols[found.group()], text)
+        )
+    )
+    known = {
+        index
+        for mention in _mentions(words, vocabulary)
+        for index in range(mention.start, mention.end)
+    }
+    written = set(_words(typed))
+    return next(
+        (
+            word
+            for index, word in enumerate(words)
+            if index not in known and word not in _FILLER_WORDS and word in written
+        ),
+        "",
+    )
+
+
 def interpret_quick_phrase(
     phrase: str,
     vocabulary: PhraseVocabulary,
@@ -271,6 +297,13 @@ def interpret_quick_phrase(
     text = in_digits(_fold(in_english(typed)))
     numbers = list(_NUMBER_PATTERN.finditer(text))
     if not numbers:
+        strange = _first_strange_word(text, typed, vocabulary)
+        if strange:
+            # Asking for a sum would hide that the word is the trouble.
+            raise QuickPhraseUnclear(
+                _("We do not know “%(word)s” yet. Try another place or currency.")
+                % {"word": strange}
+            )
         raise QuickPhraseUnclear(
             _(
                 "How much? Add an amount, such as 100 euros in Tokyo, or ask about a rate or a price."
@@ -329,6 +362,9 @@ def interpret_quick_phrase(
         if ukrainian and not nearby and "USD" in mention.codes:
             # In Ukrainian a dollar without a country is the American one.
             return "USD"
+        if nearby and "USD" not in mention.codes:
+            # "100 kr in Sweden" can only be Swedish. American dollars are spent abroad as well.
+            return place.currency_code
         raise QuickPhraseUnclear(
             _("Which money do you mean?")
             if ukrainian

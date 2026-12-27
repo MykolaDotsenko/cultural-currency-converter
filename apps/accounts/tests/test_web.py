@@ -159,7 +159,7 @@ class AccountWebTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 422)
-        self.assertContains(response, "Select a valid choice", status_code=422)
+        self.assertContains(response, "Choose one from the list", status_code=422)
         self.assertFalse(AccountPreferences.objects.filter(user=user).exists())
 
     def test_home_currency_preference_is_post_only(self):

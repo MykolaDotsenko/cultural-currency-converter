@@ -30,6 +30,7 @@ from apps.exchange.ask import (
     REFUSED,
     About,
     Asked,
+    names_a_loose_sum,
     read_question,
     with_choice,
 )
@@ -420,7 +421,10 @@ def question_address(
     # "100 euros in yen" is what the field is for. A day, a year or a rate without a sum is not.
     converts = asked.about is About.RATE and asked.amount is not None and not asked.on
     converts = converts and not asked.year
-    if (converts or asked.about in {None, About.GUIDE}) and not has_gap(asked):
+    # "How much is 100 in Spain" leaves the money unsaid, and the converter knows the person's own.
+    loose = asked.about in {About.DAY, About.GUIDE} and not asked.days
+    converts |= loose and names_a_loose_sum(question)
+    if (converts or asked.about is None) and not has_gap(asked):
         return ""
     return _answer_address(request, asked, world, gateway_factory=gateway_factory) or ask_url(
         asked.about,

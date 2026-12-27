@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import html
 from decimal import Decimal
 from pathlib import Path
 
@@ -125,7 +126,7 @@ def test_a_broken_guess_is_ignored(visit, guess):
         ({"country": "FI", "year": 1972, "amount": "0"}, "Enter an amount above zero."),
         ({"country": "FI", "year": 1972, "amount": "1,500"}, "This amount is ambiguous"),
         ({"country": "JP", "year": 1972, "amount": "10.5"}, "at most 0 decimal places"),
-        ({"country": "XX", "year": 1972, "amount": "10"}, "Select a valid choice"),
+        ({"country": "XX", "year": 1972, "amount": "10"}, "Choose one from the list"),
         ({"country": "FI"}, "Enter a year."),
         ({"country": "FI", "year": "soon", "amount": "10"}, "Enter a year such as 1972."),
     ],
@@ -312,3 +313,21 @@ def test_period_photos_are_licensed_light_and_shown_only_in_their_years():
         assert period_photo_component(photo.country_code, photo.last_year + 1) is None
     files = {path.name for path in (root / "images/period-photos").glob("*.webp")}
     assert len(files) == len(PERIOD_PHOTOS) * len(PERIOD_PHOTO_WIDTHS)
+
+
+@pytest.mark.django_db
+def test_a_year_before_the_record_offers_the_first_year_with_prices(visit, client):
+    response, page = visit(country="PL", year="1965", amount="120")
+
+    assert response.status_code == 400
+    assert "See 1970 instead" in page
+    address = page.partition('qa-secondary-button" href="')[2].partition('"')[0]
+    assert address == "?country=PL&amp;year=1970&amp;amount=120"
+    assert client.get(reverse("time_machine") + html.unescape(address)).status_code == 200
+
+
+@pytest.mark.django_db
+def test_no_other_year_is_offered_when_the_sum_is_wrong_too(visit):
+    _response, page = visit(country="PL", year="1965", amount="abc")
+
+    assert "instead" not in page.partition("time-machine-errors")[2].partition("</form>")[0]

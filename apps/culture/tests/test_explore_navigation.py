@@ -34,11 +34,12 @@ def test_regional_explore_groups_only_reviewed_destination_scopes(seeded_explore
     destinations = build_explore_destinations(as_of=AS_OF, limit=EXPLORE_DESTINATION_LIMIT)
     regions = build_explore_regions(destinations)
 
+    # The two short regions come last: they share a row on a computer.
     assert [region.name for region in regions] == [
-        "Africa",
         "Americas",
         "Asia",
         "Europe",
+        "Africa",
         "Oceania",
     ]
 

@@ -231,6 +231,13 @@
   }
 }
 
+/* An inline link has neither a height nor a margin. */
+a.qa-secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .qa-secondary-button {
   min-height: 2.75rem;
   padding: 0.6rem 1rem;
