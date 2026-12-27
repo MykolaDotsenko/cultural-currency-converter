@@ -142,6 +142,7 @@
 
 .qa-same-amount__region > summary {
   display: flex;
+  flex-wrap: wrap;
   min-block-size: 3rem;
   align-items: center;
   gap: var(--qa-space-2);
