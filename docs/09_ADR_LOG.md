@@ -260,7 +260,7 @@ Choosing a country or currency turns that half of the converter into the country
 
 **Where it applies:** the converter halves, Explore country cards, country money guides, city money profiles whose own landmark is pictured, saved-trip covers, and the result cards of Compare and Same amount. Trip and result cards stand for the destination country, so a city trip may show a landmark elsewhere in that country; the caption always names it. A city's own page never does. All read the same registry; none stores a photo choice with user data.
 
-**Loading:** catalogue photos are requested by one small observer when their card is on screen, not by the browser's own lazy-loading distance, which differs enough between engines to break the request budget in Firefox. The plain image stays in `<noscript>`.
+**Loading:** catalogue photos are requested by one small observer when their card is on screen, not by the browser's own lazy-loading distance, which differs enough between engines to break the request budget in Firefox. The plain image stays in `<noscript>`. A strip as thin as a twentieth of the screen at its bottom edge does not count as on screen.
 
 **Consequences:** adding a country means adding one registry entry and two files in the same reviewed change; tests fail when either is missing or too heavy. Share-alike photographs stay under their own licence, and the credits file ships next to them.
 
