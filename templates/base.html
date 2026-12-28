@@ -44,7 +44,7 @@
         data-account-csrf-token="{{ csrf_token }}"
         data-pwa-service-worker-url="{% url 'service_worker' %}">
     <a class="qa-skip-link" href="#main-content">{% translate "Skip to content" %}</a>
-    <header class="qa-shell__header">
+    <header id="top" class="qa-shell__header">
       <div class="qa-shell__frame qa-shell__header-inner">
         <a class="qa-brand"
            href="{% url 'converter' %}"
@@ -109,17 +109,7 @@
       {% endif %}
       {% block content %}{% endblock %}
     </main>
-    <footer class="qa-shell__footer">
-      <div class="qa-shell__frame qa-shell__footer-inner">
-        <p>{% translate "Your money, there and then." %}</p>
-        <p>
-          <a class="qa-header-link"
-             href="{% url 'how_it_works' %}">{% translate "How it works" %}</a>
-          <a class="qa-header-link" href="{% url 'privacy' %}">{% translate "Privacy" %}</a>
-        </p>
-        {% include "components/shell/appearance.html" %}
-      </div>
-    </footer>
+    {% include "components/shell/footer.html" %}
     {% browser_messages %}
   </body>
 </html>

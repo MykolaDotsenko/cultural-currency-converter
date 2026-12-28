@@ -892,17 +892,6 @@ select.qa-native-select {
   background: transparent;
 }
 
-/* Footer becomes quiet institutional copy. */
-.qa-shell__footer {
-  margin-block-start: clamp(0rem, 12vw - 3rem, 6rem);
-  border-block-start-color: var(--qa-hairline);
-}
-
-.qa-shell__footer-inner {
-  padding-block: var(--qa-space-8);
-  font-size: var(--text-body-sm);
-}
-
 /* Wide editorial dividers. */
 
 @media (min-width: 58.001rem) {

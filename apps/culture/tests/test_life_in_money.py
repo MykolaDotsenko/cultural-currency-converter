@@ -178,4 +178,4 @@ def test_the_page_speaks_ukrainian(client):
 def test_other_pages_lead_here(client):
     address = reverse("life_in_money")
     for name in ("explore", "time_machine", "family_sum"):
-        assert address in client.get(reverse(name)).content.decode()
+        assert address in client.get(reverse(name)).content.decode().split("<footer")[0]

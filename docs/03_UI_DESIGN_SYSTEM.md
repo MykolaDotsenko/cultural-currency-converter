@@ -299,6 +299,15 @@ Titles, headings and running text take their size from the tokens in `tokens.css
 
 The header, the content and the footer share one width, so their left edges stand on one line.
 
+### The foot of every page
+
+- One field of ink (`--qa-plate`) across the whole width, dark in both themes. It brings its own token colours, so a component inside needs no rule for it.
+- From top to bottom: the sign and the headline, four named groups of links, what the figures are and are not, the theme, the name with the year, and a way back to the top.
+- The links lead to pages that the main menu cannot hold. Their list is `apps/common/templatetags/site_footer.py`; a new public page belongs there or in the menu.
+- The open page is marked with `aria-current`. An address to write to appears only when `PRIVACY_CONTACT` is set.
+- Two columns on a phone, one when the text is enlarged, four from 48rem. On a short page the field stays at the bottom of the window. It is not printed.
+- No social icons, newsletter or logos of partners: we have none, and an empty promise costs trust.
+
 Two faces share the work (ADR-028). An editorial serif, `--font-display`, sets page and section titles, place names and large sums. The platform-native sans stack sets navigation, labels, controls, evidence, small currency codes and body text. Do not set the serif below about 20px or use it for form controls other than the large amount.
 
 Cyrillic letters come from Source Serif 4, matched to the weight of Newsreader (ADR-035); the share pictures use the same letters.

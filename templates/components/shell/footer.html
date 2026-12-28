@@ -1,0 +1,33 @@
+{% load i18n site_footer %}
+{% footer_groups as groups %}
+<footer class="qa-shell__footer">
+  <div class="qa-shell__frame qa-footer">
+    <div class="qa-footer__brand">
+      {% include "components/icons/brand_mark.html" %}
+      <p>{% translate "Your money, there and then." %}</p>
+    </div>
+    <nav class="qa-footer__groups" aria-label="{% translate 'All pages' %}">
+      {% for group in groups %}
+        <div>
+          <p id="footer-group-{{ forloop.counter }}">{{ group.title }}</p>
+          <ul aria-labelledby="footer-group-{{ forloop.counter }}">
+            {% for link in group.links %}
+              <li>
+                <a href="{{ link.url }}"
+                   {% if link.current %}aria-current="page"{% endif %}>{{ link.label }}</a>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endfor %}
+    </nav>
+    <div class="qa-footer__base">
+      <p>
+        {% translate "Reference rates and checked examples of prices, not financial advice. Your bank may use another rate." %}
+      </p>
+      {% include "components/shell/appearance.html" %}
+      <p>© {% now "Y" %} Cultural Currency Converter</p>
+      <a href="#top">{% translate "Back to top" %}</a>
+    </div>
+  </div>
+</footer>

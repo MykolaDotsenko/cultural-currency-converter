@@ -140,7 +140,7 @@ def test_the_doors_to_the_riddle_do_not_tell_its_answer(client, monkeypatch):
     monkeypatch.setattr(timezone, "localdate", lambda *_args, **_kwargs: DAY)
     for name in ("converter", "explore", "time_machine"):
         text = client.get(reverse(name)).content.decode()
-        assert f'href="{reverse("daily_riddle")}"' in text, name
+        assert f'href="{reverse("daily_riddle")}"' in text.split("<footer")[0], name
         assert "¥1070" not in text, name
 
 

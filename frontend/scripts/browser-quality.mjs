@@ -3434,8 +3434,9 @@ async function assertExploreRegionTabs(page) {
 
   const first = await visibleRegions();
   assert(first.length === 1, `explore/tabs: expected one open region, got ${first}`);
-  const height = await page.evaluate(() => document.documentElement.scrollHeight);
-  assert(height < 7000, `explore/tabs: the phone page grew back to ${height}px`);
+  // The directory itself, without the header and the footer that every page shares.
+  const height = await page.locator("main").evaluate((main) => main.offsetHeight);
+  assert(height < 6700, `explore/tabs: the phone page grew back to ${height}px`);
 
   await tabs.getByRole("link", { name: "Europe", exact: true }).click();
   const europe = await visibleRegions();
@@ -5992,7 +5993,8 @@ async function assertAppearance(browser) {
   await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
   assert((await paper()) === light, "appearance: a light choice lost to a dark device");
   await page.emulateMedia({ colorScheme: "dark", media: "print" });
-  await choice.getByRole("button", { name: "Dark", exact: true }).evaluate((b) => b.click());
+  assert(!(await page.locator(".qa-shell__footer").isVisible()), "appearance: the foot is printed");
+  await choice.locator("button[value='dark']").evaluate((button) => button.click());
   await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
   assert((await paper()) !== dark, "appearance: paper was printed dark");
   assert((await theme()) === "dark", "appearance: printing changed the choice");
@@ -6323,17 +6325,32 @@ async function assertHeadingIsNotCovered(page, label) {
 }
 
 async function openSurface(page, surface) {
+  // Playwright's own "networkidle" is not used here: Firefox once never reported it for a page that
+  // had loaded with every request answered. The condition is the same, counted from the requests.
   const pending = new Set();
-  const start = (request) => pending.add(request.url());
-  const finish = (request) => pending.delete(request.url());
+  let quietSince = Date.now();
+  const start = (request) => {
+    pending.add(request);
+    quietSince = Date.now();
+  };
+  const finish = (request) => {
+    pending.delete(request);
+    quietSince = Date.now();
+  };
   page.on("request", start);
   page.on("requestfinished", finish);
   page.on("requestfailed", finish);
+  const open = () => [...pending].map((request) => request.url()).join(", ");
+  const deadline = Date.now() + 30_000;
   const response = await page
-    .goto(`${BASE_URL}${surface.path}`, { waitUntil: "networkidle" })
+    .goto(`${BASE_URL}${surface.path}`, { waitUntil: "load", timeout: 30_000 })
     .catch((error) => {
-      throw new Error(`${surface.name}: ${error.message} Still open: ${[...pending].join(", ")}`);
+      throw new Error(`${surface.name}: ${error.message} Still open: ${open()}`);
     });
+  while (pending.size > 0 || Date.now() - quietSince < 500) {
+    assert(Date.now() < deadline, `${surface.name}: the network never settled. Open: ${open()}`);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
   page.off("request", start);
   page.off("requestfinished", finish);
   page.off("requestfailed", finish);

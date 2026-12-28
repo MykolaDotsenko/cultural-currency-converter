@@ -176,7 +176,7 @@ def test_the_page_opens_with_an_answer_and_asks_no_provider(client, _assets, mon
     page = client.get("/rates/")
     text = page.content.decode()
     assert page.status_code == 200
-    assert "Rates through time" in text
+    assert "Rates through time" in text.split("<footer")[0]
     assert text.count('type="range"') == 1
     assert client.get("/rates/?view=times&from=US&to=UA").content.decode().count("range") >= 2
 
