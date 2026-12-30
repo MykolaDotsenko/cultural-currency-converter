@@ -13,8 +13,9 @@
 
 /* The collections are on this page only. */
 .qa-explore-collections > .qa-saved-state {
+  /* The section already keeps the distance below its heading. */
+  margin-block-start: 0;
   gap: 0;
-  margin-block-start: var(--qa-space-6);
 }
 
 .qa-explore-collection {
