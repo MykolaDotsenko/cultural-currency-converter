@@ -952,7 +952,7 @@ select.qa-native-select {
 @media (max-width: 30rem) {
   .qa-brand__wordmark {
     min-width: 0;
-    font-size: var(--text-body-lg);
+    font-size: var(--text-body);
     line-height: 1.12;
     overflow-wrap: normal;
     white-space: normal;

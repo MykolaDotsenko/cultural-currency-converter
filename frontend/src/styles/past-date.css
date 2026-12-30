@@ -145,6 +145,34 @@
   .qa-when__step {
     display: none;
   }
+
+  .qa-when {
+    margin-block: calc(-1 * var(--qa-space-2)) calc(-1 * var(--qa-space-1));
+  }
+
+  /* The rate and its day belong together and stay on the first screen. The way back follows. */
+  .qa-live-line > .qa-live-today {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+
+    & > .qa-text-button {
+      justify-self: start;
+    }
+  }
+
+  :is(.qa-live-line > .qa-live-today, .qa-past) {
+    & > .qa-live-line__rate {
+      display: contents;
+    }
+
+    & > .qa-live-line__rate > span {
+      order: 1;
+    }
+
+    & > :not(.qa-live-line__rate, .qa-live-line__date) {
+      order: 2;
+    }
+  }
 }
 
 @container (min-width: 48rem) {

@@ -4,7 +4,7 @@
 .qa-home-top {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: clamp(1.1rem, 2vw, 1.75rem);
+  gap: clamp(0.9rem, 2vw, 1.75rem);
 }
 
 .qa-shell .qa-home-hero.qa-product-intro {
