@@ -1618,6 +1618,7 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
 
   await assertChoiceAtTheInstantOfAnswer(page);
   await assertLiveRate();
+  await assertMenuRemembers();
   await assertSumComesBack();
   await assertMoneyAlone();
   await assertQuietRateCard();
@@ -2470,8 +2471,8 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
   // Exercise the account-owned trip-continuity loop end to end. The saved
   // scenario must use the same converter/budget contracts and confirmed spend
   // must remain an explicit destination-currency action.
-  // The converter would open with the pair used above. This trip goes from Finland to Japan.
-  await page.context().clearCookies({ name: "last-pair" });
+  // The converter would open with the pair and the sum used above. This trip goes from Finland to Japan.
+  await page.context().clearCookies({ name: /^(last-pair|this-visit)$/ });
   await page.goto(`${BASE_URL}/`, { waitUntil: "networkidle" });
   await page.locator("#id_amount").fill("600");
 
@@ -3025,7 +3026,7 @@ async function assertCountryScene(page) {
   // The next visit would open with Sweden. The flow after this one starts as a first visit.
   // The page is opened anew as well: one still showing Sweden would remember it again.
   await page.waitForLoadState("networkidle");
-  await page.context().clearCookies({ name: "last-pair" });
+  await page.context().clearCookies({ name: /^(last-pair|this-visit)$/ });
   await page.goto(`${BASE_URL}/`, { waitUntil: "networkidle" });
   assert(
     (await page.locator("#id_source_currency").inputValue()) === "EUR",
@@ -4873,6 +4874,52 @@ async function assertSumComesBack() {
   }
 }
 
+/** The menu opens every tool with the money, the place and the sum of the last question. */
+async function assertMenuRemembers() {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    const page = await context.newPage();
+    const kept = () =>
+      page.waitForResponse((answer) => new URL(answer.url()).pathname === "/rate/");
+    const opens = async (what, fields) => {
+      for (const [name, expected] of Object.entries(fields)) {
+        const value = await page.locator(`main [name="${name}"]`).first().inputValue();
+        assert(value === expected, `menu/${what}: ${name} opened with "${value}"`);
+      }
+    };
+    const menu = async (path) => {
+      await page.locator(`nav a[href="${path}"]:visible`).first().click();
+      await page.waitForURL(`**${path}`);
+    };
+
+    await page.goto(
+      `${BASE_URL}/?load=1&source_country=PL&source_currency=PLN&destination_country=JP&destination_currency=JPY`,
+      {
+        waitUntil: "networkidle",
+      },
+    );
+    await Promise.all([kept(), page.locator("#id_amount").fill("750")]);
+    await menu("/compare/");
+    await opens("compare", { amount: "750", source_currency: "PLN", left_destination: "JP" });
+    await menu("/price-check/");
+    await opens("price", { amount: "", home: "PLN", there: "JP:tokyo" });
+
+    // A question asked in a tool goes on as well, and the converter keeps its own two countries.
+    await page.goto(`${BASE_URL}/enough/`, { waitUntil: "networkidle" });
+    await opens("enough", { amount: "750", currency: "PLN", there: "JP:tokyo" });
+    await page.locator("#id_amount").fill("900");
+    await page.locator("#id_there").selectOption("GB:london");
+    await page.locator(".qa-tool-form .qa-primary-button").click();
+    await page.waitForURL(/amount=900/);
+    await menu("/destination/");
+    await opens("plan", { amount: "900", source_currency: "PLN", destination: "GB:london" });
+    await menu("/");
+    await opens("converter", { source_country: "PL", destination_country: "JP", amount: "900" });
+  } finally {
+    await context.close();
+  }
+}
+
 async function assertLiveRate() {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   try {
@@ -4993,10 +5040,16 @@ async function assertLiveRate() {
       (await page.locator("#id_source_currency").inputValue()) === "JPY",
       "current-converter/live: the next visit did not open with the last pair",
     );
+    assert(
+      (await sum.inputValue()) === "20",
+      "current-converter/live: the page opened anew forgot the sum of this visit",
+    );
 
     // Back to the first pair, and then to another time: three lists beside the same sum.
     await page.locator("#swap-contexts").click();
-    await figure("1745000", "the pair did not turn back");
+    await figure("3490", "the pair did not turn back");
+    await sum.fill("100");
+    await figure("17450", "the turned pair has no answer for another sum");
     await sum.fill("20");
     await figure("3490", "the sum of the turned pair has no answer");
     const money = page.locator("#amount-currency");

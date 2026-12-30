@@ -19,7 +19,8 @@ from apps.exchange.tests.test_last_rates import (  # noqa: F401
     _quote,
 )
 from apps.exchange.tests.test_usual_day import _assets  # noqa: F401
-from apps.exchange.web.live_rate import LAST_PAIR_COOKIE, rate_line
+from apps.exchange.web.live_rate import rate_line
+from apps.exchange.web.remembered import LAST_PAIR_COOKIE
 
 pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("_countries", "_assets")]
 

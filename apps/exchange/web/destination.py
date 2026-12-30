@@ -1,19 +1,14 @@
 from __future__ import annotations
 
-import logging
-
 from django.core.exceptions import ValidationError
-from django.db import DatabaseError
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods
 
-from apps.accounts.preferences import home_currency_code
 from apps.common.result_link import result_url
 from apps.exchange.forms import DestinationModeForm, parse_amount_text
 from apps.exchange.web.place_preview import describe_place, suggested_places
-
-logger = logging.getLogger("cultural_currency.exchange")
+from apps.exchange.web.remembered import recall, starting_sum_and_money
 
 
 @require_http_methods(["GET", "POST"])
@@ -26,17 +21,9 @@ def destination_mode_view(request: HttpRequest) -> HttpResponse:
         destination_token = str(request.GET.get("destination") or "").strip()
         if destination_token:
             initial_values["destination"] = destination_token
-        if request.user.is_authenticated:
-            try:
-                preferred_source_currency = home_currency_code(request.user)
-            except DatabaseError as exc:
-                logger.warning(
-                    "Home currency preference lookup failed",
-                    extra={"error_code": exc.__class__.__name__},
-                )
-            else:
-                if preferred_source_currency:
-                    initial_values["source_currency"] = preferred_source_currency
+        elif place := recall(request).place:
+            initial_values["destination"] = place
+        initial_values = starting_sum_and_money(request, initial_values)
         initial = initial_values or None
     form = DestinationModeForm(
         request.POST if request.method == "POST" else None,
@@ -49,6 +36,8 @@ def destination_mode_view(request: HttpRequest) -> HttpResponse:
         source_code = str(request.GET.get("source_currency") or "").strip().upper()
         selected_source = form.active_source_currency(source_code) if source_code else None
         if selected_source is not None:
+            if form.initial.get("source_currency") != selected_source.code:
+                form.initial["amount"] = "100"
             form.initial["source_currency"] = selected_source.code
         # Never re-label an amount from an unsupported source currency with
         # an unrelated default (e.g. archived FIM as current EUR).

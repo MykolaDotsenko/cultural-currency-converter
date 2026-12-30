@@ -13,7 +13,6 @@ from datetime import UTC, datetime, timedelta
 from decimal import Context, Decimal
 
 from django import forms
-from django.conf import settings
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.utils.formats import date_format
@@ -38,15 +37,12 @@ from apps.exchange.web.by_currency import (
     MoneyAlone,
     money_alone,
     official_rate_caution,
-    remember_money,
 )
+from apps.exchange.web.remembered import remember_pair
 
 logger = logging.getLogger("cultural_currency.exchange")
 
-LAST_PAIR_COOKIE = "last-pair"
 _PAIR_FIELDS = ("source_currency", "source_country", "destination_currency", "destination_country")
-_OPENING_PAIR = "EUR-FI-JPY-JP"
-_ONE_YEAR = 365 * 24 * 60 * 60
 # A rate read this recently is not asked for again; the gateway keeps to the same hours.
 NEWEST_FOR = timedelta(hours=6)
 
@@ -189,37 +185,6 @@ def kept_rate(
     return live if _is_fresh(kept, current_time) else replace(live, ask_newest=ask)
 
 
-def read_last_pair(request: HttpRequest) -> dict[str, str]:
-    """The two places of the last answer in this browser. The caller checks that they exist."""
-
-    parts = request.COOKIES.get(LAST_PAIR_COOKIE, "").split("-")
-    if len(parts) != len(_PAIR_FIELDS) or any(len(part) > 3 for part in parts):
-        return {}
-    return dict(zip(_PAIR_FIELDS, parts, strict=True))
-
-
-def remember_pair(request: HttpRequest, response: HttpResponse, chosen: Mapping[str, str]) -> None:
-    """So that the next visit opens with the two places the person last asked about.
-
-    Two currencies without a country say as well that this person chooses by currency.
-    """
-
-    pair = "-".join(str(chosen.get(name) or "")[:3] for name in _PAIR_FIELDS)
-    # Nobody has chosen anything yet: the page has only asked for the rate it opened with.
-    unchosen = _OPENING_PAIR if LAST_PAIR_COOKIE not in request.COOKIES else ""
-    if pair in {request.COOKIES.get(LAST_PAIR_COOKIE), unchosen}:
-        return
-    cookie = {
-        "max_age": _ONE_YEAR,
-        "httponly": True,
-        "samesite": "Lax",
-        "secure": settings.SESSION_COOKIE_SECURE,
-    }
-    response.set_cookie(LAST_PAIR_COOKIE, pair, **cookie)
-    money = (str(chosen.get(f"{side}_currency") or "") for side in ("source", "destination"))
-    remember_money(request, response, *money, **cookie)
-
-
 def new_marks(request: HttpRequest, source: str, destination: str) -> dict[str, str]:
     """The plates whose engraved mark the page does not show yet, with their currencies.
 
@@ -285,5 +250,11 @@ def live_rate_view(
     )
     response["Cache-Control"] = "private, no-store"
     if base is not None and there is not None:
-        remember_pair(request, response, chosen)
+        remember_pair(
+            request,
+            response,
+            chosen,
+            amount_text=str(request.GET.get("amount") or "")[:64],
+            city_slug=str(request.GET.get("destination_city_slug") or "")[:60],
+        )
     return response

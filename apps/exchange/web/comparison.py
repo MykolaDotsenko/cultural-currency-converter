@@ -5,7 +5,6 @@ from collections.abc import Callable
 from typing import Never
 from urllib.parse import urlencode
 
-from django.db import DatabaseError
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.urls import reverse
@@ -14,7 +13,6 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods
 
 from apps.accounts.ai_preferences import explanation_preferences
-from apps.accounts.preferences import home_currency_code
 from apps.culture.services import DestinationContext
 from apps.exchange.application import ConverterSubmissionCommand, run_converter_submission
 from apps.exchange.cache import LatestQuoteGateway
@@ -28,6 +26,7 @@ from apps.exchange.forms import DestinationComparisonForm
 from apps.exchange.places_share_snapshot import PlaceToShare
 from apps.exchange.web.place_preview import describe_place
 from apps.exchange.web.places_share import places_share_url
+from apps.exchange.web.remembered import recall, remember_visit, starting_sum_and_money
 from apps.measurement.counting import note
 from apps.measurement.models import Event
 
@@ -142,18 +141,10 @@ def destination_comparison_view(
 
     ai_preferences = explanation_preferences(request.user)
     initial = _comparison_initial_from_query(request) if request.method == "GET" else None
-    if request.method == "GET" and request.user.is_authenticated:
-        try:
-            preferred_source_currency = home_currency_code(request.user)
-        except DatabaseError as exc:
-            logger.warning(
-                "Home currency preference lookup failed",
-                extra={"error_code": exc.__class__.__name__},
-            )
-        else:
-            if preferred_source_currency:
-                initial = dict(initial or {})
-                initial.setdefault("source_currency", preferred_source_currency)
+    if request.method == "GET":
+        initial = starting_sum_and_money(request, initial or {})
+        if "left_destination" not in initial and "right_destination" not in initial:
+            initial["left_destination"] = recall(request).place
     form = DestinationComparisonForm(
         request.POST if request.method == "POST" else None,
         initial=initial,
@@ -274,7 +265,7 @@ def destination_comparison_view(
                                 form, reopen_params, f"{side}_destination", context
                             )
 
-    return render(
+    response = render(
         request,
         "pages/destination_comparison.html",
         {
@@ -293,3 +284,12 @@ def destination_comparison_view(
         },
         status=status,
     )
+    if comparison_component is not None:
+        remember_visit(
+            request,
+            response,
+            amount=form.cleaned_data["amount_decimal"],
+            currency=form.cleaned_data["source_currency"],
+            place=form.cleaned_data["left_destination"],
+        )
+    return response

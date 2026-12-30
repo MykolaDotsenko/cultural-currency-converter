@@ -16,7 +16,6 @@ from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods
 
-from apps.accounts.preferences import home_currency_code
 from apps.countries.models import City, CountryCurrency, Currency, primary_currency_for
 from apps.culture.currency_stories import SPOKEN_NAMES
 from apps.culture.media import select_destination_media
@@ -65,12 +64,11 @@ from apps.exchange.web.live_rate import (
     LiveRate,
     kept_rate,
     live_result,
-    read_last_pair,
-    remember_pair,
     sum_size,
 )
 from apps.exchange.web.look_next import result_look_next
 from apps.exchange.web.old_money import historical_way_out, old_money_notes
+from apps.exchange.web.remembered import asked_here, read_last_pair, recall, remember_pair
 from apps.exchange.web.usual_day import result_day
 from apps.measurement.counting import note_conversion
 from apps.travel.home import build_returning_trip_home
@@ -135,10 +133,14 @@ def _default_initial(*, preferred_source_currency: str = "") -> dict[str, str]:
         if "EUR" in currency_codes
         else currency_codes[0]
     )
-    destination_currency = (
-        "JPY"
-        if "JPY" in currency_codes
-        else next((code for code in currency_codes if code != source_currency), source_currency)
+    # Somebody whose own money is the yen is not going to Japan.
+    destination_currency = next(
+        (
+            code
+            for code in ("JPY", "EUR", *currency_codes)
+            if code in currency_codes and code != source_currency
+        ),
+        source_currency,
     )
     return {
         "amount": "100",
@@ -391,21 +393,15 @@ def converter_view(
         elif load_pair_requested:
             form = CurrentConversionForm(initial=_loaded_pair_initial(request.GET))
         else:
-            preferred_source_currency = ""
-            if request.user.is_authenticated:
-                try:
-                    preferred_source_currency = home_currency_code(request.user)
-                except DatabaseError as exc:
-                    logger.warning(
-                        "Home currency preference lookup failed",
-                        extra={"error_code": exc.__class__.__name__},
-                    )
+            known = recall(request)
             last_pair = read_last_pair(request)
             initial = (
                 _loaded_pair_initial(last_pair)
                 if last_pair
-                else _default_initial(preferred_source_currency=preferred_source_currency)
+                else _default_initial(preferred_source_currency=known.currency)
             )
+            if kept_sum := known.sum_in(initial.get("source_currency", "")):
+                initial["amount"] = kept_sum
             if request.GET.get("choose") == BY_CURRENCY:
                 initial["choose"] = BY_CURRENCY
             if historical:
@@ -806,6 +802,13 @@ def converter_view(
     if fragment and result is not None:
         response["HX-Push-Url"] = _canonical_conversion_url(form)
     turned_round = request.method == "POST" and not convert_requested
-    if turned_round or (result is not None and not result.quote.historical):
-        remember_pair(request, response, form.data)
+    answered = result is not None and not result.quote.historical and asked_here(request)
+    if turned_round or answered:
+        remember_pair(
+            request,
+            response,
+            form.data,
+            amount_text=str(form.data.get("amount") or "")[:64],
+            city_slug=str(form.data.get("destination_city_slug") or "")[:60],
+        )
     return response

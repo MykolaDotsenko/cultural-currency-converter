@@ -51,6 +51,7 @@ Roadmap item numbers are stable planning IDs. When an item ships, it moves to th
 - **Answer-first saved trip (ADR-027) — shipped.** A saved trip, budget or purchase opens with the sum that matters, a spent-of-budget bar and one main action, then spending, the rate then and now, local prices, the plan, reminders and the offline copy. A new reminder starts in the time zone of the device, and the page uses plain words instead of internal terms.
 - **Answer-first result (ADR-027) — shipped.** After the amount and one line of rate and date, the result shows what the money buys at home and there, paired by kind of purchase with each side's own amount, price and evidence; then how to pay; then one row of next steps. Fee and budget tools stay collapsed until asked for. When a price range is very wide, only its lower end is shown ("At least 174"). The section is omitted without reviewed evidence, explicitly non-comparative, and never shown for historical FX.
 - **One build for every tool, and a shorter result (ADR-062) — shipped.** Ten tools ask on top and answer right below. A result says its sum once, answers "Is it enough?" on the same plate, and keeps the rest in closed lines that already tell one fact. On a phone the result page is a third shorter.
+- **Every tool opens with the last question (ADR-063) — shipped.** The menu and the footer carry the person's money and place, and the sum for two hours. A value in an address still wins.
 
 The following previously planned items are now part of the current product baseline:
 

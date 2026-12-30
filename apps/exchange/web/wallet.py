@@ -2,15 +2,13 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from django.db import DatabaseError
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET
 
-from apps.accounts.preferences import home_currency_code
-from apps.countries.models import Currency
+from apps.countries.models import Currency, primary_currency_for
 from apps.countries.share_picture import draw_share_picture, picture_response
 from apps.culture.cash import load_cash
 from apps.exchange.cache import LatestQuoteGateway
@@ -19,6 +17,7 @@ from apps.exchange.city_prices import city_for_currency, place_prices, priced_ci
 from apps.exchange.wallet import build_wallet
 from apps.exchange.wallet_presentation import build_wallet_component, build_wallet_picture
 from apps.exchange.web.city_rates import rates_from_home
+from apps.exchange.web.remembered import recall
 
 LatestGatewayFactory = Callable[[], LatestQuoteGateway]
 _FAMILIAR = ("JPY", "EUR")
@@ -31,12 +30,10 @@ def known_currencies() -> dict[str, Currency]:
     return {currency.code: currency for currency in found}
 
 
-def account_currency(request: HttpRequest, currencies: dict[str, Currency]) -> str:
-    try:
-        code = home_currency_code(request.user)
-    except DatabaseError:
-        code = ""
-    return code if code in currencies else ""
+def _asked_place_money(request: HttpRequest) -> str:
+    known = recall(request)
+    money = primary_currency_for(known.place_country) if known.place else None
+    return money.code if money is not None else known.place_currency
 
 
 def _form(request: HttpRequest, currencies: dict[str, Currency]) -> WalletForm:
@@ -45,11 +42,13 @@ def _form(request: HttpRequest, currencies: dict[str, Currency]) -> WalletForm:
     there = request.GET.get("there", "").strip().upper()
     home = request.GET.get("home", "").strip().upper()
     if not home:
-        home = account_currency(request, currencies) or "EUR"
+        home = recall(request).money_among(currencies) or "EUR"
         if home == there:
             home = next(code for code in ("EUR", "USD") if code != there)
     if not there:
-        there = next(code for code in _FAMILIAR if code != home)
+        there = _asked_place_money(request)
+        if there == home or there not in currencies:
+            there = next(code for code in _FAMILIAR if code != home)
     data = {"there": there, "home": home, "sum": request.GET.get("sum", "")}
     return WalletForm(data, currencies=currencies)
 

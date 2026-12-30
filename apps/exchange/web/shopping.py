@@ -37,6 +37,7 @@ from apps.exchange.shopping import (
 )
 from apps.exchange.shopping_snapshot import build_shopping_context_snapshot_token
 from apps.exchange.web.place_preview import SHOP_COUNTRIES, describe_place, suggested_places
+from apps.exchange.web.remembered import guide_money
 from apps.travel.models import SavedScenario, SavedScenarioKind
 from integrations.price_data import (
     OpenPricesRateLimited,
@@ -145,6 +146,8 @@ def shopping_calculation_view(
         place = describe_place(country, places) if country else None
         if place is not None:
             initial.setdefault("purchase_currency", place["currency_code"])
+        if money := guide_money(request):
+            initial.setdefault("home_currency", money)
     form = ShoppingCalculationForm(
         request.POST if request.method == "POST" else None,
         initial=initial,

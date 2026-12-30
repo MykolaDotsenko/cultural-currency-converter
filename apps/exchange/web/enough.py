@@ -41,7 +41,8 @@ from apps.exchange.providers.base import FxProviderError
 from apps.exchange.services import quote_conversion
 from apps.exchange.usual_day import DAY_ITEMS
 from apps.exchange.web.common import is_htmx
-from apps.exchange.web.usual_day import counting, other_city, starting_home, stepped
+from apps.exchange.web.remembered import asked_here, guide_money, recall, remember_visit
+from apps.exchange.web.usual_day import counting, starting_home, starting_place, stepped
 from apps.exchange.yardsticks import YardAnswer, YardLevel, answer_by_yardsticks
 
 logger = logging.getLogger("cultural_currency.exchange")
@@ -55,12 +56,20 @@ def _form_data(request: HttpRequest, cities: dict[str, PricedCity]) -> dict[str,
 
     query = request.GET
     home = starting_home(request, cities)
-    currency = query.get("currency", "").strip().upper() or cities[home].currency.code
+    currency = (
+        query.get("currency", "").strip().upper()
+        or guide_money(request)
+        or cities[home].currency.code
+    )
     raw = query.get("there", "")
-    there = (resolve_city_token(cities, raw) or raw) if raw else other_city(cities, home)
+    there = (
+        (resolve_city_token(cities, raw) or raw) if raw else starting_place(request, cities, home)
+    )
     counted = any(item.key in query for item in DAY_ITEMS)
     data: dict[str, object] = {
-        "amount": query.get("amount", format(round_sum(currency) * 5, "f")),
+        "amount": query.get(
+            "amount", recall(request).sum_in(currency) or format(round_sum(currency) * 5, "f")
+        ),
         "currency": currency,
         "there": there,
         "days": query.get("days", str(STARTING_DAYS)),
@@ -305,6 +314,15 @@ def enough_view(request: HttpRequest, *, latest_gateway_factory: LatestGatewayFa
         if canonical and is_htmx(request):
             response["HX-Push-Url"] = canonical
     patch_vary_headers(response, ["HX-Request"])
+    if canonical and "currency" in request.GET and asked_here(request):
+        asked = form.cleaned_data
+        remember_visit(
+            request,
+            response,
+            amount=asked["amount_decimal"],
+            currency=asked["currency"],
+            place=asked["there"],
+        )
     return response
 
 

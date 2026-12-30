@@ -15,7 +15,6 @@ from django.utils.cache import patch_vary_headers
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
-from apps.accounts.preferences import home_currency_code
 from apps.countries.share_picture import draw_share_picture, picture_response
 from apps.exchange.budget import BudgetCategoryAssumption
 from apps.exchange.budget_presets import (
@@ -52,6 +51,7 @@ from apps.exchange.usual_day_presentation import (
 )
 from apps.exchange.web.city_rates import CityRates, rates_from_home
 from apps.exchange.web.common import is_htmx
+from apps.exchange.web.remembered import recall
 
 logger = logging.getLogger("cultural_currency.exchange")
 
@@ -60,14 +60,14 @@ ACCOUNT_DAY_NAME = _("My usual day")
 
 
 def starting_home(request: HttpRequest, cities: dict[str, PricedCity]) -> str:
-    """The person's home currency when an account knows it, otherwise a familiar city."""
+    """The city of the person's own country or money when we know it, otherwise a familiar one."""
 
-    if request.user.is_authenticated:
-        try:
-            token = city_for_currency(cities, home_currency_code(request.user))
-        except DatabaseError:
-            token = ""
-        if token:
+    known = recall(request)
+    if known.currency:
+        own = city_for_country(cities, known.country) if known.country else ""
+        if own and cities[own].currency.code == known.currency:
+            return own
+        if token := city_for_currency(cities, known.currency):
             return token
     return next((token for token in FAMILIAR_CITIES if token in cities), next(iter(cities), ""))
 
@@ -84,6 +84,16 @@ def other_city(cities: dict[str, PricedCity], taken: str) -> str:
     return next((token for token in (*familiar, *cities) if token != taken), "")
 
 
+def starting_place(request: HttpRequest, cities: dict[str, PricedCity], home: str) -> str:
+    """Where the person is going, when it was asked before; never their own city."""
+
+    known = recall(request)
+    token = resolve_city_token(cities, known.place) if known.place else ""
+    if not token and known.place_currency:
+        token = city_for_currency(cities, known.place_currency)
+    return token if token and token != home else other_city(cities, home)
+
+
 def resolve_pair(
     request: HttpRequest, cities: dict[str, PricedCity], home_raw: str, there_raw: str
 ) -> tuple[str, str]:
@@ -95,7 +105,7 @@ def resolve_pair(
         home = starting_home(request, cities)
         if home == there:
             home = other_city(cities, there)
-    return home, there or other_city(cities, home)
+    return home, there or starting_place(request, cities, home)
 
 
 def _account_day(request: HttpRequest) -> UsualDay | None:

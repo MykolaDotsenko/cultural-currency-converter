@@ -44,7 +44,8 @@ from apps.exchange.services import quote_conversion
 from apps.exchange.web.city_rates import rates_from_home
 from apps.exchange.web.common import is_htmx
 from apps.exchange.web.photo_scan import CameraServiceFactory, CameraUploadForm, scan_photo
-from apps.exchange.web.usual_day import other_city, starting_home
+from apps.exchange.web.remembered import guide_money
+from apps.exchange.web.usual_day import starting_home, starting_place
 
 logger = logging.getLogger("cultural_currency.exchange")
 
@@ -58,9 +59,13 @@ def _form_data(request: HttpRequest, query, cities: dict[str, PricedCity]) -> di
     raw = query.get("there", "")
     return {
         "amount": query.get("amount", ""),
-        "there": (resolve_city_token(cities, raw) or raw) if raw else other_city(cities, home_city),
+        "there": (resolve_city_token(cities, raw) or raw)
+        if raw
+        else starting_place(request, cities, home_city),
         "count": query.get("count", "1"),
-        "home": query.get("home", "").strip().upper() or cities[home_city].currency.code,
+        "home": query.get("home", "").strip().upper()
+        or guide_money(request)
+        or cities[home_city].currency.code,
         "item": query.get("item", ""),
     }
 
