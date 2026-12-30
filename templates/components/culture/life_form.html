@@ -1,31 +1,22 @@
 {% load i18n %}
-<section class="qa-story-page__card" aria-labelledby="life-form-title">
-  <h2 id="life-form-title">
-    {% if example or not life %}
-      {% translate "Whose life?" %}
-    {% else %}
-      {% translate "Another life" %}
-    {% endif %}
-  </h2>
-  <form method="get"
-        action="{% url 'life_in_money' %}"
-        class="qa-story-page__form">
-    {% if form.errors %}
-      <div class="qa-inline-alert qa-inline-alert--error"
-           id="life-errors"
-           role="alert">
-        <h3>{% translate "Check these details" %}</h3>
-        <ul>
-          {% for field in form %}
-            {% for error in field.errors %}
-              <li>
-                <a href="#{{ field.id_for_label }}">{{ field.label }}: {{ error }}</a>
-              </li>
-            {% endfor %}
+<form method="get" action="{% url 'life_in_money' %}" class="qa-tool-form">
+  {% if form.errors %}
+    <div class="qa-inline-alert qa-inline-alert--error"
+         id="life-errors"
+         role="alert">
+      <h2>{% translate "Check these details" %}</h2>
+      <ul>
+        {% for field in form %}
+          {% for error in field.errors %}
+            <li>
+              <a href="#{{ field.id_for_label }}">{{ field.label }}: {{ error }}</a>
+            </li>
           {% endfor %}
-        </ul>
-      </div>
-    {% endif %}
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+  <div class="qa-tool-form__fields">
     <label class="qa-field{% if form.country.errors %} qa-field--error{% endif %}">
       <span class="qa-field__label">{{ form.country.label }}</span>
       {{ form.country }}
@@ -34,20 +25,23 @@
       <span class="qa-field__label">{{ form.born.label }}</span>
       {{ form.born }}
     </label>
-    <details class="qa-life-second" {% if form.asks_for_two %}open{% endif %}>
-      <summary>{% translate "Put another person beside: a parent, a friend abroad" %}</summary>
-      <div class="qa-story-page__form">
-        <label class="qa-field{% if form.other.errors %} qa-field--error{% endif %}">
-          <span class="qa-field__label">{{ form.other.label }}</span>
-          {{ form.other }}
-        </label>
-        <label class="qa-field{% if form.other_born.errors %} qa-field--error{% endif %}">
-          <span class="qa-field__label">{{ form.other_born.label }}</span>
-          {{ form.other_born }}
-        </label>
-      </div>
-    </details>
-    <button class="qa-primary-button" type="submit">{% translate "Show the years" %}</button>
-  </form>
+  </div>
+  <details class="qa-tool-form__more" {% if form.asks_for_two %}open{% endif %}>
+    <summary>
+      <strong>{% translate "Add another person" %}</strong>
+      <span>{% translate "A parent, or a friend abroad" %}</span>
+    </summary>
+    <div class="qa-tool-form__fields">
+      <label class="qa-field{% if form.other.errors %} qa-field--error{% endif %}">
+        <span class="qa-field__label">{{ form.other.label }}</span>
+        {{ form.other }}
+      </label>
+      <label class="qa-field{% if form.other_born.errors %} qa-field--error{% endif %}">
+        <span class="qa-field__label">{{ form.other_born.label }}</span>
+        {{ form.other_born }}
+      </label>
+    </div>
+  </details>
+  <button class="qa-primary-button" type="submit">{% translate "Show the years" %}</button>
   <p class="qa-story-page__note">{% translate "We do not keep the years. They stay only in the address of this page." %}</p>
-</section>
+</form>

@@ -124,7 +124,7 @@ The time machine starts with a question, not a form: the riddle of the day names
 
 ### From a person's own life
 
-Six pages measure a place by the visitor instead of an average tourist: is it enough, my usual day, a feel for the money, a trip in another year, the money of one life and a family sum. They share one shape. The page opens with an answer, already filled in, and the form comes after it, so the first visit needs no typing. Every step is a link or an ordinary form and works without JavaScript; the address holds the state, so a page can be sent or reopened. The exception is a family's words, which never enter an address until the person asks for a link.
+Six pages measure a place by the visitor instead of an average tourist: is it enough, my usual day, a feel for the money, a trip in another year, the money of one life and a family sum. They share one shape. The question is the heading, the fields stand right below it and the answer right below the fields (ADR-062). The answer is there before anybody types, so the first visit needs no typing, and a person with a sum of their own finds the place for it at once. What is rarely changed waits in a closed field that says what it holds. The time machine and the pages under "Where money buys more" follow the same order. Every step is a link or an ordinary form and works without JavaScript; the address holds the state, so a page can be sent or reopened. The exception is a family's words, which never enter an address until the person asks for a link.
 
 They are reached where the question comes up: under a conversion result, in the country and city guides, on a saved trip ("Before you go"), in the time machine and in Explore. They stay optional and never delay the conversion.
 
@@ -231,7 +231,7 @@ Every currency has a page, `/currency/<code>/`, with up to three short stories: 
 
 People meet the stories where they already are:
 
-- under a conversion result, one story of the destination's currency. **More about this money** opens the rest below it without repeating that story, together with the dates on which either country changed its money;
+- under a conversion result, one story of the destination's currency. It waits in a closed line with its headline in sight; **More about this money** opens the rest below it without repeating that story, together with the dates on which either country changed its money;
 - in the country guide, one story and a link to the currency page;
 - in Explore, a few surprising facts that change every day;
 - from any currency page, through the list of all the others.

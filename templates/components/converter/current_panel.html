@@ -423,49 +423,13 @@
         <div class="qa-note-plate"
              {% if destination.theme %}data-country-theme="{{ destination.theme }}"{% endif %}>
           {% engraving destination.currency_code "note" %}
-          <div class="qa-bilateral-result"
-               data-bilateral-route
-               role="group"
-               aria-label="{% translate 'Conversion context' %}">
-            <div class="qa-bilateral-result__side qa-bilateral-result__side--source"
-                 {% if source.theme %}data-country-theme="{{ source.theme }}"{% endif %}>
-              <span class="qa-bilateral-result__role">{% translate "Source" context "where the money comes from" %}</span>
-              <strong class="qa-bilateral-result__place">
-                {% if source.country_code %}{{ source.country_name|local_name }}{% else %}{{ source.currency_name|local_name|capfirst }}{% endif %}
-              </strong>
-              <span class="qa-bilateral-result__currency">{{ source.currency_code }}</span>
-            </div>
-            <span class="qa-bilateral-result__connector" aria-hidden="true"></span>
-            <div class="qa-bilateral-result__side qa-bilateral-result__side--destination"
-                 {% if destination.theme %}data-country-theme="{{ destination.theme }}"{% endif %}>
-              <span class="qa-bilateral-result__role">{% translate "Destination" %}</span>
-              <strong class="qa-bilateral-result__place">
-                {% if result_component.destination_city_name %}{{ result_component.destination_city_name|local_name }}, {% endif %}{% if destination.country_code %}{{ destination.country_name|local_name }}{% else %}{{ destination.currency_name|local_name|capfirst }}{% endif %}
-              </strong>
-              <span class="qa-bilateral-result__currency">{{ destination.currency_code }}</span>
-            </div>
-          </div>
           {% with component=result_component %}
             {% include "components/converter/primitives.html#conversion-result" %}
           {% endwith %}
         </div>
         {% travel_notice destination.country_code %}
-        {% if everyday_rows or enough or usual_day or year_trip or result_component.paying_tips %}
+        {% if everyday_rows or result_component.paying_tips %}
           {% include "components/converter/place_value.html" %}
-        {% endif %}
-        {% if result_component.next_steps %}
-          <nav class="qa-next-steps"
-               data-conversion-next-steps
-               aria-label="{% translate 'Next steps from this conversion' %}">
-            {% for step in result_component.next_steps %}
-              <a class="qa-secondary-button"
-                 data-decision-kind="{{ step.kind }}"
-                 href="{{ step.href }}">{{ step.label }}</a>
-            {% endfor %}
-          </nav>
-        {% endif %}
-        {% if rate_teaser %}
-          {% include "components/culture/rate_teaser.html" with teaser=rate_teaser %}
         {% endif %}
         {% if not result_component.historical %}
           {% if destination_context_component %}
@@ -476,15 +440,6 @@
                 {% endblocktranslate %}
               </p>
             {% endif %}
-            <details class="qa-progressive-disclosure qa-progressive-disclosure--context"
-                     id="local-context-details">
-              <summary>
-                {% blocktranslate trimmed with in_country_name=destination.country_name|in_place %}
-                  More about money {{ in_country_name }}
-                {% endblocktranslate %}
-              </summary>
-              {% include "components/culture/destination_context.html" with component=destination_context_component %}
-            </details>
           {% elif result_component.destination_context_state == "degraded" %}
             {% include "components/product_state.html" with state="unavailable" label=_("Local context unavailable") title=_("Local money context is temporarily unavailable.") detail=_("The conversion above is correct. Local prices and payment advice could not be loaded, and we do not guess them.") %}
           {% elif form.by_currency %}
@@ -495,57 +450,6 @@
             {% include "components/culture/destination_context_empty.html" %}
           {% endif %}
         {% endif %}
-        {% if result_component.ai_explanation %}
-          <div class="qa-ai-explanation-entry">
-            <div>
-              <p class="qa-foundation-kicker">{% translate "Optional AI" %}</p>
-              <h3>{% translate "Useful next questions" %}</h3>
-              <p>
-                {% translate "Pick a question about this conversion. The answer uses only the facts shown here and never changes the rate." %}
-              </p>
-            </div>
-            <input type="hidden"
-                   name="explanation_token"
-                   value="{{ result_component.ai_explanation.token }}">
-            <div class="qa-result-actions"
-                 aria-label="{% translate 'Suggested explanation questions' %}">
-              {% for prompt in result_component.ai_explanation.prompts %}
-                <button class="qa-secondary-button"
-                        type="submit"
-                        name="prompt_id"
-                        value="{{ prompt.id }}"
-                        data-ai-explanation-trigger
-                        aria-controls="conversion-explanation-region"
-                        formaction="{% url 'conversion_explanation' %}"
-                        formmethod="post"
-                        hx-post="{% url 'conversion_explanation' %}"
-                        hx-include="closest form"
-                        hx-target="#conversion-explanation-region"
-                        hx-swap="innerHTML"
-                        hx-sync="#conversion-explanation-region:replace"
-                        hx-disabled-elt="this"
-                        hx-indicator="#explanation-loading">{{ prompt.label }}</button>
-              {% endfor %}
-            </div>
-          </div>
-          <div class="qa-ai-explanation-status">
-            <span id="explanation-loading"
-                  class="qa-loading-indicator htmx-indicator"
-                  aria-hidden="true">{% translate "Generating optional explanation…" %}</span>
-            <p id="explanation-client-status"
-               class="qa-field__message"
-               tabindex="-1"></p>
-            <span id="explanation-announcer"
-                  class="qa-visually-hidden"
-                  role="status"
-                  aria-live="polite"
-                  aria-atomic="true"></span>
-          </div>
-          <div id="conversion-explanation-region"
-               class="qa-ai-explanation-region"
-               data-ai-pending-requests="0"
-               aria-busy="false"></div>
-        {% endif %}
         {% if result_component.stale %}
           <div class="qa-result-actions">
             <button class="qa-secondary-button"
@@ -554,68 +458,7 @@
                     value="retry">{% translate "Retry reference rate" %}</button>
           </div>
         {% endif %}
-        {% if result_component.currency_story or not form.by_currency %}
-          <section class="qa-cultural-portal"
-                   aria-labelledby="money-culture-entry-title">
-            <div class="qa-cultural-portal__copy">
-              {% if result_component.currency_story %}
-                <p class="qa-foundation-kicker">
-                  {% blocktranslate trimmed with name=result_component.currency_story.name|local_name %}
-                    The {{ name }}
-                  {% endblocktranslate %}
-                </p>
-                <h3 id="money-culture-entry-title">{{ result_component.currency_story.lead.title }}</h3>
-                <p>{{ result_component.currency_story.lead.text }}</p>
-                {% include "components/culture/story_sources.html" with sources=result_component.currency_story.lead.sources checked="" %}
-              {% else %}
-                <h3 id="money-culture-entry-title">{% translate "The money behind the number" %}</h3>
-                <p>{% translate "What people there pay with now, and what they used before." %}</p>
-              {% endif %}
-              {% if result_component.time_machine %}
-                <p>
-                  <a href="{{ result_component.time_machine.href }}">{{ result_component.time_machine.label }}</a>
-                </p>
-              {% endif %}
-            </div>
-            <a class="qa-secondary-button"
-               href="{{ result_component.money_culture_story.href }}"
-               hx-get="{{ result_component.money_culture_story.href }}"
-               hx-target="#money-culture-story-slot"
-               hx-indicator="this"
-               hx-swap="innerHTML"
-               hx-sync="#money-culture-story-slot:replace">{% translate "More about this money" %}</a>
-          </section>
-          <div id="money-culture-story-slot"></div>
-        {% endif %}
-        {% if result_component.current_destination_context %}
-          {% with current_context=result_component.current_destination_context %}
-            <section class="qa-historical-trend-entry"
-                     aria-labelledby="current-destination-context-entry-title">
-              <div>
-                <p class="qa-foundation-kicker">{% translate "Today" %}</p>
-                <h3 id="current-destination-context-entry-title">
-                  {% blocktranslate trimmed with in_country_name=current_context.country_name|in_place %}
-                    Prices and paying {{ in_country_name }} today
-                  {% endblocktranslate %}
-                </h3>
-                <p>
-                  {% translate "Prices and payment advice as they are today, not as they were on that date." %}
-                </p>
-              </div>
-              <a class="qa-secondary-button"
-                 href="{{ current_context.href }}"
-                 hx-get="{{ current_context.href }}"
-                 hx-target="#current-destination-context-slot"
-                 hx-indicator="this"
-                 hx-swap="innerHTML"
-                 hx-sync="#current-destination-context-slot:replace">{% translate "See today’s prices" %}</a>
-            </section>
-            <div id="current-destination-context-slot"></div>
-          {% endwith %}
-        {% endif %}
-        {% if look_next %}
-          {% include "components/converter/look_next.html" %}
-        {% endif %}
+        {% include "components/converter/result_more.html" %}
         {% with local=result_component.local_state %}
           <div class="qa-local-save-control"
                data-local-conversion-snapshot
@@ -679,15 +522,15 @@
     </div>
   </form>
   {% include "components/converter/past_history.html" %}
-  {% if result_component.trip_save %}
-    {% include "components/converter/trip_save.html" %}
-  {% endif %}
-  {% if result_component.payment_estimate or result_component.budget_interpretation %}
+  {% if result_component.trip_save or result_component.payment_estimate or result_component.budget_interpretation or result_component.next_steps %}
     <section class="qa-advanced-planning"
              aria-labelledby="advanced-planning-title">
       <div class="qa-advanced-planning__heading">
         <h2 id="advanced-planning-title">{% translate "Work it out for your trip" %}</h2>
       </div>
+      {% if result_component.trip_save %}
+        {% include "components/converter/trip_save.html" %}
+      {% endif %}
       {% if result_component.payment_estimate %}
         <details class="qa-planning-tool">
           <summary>
@@ -709,6 +552,17 @@
             {% include "components/converter/budget_interpretation.html" with budget_interpretation=result_component.budget_interpretation %}
           </div>
         </details>
+      {% endif %}
+      {% if result_component.next_steps %}
+        <nav class="qa-place-value__links"
+             data-conversion-next-steps
+             aria-label="{% translate 'Next steps from this conversion' %}">
+          {% for step in result_component.next_steps %}
+            <a class="qa-place-value__link"
+               data-decision-kind="{{ step.kind }}"
+               href="{{ step.href }}">{{ step.label }}</a>
+          {% endfor %}
+        </nav>
       {% endif %}
     </section>
   {% endif %}

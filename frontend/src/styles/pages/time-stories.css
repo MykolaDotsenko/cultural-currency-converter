@@ -1,4 +1,5 @@
 /* Loaded only by the trip, the family sum and the life in /time-machine/, so no other page pays for it. */
+@import "../tool-form.css";
 
 .qa-story-page {
   display: grid;
@@ -113,7 +114,7 @@
 }
 
 .qa-landmark-cover--keepsake {
-  block-size: clamp(14rem, 62vw, 22rem);
+  block-size: clamp(9rem, 42vw, 22rem);
 }
 
 .qa-shell .qa-keepsake__plate {
@@ -193,7 +194,7 @@
 }
 
 .qa-landmark-cover--year-trip {
-  block-size: clamp(14rem, 62vw, 22rem);
+  block-size: clamp(9rem, 42vw, 22rem);
 }
 
 .qa-year-trip__body {
@@ -201,7 +202,7 @@
   padding: clamp(1.25rem, 4vw, 3rem);
 }
 
-.qa-shell .qa-year-trip__body > h1 {
+.qa-shell .qa-year-trip__body > h2 {
   max-inline-size: none;
   margin: 0;
   font-size: var(--text-heading-3);

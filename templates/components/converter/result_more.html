@@ -1,0 +1,179 @@
+{% load country_names i18n %}
+{# Below the answers: one line each that already says something. Opening a line shows the rest. #}
+<div class="qa-result-more" data-result-more>
+  {% if result_component.current_destination_context %}
+    {% with current_context=result_component.current_destination_context %}
+      <details class="qa-planning-tool">
+        <summary>
+          <h3 id="current-destination-context-entry-title">
+            {% blocktranslate trimmed with in_country_name=current_context.country_name|in_place %}
+              Prices and paying {{ in_country_name }} today
+            {% endblocktranslate %}
+          </h3>
+          <span>{% translate "Prices and payment advice as they are today, not as they were on that date." %}</span>
+        </summary>
+        <a class="qa-secondary-button"
+           href="{{ current_context.href }}"
+           hx-get="{{ current_context.href }}"
+           hx-target="#current-destination-context-slot"
+           hx-indicator="this"
+           hx-swap="innerHTML"
+           hx-sync="#current-destination-context-slot:replace">{% translate "See today’s prices" %}</a>
+        <div id="current-destination-context-slot"></div>
+      </details>
+    {% endwith %}
+  {% endif %}
+  {% if rate_teaser %}
+    <details class="qa-planning-tool">
+      <summary>
+        <h3>{% translate "This rate through the years" %}</h3>
+        <span>{{ rate_teaser.text }}</span>
+      </summary>
+      {% include "components/culture/rate_teaser.html" with teaser=rate_teaser inside=True %}
+    </details>
+  {% endif %}
+  {% if usual_day or year_trip %}
+    <details class="qa-planning-tool">
+      <summary>
+        {% if usual_day %}
+          <h3>{% translate "One ordinary day, here and there" %}</h3>
+          <span>{{ usual_day.home.total }} {{ usual_day.home.name|in_place }}, {{ usual_day.there.total }} {{ usual_day.there.name|in_place }}</span>
+        {% else %}
+          <h3>{% translate "The same trip in another time" %}</h3>
+          <span>
+            {% blocktranslate trimmed with year=year_trip.year %}
+              What this money bought there in {{ year }}
+            {% endblocktranslate %}
+          </span>
+        {% endif %}
+      </summary>
+      {% if usual_day %}<p>{{ usual_day.day|capfirst }}.</p>{% endif %}
+      <p class="qa-place-value__links">
+        {% if usual_day %}
+          <a class="qa-place-value__link"
+             data-usual-day-link
+             href="{{ usual_day.url }}">{% translate "Count your own day" %}</a>
+          {% if usual_day.feel_url %}
+            <a class="qa-place-value__link"
+               href="{{ usual_day.feel_url }}">{% translate "Learn to read prices there" %}</a>
+          {% endif %}
+        {% endif %}
+        {% if year_trip %}
+          <a class="qa-place-value__link" href="{{ year_trip.href }}">
+            {% blocktranslate trimmed with year=year_trip.year %}
+              Take this trip in {{ year }}
+            {% endblocktranslate %}
+          </a>
+        {% endif %}
+      </p>
+    </details>
+  {% endif %}
+  {% if destination_context_component and not result_component.historical %}
+    <details class="qa-planning-tool" id="local-context-details">
+      <summary>
+        <h3>
+          {% blocktranslate trimmed with in_country_name=destination.country_name|in_place %}
+            More about money {{ in_country_name }}
+          {% endblocktranslate %}
+        </h3>
+        <span>{% translate "Every price we checked, and how people pay" %}</span>
+      </summary>
+      {% include "components/culture/destination_context.html" with component=destination_context_component %}
+    </details>
+  {% endif %}
+  {% if result_component.currency_story or not form.by_currency %}
+    <details class="qa-planning-tool" data-money-story>
+      <summary>
+        {% if result_component.currency_story %}
+          {% blocktranslate trimmed asvar money_title with name=result_component.currency_story.name|local_name %}
+            The {{ name }}
+          {% endblocktranslate %}
+          <h3>{{ money_title|capfirst }}</h3>
+          <span id="money-culture-entry-title">{{ result_component.currency_story.lead.title }}</span>
+        {% else %}
+          <h3 id="money-culture-entry-title">{% translate "The money behind the number" %}</h3>
+          <span>{% translate "What people there pay with now, and what they used before." %}</span>
+        {% endif %}
+      </summary>
+      {% if result_component.currency_story %}
+        <p>{{ result_component.currency_story.lead.text }}</p>
+        {% include "components/culture/story_sources.html" with sources=result_component.currency_story.lead.sources checked="" %}
+      {% endif %}
+      {% if result_component.time_machine %}
+        <p>
+          <a href="{{ result_component.time_machine.href }}">{{ result_component.time_machine.label }}</a>
+        </p>
+      {% endif %}
+      <a class="qa-secondary-button"
+         href="{{ result_component.money_culture_story.href }}"
+         hx-get="{{ result_component.money_culture_story.href }}"
+         hx-target="#money-culture-story-slot"
+         hx-indicator="this"
+         hx-swap="innerHTML"
+         hx-sync="#money-culture-story-slot:replace">{% translate "More about this money" %}</a>
+      <div id="money-culture-story-slot"></div>
+    </details>
+  {% endif %}
+  {% if result_component.ai_explanation %}
+    <details class="qa-planning-tool" data-result-questions>
+      <summary>
+        <h3>{% translate "Useful next questions" %}</h3>
+        <span>{{ result_component.ai_explanation.prompts.0.label }}</span>
+      </summary>
+      <p>
+        {% translate "Pick a question about this conversion. The answer uses only the facts shown here and never changes the rate." %}
+      </p>
+      <input type="hidden"
+             name="explanation_token"
+             value="{{ result_component.ai_explanation.token }}">
+      <div class="qa-result-actions"
+           aria-label="{% translate 'Suggested explanation questions' %}">
+        {% for prompt in result_component.ai_explanation.prompts %}
+          <button class="qa-secondary-button"
+                  type="submit"
+                  name="prompt_id"
+                  value="{{ prompt.id }}"
+                  data-ai-explanation-trigger
+                  aria-controls="conversion-explanation-region"
+                  formaction="{% url 'conversion_explanation' %}"
+                  formmethod="post"
+                  hx-post="{% url 'conversion_explanation' %}"
+                  hx-include="closest form"
+                  hx-target="#conversion-explanation-region"
+                  hx-swap="innerHTML"
+                  hx-sync="#conversion-explanation-region:replace"
+                  hx-disabled-elt="this"
+                  hx-indicator="#explanation-loading">{{ prompt.label }}</button>
+        {% endfor %}
+      </div>
+      <div class="qa-ai-explanation-status">
+        <span id="explanation-loading"
+              class="qa-loading-indicator htmx-indicator"
+              aria-hidden="true">{% translate "Generating optional explanation…" %}</span>
+        <p id="explanation-client-status"
+           class="qa-field__message"
+           tabindex="-1"></p>
+        <span id="explanation-announcer"
+              class="qa-visually-hidden"
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"></span>
+      </div>
+      <div id="conversion-explanation-region"
+           class="qa-ai-explanation-region"
+           data-ai-pending-requests="0"
+           aria-busy="false"></div>
+    </details>
+  {% endif %}
+  {% if look_next %}
+    <details class="qa-planning-tool">
+      <summary>
+        <h3 id="look-next-title">{% translate "Where to look next" %}</h3>
+        <span>
+          {% for place in look_next %}{{ place.name|local_name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+        </span>
+      </summary>
+      {% include "components/converter/look_next.html" %}
+    </details>
+  {% endif %}
+</div>

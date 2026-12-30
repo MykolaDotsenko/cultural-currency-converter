@@ -43,6 +43,8 @@
     {% endif %}
   </p>
   <div id="time-machine-view" class="qa-tm" data-country-theme="{{ theme }}">
+    <h1 class="qa-tool-title">{% translate "Time machine" %}</h1>
+    {% include "components/culture/time_machine_form.html" %}
     {% if trip %}
       {% include "components/culture/time_machine_trip.html" %}
     {% else %}

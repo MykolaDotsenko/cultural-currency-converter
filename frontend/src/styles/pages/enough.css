@@ -116,7 +116,7 @@
 }
 
 /* The answer is one long word: it shrinks with the screen instead of breaking when text is doubled. */
-.qa-shell .qa-enough .qa-answer-hero__plate > h1 {
+.qa-shell .qa-enough .qa-answer-hero__plate > :is(h1, h2) {
   font-size: var(--text-answer);
 }
 

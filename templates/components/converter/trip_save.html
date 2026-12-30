@@ -1,24 +1,21 @@
 {% load country_names i18n %}
 {% with trip_save=result_component.trip_save %}
-  <section class="qa-trip-save-entry"
-           aria-labelledby="trip-save-title"
-           data-trip-save-entry>
-    <div class="qa-trip-save-entry__copy">
-      <p class="qa-foundation-kicker">{% translate "Save &amp; return" %}</p>
-      <h2 id="trip-save-title">{% translate "Keep this trip, not just the currency pair." %}</h2>
-      <p>
+  <details class="qa-planning-tool" data-trip-save-entry>
+    <summary>
+      <strong>{% translate "Save this trip" %}</strong>
+      <span>
         {% blocktranslate trimmed with destination_name=trip_save.destination_name|of_place %}
           Save this amount and rate for {{ destination_name }}, then come back to see what has changed.
         {% endblocktranslate %}
-      </p>
-      <p class="qa-trip-save-entry__trust">
-        {% translate "The rate you save stays as it is. We check a new one only when you ask." %}
-      </p>
-    </div>
+      </span>
+    </summary>
     <form class="qa-trip-save-form"
           method="post"
           {% if user.is_authenticated %}action="{% url 'save_trip_scenario' %}"{% else %}action="{% url 'create_device_trip' %}" data-device-trip-form data-saved-url="{% url 'saved_state' %}"{% endif %}>
       {% csrf_token %}
+      <p class="qa-trip-save-entry__trust">
+        {% translate "The rate you save stays as it is. We check a new one only when you ask." %}
+      </p>
       <input type="hidden" name="trip_context_token" value="{{ trip_save.token }}">
       <label class="qa-field" for="trip-save-name">
         <span class="qa-field__label">
@@ -71,5 +68,5 @@
         </noscript>
       {% endif %}
     </form>
-  </section>
+  </details>
 {% endwith %}

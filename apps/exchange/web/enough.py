@@ -41,7 +41,7 @@ from apps.exchange.providers.base import FxProviderError
 from apps.exchange.services import quote_conversion
 from apps.exchange.usual_day import DAY_ITEMS
 from apps.exchange.web.common import is_htmx
-from apps.exchange.web.usual_day import other_city, starting_home, stepped
+from apps.exchange.web.usual_day import counting, other_city, starting_home, stepped
 from apps.exchange.yardsticks import YardAnswer, YardLevel, answer_by_yardsticks
 
 logger = logging.getLogger("cultural_currency.exchange")
@@ -275,7 +275,7 @@ def enough_view(request: HttpRequest, *, latest_gateway_factory: LatestGatewayFa
     short = is_htmx(request) and request.GET.get("view") == "short"
     if context["ready"]:
         form = EnoughForm(_form_data(request, cities), cities=cities)
-        context["form"] = form
+        context |= {"form": form, "counting": counting(request)}
         if form.is_valid():
             component = _component(
                 form, cities, as_of=as_of, gateway_factory=latest_gateway_factory

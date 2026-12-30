@@ -72,6 +72,13 @@ def starting_home(request: HttpRequest, cities: dict[str, PricedCity]) -> str:
     return next((token for token in FAMILIAR_CITIES if token in cities), next(iter(cities), ""))
 
 
+def counting(request: HttpRequest) -> bool:
+    """Whether a counter of the day was just pressed, so its part of the form stays open."""
+
+    key = request.GET.get("step", "").partition(":")[0]
+    return any(item.key == key for item in DAY_ITEMS)
+
+
 def other_city(cities: dict[str, PricedCity], taken: str) -> str:
     familiar = (token for token in reversed(FAMILIAR_CITIES) if token in cities)
     return next((token for token in (*familiar, *cities) if token != taken), "")
@@ -234,6 +241,7 @@ def usual_day_view(
         data, untouched = _form_data(request, cities)
         form = UsualDayForm(data, cities=cities)
         context |= {"form": form, "untouched": untouched, "account_day_name": ACCOUNT_DAY_NAME}
+        context["counting"] = counting(request)
         if form.is_valid():
             tokens, day = form.cleaned_data["places"], form.cleaned_data["day"]
             canonical = usual_day_url(day, tokens)

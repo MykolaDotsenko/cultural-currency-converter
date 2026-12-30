@@ -54,7 +54,7 @@ def _token(response) -> str:
 def test_the_page_opens_with_an_example_and_answers_the_sum(client):
     text = _text(client.get(reverse("family_sum")))
 
-    assert "An example. Put in your own sum below." in text
+    assert "An example. Put in your own sum above." in text
     assert "80 000 lire" in text
     assert "\u20ac1030" in text
     assert "not of wages or wealth" in text

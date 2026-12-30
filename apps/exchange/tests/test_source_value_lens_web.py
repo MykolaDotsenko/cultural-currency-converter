@@ -1,5 +1,6 @@
 """Bilateral source/destination lens uses reviewed local context, not extra FX."""
 
+import re
 from decimal import Decimal
 from unittest.mock import patch
 
@@ -226,7 +227,31 @@ def test_planning_tools_start_collapsed_but_stay_in_the_page(client, bilateral_p
         response = client.post(reverse("converter"), payload(), HTTP_HX_REQUEST="true")
 
     html = response.content.decode()
-    assert html.count('<details class="qa-planning-tool">') == 2
+    assert '<details class="qa-planning-tool" open' not in html
     for region in ("payment-estimate-region", "budget-interpretation-region"):
         assert f'id="{region}"' in html
-        assert f'href="#{region}"' in html
+
+
+@pytest.mark.django_db
+def test_a_result_says_its_sum_once_and_every_line_says_something(client, bilateral_prices):
+    with patch("apps.exchange.views.build_latest_quote_gateway", return_value=FakeGateway()):
+        response = client.post(reverse("converter"), payload(), HTTP_HX_REQUEST="true")
+
+    html = response.content.decode()
+    result = html.split('id="conversion-result-region"')[1]
+    assert result.count('class="qa-note-plate"') == 1
+    assert result.count('class="qa-result__output"') == 1
+    # The answers stand before the lines that open.
+    plate = result.index("current-conversion-result")
+    assert plate < result.index("data-conversion-place-value") < result.index("data-result-more")
+
+    more = result.split("data-result-more>")[1].split("data-local-conversion-snapshot")[0]
+    lines = re.findall(
+        r"<details class=\"qa-planning-tool\"[^>]*>\s*<summary>(.*?)</summary>", more, re.S
+    )
+    assert len(lines) >= 3
+    for line in lines:
+        heading, fact = re.search(
+            r"<h3[^>]*>(.*?)</h3>\s*<span[^>]*>(.*?)</span>", line, re.S
+        ).groups()
+        assert heading.strip() and fact.strip(), line

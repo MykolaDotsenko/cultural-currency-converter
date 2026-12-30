@@ -233,7 +233,7 @@
   line-height: 1.1;
 }
 
-.qa-destination-comparison__results .qa-ai-explanation-entry h3 {
+.qa-destination-comparison__results .qa-ai-explanation h3 {
   font-family: var(--font-display);
   font-weight: 460;
 }
@@ -412,7 +412,7 @@
   justify-content: center;
 }
 
-.qa-destination-comparison__results > .qa-ai-explanation-entry {
+.qa-destination-comparison__results > .qa-ai-explanation {
   grid-template-columns: minmax(0, 1fr);
   justify-items: start;
 }

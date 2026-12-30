@@ -1,10 +1,10 @@
 {% load i18n %}
-<form method="get" action="{% url 'time_machine' %}" class="qa-tm-form">
+<form method="get" action="{% url 'time_machine' %}" class="qa-tool-form">
   {% if form.errors %}
     <div class="qa-inline-alert qa-inline-alert--error"
          id="time-machine-errors"
          role="alert">
-      <h3>{% translate "Check these details" %}</h3>
+      <h2>{% translate "That trip needs a small fix." %}</h2>
       <ul>
         {% for field in form %}
           {% for error in field.errors %}
@@ -21,8 +21,8 @@
       {% endif %}
     </div>
   {% endif %}
-  <div class="qa-tm-form__fields">
-    <label class="qa-field">
+  <div class="qa-tool-form__fields">
+    <label class="qa-field" data-wide>
       <span class="qa-field__label">{{ form.country.label }}</span>
       {{ form.country }}
     </label>
@@ -34,14 +34,24 @@
       <span class="qa-field__label">{{ form.amount.label }}</span>
       {{ form.amount }}
     </label>
-    <label class="qa-field">
-      <span class="qa-field__label">{{ form.direction.label }}</span>
-      {{ form.direction }}
-    </label>
-    <label class="qa-field">
-      <span class="qa-field__label">{{ form.to.label }}</span>
-      {{ form.to }}
-    </label>
   </div>
+  <details id="time-machine-more"
+           class="qa-tool-form__more"
+           {% if form.direction.errors or form.to.errors %}open{% endif %}>
+    <summary>
+      <strong>{% translate "Turn it round, or cross a border" %}</strong>
+      <span>{{ form.more_chosen }}</span>
+    </summary>
+    <div class="qa-tool-form__fields">
+      <label class="qa-field" data-wide>
+        <span class="qa-field__label">{{ form.direction.label }}</span>
+        {{ form.direction }}
+      </label>
+      <label class="qa-field" data-wide>
+        <span class="qa-field__label">{{ form.to.label }}</span>
+        {{ form.to }}
+      </label>
+    </div>
+  </details>
   <button class="qa-primary-button" type="submit">{% translate "Travel there" %}</button>
 </form>

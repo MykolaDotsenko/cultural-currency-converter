@@ -153,7 +153,7 @@ def test_a_wrong_answer_is_explained_beside_its_field(visit, query, field):
 def test_the_second_person_stays_open_after_a_mistake(visit):
     _response, text = visit(country="FI", born="1980", other="UA")
 
-    assert '<details class="qa-life-second" open>' in text
+    assert '<details class="qa-tool-form__more" open>' in text
 
 
 @pytest.mark.django_db

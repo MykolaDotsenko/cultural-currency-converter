@@ -17,7 +17,7 @@
   overflow-wrap: anywhere;
 }
 
-.qa-shell .qa-answer-hero__plate > :is(h1, p) {
+.qa-shell .qa-answer-hero__plate > :is(h1, h2, p) {
   margin: 0;
   color: var(--qa-note-ink);
 }
@@ -26,7 +26,7 @@
   color: var(--qa-accent-metal);
 }
 
-.qa-shell .qa-answer-hero__plate > h1 {
+.qa-shell .qa-answer-hero__plate > :is(h1, h2) {
   max-inline-size: none;
   font-size: var(--text-answer);
   font-variant-numeric: lining-nums;

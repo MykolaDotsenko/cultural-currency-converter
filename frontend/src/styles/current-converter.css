@@ -369,7 +369,6 @@ a.qa-secondary-button {
   }
 }
 
-.qa-ai-explanation-entry,
 .qa-ai-explanation {
   display: grid;
   gap: var(--qa-space-4);
@@ -380,19 +379,13 @@ a.qa-secondary-button {
   background: var(--color-surface-soft);
 }
 
-.qa-ai-explanation-entry {
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-}
-
-.qa-ai-explanation-entry h3 {
-  margin-block: var(--qa-space-1) var(--qa-space-2);
-}
-
-.qa-ai-explanation-entry p,
 .qa-ai-explanation h3,
 .qa-ai-explanation p {
   margin-block-end: 0;
+}
+
+.qa-shell .qa-ai-explanation .qa-foundation-kicker + :is(h3, h4) {
+  margin-block: var(--qa-space-1) var(--qa-space-2);
 }
 
 #explanation-loading:not(.htmx-request),
@@ -417,18 +410,9 @@ a.qa-secondary-button {
 }
 
 @media (max-width: 42rem) {
-  .qa-ai-explanation-entry {
-    grid-template-columns: minmax(0, 1fr);
-    align-items: stretch;
-  }
-
-  .qa-ai-explanation-entry .qa-secondary-button {
-    justify-self: start;
-  }
 }
 
 @media (forced-colors: active) {
-  .qa-ai-explanation-entry,
   .qa-ai-explanation {
     border-color: CanvasText;
   }
@@ -702,38 +686,11 @@ a.qa-secondary-button {
 
 /* First-class save-trip return loop. */
 
-.qa-trip-save-entry {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(16rem, 0.9fr);
-  gap: clamp(1.25rem, 4vw, 3rem);
-  align-items: start;
-  min-inline-size: 0;
-  margin-block-start: clamp(2rem, 5vw, 3.5rem);
-  padding-block: clamp(1.5rem, 4vw, 2.5rem);
-  border-block: 1px solid var(--color-border-subtle);
-}
-
-.qa-trip-save-entry > * {
-  min-inline-size: 0;
-}
-
-.qa-trip-save-entry__copy,
 .qa-trip-save-form {
   display: grid;
   gap: var(--qa-space-3);
 }
 
-.qa-trip-save-entry__copy h2,
-.qa-trip-save-entry__copy p {
-  margin: 0;
-}
-
-.qa-trip-save-entry__copy h2 {
-  font-size: var(--text-heading-2);
-  line-height: 1.15;
-}
-
-.qa-trip-save-entry__copy > p:not(.qa-foundation-kicker),
 .qa-trip-save-entry__trust {
   color: var(--color-muted);
   line-height: 1.6;
@@ -744,6 +701,8 @@ a.qa-secondary-button {
 }
 
 .qa-trip-save-form {
+  max-inline-size: 34rem;
+  margin-block-end: var(--qa-space-6);
   padding: var(--qa-space-5);
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-md);
@@ -768,10 +727,6 @@ a.qa-secondary-button {
 }
 
 @media (max-width: 42rem) {
-  .qa-trip-save-entry {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .qa-trip-save-form {
     padding: var(--qa-space-4);
   }
@@ -783,7 +738,6 @@ a.qa-secondary-button {
 }
 
 @media (forced-colors: active) {
-  .qa-trip-save-entry,
   .qa-trip-save-form {
     border-color: CanvasText;
   }

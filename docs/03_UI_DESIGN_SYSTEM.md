@@ -128,7 +128,7 @@ A photo should communicate place or everyday value without becoming a tourism cl
 
 A story page opens like a banknote: the engraved plate in the colours of the country, the title in the display face and the landmark beside it. The surprising fact leads in large display type. The year a currency began is set as a large bronze numeral, the only number on the page that is an ornament. Sources stand under each story in small type.
 
-Under a result the same story is one quiet card, and only what the reader has not seen yet opens below it.
+Under a result the same story is one closed line with its headline, and only what the reader has not seen yet opens below it.
 
 ## Historical imagery
 
@@ -314,6 +314,21 @@ A sum on a plate or a note may follow the width of that plate, and text in a cha
 Small capitals are left for the line above a title and for "From" and "To" on the notes.
 
 The header, the content and the footer share one width, so their left edges stand on one line.
+
+### A tool
+
+1. The question as the page heading, and at most one short sentence.
+2. One card (`.qa-tool-form`) with the fields and one button. Labels stand over boxed fields. What people rarely change is a closed field that says what it holds.
+3. The answer, right below the card, with one large figure or word.
+4. Why it is so, sources, other years and next steps.
+
+At 390 px the fields begin within 420 px of the top. A picture may stand over the answer, never between the heading and the fields.
+
+### Under a result
+
+- One plate: the sum in one line, "Is it enough?" as the large answer, the rate with its date.
+- Then what the money buys, and how to pay.
+- Then closed lines (`.qa-planning-tool`). A line has a heading and one fact worth reading by itself, never "Read more".
 
 ### Below the converter
 

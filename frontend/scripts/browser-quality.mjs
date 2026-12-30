@@ -543,6 +543,7 @@ async function assertAiExplanationReliability(page, consoleErrors) {
     .locator("#current-conversion-result .qa-result__output")
     .innerText();
 
+  await openLine(page, "Useful next questions");
   await ratePrompt.waitFor();
   await paymentPrompt.waitFor();
   assert(
@@ -775,12 +776,59 @@ async function assertAiExplanationReliability(page, consoleErrors) {
   await assertAxe(page, "current-converter/ai-explanation");
 }
 /** Follow a next-step link: the collapsed tool behind it must open by itself. */
+/** The lines below a result start closed; a person opens the one they want by its name. */
+async function openLine(page, name) {
+  const line = page.locator("details.qa-planning-tool", {
+    has: page.locator("summary").getByText(name, { exact: true }),
+  });
+  await line.first().waitFor();
+  if ((await line.first().getAttribute("open")) === null)
+    await line.first().locator("summary").first().click();
+  return line.first();
+}
+
 async function openPlanningTool(page, kind) {
-  const link = page.locator(`[data-decision-kind='${kind}']`);
-  const region = page.locator((await link.getAttribute("href")) ?? "#missing");
+  const [name, id] =
+    kind === "payment"
+      ? ["Card and ATM fees", "#payment-estimate-region"]
+      : ["Daily budget", "#budget-interpretation-region"];
+  const region = page.locator(id);
   assert(!(await region.isVisible()), `current-converter: ${kind} tool did not start collapsed`);
-  await link.click();
+  await openLine(page, name);
   await region.waitFor({ state: "visible" });
+}
+
+/** Every tool is built the same way: the question, the fields, and the answer right below them. */
+const TOOL_ANSWERS = {
+  enough: "#enough-answer",
+  "usual-day": "#usual-day-sum-title",
+  "money-feel": "#money-feel-rule-title",
+  "where-further": "#where-answer",
+  "where-dearer": "#where-answer",
+  "where-working-time": "#where-answer",
+  "time-machine": "#time-machine-title",
+  "trip-in-year": "#trip-in-year-title",
+  "life-in-money": "#life-title",
+  "family-sum": "#keepsake-title",
+};
+
+async function assertToolBuild(page, name, viewport) {
+  const build = await page.evaluate((selector) => {
+    const box = (element) => element?.getBoundingClientRect();
+    const form = box(document.querySelector(".qa-tool-form"));
+    const answer = box(document.querySelector(selector));
+    return {
+      forms: document.querySelectorAll(".qa-tool-form").length,
+      heading: Boolean(box(document.querySelector("main h1"))?.top < (form?.top ?? 0)),
+      formTop: form ? form.top + window.scrollY : Number.NaN,
+      gap: form && answer ? answer.top - form.bottom : Number.NaN,
+    };
+  }, TOOL_ANSWERS[name]);
+  // A picture may stand over the answer, but nothing else to read comes between it and the fields.
+  assert(
+    build.forms === 1 && build.heading && build.formTop < 420 && build.gap > 0 && build.gap < 420,
+    `${name}/${viewport}: the fields must stand on top and the answer right below: ${JSON.stringify(build)}`,
+  );
 }
 
 /** The Culture button of a country opens its own story where the person is looking. */
@@ -942,33 +990,26 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
     return top >= 0 && top < window.innerHeight / 2;
   });
 
-  const bilateralRoute = page.locator("[data-bilateral-route]");
-  await bilateralRoute.waitFor();
+  // The sum is said once, and "Is it enough?" answers on the same plate.
+  const plate = page.locator("#conversion-result-region .qa-note-plate");
   assert(
-    (await bilateralRoute.locator(".qa-bilateral-result__side").count()) === 2,
-    "current-converter: bilateral result must expose exactly two contextual sides",
+    (await plate.count()) === 1 &&
+      (await plate.locator(".qa-result__amounts").count()) === 1 &&
+      (await plate.locator(".qa-enough-short").count()) === 1,
+    "current-converter: the result must be one plate with the sum and the answer on it",
   );
-  const routeCurrencies = (
-    await bilateralRoute.locator(".qa-bilateral-result__currency").allTextContents()
-  ).map((value) => value.trim());
+  const lines = page.locator("[data-result-more] > details");
   assert(
-    JSON.stringify(routeCurrencies) ===
-      JSON.stringify([
-        await page.locator("#id_source_currency").inputValue(),
-        await page.locator("#id_destination_currency").inputValue(),
-      ]),
-    `current-converter: bilateral route currencies drifted from the canonical controls: ${JSON.stringify(routeCurrencies)}`,
+    (await lines.count()) >= 5 && (await page.locator("[data-result-more] > [open]").count()) === 0,
+    "current-converter: the lines below the answers must start closed",
   );
-  assert(
-    (await bilateralRoute.locator("img").count()) === 0,
-    "current-converter: bilateral identity must not introduce flag or decorative image chrome",
-  );
-  assert(
-    (await bilateralRoute
-      .locator(".qa-bilateral-result__connector[aria-hidden='true']")
-      .count()) === 1,
-    "current-converter: bilateral connector must remain decorative for assistive technology",
-  );
+  for (const line of await lines.locator("> summary").all()) {
+    assert(
+      (await line.locator("h3").innerText()).trim() &&
+        (await line.locator("span").innerText()).trim(),
+      "current-converter: a closed line has to say something already",
+    );
+  }
   await assertCultureButtons(page);
   await assertAiExplanationReliability(page, consoleErrors);
 
@@ -1389,7 +1430,7 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
   const postResultHierarchy = await page.evaluate(() => {
     const result = document.querySelector("#current-conversion-result");
     const destinationContext = document.querySelector(".qa-destination-context");
-    const story = document.querySelector(".qa-cultural-portal");
+    const story = document.querySelector("[data-money-story]");
     const historical = document.querySelector("#historical-trend-entry-title");
     const save = document.querySelector(".qa-local-save-control");
     const precedes = (first, second) =>
@@ -1496,6 +1537,7 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
       response.request().method() === "GET" && new URL(response.url()).pathname === "/story/",
   );
   const told = await page.locator("#money-culture-entry-title").innerText();
+  await openLine(page, "The yen");
   await page.getByRole("link", { name: "More about this money" }).click();
   await waitForStory;
   await page.locator(".qa-story-surface").waitFor();
@@ -1551,6 +1593,7 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
     (await page.locator(".qa-destination-context").count()) === 0,
     "current-converter: historical result exposed current destination context before opt-in",
   );
+  await openLine(page, "Prices and paying in Japan today");
   await page.getByRole("link", { name: "See today’s prices" }).waitFor();
 
   const waitForCurrentContext = page.waitForResponse(
@@ -1751,6 +1794,7 @@ async function assertDeviceTripFlow(page) {
     `${BASE_URL}/?convert=1&amount=600&source_country=FI&source_currency=EUR&destination_country=JP&destination_currency=JPY&rate_mode=latest`,
     { waitUntil: "networkidle" },
   );
+  await openLine(page, "Save this trip");
   await form.locator('input[name="title"]').fill("Device QA trip");
   await form.getByRole("button", { name: "Save trip on this device" }).click();
   const open = form.getByRole("link", { name: "Open it in Saved" });
@@ -3828,6 +3872,7 @@ async function assertLookNext(page) {
   const places = page.locator("[data-look-next] [data-look-next-reason]");
   const count = await places.count();
   assert(count === 1 || count === 2, `look-next: ${count} suggestions instead of one or two`);
+  await openLine(page, "Where to look next");
   await places.first().scrollIntoViewIfNeeded();
   await page.waitForFunction(() => {
     const image = document.querySelector("[data-look-next] img");
@@ -4196,7 +4241,7 @@ async function assertTimeMachineFlow(page, consoleErrors) {
   });
   await page.getByRole("link", { name: "1980", exact: true }).click();
   await page.waitForURL(/year=1980/);
-  await page.getByRole("heading", { level: 1, name: "Finland 1980" }).waitFor();
+  await page.getByRole("heading", { level: 2, name: "Finland 1980" }).waitFor();
   const arrived = await page.evaluate(() => ({
     sameDocument: window.__timeMachineDocument === true,
     focused: document.activeElement?.id ?? "",
@@ -4215,11 +4260,11 @@ async function assertTimeMachineFlow(page, consoleErrors) {
   await waitForSettledPage(page);
   await assertAxe(page, "time-machine/year-changed");
   await page.goBack();
-  await page.getByRole("heading", { level: 1, name: "Finland 1972" }).waitFor();
+  await page.getByRole("heading", { level: 2, name: "Finland 1972" }).waitFor();
 
   await page.getByText("See the numbers by decade").click();
   await page.getByText("How we worked this out").click();
-  await page.getByText("Change the country, year or amount").click();
+  await page.locator("#time-machine-more > summary").click();
   await waitForSettledPage(page);
   await assertAxe(page, "time-machine/expanded");
   await assertNoHorizontalOverflow(page, "time-machine/expanded");
@@ -5254,7 +5299,7 @@ async function assertLanguageOutlivesTheWorker() {
 }
 
 async function assertEnoughFlow(page, consoleErrors) {
-  const answer = page.locator("h1[data-enough-level]");
+  const answer = page.locator("h2[data-enough-level]");
   await page.locator("#more-days").click();
   await answer.getByText("5 days").waitFor();
   await waitForSettledPage(page);
@@ -5553,7 +5598,7 @@ async function assertAskFlow(page) {
 }
 
 async function assertWorkingTimeFlow(page) {
-  const title = page.locator("#where-view h1");
+  const title = page.locator("#where-answer");
   const rows = page.locator("[data-where-row]");
   await title.getByText("Where a Big Mac takes the least work").waitFor();
   const places = await rows.count();
@@ -5573,7 +5618,7 @@ async function assertWorkingTimeFlow(page) {
 }
 
 async function assertWhereFlow(page, consoleErrors) {
-  const title = page.locator("#where-view h1");
+  const title = page.locator("#where-answer");
   const rows = page.locator("[data-where-row]");
   await title.getByText("Where 100 EUR buys the most Big Macs").waitFor();
   const cities = await rows.count();
@@ -5613,6 +5658,8 @@ async function assertWhereFlow(page, consoleErrors) {
 }
 
 async function assertUsualDayFlow(page, consoleErrors) {
+  // The counts wait in a closed field; pressing one keeps the field open and the finger in place.
+  await page.locator("#usual-day-count > summary").click();
   await page.locator("#more-coffee").click();
   const title = page.locator("#usual-day-sum-title");
   await title.getByText("3 coffees").waitFor();
@@ -6626,6 +6673,10 @@ try {
       }
       if (surface.name === "country-money-guide" && viewport.name === "wide-1440") {
         await assertCountryMoneyGuideQuality(page);
+      }
+
+      if (surface.name in TOOL_ANSWERS && ["wide-1440", "mobile-390"].includes(viewport.name)) {
+        await assertToolBuild(page, surface.name, viewport.name);
       }
 
       if (surface.name === "time-machine" && ["wide-1440", "mobile-390"].includes(viewport.name)) {

@@ -1116,10 +1116,10 @@ def test_historical_conversion_keeps_the_table_of_its_date_and_offers_prices_of_
     assert b'class="qa-destination-context"' not in content
     assert b"Prices and paying in Japan today" in content
     result_index = content.index(b'id="current-conversion-result"')
-    story_index = content.index(b'class="qa-cultural-portal"')
+    story_index = content.index(b"data-money-story")
     current_context_index = content.index(b'id="current-destination-context-entry-title"')
     save_index = content.index(b'class="qa-local-save-control"')
-    assert result_index < story_index < current_context_index < save_index
+    assert result_index < current_context_index < story_index < save_index
 
 
 @pytest.mark.django_db

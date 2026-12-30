@@ -28,6 +28,13 @@
 {% endblock %}
 {% block content %}
   <div class="qa-story-page">
+    <header class="qa-story-page__intro">
+      <h1>{% translate "The money of one life" %}</h1>
+      {% if not life %}
+        <p class="qa-foundation-lede">{% translate "A year of birth is enough. See the same sum at every age, and the day the money changed." %}</p>
+      {% endif %}
+    </header>
+    {% include "components/culture/life_form.html" %}
     {% if life %}
       <section class="qa-year-trip"
                data-country-theme="{{ life.theme }}"
@@ -36,15 +43,15 @@
           {% include "components/country/landmark_cover.html" with scene=life.scene modern_photo=life.modern_photo modifier="year-trip" sizes="(min-width: 60rem) 34rem, 100vw" %}
         {% endif %}
         <div class="qa-year-trip__body">
-          <h1 id="life-title">
+          <h2 id="life-title">
             {% if example %}
-              {% translate "The money of one life. For example, born" %}
+              {% translate "For example, born" %}
             {% else %}
-              {% translate "The money of one life. Born" %}
+              {% translate "Born" %}
             {% endif %}
             {{ life.place|in_place }}
             <span class="qa-year-trip__year">{{ life.born }}</span>
-          </h1>
+          </h2>
           {% if life.before_record %}
             <p class="qa-story-page__note">
               {% blocktranslate trimmed count age=life.start_age with year=life.first_year %}
@@ -64,14 +71,6 @@
           {% if life.caution %}<p class="qa-story-page__note">{{ life.caution }}</p>{% endif %}
         </div>
       </section>
-    {% else %}
-      <header class="qa-story-page__intro">
-        <h1>{% translate "The money of one life" %}</h1>
-        <p class="qa-foundation-lede">{% translate "A year of birth is enough. See the same sum at every age, and the day the money changed." %}</p>
-      </header>
-    {% endif %}
-    {% if example or not life %}
-      {% include "components/culture/life_form.html" %}
     {% endif %}
     {% if life %}
       {% if life.other %}
@@ -129,9 +128,6 @@
         What {{ amount }} buys now cost {{ money }} in {{ year }}.
       {% endblocktranslate %}
       {% include "components/share_actions.html" with share_title=_("The money of one life") share_text=share_text picture_url=life.picture_url picture_name="one-life.jpg" %}
-      {% if not example %}
-        {% include "components/culture/life_form.html" %}
-      {% endif %}
       <p class="qa-story-page__links">
         <a href="{% url 'life_sheet' %}?country={{ life.code }}&amp;born={{ life.born|unlocalize }}">{% translate "Print this year of birth as an engraved sheet" %}</a>
         <a href="{% url 'family_sum' %}">{% translate "Is there a sum your family remembers?" %}</a>

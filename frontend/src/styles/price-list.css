@@ -48,7 +48,7 @@
 
 /* "About" stands over the count, and the name of the thing gets the room. */
 .qa-price-list__row dd:not(:has(abbr)) {
-  max-inline-size: 7rem;
+  max-inline-size: 8.5rem;
   text-align: end;
 }
 

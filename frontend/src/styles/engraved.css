@@ -11,7 +11,6 @@ h2,
   .qa-place-value > h3,
   .qa-rate-series h3,
   .qa-place-value__count,
-  .qa-bilateral-result__place,
   .qa-budget-interpretation__reference strong,
   .qa-payment-estimate__heading h3,
   .qa-payment-estimate__amount,
@@ -285,31 +284,6 @@ h2,
   }
 }
 
-.qa-note-plate .qa-bilateral-result {
-  margin: 0 0 clamp(1.25rem, 3cqi, 2rem);
-  padding: 0 0 var(--qa-space-4);
-  border-block-start: 0;
-}
-
-.qa-note-plate .qa-bilateral-result__side {
-  --qa-context-accent: var(--qa-accent-metal);
-
-  background: none;
-}
-
-.qa-note-plate .qa-bilateral-result__side--destination {
-  border-inline-end: 0.18rem solid var(--qa-accent-metal);
-}
-
-.qa-note-plate .qa-bilateral-result__connector {
-  align-self: center;
-}
-
-.qa-note-plate .qa-bilateral-result__place {
-  font-size: var(--text-heading-3);
-  font-weight: 460;
-}
-
 .qa-note-plate .qa-result__output {
   font-size: min(clamp(3.4rem, 15cqi, 8rem), 23cqi);
   font-weight: 460;
@@ -330,7 +304,7 @@ h2,
   font-size: min(clamp(1.55rem, 8.4cqi, 6rem), 9.5cqi);
 }
 
-.qa-note-plate :is(.qa-rate-meta, .qa-bilateral-result) {
+.qa-note-plate .qa-rate-meta {
   max-width: none;
   align-items: start;
 }
@@ -343,28 +317,36 @@ h2,
   color: var(--qa-note-ink);
 }
 
+/* Where the plate answers "Is it enough?", the sum steps back to one line at any width. */
+.qa-note-plate:has(.qa-enough-short) {
+  & .qa-result__amounts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+  }
+
+  & .qa-result__output.qa-result__output {
+    font-size: min(clamp(1.6rem, 4cqi, 2.25rem), 9cqi);
+  }
+}
+
 /* On a phone the sum has just been read above the button. Here it is one line with its places
    and its rate, so that the answer to the question asked starts on the same screen. */
 @container (max-width: 40rem) {
   .qa-workspace__result > .qa-note-plate {
     padding-block: var(--qa-space-4) var(--qa-space-1);
 
-    & .qa-bilateral-result {
-      margin: 0 0 var(--qa-space-3);
-      padding-block-end: var(--qa-space-3);
-    }
-
-    & .qa-bilateral-result__place {
-      font-size: var(--text-body);
-    }
-
-    & :is(.qa-bilateral-result__role, .qa-result__title, .qa-status-badge--reference) {
+    & :is(.qa-result__title, .qa-status-badge--reference) {
       position: absolute;
       clip-path: inset(50%);
     }
 
     & .qa-result__header {
       margin: 0;
+    }
+
+    & .qa-result__header:has(.qa-status-badge:not(.qa-status-badge--reference)) {
+      margin-block-end: var(--qa-space-3);
     }
 
     & .qa-result__amounts {
@@ -458,8 +440,7 @@ h2,
 }
 
 /* The two invitations under a result speak in the same voice as the rest of the page. */
-.qa-shell
-:is(.qa-ai-explanation-entry h3, .qa-historical-trend-entry h3, #money-culture-entry-title) {
+.qa-shell :is(.qa-historical-trend-entry h3, .qa-planning-tool > summary > :is(h3, strong)) {
   font-family: var(--font-display);
   font-optical-sizing: none;
   font-weight: 460;

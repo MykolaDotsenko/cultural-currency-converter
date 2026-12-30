@@ -1,6 +1,5 @@
 {% load country_names i18n %}
 <section class="qa-look-next" data-look-next aria-labelledby="look-next-title">
-  <h3 id="look-next-title">{% translate "Where to look next" %}</h3>
   <ul class="qa-look-next__places">
     {% for place in look_next %}
       <li class="qa-look-next__place" data-look-next-reason="{{ place.kind }}">
