@@ -299,6 +299,19 @@ Titles, headings and running text take their size from the tokens in `tokens.css
 
 The header, the content and the footer share one width, so their left edges stand on one line.
 
+### Below the converter
+
+- One large door, the money atlas, and three questions in the words of a person: is my money enough, how much should I tip, what was money worth when I was born. Everything else is at the foot of the page.
+- The block is there only while the page has no result.
+- A new tool does not get a card here. It gets a place at the foot, in Explore or in a guide.
+
+### Engraving
+
+- Fine crossing lines, as on a banknote, are the one ornament of the site: on the notes of the wallet, on the map and on the birth-year sheet. The same code draws them (`apps/countries/engraving.py`, `world_map.py`).
+- An engraved line carries a fact where it can: a year of prices on the sheet, the strength of a tone on the map. It is never a pattern behind text.
+- Motion explains something: the map changes with the year, a bar falls as far as shares fell. Nothing moves to decorate, and nothing moves when a person asked for less motion.
+- On the map gold means further and blue less far. The brighter the tone, the bigger the difference; the direction and the closeness of the lines say the same without colour.
+
 ### The foot of every page
 
 - One field of ink (`--qa-plate`) across the whole width, dark in both themes. It brings its own token colours, so a component inside needs no rule for it.

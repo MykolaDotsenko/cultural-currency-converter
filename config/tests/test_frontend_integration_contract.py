@@ -42,19 +42,14 @@ from django.urls import resolve, reverse
         (
             "converter",
             {},
-            "components/converter/money_studio.html",
-            (
-                "'destination_mode'",
-                "'destination_comparison'",
-                "'shopping_calculation'",
-                "'explore'",
-            ),
+            "components/converter/home_doors.html",
+            ("'money_atlas'", "'is_it_enough'", "'bill'", "'life_in_money'"),
         ),
         (
             "converter",
             {},
             "pages/converter.html",
-            ("money_studio_visible", "components/converter/money_studio.html"),
+            ("home_doors_visible", "components/converter/home_doors.html"),
         ),
         (
             "shopping_calculation",

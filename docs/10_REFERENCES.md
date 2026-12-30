@@ -50,6 +50,9 @@ Verify time-sensitive framework/provider details against current official docume
 - World Food Programme, food prices of Turkey, CC BY 3.0 IGO: https://data.humdata.org/dataset/wfp-food-prices-for-turkiye
 - Opal fares, Transport for NSW, CC BY: https://opendata.transport.nsw.gov.au/dataset/opal-fares
 - Everyday prices from statistical offices: each file and its address in `apps/culture/data/everyday_prices.json`, fares in `apps/culture/data/everyday_reviewed.json`
+- Notes and coins of each currency: the page of each central bank or mint in `apps/culture/data/cash.json`
+- Five days that changed money: the source of each day with its words in `apps/culture/turning_days.py`
+- Outlines of countries, Natural Earth, public domain: https://www.naturalearthdata.com/, packaged with the borders of the United Nations: https://registry.npmjs.org/visionscarto-world-atlas
 - Europeana: https://www.europeana.eu/
 
 ## AI

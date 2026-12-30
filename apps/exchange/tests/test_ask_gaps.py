@@ -212,6 +212,8 @@ def test_a_named_day_is_looked_up_the_next_time_it_comes(client, world):  # noqa
 def test_the_page_answers_about_the_named_day(client, world):  # noqa: F811
     today = timezone.localdate()
     first = date(today.year + 1, 1, 6)
+    # The days of the fixture move with the calendar and may fall on the days asked about.
+    PublicHolidayObservation.objects.all().delete()
     _holiday("JP", first, "Epiphany")
     yes = client.get(reverse("ask"), {"about": "holidays", "place": "JP", "on": "01-06"})
     no = client.get(reverse("ask"), {"about": "holidays", "place": "JP", "on": "01-08"})
