@@ -75,7 +75,7 @@
 }
 
 .qa-destination-comparison__half > .qa-field {
-  padding-block: var(--qa-space-4) var(--qa-space-5);
+  padding-block: var(--qa-space-3);
 }
 
 .qa-destination-comparison__more {
