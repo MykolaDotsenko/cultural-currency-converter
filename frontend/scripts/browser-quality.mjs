@@ -2471,8 +2471,8 @@ async function assertAuthenticatedRecentHistoryFlow(page, consoleErrors) {
   // Exercise the account-owned trip-continuity loop end to end. The saved
   // scenario must use the same converter/budget contracts and confirmed spend
   // must remain an explicit destination-currency action.
-  // The converter would open with the pair used above. This trip goes from Finland to Japan.
-  await page.context().clearCookies({ name: "last-pair" });
+  // The converter would open with the pair and the sum used above. This trip goes from Finland to Japan.
+  await page.context().clearCookies({ name: /^(last-pair|this-visit)$/ });
   await page.goto(`${BASE_URL}/`, { waitUntil: "networkidle" });
   await page.locator("#id_amount").fill("600");
 
@@ -3026,7 +3026,7 @@ async function assertCountryScene(page) {
   // The next visit would open with Sweden. The flow after this one starts as a first visit.
   // The page is opened anew as well: one still showing Sweden would remember it again.
   await page.waitForLoadState("networkidle");
-  await page.context().clearCookies({ name: "last-pair" });
+  await page.context().clearCookies({ name: /^(last-pair|this-visit)$/ });
   await page.goto(`${BASE_URL}/`, { waitUntil: "networkidle" });
   assert(
     (await page.locator("#id_source_currency").inputValue()) === "EUR",
