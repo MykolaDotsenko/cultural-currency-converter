@@ -271,13 +271,15 @@
   border-block-end: 1px solid var(--day-gold);
 }
 
-.qa-fall__bars i {
+.qa-fall__bars::before,
+.qa-fall__bars::after {
+  content: "";
   block-size: 100%;
   background: repeating-linear-gradient(135deg, var(--day-gold) 0 2px, #c9ae74 2px 5px);
   transform-origin: bottom;
 }
 
-.qa-fall__bars i + i {
+.qa-fall__bars::after {
   block-size: calc(41.22 / 381.17 * 100%);
 }
 
@@ -454,7 +456,7 @@
       view-timeline: --fall block;
     }
 
-    .qa-fall__bars i + i {
+    .qa-fall__bars::after {
       animation: qa-day-fall linear both;
       animation-timeline: --fall;
       animation-range: entry 80% cover 60%;
@@ -497,7 +499,8 @@
 @media (forced-colors: active) {
   .qa-line__start i,
   .qa-line__run,
-  .qa-fall__bars i {
+  .qa-fall__bars::before,
+  .qa-fall__bars::after {
     background: CanvasText;
     forced-color-adjust: none;
   }
