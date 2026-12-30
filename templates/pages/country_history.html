@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% load country_names engraving i18n public_pages vite %}
+{% block title %}
+  {% blocktranslate trimmed with in_country=history.place|in_place first=history.first %}
+    What money was worth {{ in_country }} since {{ first }} · Cultural Currency Converter
+  {% endblocktranslate %}
+{% endblock %}
+{% block head_meta %}
+  <meta name="description"
+        content="{% blocktranslate trimmed with then=history.lead.then year=history.lead.year today=history.lead.today in_country=history.place|in_place %}{{ then }} of {{ year }} is about {{ today }} today. A table of prices and exchange rates {{ in_country }}, from official yearly records.{% endblocktranslate %}">
+  {% include "components/media/social_preview_meta.html" %}
+  {% url 'time_machine' as machine_url %}
+  {% url 'country_history' history.country_code as history_url %}
+  {% translate "Time machine" as machine_name %}
+  {% page_trail machine_name machine_url history.country_name|local_name history_url %}
+  {% vite_asset "frontend/src/styles/pages/prices.css" %}
+{% endblock %}
+{% block content %}
+  <div class="qa-prices" data-country-theme="{{ theme }}">
+    <header class="qa-answer-hero">
+      <div class="qa-note-plate qa-answer-hero__plate">
+        {% engraving history.currency_code "note" %}
+        <h1>
+          <small>
+            {% blocktranslate trimmed with in_country=history.place|in_place first=history.first %}
+              What money was worth {{ in_country }} since {{ first }}
+            {% endblocktranslate %}
+          </small>
+          {% blocktranslate trimmed with then=history.lead.then year=history.lead.year %}
+            {{ then }} of {{ year }}
+          {% endblocktranslate %}
+        </h1>
+        <p>
+          {% blocktranslate trimmed with today=history.lead.today %}
+            is about {{ today }} today.
+          {% endblocktranslate %}
+        </p>
+      </div>
+      {% if history.scene %}
+        {% include "components/country/landmark_cover.html" with scene=history.scene modern_photo=history.modern_photo modifier="hero" sizes="(min-width: 48rem) 28rem, 100vw" %}
+      {% endif %}
+    </header>
+    <div class="qa-prices__scroll"
+         role="region"
+         tabindex="0"
+         aria-label="{% translate "One country, every year" %}">
+      <table class="qa-prices__table">
+        <caption>{% translate "The same money in each year. Open a year to see its streets, prices and pay." %}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{% translate "Then" %}</th>
+            <th scope="col">
+              {% blocktranslate trimmed with today_year=history.today_year %}
+                In prices of {{ today_year }}
+              {% endblocktranslate %}
+            </th>
+            {% if history.has_dollar %}
+              <th scope="col">{% translate "One US dollar" %}</th>
+            {% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in history.rows %}
+            <tr>
+              <th scope="row">
+                <a href="{{ row.url }}" rel="nofollow">{{ row.year }}</a>
+                <small>{{ row.then }}</small>
+              </th>
+              <td>
+                <strong>≈ {{ row.today }}</strong>
+              </td>
+              {% if history.has_dollar %}<td>{{ row.dollar|default:"–" }}</td>{% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if history.changes or history.steepest or history.caution %}
+      <section class="qa-prices__about" aria-labelledby="history-changes-title">
+        <h2 id="history-changes-title">{% translate "What happened to this money" %}</h2>
+        {% for change in history.changes %}
+          <p>
+            {{ change.text }}
+            {% if change.source_url %}<a href="{{ change.source_url }}">{{ change.source_label }}</a>{% endif %}
+          </p>
+        {% endfor %}
+        {% if history.steepest %}
+          <p>
+            {% blocktranslate trimmed with year=history.steepest.year percent=history.steepest.percent %}
+              Prices rose fastest in {{ year }}: by about {{ percent }}% in one year.
+            {% endblocktranslate %}
+          </p>
+        {% endif %}
+        {% if history.caution %}<p>{{ history.caution }}</p>{% endif %}
+      </section>
+    {% endif %}
+    <section class="qa-prices__about" aria-labelledby="history-sources-title">
+      <h2 id="history-sources-title">{% translate "How we worked this out" %}</h2>
+      <p>
+        {% blocktranslate trimmed with today_year=history.today_year %}
+          We compare the average consumer prices of each year with {{ today_year }}, the latest full year on record. Where a country changed its money, we use the official fixed rate. It is an estimate of shop prices, not of pay or rent.
+        {% endblocktranslate %}
+      </p>
+      <p>
+        {% translate "Prices:" %} <a href="https://data.worldbank.org/indicator/FP.CPI.TOTL">{% translate "World Bank" %}</a>, CC BY 4.0.
+        {% if history.has_dollar %}
+          {% translate "Yearly exchange rates:" %} <a href="{% url 'rates_through_time' %}">{% translate "Rates through time" %}</a>.
+        {% endif %}
+      </p>
+      <p class="qa-prices__next">
+        <a href="{{ history.guide_url }}">
+          {% blocktranslate trimmed with country_name=history.country_name|local_name %}
+            {{ country_name }} money guide
+          {% endblocktranslate %}
+        </a>
+        <a href="{% url 'life_in_money' %}">{% translate "The money of one life" %}</a>
+      </p>
+    </section>
+    <nav class="qa-prices__about" aria-labelledby="history-others-title">
+      <h2 id="history-others-title">{% translate "Other countries" %}</h2>
+      <ul class="qa-prices__places">
+        {% for other in history.others %}
+          <li>
+            <a href="{{ other.url }}">{{ other.name }}</a>
+          </li>
+        {% endfor %}
+      </ul>
+    </nav>
+  </div>
+{% endblock %}

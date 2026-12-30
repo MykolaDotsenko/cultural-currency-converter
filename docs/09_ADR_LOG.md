@@ -1076,6 +1076,29 @@ Links under a result carried the sum, the money and the place. The menu and the 
 
 **Revisit when:** somebody is surprised by a value they did not enter on that page.
 
+## ADR-064 — A page of its own for each question people type
+
+**Status:** active
+
+A visit of every public address on 30 December 2026 (1,138 in two languages) found nothing broken and three things missed:
+
+- 871 titles were longer than a list of results shows, because each ended with the name of the site.
+- Guides described themselves in general words, although they hold prices.
+- Two of our best answers had no address: the price of one thing in all cities, and the worth of money year by year. They lived behind a query, which `robots.txt` keeps out of search.
+
+**Decision:**
+
+- `/prices/` and `/prices/<thing>/` list one thing in every city or country with a checked price. Big Macs, groceries and taxi rides stand in order of price, by the rule of ADR-030. Coffee, meals, museums, rides and hotels are too different to rank, so they stand by country and each names what it is for. A checked price that cannot be ranked is shown below the others, never dropped in silence.
+- `/time-machine/<country>/` shows one round sum every five years since 1960 and in the last year of each money, beside the rate of one US dollar. The figures come from `build_trip` and from the record behind "Rates through time", so no page can disagree with another.
+- These pages read kept rates only (`LatestQuoteGateway.stored_many`). A robot that opens every list must not spend the limit of the rate provider. Money without a kept rate uses the average of the latest full year, and the page says so.
+- A title longer than 60 characters leaves out the name of the site. Results show the name above the title anyway.
+- Descriptions of cities start with real prices and descriptions of countries with the local money.
+- Every picture page states its author, licence and source to image search.
+
+**Left out:** dates of change in the sitemap, because we cannot state them truthfully for every page; questions and answers written for robots; texts generated to fill pages. A thing or a country without data has no page.
+
+**Revisit when:** Search Console has four weeks of queries.
+
 ## Adding/changing a decision
 
 Create or update an ADR when a change affects a durable project-wide choice.

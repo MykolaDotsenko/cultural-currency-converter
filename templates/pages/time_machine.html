@@ -49,6 +49,13 @@
       {% include "components/culture/time_machine_trip.html" %}
     {% else %}
       {% include "components/culture/time_machine_start.html" %}
+      <nav aria-labelledby="time-machine-countries-title">
+        <h2 id="time-machine-countries-title"
+            class="qa-tm-heading">{% translate "One country, every year" %}</h2>
+        <p class="qa-tm-links">
+          {% for country in countries %}<a href="{{ country.url }}">{{ country.name }}</a>{% endfor %}
+        </p>
+      </nav>
     {% endif %}
   </div>
 {% endblock %}

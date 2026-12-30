@@ -844,7 +844,7 @@ select.qa-native-select {
 }
 
 .qa-picker-option {
-  padding: var(--qa-space-4) 0;
+  padding: var(--qa-space-2) 0;
   border: 0;
   border-block-end: 1px solid var(--qa-hairline);
   border-radius: 0;

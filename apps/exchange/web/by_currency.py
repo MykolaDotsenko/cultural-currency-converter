@@ -6,6 +6,7 @@ keeps up to date, a table of round sums and a way back to the places (ADR-052).
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any
@@ -23,6 +24,7 @@ from apps.exchange.domain import FxDomainError, RateQuote, convert_amount
 from apps.exchange.forms import BY_COUNTRY, BY_CURRENCY
 
 RECENT_COOKIE = "recent-money"
+RECENT_PLACES_COOKIE = "recent-places"
 _MAX_RECENT = 6
 # What a person holds in a hand: small notes, large notes, a month's rent.
 _ROUND_SUMS = tuple(map(Decimal, (1, 5, 10, 20, 50, 100, 500, 1000)))
@@ -145,8 +147,19 @@ def official_rate_caution(*codes: str) -> str:
 def recent_money(request: HttpRequest) -> list[str]:
     """The last currencies of this browser, newest first. The caller checks that they exist."""
 
-    codes = request.COOKIES.get(RECENT_COOKIE, "").split("-")
-    return [code for code in codes if len(code) == 3 and code.isascii() and code.isalpha()][
+    return _recent(request, RECENT_COOKIE, length=3)
+
+
+def recent_places(request: HttpRequest) -> list[str]:
+    """The last countries of this browser, newest first."""
+
+    return _recent(request, RECENT_PLACES_COOKIE, length=2)
+
+
+def _recent(request: HttpRequest, name: str, *, length: int) -> list[str]:
+    # Each once, however the cookie was written.
+    codes = dict.fromkeys(request.COOKIES.get(name, "").split("-"))
+    return [code for code in codes if len(code) == length and code.isascii() and code.isalpha()][
         :_MAX_RECENT
     ]
 
@@ -154,7 +167,23 @@ def recent_money(request: HttpRequest) -> list[str]:
 def remember_money(
     request: HttpRequest, response: HttpResponse, *codes: str, **cookie: Any
 ) -> None:
-    before = recent_money(request)
+    _remember(response, RECENT_COOKIE, codes, before=recent_money(request), cookie=cookie)
+
+
+def remember_places(
+    request: HttpRequest, response: HttpResponse, *codes: str, **cookie: Any
+) -> None:
+    _remember(response, RECENT_PLACES_COOKIE, codes, before=recent_places(request), cookie=cookie)
+
+
+def _remember(
+    response: HttpResponse,
+    name: str,
+    codes: Iterable[str],
+    *,
+    before: list[str],
+    cookie: dict[str, Any],
+) -> None:
     recent = list(dict.fromkeys([*(code for code in codes if code), *before]))[:_MAX_RECENT]
     if recent != before:
-        response.set_cookie(RECENT_COOKIE, "-".join(recent), **cookie)
+        response.set_cookie(name, "-".join(recent), **cookie)

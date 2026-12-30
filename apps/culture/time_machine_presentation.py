@@ -546,14 +546,6 @@ def country_year_link(country_code: str, year: int) -> dict[str, str] | None:
     }
 
 
-def country_time_link(country_code: str) -> dict[str, str | int] | None:
-    country = MONEY_COUNTRIES.get(country_code)
-    if country is None:
-        return None
-    year = _look_back_year(country)
-    return {"href": trip_url(country.iso2, year, sample_amount(country, year)), "year": year}
-
-
 def currency_time_link(country_code: str, currency_code: str) -> dict[str, str | int] | None:
     """A round sum of this money in a year when people of this country really carried it."""
 

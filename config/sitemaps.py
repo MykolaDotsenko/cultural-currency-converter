@@ -9,12 +9,16 @@ from django.utils import timezone
 from apps.common.language import address_in, page_language
 from apps.common.public_pages import OPEN_PAGES
 from apps.countries.models import Country
+from apps.culture.country_history import country_history_url
 from apps.culture.country_profile import build_country_money_profile
 from apps.culture.currency_stories import SPOKEN_NAMES, currency_stories, story_url
+from apps.culture.money_history import MONEY_COUNTRIES
 from apps.culture.pictures import all_pictures
-from apps.exchange.city_prices import priced_cities
+from apps.exchange.city_prices import priced_cities, prices_by_city
 from apps.exchange.pair_page import paired_currencies, year_average
 from apps.exchange.pair_page_presentation import pair_url
+from apps.exchange.thing_prices import THINGS, thing_prices
+from apps.exchange.thing_prices_presentation import thing_url
 
 
 class PageSitemap(Sitemap):
@@ -56,6 +60,22 @@ class Guides(PageSitemap):
         return countries + cities
 
 
+class ThingPrices(PageSitemap):
+    def items(self) -> list[str]:
+        cities = priced_cities(as_of=timezone.localdate())
+        prices = prices_by_city(cities.values(), as_of=timezone.localdate())
+        return [
+            thing_url(thing)
+            for thing in THINGS.values()
+            if thing_prices(thing, cities=cities, prices=prices, units_per_own={})
+        ]
+
+
+class CountryHistories(PageSitemap):
+    def items(self) -> list[str]:
+        return [country_history_url(code) for code in MONEY_COUNTRIES]
+
+
 class CurrencyStoryPages(PageSitemap):
     def items(self) -> list[str]:
         found = currency_stories(SPOKEN_NAMES)
@@ -84,6 +104,8 @@ class CurrencyPairs(PageSitemap):
 SITEMAPS: dict[str, type[Sitemap]] = {
     "pages": OpenPages,
     "guides": Guides,
+    "prices": ThingPrices,
+    "histories": CountryHistories,
     "currencies": CurrencyStoryPages,
     "pictures": Pictures,
     "pairs": CurrencyPairs,

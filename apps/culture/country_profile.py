@@ -19,9 +19,11 @@ from apps.countries.scene_presentation import country_gallery_components, countr
 from apps.countries.theme_profiles import country_theme_key
 from apps.countries.travel_notice import holidays_note
 from apps.culture.calendar import CalendarContext
+from apps.culture.country_history import country_history_url
 from apps.culture.currency_stories import CurrencyStories, currency_stories
 from apps.culture.economic import EconomicContext
 from apps.culture.fact_list import build_economic_facts, build_holiday_facts
+from apps.culture.money_history import MONEY_COUNTRIES
 from apps.culture.presentation import economic_metric_component, holiday_calendar_component
 from apps.culture.price_list import build_price_groups, confidence_text, price_amounts_text
 from apps.culture.price_quality import MAX_PRICE_KINDS
@@ -32,7 +34,6 @@ from apps.culture.services import (
     current_reviewed_prices,
     has_usable_source,
 )
-from apps.culture.time_machine_presentation import country_time_link
 
 
 @dataclass(frozen=True, slots=True)
@@ -179,7 +180,7 @@ def build_country_money_profile_component(profile: CountryMoneyProfile) -> dict[
         "currency_code": profile.currency_code,
         "currency_name": profile.currency_name,
         "currency_stories": profile.currency_stories,
-        "time_machine": country_time_link(destination),
+        "history_url": country_history_url(destination) if destination in MONEY_COUNTRIES else "",
         "theme": country_theme_key(destination),
         "scene": country_scene_component(destination),
         "photos": country_gallery_components(destination),

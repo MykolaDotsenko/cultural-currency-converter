@@ -62,6 +62,9 @@ const SURFACES = [
     path: "/time-machine/life/?country=FI&born=1968&other=UA&other_born=1990",
   },
   { name: "money-atlas", path: "/atlas/?home=FI&year=1990" },
+  { name: "prices", path: "/prices/" },
+  { name: "thing-prices", path: "/prices/museum/" },
+  { name: "country-history", path: "/time-machine/PL/" },
   { name: "wallet", path: "/wallet/?there=JPY&sum=4300" },
   { name: "bill", path: "/bill/?country=US" },
   { name: "five-days", path: "/five-days/" },
@@ -1337,7 +1340,7 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
     return (
       first?.getAttribute("data-country-code") === "FI" &&
       first?.getAttribute("data-currency-code") === "EUR" &&
-      first.textContent?.includes("Current selection")
+      first.getAttribute("aria-current") === "true"
     );
   });
   await search.fill("JPY");
@@ -6616,6 +6619,8 @@ const activeSurfaces =
           "trip-in-year",
           "family-sum",
           "life-in-money",
+          "thing-prices",
+          "country-history",
           "how-it-works",
           "ukrainian-converter",
           "money-culture-story",

@@ -78,6 +78,7 @@ const tripCheckStyles = fileURLToPath(
   new URL("./src/styles/pages/trip-check.css", import.meta.url),
 );
 const ratesStyles = fileURLToPath(new URL("./src/styles/pages/rates.css", import.meta.url));
+const pricesStyles = fileURLToPath(new URL("./src/styles/pages/prices.css", import.meta.url));
 const developmentOrigin = "http://127.0.0.1:5173";
 const productionAssetBase = "/static/build/";
 
@@ -119,6 +120,7 @@ export default defineConfig(({ command }) => ({
         "page-money-feel": moneyFeelStyles,
         "page-plan": planStyles,
         "page-price-check": priceCheckStyles,
+        "page-prices": pricesStyles,
         "page-account-entry": accountEntryStyles,
         "page-ask": askStyles,
         "page-notifications": notificationStyles,

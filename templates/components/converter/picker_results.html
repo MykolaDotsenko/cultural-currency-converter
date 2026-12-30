@@ -1,24 +1,49 @@
 {% load country_names i18n %}
-<ul class="qa-picker-options"
-    id="{{ side }}-picker-listbox"
-    role="listbox"
-    aria-label="{% if side == "source" %}{% translate "Source country and currency options" %}{% else %}{% translate "Destination country and currency options" %}{% endif %}">
-  {% for option in options %}
-    <li class="qa-picker-option"
-        id="{{ option.id }}"
-        role="option"
-        data-picker-option
-        data-country-code="{{ option.country_code }}"
-        data-country-name="{{ option.country_name|local_name }}"
-        data-currency-code="{{ option.currency_code }}"
-        data-currency-name="{{ option.currency_name|local_name }}"
-        {% if option.theme %}data-theme="{{ option.theme }}"{% endif %}>
-      <span>{{ option.label }}</span>
-      <span class="qa-picker-option__meta">{{ option.meta }}</span>
-    </li>
+<div class="qa-picker-options"
+     id="{{ side }}-picker-listbox"
+     role="listbox"
+     aria-label="{% if side == "source" %}{% translate "Source country and currency options" %}{% else %}{% translate "Destination country and currency options" %}{% endif %}">
+  {% for title, options in groups %}
+    <div class="qa-picker-group"
+         role="group"
+         {% if title %}aria-labelledby="{{ side }}-picker-group-{{ forloop.counter }}"{% endif %}>
+      {% if title %}
+        <p class="qa-picker-group__title"
+           id="{{ side }}-picker-group-{{ forloop.counter }}">{{ title }}</p>
+      {% endif %}
+      {% for item in options %}
+        {% with option=item.option %}
+          <div class="qa-picker-option"
+               id="{{ item.id }}"
+               role="option"
+               {% if item.chosen %}aria-current="true"{% endif %}
+               data-picker-option
+               data-country-code="{{ option.country_code }}"
+               data-country-name="{{ option.country_name|local_name }}"
+               data-currency-code="{{ option.currency_code }}"
+               data-currency-name="{{ option.currency_name|local_name }}"
+               {% if item.theme %}data-theme="{{ item.theme }}"{% endif %}>
+            <span>
+              {% if option.country_context %}
+                {{ option.country_name }}
+                <small>{{ option.currency_name }}{% if option.historical %}{% translate " · Historical" %}{% endif %}</small>
+              {% else %}
+                {{ option.currency_name }}
+                <small>{% translate "Currency only" %}
+                  {% if option.historical %}
+                    {% translate " · Historical" %}
+                  {% endif %}
+                </small>
+              {% endif %}
+            </span>
+            <strong>{{ option.currency_code }}</strong>
+          </div>
+        {% endwith %}
+      {% endfor %}
+    </div>
   {% empty %}
-    <li class="qa-picker-results__empty">
+    <p class="qa-picker-results__empty">
       {% translate "No supported country or currency matches" %}{% if query %} “{{ query }}”{% endif %}.
-    </li>
+    </p>
   {% endfor %}
-</ul>
+</div>

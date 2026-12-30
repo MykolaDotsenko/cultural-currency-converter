@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cultural Currency Converter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 11:46+0000\n"
+"POT-Creation-Date: 2026-12-30 13:02+0000\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -439,6 +439,9 @@ msgstr "Чи вистачить?"
 msgid "A usual day there"
 msgstr "Звичайний день там"
 
+msgid "Prices by city"
+msgstr "Ціни за містами"
+
 msgid "Where money buys more"
 msgstr "Де гроші варті більше"
 
@@ -568,6 +571,10 @@ msgstr "Чайові"
 
 msgid "Dynamic currency conversion"
 msgstr "Оплата у вашій валюті (DCC)"
+
+#, python-format
+msgid "What money was worth %(place)s"
+msgstr "Скільки були варті гроші %(place)s"
 
 msgid "Worth retelling"
 msgstr "Варто переказати"
@@ -4177,6 +4184,55 @@ msgstr "%(label)s: число має бути %(qualifier)s."
 msgid "%(label)s must be no greater than %(max_shopping_component)s."
 msgstr "%(label)s: не більше ніж %(max_shopping_component)s."
 
+msgid "Price of a Big Mac"
+msgstr "Ціна біг мака"
+
+msgid "Price of a coffee"
+msgstr "Ціна кави"
+
+msgid "Price of a simple meal"
+msgstr "Ціна простого обіду"
+
+msgid "Price of milk, bread, rice and eggs"
+msgstr "Ціна молока, хліба, рису та яєць"
+
+msgid "Price of a bus or metro ticket"
+msgstr "Ціна проїзду автобусом або метро"
+
+msgid "Price of a 5 km taxi ride"
+msgstr "Ціна таксі на 5 км"
+
+msgid "Price of a museum ticket"
+msgstr "Ціна квитка до музею"
+
+msgid "Price of a hotel night"
+msgstr "Ціна ночі в готелі"
+
+#, python-format
+msgid "in %(count)s country"
+msgid_plural "in %(count)s countries"
+msgstr[0] "у %(count)s країні"
+msgstr[1] "у %(count)s країнах"
+msgstr[2] "у %(count)s країнах"
+
+#, python-format
+msgid "in %(count)s place"
+msgid_plural "in %(count)s places"
+msgstr[0] "у %(count)s місці"
+msgstr[1] "у %(count)s місцях"
+msgstr[2] "у %(count)s місцях"
+
+#, python-format
+msgid "in %(count)s city"
+msgid_plural "in %(count)s cities"
+msgstr[0] "у %(count)s місті"
+msgstr[1] "у %(count)s містах"
+msgstr[2] "у %(count)s містах"
+
+#, python-format
+msgid "%(examples)s. Checked prices %(where)s, each with its date and source."
+msgstr "%(examples)s. Перевірені ціни %(where)s, кожна з датою та джерелом."
+
 msgid "Coffees"
 msgstr "Кава"
 
@@ -4870,18 +4926,11 @@ msgstr "Зображення завелике. Виберіть файл до 8 
 msgid "Use a JPEG, PNG or WebP image."
 msgstr "Потрібне зображення JPEG, PNG або WebP."
 
-msgid "Currency only"
-msgstr "Лише валюта"
-
-#, python-format
-msgid "Current selection · %(meta)s"
-msgstr "Зараз вибрано · %(meta)s"
-
-msgid " · Historical"
-msgstr " · Історична"
-
 msgid "Recent"
 msgstr "Нещодавні"
+
+msgid "All countries"
+msgstr "Усі країни"
 
 #, python-format
 msgid ""
@@ -6814,6 +6863,9 @@ msgstr ""
 msgid "Change source currency. Current source: %(currency_name)s"
 msgstr "Змінити валюту, яку маєте. Зараз: %(currency_name)s"
 
+msgid "Currency only"
+msgstr "Лише валюта"
+
 msgid "Place atmosphere"
 msgstr "Атмосфера місця"
 
@@ -7248,6 +7300,9 @@ msgstr "Країни й валюти, звідки гроші"
 msgid "Destination country and currency options"
 msgstr "Країни й валюти, куди їдете"
 
+msgid " · Historical"
+msgstr " · Історична"
+
 msgid "No supported country or currency matches"
 msgstr "Не знайдено країни чи валюти"
 
@@ -7655,9 +7710,6 @@ msgstr "Попередження для мандрівників"
 #, python-format
 msgid ", updated %(source_updated_on)s."
 msgstr ", оновлено %(source_updated_on)s."
-
-msgid "All countries"
-msgstr "Усі країни"
 
 msgid "Culture"
 msgstr "Культура"
@@ -8742,6 +8794,9 @@ msgstr "На один менше: %(label)s"
 msgid "One more: %(label)s"
 msgstr "На один більше: %(label)s"
 
+msgid "The same thing in other cities"
+msgstr "Те саме в інших містах"
+
 #, python-format
 msgid "At home %(in_name)s"
 msgstr "Удома, %(in_name)s"
@@ -9269,8 +9324,12 @@ msgid "Back to converter"
 msgstr "Назад до конвертера"
 
 #, python-format
-msgid "Prices %(in_city)s and how to pay · Cultural Currency Converter"
-msgstr "Ціни %(in_city)s і як там платити · Cultural Currency Converter"
+msgid ""
+"Prices %(in_city)s: what things cost and how to pay · Cultural Currency "
+"Converter"
+msgstr ""
+"Ціни %(in_city)s: що скільки коштує та як платити · Cultural Currency "
+"Converter"
 
 msgid "City money guide · Cultural Currency Converter"
 msgstr "Гід по грошах у місті · Cultural Currency Converter"
@@ -9282,15 +9341,11 @@ msgstr ""
 
 #, python-format
 msgid ""
-"What everyday things cost %(in_city)s, and how people pay there. Every price "
-"has its date and source."
+"%(examples)s. What everyday things cost %(in_city)s and how people pay "
+"there, with a date and a source."
 msgstr ""
-"Скільки коштують повсякденні речі %(in_city)s і як там платять. Кожна ціна "
-"має дату й джерело."
-
-#, python-format
-msgid "How money works %(in_scope_label)s"
-msgstr "Як влаштовані гроші %(in_scope_label)s"
+"%(examples)s. Скільки коштують звичайні речі %(in_city)s і як там платять, з "
+"датою та джерелом."
 
 msgid "Plan by destination"
 msgstr "Планувати за місцем"
@@ -9553,8 +9608,79 @@ msgstr "Запитайте своїми словами"
 
 #, python-format
 msgid ""
-"Money %(in_country)s: prices and how to pay · Cultural Currency Converter"
-msgstr "Гроші %(in_country)s: ціни та як платити · Cultural Currency Converter"
+"What money was worth %(in_country)s since %(first)s · Cultural Currency "
+"Converter"
+msgstr ""
+"Скільки були варті гроші %(in_country)s з %(first)s року · Cultural Currency "
+"Converter"
+
+#, python-format
+msgid ""
+"%(then)s of %(year)s is about %(today)s today. A table of prices and "
+"exchange rates %(in_country)s, from official yearly records."
+msgstr ""
+"%(then)s у %(year)s році — це приблизно %(today)s сьогодні. Таблиця цін і "
+"курсів %(in_country)s за офіційними річними даними."
+
+#, python-format
+msgid "What money was worth %(in_country)s since %(first)s"
+msgstr "Скільки були варті гроші %(in_country)s з %(first)s року"
+
+#, python-format
+msgid "%(then)s of %(year)s"
+msgstr "%(then)s у %(year)s"
+
+#, python-format
+msgid "is about %(today)s today."
+msgstr "це приблизно %(today)s сьогодні."
+
+msgid "One country, every year"
+msgstr "Одна країна, усі роки"
+
+msgid ""
+"The same money in each year. Open a year to see its streets, prices and pay."
+msgstr ""
+"Скільки ці гроші варті сьогодні. Відкрийте рік, щоб побачити тодішні вулиці, "
+"ціни й зарплати."
+
+msgid "Then"
+msgstr "Тоді"
+
+#, python-format
+msgid "In prices of %(today_year)s"
+msgstr "У цінах %(today_year)s року"
+
+msgid "One US dollar"
+msgstr "Один долар США"
+
+msgid "What happened to this money"
+msgstr "Що сталося з цими грошима"
+
+#, python-format
+msgid "Prices rose fastest in %(year)s: by about %(percent)s%% in one year."
+msgstr ""
+"Найшвидше ціни зросли у %(year)s році: приблизно на %(percent)s%% за рік."
+
+#, python-format
+msgid ""
+"We compare the average consumer prices of each year with %(today_year)s, the "
+"latest full year on record. Where a country changed its money, we use the "
+"official fixed rate. It is an estimate of shop prices, not of pay or rent."
+msgstr ""
+"Ми порівнюємо середні споживчі ціни кожного року з %(today_year)s роком, "
+"останнім повним у наших даних. Якщо країна змінила гроші, беремо офіційний "
+"сталий курс. Це оцінка за цінами в магазинах, а не за зарплатою чи орендою."
+
+msgid "Other countries"
+msgstr "Інші країни"
+
+#, python-format
+msgid ""
+"Money %(in_country)s: cash, cards, tips and prices · Cultural Currency "
+"Converter"
+msgstr ""
+"Гроші %(in_country)s: готівка, картки, чайові й ціни · Cultural Currency "
+"Converter"
 
 msgid "Country money guide · Cultural Currency Converter"
 msgstr "Гід по грошах у країні · Cultural Currency Converter"
@@ -9564,22 +9690,19 @@ msgstr "Як платити і скільки коштують повсякде�
 
 #, python-format
 msgid ""
-"Money %(in_country_name)s: how to pay, what everyday things cost and public "
+"Local money: %(currency)s (%(code)s). %(how)s Everyday prices, tips and "
 "holidays, each with its source."
 msgstr ""
-"Гроші %(in_country_name)s: як платити, скільки коштують повсякденні речі та "
-"коли державні свята. Усе з джерелами."
+"Місцеві гроші: %(currency)s (%(code)s). %(how)s Звичайні ціни, чайові та "
+"свята, з джерелами."
 
 #, python-format
-msgid "How money works %(in_country_name)s"
-msgstr "Як влаштовані гроші %(in_country_name)s"
-
 msgid ""
-"How to pay, what everyday things cost and when shops may close, each with "
-"its source."
+"Local money: %(currency)s (%(code)s). Everyday prices, tips and holidays, "
+"each with its source."
 msgstr ""
-"Як платити, скільки коштують повсякденні речі та коли магазини можуть не "
-"працювати. Усе з джерелами."
+"Місцеві гроші: %(currency)s (%(code)s). Звичайні ціни, чайові та свята, з "
+"джерелами."
 
 msgid "Browse reviewed destinations"
 msgstr "Переглянути перевірені місця"
@@ -9614,9 +9737,8 @@ msgstr "Національний календар"
 msgid "Back in time"
 msgstr "Назад у часі"
 
-#, python-format
-msgid "What money meant here in %(year)s"
-msgstr "Чого гроші були варті тут у %(year)s році"
+msgid "What money was worth here, year by year"
+msgstr "Скільки тут були варті гроші рік за роком"
 
 msgid "Estimates for the whole country."
 msgstr "Оцінки по всій країні."
@@ -11470,6 +11592,24 @@ msgstr "Усі ціни, які ми перевірили: %(city_name)s"
 msgid "Prices we checked"
 msgstr "Ціни, які ми перевірили"
 
+msgid "What things cost abroad: prices by city · Cultural Currency Converter"
+msgstr ""
+"Скільки що коштує за кордоном: ціни за містами · Cultural Currency Converter"
+
+msgid ""
+"What a coffee, a meal, a museum ticket, a bus ride, a taxi and a hotel night "
+"cost in cities around the world. Every price has its date and source."
+msgstr ""
+"Скільки коштують кава, обід, музей, проїзд, таксі й ніч у готелі в містах "
+"світу. Кожна ціна має дату й джерело."
+
+msgid "What things cost abroad"
+msgstr "Скільки що коштує за кордоном"
+
+msgid "Choose one thing and see its price in every city we have checked."
+msgstr ""
+"Виберіть одну річ і подивіться її ціну в усіх містах, які ми перевірили."
+
 msgid "Privacy: what this site knows about you · Cultural Currency Converter"
 msgstr "Приватність: що цей сайт знає про вас · Cultural Currency Converter"
 
@@ -11723,6 +11863,10 @@ msgid ""
 "Keeps the last six currencies you chose at the top of the list. One year."
 msgstr ""
 "Тримає шість валют, які ви вибирали останніми, на початку списку. Один рік."
+
+msgid ""
+"Keeps the last six countries you chose at the top of the list. One year."
+msgstr "Тримає шість останніх вибраних країн угорі списку. Один рік."
 
 msgid "Tells us which day it is where you are. One year."
 msgstr "Каже нам, який день там, де ви є. Один рік."
@@ -12023,6 +12167,46 @@ msgstr ""
 "Мито, податки й комісії картки, яких ви не ввели, ми перелічуємо, але не "
 "вгадуємо."
 
+msgid "Things"
+msgstr "Речі"
+
+#, python-format
+msgid ""
+"From <strong>%(least)s</strong> (%(least_place)s) to <strong>%(most)s</"
+"strong> (%(most_place)s)."
+msgstr ""
+"Від <strong>%(least)s</strong> (%(least_place)s) до <strong>%(most)s</"
+"strong> (%(most_place)s)."
+
+msgid "Recount"
+msgstr "Перерахувати"
+
+msgid "The lowest price first"
+msgstr "Спершу найнижча ціна"
+
+msgid ""
+"By country. Each price names what it is for, because no two are quite alike."
+msgstr ""
+"За країнами. Біля кожної ціни написано, за що вона, бо однакових немає."
+
+msgid "Also checked, but we do not rank these"
+msgstr "Теж перевірено, але в цей порядок не ставимо"
+
+msgid "Where these prices come from"
+msgstr "Звідки ці ціни"
+
+#, python-format
+msgid "Prices seen %(seen)s."
+msgstr "Ціни перевірено: %(seen)s."
+
+#, python-format
+msgid "Sums in %(code)s use the reference rates of %(day)s."
+msgstr "Суми в %(code)s пораховано за довідковими курсами на %(day)s."
+
+msgid ""
+"Where we keep no newer rate, we use the average of the latest full year."
+msgstr "Де новішого курсу немає, беремо середній за останній повний рік."
+
 #, python-format
 msgid "%(start)s %(in_place)s, %(year)s · Time machine"
 msgstr "%(start)s %(in_place)s, %(year)s · Машина часу"
@@ -12305,9 +12489,6 @@ msgstr "Цей браузер пам’ятає ваш день."
 
 msgid "Forget it"
 msgstr "Забути його"
-
-msgid "Where these prices come from"
-msgstr "Звідки ці ціни"
 
 msgid ""
 "Each sum runs from the lowest to the highest reviewed price. It covers only "

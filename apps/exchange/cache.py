@@ -417,6 +417,19 @@ class LatestQuoteGateway:
         cached = self._valid_cached(base, quote, policy, now=now)
         return self._last_known(cached, base, quote, policy, now=now)
 
+    def stored_many(
+        self, base: str, quotes: Sequence[str], policy: FxSourcePolicy, *, now: datetime
+    ) -> dict[str, RateQuote]:
+        """`stored` for many currencies. One without a usable rate is missing from the answer."""
+
+        found = {
+            code: quote
+            for code, quote in self._many_valid(base, quotes, policy, now=now).items()
+            if self._usable(quote, now=now)
+        }
+        lost = [code for code in quotes if code not in found]
+        return found | self._through_euro(base, lost, policy, now=now)
+
     def _last_known(
         self,
         cached: RateQuote | None,

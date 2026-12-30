@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import re
+from dataclasses import replace
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -163,3 +165,30 @@ def test_guides_explore_and_search_engines_lead_to_the_pictures(client: Client) 
     assert 'id="pictures-entry"' in client.get(reverse("explore")).content.decode()
     listed = client.get("/sitemap.xml").content.decode()
     assert "/pictures/stockholm-credit-note/" in listed
+
+
+@pytest.mark.parametrize(
+    ("licence", "page"),
+    [
+        ("CC0", "publicdomain/zero/1.0/"),
+        ("Public domain", "publicdomain/mark/1.0/"),
+        ("CC BY-SA 4.0", "licenses/by-sa/4.0/"),
+        ("CC BY-SA 3.0 de", "licenses/by-sa/3.0/de/"),
+    ],
+)
+def test_a_licence_has_its_own_page(licence, page):
+    picture = replace(all_pictures()[0], licence=licence)
+    assert picture.licence_url == f"https://creativecommons.org/{page}"
+
+
+@pytest.mark.django_db
+def test_image_search_learns_who_made_a_picture(client):
+    picture = all_pictures()[0]
+    body = client.get(picture.url).content.decode()
+    found = re.findall(r'<script type="application/ld\+json">(.*?)</script>', body, re.DOTALL)
+    (details,) = [data for text in found if (data := json.loads(text))["@type"] == "ImageObject"]
+
+    assert details["creditText"] == picture.creator
+    assert details["license"] == picture.licence_url
+    assert details["acquireLicensePage"] == picture.file_page
+    assert details["contentUrl"].startswith("http://testserver/")

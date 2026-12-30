@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
@@ -333,6 +334,14 @@ def current_reviewed_prices(*, as_of: date) -> QuerySet[TypicalPrice]:
     )
 
 
+def reviewed_price_rows(*, as_of: date) -> QuerySet[TypicalPrice]:
+    """The same prices in the order they are shown, the newest of each first."""
+
+    return current_reviewed_prices(as_of=as_of).order_by(
+        "display_order", "city", "label", "-observed_at", "pk"
+    )
+
+
 def has_usable_source(row: TypicalPrice) -> bool:
     return bool(row.source_name.strip()) and is_valid_provenance_url(row.source_url)
 
@@ -370,36 +379,26 @@ def select_typical_prices(
     converted_amount: Decimal,
     as_of: date,
     limit: int,
+    rows: Iterable[TypicalPrice] | None = None,
 ) -> tuple[TypicalPriceContext, ...]:
-    """The newest reviewed price of each kind for one place, a city's own before the national."""
+    """The newest reviewed price of each kind for one place, a city's own before the national.
 
-    price_candidate_limit = min(limit * 4, 40)
-    base_prices = current_reviewed_prices(as_of=as_of).filter(
-        Q(city_ref__country=country) | Q(city_ref__isnull=True, city=""),
-        country=country,
-        currency__code=currency_code.upper(),
-    )
+    A list of many places reads `reviewed_price_rows` once and gives them as ``rows``.
+    """
 
-    if city is None:
-        if main := main_city_slug(country.iso2):
-            base_prices = base_prices.filter(Q(city_ref__isnull=True) | Q(city_ref__slug=main))
-        candidate_rows = tuple(
-            base_prices.order_by("display_order", "city", "label", "-observed_at", "pk")[
-                :price_candidate_limit
-            ]
-        )
+    if rows is None:
+        rows = reviewed_price_rows(as_of=as_of).filter(country=country)
+    code = currency_code.upper()
+    rows = [row for row in rows if row.country_id == country.pk and row.currency.code == code]
+    national_rows = [row for row in rows if row.city_ref_id is None and not row.city]
+    if city is not None:
+        candidate_rows = [row for row in rows if row.city_ref_id == city.pk] + national_rows
+    elif main := main_city_slug(country.iso2):
+        candidate_rows = [
+            row for row in rows if (row.city_ref.slug == main if row.city_ref else not row.city)
+        ]
     else:
-        city_rows = tuple(
-            base_prices.filter(city_ref=city).order_by(
-                "display_order", "label", "-observed_at", "pk"
-            )[:price_candidate_limit]
-        )
-        national_rows = tuple(
-            base_prices.filter(city_ref__isnull=True, city="").order_by(
-                "display_order", "label", "-observed_at", "pk"
-            )[:price_candidate_limit]
-        )
-        candidate_rows = (*city_rows, *national_rows)
+        candidate_rows = [row for row in rows if row.city_ref_id is not None or not row.city]
 
     selected_rows = []
     selected_categories: set[str] = set()
@@ -415,6 +414,37 @@ def select_typical_prices(
 
     return tuple(
         typical_price_context(row, converted_amount=converted_amount) for row in selected_rows
+    )
+
+
+def reviewed_profiles() -> QuerySet[CulturalProfile]:
+    return (
+        CulturalProfile.objects.filter(is_published=True, verified_at__isnull=False)
+        .exclude(source_name="")
+        .exclude(source_url="")
+    )
+
+
+def payment_context(profile: CulturalProfile | None) -> PaymentContext | None:
+    """How people pay, when the profile names a source that can be opened."""
+
+    if (
+        profile is None
+        or profile.verified_at is None
+        or not profile.source_name.strip()
+        or not is_valid_provenance_url(profile.source_url)
+    ):
+        return None
+    return PaymentContext(
+        summary=profile.summary,
+        payment_customs=profile.payment_customs,
+        cash_usage=profile.cash_usage,
+        tipping=profile.tipping,
+        atm_notes=profile.atm_notes,
+        dcc_warning=profile.dcc_warning,
+        source_name=profile.source_name,
+        source_url=profile.source_url,
+        verified_at=profile.verified_at,
     )
 
 
@@ -455,33 +485,7 @@ def build_destination_context(
         if city is None:
             raise ValueError("Destination city is not available for the selected country.")
 
-    profile = (
-        CulturalProfile.objects.filter(
-            country=country,
-            is_published=True,
-            verified_at__isnull=False,
-        )
-        .exclude(source_name="")
-        .exclude(source_url="")
-        .first()
-    )
-    payment = None
-    if (
-        profile is not None
-        and profile.source_name.strip()
-        and is_valid_provenance_url(profile.source_url)
-    ):
-        payment = PaymentContext(
-            summary=profile.summary,
-            payment_customs=profile.payment_customs,
-            cash_usage=profile.cash_usage,
-            tipping=profile.tipping,
-            atm_notes=profile.atm_notes,
-            dcc_warning=profile.dcc_warning,
-            source_name=profile.source_name,
-            source_url=profile.source_url,
-            verified_at=profile.verified_at,
-        )
+    profile = reviewed_profiles().filter(country=country).first()
 
     prices = select_typical_prices(
         country=country,
@@ -496,7 +500,7 @@ def build_destination_context(
         country_code=country.iso2,
         country_name=country.name,
         as_of=selected_date,
-        payment=payment,
+        payment=payment_context(profile),
         prices=prices,
         economic=(
             build_economic_context(country=country, as_of=selected_date) if wider_facts else None

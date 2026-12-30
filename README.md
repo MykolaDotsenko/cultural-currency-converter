@@ -34,6 +34,7 @@ Those boundaries are more important to this project than adding another conversi
 - visible source/effective-date meaning;
 - bilateral country/currency context with smart current/historical picker filtering;
 - yearly rates of 31 countries since 1960 on one page: two countries, two years or both at once, with a slider and the money of those years;
+- one thing in every city, from a Big Mac to a hotel night, and one country year by year since 1960, each on a page of its own (ADR-064);
 - a historical currency converter: the rate of any day, month or year both ways and in the money of that time, with a line, a table, the highest, the lowest and the average, own dates, every currency of a day and a CSV file;
 - historical charts with 1Y / 5Y / 10Y / custom ranges, anchor observations, date-scoped historical evidence and symmetric Then & Now media when reviewed assets exist;
 - explicit-assumption Real Payment Estimate for known FX markup and fixed fees, with exact-pair account fee profiles and a signed handoff into payment-adjusted Budget Interpretation;

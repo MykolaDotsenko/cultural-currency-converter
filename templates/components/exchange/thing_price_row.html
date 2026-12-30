@@ -1,0 +1,15 @@
+<tr>
+  <th scope="row">
+    <a href="{{ row.url }}">{{ row.name }}</a>
+    {% if row.country %}<small>{{ row.country }}</small>{% endif %}
+    {% if row.detail %}<small>{{ row.detail }}</small>{% endif %}
+  </th>
+  <td>
+    {% if row.own %}
+      <strong>≈ {{ row.own }}</strong>
+      <small>{{ row.local }}</small>
+    {% else %}
+      <strong>{{ row.local }}</strong>
+    {% endif %}
+  </td>
+</tr>

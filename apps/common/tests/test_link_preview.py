@@ -84,3 +84,13 @@ def test_site_codes_are_optional_and_must_be_codes():
     ) == {"google-site-verification": "abcDEF_-123"}
     with pytest.raises(ConfigurationError, match="only the code"):
         load_site_verification({"BING_SITE_VERIFICATION": '<meta name="msvalidate.01">'})
+
+
+def test_the_name_of_the_site_leaves_a_title_only_when_it_would_be_cut(client):
+    def title(address: str) -> str:
+        body = client.get(address).content.decode()
+        return " ".join(unescape(re.search(r"<title>(.*?)</title>", body, re.DOTALL)[1]).split())
+
+    assert title(reverse("bill")) == "A restaurant bill abroad: tip and split"
+    assert title(reverse("daily_riddle")).endswith("· Cultural Currency Converter")
+    assert title("/uk" + reverse("bill")).count("Cultural Currency Converter") <= 1

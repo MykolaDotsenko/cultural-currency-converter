@@ -1,0 +1,7 @@
+{% load i18n %}
+{% if thing_links %}
+  <nav class="qa-guide-cities" aria-labelledby="thing-links-title">
+    <strong id="thing-links-title">{% translate "The same thing in other cities" %}</strong>
+    {% for link in thing_links %}<a href="{{ link.url }}">{{ link.name }}</a>{% endfor %}
+  </nav>
+{% endif %}

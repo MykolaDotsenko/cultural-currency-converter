@@ -3,7 +3,7 @@
 {% block title %}
   {% if country_profile %}
     {% blocktranslate trimmed with in_country=country_profile.country_name|in_place %}
-      Money {{ in_country }}: prices and how to pay · Cultural Currency Converter
+      Money {{ in_country }}: cash, cards, tips and prices · Cultural Currency Converter
     {% endblocktranslate %}
   {% else %}
     {% translate "Country money guide · Cultural Currency Converter" %}
@@ -12,20 +12,17 @@
 {% block head_meta %}
   {% translate "How to pay and what everyday things cost." as meta_description %}
   {% if country_profile %}
-    {% blocktranslate trimmed with in_country_name=country_profile.country_name|in_place asvar meta_description %}
-      Money {{ in_country_name }}: how to pay, what everyday things cost and public holidays, each with its source.
-    {% endblocktranslate %}
+    {% if country_profile.payment %}
+      {% blocktranslate trimmed with currency=country_profile.currency_name|local_name code=country_profile.currency_code how=country_profile.payment.summary asvar meta_description %}
+        Local money: {{ currency }} ({{ code }}). {{ how }} Everyday prices, tips and holidays, each with its source.
+      {% endblocktranslate %}
+    {% else %}
+      {% blocktranslate trimmed with currency=country_profile.currency_name|local_name code=country_profile.currency_code asvar meta_description %}
+        Local money: {{ currency }} ({{ code }}). Everyday prices, tips and holidays, each with its source.
+      {% endblocktranslate %}
+    {% endif %}
   {% endif %}
   <meta name="description" content="{{ meta_description }}">
-  {% if country_profile %}
-    <meta property="og:type" content="website">
-    {% blocktranslate trimmed with in_country_name=country_profile.country_name|in_place asvar meta_og_title %}
-      How money works {{ in_country_name }}
-    {% endblocktranslate %}
-    <meta property="og:title" content="{{ meta_og_title }}">
-    <meta property="og:description"
-          content="{% translate 'How to pay, what everyday things cost and when shops may close, each with its source.' %}">
-  {% endif %}
   {% include "components/media/social_preview_meta.html" %}
   {% if country_profile %}
     {% url 'explore' as explore_url %}
@@ -119,15 +116,10 @@
             <span class="qa-guide-map__arrow" aria-hidden="true">↘</span>
           </a>
         {% endif %}
-        {% if country_profile.time_machine %}
-          <a class="qa-guide-map__link"
-             href="{{ country_profile.time_machine.href }}">
+        {% if country_profile.history_url %}
+          <a class="qa-guide-map__link" href="{{ country_profile.history_url }}">
             <span class="qa-guide-map__link-title">{% translate "Back in time" %}</span>
-            <span class="qa-guide-map__status">
-              {% blocktranslate trimmed with year=country_profile.time_machine.year %}
-                What money meant here in {{ year }}
-              {% endblocktranslate %}
-            </span>
+            <span class="qa-guide-map__status">{% translate "What money was worth here, year by year" %}</span>
             <span class="qa-guide-map__arrow" aria-hidden="true">→</span>
           </a>
         {% endif %}
@@ -197,6 +189,7 @@
           </nav>
           <p class="qa-context-freshness-note">{% translate "A city guide shows the prices of that city first, then those of the whole country." %}</p>
         {% endif %}
+        {% include "components/exchange/thing_links.html" %}
         <p class="qa-context-disclaimer">
           {% translate "These are examples with a source, not today's shelf prices and not a cost-of-living ranking." %}
         </p>

@@ -15,6 +15,7 @@ from apps.common.pwa import favicon, offline_shell, service_worker, web_app_mani
 from apps.common.security import csp_report
 from apps.common.views import converter_preview, rate_series_preview, shell_preview
 from apps.culture.atlas_views import money_atlas, money_atlas_picture
+from apps.culture.country_history_views import country_history
 from apps.culture.currency_story_views import currency_story
 from apps.culture.daily_riddle_views import daily_riddle
 from apps.culture.link_pictures import (
@@ -89,6 +90,7 @@ from apps.exchange.views import (
     pocket_guide,
     price_check,
     price_check_photo,
+    prices,
     quick_phrase,
     same_amount_destinations,
     save_usual_day,
@@ -97,6 +99,7 @@ from apps.exchange.views import (
     share_places_card,
     share_places_card_picture,
     shopping_calculation,
+    thing_prices,
     usual_day,
     usual_day_picture,
     wallet,
@@ -243,6 +246,8 @@ urlpatterns += i18n_patterns(
     path("where/more/", where_dearer, name="where_dearer"),
     path("where/working-time/", where_working_time, name="where_working_time"),
     path("where/cash/", where_cash, name="where_cash"),
+    path("prices/", prices, name="prices"),
+    path("prices/<slug:thing>/", thing_prices, name="thing_prices"),
     path("price-check/", price_check, name="price_check"),
     path("price-check/photo/", price_check_photo, name="price_check_photo"),
     path("my-day/", usual_day, name="usual_day"),
@@ -308,6 +313,8 @@ urlpatterns += i18n_patterns(
     path("time-machine/family/kept/", shared_family_sum, name="shared_family_sum"),
     path("time-machine/family/picture.jpg", family_sum_picture, name="family_sum_picture"),
     path("time-machine/family/report/", report_family_sum, name="report_family_sum"),
+    # Last, so that a country never hides one of the pages above.
+    path("time-machine/<slug:country_code>/", country_history, name="country_history"),
     path("story/", money_culture_story, name="money_culture_story"),
     path("pictures/", pictures, name="pictures"),
     path("pictures/<slug:slug>/", picture, name="picture"),

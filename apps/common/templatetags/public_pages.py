@@ -48,12 +48,25 @@ _META = re.compile(r'<meta\s+(?:name|property)="([^"]+)"\s+content="([^"]*)"')
 _TITLE = re.compile(r"<title>(.*?)</title>", re.DOTALL)
 
 
+# A list of results cuts a longer title, and shows the name of the site above it anyway.
+_LONGEST_TITLE = 60
+
+
+def _short_title(found: re.Match[str]) -> str:
+    """Leave out the name of the site where it would push the words of the page out of sight."""
+
+    words = " ".join(found[1].split())
+    if len(unescape(words)) > _LONGEST_TITLE:
+        words = words.removesuffix(f"· {_('Cultural Currency Converter')}").rstrip()
+    return f"<title>{words}</title>"
+
+
 class LinkPreviewNode(template.Node):
     def __init__(self, nodelist: template.NodeList) -> None:
         self.nodelist = nodelist
 
     def render(self, context: template.Context) -> str:
-        head = self.nodelist.render(context)
+        head = _TITLE.sub(_short_title, self.nodelist.render(context), count=1)
         given = {name: unescape(content) for name, content in _META.findall(head)}
         wanted = [
             (name, content)
@@ -156,6 +169,32 @@ def site_details(context: template.Context) -> SafeString | str:
             ]
         }
     )
+
+
+@register.simple_tag(takes_context=True)
+def picture_details(
+    context: template.Context,
+    *,
+    src: str,
+    caption: str,
+    creator: str,
+    licence_url: str,
+    file_page: str,
+) -> SafeString | str:
+    """Who made a picture and under which licence, so that image search can say so too."""
+
+    request = context.get("request")
+    if request is None or not canonical_path(request):
+        return ""
+    data = {
+        "@type": "ImageObject",
+        "contentUrl": request.build_absolute_uri(src),
+        "caption": caption,
+        "creditText": creator,
+        "license": licence_url,
+        "acquireLicensePage": file_page,
+    }
+    return _structured({name: value for name, value in data.items() if value})
 
 
 @register.simple_tag(takes_context=True)
