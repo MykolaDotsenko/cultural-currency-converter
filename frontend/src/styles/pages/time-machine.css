@@ -1,4 +1,5 @@
 /* Loaded only by /time-machine/, so no other page pays for it. */
+@import "../tool-form.css";
 
 .qa-tm {
   display: grid;
@@ -27,7 +28,7 @@
 }
 
 .qa-tm-hero > .qa-landmark-cover {
-  block-size: clamp(14rem, 62vw, 22rem);
+  block-size: clamp(9rem, 42vw, 22rem);
 }
 
 .qa-tm-hero__body {
@@ -36,7 +37,7 @@
   overflow-wrap: anywhere;
 }
 
-.qa-tm-hero h1 {
+.qa-tm-hero :is(h1, h2) {
   max-width: none;
   margin: 0;
   font-size: var(--text-heading-3);
@@ -347,13 +348,7 @@
   font-size: var(--text-body-sm);
 }
 
-.qa-tm-form,
-.qa-tm-form__fields {
-  display: grid;
-  gap: var(--qa-space-4);
-}
-
-.qa-tm-form__fields {
+.qa-tm-form {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.25rem), 1fr));
   align-items: end;
 }
@@ -519,8 +514,3 @@
 }
 
 /* Five short fields in two columns: the last one takes the whole row. */
-@media (max-width: 30rem) {
-  .qa-tm-form__fields > :last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
-}

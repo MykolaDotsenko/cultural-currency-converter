@@ -193,6 +193,18 @@ class TimeMachineForm(forms.Form):
         asked = {name: self.data.get(name, "") for name in self.fields if name in self.data}
         return urlencode(asked | {"year": self.nearest_year})
 
+    @property
+    def more_chosen(self) -> str:
+        """What the closed part of the form holds, so nobody has to open it to know."""
+
+        way = (
+            _("From today to that year")
+            if self["direction"].value() == DIRECTION_NOW
+            else _("From that year to today")
+        )
+        country = MONEY_COUNTRIES.get(self["to"].value() or "")
+        return f"{way}, {local_name(country.name)}" if country else str(way)
+
     def clean_direction(self) -> str:
         return self.cleaned_data["direction"] or DIRECTION_THEN
 

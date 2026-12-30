@@ -18,54 +18,52 @@
   <div class="qa-story-page">
     <header class="qa-story-page__intro">
       <h1>{% translate "Is there a sum your family remembers?" %}</h1>
-      <p class="qa-foundation-lede">{% translate "A first pay, a wedding gift, the rent on the first flat. See what it buys today and keep it for the family." %}</p>
+      <p class="qa-foundation-lede">{% translate "A first pay, a wedding gift, the rent on the first flat." %}</p>
     </header>
-    {% if family %}
-      {% if example %}
-        <p class="qa-story-page__note">{% translate "An example. Put in your own sum below." %}</p>
-      {% endif %}
-      {% include "components/culture/family_keepsake.html" %}
-    {% endif %}
-    <section class="qa-story-page__card" aria-labelledby="family-sum-form-title">
-      <h2 id="family-sum-form-title">{% translate "The sum" %}</h2>
-      <form method="get"
-            action="{% url 'family_sum' %}"
-            class="qa-story-page__form">
-        {% if form.errors %}
-          <div class="qa-inline-alert qa-inline-alert--error"
-               id="family-sum-errors"
-               role="alert">
-            <h3>{% translate "Check these details" %}</h3>
-            <ul>
-              {% for field in form %}
-                {% for error in field.errors %}
-                  <li>
-                    <a href="#{{ field.id_for_label }}">{{ field.label }}: {{ error }}</a>
-                  </li>
-                {% endfor %}
+    <form method="get" action="{% url 'family_sum' %}" class="qa-tool-form">
+      {% if form.errors %}
+        <div class="qa-inline-alert qa-inline-alert--error"
+             id="family-sum-errors"
+             role="alert">
+          <h2>{% translate "Check these details" %}</h2>
+          <ul>
+            {% for field in form %}
+              {% for error in field.errors %}
+                <li>
+                  <a href="#{{ field.id_for_label }}">{{ field.label }}: {{ error }}</a>
+                </li>
               {% endfor %}
-            </ul>
-            {% if form.nearest_query %}
-              <a class="qa-secondary-button" href="?{{ form.nearest_query }}">
-                {% blocktranslate trimmed with year=form.nearest_year %}
-                  See {{ year }} instead
-                {% endblocktranslate %}
-              </a>
-            {% endif %}
-          </div>
-        {% endif %}
+            {% endfor %}
+          </ul>
+          {% if form.nearest_query %}
+            <a class="qa-secondary-button" href="?{{ form.nearest_query }}">
+              {% blocktranslate trimmed with year=form.nearest_year %}
+                See {{ year }} instead
+              {% endblocktranslate %}
+            </a>
+          {% endif %}
+        </div>
+      {% endif %}
+      <div class="qa-tool-form__fields">
         {% for field in form %}
           {% if field.name != "whose" and field.name != "story" %}
-            <label class="qa-field{% if field.errors %} qa-field--error{% endif %}">
+            <label class="qa-field{% if field.errors %} qa-field--error{% endif %}"
+                   {% if field.name == "country" %}data-wide{% endif %}>
               <span class="qa-field__label">{{ field.label }}</span>
               {{ field }}
             </label>
           {% endif %}
         {% endfor %}
-        <button class="qa-primary-button"
-                type="submit">{% translate "See what it buys today" %}</button>
-      </form>
-    </section>
+      </div>
+      <button class="qa-primary-button"
+              type="submit">{% translate "See what it buys today" %}</button>
+    </form>
+    {% if family %}
+      {% if example %}
+        <p class="qa-story-page__note">{% translate "An example. Put in your own sum above." %}</p>
+      {% endif %}
+      {% include "components/culture/family_keepsake.html" %}
+    {% endif %}
     {% if family %}
       <section class="qa-story-page__card" aria-labelledby="family-words-title">
         <h2 id="family-words-title">{% translate "The story behind it" %}</h2>

@@ -1035,6 +1035,25 @@ Pages were made one by one, and each brought a size or a weight of its own. A co
 
 **Revisit when:** a page has a real need that no step serves.
 
+## ADR-062 — Every tool asks on top and answers right below; a result says its sum once
+
+**Status:** active; replaces the order "answer first, form after it" of the visitor's pages and changes the order of the result in ADR-027
+
+The tools grew one by one. Six of them opened with a filled-in answer and kept the fields under it, at 890–1,580 px on a phone, others had the fields on top. A person who came with a sum of their own had to look for the place to type it. The result repeated the same sum three times and was about 6,200 px long on a phone, without the footer.
+
+**Decision, for tools:** the question as the page heading, then one card with the fields and one button, then the answer, then the explanation. The answer is still there before anybody types. Anything a person rarely changes is a closed field in the same card, and it says what it holds ("One Big Mac and two rides"). `assertToolBuild` in `browser-quality.mjs` checks the order on ten pages.
+
+**Decision, for the result:** one plate with the sum in one line and "Is it enough?" as the large answer. Then what the money buys and how to pay. Everything else is a closed line that already tells one fact: the rate over the years, one ordinary day, the money itself, questions, places to look next. The page is about 4,200 px long on a phone, a third shorter.
+
+- The lines are ordinary `<details>`: they open without scripts and the browser's search finds what is in them.
+- Nothing was removed. Links that only jumped down the same page went away, because their targets are now lines of their own.
+
+**Rejected:** a sentence with gaps to fill in ("I have 100 € for 3 days in Tokyo"). Ukrainian changes the endings of the words around each gap, the fields lose their own labels, and at 200 % text the sentence falls apart. The answer is the sentence instead.
+
+**What this costs:** some people will not open a line. The one fact in it has to be good enough to be read alone.
+
+**Revisit when:** measurement shows that a line is opened by most people, or by nobody.
+
 ## Adding/changing a decision
 
 Create or update an ADR when a change affects a durable project-wide choice.

@@ -23,44 +23,14 @@
     {% if tabs %}
       {% include "components/exchange/where_tabs.html" %}
     {% endif %}
-    {% if where %}
-      <header class="qa-answer-hero" data-country-theme="{{ where.theme }}">
-        <div class="qa-note-plate qa-answer-hero__plate">
-          {% engraving where.currency_code "note" %}
-          <h1>
-            <small>{{ where.title }}</small>
-            {{ where.place|local_name }}
-          </h1>
-          <p class="qa-where__note">{{ where.note }}</p>
-        </div>
-        {% if where.scene %}
-          {% include "components/country/landmark_cover.html" with scene=where.scene modifier="hero" sizes="(min-width: 48rem) 34rem, 100vw" %}
-        {% endif %}
-      </header>
-    {% else %}
-      <header class="qa-day__intro">
-        <h1>{% translate "What it costs in working time" %}</h1>
-        {% if ready and not form.errors %}
-          <p class="qa-foundation-lede">
-            {% translate "We have too few prices and pay figures of the same kind to compare countries right now." %}
-          </p>
-        {% endif %}
-      </header>
-    {% endif %}
-    {% if asked_for %}
-      <p class="qa-where__instead">
-        {% blocktranslate trimmed %}
-          Every country counts its {{ asked_for }} in another way. A Big Mac is the same everywhere, so we compare that.
-        {% endblocktranslate %}
-      </p>
-    {% endif %}
+    <h1 class="qa-tool-title">{% translate "What it costs in working time" %}</h1>
     {% if not ready %}
       {% url 'explore' as explore_url %}
       {% include "components/product_state.html" with state="unavailable" label=_("Prices unavailable") title=_("City prices are not available right now.") detail=_("This page needs checked prices for at least two cities.") action_href=explore_url action_label=_("Go to Explore") %}
     {% else %}
       <form method="get"
             id="where-form"
-            class="qa-day__form qa-where__form"
+            class="qa-tool-form"
             novalidate
             hx-get="{{ request.path }}"
             hx-trigger="submit, change from:find select"
@@ -86,8 +56,9 @@
                 type="submit"
                 tabindex="-1"
                 aria-hidden="true"></button>
-        <div class="qa-where__fields">
-          <label class="qa-field{% if form.home.errors %} qa-field--error{% endif %}">
+        <div class="qa-tool-form__fields">
+          <label class="qa-field{% if form.home.errors %} qa-field--error{% endif %}"
+                 data-wide>
             <span class="qa-field__label">{{ form.home.label }}</span>
             {{ form.home }}
           </label>
@@ -109,6 +80,34 @@
                   type="submit">{% translate "Show the cities" %}</button>
         </noscript>
       </form>
+      {% if where %}
+        <section class="qa-answer-hero"
+                 data-country-theme="{{ where.theme }}"
+                 aria-labelledby="where-answer">
+          <div class="qa-note-plate qa-answer-hero__plate">
+            {% engraving where.currency_code "note" %}
+            <h2 id="where-answer">
+              <small>{{ where.title }}</small>
+              {{ where.place|local_name }}
+            </h2>
+            <p class="qa-where__note">{{ where.note }}</p>
+          </div>
+          {% if where.scene %}
+            {% include "components/country/landmark_cover.html" with scene=where.scene modifier="hero" sizes="(min-width: 48rem) 34rem, 100vw" %}
+          {% endif %}
+        </section>
+      {% elif not form.errors %}
+        <p class="qa-foundation-lede">
+          {% translate "We have too few prices and pay figures of the same kind to compare countries right now." %}
+        </p>
+      {% endif %}
+      {% if asked_for %}
+        <p class="qa-where__instead">
+          {% blocktranslate trimmed %}
+            Every country counts its {{ asked_for }} in another way. A Big Mac is the same everywhere, so we compare that.
+          {% endblocktranslate %}
+        </p>
+      {% endif %}
       {% if where %}
         <section class="qa-where__list" aria-labelledby="where-list-title">
           <h2 id="where-list-title" class="qa-day__heading">

@@ -100,13 +100,6 @@
   border-block-start: 1px solid var(--qa-hairline);
 }
 
-.qa-next-steps {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--qa-space-3);
-  margin-block: var(--qa-space-6);
-}
-
 .qa-rate-meta__date {
   color: var(--color-muted);
   font-weight: 400;
@@ -118,6 +111,28 @@
 
 .qa-planning-tool {
   border-block-end: 1px solid var(--qa-hairline);
+}
+
+.qa-planning-tool[open] {
+  padding-block-end: var(--qa-space-6);
+}
+
+.qa-result-more {
+  margin-block-start: var(--qa-space-6);
+  border-block-start: 1px solid var(--qa-hairline);
+}
+
+.qa-result-more + .qa-local-save-control {
+  margin-block-start: var(--qa-space-5);
+  padding: 0;
+  border: 0;
+}
+
+/* An opened line says less about itself: its heading is already in the line. */
+.qa-result-more .qa-historical-trend-entry {
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
 .qa-planning-tool > summary {
@@ -132,6 +147,17 @@
   grid-area: 1 / 2;
 }
 
+.qa-planning-tool > summary > :is(h3, strong) {
+  margin: 0;
+  font-size: var(--text-heading-3);
+}
+
+/* Only a long word is divided, so an ordinary line keeps its words whole. */
+.qa-planning-tool > summary > * {
+  hyphens: auto;
+  hyphenate-limit-chars: 11 4 4;
+}
+
 .qa-planning-tool > summary span {
   color: var(--color-muted);
 }
@@ -143,7 +169,6 @@
 }
 
 @media (max-width: 36rem) {
-  .qa-next-steps > a,
   .qa-local-save-control__actions > * {
     flex: 1 1 9rem;
     padding-inline: var(--qa-space-2);
@@ -163,21 +188,6 @@
   }
 }
 
-/* The person's own day comes after how to pay, as one sentence and a few ways on. */
-.qa-place-value__day {
-  display: grid;
-  gap: var(--qa-space-3);
-  justify-items: start;
-  margin-block-start: var(--qa-space-6);
-  padding-inline-start: var(--qa-space-5);
-  border-inline-start: 3px solid var(--qa-accent-metal);
-}
-
-.qa-shell .qa-place-value__day > * {
-  margin: 0;
-}
-
-/* Quiet links: the practical steps below stay the louder choice. */
 .qa-place-value__links {
   display: flex;
   flex-wrap: wrap;
@@ -192,13 +202,6 @@
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 0.2em;
-}
-
-.qa-place-value__day strong {
-  font-family: var(--font-display);
-  font-size: 1.25em;
-  font-weight: 460;
-  white-space: nowrap;
 }
 
 /* Up to two places worth a look, each with its photograph and one stated reason. */
@@ -244,13 +247,9 @@
   min-block-size: 12rem;
 }
 
-.qa-shell .qa-look-next :is(h3, h4) {
-  font-family: var(--font-display);
-  font-size: var(--text-heading-2);
-  font-weight: 460;
-}
-
 .qa-shell .qa-look-next h4 {
+  font-family: var(--font-display);
+  font-weight: 460;
   font-size: var(--text-figure);
 }
 
@@ -284,13 +283,20 @@
   }
 }
 
-/* "Is it enough?" answers first, before the single prices. */
+/* The answer people came for stands on the plate; the sum above it is one line. */
 .qa-enough-short {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--qa-space-3);
   justify-items: start;
-  margin-block: var(--qa-space-4) var(--qa-space-8);
+  margin-block: 0 var(--qa-space-3);
+  padding-block-start: var(--qa-space-4);
+  border-block-start: 1px solid var(--qa-hairline);
+}
+
+.qa-enough-short > h3 {
+  font-size: var(--text-body-sm);
+  font-weight: 600;
 }
 
 .qa-shell .qa-enough-short > * {
@@ -304,7 +310,7 @@
 .qa-enough-short__answer > strong {
   display: block;
   font-family: var(--font-display);
-  font-size: min(clamp(2rem, 5cqi, 3rem), 11vw);
+  font-size: min(clamp(2.5rem, 7cqi, 4rem), 11vw);
   font-weight: 460;
   line-height: 1.1;
 }
@@ -323,7 +329,7 @@
   display: inline-flex;
   align-items: center;
   min-block-size: 2.75rem;
-  padding-inline: var(--qa-space-3);
+  padding-inline: 0.65rem;
   border: 1px solid var(--color-border-control);
   border-radius: var(--radius-pill);
   color: var(--color-ink);
@@ -333,7 +339,7 @@
 .qa-enough-short__stays > [aria-current] {
   border-color: var(--color-brand);
   background: var(--color-brand);
-  color: var(--color-canvas);
+  color: var(--qa-note, var(--color-canvas));
 }
 
 /* Without a home country there is one price for each thing, so they stand side by side. */

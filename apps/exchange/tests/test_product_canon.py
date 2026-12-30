@@ -30,8 +30,7 @@ def test_current_conversion_surfaces_canon_decision_layer_and_cultural_portal(
     # Nothing reviewed exists for this destination, so the page does not claim a meaning.
     assert "What does this money mean there?" not in body
     assert "We have no reviewed everyday prices or payment advice for Japan yet." in body
-    assert 'data-decision-kind="payment"' in body
-    assert "Keep this trip, not just the currency pair." in body
+    assert 'id="payment-estimate-region"' in body
     assert "Save trip on this device" in body
     assert "sign in and save it there" in body
     assert "data-trip-save-entry" in body

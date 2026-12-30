@@ -1,4 +1,5 @@
 /* Loaded only by /money-feel/, so no other page pays for it. */
+@import "../tool-form.css";
 
 .qa-feel {
   display: grid;
@@ -180,13 +181,6 @@
   padding-inline: 0.5rem;
   min-block-size: 3.5rem;
   font-size: var(--text-body-lg);
-}
-
-.qa-feel__form {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: var(--qa-space-4);
-  align-items: end;
 }
 
 @media (min-width: 40rem) {

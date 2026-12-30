@@ -1,4 +1,5 @@
 /* Loaded only by /my-day/, so no other page pays for it. */
+@import "../tool-form.css";
 
 .qa-day {
   display: grid;
@@ -105,13 +106,6 @@
 
 .qa-counter__value::-webkit-inner-spin-button {
   appearance: none;
-}
-
-.qa-day__places {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: var(--qa-space-4);
-  align-items: end;
 }
 
 .qa-day__more > summary {

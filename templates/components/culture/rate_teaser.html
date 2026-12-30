@@ -1,7 +1,9 @@
 {% load i18n %}
-<section class="qa-historical-trend-entry" aria-labelledby="rate-teaser-title">
+<div class="qa-historical-trend-entry">
   <div>
-    <h3 id="rate-teaser-title">{% translate "This rate through the years" %}</h3>
+    {% if not inside %}
+      <h3>{% translate "This rate through the years" %}</h3>
+    {% endif %}
     <div class="qa-foundation-kicker">
       <svg viewBox="0 0 300 56"
            width="100%"
@@ -13,7 +15,7 @@
       </svg>
       {{ teaser.span }} · {% translate "World Bank" %}
     </div>
-    <p>{{ teaser.text }}</p>
+    {% if not inside %}<p>{{ teaser.text }}</p>{% endif %}
   </div>
   <a class="qa-secondary-button" href="{{ teaser.href }}">{% translate "Choose any year" %}</a>
-</section>
+</div>

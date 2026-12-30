@@ -4,7 +4,7 @@
      id="enough-short"
      data-enough-level="{{ enough.level }}">
   {% if enough %}
-    <h4>{% translate "Is it enough?" %}</h4>
+    <h3>{% translate "Is it enough?" %}</h3>
     <p class="qa-enough-short__answer" role="status">
       <strong>{{ enough.word|default:_("No answer yet") }}</strong>
       {% if enough.aside %}
@@ -60,7 +60,7 @@
        data-enough-link
        href="{{ enough.url }}">{% translate "Change the people or the day" %}</a>
   {% else %}
-    <h4>{% translate "Is it enough?" %}</h4>
+    <h3>{% translate "Is it enough?" %}</h3>
     <p role="status">{% translate "The answer is not available right now. Your conversion above has not changed." %}</p>
     <a class="qa-place-value__link"
        href="{% url 'is_it_enough' %}">{% translate "Open the full page" %}</a>

@@ -4,8 +4,7 @@
     {% include "components/country/landmark_cover.html" with scene=trip.scene modern_photo=trip.modern_photo modifier="tm" sizes="(min-width: 64rem) 34rem, 100vw" %}
   {% endif %}
   <div class="qa-tm-hero__body">
-    <p class="qa-foundation-kicker">{% translate "Time machine" %}</p>
-    <h1 id="time-machine-title">{{ trip.country_name|local_name }} <span class="qa-tm-year">{{ trip.year }}</span></h1>
+    <h2 id="time-machine-title">{{ trip.country_name|local_name }} <span class="qa-tm-year">{{ trip.year }}</span></h2>
     {% if trip.guess %}
       <p class="qa-tm-guess">{% blocktranslate trimmed with text=trip.guess.text %}You guessed {{ text }}.{% endblocktranslate %} <strong>{{ trip.guess.verdict }}</strong></p>
     {% endif %}
@@ -88,10 +87,6 @@
     {% endfor %}
   </ul>
 </nav>
-<details class="qa-tool-panel">
-  <summary class="qa-tool-panel__toggle">{% translate "Change the country, year or amount" %}</summary>
-  {% include "components/culture/time_machine_form.html" %}
-</details>
 <ul class="qa-tm-cards{% if trip.income %} qa-tm-cards--pairs{% endif %}"
     aria-label="{% translate 'What that money meant' %}">
   <li class="qa-tm-card">

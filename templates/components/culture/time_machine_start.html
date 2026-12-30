@@ -5,10 +5,8 @@
       {% include "components/country/landmark_cover.html" with scene=question.scene modern_photo=question.modern_photo modifier="tm" sizes="(min-width: 64rem) 34rem, 100vw" %}
     {% endif %}
     <div class="qa-tm-hero__body">
-      <p class="qa-foundation-kicker">
-        {% translate "Time machine ·" %} {% translate "can you guess?" %}
-      </p>
-      <h1 id="time-machine-title">{{ question.country_name|local_name }} <span class="qa-tm-year">{{ question.year }}</span></h1>
+      <p class="qa-foundation-kicker">{% translate "Can you guess?" %}</p>
+      <h2 id="time-machine-title">{{ question.country_name|local_name }} <span class="qa-tm-year">{{ question.year }}</span></h2>
       <p class="qa-tm-question">
         {% translate "You have" %} <strong>{{ question.amount }}</strong> {% translate "in your pocket. What is that in today’s money?" %}
       </p>
@@ -35,7 +33,7 @@
           Riddle of the day · {{ date }}
         {% endblocktranslate %}
       </p>
-      <h1 id="time-machine-title">{{ riddle.country_name|local_name }} <span class="qa-tm-year">{{ riddle.year }}</span></h1>
+      <h2 id="time-machine-title">{{ riddle.country_name|local_name }} <span class="qa-tm-year">{{ riddle.year }}</span></h2>
       <p class="qa-tm-question">{{ riddle.question }}</p>
       <p class="qa-tm-links">
         <a class="qa-secondary-button" href="{{ riddle.url }}">{% translate "Guess the sum" %}</a>
@@ -44,17 +42,7 @@
       </p>
     </div>
   </section>
-{% else %}
-  <section class="qa-foundation-intro" aria-labelledby="time-machine-title">
-    <p class="qa-foundation-kicker">{% translate "Time machine" %}</p>
-    <h1 id="time-machine-title">{% translate "That trip needs a small fix." %}</h1>
-  </section>
 {% endif %}
-<section class="qa-tool-panel" aria-labelledby="time-machine-form-title">
-  <h2 id="time-machine-form-title" class="qa-tm-heading">{% translate "Choose your own year" %}</h2>
-  <p class="qa-tm-hint">{% translate "Not sure where to go? Try the year you were born." %}</p>
-  {% include "components/culture/time_machine_form.html" %}
-</section>
 <ul class="qa-tm-cards qa-tm-cards--pairs"
     aria-label="{% translate 'Make it personal' %}">
   <li>

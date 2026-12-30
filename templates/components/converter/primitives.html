@@ -166,6 +166,9 @@
         <span class="qa-result__currency">{{ component.output_currency }}</span>
       </p>
     </div>
+    {% if enough %}
+      {% include "components/exchange/enough_short.html" %}
+    {% endif %}
     {% if component.smart_summary %}
       <div class="qa-context-freshness-note qa-result-summary qa-result-summary--{{ component.smart_summary.kind }}"
            data-summary-kind="{{ component.smart_summary.kind }}"

@@ -9,7 +9,6 @@
            aria-labelledby="budget-interpretation-title">
     <div class="qa-budget-interpretation__heading">
       <div>
-        <p class="qa-foundation-kicker">{% translate "Daily budget" %}</p>
         <h3 id="budget-interpretation-title">{% translate "See how far this money goes each day" %}</h3>
         <p>
           {% blocktranslate trimmed with in_destination_name=budget_interpretation.destination_name|in_place %}
@@ -142,7 +141,7 @@
       {% endwith %}
     {% endif %}
     {% if budget_interpretation.result and budget_interpretation.ai_explanation %}
-      <section class="qa-ai-explanation-entry" aria-labelledby="budget-ai-title">
+      <section class="qa-ai-explanation" aria-labelledby="budget-ai-title">
         <div>
           <p class="qa-foundation-kicker">{% translate "Optional AI" %}</p>
           <h4 id="budget-ai-title">{% translate "Ask about this budget" %}</h4>

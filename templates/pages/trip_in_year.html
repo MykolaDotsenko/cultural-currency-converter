@@ -35,6 +35,59 @@
     {% endif %}
   </p>
   <div id="trip-in-year-view" class="qa-story-page">
+    <header class="qa-story-page__intro">
+      <h1>{% translate "Your trip in another year" %}</h1>
+      {% if not trip %}
+        <p class="qa-foundation-lede">
+          {% if unavailable %}
+            {% blocktranslate trimmed with place=unavailable.place|of_place %}
+              We have no yearly exchange rates for {{ place }}, so this trip cannot be taken back in time.
+            {% endblocktranslate %}
+          {% elif needs_home %}
+            {% translate "One question first: which country do you live in? Several countries share the euro, and prices moved differently in each." %}
+          {% else %}
+            {% translate "Take the budget of your next trip to the same country in another year." %}
+          {% endif %}
+        </p>
+        {% if unavailable %}
+          <p>
+            <a href="{% url 'time_machine' %}?country={{ unavailable.code }}&amp;year=1994&amp;amount=100">
+              {% blocktranslate trimmed with place=unavailable.place|local_name %}
+                See what money was worth inside {{ place }}
+              {% endblocktranslate %}
+            </a>
+          </p>
+        {% endif %}
+      {% endif %}
+    </header>
+    <form method="get" action="{% url 'trip_in_year' %}" class="qa-tool-form">
+      {% if form.errors and not needs_home %}
+        <div class="qa-inline-alert qa-inline-alert--error"
+             id="trip-in-year-errors"
+             role="alert">
+          <h2>{% translate "Check these details" %}</h2>
+          <ul>
+            {% for field in form %}
+              {% for error in field.errors %}
+                <li>
+                  <a href="#{{ field.id_for_label }}">{{ field.label }}: {{ error }}</a>
+                </li>
+              {% endfor %}
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+      <div class="qa-tool-form__fields">
+        {% for field in form %}
+          <label class="qa-field{% if field.errors and not needs_home %} qa-field--error{% endif %}"
+                 {% if field.name == "from" or field.name == "to" %}data-wide{% endif %}>
+            <span class="qa-field__label">{{ field.label }}</span>
+            {{ field }}
+          </label>
+        {% endfor %}
+      </div>
+      <button class="qa-primary-button" type="submit">{% translate "Go there then" %}</button>
+    </form>
     {% if trip %}
       <section class="qa-year-trip"
                data-country-theme="{{ trip.theme }}"
@@ -43,7 +96,7 @@
           {% include "components/country/landmark_cover.html" with scene=trip.scene modern_photo=trip.modern_photo modifier="year-trip" sizes="(min-width: 60rem) 34rem, 100vw" %}
         {% endif %}
         <div class="qa-year-trip__body">
-          <h1 id="trip-in-year-title">
+          <h2 id="trip-in-year-title">
             {% if example %}
               {% translate "A trip" %}
             {% else %}
@@ -53,7 +106,7 @@
               to {{ there_place }}, had you gone in
             {% endblocktranslate %}
             <span class="qa-year-trip__year">{{ trip.year }}</span>
-          </h1>
+          </h2>
           {% if trip.missing_year %}
             <p class="qa-story-page__note">
               {% blocktranslate trimmed with missing_year=trip.missing_year %}
@@ -161,70 +214,6 @@
       {% with card=trip %}
         {% include "components/share_actions.html" with share_title=_("My trip in another year") share_text=card.exchanged_then picture_url=card.picture_url picture_name="my-trip.jpg" %}
       {% endwith %}
-    {% else %}
-      <header class="qa-story-page__intro">
-        <h1>{% translate "Your trip in another year" %}</h1>
-        <p class="qa-foundation-lede">
-          {% if unavailable %}
-            {% blocktranslate trimmed with place=unavailable.place|of_place %}
-              We have no yearly exchange rates for {{ place }}, so this trip cannot be taken back in time.
-            {% endblocktranslate %}
-          {% elif needs_home %}
-            {% translate "One question first: which country do you live in? Several countries share the euro, and prices moved differently in each." %}
-          {% else %}
-            {% translate "Take the budget of your next trip to the same country in another year." %}
-          {% endif %}
-        </p>
-        {% if unavailable %}
-          <p>
-            <a href="{% url 'time_machine' %}?country={{ unavailable.code }}&amp;year=1994&amp;amount=100">
-              {% blocktranslate trimmed with place=unavailable.place|local_name %}
-                See what money was worth inside {{ place }}
-              {% endblocktranslate %}
-            </a>
-          </p>
-        {% endif %}
-      </header>
-    {% endif %}
-    <section class="qa-story-page__card" aria-labelledby="trip-in-year-form-title">
-      <h2 id="trip-in-year-form-title">
-        {% if example %}
-          {% translate "Put in your own trip" %}
-        {% elif trip %}
-          {% translate "Change the trip" %}
-        {% else %}
-          {% translate "Your trip" %}
-        {% endif %}
-      </h2>
-      <form method="get"
-            action="{% url 'trip_in_year' %}"
-            class="qa-story-page__form">
-        {% if form.errors and not needs_home %}
-          <div class="qa-inline-alert qa-inline-alert--error"
-               id="trip-in-year-errors"
-               role="alert">
-            <h3>{% translate "Check these details" %}</h3>
-            <ul>
-              {% for field in form %}
-                {% for error in field.errors %}
-                  <li>
-                    <a href="#{{ field.id_for_label }}">{{ field.label }}: {{ error }}</a>
-                  </li>
-                {% endfor %}
-              {% endfor %}
-            </ul>
-          </div>
-        {% endif %}
-        {% for field in form %}
-          <label class="qa-field{% if field.errors and not needs_home %} qa-field--error{% endif %}">
-            <span class="qa-field__label">{{ field.label }}</span>
-            {{ field }}
-          </label>
-        {% endfor %}
-        <button class="qa-primary-button" type="submit">{% translate "Go there then" %}</button>
-      </form>
-    </section>
-    {% if trip %}
       <p class="qa-story-page__links">
         <a href="{{ trip.home_story_url }}">
           {% blocktranslate trimmed with year=trip.year %}

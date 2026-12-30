@@ -93,8 +93,6 @@ def _current_result_next_steps(
     destination_country_code: str,
     destination_city_slug: str,
     comparison_available: bool,
-    payment_available: bool,
-    budget_available: bool,
 ) -> tuple[dict[str, str], ...]:
     """Route verified current-result inputs to existing actions, never rates or fees."""
 
@@ -102,22 +100,6 @@ def _current_result_next_steps(
         return ()
 
     steps: list[dict[str, str]] = []
-    if payment_available:
-        steps.append(
-            {
-                "kind": "payment",
-                "label": _("Add my card or ATM fees"),
-                "href": "#payment-estimate-region",
-            }
-        )
-    if budget_available:
-        steps.append(
-            {
-                "kind": "budget",
-                "label": _("Plan a daily budget"),
-                "href": "#budget-interpretation-region",
-            }
-        )
     if comparison_available:
         destination_token = (
             f"{destination_country_code}:{destination_city_slug}"
@@ -310,8 +292,6 @@ def build_result_component(
         destination_country_code=destination_country_code,
         destination_city_slug=destination_city_slug,
         comparison_available=comparison_available,
-        payment_available=payment_estimate_form is not None,
-        budget_available=budget_interpretation is not None,
     )
     return {
         "id": "current-conversion-result",

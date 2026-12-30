@@ -24,10 +24,8 @@ def test_current_conversion_exposes_genuine_next_actions(client, reference_data)
     assert response.status_code == 200
     body = response.content.decode()
     assert "data-conversion-next-steps" in body
-    assert 'href="#payment-estimate-region"' in body
     assert 'id="payment-estimate-region"' in body
     # Without reviewed prices the budget editor is deliberately absent.
-    assert 'href="#budget-interpretation-region"' not in body
     assert 'id="budget-interpretation-region"' not in body
     assert 'data-decision-kind="compare"' in body
     assert reverse("destination_comparison") in body
@@ -79,7 +77,7 @@ def test_no_plan_handoff_when_destination_country_is_unknown(client, reference_d
 
     assert response.status_code == 200
     assert b'data-decision-kind="compare"' not in response.content
-    assert b'data-decision-kind="payment"' in response.content
+    assert b'id="payment-estimate-region"' in response.content
     assert len(gateway.calls) == 1
 
 

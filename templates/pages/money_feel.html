@@ -47,12 +47,28 @@
           {% translate "A feel for the money" %}
         {% endif %}
       </h1>
-      <p class="qa-foundation-lede">{% translate "One rule, three prices to remember, five quick guesses. It takes about a minute." %}</p>
+      <p class="qa-foundation-lede">{% translate "One rule, three prices to remember, a few quick guesses." %}</p>
     </header>
     {% if not ready %}
       {% url 'explore' as explore_url %}
       {% include "components/product_state.html" with state="unavailable" label=_("Prices unavailable") title=_("City prices are not available right now.") detail=_("This page needs reviewed prices for at least two cities.") action_href=explore_url action_label=_("Go to Explore") %}
     {% else %}
+      <form method="get" action="{% url 'money_feel' %}" class="qa-tool-form">
+        <div class="qa-tool-form__fields">
+          {% for field in form %}
+            <label class="qa-field{% if field.errors %} qa-field--error{% endif %}"
+                   data-wide>
+              <span class="qa-field__label">{{ field.label }}</span>
+              {{ field }}
+              {% for error in field.errors %}
+                <span class="qa-field__message qa-field__message--error"
+                      role="alert">{{ error }}</span>
+              {% endfor %}
+            </label>
+          {% endfor %}
+        </div>
+        <button class="qa-primary-button" type="submit">{% translate "Get the rule" %}</button>
+      </form>
       {% if feel %}
         <section class="qa-feel__rule"
                  data-country-theme="{{ feel.theme }}"
@@ -145,19 +161,6 @@
           {% include "components/share_actions.html" with share_title=feel_share.rule.sentence|default:_("Three prices to remember") share_text=_("How to read prices there without a phone") picture_url=feel_share.picture_url picture_name="reading-prices.jpg" %}
         {% endwith %}
       {% endif %}
-      <form method="get" action="{% url 'money_feel' %}" class="qa-feel__form">
-        {% for field in form %}
-          <label class="qa-field{% if field.errors %} qa-field--error{% endif %}">
-            <span class="qa-field__label">{{ field.label }}</span>
-            {{ field }}
-            {% for error in field.errors %}
-              <span class="qa-field__message qa-field__message--error"
-                    role="alert">{{ error }}</span>
-            {% endfor %}
-          </label>
-        {% endfor %}
-        <button class="qa-primary-button" type="submit">{% translate "Get the rule" %}</button>
-      </form>
       {% if feel %}
         {% pocket_copy feel.there.country_code feel.there.city_slug feel.home.code %}
         <details class="qa-tool-panel">

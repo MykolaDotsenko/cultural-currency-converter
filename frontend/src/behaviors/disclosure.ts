@@ -25,3 +25,19 @@ document.addEventListener("htmx:afterSwap", (event) => {
     reveal(event.target);
   }
 });
+
+// A form that answers while it is being filled in is replaced whole. What a person opened in it stays open,
+// and the control they were using keeps the keyboard.
+let kept: { open: string[]; focus: string } | undefined;
+document.addEventListener("htmx:beforeSwap", () => {
+  const open = [...document.querySelectorAll("details[data-stays-open][open]")].map(({ id }) => id);
+  kept = open.length ? { open, focus: document.activeElement?.id ?? "" } : undefined;
+});
+document.addEventListener("htmx:afterSwap", () => {
+  if (!kept) return;
+  for (const id of kept.open) document.querySelector(`details#${id}`)?.setAttribute("open", "");
+  if (kept.focus && document.activeElement === document.body) {
+    document.getElementById(kept.focus)?.focus({ preventScroll: true });
+  }
+  kept = undefined;
+});

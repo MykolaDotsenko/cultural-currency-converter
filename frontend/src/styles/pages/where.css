@@ -33,14 +33,7 @@
   line-height: 1.3;
 }
 
-.qa-where__fields {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: var(--qa-space-4) var(--qa-space-5);
-  align-items: end;
-}
-
-.qa-where__fields .qa-text-input {
+.qa-where .qa-tool-form .qa-text-input {
   font-family: var(--font-display);
   font-size: var(--text-figure);
   font-variant-numeric: lining-nums;
@@ -278,7 +271,7 @@
 }
 
 /* A city name never breaks inside a word, even with the text doubled on a small phone. */
-.qa-shell .qa-where .qa-answer-hero__plate > h1 {
+.qa-shell .qa-where .qa-answer-hero__plate > :is(h1, h2) {
   font-size: min(var(--text-answer), 9.8vw);
 }
 
