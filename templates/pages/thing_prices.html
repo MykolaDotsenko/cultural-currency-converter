@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% load i18n public_pages vite %}
+{% block title %}
+  {{ heading }}
+  {% if found %}{{ found.where }}{% endif %}
+  {% translate "· Cultural Currency Converter" %}
+{% endblock %}
+{% block head_meta %}
+  {% if found %}
+    <meta name="description" content="{{ description }}">
+    {% url 'prices' as prices_url %}
+    {% url 'thing_prices' found.slug as thing_url %}
+    {% translate "What things cost abroad" as prices_name %}
+    {% page_trail prices_name prices_url heading thing_url %}
+  {% else %}
+    <meta name="robots" content="noindex">
+  {% endif %}
+  {% vite_asset "frontend/src/styles/pages/prices.css" %}
+{% endblock %}
+{% block content %}
+  <div class="qa-prices">
+    <nav class="qa-prices__tabs" aria-label="{% translate 'Things' %}">
+      <ul>
+        {% for link in links %}
+          <li>
+            <a href="{{ link.url }}"
+               {% if link.is_current %}aria-current="page"{% endif %}>{{ link.name }}</a>
+          </li>
+        {% endfor %}
+      </ul>
+    </nav>
+    <header class="qa-prices__head">
+      <h1 class="qa-tool-title">{{ heading }}</h1>
+      {% if found.ends %}
+        <p class="qa-prices__ends">
+          {% blocktranslate trimmed with least=found.ends.least.price least_place=found.ends.least.place most=found.ends.most.price most_place=found.ends.most.place %}
+            From <strong>{{ least }}</strong> ({{ least_place }}) to <strong>{{ most }}</strong> ({{ most_place }}).
+          {% endblocktranslate %}
+        </p>
+      {% endif %}
+      {% if found.hint %}<p>{{ found.hint }}</p>{% endif %}
+    </header>
+    {% if not found %}
+      {% url 'explore' as explore_url %}
+      {% include "components/product_state.html" with state="unavailable" label=_("Prices unavailable") title=_("City prices are not available right now.") action_href=explore_url action_label=_("Go to Explore") %}
+    {% else %}
+      <form method="get" class="qa-prices__money">
+        <label class="qa-field" for="prices-money">
+          <span class="qa-field__label">{% translate "Your own money" %}</span>
+          <select class="qa-native-select" id="prices-money" name="money">
+            {% for currency in money_choices %}
+              <option value="{{ currency.code }}"
+                      {% if currency.code == own_code %}selected{% endif %}>{{ currency.code }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <button class="qa-secondary-button" type="submit">{% translate "Recount" %}</button>
+      </form>
+      <div class="qa-prices__scroll"
+           role="region"
+           tabindex="0"
+           aria-label="{{ heading }}">
+        <table class="qa-prices__table">
+          <caption>
+            {% if found.in_order_of_price %}
+              {% translate "The lowest price first" %}
+            {% else %}
+              {% translate "By country. Each price names what it is for, because no two are quite alike." %}
+            {% endif %}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">{% translate "Place" %}</th>
+              <th scope="col">{% translate "Price" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in found.rows %}
+              {% include "components/exchange/thing_price_row.html" %}
+            {% endfor %}
+            {% if found.others %}
+              <tr class="qa-prices__apart">
+                <th scope="rowgroup"
+                    colspan="2">{% translate "Also checked, but we do not rank these" %}</th>
+              </tr>
+              {% for row in found.others %}
+                {% include "components/exchange/thing_price_row.html" %}
+              {% endfor %}
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+      <section class="qa-prices__about" aria-labelledby="prices-about-title">
+        <h2 id="prices-about-title">{% translate "Where these prices come from" %}</h2>
+        <p>
+          {% blocktranslate trimmed with seen=found.seen %}
+            Prices seen {{ seen }}.
+          {% endblocktranslate %}
+          {% if found.rates_as_of %}
+            {% blocktranslate trimmed with day=found.rates_as_of code=found.own_code %}
+              Sums in {{ code }} use the reference rates of {{ day }}.
+            {% endblocktranslate %}
+          {% endif %}
+          {% if found.uses_averages %}
+            {% translate "Where we keep no newer rate, we use the average of the latest full year." %}
+          {% endif %}
+        </p>
+        <details class="qa-tool-panel">
+          <summary class="qa-tool-panel__toggle">{% translate "Sources" %}</summary>
+          <ul>
+            {% for source in found.sources %}
+              <li>
+                <a href="{{ source.url }}">{{ source.name }}</a>
+              </li>
+            {% endfor %}
+          </ul>
+        </details>
+        <p class="qa-prices__next">
+          {% if found.further_url %}
+            <a href="{{ found.further_url }}"
+               rel="nofollow">{% translate "Where money goes further" %}</a>
+          {% endif %}
+          <a href="{% url 'price_check' %}">{% translate "Check a price you see" %}</a>
+          <a href="{% url 'is_it_enough' %}">{% translate "Is it enough?" %}</a>
+        </p>
+      </section>
+    {% endif %}
+  </div>
+{% endblock %}

@@ -15,7 +15,6 @@ from apps.culture.time_machine import year_range
 from apps.culture.time_machine_presentation import (
     FEATURED_STOPS,
     conversion_time_link,
-    country_time_link,
 )
 
 
@@ -58,7 +57,7 @@ def test_a_trip_explains_the_sum_the_money_and_the_method(visit):
     assert "not of wages, rent or one person" in text
     assert "World Bank" in text and "CC BY 4.0" in text
     assert "Aleksanterinkatu, Helsinki, November 1968" in text
-    assert "<title> 100 markkaa in Finland, 1972 · Time machine" in text
+    assert "<title>100 markkaa in Finland, 1972 · Time machine" in text
     assert "How prices climbed in Finland" in text
 
 
@@ -279,19 +278,6 @@ def test_a_conversion_links_to_its_own_year_only_when_the_money_matches():
         {"country_code": "FI", "currency_code": "FIM", "amount": Decimal(10), "year": 1950},
     ):
         assert conversion_time_link(**mismatch) is None
-
-
-def test_country_links_exist_only_for_countries_with_a_record():
-    assert "country=PL" in country_time_link("PL")["href"]
-    assert country_time_link("PL")["year"] == 1980
-    assert country_time_link("BR") is None
-
-
-def test_a_look_back_starts_with_the_first_year_a_country_has():
-    for iso2 in MONEY_COUNTRIES:
-        link = country_time_link(iso2)
-        assert link["year"] == max(1980, year_range(iso2)[0])
-        assert f"year={link['year']}" in link["href"]
 
 
 def test_period_photos_are_licensed_light_and_shown_only_in_their_years():

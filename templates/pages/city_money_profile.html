@@ -3,7 +3,7 @@
 {% block title %}
   {% if city_profile %}
     {% blocktranslate trimmed with in_city=city_profile.city_name|in_place %}
-      Prices {{ in_city }} and how to pay · Cultural Currency Converter
+      Prices {{ in_city }}: what things cost and how to pay · Cultural Currency Converter
     {% endblocktranslate %}
   {% else %}
     {% translate "City money guide · Cultural Currency Converter" %}
@@ -12,20 +12,11 @@
 {% block head_meta %}
   {% translate "What everyday things cost and how to pay, each with its date and source." as meta_description %}
   {% if city_profile %}
-    {% blocktranslate trimmed with in_city=city_profile.city_name|in_place asvar meta_description %}
-      What everyday things cost {{ in_city }}, and how people pay there. Every price has its date and source.
+    {% blocktranslate trimmed with examples=price_examples in_city=city_profile.city_name|in_place asvar meta_description %}
+      {{ examples }}. What everyday things cost {{ in_city }} and how people pay there, with a date and a source.
     {% endblocktranslate %}
   {% endif %}
   <meta name="description" content="{{ meta_description }}">
-  {% if city_profile %}
-    <meta property="og:type" content="website">
-    {% blocktranslate trimmed with in_scope_label=city_profile.city_name|in_place asvar meta_og_title %}
-      How money works {{ in_scope_label }}
-    {% endblocktranslate %}
-    <meta property="og:title" content="{{ meta_og_title }}">
-    <meta property="og:description"
-          content="{% translate 'What everyday things cost and how to pay, each with its date and source.' %}">
-  {% endif %}
   {% include "components/media/social_preview_meta.html" %}
   {% if city_profile %}
     {% url 'explore' as explore_url %}
@@ -197,6 +188,7 @@
                  href="{% url 'where_working_time' %}?home={{ city_profile.country_code }}:{{ city_profile.city_slug }}">{% translate "How long people work for this" %}</a>
             {% endif %}
           </nav>
+          {% include "components/exchange/thing_links.html" %}
         {% endif %}
         {% if city_profile.has_national_fallback %}
           <p class="qa-context-freshness-note">

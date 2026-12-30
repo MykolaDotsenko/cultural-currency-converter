@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Callable, Sequence
 from datetime import date
 
 from django.http import HttpRequest, HttpResponse
@@ -9,8 +10,16 @@ from django.views.decorators.http import require_GET
 
 from apps.countries.theme_profiles import currency_theme_key
 from apps.exchange.forms import BY_CURRENCY, RATE_MODE_HISTORICAL
-from apps.exchange.queries import MoneyOption, search_currency_options, search_money
-from apps.exchange.web.by_currency import recent_money
+from apps.exchange.queries import (
+    CurrencySearchOption,
+    MoneyOption,
+    search_currency_options,
+    search_money,
+)
+from apps.exchange.web.by_currency import recent_money, recent_places
+
+_SEARCH_LIMIT = 20
+_EVERYTHING = 1000
 
 
 @require_GET
@@ -33,60 +42,69 @@ def picker_options_view(request: HttpRequest) -> HttpResponse:
 
     preferred_country_code = request.GET.get(f"{side}_country", "").upper().strip()
     preferred_currency_code = request.GET.get(f"{side}_currency", "").upper().strip()
-    search_options = search_currency_options(
+    found = search_currency_options(
         query=query,
         historical_mode=historical_mode,
         selected_date=selected_date,
         preferred_country_code=preferred_country_code,
         preferred_currency_code=preferred_currency_code,
+        # Without a search the list is read by scrolling, so nothing may be missing from it.
+        limit=_SEARCH_LIMIT if query else _EVERYTHING,
     )
-    options: list[dict[str, object]] = []
-    for option in search_options:
-        option_kind = "country" if option.country_context else "currency"
-        option_id = (
-            f"{side}-country-{option.country_code.lower()}-{option.currency_code.lower()}"
-            if option.country_context
-            else f"{side}-currency-{option.currency_code.lower()}"
-        )
-        label = (
-            f"{option.country_name} · {option.currency_name}"
-            if option.country_context
-            else f"{option.currency_name} · {option.currency_code}"
-        )
-        meta = (
-            f"{option.country_code} · {option.currency_code}"
-            if option.country_context
-            else _("Currency only")
-        )
-        current_selection = (
+
+    def is_chosen(option: CurrencySearchOption) -> bool:
+        return (
             option.country_code == preferred_country_code
             and option.currency_code == preferred_currency_code
         )
-        if current_selection:
-            meta = _("Current selection · %(meta)s") % {"meta": meta}
-        if option.historical:
-            meta += _(" · Historical")
 
-        options.append(
-            {
-                "id": option_id,
-                "kind": option_kind,
-                "country_code": option.country_code,
-                "country_name": option.country_name,
-                "currency_code": option.currency_code,
-                "currency_name": option.currency_name,
-                "label": label,
-                "meta": meta,
-                "historical": option.historical,
-                "theme": "" if option.country_context else currency_theme_key(option.currency_code),
-            }
-        )
+    def shown(option: CurrencySearchOption) -> dict[str, object]:
+        kind = f"country-{option.country_code}" if option.country_context else "currency"
+        return {
+            "id": f"{side}-{kind}-{option.currency_code}".lower(),
+            "option": option,
+            "chosen": is_chosen(option),
+            "theme": "" if option.country_context else currency_theme_key(option.currency_code),
+        }
 
+    groups = (
+        [("", found)] if query else _groups(found, chosen=is_chosen, recent=recent_places(request))
+    )
     return render(
         request,
         "components/converter/picker_results.html",
-        {"side": side, "options": options, "query": query},
+        {
+            "side": side,
+            "query": query,
+            "groups": [
+                (title, [shown(option) for option in options])
+                for title, options in groups
+                if options
+            ],
+        },
     )
+
+
+def _groups(
+    found: Sequence[CurrencySearchOption],
+    *,
+    chosen: Callable[[CurrencySearchOption], bool],
+    recent: Sequence[str],
+) -> list[tuple[str, list[CurrencySearchOption]]]:
+    """What is chosen now, the countries used last, then every country by name.
+
+    Money without a country has a list of its own behind "Currencies" and is found by a search.
+    """
+
+    now = [option for option in found if chosen(option)]
+    countries = [option for option in found if option.country_context and option not in now]
+    lately = []
+    for code in recent:
+        # In a year long ago a country has several currencies; the one in use comes first.
+        same = [option for option in countries if option.country_code == code]
+        lately += sorted(same, key=lambda option: option.historical)[:1]
+    rest = [option for option in countries if option not in lately]
+    return [("", now), (_("Recent"), lately), (_("All countries"), rest)]
 
 
 def _money_options(request: HttpRequest, side: str, query: str, *, past: bool) -> HttpResponse:

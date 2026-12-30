@@ -55,6 +55,7 @@ from apps.exchange.web.share import (
     conversion_share_card_view,
 )
 from apps.exchange.web.shopping import shopping_calculation_view
+from apps.exchange.web.thing_prices import prices_view, thing_prices_view
 from apps.exchange.web.usual_day import (
     save_usual_day_view,
     usual_day_picture_view,
@@ -108,6 +109,14 @@ def historical_rates_file(request: HttpRequest) -> HttpResponse:
 
 def historical_rates_table(request: HttpRequest) -> HttpResponse:
     return historical_table_view(request, build_provider=build_rate_provider)
+
+
+def prices(request: HttpRequest) -> HttpResponse:
+    return prices_view(request)
+
+
+def thing_prices(request: HttpRequest, thing: str) -> HttpResponse:
+    return thing_prices_view(request, thing, latest_gateway_factory=build_latest_quote_gateway)
 
 
 def quick_phrase(request: HttpRequest) -> HttpResponse:

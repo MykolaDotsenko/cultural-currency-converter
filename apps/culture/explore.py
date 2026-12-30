@@ -15,9 +15,12 @@ from apps.culture.price_quality import MAX_PRICE_KINDS
 from apps.culture.provenance import is_valid_provenance_url
 from apps.culture.services import (
     PRICE_CONTEXT_MAX_AGE,
-    DestinationContext,
+    PaymentContext,
     TypicalPriceContext,
-    build_destination_context,
+    payment_context,
+    reviewed_price_rows,
+    reviewed_profiles,
+    select_typical_prices,
 )
 
 # Every reviewed scope must stay reachable. Keep this above the curated country/city count:
@@ -69,59 +72,40 @@ def _price_evidence(prices: Iterable[TypicalPriceContext]) -> tuple[ExploreEvide
     )
 
 
-def _summary_from_context(
-    context: DestinationContext,
+def _summary(
+    link: CountryCurrency,
+    city: City | None,
     *,
-    currency_code: str,
+    prices: tuple[TypicalPriceContext, ...],
+    payment: PaymentContext | None,
 ) -> ExploreDestination | None:
-    if context.city_slug:
-        city_prices = tuple(
-            price for price in context.prices if price.city_slug == context.city_slug
-        )
-        if not city_prices:
-            # A canonical city must have explicit city evidence before Explore
-            # presents it as city-level money intelligence. National fallback
-            # alone must not create a city card.
-            return None
-        national_prices = tuple(
-            price for price in context.prices if not price.city_slug and not price.city
-        )
-    else:
-        city_prices = ()
-        national_prices = tuple(
-            price for price in context.prices if not price.city_slug and not price.city
-        )
-        if not national_prices and context.payment is None:
-            return None
+    city_prices = tuple(price for price in prices if city and price.city_slug == city.slug)
+    national_prices = tuple(price for price in prices if not price.city_slug and not price.city)
+    # A city needs a price of its own; the prices of its country do not make a city card.
+    if not city_prices and (city is not None or (not national_prices and payment is None)):
+        return None
 
-    visible_prices = (*city_prices, *national_prices)
-    latest_price_observed_at = (
-        max(price.observed_at for price in visible_prices) if visible_prices else None
+    latest_price_observed_at = max(
+        (price.observed_at for price in (*city_prices, *national_prices)), default=None
     )
-    payment_verified_at = (
-        context.payment.verified_at.date() if context.payment is not None else None
-    )
+    payment_verified_at = payment.verified_at.date() if payment is not None else None
 
     return ExploreDestination(
-        country_code=context.country_code,
-        country_name=context.country_name,
-        currency_code=currency_code,
-        city_slug=context.city_slug,
-        city_name=context.city_name,
+        country_code=link.country.iso2,
+        country_name=link.country.name,
+        currency_code=link.currency.code,
+        city_slug=city.slug if city else "",
+        city_name=city.name if city else "",
         city_price_anchor_count=len(city_prices),
         national_price_anchor_count=len(national_prices),
-        payment_available=context.payment is not None,
+        payment_available=payment is not None,
         latest_price_observed_at=latest_price_observed_at,
         payment_verified_at=payment_verified_at,
         city_evidence=_price_evidence(city_prices),
         national_evidence=_price_evidence(national_prices),
         payment_evidence=(
-            (
-                ExploreEvidence(
-                    context.payment.source_name, context.payment.source_url, payment_verified_at
-                ),
-            )
-            if context.payment is not None
+            (ExploreEvidence(payment.source_name, payment.source_url, payment_verified_at),)
+            if payment is not None
             else ()
         ),
     )
@@ -249,22 +233,29 @@ def build_explore_destinations(
 
     candidates.sort(key=lambda candidate: candidate[:3])
 
+    # Read once for all: asking for each place alone took hundreds of queries.
+    rows_by_country: dict[int, list[TypicalPrice]] = {}
+    for row in reviewed_price_rows(as_of=selected_date).filter(country__in=current_by_country_id):
+        rows_by_country.setdefault(row.country_id, []).append(row)
+    payments = {
+        profile.country_id: payment_context(profile)
+        for profile in reviewed_profiles().filter(country__in=current_by_country_id)
+    }
+
     results: list[ExploreDestination] = []
     for _country_sort, _scope_sort, _city_sort, link, city in candidates:
         if len(results) >= limit:
             break
-        context = build_destination_context(
-            country_code=link.country.iso2,
-            city_slug=city.slug if city is not None else "",
-            converted_amount=Decimal("1"),
-            quote_currency=link.currency.code,
+        prices = select_typical_prices(
+            country=link.country,
+            city=city,
+            currency_code=link.currency.code,
+            converted_amount=Decimal(1),
             as_of=selected_date,
-            price_limit=MAX_PRICE_KINDS,
-            wider_facts=False,
+            limit=MAX_PRICE_KINDS,
+            rows=rows_by_country.get(link.country_id, ()),
         )
-        if context is None:
-            continue
-        summary = _summary_from_context(context, currency_code=link.currency.code)
+        summary = _summary(link, city, prices=prices, payment=payments.get(link.country_id))
         if summary is not None:
             results.append(summary)
 

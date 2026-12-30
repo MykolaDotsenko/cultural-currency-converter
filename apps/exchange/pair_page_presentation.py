@@ -137,6 +137,8 @@ def build_pair_component(
         ),
         "feel_url": money_feel_url(pair.home.token, pair.there.token),
         "stories": stories,
+        "trail": f"{base} \u2192 {quote}",
+        "url": pair_url(base, quote),
         "swap_url": pair_url(quote, base),
         "picture_url": pair_url(base, quote, "currency_pair_picture"),
         "others": [

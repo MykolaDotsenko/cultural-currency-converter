@@ -10,6 +10,7 @@ from django.utils import timezone
 from django.utils.cache import add_never_cache_headers
 from django.views.decorators.http import require_GET
 
+from apps.culture.country_history import history_links
 from apps.culture.daily_riddle import riddle_of
 from apps.culture.daily_riddle_presentation import riddle_question
 from apps.culture.forms import TimeMachineForm
@@ -74,6 +75,7 @@ def time_machine(request: HttpRequest) -> HttpResponse:
         day = timezone.localdate()
         context["riddle"] = riddle_question(riddle_of(day))
         context["featured_stops"] = featured_stop_components()
+        context["countries"] = history_links()
         own = recall(request).country
         country = own if own in MONEY_COUNTRIES else "FI"
         first, last = year_range(country)

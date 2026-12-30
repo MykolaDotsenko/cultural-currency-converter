@@ -39,6 +39,9 @@ _TIMES = (
 )
 
 
+_PUBLIC = {"CC0": "zero", "Public domain": "mark"}
+
+
 @dataclass(frozen=True, slots=True)
 class Picture:
     slug: str
@@ -75,6 +78,15 @@ class Picture:
     @property
     def file_page(self) -> str:
         return commons_file_url(self.commons_file)
+
+    @property
+    def licence_url(self) -> str:
+        """The page of the licence: "CC BY-SA 3.0 de" is /licenses/by-sa/3.0/de/."""
+
+        if self.licence in _PUBLIC:
+            return f"https://creativecommons.org/publicdomain/{_PUBLIC[self.licence]}/1.0/"
+        _cc, kind, *version = self.licence.lower().split()
+        return f"https://creativecommons.org/licenses/{'/'.join([kind, *version])}/"
 
     @property
     def is_paper(self) -> bool:

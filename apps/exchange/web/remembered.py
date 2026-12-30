@@ -25,7 +25,7 @@ from apps.common.number_text import bare_amount
 from apps.countries.models import Currency
 from apps.exchange.forms import parse_amount_text
 from apps.exchange.pair_page import round_sum
-from apps.exchange.web.by_currency import remember_money
+from apps.exchange.web.by_currency import remember_money, remember_places
 from apps.exchange.web.common import is_htmx
 
 LAST_PAIR_COOKIE = "last-pair"
@@ -235,3 +235,5 @@ def remember_pair(
     response.set_cookie(LAST_PAIR_COOKIE, pair, **cookie)
     money = (str(chosen.get(f"{side}_currency") or "") for side in ("source", "destination"))
     remember_money(request, response, *money, **cookie)
+    places = (str(chosen.get(f"{side}_country") or "") for side in ("source", "destination"))
+    remember_places(request, response, *places, **cookie)

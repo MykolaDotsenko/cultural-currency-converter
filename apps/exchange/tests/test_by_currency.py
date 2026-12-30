@@ -1,5 +1,6 @@
 """The converter for a person who chooses two currencies and no countries."""
 
+import re
 from datetime import timedelta
 from decimal import Decimal
 from urllib.parse import parse_qs, urlsplit
@@ -20,6 +21,7 @@ from apps.exchange.tests.test_live_rate import _text, service  # noqa: F401
 from apps.exchange.tests.test_usual_day import _assets  # noqa: F401
 from apps.exchange.web.by_currency import (
     RECENT_COOKIE,
+    RECENT_PLACES_COOKIE,
     country_behind,
     official_rate_caution,
     round_sums,
@@ -248,3 +250,31 @@ def test_every_new_name_is_read_the_way_we_print_it(client):
                 if _said(client, f"100 євро в {name}") != ("EUR", money.code, "100")
             ]
     assert missed == []
+
+
+def _options(page):
+    return re.findall(
+        r'data-country-code="(\w*)"[^>]*?data-currency-code="(\w+)"', page.content.decode()
+    )
+
+
+def test_countries_used_last_stand_first_and_once(client):
+    client.cookies[RECENT_PLACES_COOKIE] = "SE-XX-FI-SE"
+    page = client.get(
+        reverse("picker_options"),
+        {"side": "source", "source_country": "FI", "source_currency": "EUR"},
+        HTTP_HX_REQUEST="true",
+    )
+    options = _options(page)
+
+    assert options[0] == ("FI", "EUR")
+    assert 'aria-current="true"' in page.content.decode()
+    assert len(options) == len(set(options))
+    # Money without a country is found by a search and behind "Currencies".
+    assert all(country for country, _currency in options)
+
+
+def test_an_answer_puts_its_countries_on_top_of_the_list(client):
+    _keep()
+    client.get(reverse("live_rate"), COUNTRIES, HTTP_HX_REQUEST="true")
+    assert client.cookies[RECENT_PLACES_COOKIE].value == "DE-JP"

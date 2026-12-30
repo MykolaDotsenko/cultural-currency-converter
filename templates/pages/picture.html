@@ -13,6 +13,7 @@
   {% translate "Money and the world in pictures" as pictures_name %}
   {% with title=picture.title|local_text %}
     {% page_trail pictures_name pictures_url title picture.url %}
+    {% picture_details src=picture.src caption=title creator=picture.creator licence_url=picture.licence_url file_page=picture.file_page %}
   {% endwith %}
   <link rel="preload"
         as="image"

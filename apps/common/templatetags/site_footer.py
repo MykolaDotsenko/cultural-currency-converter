@@ -34,6 +34,7 @@ _GROUPS: tuple[tuple[Promise, tuple[_Entry, ...]], ...] = (
             ("explore", "", _("Countries and cities")),
             ("is_it_enough", "", _("Is it enough?")),
             ("usual_day", "", _("A usual day there")),
+            ("prices", "", _("Prices by city")),
             ("where_further", "", _("Where money buys more")),
             ("wallet", "", _("Notes and coins")),
             ("bill", "", _("A bill and a tip")),

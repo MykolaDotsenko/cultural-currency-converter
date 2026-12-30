@@ -56,6 +56,7 @@ from apps.culture.presentation import build_destination_context_component
 from apps.culture.services import build_destination_context
 from apps.culture.story import compose_story
 from apps.exchange.ai_quota import AIQuotaSurface, consume_ai_quota
+from apps.exchange.thing_prices_presentation import price_examples, things_with_prices
 from apps.measurement.counting import note
 from apps.measurement.models import Event
 from apps.media.models import MediaRole
@@ -101,6 +102,7 @@ def country_money_profile(request: HttpRequest, country_code: str) -> HttpRespon
         {
             "country_profile": build_country_money_profile_component(profile),
             "pictures": country_pictures(profile.country_code, limit=5),
+            "thing_links": things_with_prices({price.category for price in profile.prices}),
             "has_pay": load_hourly_pay().newest(profile.country_code) is not None,
             "country_profile_error": None,
             "social_preview": {
@@ -193,6 +195,8 @@ def city_money_profile(
         "pages/city_money_profile.html",
         {
             "city_profile": build_city_money_profile_component(profile),
+            "price_examples": price_examples(profile.prices),
+            "thing_links": things_with_prices({price.category for price in profile.prices}),
             "has_pay": load_hourly_pay().newest(profile.country_code) is not None,
             "city_profile_error": None,
             "social_preview": social_preview,

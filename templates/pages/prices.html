@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load i18n vite %}
+{% block title %}
+  {% translate "What things cost abroad: prices by city · Cultural Currency Converter" %}
+{% endblock %}
+{% block head_meta %}
+  <meta name="description"
+        content="{% translate 'What a coffee, a meal, a museum ticket, a bus ride, a taxi and a hotel night cost in cities around the world. Every price has its date and source.' %}">
+  {% vite_asset "frontend/src/styles/pages/prices.css" %}
+{% endblock %}
+{% block content %}
+  <div class="qa-prices">
+    <header class="qa-prices__head">
+      <h1 class="qa-tool-title">{% translate "What things cost abroad" %}</h1>
+      <p>{% translate "Choose one thing and see its price in every city we have checked." %}</p>
+    </header>
+    <ul class="qa-prices__things">
+      {% for thing in things %}
+        <li>
+          <a href="{{ thing.url }}">
+            <strong>{{ thing.heading }}</strong>
+            <span>{{ thing.where }}</span>
+            <small>{{ thing.examples }}</small>
+          </a>
+        </li>
+      {% empty %}
+        <li>{% translate "City prices are not available right now." %}</li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endblock %}

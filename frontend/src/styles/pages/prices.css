@@ -1,0 +1,182 @@
+/* Loaded by /prices/, /prices/<thing>/ and /time-machine/<country>/: long lists of figures. */
+@import "../answer-hero.css";
+@import "../tool-form.css";
+
+.qa-prices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-inline-size: 52rem;
+  gap: clamp(1.5rem, 4vw, 2.5rem);
+  margin-inline: auto;
+}
+
+.qa-shell .qa-prices :is(h1, h2, p) {
+  margin: 0;
+}
+
+.qa-shell .qa-prices h2 {
+  font-size: var(--text-heading-2);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.qa-prices__head {
+  display: grid;
+  gap: var(--qa-space-3);
+}
+
+.qa-prices :is(.qa-prices__head, .qa-prices__about) p,
+.qa-prices small {
+  color: var(--color-muted);
+}
+
+.qa-shell .qa-prices .qa-prices__ends {
+  color: var(--color-ink);
+  font-size: var(--text-body-lg);
+}
+
+.qa-prices :is(.qa-prices__tabs ul, .qa-prices__things, .qa-prices__places) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qa-prices__tabs ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--qa-space-5);
+}
+
+.qa-prices :is(.qa-prices__tabs, .qa-prices__places, .qa-prices__next) a {
+  display: inline-flex;
+  min-block-size: 2.75rem;
+  align-items: center;
+  color: var(--color-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--color-border-control);
+  text-underline-offset: 0.3em;
+}
+
+.qa-prices__tabs a[aria-current] {
+  color: var(--color-brand);
+  text-decoration-color: currentcolor;
+  text-decoration-thickness: 2px;
+}
+
+.qa-prices a:hover {
+  text-decoration-color: currentcolor;
+}
+
+.qa-prices__money {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qa-space-3);
+  align-items: end;
+}
+
+.qa-prices__money .qa-secondary-button {
+  min-block-size: 3.25rem;
+}
+
+/* Only very large letters on a small screen need it. */
+.qa-prices__scroll {
+  min-inline-size: 0;
+  overflow-x: auto;
+}
+
+.qa-prices__table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.qa-prices__table caption {
+  padding-block-end: var(--qa-space-3);
+  color: var(--color-muted);
+  text-align: start;
+}
+
+.qa-prices__table :is(th, td) {
+  padding-block: 0.7rem;
+  border-block-start: 1px solid var(--qa-hairline);
+  font-weight: 400;
+  text-align: start;
+  vertical-align: top;
+}
+
+.qa-prices__table thead th,
+.qa-prices__apart th {
+  color: var(--color-muted);
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+}
+
+.qa-prices__table :is(th, td) + :is(th, td) {
+  padding-inline-start: var(--qa-space-4);
+  text-align: end;
+}
+
+.qa-prices__table :is(strong, td small) {
+  white-space: nowrap;
+}
+
+.qa-prices__table small {
+  display: block;
+  font-size: var(--text-body-sm);
+  overflow-wrap: anywhere;
+}
+
+.qa-prices__table a {
+  color: var(--color-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--color-border-control);
+  text-underline-offset: 0.25em;
+}
+
+.qa-shell .qa-prices__apart th {
+  padding-block-start: var(--qa-space-8);
+}
+
+.qa-prices__things a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.15rem var(--qa-space-4);
+  padding-block: var(--qa-space-4);
+  border-block-start: 1px solid var(--qa-hairline);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.qa-prices__things strong {
+  font-family: var(--font-display);
+  font-size: var(--text-heading-3);
+  font-weight: 400;
+}
+
+.qa-prices__things a:hover strong {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.qa-prices__things span {
+  color: var(--color-muted);
+}
+
+.qa-prices__things small {
+  grid-column: 1 / -1;
+}
+
+.qa-prices__about {
+  display: grid;
+  gap: var(--qa-space-3);
+}
+
+.qa-prices__next,
+.qa-prices__places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--qa-space-5);
+}

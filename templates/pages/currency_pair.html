@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load country_names engraving i18n vite %}
+{% load country_names engraving i18n public_pages vite %}
 {% block title %}
   {% blocktranslate trimmed with amount=pair.amount quote=pair.quote in_city=pair.city|in_place %}
     {{ amount }} to {{ quote }} and what it buys {{ in_city }} · Cultural Currency Converter
@@ -15,6 +15,9 @@
   <meta property="og:title" content="{{ meta_og_title }}">
   <meta property="og:description" content="{{ pair.description }}">
   {% include "components/media/social_preview_meta.html" %}
+  {% url 'converter' as converter_url %}
+  {% translate "Currency converter" as converter_name %}
+  {% page_trail converter_name converter_url pair.trail pair.url %}
   {% vite_asset "frontend/src/styles/pages/currency-pair.css" %}
 {% endblock %}
 {% block content %}

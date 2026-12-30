@@ -20,6 +20,12 @@ Verify time-sensitive framework/provider details against current official docume
 - Playwright: https://playwright.dev/docs/intro
 - axe-core: https://github.com/dequelabs/axe-core
 
+## Search
+
+- Titles in results: https://developers.google.com/search/docs/appearance/title-link
+- Licence of a picture: https://developers.google.com/search/docs/appearance/structured-data/image-license-metadata
+- Dates in a sitemap: https://developers.google.com/search/blog/2023/06/sitemaps-lastmod-ping
+
 ## Accessibility/UX
 
 - WCAG 2.2: https://www.w3.org/TR/WCAG22/
