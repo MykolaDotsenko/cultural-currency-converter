@@ -1,0 +1,110 @@
+/* Under the converter: one large door and three questions. */
+.qa-onward {
+  display: grid;
+  gap: clamp(2rem, 5vw, 3.5rem);
+  margin-block-start: clamp(3rem, 7vw, 6rem);
+}
+
+.qa-shell .qa-onward__atlas {
+  position: relative;
+  display: grid;
+  overflow: clip;
+  border-radius: var(--radius-xl);
+  background: #0f2a25;
+  color: #f6f1e4;
+  text-decoration: none;
+}
+
+.qa-onward__atlas img {
+  inline-size: 100%;
+  block-size: auto;
+  transition: scale 900ms var(--qa-ease-enter);
+}
+
+.qa-onward__atlas:hover img {
+  scale: 1.03;
+}
+
+.qa-onward__copy {
+  display: grid;
+  gap: var(--qa-space-3);
+  justify-items: start;
+  padding: 0 clamp(1.25rem, 4vw, 3rem) clamp(1.5rem, 4vw, 3rem);
+}
+
+.qa-onward__copy > span {
+  color: #c4d0c6;
+}
+
+.qa-onward strong {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.qa-onward__copy strong {
+  max-inline-size: 14ch;
+  font-size: var(--text-title);
+}
+
+.qa-onward__copy > .qa-onward__open {
+  padding-block: 0.625rem;
+  border-block-end: 1px solid;
+  color: #e3cd9c;
+  font-weight: 600;
+}
+
+.qa-onward ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+  gap: 0 clamp(1.5rem, 4vw, 3rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qa-shell .qa-onward li a {
+  display: grid;
+  block-size: 100%;
+  align-content: start;
+  gap: var(--qa-space-2);
+  padding-block: var(--qa-space-5);
+  border-block-start: 1px solid var(--color-ink);
+  color: var(--color-muted);
+  text-decoration: none;
+}
+
+.qa-onward li strong {
+  color: var(--color-ink);
+  font-size: var(--text-heading-2);
+}
+
+.qa-onward li a:hover strong {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+@media (min-width: 60rem) {
+  /* The words lie over the empty Pacific. */
+  .qa-onward__atlas img {
+    margin-inline-start: 22%;
+    inline-size: 82%;
+  }
+
+  .qa-onward__copy {
+    position: absolute;
+    inset: auto auto 0 0;
+    padding: 3rem;
+  }
+
+  .qa-onward__copy strong {
+    max-inline-size: 9ch;
+  }
+
+  .qa-onward__copy > span:not(.qa-onward__open) {
+    max-inline-size: 15rem;
+  }
+}

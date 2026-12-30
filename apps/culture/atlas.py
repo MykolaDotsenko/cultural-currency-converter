@@ -66,10 +66,6 @@ def tone(times: Decimal | None) -> int | None:
     return step if further else -step
 
 
-def atlas_homes() -> tuple[str, ...]:
-    return tuple(MONEY_COUNTRIES)
-
-
 def places_without_record(home: str, year: int) -> tuple[str, ...]:
     known = reach(home)
     return tuple(

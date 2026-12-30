@@ -93,6 +93,14 @@ def _lobed_curve(radius: int, lobes: int, depth: float, ripple: float) -> str:
     return "".join(steps) + "z"
 
 
+def wreath_line(seed_text: str) -> str:
+    """One soft closed line. Turned and resized for every year, it weaves a wreath of its own."""
+
+    seed = sha256(seed_text.encode()).digest()
+    lobes = 5 + seed[0] % 9
+    return _lobed_curve(VIEW_RADIUS, lobes, 0.05 + (seed[1] % 5) / 100, (seed[2] % 4) / 200)
+
+
 WAVE_WIDTH = 150
 WAVE_HEIGHT = 100
 _WAVE_LINES = 9

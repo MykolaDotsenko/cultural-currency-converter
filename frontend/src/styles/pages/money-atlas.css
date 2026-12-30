@@ -56,7 +56,7 @@
 .qa-shell .qa-atlas__head > h2 {
   max-inline-size: 40rem;
   color: inherit;
-  font-size: clamp(1.5rem, 4vw, 2.25rem);
+  font-size: min(clamp(1.5rem, 4vw, 2.25rem), 7.5vw);
   line-height: 1.12;
 }
 
@@ -197,15 +197,15 @@
   --line: #7c8278;
 }
 .qa-atlas-tone[data-tone="-1"] {
-  --tone: #8c9fb8;
+  --tone: #7b8fb0;
   --line: #5b7191;
 }
 .qa-atlas-tone[data-tone="-2"] {
-  --tone: #6d92cf;
+  --tone: #6fa3ea;
   --line: #365a96;
 }
 .qa-atlas-tone[data-tone="-3"] {
-  --tone: #4f86ee;
+  --tone: #93c8ff;
   --line: #1d4796;
 }
 .qa-atlas-tone[data-tone="home"] {

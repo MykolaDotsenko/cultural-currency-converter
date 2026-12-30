@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load country_names i18n vite %}
+{% load country_names i18n l10n vite %}
 {% block title %}
   {% if life and not example %}
     {% blocktranslate trimmed with in_place=life.place|in_place year=life.born %}
@@ -133,6 +133,7 @@
         {% include "components/culture/life_form.html" %}
       {% endif %}
       <p class="qa-story-page__links">
+        <a href="{% url 'life_sheet' %}?country={{ life.code }}&amp;born={{ life.born|unlocalize }}">{% translate "Print this year of birth as an engraved sheet" %}</a>
         <a href="{% url 'family_sum' %}">{% translate "Is there a sum your family remembers?" %}</a>
         <a href="{% url 'trip_in_year' %}">{% translate "Take your next trip in another year" %}</a>
       </p>

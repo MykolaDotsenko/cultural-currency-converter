@@ -277,7 +277,7 @@ def test_without_a_rate_the_answer_stays(page):  # noqa: F811
     [
         ({"amount": "", "item": "meal"}, "Enter the price."),
         ({"amount": "0", "item": "meal"}, "Enter more than zero."),
-        ({"amount": "12.5", "item": "meal"}, "This currency supports at most 0"),
+        ({"amount": "12.5", "item": "meal"}, "This money has no cents"),
         ({"amount": "12", "item": "castle"}, "castle"),
         ({"amount": "12", "item": "meal", "count": "99"}, "99"),
     ],

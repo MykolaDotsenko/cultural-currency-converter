@@ -63,7 +63,7 @@ function showStreets(form: HTMLFormElement, side: Side, year: number, figures: F
 }
 
 /** Runs through the years by itself, from the chosen one, until the last year or a touch. */
-export function wirePlay(form: HTMLFormElement): void {
+function wirePlay(form: HTMLFormElement): void {
   const button = form.querySelector<HTMLButtonElement>("[data-rates-play]");
   const slider = [...form.querySelectorAll<HTMLInputElement>('input[type="range"]')].at(-1);
   if (!button || !slider) return;

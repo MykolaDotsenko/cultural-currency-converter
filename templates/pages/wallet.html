@@ -99,13 +99,15 @@
                     <span class="qa-bill__count">× {{ note.needed }}</span>
                   {% endif %}
                 </div>
-                {% if note.worth %}
-                  <p class="qa-bill__worth">
-                    <span class="qa-visually-hidden">{% translate "is about" %}</span>
-                    {{ note.worth }}
-                  </p>
-                {% endif %}
-                {% if note.buys %}<p class="qa-bill__buys">{{ note.buys }}</p>{% endif %}
+                <div class="qa-bill__words">
+                  {% if note.worth %}
+                    <p class="qa-bill__worth">
+                      <span class="qa-visually-hidden">{% translate "is about" %}</span>
+                      {{ note.worth }}
+                    </p>
+                  {% endif %}
+                  {% if note.buys %}<p class="qa-bill__buys">{{ note.buys }}</p>{% endif %}
+                </div>
               </li>
             {% endfor %}
           </ol>

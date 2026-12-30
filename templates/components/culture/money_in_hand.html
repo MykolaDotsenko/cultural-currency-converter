@@ -1,0 +1,6 @@
+{% load i18n %}
+{# Beside the advice on paying: the bill with its tip, and the notes a person will hold. #}
+<p class="qa-in-hand">
+  <a href="{% url 'bill' %}?country={{ country_code }}">{% translate "Work out a bill with the tip" %}</a>
+  <a href="{% url 'wallet' %}?there={{ currency_code }}">{% translate "See the notes and coins" %}</a>
+</p>

@@ -90,6 +90,8 @@ def parse_amount_text(value: str, *, minor_units: int) -> Decimal:
         raise forms.ValidationError(
             _("This amount is ambiguous. Enter it without thousands separators.")
         )
+    if significant_fraction and minor_units == 0:
+        raise forms.ValidationError(_("This money has no cents. Enter a whole sum."))
     if len(significant_fraction) > minor_units:
         raise forms.ValidationError(
             ngettext(

@@ -188,7 +188,7 @@ def test_invalid_destination_precision_returns_422_without_persisting_spend(
     )
 
     assert response.status_code == 422
-    assert b"This currency supports at most 0 decimal places." in response.content
+    assert b"This money has no cents. Enter a whole sum." in response.content
     assert b'aria-invalid="true"' in response.content
     assert scenario.spend_entries.count() == 0
 

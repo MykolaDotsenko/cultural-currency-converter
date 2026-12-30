@@ -1,0 +1,511 @@
+/* Five days that changed money. Loaded only there.
+   The scroll is the only clock: nothing plays alone, and every drawing is complete without it. */
+
+.qa-shell__main:has(> .qa-days) {
+  max-inline-size: none;
+  padding: 0;
+}
+
+.qa-days {
+  --day-ink: #f6f1e4;
+  --day-quiet: #c4d0c6;
+  --day-gold: #e3cd9c;
+  --day-line: rgb(227 205 156 / 28%);
+
+  background: #0f2a25;
+  color: var(--day-ink);
+  overflow-wrap: anywhere;
+}
+
+.qa-shell .qa-days :is(h1, h2, p, ol, figure, figcaption, table) {
+  margin: 0;
+}
+
+.qa-shell .qa-days :is(h1, h2) {
+  color: inherit;
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.qa-shell .qa-days a:not(.qa-primary-button) {
+  color: var(--day-gold);
+}
+
+.qa-days a:focus-visible {
+  outline: 3px solid var(--day-gold);
+  outline-offset: 3px;
+}
+
+/* The opening: five strips, one for each day. */
+.qa-days__open {
+  display: grid;
+  gap: var(--qa-space-3);
+  padding-block-start: clamp(2rem, 6vw, 4.5rem);
+}
+
+.qa-shell .qa-days__open > :is(h1, p) {
+  inline-size: min(72rem, 100% - 2.5rem);
+  max-inline-size: none;
+  margin-inline: auto;
+}
+
+.qa-days__open h1 {
+  font-size: min(clamp(2.5rem, 7vw, 5.5rem), 12vw);
+}
+
+.qa-days__open > p {
+  color: var(--day-quiet);
+  font-size: var(--text-body-lg);
+}
+
+/* One picture for the whole strip; the five links lie on it as five equal panes. */
+.qa-days__open nav {
+  display: grid;
+  margin-block-start: clamp(1rem, 3vw, 2rem);
+}
+
+.qa-days__open :is(nav > picture, nav > ol) {
+  grid-area: 1 / 1;
+}
+
+.qa-days__open img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.qa-days__open ol {
+  display: grid;
+  grid-auto-rows: 1fr;
+  padding: 0;
+  list-style: none;
+}
+
+.qa-days__open li + li > a {
+  border-block-start: 2px solid #0a1f1b;
+}
+
+.qa-days__open li > a {
+  position: relative;
+  display: grid;
+  block-size: 100%;
+  text-decoration: none;
+  backdrop-filter: grayscale(1) sepia(0.25) brightness(0.72);
+  transition: backdrop-filter 500ms ease;
+}
+
+.qa-days__open a:is(:hover, :focus-visible) {
+  backdrop-filter: none;
+}
+
+.qa-days__open span {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 2.5rem 1.25rem 0.5rem;
+  background: linear-gradient(transparent, rgb(8 26 22 / 82%));
+  color: var(--day-ink);
+  font: 500 min(2.75rem, 12vw) / 1 var(--font-display);
+}
+
+/* One day: the photo stays, the story passes beside it. */
+.qa-day {
+  position: relative;
+  border-block-start: 1px solid var(--day-line);
+}
+
+.qa-day__photo {
+  position: relative;
+  overflow: clip;
+  background: #0a1f1b;
+}
+
+.qa-day__photo img {
+  display: block;
+  inline-size: 100%;
+  block-size: min(72svh, 34rem);
+  object-fit: cover;
+}
+
+/* Its size does not depend on the photo, so a photo far below can wait for the reader. */
+.qa-day__photo:not([data-whole]) {
+  contain-intrinsic-block-size: auto min(72svh, 34rem);
+  content-visibility: auto;
+}
+
+.qa-day__photo[data-whole] img {
+  block-size: auto;
+  max-block-size: 72svh;
+  padding: 1.5rem;
+  object-fit: contain;
+}
+
+.qa-day__photo figcaption {
+  position: absolute;
+  inset: auto 0 0 auto;
+  max-inline-size: 100%;
+  background: rgb(10 31 27 / 82%);
+  font-size: var(--text-caption);
+}
+
+.qa-day__photo figcaption a {
+  display: block;
+  padding: 0.5rem 0.75rem;
+}
+
+.qa-day__story {
+  display: grid;
+  gap: clamp(1.25rem, 2.5vw, 2rem);
+  align-content: center;
+  padding: clamp(2.5rem, 7vw, 6rem) clamp(1.25rem, 5vw, 5rem);
+}
+
+.qa-day__story > p {
+  max-inline-size: 34rem;
+  font-size: var(--text-body-lg);
+  line-height: 1.65;
+}
+
+.qa-shell .qa-day__when {
+  color: var(--day-gold);
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+.qa-day h2 {
+  max-inline-size: 13ch;
+  font-size: min(clamp(2.25rem, 4.6vw, 4rem), 11vw);
+}
+
+.qa-shell .qa-day__source {
+  color: var(--day-quiet);
+  font-size: var(--text-body-sm);
+}
+
+.qa-day__second {
+  /* A small picture far below waits until the reader comes near it. */
+  contain-intrinsic-block-size: auto 28rem;
+  content-visibility: auto;
+  display: grid;
+  max-inline-size: 28rem;
+  gap: var(--qa-space-2);
+}
+
+.qa-day--mark .qa-day__second {
+  max-inline-size: 20rem;
+}
+
+.qa-day__second img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.qa-day__second figcaption {
+  color: var(--day-quiet);
+  font-size: var(--text-body-sm);
+  line-height: 1.5;
+}
+
+.qa-day__drawing {
+  max-inline-size: 36rem;
+  margin-block: clamp(0.5rem, 2vw, 1.5rem);
+}
+
+.qa-day__drawing strong {
+  color: var(--day-gold);
+  font: 500 min(clamp(2rem, 4vw, 3.25rem), 13vw) / 1 var(--font-display);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.qa-day__drawing :is(figcaption, p) {
+  color: var(--day-quiet);
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+
+.qa-day--penny .qa-day__photo img {
+  object-position: 78% 50%;
+}
+
+/* 1923: a thousand marks are one real millimetre; the line below leaves the page. */
+.qa-line {
+  --thread: 3px;
+}
+
+.qa-line__start {
+  display: grid;
+  grid-template-columns: var(--thread) 1fr;
+  gap: 1.25rem;
+  align-items: center;
+}
+
+.qa-line__start i {
+  block-size: 1mm;
+  background: var(--day-gold);
+}
+
+.qa-line__run {
+  inline-size: var(--thread);
+  block-size: clamp(18rem, 70svh, 40rem);
+  margin-block: 1.25rem;
+  background: linear-gradient(var(--day-gold) 75%, transparent);
+  transform-origin: top;
+}
+
+.qa-line figcaption strong {
+  display: block;
+  margin-block-end: 0.5rem;
+  font-size: min(clamp(3rem, 7vw, 5.5rem), 17vw);
+}
+
+/* 1929: both bars share one scale, 41.22 points against 381.17. */
+.qa-fall__bars {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  align-items: end;
+  block-size: clamp(16rem, 48svh, 26rem);
+  border-block-end: 1px solid var(--day-gold);
+}
+
+.qa-fall__bars i {
+  block-size: 100%;
+  background: repeating-linear-gradient(135deg, var(--day-gold) 0 2px, #c9ae74 2px 5px);
+  transform-origin: bottom;
+}
+
+.qa-fall__bars i + i {
+  block-size: calc(41.22 / 381.17 * 100%);
+}
+
+.qa-fall figcaption {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  padding-block-start: 1rem;
+}
+
+.qa-fall figcaption strong {
+  display: block;
+  margin-block-end: 0.375rem;
+}
+
+/* 1946: three digits at a time, the way large sums are written. */
+.qa-zeros > p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.3em;
+  color: var(--day-gold);
+  font: 500 min(clamp(3.25rem, 7.4vw, 6.5rem), 19vw) / 1.08 var(--font-display);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.qa-zeros figcaption {
+  margin-block-start: 1rem;
+}
+
+/* 1971: every circle is one penny. */
+.qa-pence {
+  display: grid;
+  gap: 2rem;
+}
+
+.qa-pence > div {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.qa-pence svg {
+  inline-size: 100%;
+  block-size: auto;
+  fill: #c98a5b;
+}
+
+.qa-pence > div + div svg {
+  inline-size: 77.5%;
+  fill: var(--day-gold);
+}
+
+/* 2002: the old rate leaves, one euro stays. */
+.qa-shell .qa-twelve {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-body);
+}
+
+.qa-twelve caption {
+  padding-block-end: 0.75rem;
+  color: var(--day-quiet);
+  text-align: start;
+}
+
+.qa-twelve :is(th, td) {
+  padding: 0.625rem 0.5rem 0.625rem 0;
+  border-block-end: 1px solid var(--day-line);
+  font-weight: 400;
+  text-align: start;
+}
+
+.qa-twelve td {
+  font-variant-numeric: lining-nums tabular-nums;
+  text-align: end;
+}
+
+.qa-twelve td:last-child {
+  inline-size: 4.5rem;
+  padding-inline-end: 0;
+  color: var(--day-gold);
+  font: 500 1.5rem / 1 var(--font-display);
+}
+
+.qa-twelve span {
+  display: inline-block;
+}
+
+.qa-days__end {
+  display: grid;
+  justify-items: center;
+  gap: 1.5rem;
+  padding: clamp(4rem, 10vw, 8rem) 1.25rem;
+  border-block-start: 1px solid var(--day-line);
+  text-align: center;
+}
+
+.qa-days__end h2 {
+  max-inline-size: 18ch;
+  font-size: min(clamp(2rem, 4.4vw, 3.5rem), 11vw);
+}
+
+.qa-days__end > a:last-child {
+  min-block-size: 2.75rem;
+  align-content: center;
+}
+
+@media (min-width: 40rem) {
+  .qa-days__open ol {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .qa-days__open li + li > a {
+    border: 0;
+    border-inline-start: 2px solid #0a1f1b;
+  }
+
+  .qa-days__open span {
+    font-size: clamp(2.5rem, 4.4vw, 4rem);
+  }
+}
+
+@media (min-width: 60rem) {
+  .qa-day {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+
+  .qa-day:nth-of-type(even) .qa-day__photo {
+    order: 1;
+  }
+
+  .qa-day__photo {
+    position: sticky;
+    inset-block-start: 0;
+    display: grid;
+    block-size: 100svh;
+    align-items: center;
+  }
+
+  .qa-day__photo img {
+    block-size: 100svh;
+  }
+
+  .qa-day__photo[data-whole] img {
+    max-block-size: 100svh;
+    padding: 3rem;
+  }
+
+  .qa-day__story {
+    min-block-size: 100svh;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.qa-days) {
+    scroll-behavior: smooth;
+  }
+
+  @supports (animation-timeline: view()) {
+    .qa-day__photo:not([data-whole]) img {
+      animation: qa-day-near linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 60%;
+    }
+
+    .qa-line__run {
+      animation: qa-day-grow linear both;
+      animation-timeline: view();
+      animation-range: entry 30% cover 62%;
+    }
+
+    .qa-fall__bars {
+      view-timeline: --fall block;
+    }
+
+    .qa-fall__bars i + i {
+      animation: qa-day-fall linear both;
+      animation-timeline: --fall;
+      animation-range: entry 80% cover 60%;
+    }
+
+    .qa-zeros span,
+    .qa-twelve td span {
+      animation: qa-day-appear linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 32%;
+    }
+  }
+}
+
+@keyframes qa-day-near {
+  from {
+    scale: 1.14;
+  }
+}
+
+@keyframes qa-day-grow {
+  from {
+    scale: 1 0;
+  }
+}
+
+@keyframes qa-day-fall {
+  from {
+    scale: 1 9.247;
+  }
+}
+
+@keyframes qa-day-appear {
+  from {
+    opacity: 0;
+    translate: 0 0.35em;
+  }
+}
+
+@media (forced-colors: active) {
+  .qa-line__start i,
+  .qa-line__run,
+  .qa-fall__bars i {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}
+
+@media print {
+  .qa-day__photo {
+    position: static;
+    block-size: auto;
+  }
+}

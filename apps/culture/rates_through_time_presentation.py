@@ -9,7 +9,7 @@ from django.utils.translation import gettext_lazy
 
 from apps.common.country_text import in_place, local_name
 from apps.common.counts import times_text
-from apps.common.data_text import local_text
+from apps.common.data_text import local_text, money_words
 from apps.common.number_text import group_thousands
 from apps.countries.place_photos import place_photos
 from apps.countries.share_picture import DEFAULT_INK, SharePicture
@@ -117,7 +117,7 @@ def rate_text(value: Decimal, era: CurrencyEra) -> str:
     digits, minor = (5, 0) if value >= 100 else (5, min(era.minor_units, 2))
     amount = rounded(value, digits=digits, minor_units=minor)
     return (
-        local_text(era.template).format(number_text(amount))
+        money_words(era.template, amount, number_text(amount))
         if amount
         else estimate_text(value, era)
     )
@@ -139,7 +139,7 @@ def _in_money_of_today(story: RateStory, value: Decimal, year: int) -> str:
         return ""
     # A thousandth of a lira still tells the story, so small values keep two digits.
     small = value < Decimal("0.01")
-    text = local_text(today.template).format(number_text(Decimal(f"{value:.1e}"))) if small else ""
+    text = money_words(today.template, value, number_text(Decimal(f"{value:.1e}"))) if small else ""
     return _("%(value)s when counted in %(plural)s") % {
         "value": text or rate_text(value, today),
         "plural": local_text(today.plural),
@@ -616,7 +616,8 @@ def _plain_sum(story: RateStory) -> Decimal:
 
 
 def _tick_text(value: float, era: CurrencyEra) -> str:
-    return local_text(era.template).format(number_text(Decimal(repr(value))))
+    amount = Decimal(repr(value))
+    return money_words(era.template, amount, number_text(amount))
 
 
 def journey_components(current_url: str = "") -> list[dict[str, object]]:

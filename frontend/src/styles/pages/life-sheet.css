@@ -1,0 +1,235 @@
+/* The sheet of a birth year: on screen beside its form, on paper alone on one A4 page. */
+
+.qa-life-sheet {
+  display: grid;
+  gap: clamp(2rem, 5vw, 4rem);
+}
+
+.qa-shell .qa-life-sheet :is(h1, h2, p, dl, dd) {
+  margin: 0;
+}
+
+.qa-life-sheet__side {
+  display: grid;
+  align-content: start;
+  gap: var(--qa-space-5);
+}
+
+.qa-shell .qa-life-sheet__side h1 {
+  max-inline-size: 12ch;
+  font-size: var(--text-title);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.qa-life-sheet__side form {
+  display: grid;
+  gap: var(--qa-space-4);
+  margin: 0;
+}
+
+.qa-life-sheet__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qa-space-3) var(--qa-space-5);
+  align-items: center;
+}
+
+.qa-life-sheet__actions a {
+  min-block-size: 2.75rem;
+  align-content: center;
+}
+
+.qa-shell .qa-life-sheet__note {
+  color: var(--color-muted);
+  font-size: var(--text-body-sm);
+}
+
+/* Paper has one colour in both themes. */
+.qa-plate-sheet {
+  --ink: #1d3f37;
+  --gold: #a5792b;
+
+  display: grid;
+  justify-items: center;
+  gap: clamp(1.25rem, 3.5vw, 2rem);
+  padding: clamp(1.5rem, 6vw, 3.5rem) clamp(1rem, 5vw, 3rem);
+  outline: 1px solid var(--ink);
+  outline-offset: -0.75rem;
+  background: #fbf6e9;
+  box-shadow: var(--qa-shadow-premium);
+  color: #22302b;
+  text-align: center;
+}
+
+.qa-shell .qa-plate-sheet h2 {
+  color: var(--ink);
+  font: 500 min(clamp(1.75rem, 4vw, 2.5rem), 10vw) / 1.1 var(--font-display);
+}
+
+.qa-plate-sheet__wreath {
+  position: relative;
+  display: grid;
+  inline-size: min(100%, 34rem);
+  place-items: center;
+  container-type: inline-size;
+}
+
+.qa-plate-sheet__wreath > * {
+  grid-area: 1 / 1;
+}
+
+.qa-plate-sheet svg {
+  inline-size: 100%;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.6;
+}
+
+.qa-plate-sheet__gold {
+  stroke: var(--gold);
+  stroke-width: 2.2;
+}
+
+.qa-shell .qa-plate-sheet__year {
+  color: var(--ink);
+  /* The size of the wreath, not of the text: the year has to fit its hole. */
+  font: 500 15cqi / 1 var(--font-display);
+  font-variant-numeric: lining-nums;
+}
+
+.qa-shell .qa-plate-sheet__sum {
+  font-size: var(--text-body-lg);
+}
+
+.qa-plate-sheet__sum strong {
+  display: block;
+  margin-block-start: 0.25rem;
+  color: var(--ink);
+  font: 500 min(clamp(2rem, 6vw, 3.25rem), 12vw) / 1.1 var(--font-display);
+  font-variant-numeric: lining-nums;
+}
+
+.qa-plate-sheet dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+  inline-size: 100%;
+  gap: 1rem 1.25rem;
+  padding-block: 1rem;
+  border-block: 1px solid rgb(29 63 55 / 28%);
+}
+
+.qa-plate-sheet dt {
+  color: #51605a;
+  font-size: var(--text-meta);
+}
+
+.qa-plate-sheet dd {
+  font: 500 1.25rem / 1.3 var(--font-display);
+  font-variant-numeric: lining-nums;
+}
+
+.qa-shell .qa-plate-sheet__changes {
+  font-size: var(--text-body-sm);
+  line-height: 1.6;
+}
+
+.qa-plate-sheet__changes i {
+  display: inline-block;
+  inline-size: 1.75rem;
+  block-size: 2px;
+  margin-inline-end: 0.5rem;
+  background: var(--gold);
+  vertical-align: middle;
+}
+
+/* A line for a name, written by hand. */
+.qa-plate-sheet__for {
+  display: flex;
+  inline-size: min(22rem, 100%);
+  gap: 0.75rem;
+  align-items: end;
+  padding-block-start: 1.25rem;
+  font: 400 1.125rem / 1 var(--font-display);
+}
+
+.qa-plate-sheet__for::after {
+  flex: 1;
+  border-block-end: 1px solid var(--ink);
+  content: "";
+}
+
+.qa-plate-sheet footer {
+  max-inline-size: 34rem;
+  color: #51605a;
+  font-size: var(--text-caption);
+  line-height: 1.5;
+}
+
+@media (min-width: 60rem) {
+  .qa-life-sheet {
+    grid-template-columns: minmax(18rem, 24rem) minmax(0, 1fr);
+  }
+
+  .qa-plate-sheet {
+    inline-size: min(100%, 42rem);
+    justify-self: end;
+  }
+}
+
+/* The lines arrive like a plate being cut, once. */
+@media (prefers-reduced-motion: no-preference) {
+  .qa-plate-sheet svg {
+    animation: qa-sheet-turn 1400ms var(--qa-ease-enter) both;
+  }
+}
+
+@keyframes qa-sheet-turn {
+  from {
+    opacity: 0;
+    rotate: -24deg;
+    scale: 0.92;
+  }
+}
+
+@media print {
+  @page {
+    size: a4 portrait;
+    margin: 12mm;
+  }
+
+  body:has(.qa-plate-sheet) .qa-shell__header,
+  .qa-life-sheet__side {
+    display: none;
+  }
+
+  .qa-shell__main:has(.qa-plate-sheet) {
+    padding: 0;
+  }
+
+  .qa-life-sheet {
+    display: block;
+  }
+
+  .qa-plate-sheet {
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 272mm;
+    align-content: space-between;
+    padding: 12mm;
+    outline-offset: -1mm;
+    box-shadow: none;
+    break-inside: avoid;
+    print-color-adjust: exact;
+  }
+
+  .qa-plate-sheet__wreath {
+    inline-size: 128mm;
+  }
+
+  .qa-plate-sheet svg {
+    animation: none;
+  }
+}

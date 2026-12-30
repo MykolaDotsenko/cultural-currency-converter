@@ -42,6 +42,7 @@ from apps.culture.forms import (
 )
 from apps.culture.life_in_money import Life, build_life
 from apps.culture.life_in_money_presentation import build_life_component, build_life_picture
+from apps.culture.life_sheet_presentation import build_life_sheet
 from apps.culture.models import FamilySumReport
 from apps.culture.money_history import MONEY_COUNTRIES
 from apps.culture.time_machine import DIRECTION_THEN, build_trip, journey_years
@@ -151,6 +152,28 @@ def life_in_money(request: HttpRequest) -> HttpResponse:
     else:
         status = 400
     return render(request, "pages/life_in_money.html", context, status=status)
+
+
+@require_GET
+def life_sheet(request: HttpRequest) -> HttpResponse:
+    """The birth year as an engraved sheet for the printer. The year is read, never kept."""
+
+    asked = "country" in request.GET
+    form = LifeInMoneyForm(request.GET if asked else _EXAMPLE_LIFE)
+    context: dict[str, Any] = {"form": form, "example": not asked}
+    status = 200
+    if form.is_valid():
+        life, _other = _lives(form.cleaned_data)
+        sheet = build_life_sheet(life)
+        context["sheet"] = sheet
+        context["social_preview"] = {
+            "url": request.build_absolute_uri(str(sheet["picture_url"])),
+            "alt": _("The money of a life that began %(place)s in %(year)s")
+            % {"place": in_place(life.country.name), "year": life.born},
+        }
+    else:
+        status = 400
+    return render(request, "pages/life_sheet.html", context, status=status)
 
 
 @require_GET

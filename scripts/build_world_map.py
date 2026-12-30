@@ -17,6 +17,7 @@ from itertools import pairwise
 from pathlib import Path
 
 OUTPUT = Path(__file__).resolve().parents[1] / "apps/countries/data/world_map.json"
+DOOR = Path(__file__).resolve().parent.parent / "static/images/atlas-door.svg"
 SHA256 = "f5631b33e68ce33313fdac43bec04eacb632b55d06030366920fa452aa033342"
 NUMERIC = {
     "784": "AE", "036": "AU", "076": "BR", "124": "CA", "756": "CH", "156": "CN", "203": "CZ",
@@ -249,6 +250,29 @@ def sheet(
     }
 
 
+def door(world: dict[str, object], codes: set[str]) -> str:
+    """The map as one quiet picture for the home page: gold where we hold a record of prices."""
+
+    land = dict(world["land"])  # type: ignore[call-overload]
+    other = land.pop("other")
+    gold = "".join(path for code, path in sorted(land.items()) if code in codes)
+    water = "".join(
+        f'<use href="#l" fill="none" stroke="{ink}" stroke-width="{width}"/>'
+        for width, ink in ((46, "#275047"), (43, "#0f2a25"), (28, "#33645a"), (25, "#0f2a25"),
+                           (12, "#4a8074"), (9, "#0f2a25"))
+    )  # fmt: skip
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {world["width"]} {world["height"]}">'
+        '<defs><pattern id="g" width="16" height="16" patternUnits="userSpaceOnUse" '
+        'patternTransform="rotate(45)"><rect width="16" height="16" fill="#d9ae5b"/>'
+        '<rect width="16" height="4" fill="#8d6a2c"/></pattern>'
+        f'<g id="l"><path d="{other}"/><path d="{gold}"/></g></defs>'
+        f'<path d="{world["grid"]}" fill="none" stroke="#2d5148" stroke-width="2.4"/>{water}'
+        f'<path d="{other}" fill="#21483f"/>'
+        f'<path d="{gold}" fill="url(#g)" stroke="#0f2a25" stroke-width="2.4"/></svg>\n'
+    )
+
+
 def main() -> None:
     source = Path(sys.argv[1])
     digest = hashlib.sha256(source.read_bytes()).hexdigest()
@@ -290,6 +314,17 @@ def main() -> None:
             net=(10, (-40, 30, 60, 80)),
         ),
     }
+    picture = sheet(
+        countries,
+        equal_earth,
+        corners=((-x_edge, y_top), (x_edge, y_bottom)),
+        tolerance=1.1,
+        smallest=6,
+        only_north_of=-58,
+        turns=(-360, 0, 360),
+        net=(20, (MIDDLE - 180, -60, MIDDLE + 180, 84)),
+    )
+    DOOR.write_text(door(picture, set(NUMERIC.values())), encoding="utf-8")
     OUTPUT.write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 

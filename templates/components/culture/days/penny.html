@@ -1,0 +1,33 @@
+{% load i18n %}
+<p class="qa-day__when">{% translate "London, 15 February 1971" %}</p>
+<h2 id="penny-title">{% translate "The pound learns to count in hundreds" %}</h2>
+<p>
+  {% translate "For centuries a pound was twenty shillings, and a shilling was twelve pence. On one Monday all of Britain changed to a hundred new pence." %}
+</p>
+<figure class="qa-day__drawing qa-pence">
+  <div>
+    <svg viewBox="0 0 240 144" aria-hidden="true" focusable="false">
+      <defs>
+      <pattern id="old-penny" width="12" height="12" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="6" r="4.6" />
+      </pattern>
+      </defs>
+      <rect width="240" height="144" fill="url(#old-penny)" />
+    </svg>
+    <p><strong>240</strong> {% translate "old pence in a pound: twenty shillings, twelve in each" %}</p>
+  </div>
+  <div>
+    <svg viewBox="0 0 186 186" aria-hidden="true" focusable="false">
+      <defs>
+      <pattern id="new-penny" width="18.6" height="18.6" patternUnits="userSpaceOnUse">
+      <circle cx="9.3" cy="9.3" r="7.1" />
+      </pattern>
+      </defs>
+      <rect width="186" height="186" fill="url(#new-penny)" />
+    </svg>
+    <p><strong>100</strong> {% translate "new pence in the same pound" %}</p>
+  </div>
+</figure>
+<p>
+  {% translate "The government sent out more than twenty million booklets, and the banks closed on the Wednesday before to get ready. The next day a newspaper wrote that the day quietly comes and goes." %}
+</p>

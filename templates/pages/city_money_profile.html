@@ -227,6 +227,7 @@
               </div>
             {% endfor %}
           </dl>
+          {% include "components/culture/money_in_hand.html" with country_code=city_profile.country_code currency_code=city_profile.currency_code %}
           <details class="qa-city-profile__evidence qa-city-profile__payment-evidence">
             <summary>{% translate "Date and source" %}</summary>
             <div class="qa-city-profile__evidence-body">

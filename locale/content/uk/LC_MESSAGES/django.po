@@ -4847,7 +4847,7 @@ msgid "old markkaa"
 msgstr "старі марки"
 
 msgid "{} old markkaa"
-msgstr "{} старих марок"
+msgstr "{} стара марка|{} старі марки|{} старих марок|{} старої марки"
 
 msgid "On 1 January 1963 Finland took two zeros off its money: 100 old markkaa became 1 new markka."
 msgstr "1 січня 1963 року Фінляндія прибрала два нулі зі своїх грошей: 100 старих марок стали 1 новою маркою."
@@ -4856,7 +4856,7 @@ msgid "markkaa"
 msgstr "марки"
 
 msgid "{} markkaa"
-msgstr "{} марок"
+msgstr "{} марка|{} марки|{} марок|{} марки"
 
 msgid "Euro cash replaced the markka in 2002 at a fixed 5.94573 markkaa per euro."
 msgstr "У 2002 році марку замінили готівкові євро за фіксованим курсом 5,94573 марки за євро."
@@ -4874,7 +4874,7 @@ msgid "francs"
 msgstr "франки"
 
 msgid "{} francs"
-msgstr "{} франків"
+msgstr "{} франк|{} франки|{} франків|{} франка"
 
 msgid "Euro cash replaced the franc in 2002 at a fixed 6.55957 francs per euro."
 msgstr "У 2002 році франк замінили готівкові євро за фіксованим курсом 6,55957 франка за євро."
@@ -4904,7 +4904,7 @@ msgid "German marks"
 msgstr "німецькі марки"
 
 msgid "{} marks"
-msgstr "{} марок"
+msgstr "{} марка|{} марки|{} марок|{} марки"
 
 msgid "Euro cash replaced the mark in 2002 at a fixed 1.95583 marks per euro."
 msgstr "У 2002 році марку замінили готівкові євро за фіксованим курсом 1,95583 марки за євро."
@@ -4988,7 +4988,7 @@ msgid "Before 1990 many Polish prices were set by the state and goods could be s
 msgstr "До 1990 року багато цін у Польщі встановлювала держава, а товарів могло бракувати. Тому офіційні ціни гірше показують, що люди справді могли купити."
 
 msgid "{} old złoty"
-msgstr "{} старих злотих"
+msgstr "{} старий злотий|{} старі злоті|{} старих злотих|{} старого злотого"
 
 msgid "Prices ran away so fast around 1990 that Poland took four zeros off: on 1 January 1995, 10 000 old złoty became 1 new złoty."
 msgstr "Близько 1990 року ціни росли так стрімко, що Польща прибрала чотири нулі: 1 січня 1995 року 10 000 старих злотих стали 1 новим злотим."
@@ -5000,7 +5000,7 @@ msgid "lire"
 msgstr "ліри"
 
 msgid "{} lire"
-msgstr "{} лір"
+msgstr "{} ліра|{} ліри|{} лір|{} ліри"
 
 msgid "Euro cash replaced the lira in 2002 at a fixed 1936.27 lire per euro."
 msgstr "У 2002 році ліру замінили готівкові євро за фіксованим курсом 1936,27 ліри за євро."
@@ -5009,7 +5009,7 @@ msgid "pesetas"
 msgstr "песети"
 
 msgid "{} pesetas"
-msgstr "{} песет"
+msgstr "{} песета|{} песети|{} песет|{} песети"
 
 msgid "Euro cash replaced the peseta in 2002 at a fixed 166.386 pesetas per euro."
 msgstr "У 2002 році песету замінили готівкові євро за фіксованим курсом 166,386 песети за євро."
@@ -5027,7 +5027,7 @@ msgid "guilders"
 msgstr "гульдени"
 
 msgid "{} guilders"
-msgstr "{} гульденів"
+msgstr "{} гульден|{} гульдени|{} гульденів|{} гульдена"
 
 msgid "Euro cash replaced the guilder in 2002 at a fixed 2.20371 guilders per euro."
 msgstr "У 2002 році гульден замінили готівкові євро за фіксованим курсом 2,20371 гульдена за євро."
@@ -5051,7 +5051,7 @@ msgid "Czechia has had its own koruna since 8 February 1993."
 msgstr "Чехія має власну крону з 8 лютого 1993 року."
 
 msgid "{} old lira"
-msgstr "{} старих лір"
+msgstr "{} стара ліра|{} старі ліри|{} старих лір|{} старої ліри"
 
 msgid "On 1 January 2005 Türkiye took six zeros off its money: 1 000 000 old lira became 1 new lira."
 msgstr "1 січня 2005 року Туреччина прибрала шість нулів зі своїх грошей: 1 000 000 старих лір стали 1 новою лірою."
@@ -5060,7 +5060,7 @@ msgid "₺{}"
 msgstr "{} ₺"
 
 msgid "{} hwan"
-msgstr "{} хванів"
+msgstr "{} хван|{} хвани|{} хванів|{} хвана"
 
 msgid "On 10 June 1962 the won replaced the hwan: 10 hwan became 1 won."
 msgstr "10 червня 1962 року хван замінила південнокорейська вона: 10 хванів стали 1 воною."

@@ -11,7 +11,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy, ngettext
 
 from apps.common.country_text import in_place
-from apps.common.data_text import local_text
+from apps.common.data_text import local_text, money_words
 from apps.countries.theme_profiles import country_theme_key
 from apps.culture.daily_riddle import FIRST_DAY, MAX_TRIES, Closeness, Riddle, Try
 from apps.culture.time_machine import estimate_text, exact_text
@@ -76,7 +76,7 @@ def riddle_question(riddle: Riddle) -> dict[str, object]:
         % where,
         # "€" or "old markkaa" beside the field, so nobody guesses in the wrong money.
         "url": reverse("daily_riddle"),
-        "unit": local_text(asked.template).format("").strip(),
+        "unit": money_words(asked.template, Decimal(5), "").strip(),
         "money_note": local_text(era.note) if changed else "",
     }
 

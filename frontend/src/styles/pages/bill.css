@@ -2,6 +2,7 @@
 
 .qa-bill-page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   max-inline-size: 72rem;
   gap: clamp(1.5rem, 3.5vw, 2.5rem) clamp(2rem, 5vw, 4.5rem);
   margin-inline: auto;
@@ -32,6 +33,7 @@
 .qa-bill-page__form,
 .qa-bill-page__view {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--qa-space-5);
   align-content: start;
 }
@@ -176,6 +178,7 @@
 .qa-check {
   --check-paper: light-dark(#fffdf8, #1d211f);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--qa-space-5);
   padding: clamp(1.25rem, 4vw, 2.25rem);
   padding-block-end: clamp(2rem, 5vw, 3rem);
@@ -262,7 +265,7 @@
   padding-inline: 1.25rem;
   border-radius: var(--radius-md);
   background: var(--color-brand);
-  color: var(--color-on-brand, light-dark(#fff, #10201b));
+  color: light-dark(#fff, #10201b);
   font-weight: 650;
   text-decoration: none;
 }

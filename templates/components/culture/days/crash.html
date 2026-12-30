@@ -1,0 +1,33 @@
+{% load data_text i18n %}
+<p class="qa-day__when">{% translate "New York, 28 and 29 October 1929" %}</p>
+<h2 id="crash-title">{% translate "Shares fall for two days, then for three years" %}</h2>
+<p>
+  {% translate "On Monday the Dow Jones index lost almost 13 percent. On Tuesday it lost almost 12 more. The lowest point came only in July 1932." %}
+</p>
+<figure class="qa-day__drawing qa-fall">
+  <div class="qa-fall__bars" aria-hidden="true">
+    <i></i><i></i>
+  </div>
+  <figcaption>
+    <span><strong>$100</strong> {% translate "in shares, 3 September 1929" %}</span>
+    <span><strong>${{ left_of_a_hundred }}</strong> {% translate "left of it, 8 July 1932" %}</span>
+  </figcaption>
+</figure>
+<p>
+  {% translate "The index came back to the height of 1929 only on 23 November 1954, a quarter of a century later." %}
+</p>
+{% if day.second %}
+  <figure class="qa-day__second">
+    <a href="{{ day.second.url }}">
+      <img src="{{ day.second.src }}"
+           srcset="{{ day.second.srcset }}"
+           sizes="(min-width: 60rem) 28rem, 90vw"
+           width="{{ day.second.width }}"
+           height="{{ day.second.height }}"
+           alt="{{ day.second.alt|local_text }}"
+           loading="lazy"
+           decoding="async">
+    </a>
+    <figcaption>{{ day.second.fact|local_text }}</figcaption>
+  </figure>
+{% endif %}

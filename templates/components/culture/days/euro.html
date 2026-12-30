@@ -1,0 +1,21 @@
+{% load country_names data_text i18n l10n %}
+<p class="qa-day__when">{% translate "Twelve countries, 1 January 2002" %}</p>
+<h2 id="euro-title">{% translate "One morning, twelve moneys become one" %}</h2>
+<p>
+  {% translate "People who fell asleep with lire, francs and marks woke up with the euro. The exchange was fixed to six digits and never moved again." %}
+</p>
+<table class="qa-day__drawing qa-twelve">
+  <caption>{% translate "What one euro was in the old money" %}</caption>
+  <tbody>
+    {% for country, code, rate in euro_rates %}
+      <tr>
+        <th scope="row">{{ country|local_name }}</th>
+        <td>{{ rate|localize }} {{ code }}</td>
+        <td><span>€1</span></td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p>
+  {% translate "The new notes, laid end to end, would have reached the moon and back two and a half times." %}
+</p>
