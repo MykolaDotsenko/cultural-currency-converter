@@ -32,6 +32,7 @@ from apps.exchange.pair_page import round_sum
 from apps.exchange.price_check import ITEMS_BY_KEY
 from apps.exchange.web.city_rates import rates_from_home
 from apps.exchange.web.common import is_htmx
+from apps.exchange.web.remembered import recall
 from apps.exchange.web.usual_day import starting_home
 
 LatestGatewayFactory = Callable[[], LatestQuoteGateway]
@@ -51,7 +52,9 @@ def _form_data(
         before = cities.get(query.get("was", ""))
         currency = cities[home].currency.code
         if "amount" not in query or (before is not None and before.currency.code != currency):
-            amount = format(starting_sum(prices[home].get("burger")) or round_sum(currency), "f")
+            kept_sum = "" if "amount" in query else recall(request).sum_in(currency)
+            usual = starting_sum(prices[home].get("burger")) or round_sum(currency)
+            amount = kept_sum or format(usual, "f")
     item = query.get("item", "")
     if not item or item in NOT_ALIKE:
         item = ORDERED_ITEMS[0].key

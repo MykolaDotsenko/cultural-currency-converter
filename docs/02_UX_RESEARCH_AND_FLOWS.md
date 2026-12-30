@@ -128,6 +128,8 @@ Six pages measure a place by the visitor instead of an average tourist: is it en
 
 They are reached where the question comes up: under a conversion result, in the country and city guides, on a saved trip ("Before you go"), in the time machine and in Explore. They stay optional and never delay the conversion.
 
+Every tool opened from the menu starts with the money and the place of the last question, and for two hours with its sum (ADR-063). A first visit sees our own example.
+
 A practice question never repeats a price that is printed above it, and a wrong guess is answered with the right figure and the way to reach it, not with a mark.
 
 ## Current Real Payment Estimate

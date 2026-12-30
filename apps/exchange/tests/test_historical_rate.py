@@ -28,8 +28,8 @@ from apps.exchange.providers.frankfurter import parse_series_payload
 from apps.exchange.rate_past import RatePoint, answer_at, rows_of
 from apps.exchange.tests.test_last_rates import _countries  # noqa: F401
 from apps.exchange.tests.test_usual_day import _assets  # noqa: F401
-from apps.exchange.web.live_rate import LAST_PAIR_COOKIE
 from apps.exchange.web.old_money import first_day
+from apps.exchange.web.remembered import LAST_PAIR_COOKIE
 
 pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("_countries", "_assets")]
 

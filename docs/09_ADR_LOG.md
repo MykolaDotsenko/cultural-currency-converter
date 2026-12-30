@@ -743,7 +743,7 @@ The first job of a converter is to say what a sum is in other money. Ours asked 
 
 **The day is always shown** beside the rate. A small rate is written with a round sum, "100 JPY = 0.57 EUR", because "1 JPY = 0.0057 EUR" helps nobody.
 
-**The last pair:** a cookie, `last-pair`, holds the two currencies and countries of the last answer, so the next visit opens with them. It holds no sums, scripts cannot read it, and the privacy page names it. The pair the page opens with is not stored until somebody chooses another.
+**The last pair:** a cookie, `last-pair`, holds the two currencies and countries of the last answer, so the next visit opens with them. It holds no sums, scripts cannot read it, and the privacy page names it. The pair the page opens with is not stored until somebody chooses another. Since ADR-063 the other pages read it too.
 
 **Rejected:**
 
@@ -1053,6 +1053,28 @@ The tools grew one by one. Six of them opened with a filled-in answer and kept t
 **What this costs:** some people will not open a line. The one fact in it has to be good enough to be read alone.
 
 **Revisit when:** measurement shows that a line is opened by most people, or by nobody.
+
+## ADR-063 — Every tool opens with the last question
+
+**Status:** active; extends "The last pair" of ADR-049
+
+Links under a result carried the sum, the money and the place. The menu and the footer did not. A person who had just asked about 500 złoty in Japan found 100 euros in Plan, euros in Compare and Price, and Helsinki as their home. Whoever lives in Finland and pays in euros never noticed.
+
+**Decision:** a page without values in its address opens with what this browser asked last. `apps/exchange/web/remembered.py` holds all the rules.
+
+- `last-pair` (ADR-049) says who the person is: two currencies and two countries, one year, no sums.
+- `this-visit` says what they are asking now: a sum, its currency and a place. It goes after two hours, because an old sum would only surprise. Scripts cannot read it and the privacy page names it.
+- The order is: the address, this visit, the home currency of the account, the last pair, our own example.
+- A sum belongs to its currency. In other money the page keeps its own example.
+- The sum a page opened with was typed by nobody, so it is not carried. A comparison of whole trips keeps its larger example.
+- "Is it enough?" and Compare write `this-visit` too. They do not move the two countries of the converter: somebody who checks the same pair every morning should find it there.
+- Only a question asked on our own pages is remembered (a sent form, or `Sec-Fetch-Site: same-origin`). A link from a friend names the friend's money. Before this decision an opened link to a conversion changed `last-pair` as well.
+
+**Left alone:** pages with a worked example that belongs to a year and a photograph, such as the money of one life, the family sum, a trip in another year and `/rates/`. Online purchases take the home currency only: a price in a shop is not the sum for a trip.
+
+**Rejected:** adding the values to every link of the menu. The addresses would be long, the menu would differ on every page, and the service worker and search engines would see many addresses for one page.
+
+**Revisit when:** somebody is surprised by a value they did not enter on that page.
 
 ## Adding/changing a decision
 

@@ -73,10 +73,10 @@ from apps.exchange.web.live_rate import (
     new_marks,
     rate_line,
     readable_unit,
-    remember_pair,
     sum_size,
 )
 from apps.exchange.web.old_money import first_day, money_then_text
+from apps.exchange.web.remembered import remember_pair
 
 logger = logging.getLogger("cultural_currency.exchange")
 

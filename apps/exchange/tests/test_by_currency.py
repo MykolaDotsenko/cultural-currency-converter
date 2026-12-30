@@ -24,7 +24,7 @@ from apps.exchange.web.by_currency import (
     official_rate_caution,
     round_sums,
 )
-from apps.exchange.web.live_rate import LAST_PAIR_COOKIE
+from apps.exchange.web.remembered import LAST_PAIR_COOKIE
 
 pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("_seeded", "_assets", "service")]
 

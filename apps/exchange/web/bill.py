@@ -22,8 +22,8 @@ from apps.exchange.cache import LatestQuoteGateway
 from apps.exchange.cash_forms import BillForm
 from apps.exchange.web.city_rates import rates_from_home
 from apps.exchange.web.common import is_htmx
+from apps.exchange.web.remembered import recall
 from apps.exchange.web.usual_day import stepped
-from apps.exchange.web.wallet import account_currency
 
 LatestGatewayFactory = Callable[[], LatestQuoteGateway]
 
@@ -42,9 +42,12 @@ def _form(
     """Whatever was not named gets a starting answer. A new country brings its own custom."""
 
     query = request.GET
-    home = query.get("home", "").strip().upper() or account_currency(request, currencies) or "EUR"
+    known = recall(request)
+    home = query.get("home", "").strip().upper() or known.money_among(currencies) or "EUR"
     country = query.get("country", "").strip().upper()
     if not country:
+        country = known.place_country
+    if country not in places and not query.get("country"):
         country = "US" if home != "USD" and "US" in places else next(iter(places))
     people = query.get("people", "2")
     if direction := {"people:more": 1, "people:less": -1}.get(query.get("step", "")):

@@ -19,6 +19,7 @@ from apps.exchange.same_amount import (
 )
 from apps.exchange.same_amount_presentation import build_same_amount_component
 from apps.exchange.web.places_share import places_share_url
+from apps.exchange.web.remembered import starting_sum_and_money
 
 LatestGatewayFactory = Callable[[], LatestQuoteGateway]
 
@@ -27,7 +28,7 @@ def _historical_gateway_not_allowed() -> Never:
     raise AssertionError("Same-amount destination exploration must never request historical FX.")
 
 
-def _get_initial(request: HttpRequest) -> dict[str, object] | None:
+def _get_initial(request: HttpRequest) -> dict[str, object]:
     destinations = tuple(
         value.strip() for value in request.GET.getlist("destination") if value.strip()
     )
@@ -40,7 +41,7 @@ def _get_initial(request: HttpRequest) -> dict[str, object] | None:
         initial["source_currency"] = source_currency
     if destinations:
         initial["destinations"] = destinations
-    return initial or None
+    return initial
 
 
 @require_http_methods(["GET", "POST"])
@@ -53,7 +54,9 @@ def same_amount_destinations_view(
 
     form = SameAmountDestinationsForm(
         request.POST if request.method == "POST" else None,
-        initial=_get_initial(request) if request.method == "GET" else None,
+        initial=starting_sum_and_money(request, _get_initial(request))
+        if request.method == "GET"
+        else None,
     )
     component = None
     share_url = ""

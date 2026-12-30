@@ -823,7 +823,9 @@ class ShoppingCalculationForm(forms.Form):
             )
 
         if not self.is_bound and currencies:
-            home_code = "EUR" if "EUR" in self._currency_by_code else currencies[0].code
+            home_code = str(self.initial.get("home_currency") or "")
+            if home_code not in self._currency_by_code:
+                home_code = "EUR" if "EUR" in self._currency_by_code else currencies[0].code
             purchase_code = next(
                 (
                     code
@@ -1607,7 +1609,8 @@ class EnoughForm(forms.Form):
             currency.code: currency for currency in Currency.objects.with_guide().order_by("code")
         }
         self.fields["currency"].choices = [
-            (code, f"{local_name(currency.name)} \u00b7 {code}")
+            # The code first: this narrow field cuts the end of the line.
+            (code, f"{code} \u00b7 {capfirst(local_name(currency.name))}")
             for code, currency in self._currencies.items()
         ]
         self.fields["there"].choices = _city_choices(cities)
@@ -1765,7 +1768,8 @@ class PriceCheckForm(forms.Form):
             currency.code: currency for currency in Currency.objects.with_guide().order_by("code")
         }
         self.fields["home"].choices = [
-            (code, f"{local_name(currency.name)} \u00b7 {code}")
+            # The code first: this narrow field cuts the end of the line.
+            (code, f"{code} \u00b7 {capfirst(local_name(currency.name))}")
             for code, currency in self.home_currencies.items()
         ]
         self.fields["there"].choices = _city_choices(cities)

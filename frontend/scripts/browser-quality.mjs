@@ -1618,6 +1618,7 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
 
   await assertChoiceAtTheInstantOfAnswer(page);
   await assertLiveRate();
+  await assertMenuRemembers();
   await assertSumComesBack();
   await assertMoneyAlone();
   await assertQuietRateCard();
@@ -4868,6 +4869,52 @@ async function assertSumComesBack() {
     await answered("1234", "215333");
     await page.reload();
     await answered("1234", "215333");
+  } finally {
+    await context.close();
+  }
+}
+
+/** The menu opens every tool with the money, the place and the sum of the last question. */
+async function assertMenuRemembers() {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    const page = await context.newPage();
+    const kept = () =>
+      page.waitForResponse((answer) => new URL(answer.url()).pathname === "/rate/");
+    const opens = async (what, fields) => {
+      for (const [name, expected] of Object.entries(fields)) {
+        const value = await page.locator(`main [name="${name}"]`).first().inputValue();
+        assert(value === expected, `menu/${what}: ${name} opened with "${value}"`);
+      }
+    };
+    const menu = async (path) => {
+      await page.locator(`nav a[href="${path}"]:visible`).first().click();
+      await page.waitForURL(`**${path}`);
+    };
+
+    await page.goto(
+      `${BASE_URL}/?load=1&source_country=PL&source_currency=PLN&destination_country=JP&destination_currency=JPY`,
+      {
+        waitUntil: "networkidle",
+      },
+    );
+    await Promise.all([kept(), page.locator("#id_amount").fill("750")]);
+    await menu("/compare/");
+    await opens("compare", { amount: "750", source_currency: "PLN", left_destination: "JP" });
+    await menu("/price-check/");
+    await opens("price", { amount: "", home: "PLN", there: "JP:tokyo" });
+
+    // A question asked in a tool goes on as well, and the converter keeps its own two countries.
+    await page.goto(`${BASE_URL}/enough/`, { waitUntil: "networkidle" });
+    await opens("enough", { amount: "750", currency: "PLN", there: "JP:tokyo" });
+    await page.locator("#id_amount").fill("900");
+    await page.locator("#id_there").selectOption("GB:london");
+    await page.locator(".qa-tool-form .qa-primary-button").click();
+    await page.waitForURL(/amount=900/);
+    await menu("/destination/");
+    await opens("plan", { amount: "900", source_currency: "PLN", destination: "GB:london" });
+    await menu("/");
+    await opens("converter", { source_country: "PL", destination_country: "JP", amount: "900" });
   } finally {
     await context.close();
   }

@@ -30,8 +30,11 @@ from apps.culture.time_machine_presentation import (
     trip_url,
 )
 from apps.exchange.past_things import find_past_thing
+from apps.exchange.web.remembered import recall
 from apps.measurement.counting import note
 from apps.measurement.models import Event
+
+_EXAMPLE_YEAR = 1972
 
 
 @require_GET
@@ -71,8 +74,16 @@ def time_machine(request: HttpRequest) -> HttpResponse:
         day = timezone.localdate()
         context["riddle"] = riddle_question(riddle_of(day))
         context["featured_stops"] = featured_stop_components()
+        own = recall(request).country
+        country = own if own in MONEY_COUNTRIES else "FI"
+        first, last = year_range(country)
         form = TimeMachineForm(
-            initial={"country": "FI", "year": 1972, "amount": "100", "direction": "then"}
+            initial={
+                "country": country,
+                "year": min(max(_EXAMPLE_YEAR, first), last),
+                "amount": "100",
+                "direction": "then",
+            }
         )
     shown = context.get("trip") or context.get("question") or context.get("riddle") or {}
     context["theme"] = shown.get("theme", "")
