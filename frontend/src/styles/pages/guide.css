@@ -383,3 +383,14 @@
 .qa-shell .qa-place-guide .qa-saved-section__heading h2 {
   font-size: clamp(1.5rem, 2.2vw, 1.75rem);
 }
+
+.qa-in-hand {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--qa-space-6);
+}
+
+.qa-in-hand a {
+  min-block-size: 2.75rem;
+  align-content: center;
+}

@@ -24,6 +24,10 @@ OPEN_PAGES = (
     "where_cash",
     "usual_day",
     "money_feel",
+    "wallet",
+    "money_atlas",
+    "five_days",
+    "bill",
     "shopping_calculation",
     "historical_rates",
     "rates_through_time",
@@ -33,6 +37,7 @@ OPEN_PAGES = (
     "trip_in_year",
     "family_sum",
     "life_in_money",
+    "life_sheet",
     "how_it_works",
     "privacy",
 )

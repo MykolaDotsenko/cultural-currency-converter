@@ -125,7 +125,7 @@ def test_a_broken_guess_is_ignored(visit, guess):
         ({"country": "PL", "year": 1965, "amount": "100"}, "choose a year from 1970 to 2024"),
         ({"country": "FI", "year": 1972, "amount": "0"}, "Enter an amount above zero."),
         ({"country": "FI", "year": 1972, "amount": "1,500"}, "This amount is ambiguous"),
-        ({"country": "JP", "year": 1972, "amount": "10.5"}, "at most 0 decimal places"),
+        ({"country": "JP", "year": 1972, "amount": "10.5"}, "This money has no cents"),
         ({"country": "XX", "year": 1972, "amount": "10"}, "Choose one from the list"),
         ({"country": "FI"}, "Enter a year."),
         ({"country": "FI", "year": "soon", "amount": "10"}, "Enter a year such as 1972."),
@@ -159,9 +159,6 @@ def test_the_home_page_asks_the_same_question_as_the_time_machine(client):
 
 @pytest.mark.django_db
 def test_a_country_and_a_year_are_enough_to_travel(client):
-    start = client.get("/").context["birth_year"]["form"]
-    assert start["country"].value() == "FI"
-
     page = client.get(reverse("time_machine"), {"country": "JP", "year": "1985"})
     assert page.status_code == 200
     assert page.context["trip"]["year"] == 1985

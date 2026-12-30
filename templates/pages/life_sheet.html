@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% load country_names i18n l10n vite %}
+{% block title %}
+  {% if sheet and not example %}
+    {% blocktranslate trimmed with in_place=sheet.country|in_place year=sheet.born %}
+      Born {{ in_place }} in {{ year }}: a sheet for the wall · Cultural Currency Converter
+    {% endblocktranslate %}
+  {% else %}
+    {% translate "The year you were born, engraved: a sheet to print · Cultural Currency Converter" %}
+  {% endif %}
+{% endblock %}
+{% block head_meta %}
+  <meta name="description"
+        content="{% translate 'A drawing that only one country and one year can make: every line is a year of prices. Print it and frame it.' %}">
+  <meta property="og:title"
+        content="{% translate 'The year you were born, engraved' %}">
+  <meta property="og:type" content="website">
+  {% include "components/media/social_preview_meta.html" %}
+  {% vite_asset "frontend/src/styles/pages/life-sheet.css" %}
+{% endblock %}
+{% block content %}
+  <div class="qa-life-sheet">
+    <div class="qa-life-sheet__side">
+      <h1>{% translate "The year you were born, engraved" %}</h1>
+      <p class="qa-foundation-lede">
+        {% translate "Every line is one year. It lies as far from the middle as prices stood that year, so no other country and year draws the same wreath." %}
+      </p>
+      {% if form.errors %}
+        <div class="qa-inline-alert qa-inline-alert--error"
+             id="sheet-errors"
+             role="alert">
+          <ul>
+            {% for field in form %}
+              {% for error in field.errors %}
+                <li>
+                  <a href="#{{ field.id_for_label }}">{{ field.label }}: {{ error }}</a>
+                </li>
+              {% endfor %}
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+      <form method="get" action="{% url 'life_sheet' %}">
+        <label class="qa-field{% if form.country.errors %} qa-field--error{% endif %}">
+          <span class="qa-field__label">{{ form.country.label }}</span>
+          {{ form.country }}
+        </label>
+        <label class="qa-field{% if form.born.errors %} qa-field--error{% endif %}">
+          <span class="qa-field__label">{{ form.born.label }}</span>
+          {{ form.born }}
+        </label>
+        <button class="qa-primary-button" type="submit">{% translate "Draw this year" %}</button>
+      </form>
+      {% if sheet %}
+        <div class="qa-life-sheet__actions">
+          <button class="qa-secondary-button"
+                  type="button"
+                  data-print-page
+                  hidden>{% translate "Print it or save as PDF" %}</button>
+          <a href="{{ sheet.life_url }}">{% translate "See this life year by year" %}</a>
+        </div>
+      {% endif %}
+      <p class="qa-life-sheet__note">
+        {% translate "One sheet of A4. We do not keep the year: it stays only in the address of this page." %}
+      </p>
+    </div>
+    {% if sheet %}
+      <article class="qa-plate-sheet"
+               data-country-theme="{{ sheet.ink }}"
+               aria-labelledby="sheet-title">
+        <header>
+          <h2 id="sheet-title">{{ sheet.country|local_name }}</h2>
+        </header>
+        <div class="qa-plate-sheet__wreath">
+          {% localize off %}
+            <svg viewBox="-1010 -1010 2020 2020" aria-hidden="true" focusable="false">
+              <defs>
+              <path id="wreath-line" d="{{ sheet.line }}" vector-effect="non-scaling-stroke" />
+              </defs>
+              {% for line in sheet.years %}
+                <use href="#wreath-line" transform="rotate({{ line.turn }}) scale({{ line.size }})" />
+                <use href="#wreath-line" transform="rotate({{ line.back }}) scale({{ line.size }})" />
+              {% endfor %}
+              {% for line in sheet.years %}
+                {% if line.gold %}
+                  <use class="qa-plate-sheet__gold" href="#wreath-line" transform="rotate({{ line.turn }}) scale({{ line.size }})" />
+                {% endif %}
+              {% endfor %}
+            </svg>
+            <p class="qa-plate-sheet__year">{{ sheet.born }}</p>
+          {% endlocalize %}
+        </div>
+        <p class="qa-plate-sheet__sum">
+          {% if sheet.before_record %}
+            {% blocktranslate trimmed with amount=sheet.amount year=sheet.first_year %}
+              What {{ amount }} buys today cost in {{ year }}
+            {% endblocktranslate %}
+          {% else %}
+            {% blocktranslate trimmed with amount=sheet.amount %}
+              What {{ amount }} buys today cost in that year
+            {% endblocktranslate %}
+          {% endif %}
+          <strong>{{ sheet.money }}</strong>
+        </p>
+        {% if sheet.stops %}
+          <dl>
+            {% for stop in sheet.stops %}
+              <div>
+                <dt>{{ stop.age }}</dt>
+                <dd>
+                  {{ stop.money }}
+                </dd>
+              </div>
+            {% endfor %}
+          </dl>
+        {% endif %}
+        {% if sheet.changes %}
+          <p class="qa-plate-sheet__changes">
+            <i aria-hidden="true"></i>
+            {% for change in sheet.changes %}
+              {% if change.same_name %}
+                {% blocktranslate trimmed with year=change.year|unlocalize money=change.after %}
+                  {{ year }}: {{ money }}, new kind
+                {% endblocktranslate %}
+              {% else %}
+                {% blocktranslate trimmed with year=change.year|unlocalize before=change.before after=change.after %}
+                  {{ year }}: {{ before }}, then {{ after }}
+                {% endblocktranslate %}
+              {% endif %}
+              {% if not forloop.last %}·{% endif %}
+            {% endfor %}
+          </p>
+        {% endif %}
+        <p class="qa-plate-sheet__for">
+          <span>{% translate "For" context "a gift" %}</span>
+        </p>
+        <footer>
+          {% blocktranslate trimmed with first=sheet.first_year last=sheet.today_year %}
+            Each line is a year of shop prices, from {{ first }} to {{ last }}. World Bank data, CC BY 4.0. A keepsake, not money.
+          {% endblocktranslate %}
+          Cultural Currency Converter
+        </footer>
+      </article>
+    {% endif %}
+  </div>
+{% endblock %}

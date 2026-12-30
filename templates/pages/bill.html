@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% load i18n vite %}
+{% block title %}
+  {% translate "A restaurant bill abroad: tip and split · Cultural Currency Converter" %}
+{% endblock %}
+{% block head_meta %}
+  <meta name="description"
+        content="{% translate 'Put in the bill and see the usual tip in that country, what each person pays and what it is in your own money.' %}">
+  <meta property="og:title"
+        content="{% translate 'A restaurant bill abroad: tip and split' %}">
+  <meta property="og:type" content="website">
+  {% vite_asset "frontend/src/styles/pages/usual-day.css" %}
+  {% vite_asset "frontend/src/styles/pages/bill.css" %}
+{% endblock %}
+{% block content %}
+  <p id="bill-status" class="qa-visually-hidden" role="status">
+    {% if bill %}
+      {% blocktranslate trimmed with total=bill.total each=bill.each split=bill.split %}
+        In all {{ total }}: {{ each }} {{ split }}.
+      {% endblocktranslate %}
+    {% endif %}
+  </p>
+  <div class="qa-bill-page">
+    <header class="qa-bill-page__intro">
+      <h1>{% translate "The bill on the table" %}</h1>
+      <p class="qa-foundation-lede">
+        {% translate "The usual tip in that country, the share of each person, and all of it in your own money." %}
+      </p>
+    </header>
+    {% if not ready %}
+      {% url 'explore' as explore_url %}
+      {% include "components/product_state.html" with state="unavailable" label=_("Not available") title=_("This page is not available right now.") detail=_("Try again in a moment.") action_href=explore_url action_label=_("Go to Explore") %}
+    {% else %}
+      <form method="get"
+            action="{% url 'bill' %}"
+            class="qa-bill-page__form"
+            novalidate
+            hx-get="{% url 'bill' %}"
+            hx-trigger="submit, change, input delay:500ms from:find [name='amount']"
+            hx-target="#bill-view"
+            hx-select="#bill-view"
+            hx-select-oob="#bill-status:innerHTML,#bill-tips:outerHTML,#id_people:outerHTML,#bill-code:innerHTML"
+            hx-swap="outerHTML show:none"
+            hx-sync="this:replace">
+        {# Enter in a field presses the first button of a form, so the first one must not count. #}
+        <button class="qa-visually-hidden"
+                type="submit"
+                tabindex="-1"
+                aria-hidden="true"></button>
+        <div class="qa-bill-page__places">
+          <label class="qa-field">
+            <span class="qa-field__label">{{ form.country.label }}</span>
+            {{ form.country }}
+          </label>
+          <label class="qa-field">
+            <span class="qa-field__label">{{ form.home.label }}</span>
+            {{ form.home }}
+          </label>
+        </div>
+        <label class="qa-bill-page__sum">
+          <span class="qa-field__label">{{ form.amount.label }}</span>
+          <span class="qa-bill-page__amount">{{ form.amount }}<span id="bill-code">{{ there_code }}</span></span>
+        </label>
+        {% include "components/exchange/stepper.html" with counter=form.people %}
+        <fieldset id="bill-tips" class="qa-tips">
+          <legend>{% translate "Tip" %}</legend>
+          <input type="hidden" name="tip_for" value="{{ tip_for }}">
+          <div class="qa-tips__row">
+            {% for tip in tips %}
+              <label class="qa-tip">
+                <input type="radio"
+                       id="tip-{{ forloop.counter }}"
+                       name="tip"
+                       value="{{ tip.key }}"
+                       {% if tip.chosen %}checked{% endif %}>
+                <span>
+                  {{ tip.label }}
+                  {% if tip.usual %}
+                    <small>{% translate "usual there" %}</small>
+                  {% endif %}
+                </span>
+              </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+        <button class="qa-primary-button" type="submit">{% translate "Count the bill" %}</button>
+      </form>
+      <div id="bill-view" class="qa-bill-page__view">
+        {% if problems %}
+          <div class="qa-inline-alert qa-inline-alert--error" role="alert">
+            <ul>
+              {% for field, error in problems %}
+                <li>
+                  {% if field.id_for_label %}
+                    <a href="#{{ field.id_for_label }}">{{ field.label }}: {{ error }}</a>
+                  {% else %}
+                    {{ error }}
+                  {% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+        {% if bill %}
+          <section class="qa-check" aria-labelledby="bill-each">
+            <h2 id="bill-each">
+              <span>{% if bill.people > 1 %}{{ bill.split|capfirst }}{% else %}{% translate "In all" %}{% endif %}</span>
+              <strong>{{ bill.each }}</strong>
+              {% if bill.each_mine %}<small>≈ {{ bill.each_mine }}</small>{% endif %}
+            </h2>
+            <dl>
+              <div>
+                <dt>{% translate "The bill" %}</dt>
+                <dd>
+                  {{ bill.amount }}
+                </dd>
+              </div>
+              <div>
+                <dt>
+                  {% blocktranslate trimmed with percent=bill.percent %}
+                    Tip, {{ percent }}
+                  {% endblocktranslate %}
+                </dt>
+                <dd>
+                  {{ bill.tip|default:_("none") }}
+                </dd>
+              </div>
+              <div class="qa-check__total">
+                <dt>{% translate "In all" %}</dt>
+                <dd>
+                  {{ bill.total }}
+                  {% if bill.total_mine %}<small>≈ {{ bill.total_mine }}</small>{% endif %}
+                </dd>
+              </div>
+            </dl>
+            {% if bill.no_rate %}
+              <p>{% translate "The rate is not available right now, so the sums stand without your money." %}</p>
+            {% elif bill.rate_date %}
+              <p>
+                {% blocktranslate trimmed with day=bill.rate_date source=bill.rate_source %}
+                  Reference rate of {{ day }}, {{ source }}. Your bank may use another.
+                {% endblocktranslate %}
+              </p>
+            {% endif %}
+            <div class="qa-check__actions">
+              <a class="qa-check__button"
+                 href="{{ bill.show_url }}">{% translate "Show it large" %}</a>
+              {% if bill.wallet_url %}
+                <a href="{{ bill.wallet_url }}">{% translate "Which notes to take out" %}</a>
+              {% endif %}
+            </div>
+          </section>
+        {% endif %}
+        {% if custom %}
+          <section class="qa-custom" aria-labelledby="custom-title">
+            <h2 id="custom-title">
+              {% blocktranslate trimmed with place=custom.place %}
+                Tips {{ place }}
+              {% endblocktranslate %}
+            </h2>
+            {% if custom.text %}
+              <p>{{ custom.text }}</p>
+              <p class="qa-custom__source">
+                <a href="{{ custom.source_url }}">{{ custom.source_name }}</a>, {% translate "checked" %} {{ custom.verified }}
+              </p>
+            {% else %}
+              <p>
+                {% translate "We found no official page about tips there, so we suggest nothing. Ask people who live there." %}
+              </p>
+            {% endif %}
+          </section>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}

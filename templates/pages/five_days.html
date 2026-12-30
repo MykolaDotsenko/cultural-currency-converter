@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% load data_text i18n static vite %}
+{% block title %}
+  {% translate "Five days that changed money · Cultural Currency Converter" %}
+{% endblock %}
+{% block head_meta %}
+  <meta name="description"
+        content="{% translate 'Berlin 1923, Wall Street 1929, Budapest 1946, London 1971 and the first morning of the euro: what happened to money, drawn in its true scale.' %}">
+  <meta property="og:type" content="article">
+  <meta property="og:title"
+        content="{% translate 'Five days that changed money' %}">
+  <meta property="og:description"
+        content="{% translate 'What happened to money, drawn in its true scale.' %}">
+  {% include "components/media/social_preview_meta.html" %}
+  {% vite_asset "frontend/src/styles/pages/five-days.css" %}
+{% endblock %}
+{% block content %}
+  <article class="qa-days">
+    <header class="qa-days__open">
+      <h1>{% translate "Five days that changed money" %}</h1>
+      <p>{% translate "Scroll slowly. Every drawing here keeps its true scale." %}</p>
+      <nav aria-label="{% translate 'The five days' %}">
+        <picture>
+          <source media="(min-width: 40rem)"
+                  srcset="{% static 'images/five-days/wide.webp' %}"
+                  width="1920"
+                  height="560">
+          <img src="{% static 'images/five-days/low.webp' %}"
+               width="800"
+               height="1180"
+               alt=""
+               decoding="async">
+        </picture>
+        <ol role="list">
+          {% for day in days %}
+            <li>
+              <a href="#{{ day.slug }}">
+                <span>{{ day.year }}</span>
+              </a>
+            </li>
+          {% endfor %}
+        </ol>
+      </nav>
+    </header>
+    {% for day in days %}
+      <section class="qa-day qa-day--{{ day.slug }}"
+               id="{{ day.slug }}"
+               aria-labelledby="{{ day.slug }}-title">
+        <figure class="qa-day__photo"
+                {% if day.picture.is_paper %}data-whole{% endif %}>
+          <img src="{{ day.picture.src }}"
+               srcset="{{ day.picture.srcset }}"
+               sizes="(min-width: 60rem) 50vw,
+                      100vw"
+               width="{{ day.picture.width }}"
+               height="{{ day.picture.height }}"
+               alt="{{ day.picture.alt|local_text }}"
+               loading="lazy"
+               decoding="async">
+          <figcaption>
+            <a href="{{ day.picture.url }}">{{ day.picture.creator }}, {{ day.picture.licence }}</a>
+          </figcaption>
+        </figure>
+        <div class="qa-day__story">
+          {% include day.template %}
+          <p class="qa-day__source">
+            {% translate "Source of the figures:" %}
+            <a href="{{ day.source_url }}">{{ day.source_name|local_text }}</a>
+            {% if day.slug == "mark" %}
+              · <a href="{{ marks_source_url }}">{% translate "the price of a dollar" %}</a>
+            {% endif %}
+          </p>
+        </div>
+      </section>
+    {% endfor %}
+    <footer class="qa-days__end">
+      <h2>{% translate "Which of these days does your family remember?" %}</h2>
+      <a class="qa-primary-button"
+         href="{% url 'life_in_money' %}">{% translate "See the money of one life" %}</a>
+      <a href="{% url 'pictures' %}?show=event">{% translate "More pictures of such days" %}</a>
+    </footer>
+  </article>
+{% endblock %}

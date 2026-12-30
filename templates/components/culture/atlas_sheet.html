@@ -1,0 +1,30 @@
+{% load l10n %}
+{% localize off %}
+  {% with sheet=drawn.sheet %}
+    <svg class="qa-atlas__sheet qa-atlas__sheet--{{ sheet.name }}"
+         viewBox="0 0 {{ sheet.width }} {{ sheet.height }}"
+         aria-hidden="true"
+         focusable="false">
+      <defs>
+      <g id="atlas-land-{{ sheet.name }}">
+      <path d="{{ sheet.other }}" />
+      {% for code, path, paint in drawn.places %}
+        <path id="atlas-{{ sheet.name }}-{{ code }}" d="{{ path }}" />
+      {% endfor %}
+      </g>
+      </defs>
+      <path class="qa-atlas__grid" d="{{ sheet.grid }}" />
+      {# Rings of water along the coast, the way old engravers drew the sea. #}
+      {% for ring in "654321" %}
+        <use class="qa-atlas__water qa-atlas__water--{{ ring }}" href="#atlas-land-{{ sheet.name }}" />
+      {% endfor %}
+      <path class="qa-atlas__other" d="{{ sheet.other }}" />
+      {% for code, path, paint in drawn.places %}
+        <use class="qa-atlas__place" href="#atlas-{{ sheet.name }}-{{ code }}" data-place="{{ code }}" fill="url(#atlas-tone-{{ paint }})" />
+      {% endfor %}
+      {% for code, x, y, paint in drawn.dots %}
+        <circle class="qa-atlas__place" cx="{{ x }}" cy="{{ y }}" r="22" data-place="{{ code }}" fill="url(#atlas-tone-{{ paint }})" />
+      {% endfor %}
+    </svg>
+  {% endwith %}
+{% endlocalize %}

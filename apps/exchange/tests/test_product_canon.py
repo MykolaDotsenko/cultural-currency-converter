@@ -73,6 +73,5 @@ def test_full_converter_page_uses_market_promise_and_progressive_paths(client, r
     # The converter comes before the postcard, so on a phone nothing stands above the sum.
     assert body.index('id="converter-panel"') < body.index('class="qa-then-card"')
     # One set of links to the other tools, not two saying the same thing.
-    assert body.count('data-money-studio-action="destination"') == 1
-    assert body.count('data-money-studio-action="shopping"') == 1
+    assert body.count("data-home-doors") == 1
     assert "More ways to use Cultural Currency Converter" not in body

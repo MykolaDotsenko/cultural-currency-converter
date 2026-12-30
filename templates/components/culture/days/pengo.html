@@ -1,0 +1,15 @@
+{% load i18n %}
+<p class="qa-day__when">{% translate "Budapest, 1 August 1946" %}</p>
+<h2 id="pengo-title">{% translate "A price with 29 zeros" %}</h2>
+<p>
+  {% translate "In July 1946 prices in Hungary doubled every fifteen hours. No money in history has lost its value faster. This is how many pengő you had to give for one new forint:" %}
+</p>
+<figure class="qa-day__drawing qa-zeros">
+  <p aria-hidden="true">
+    {% for group in pengo_groups %}<span>{{ group }}</span>{% endfor %}
+  </p>
+  <figcaption>
+    {% translate "A four and 29 zeros. The central bank called it 400,000 quadrillion, because Hungarians count large numbers in their own way." %}
+  </figcaption>
+</figure>
+<p>{% translate "The forint of that day is still the money of Hungary." %}</p>

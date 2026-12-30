@@ -453,9 +453,10 @@ To refresh them:
    There are two Mexican files, one saved for Mexico City (01) and one for Cancún (48).
 3. Run the script and read the changed numbers. It stops when a pack changed its size.
 4. Check the fares in `everyday_reviewed.json` by hand and set their `checked` date.
-5. Try the sources that were unreachable, listed as gaps: Denmark and Italy (connection
+5. Open the page of each central bank in `cash.json`. Correct the notes and coins that changed and set `checked`.
+6. Try the sources that were unreachable, listed as gaps: Denmark and Italy (connection
    closed) and the Korean file of shop prices (download it in a browser).
-6. Run `seed_destination_context`, then `report_city_coverage`. Every missing price must have a reason.
+7. Run `seed_destination_context`, then `report_city_coverage`. Every missing price must have a reason.
 
 Do not read Numbeo by script and do not take prices from it.
 

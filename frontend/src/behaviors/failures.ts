@@ -17,6 +17,7 @@ const NAMED_MISTAKE = new Set([
   "enough-view",
   "price-check-view",
   "where-view",
+  "bill-view",
   "riddle-view",
   "rates-view",
   "historical-trend",

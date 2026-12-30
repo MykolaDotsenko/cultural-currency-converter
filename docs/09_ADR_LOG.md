@@ -978,6 +978,44 @@ Every page had been polished on its own. Together the style sheets set the size 
 
 **Revisit when:** a third language needs longer headings.
 
+## ADR-059 — We draw our own notes and list the real ones
+
+**Status:** active; adds to ADR-056
+
+A person who holds foreign money for the first time wants to know what each note is worth. Photographs of notes in use would answer best, but central banks limit such copies, each in its own way, and the designs are often under copyright.
+
+**Decision:** the wallet shows our own drawing for every note and coin, with its value and its currency. The list of values is a small reviewed file, `apps/culture/data/cash.json`, with the page of the central bank or the mint for each currency and the day of the check.
+
+- The drawings carry no portrait, building, signature or number of a real note, and the page says that real ones look different.
+- A currency without an official list has no page in the wallet. Nothing is guessed.
+- A test compares the short way to make up a sum with the true minimum for every currency.
+- For five currencies (the Canadian, New Zealand, Singapore and United States dollar and the Chinese yuan) at least one official page refuses scripts, and its list was read through a search engine. The data file marks them. A person should look at these pages once.
+
+**What this costs:** a new note or a coin that leaves use has to be entered by hand. The half-yearly round of the runbook covers it.
+
+**Rejected:** photographs of notes in use; pictures made by a model, which would invent a note that does not exist.
+
+**Revisit when:** a central bank offers pictures of its notes under a free licence.
+
+## ADR-060 — The atlas compares a country only with itself
+
+**Status:** active; builds on ADR-024 and ADR-030
+
+A map of the world asks to be read as "cheap here, expensive there". Our data cannot say that: a price index tells how prices moved in one country, not how high they are beside another.
+
+**Decision:** the atlas answers one question: did the money of one country go further in that place in a past year than in 2024? The figure is the rate of the year against the rate of 2024, times the change of prices there, divided by the change of prices at home.
+
+- "× 2" means twice as much as the same money, by home prices, buys there now. The page says in words that it does not mean a cheap country.
+- Half as far is as strong a tone as twice as far, so the map does not lean to one side.
+- A country without a rate or a price record for the year has its own quiet tone and is named.
+- Shapes come from Natural Earth, with borders as the United Nations draws them. They ship with the code; no map service learns who looks.
+
+**What this costs:** the world is coloured only where we have a record, 28 countries.
+
+**Rejected:** a globe that turns, because half of it is always hidden and it is heavy on a phone; a ranking of cheap countries, because we cannot prove it.
+
+**Revisit when:** we have comparable price levels for past years.
+
 ## Adding/changing a decision
 
 Create or update an ADR when a change affects a durable project-wide choice.

@@ -116,6 +116,7 @@ def _person(life: Life) -> dict[str, object]:
     start_age = life.first.age
     return {
         "country": country.name,
+        "code": country.iso2,
         "place": country.place,
         "born": life.born,
         "amount": exact_text(life.amount, country.current_era),

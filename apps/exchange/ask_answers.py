@@ -460,7 +460,17 @@ def _tipping(context: DestinationContext) -> dict[str, object]:
     lead, lines = _split(texts)
     if not lead and not lines:
         return {}
-    return {"lead": lead, "lines": lines, "sources": _payment_sources(context)}
+    return {
+        "lead": lead,
+        "lines": lines,
+        "sources": _payment_sources(context),
+        "links": (
+            Link(
+                _("Work out a bill with the tip"),
+                f"{reverse('bill')}?{urlencode({'country': context.country_code})}",
+            ),
+        ),
+    }
 
 
 def _machines(context: DestinationContext) -> dict[str, object]:

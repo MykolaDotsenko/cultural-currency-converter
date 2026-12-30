@@ -82,6 +82,7 @@
 }
 
 @media print {
+  .qa-skip-link,
   .qa-shell__footer {
     display: none;
   }

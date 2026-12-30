@@ -30,6 +30,15 @@ const measurementStyles = fileURLToPath(
 );
 const enoughStyles = fileURLToPath(new URL("./src/styles/pages/enough.css", import.meta.url));
 const usualDayStyles = fileURLToPath(new URL("./src/styles/pages/usual-day.css", import.meta.url));
+const walletStyles = fileURLToPath(new URL("./src/styles/pages/wallet.css", import.meta.url));
+const billStyles = fileURLToPath(new URL("./src/styles/pages/bill.css", import.meta.url));
+const fiveDaysStyles = fileURLToPath(new URL("./src/styles/pages/five-days.css", import.meta.url));
+const lifeSheetStyles = fileURLToPath(
+  new URL("./src/styles/pages/life-sheet.css", import.meta.url),
+);
+const moneyAtlasStyles = fileURLToPath(
+  new URL("./src/styles/pages/money-atlas.css", import.meta.url),
+);
 const moneyFeelStyles = fileURLToPath(
   new URL("./src/styles/pages/money-feel.css", import.meta.url),
 );
@@ -102,6 +111,11 @@ export default defineConfig(({ command }) => ({
         "page-how-it-works": howItWorksStyles,
         "page-measurement": measurementStyles,
         "page-privacy": privacyStyles,
+        "page-bill": billStyles,
+        "page-five-days": fiveDaysStyles,
+        "page-life-sheet": lifeSheetStyles,
+        "page-money-atlas": moneyAtlasStyles,
+        "page-wallet": walletStyles,
         "page-money-feel": moneyFeelStyles,
         "page-plan": planStyles,
         "page-price-check": priceCheckStyles,

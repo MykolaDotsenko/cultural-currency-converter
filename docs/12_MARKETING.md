@@ -14,6 +14,9 @@ What we say, to whom, and in what order. The name, slogan and competitors are in
 | A curious person, any day of the year | What was this worth when I was born? | `/time-machine/` |
 | Somebody with two free minutes | Can I guess what money was worth? | `/riddle/` |
 | Somebody and their parent, or a friend from another country | What did money look like when each of us was 18? | `/time-machine/life/` |
+| Somebody at a table abroad | How much should I tip, and what is my share? | `/bill/` |
+| Somebody looking for a present | A sheet that only one country and one year can make | `/time-machine/life/sheet/` |
+| A person who likes maps | Where did our money go furthest, and when? | `/atlas/` |
 | A family with a story | What did grandfather's first pay buy? | `/time-machine/family/` |
 | Ukrainians abroad and at home | The same, in Ukrainian | every page under `/uk/` |
 

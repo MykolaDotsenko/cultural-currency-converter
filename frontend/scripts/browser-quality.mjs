@@ -61,12 +61,19 @@ const SURFACES = [
     name: "life-in-money",
     path: "/time-machine/life/?country=FI&born=1968&other=UA&other_born=1990",
   },
+  { name: "money-atlas", path: "/atlas/?home=FI&year=1990" },
+  { name: "wallet", path: "/wallet/?there=JPY&sum=4300" },
+  { name: "bill", path: "/bill/?country=US" },
+  { name: "five-days", path: "/five-days/" },
+  { name: "life-sheet", path: "/time-machine/life/sheet/?country=FI&born=1968" },
   { name: "how-it-works", path: "/how-it-works/" },
   { name: "privacy", path: "/privacy/" },
   { name: "ukrainian-converter", path: "/uk/" },
   { name: "ukrainian-guide", path: "/uk/country/UA/" },
   { name: "ukrainian-rates", path: "/uk/rates/?view=both&from=IT&to=US&year=1970&later=2020" },
   { name: "ukrainian-time-machine", path: "/uk/time-machine/?country=FI&year=1980&amount=100" },
+  { name: "ukrainian-atlas", path: "/uk/atlas/?home=UA&year=2005" },
+  { name: "ukrainian-days", path: "/uk/five-days/" },
   { name: "shopping", path: "/shopping/" },
   { name: "saved-state", path: "/saved/" },
   { name: "account-login", path: "/accounts/login/" },
@@ -265,6 +272,20 @@ async function waitForSettledPage(page) {
         .map((animation) => animation.finished),
     ),
   );
+}
+
+/** A page that offers its link can copy it, and the words on the atlas door stay inside the door. */
+async function assertPageBlocks(page, label) {
+  const share = page.locator("[data-share-card] [data-copy-share-link]");
+  for (let index = 0; index < (await share.count()); index += 1) {
+    await share.nth(index).waitFor({ state: "visible", timeout: 10_000 });
+  }
+  const cut = await page.evaluate(() => {
+    const door = document.querySelector(".qa-onward__atlas")?.getBoundingClientRect();
+    const words = document.querySelector(".qa-onward__copy strong")?.getBoundingClientRect();
+    return Boolean(door && words && (words.top < door.top || words.right > door.right));
+  });
+  assert(!cut, `${label}: the title of the atlas door is cut off`);
 }
 
 async function assertNoHorizontalOverflow(page, label) {
@@ -5250,6 +5271,75 @@ async function assertEnoughFlow(page, consoleErrors) {
   consoleErrors.splice(0, consoleErrors.length, ...unexpected);
 }
 
+async function assertAtlasFlow(page, consoleErrors) {
+  const headline = page.locator("#atlas-headline");
+  const poland = page.locator("[data-place=PL]").first();
+  await page.locator("[data-atlas-ready]").waitFor();
+  const before = { words: await headline.innerText(), fill: await poland.getAttribute("fill") };
+
+  // The map follows the slider at once; the words follow when it rests.
+  await page.locator("#atlas-year").focus();
+  for (let step = 0; step < 6; step += 1) await page.keyboard.press("ArrowRight");
+  assert(
+    (await poland.getAttribute("fill")) !== before.fill,
+    "money-atlas: the map did not follow the slider",
+  );
+  await page.waitForURL(/year=1996/);
+  await waitForSettledPage(page);
+  assert((await headline.innerText()) !== before.words, "money-atlas: the words did not follow");
+  assert(
+    (await page.evaluate(() => document.activeElement?.id)) === "atlas-year",
+    "money-atlas: the slider lost the focus after the answer",
+  );
+  assert(
+    (await page.evaluate(() => document.activeElement?.getAttribute("aria-valuetext"))) === "1996",
+    "money-atlas: the slider does not say its year",
+  );
+
+  // Every country on the map can be read without seeing it.
+  const listed = await page.locator("#atlas-view li").count();
+  assert(listed > 10, `money-atlas: only ${listed} countries stand in the lists`);
+  await page.locator("#id_home").selectOption("JP");
+  await page.waitForURL(/home=JP/);
+  await headline.getByText("Japan").waitFor();
+  await waitForSettledPage(page);
+  await assertAxe(page, "money-atlas/moved");
+  consoleErrors.length = 0;
+}
+
+async function assertBillFlow(page, consoleErrors) {
+  const each = page.locator("#bill-each");
+  await page.locator("#id_amount").pressSequentially("84.50", { delay: 30 });
+  await each.getByText("48.59 USD").waitFor();
+  assert(
+    (await page.evaluate(() => document.activeElement?.id)) === "id_amount",
+    "bill: the field lost the focus while a sum was typed",
+  );
+  await page.locator("#more-people").click();
+  await each.getByText("32.40 USD").waitFor();
+  await page.locator(".qa-tip", { hasText: "20" }).click();
+  await each.getByText("33.80 USD").waitFor();
+  await assertAxe(page, "bill/answered");
+
+  // Another country brings its own custom. The browser reports the 422 as an error.
+  await page.locator("#id_country").selectOption("JP");
+  await page.locator("#bill-view [role=alert]").waitFor();
+  assert(
+    (await page.locator("[name=tip]:checked").getAttribute("value")) === "0",
+    "bill: the tip of one country followed the person to another",
+  );
+  await assertAxe(page, "bill/error");
+  await page.locator("#id_amount").fill("8450");
+  await each.getByText("JPY").waitFor();
+  consoleErrors.length = 0;
+
+  await page.getByRole("link", { name: "Show it large" }).click();
+  await page.waitForURL(/\/bill\/show\//);
+  await assertAxe(page, "bill/shown");
+  await page.goBack();
+  await page.locator("#id_amount").waitFor();
+}
+
 async function assertRatesFlow(page, consoleErrors) {
   const figures = page.locator("[data-rates-figure]");
   await page.locator("form[data-rates-ready]").waitFor();
@@ -6451,6 +6541,7 @@ try {
         );
       }
       await assertNoHorizontalOverflow(page, `${surface.name}/${viewport.name}`);
+      await assertPageBlocks(page, `${surface.name}/${viewport.name}`);
       await assertKeyboardFocus(page, surface.name);
 
       if (viewport.name === "wide-1440" || viewport.name === "mobile-390") {
@@ -6514,6 +6605,8 @@ try {
         if (surface.name === "enough") await assertEnoughFlow(page, consoleErrors);
         if (surface.name === "price-check") await assertPriceCheckFlow(page, consoleErrors);
         if (surface.name === "rates-through-time") await assertRatesFlow(page, consoleErrors);
+        if (surface.name === "money-atlas") await assertAtlasFlow(page, consoleErrors);
+        if (surface.name === "bill") await assertBillFlow(page, consoleErrors);
         if (surface.name === "where-working-time") await assertWorkingTimeFlow(page);
         if (surface.name === "where-further") await assertWhereFlow(page, consoleErrors);
         if (surface.name === "ask") await assertAskFlow(page);

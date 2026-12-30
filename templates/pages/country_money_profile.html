@@ -221,6 +221,7 @@
               </div>
             {% endfor %}
           </dl>
+          {% include "components/culture/money_in_hand.html" with country_code=country_profile.country_code currency_code=country_profile.currency_code %}
           <p class="qa-context-source">
             {% blocktranslate trimmed with verified=country_profile.payment.verified %}
               Checked {{ verified }} ·

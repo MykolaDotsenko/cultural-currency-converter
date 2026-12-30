@@ -162,64 +162,6 @@
   }
 }
 
-.qa-shell .qa-birth-year {
-  display: grid;
-  overflow: hidden;
-  margin-block-start: clamp(3rem, 6vw, 5.5rem);
-  padding: 0;
-}
-
-.qa-shell .qa-birth-year__copy {
-  align-self: center;
-  padding: clamp(1.25rem, 4vw, 2.75rem);
-}
-
-.qa-birth-year__form {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
-  gap: var(--qa-space-3);
-  align-items: end;
-  margin-block-start: var(--qa-space-4);
-}
-
-/* As tall as the two fields beside it. */
-.qa-birth-year__form .qa-secondary-button {
-  min-block-size: 3.25rem;
-}
-
-@media (max-width: 47.99rem) {
-  .qa-birth-year__form .qa-secondary-button {
-    grid-column: 1 / -1;
-  }
-}
-
-.qa-landmark-cover--birth {
-  min-block-size: clamp(11rem, 26vw, 20rem);
-}
-
-.qa-landmark-cover--birth .qa-landmark-cover__image {
-  position: absolute;
-  inset: 0;
-}
-
-@media (min-width: 48rem) {
-  .qa-shell .qa-birth-year {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .qa-birth-year > .qa-landmark-cover {
-    order: 1;
-  }
-}
-
-.qa-shell .qa-birth-year__copy .qa-foundation-kicker {
-  margin-block-end: var(--qa-space-2);
-}
-
-.qa-shell .qa-birth-year__copy h2 + p {
-  margin-block-start: var(--qa-space-3);
-}
-
 /* A new panel stands beside the old one for a moment, and an answer may open or close above the
    footer. The page must not follow what moved down and leave the person far below the sum. */
 body:has(#converter-panel) {

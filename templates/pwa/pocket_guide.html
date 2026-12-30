@@ -101,6 +101,21 @@
           {% endfor %}
         </dl>
       </section>
+      {% if guide.cash %}
+        <section aria-labelledby="pocket-cash-title">
+          <h2 id="pocket-cash-title">{% translate "Notes" %}</h2>
+          <dl>
+            {% for row in guide.cash %}
+              <div>
+                <dt>{{ row.note }}</dt>
+                <dd>
+                  ≈ {{ row.home }}
+                </dd>
+              </div>
+            {% endfor %}
+          </dl>
+        </section>
+      {% endif %}
       {% if guide.payment %}
         <section aria-labelledby="pocket-payment-title">
           <h2 id="pocket-payment-title">{% translate "How to pay" %}</h2>

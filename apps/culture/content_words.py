@@ -15,6 +15,7 @@ from apps.countries.gallery import COUNTRY_GALLERIES, TOPIC_LABELS
 from apps.countries.models import City, Country, Currency
 from apps.countries.theme_profiles import COUNTRY_THEME_PROFILES
 from apps.countries.travel_notice import TRAVEL_NOTICES
+from apps.culture.cash import load_cash
 from apps.culture.currency_stories import SPOKEN_NAMES
 from apps.culture.models import (
     CulturalProfile,
@@ -100,6 +101,9 @@ def _texts() -> Iterator[str]:
         yield from (media.title, media.alt_text, media.caption)
     for notice in TRAVEL_NOTICES.values():
         yield from (notice.title, notice.detail, notice.holidays)
+    for cash in load_cash().values():
+        yield cash.remark
+        yield from (source.name for source in cash.sources)
 
 
 def content_messages() -> tuple[tuple[str, str], ...]:

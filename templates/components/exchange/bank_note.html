@@ -1,0 +1,17 @@
+{% load i18n %}
+{# Our own drawing. A bigger note has a richer rosette. #}
+<svg class="qa-bill__lines"
+     viewBox="0 0 600 270"
+     preserveAspectRatio="xMaxYMid slice"
+     aria-hidden="true"
+     focusable="false">
+  <g class="qa-bill__band">
+  <use href="#plate-wave-{{ note.wave }}" transform="translate(0 135) scale(1 2.2)" />
+  <use href="#plate-wave-{{ note.wave }}" transform="translate(150 135) scale(1 2.2)" />
+  <use href="#plate-wave-{{ note.wave }}" transform="translate(300 135) scale(1 2.2)" />
+  <use href="#plate-wave-{{ note.wave }}" transform="translate(450 135) scale(1 2.2)" />
+  </g>
+  <g class="qa-bill__rosette" transform="translate(465 135) scale(.118)">
+  {% for ring in note.rings %}<use href="#plate-ring-{{ ring }}" />{% endfor %}
+  </g>
+</svg>

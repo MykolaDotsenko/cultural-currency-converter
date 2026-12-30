@@ -1,0 +1,34 @@
+{% load engraving i18n %}
+{# After the answer: one large door and three questions. Everything else is at the foot of the page. #}
+<section class="qa-onward" data-home-doors aria-labelledby="doors-title">
+  <a class="qa-onward__atlas" href="{% url 'money_atlas' %}">
+    {% atlas_door %}
+    <span class="qa-onward__copy">
+      <strong id="doors-title">{% translate "Where did your money go furthest?" %}</strong>
+      <span>{% translate "Move the year from 1960 to today and watch the map change." %}</span>
+      <span class="qa-onward__open">{% translate "Open the money atlas" %}</span>
+    </span>
+  </a>
+  <nav aria-label="{% translate 'Three questions' %}">
+    <ul role="list">
+      <li>
+        <a href="{% url 'is_it_enough' %}">
+          <strong>{% translate "Is my money enough?" %}</strong>
+          <span>{% translate "A trip, its days and what is left." %}</span>
+        </a>
+      </li>
+      <li>
+        <a href="{% url 'bill' %}">
+          <strong>{% translate "How much should I tip?" %}</strong>
+          <span>{% translate "The custom of the place, for each person at the table." %}</span>
+        </a>
+      </li>
+      <li>
+        <a href="{% url 'life_in_money' %}">
+          <strong>{% translate "What was money worth when I was born?" %}</strong>
+          <span>{% translate "The same sum at every age." %}</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+</section>

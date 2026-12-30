@@ -45,6 +45,11 @@
           {% endblocktranslate %}
         </p>
       {% endif %}
+      {% if today or kind == "event" %}
+        <p>
+          <a href="{% url 'five_days' %}">{% translate "Five days that changed money, in true scale" %}</a>
+        </p>
+      {% endif %}
     </header>
     <div class="qa-pictures__choose">
       <nav aria-label="{% translate 'Kinds of pictures' %}">

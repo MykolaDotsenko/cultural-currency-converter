@@ -59,11 +59,8 @@
       {% include "components/culture/then_postcard.html" %}
     {% endif %}
   </div>
-  {% if money_studio_visible %}
-    <div class="qa-home-more">
-      {% include "components/culture/birth_year_card.html" %}
-      {% include "components/converter/money_studio.html" %}
-    </div>
+  {% if home_doors_visible %}
+    <div class="qa-home-more">{% include "components/converter/home_doors.html" %}</div>
   {% endif %}
   {# Outside the converter, so a new answer behind it does not close it. #}
   {% include "components/culture/culture_panel.html" %}

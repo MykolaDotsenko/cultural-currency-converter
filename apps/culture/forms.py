@@ -11,6 +11,7 @@ from django.utils.translation import gettext_lazy, pgettext_lazy
 from apps.common.country_text import local_name, spelled_order
 from apps.common.device_time import last_day_with_a_rate
 from apps.countries.models import Country, Currency
+from apps.culture.atlas import FIRST_YEAR, RECENT_YEAR
 from apps.culture.explore_ai import available_explore_explanation_intents
 from apps.culture.family_sum import MAX_STORY, MAX_WHOSE, clean_words
 from apps.culture.life_in_money import birth_years
@@ -376,6 +377,23 @@ class LifeInMoneyForm(forms.Form):
         if cleaned.get("other_born") and not cleaned.get("other") and "other" not in self.errors:
             self.add_error("other", _("Choose a country."))
         return cleaned
+
+
+class MoneyAtlasForm(forms.Form):
+    """Whose money to follow over the map, and in which year."""
+
+    home = forms.ChoiceField(label=gettext_lazy("Money from"))
+    year = forms.IntegerField(
+        label=gettext_lazy("Year"),
+        min_value=FIRST_YEAR,
+        max_value=RECENT_YEAR - 1,
+        error_messages={"invalid": gettext_lazy("Enter a year such as 1985.")},
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["home"].choices = _money_country_choices()
+        self.fields["home"].widget.attrs["class"] = "qa-native-select"
 
 
 class RatesThroughTimeForm(forms.Form):

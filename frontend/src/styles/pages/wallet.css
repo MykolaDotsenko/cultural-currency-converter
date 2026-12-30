@@ -1,0 +1,450 @@
+/* Loaded only by the pages about cash, so no other page pays for it. */
+
+.qa-wallet {
+  display: grid;
+  max-inline-size: 72rem;
+  gap: clamp(1.75rem, 4vw, 3rem);
+  margin-inline: auto;
+}
+
+.qa-shell__main:has(> .qa-wallet) {
+  padding-block-start: clamp(1.25rem, 3vw, 2.5rem);
+}
+
+.qa-wallet > * {
+  min-inline-size: 0;
+}
+
+.qa-shell :where(.qa-wallet) :is(h1, h2, p, ol, dl) {
+  margin: 0;
+}
+
+.qa-shell .qa-wallet__intro > h1 {
+  max-inline-size: 48rem;
+  font-size: var(--text-title);
+}
+
+.qa-shell .qa-wallet__intro > p {
+  max-inline-size: 46rem;
+  margin-block-start: var(--qa-space-4);
+}
+
+.qa-shell :where(.qa-wallet) section > h2 {
+  margin-block-end: var(--qa-space-4);
+  font-size: var(--text-heading-2);
+}
+
+.qa-shell .qa-wallet__quiet {
+  max-inline-size: 46rem;
+  margin-block-start: var(--qa-space-4);
+  color: var(--color-muted);
+}
+
+.qa-plate-lines {
+  position: absolute;
+}
+
+.qa-wallet__form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: var(--qa-space-4);
+  align-items: start;
+}
+
+.qa-wallet__form > .qa-primary-button {
+  /* In line with the fields, below the height of their labels. */
+  margin-block-start: 1.55rem;
+}
+
+/* The answer to "what do I take out". */
+
+.qa-wallet__handful {
+  padding: clamp(1.1rem, 3vw, 2rem);
+  border-radius: var(--radius-xl);
+  background: var(--qa-plate);
+  color: #f6f1e4;
+}
+
+.qa-shell section.qa-wallet__handful > h2 {
+  margin-block-end: var(--qa-space-3);
+  color: #e3cd9c;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.qa-shell .qa-wallet__sum {
+  font-family: var(--font-display);
+  font-size: min(clamp(1.5rem, 4vw, 2.5rem), 8vw);
+  font-variant-numeric: lining-nums;
+  line-height: 1.2;
+}
+
+.qa-shell .qa-wallet__handful > .qa-wallet__quiet {
+  color: inherit;
+}
+
+/* Notes */
+
+.qa-wallet__notes,
+.qa-wallet__coins {
+  padding: 0;
+  list-style: none;
+}
+
+.qa-wallet__notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: clamp(1rem, 2.4vw, 1.75rem);
+}
+
+.qa-bill {
+  --bill-paper: light-dark(#dfe9e2, #17312a);
+  --bill-ink: light-dark(#1b4a3e, #a5d3c3);
+  /* The words stand beside the note, and go under it when large text needs the room. */
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qa-space-2) var(--qa-space-4);
+  align-content: start;
+  align-items: center;
+}
+
+.qa-bill__words {
+  flex: 1 1 7rem;
+}
+
+.qa-bill[data-tone="2"] {
+  --bill-paper: light-dark(#ece0e6, #35202c);
+  --bill-ink: light-dark(#5d2745, #e2b3cb);
+}
+
+.qa-bill[data-tone="3"] {
+  --bill-paper: light-dark(#dfe4ee, #1e2840);
+  --bill-ink: light-dark(#27406f, #b0c3e8);
+}
+
+.qa-bill[data-tone="4"] {
+  --bill-paper: light-dark(#f1e6d2, #382b17);
+  --bill-ink: light-dark(#684512, #e6c78f);
+}
+
+.qa-bill[data-tone="5"] {
+  --bill-paper: light-dark(#f1dfd8, #3b231c);
+  --bill-ink: light-dark(#7a3220, #eeb7a6);
+}
+
+.qa-bill[data-tone="6"] {
+  --bill-paper: light-dark(#dbe9ec, #16323a);
+  --bill-ink: light-dark(#1a4d5a, #a3d0dc);
+}
+
+.qa-bill[data-tone="7"] {
+  --bill-paper: light-dark(#e8e8d5, #2c2f1b);
+  --bill-ink: light-dark(#4a4f1d, #ced49c);
+}
+
+.qa-bill__paper {
+  position: relative;
+  flex: 1.15 1 8.25rem;
+  overflow: hidden;
+  aspect-ratio: 20 / 9;
+  border-radius: 0.3rem;
+  background: var(--bill-paper);
+  color: var(--bill-ink);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--bill-ink) 40%, transparent),
+    inset 0 0 0 0.3rem var(--bill-paper),
+    inset 0 0 0 calc(0.3rem + 1px) color-mix(in srgb, var(--bill-ink) 28%, transparent),
+    0 0.6rem 1.4rem -0.7rem rgb(23 27 25 / 0.45);
+}
+
+.qa-bill__lines {
+  position: absolute;
+  inset: 0.32rem;
+  inline-size: calc(100% - 0.64rem);
+  block-size: calc(100% - 0.64rem);
+  fill: none;
+  stroke: currentcolor;
+}
+
+.qa-bill__band {
+  opacity: 0.34;
+  stroke-width: 0.8;
+}
+
+.qa-bill__band > use {
+  vector-effect: non-scaling-stroke;
+}
+
+.qa-bill__rosette {
+  opacity: 0.75;
+  stroke-width: 5;
+}
+
+.qa-bill__figure {
+  position: absolute;
+  inset-block-start: 0.6rem;
+  inset-inline-start: 0.85rem;
+  padding-inline-end: 0.35rem;
+  background: radial-gradient(closest-side, var(--bill-paper) 55%, transparent);
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 6.4vw, 2.1rem);
+  font-variant-numeric: lining-nums;
+  font-weight: 480;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.qa-bill__figure > span {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  font-weight: 650;
+  letter-spacing: 0.04em;
+}
+
+.qa-bill__count {
+  position: absolute;
+  /* In the middle of the rosette. */
+  inset-block-start: 50%;
+  inset-inline-start: 77.5%;
+  padding: 0.1rem 0.6rem;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  border-radius: var(--radius-pill);
+  background: var(--qa-plate);
+  color: #f6f1e4;
+  font-weight: 700;
+}
+
+.qa-shell .qa-bill__worth {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 5vw, 1.5rem);
+  font-variant-numeric: lining-nums;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.qa-shell .qa-bill__buys {
+  color: var(--color-muted);
+  font-size: var(--text-body-sm);
+  line-height: 1.35;
+}
+
+/* Notes nobody needs for the sum step back; their words stay readable. */
+:is(.qa-wallet__notes--counted, .qa-wallet__coins--counted)
+  > :not([data-needed])
+  :is(.qa-bill__paper, .qa-coin__face) {
+  filter: saturate(0.15);
+  box-shadow: none;
+}
+
+:is(.qa-wallet__notes--counted, .qa-wallet__coins--counted) > :not([data-needed]) :is(svg) {
+  opacity: 0.35;
+}
+
+@media (width >= 40rem) {
+  .qa-bill {
+    row-gap: var(--qa-space-3);
+  }
+
+  .qa-bill__paper,
+  .qa-bill__words {
+    flex-basis: 100%;
+  }
+
+  .qa-bill__figure {
+    inset-block-start: 1rem;
+    inset-inline-start: 1.25rem;
+    font-size: 2.5rem;
+  }
+
+  .qa-shell .qa-bill__buys {
+    font-size: 1rem;
+  }
+}
+
+/* Coins */
+
+.qa-wallet__coins {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.75rem, 1fr));
+  gap: var(--qa-space-5) var(--qa-space-3);
+}
+
+.qa-coin {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--qa-space-2);
+  text-align: center;
+}
+
+.qa-coin__face {
+  position: relative;
+  display: grid;
+  place-content: center;
+  inline-size: 5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 32% 26%,
+    light-dark(#f3e6c8, #5a4a2c),
+    light-dark(#d2b981, #33291a) 78%
+  );
+  color: light-dark(#4b3714, #f0dcae);
+  line-height: 1.05;
+  box-shadow: 0 0.4rem 0.9rem -0.4rem rgb(23 27 25 / 0.5);
+}
+
+.qa-coin__face > svg {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  stroke: currentcolor;
+}
+
+.qa-coin__edge {
+  opacity: 0.55;
+  stroke-width: 4;
+  stroke-dasharray: 1.2 1.6;
+}
+
+.qa-coin__rosette {
+  opacity: 0.2;
+  stroke-width: 9;
+}
+
+.qa-coin__face > strong {
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-variant-numeric: lining-nums;
+  font-weight: 480;
+}
+
+.qa-coin__face > span {
+  font-size: var(--text-caption);
+  font-weight: 650;
+}
+
+.qa-coin__face > :is(strong, span) {
+  position: relative;
+}
+
+.qa-coin > .qa-bill__count {
+  inset-block-start: 0.35rem;
+  inset-inline-start: calc(50% + 2.1rem);
+}
+
+.qa-coin__worth {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Own notes */
+
+.qa-wallet__own {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0 clamp(1rem, 3vw, 2rem);
+}
+
+.qa-wallet__own > div {
+  display: grid;
+  gap: 0.1rem;
+  padding-block: var(--qa-space-3);
+  border-block-start: 1px solid var(--qa-hairline);
+}
+
+.qa-wallet__own dt {
+  color: var(--color-muted);
+}
+
+.qa-wallet__own dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-variant-numeric: lining-nums;
+}
+
+.qa-wallet__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qa-space-3);
+  align-items: center;
+}
+
+@media (forced-colors: active) {
+  .qa-bill__paper,
+  .qa-coin__face,
+  .qa-bill__count,
+  .qa-wallet__handful {
+    border: 1px solid;
+  }
+}
+
+.qa-wallet__stamp {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: a4 portrait;
+    margin: 12mm;
+  }
+
+  :root:has(.qa-wallet),
+  body:has(.qa-wallet),
+  .qa-shell:has(.qa-wallet) {
+    background: #fff;
+  }
+
+  body:has(.qa-wallet) .qa-shell__header,
+  .qa-wallet :is(form, details, .qa-wallet__actions, .qa-foundation-lede) {
+    display: none;
+  }
+
+  .qa-shell__main:has(.qa-wallet) {
+    padding: 0;
+  }
+
+  /* Blocks instead of a grid: a browser can break a page only between blocks. */
+  .qa-shell .qa-wallet {
+    display: block;
+  }
+
+  .qa-wallet > section {
+    margin-block-start: 6mm;
+  }
+
+  .qa-shell .qa-wallet__notes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4mm 6mm;
+  }
+
+  .qa-shell .qa-wallet__coins {
+    grid-template-columns: repeat(8, 1fr);
+    gap: 3mm;
+  }
+
+  .qa-bill,
+  .qa-coin,
+  .qa-wallet__own > div {
+    break-inside: avoid;
+  }
+
+  .qa-wallet__stamp {
+    display: block;
+    margin-block-start: 6mm;
+    font-size: var(--text-caption);
+  }
+
+  .qa-bill__paper,
+  .qa-coin__face,
+  .qa-wallet__handful {
+    print-color-adjust: exact;
+    box-shadow: none;
+  }
+}

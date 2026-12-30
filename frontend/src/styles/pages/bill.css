@@ -1,0 +1,362 @@
+/* Loaded only by the restaurant bill, so no other page pays for it. */
+
+.qa-bill-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-inline-size: 72rem;
+  gap: clamp(1.5rem, 3.5vw, 2.5rem) clamp(2rem, 5vw, 4.5rem);
+  margin-inline: auto;
+}
+
+.qa-shell__main:has(> .qa-bill-page) {
+  padding-block-start: clamp(1.25rem, 3vw, 2.5rem);
+}
+
+.qa-bill-page > * {
+  min-inline-size: 0;
+}
+
+.qa-shell :where(.qa-bill-page) :is(h1, h2, p, dl, ul) {
+  margin: 0;
+}
+
+.qa-shell .qa-bill-page__intro > h1 {
+  max-inline-size: none;
+  font-size: var(--text-title);
+}
+
+.qa-shell .qa-bill-page__intro > p {
+  max-inline-size: 46rem;
+  margin-block-start: var(--qa-space-4);
+}
+
+.qa-bill-page__form,
+.qa-bill-page__view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--qa-space-5);
+  align-content: start;
+}
+
+@media (width >= 56rem) {
+  .qa-bill-page {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .qa-bill-page__intro {
+    grid-column: 1 / -1;
+  }
+}
+
+.qa-bill-page__places {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: var(--qa-space-4);
+}
+
+/* The sum is the one thing a person types here, so it is written like a sum on a bill. */
+.qa-bill-page__sum {
+  display: grid;
+  gap: var(--qa-space-1);
+  border-block-end: 2px solid var(--color-brand);
+}
+
+.qa-bill-page__sum:focus-within {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 4px;
+}
+
+.qa-bill-page__amount {
+  display: flex;
+  gap: var(--qa-space-3);
+  align-items: baseline;
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 9vw, 3.25rem);
+  line-height: 1.2;
+}
+
+.qa-shell .qa-bill-page__amount > input {
+  flex: 1;
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--color-ink);
+  font: inherit;
+  font-variant-numeric: lining-nums;
+  outline: 0;
+}
+
+.qa-bill-page__amount > span {
+  color: var(--color-muted);
+  font-family: var(--font-sans);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+/* With scripts the answer follows every change; Enter still works through the hidden button. */
+@media (scripting: enabled) {
+  .qa-bill-page__form > .qa-primary-button {
+    display: none;
+  }
+}
+
+/* Tips: one row of plain choices, what is usual there carries its word. */
+
+.qa-tips {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.qa-tips > legend {
+  margin-block-end: var(--qa-space-3);
+  font-weight: 600;
+}
+
+.qa-tips__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qa-space-2);
+}
+
+.qa-tip {
+  position: relative;
+  display: grid;
+  cursor: pointer;
+}
+
+.qa-tip > input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.qa-tip > span {
+  display: grid;
+  min-block-size: 3.25rem;
+  /* A share of the screen at most, so enlarged text keeps the room for itself. */
+  padding: 0.35rem min(0.9rem, 4vw);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  place-content: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: center;
+}
+
+.qa-tip small {
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  font-weight: 500;
+}
+
+.qa-tip:hover > span {
+  border-color: var(--color-brand);
+}
+
+.qa-tip > input:checked + span {
+  border-color: light-dark(var(--qa-plate), #93cdb8);
+  background: var(--qa-plate);
+  color: #f6f1e4;
+}
+
+.qa-tip > input:checked + span > small {
+  color: #e3cd9c;
+}
+
+.qa-tip > input:focus-visible + span {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* The answer: a slip of paper with a torn edge below. */
+
+.qa-check {
+  --check-paper: light-dark(#fffdf8, #1d211f);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--qa-space-5);
+  padding: min(clamp(1.25rem, 4vw, 2.25rem), 6vw);
+  padding-block-end: clamp(2rem, 5vw, 3rem);
+  background: var(--check-paper);
+  filter: drop-shadow(0 0.8rem 1.4rem rgb(23 27 25 / 0.16));
+  mask:
+    conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg) bottom /
+    1rem 51% repeat-x,
+    linear-gradient(#000 0 0) top / 100% 50% no-repeat;
+}
+
+.qa-shell .qa-check > h2 {
+  display: grid;
+  gap: var(--qa-space-1);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.qa-check > h2 > span {
+  color: var(--color-muted);
+}
+
+.qa-check > h2 > strong {
+  font-family: var(--font-display);
+  font-size: min(clamp(2.5rem, 7vw, 4rem), 13vw);
+  font-variant-numeric: lining-nums;
+  font-weight: 480;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.qa-check > h2 > small {
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.qa-check > dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--qa-space-4);
+  justify-content: space-between;
+  padding-block: var(--qa-space-3);
+  border-block-start: 1px dashed var(--color-border-control);
+}
+
+.qa-check dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.qa-check__total {
+  font-weight: 700;
+}
+
+.qa-check__total small {
+  display: block;
+  color: var(--color-muted);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.qa-shell .qa-check > p {
+  color: var(--color-muted);
+  font-size: var(--text-body-sm);
+}
+
+.qa-check__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qa-space-3) var(--qa-space-5);
+  align-items: center;
+}
+
+.qa-check__actions > a {
+  min-block-size: 2.75rem;
+  align-content: center;
+}
+
+.qa-shell .qa-check__button {
+  padding-inline: min(1.25rem, 5vw);
+  border-radius: var(--radius-md);
+  background: var(--color-brand);
+  color: light-dark(#fff, #10201b);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.qa-shell .qa-custom > h2 {
+  margin-block-end: var(--qa-space-3);
+  font-size: var(--text-heading-3);
+}
+
+.qa-shell .qa-custom__source {
+  margin-block-start: var(--qa-space-2);
+  color: var(--color-muted);
+  font-size: var(--text-body-sm);
+}
+
+/* The large screen for the person who brought the bill. */
+
+.qa-shell:has(.qa-show) > :not(main) {
+  display: none;
+}
+
+.qa-shell .qa-shell__main:has(> .qa-show) {
+  max-inline-size: none;
+  padding: 0;
+}
+
+.qa-show {
+  display: grid;
+  min-block-size: 100dvb;
+  padding: clamp(1.25rem, 5vw, 4rem);
+  background: var(--qa-plate);
+  color: #f6f1e4;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(1rem, 4vh, 2.5rem);
+  text-align: center;
+}
+
+.qa-shell .qa-show > :is(h1, p) {
+  margin: 0;
+}
+
+.qa-shell .qa-show > h1 {
+  display: grid;
+  max-inline-size: none;
+  gap: 0.5rem;
+  color: inherit;
+  font-size: inherit;
+}
+
+.qa-show > h1 > span {
+  color: #e3cd9c;
+  font-family: var(--font-sans);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.qa-show > h1 > strong {
+  font-family: var(--font-display);
+  font-size: min(15vw, 34vh, 12rem);
+  font-variant-numeric: lining-nums;
+  font-weight: 480;
+  line-height: 1;
+}
+
+.qa-show > p {
+  font-size: clamp(1.25rem, 4vw, 2rem);
+}
+
+.qa-shell .qa-show__split {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 7vw, 3.5rem);
+  font-variant-numeric: lining-nums;
+}
+
+.qa-shell .qa-show > a {
+  min-block-size: 2.75rem;
+  align-content: center;
+  color: inherit;
+  text-decoration: underline;
+}
+
+@media (forced-colors: active) {
+  .qa-check {
+    border: 1px solid;
+    mask: none;
+  }
+
+  .qa-tip > input:checked + span {
+    border-width: 3px;
+  }
+}

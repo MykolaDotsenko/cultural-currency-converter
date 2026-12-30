@@ -788,7 +788,7 @@ def converter_view(
             )
     context["returning_trip_home"] = returning_trip_home
     # No provider calls are added on the initial home. Keep converter results primary.
-    context["money_studio_visible"] = (
+    context["home_doors_visible"] = (
         not historical
         and request.method == "GET"
         and not convert_requested

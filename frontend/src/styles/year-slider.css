@@ -87,7 +87,7 @@
   display: grid;
   place-content: center;
   min-inline-size: 2.75rem;
-  block-size: 2.75rem;
+  min-block-size: 2.75rem;
   border: 1px solid rgb(243 236 220 / 0.35);
   border-radius: 1.375rem;
   background: none;

@@ -5,6 +5,8 @@ The data is written in English. Its translations live in the catalogue ``locale/
 that read the data always read the same words.
 """
 
+from decimal import Decimal
+
 from django.utils.html import format_html
 from django.utils.translation import gettext
 
@@ -18,6 +20,23 @@ def local_text(text: str) -> str:
     if not text.strip() or page_language() == "en":
         return text
     return gettext(text)
+
+
+def money_words(template: str, amount: Decimal, shown: str) -> str:
+    """A sum with the name of its money: "{} marks" and the number as the page writes it.
+
+    A translation may hold four forms split by "|": for 1, for 2 to 4, for the rest, for fractions.
+    """
+
+    forms = local_text(template).split("|")
+    if len(forms) == 1:
+        return forms[0].format(shown)
+    if amount != amount.to_integral_value():
+        return forms[3].format(shown)
+    last, last_two = abs(int(amount)) % 10, abs(int(amount)) % 100
+    if last == 1 and last_two != 11:
+        return forms[0].format(shown)
+    return forms[1 if 2 <= last <= 4 and not 12 <= last_two <= 14 else 2].format(shown)
 
 
 def marked_text(text: str) -> str:

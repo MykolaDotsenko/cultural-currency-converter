@@ -10,6 +10,7 @@ from apps.exchange.services import (
     quote_conversion,
 )
 from apps.exchange.web.ask import ask_view
+from apps.exchange.web.bill import bill_to_show_view, bill_view
 from apps.exchange.web.budget import budget_interpretation_view
 from apps.exchange.web.comparison import destination_comparison_view
 from apps.exchange.web.contextual_explanation import (
@@ -59,6 +60,7 @@ from apps.exchange.web.usual_day import (
     usual_day_picture_view,
     usual_day_view,
 )
+from apps.exchange.web.wallet import wallet_picture_view, wallet_view
 from apps.exchange.web.working_time import working_time_view
 from apps.travel.history import record_recent_conversion
 from apps.travel.queries import is_user_favourite
@@ -184,6 +186,22 @@ def save_usual_day(request: HttpRequest) -> HttpResponse:
 
 def how_it_works(request: HttpRequest) -> HttpResponse:
     return how_it_works_view(request, latest_gateway_factory=build_latest_quote_gateway)
+
+
+def bill(request: HttpRequest) -> HttpResponse:
+    return bill_view(request, latest_gateway_factory=build_latest_quote_gateway)
+
+
+def bill_to_show(request: HttpRequest) -> HttpResponse:
+    return bill_to_show_view(request, latest_gateway_factory=build_latest_quote_gateway)
+
+
+def wallet(request: HttpRequest) -> HttpResponse:
+    return wallet_view(request, latest_gateway_factory=build_latest_quote_gateway)
+
+
+def wallet_picture(request: HttpRequest) -> HttpResponse:
+    return wallet_picture_view(request, latest_gateway_factory=build_latest_quote_gateway)
 
 
 def money_feel(request: HttpRequest) -> HttpResponse:

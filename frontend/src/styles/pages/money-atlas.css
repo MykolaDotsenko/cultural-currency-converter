@@ -1,0 +1,344 @@
+/* Loaded only by the money atlas, so no other page pays for it. */
+
+.qa-atlas-page {
+  display: grid;
+  max-inline-size: 72rem;
+  gap: clamp(1.25rem, 3vw, 2.25rem);
+  margin-inline: auto;
+}
+
+.qa-shell__main:has(> .qa-atlas-page) {
+  padding-block-start: clamp(1.25rem, 3vw, 2.5rem);
+}
+
+.qa-atlas-page > * {
+  min-inline-size: 0;
+}
+
+.qa-shell :where(.qa-atlas-page) :is(h1, h2, p, ol, ul) {
+  margin: 0;
+}
+
+.qa-shell .qa-atlas-page__intro > h1 {
+  font-size: var(--text-title);
+}
+
+.qa-shell .qa-atlas-page__intro > p {
+  max-inline-size: 46rem;
+  margin-block-start: var(--qa-space-4);
+}
+
+/* One dark sheet in both themes, like the other instruments of time. */
+
+.qa-atlas {
+  --panel-ink: #f3ecdc;
+  --panel-soft: #b9c7bd;
+  --panel-gold: #e6c684;
+  --sea: #0f2c26;
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--sea);
+  color: var(--panel-ink);
+}
+
+.qa-atlas > * {
+  min-inline-size: 0;
+}
+
+.qa-atlas__head {
+  display: grid;
+  gap: var(--qa-space-4);
+  align-items: end;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+.qa-shell .qa-atlas__head > h2 {
+  max-inline-size: 40rem;
+  color: inherit;
+  font-size: min(clamp(1.5rem, 4vw, 2.25rem), 7.5vw);
+  line-height: 1.12;
+}
+
+.qa-atlas__head .qa-field__label {
+  color: var(--panel-soft);
+}
+
+.qa-shell .qa-atlas__head .qa-native-select {
+  border-color: rgb(243 236 220 / 0.4);
+  background-color: #17392f;
+  color: var(--panel-ink);
+}
+
+@media (width >= 48rem) {
+  .qa-atlas__head {
+    grid-template-columns: minmax(0, 1fr) 15rem;
+  }
+
+  .qa-atlas__head > h2 {
+    order: -1;
+  }
+}
+
+.qa-atlas__plate {
+  position: relative;
+  display: grid;
+  gap: 2px;
+}
+
+.qa-atlas__sheet {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  overflow: hidden;
+}
+
+.qa-atlas__sheet--europe {
+  border-block-start: 1px solid rgb(243 236 220 / 0.22);
+}
+
+@media (width >= 64rem) {
+  .qa-atlas__plate {
+    grid-template-columns: minmax(0, 2.15fr) minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .qa-atlas__sheet--europe {
+    border-block-start: 0;
+    border-inline-start: 1px solid rgb(243 236 220 / 0.22);
+  }
+}
+
+.qa-atlas__grid {
+  fill: none;
+  stroke: rgb(243 236 220 / 0.13);
+  stroke-width: 2.8;
+}
+
+.qa-atlas__water {
+  fill: none;
+  stroke: var(--sea);
+  stroke-linejoin: round;
+  stroke-width: calc(var(--ring) * 1px);
+}
+
+.qa-atlas__water--6 {
+  --ring: 84;
+}
+.qa-atlas__water--5 {
+  --ring: 76;
+}
+.qa-atlas__water--4 {
+  --ring: 53.6;
+}
+.qa-atlas__water--3 {
+  --ring: 45.6;
+}
+.qa-atlas__water--2 {
+  --ring: 26.4;
+}
+.qa-atlas__water--1 {
+  --ring: 19.2;
+}
+
+.qa-atlas__water--6 {
+  stroke: #1c4238;
+}
+.qa-atlas__water--4 {
+  stroke: #28564a;
+}
+.qa-atlas__water--2 {
+  stroke: #3a7061;
+}
+
+.qa-atlas__other {
+  fill: #21493f;
+  stroke: #3f6d60;
+  stroke-width: 2.4;
+}
+
+.qa-atlas__place {
+  stroke: #0b231e;
+  stroke-width: 3.6;
+  transition: opacity 160ms ease;
+}
+
+.qa-atlas__place--chosen {
+  stroke: #fff;
+  stroke-width: 10.4;
+  paint-order: stroke;
+}
+
+/* The tones: gold where money went further, blue where it went less far. */
+
+.qa-atlas-tone > rect {
+  fill: var(--tone);
+}
+
+.qa-atlas-tone > line {
+  stroke: var(--line);
+  stroke-width: 2.8;
+}
+
+.qa-atlas-tone[data-tone="3"] {
+  --tone: #ffd873;
+  --line: #a8741a;
+}
+.qa-atlas-tone[data-tone="2"] {
+  --tone: #dfb966;
+  --line: #8f6a26;
+}
+.qa-atlas-tone[data-tone="1"] {
+  --tone: #bda678;
+  --line: #84713f;
+}
+.qa-atlas-tone[data-tone="0"] {
+  --tone: #9a9f94;
+  --line: #7c8278;
+}
+.qa-atlas-tone[data-tone="-1"] {
+  --tone: #7b8fb0;
+  --line: #5b7191;
+}
+.qa-atlas-tone[data-tone="-2"] {
+  --tone: #6fa3ea;
+  --line: #365a96;
+}
+.qa-atlas-tone[data-tone="-3"] {
+  --tone: #93c8ff;
+  --line: #1d4796;
+}
+.qa-atlas-tone[data-tone="home"] {
+  --tone: #fffaf0;
+  --line: #fffaf0;
+}
+.qa-atlas-tone[data-tone="none"] {
+  --tone: #21493f;
+  --line: #3f6d60;
+}
+
+.qa-shell .qa-atlas__word {
+  position: absolute;
+  inset-block-end: 0.75rem;
+  inset-inline-start: 50%;
+  padding: 0.4rem 1rem;
+  border-radius: var(--radius-pill);
+  background: var(--panel-ink);
+  color: #12261f;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+.qa-atlas .qa-rates-slider {
+  margin: 0;
+  padding: var(--qa-space-3) clamp(1rem, 3vw, 2rem);
+}
+
+.qa-atlas .qa-rates-slider output {
+  min-inline-size: 5rem;
+  font-size: 2rem;
+  text-align: center;
+}
+
+.qa-atlas .qa-rates-slider button {
+  padding-inline: 1.1rem;
+  font-size: 1rem;
+}
+
+@media (scripting: enabled) {
+  .qa-atlas__send {
+    display: none !important;
+  }
+}
+
+.qa-atlas__key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qa-space-2) var(--qa-space-5);
+  padding: var(--qa-space-3) clamp(1rem, 3vw, 2rem) clamp(1rem, 3vw, 2rem);
+  color: var(--panel-soft);
+  font-size: var(--text-body-sm);
+  list-style: none;
+}
+
+.qa-atlas__key > li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.qa-atlas__key svg {
+  inline-size: 1.75rem;
+  block-size: 1rem;
+}
+
+/* The same answer in words. */
+
+.qa-atlas-view {
+  display: grid;
+  gap: var(--qa-space-6);
+}
+
+.qa-atlas-lists {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: var(--qa-space-6) clamp(2rem, 5vw, 4rem);
+}
+
+.qa-shell .qa-atlas-lists h2 {
+  margin-block-end: var(--qa-space-3);
+  font-size: var(--text-heading-3);
+}
+
+.qa-atlas-lists ol {
+  padding: 0;
+  list-style: none;
+}
+
+.qa-atlas-lists li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--qa-space-4);
+  align-items: baseline;
+  padding-block: var(--qa-space-3);
+  border-block-start: 1px solid var(--qa-hairline);
+}
+
+.qa-atlas-lists li > a {
+  font-weight: 650;
+}
+
+.qa-atlas-lists li > strong {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 480;
+}
+
+.qa-atlas-lists li > span {
+  grid-column: 1 / -1;
+  color: var(--color-muted);
+}
+
+.qa-shell .qa-atlas-view__quiet {
+  color: var(--color-muted);
+}
+
+@media (forced-colors: active) {
+  .qa-atlas {
+    border: 1px solid;
+    forced-color-adjust: none;
+  }
+}
+
+.qa-atlas-lists summary {
+  min-block-size: 2.75rem;
+  align-content: center;
+  border-block-start: 1px solid var(--qa-hairline);
+  color: var(--color-brand);
+  font-weight: 600;
+  cursor: pointer;
+}

@@ -1,0 +1,15 @@
+{# Seven engraved tones: the colour says which way, the closeness of the lines says how much. #}
+<svg class="qa-plate-lines"
+     width="0"
+     height="0"
+     aria-hidden="true"
+     focusable="false">
+  <defs>
+  {% for name, gap in tones %}
+    <pattern id="atlas-tone-{{ name }}" class="qa-atlas-tone" data-tone="{{ name }}" width="{{ gap }}" height="{{ gap }}" patternUnits="userSpaceOnUse" patternTransform="rotate({% if name|slice:":1" == "-" %}45{% else %}-45{% endif %})">
+    <rect width="{{ gap }}" height="{{ gap }}" />
+    <line x2="{{ gap }}" y1="2" y2="2" />
+    </pattern>
+  {% endfor %}
+  </defs>
+</svg>

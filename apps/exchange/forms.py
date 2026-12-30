@@ -90,6 +90,8 @@ def parse_amount_text(value: str, *, minor_units: int) -> Decimal:
         raise forms.ValidationError(
             _("This amount is ambiguous. Enter it without thousands separators.")
         )
+    if significant_fraction and minor_units == 0:
+        raise forms.ValidationError(_("This money has no cents. Enter a whole sum."))
     if len(significant_fraction) > minor_units:
         raise forms.ValidationError(
             ngettext(
@@ -1523,10 +1525,10 @@ class CityPairForm(forms.Form):
 
 
 def _count_field(item: DayItem) -> forms.IntegerField:
-    return _stepper_field(item.question, low=0, high=MAX_COUNT, required=False)
+    return stepper_field(item.question, low=0, high=MAX_COUNT, required=False)
 
 
-def _stepper_field(label: str, *, low: int, high: int, required: bool) -> forms.IntegerField:
+def stepper_field(label: str, *, low: int, high: int, required: bool) -> forms.IntegerField:
     return forms.IntegerField(
         label=label,
         required=required,
@@ -1615,8 +1617,8 @@ class EnoughForm(forms.Form):
             self.fields[name].widget.attrs.update(
                 {"class": "qa-text-input", "inputmode": "decimal", "autocomplete": "off"}
             )
-        self.fields["days"] = _stepper_field(_("Days"), low=1, high=MAX_DAYS, required=True)
-        self.fields["people"] = _stepper_field(_("People"), low=1, high=MAX_PEOPLE, required=True)
+        self.fields["days"] = stepper_field(_("Days"), low=1, high=MAX_DAYS, required=True)
+        self.fields["people"] = stepper_field(_("People"), low=1, high=MAX_PEOPLE, required=True)
         for item in DAY_ITEMS:
             self.fields[item.key] = _count_field(item)
 
