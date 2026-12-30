@@ -139,7 +139,8 @@
 .qa-tip > span {
   display: grid;
   min-block-size: 3.25rem;
-  padding: 0.35rem 0.9rem;
+  /* A share of the screen at most, so enlarged text keeps the room for itself. */
+  padding: 0.35rem min(0.9rem, 4vw);
   border: 1px solid var(--color-border-control);
   border-radius: var(--radius-md);
   place-content: center;
@@ -180,7 +181,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--qa-space-5);
-  padding: clamp(1.25rem, 4vw, 2.25rem);
+  padding: min(clamp(1.25rem, 4vw, 2.25rem), 6vw);
   padding-block-end: clamp(2rem, 5vw, 3rem);
   background: var(--check-paper);
   filter: drop-shadow(0 0.8rem 1.4rem rgb(23 27 25 / 0.16));
@@ -262,7 +263,7 @@
 }
 
 .qa-shell .qa-check__button {
-  padding-inline: 1.25rem;
+  padding-inline: min(1.25rem, 5vw);
   border-radius: var(--radius-md);
   background: var(--color-brand);
   color: light-dark(#fff, #10201b);

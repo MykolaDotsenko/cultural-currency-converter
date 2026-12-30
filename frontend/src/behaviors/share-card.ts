@@ -16,6 +16,8 @@ const SHAREABLE_PATHS = new Map([
   ["/enough/", "there"],
   ["/price-check/", "there"],
   ["/rates/", "from"],
+  ["/wallet/", "there"],
+  ["/atlas/", "year"],
   ["/where/further/", "home"],
   ["/where/more/", "home"],
   ["/where/working-time/", "home"],

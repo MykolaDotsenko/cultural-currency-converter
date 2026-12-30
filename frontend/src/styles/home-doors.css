@@ -88,16 +88,22 @@
 }
 
 @media (min-width: 60rem) {
-  /* The words lie over the empty Pacific. */
+  /* The words lie over the empty Pacific. Both share one cell, so long words make the door taller. */
+  .qa-onward__atlas > * {
+    grid-area: 1 / 1;
+  }
+
   .qa-onward__atlas img {
+    align-self: center;
     margin-inline-start: 22%;
     inline-size: 82%;
   }
 
   .qa-onward__copy {
-    position: absolute;
-    inset: auto auto 0 0;
-    padding: 3rem;
+    position: relative;
+    align-self: end;
+    justify-self: start;
+    padding: 2.5rem 3rem 3rem;
   }
 
   .qa-onward__copy strong {

@@ -53,7 +53,7 @@
 
 .qa-wallet__form > .qa-primary-button {
   /* In line with the fields, below the height of their labels. */
-  margin-block-start: 1.75rem;
+  margin-block-start: 1.55rem;
 }
 
 /* The answer to "what do I take out". */
@@ -384,27 +384,61 @@
   }
 }
 
+.qa-wallet__stamp {
+  display: none;
+}
+
 @media print {
-  .qa-wallet {
-    gap: 1rem;
+  @page {
+    size: a4 portrait;
+    margin: 12mm;
   }
 
+  :root:has(.qa-wallet),
+  body:has(.qa-wallet),
+  .qa-shell:has(.qa-wallet) {
+    background: #fff;
+  }
+
+  body:has(.qa-wallet) .qa-shell__header,
   .qa-wallet :is(form, details, .qa-wallet__actions, .qa-foundation-lede) {
     display: none;
   }
 
-  .qa-wallet__notes {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.75rem;
+  .qa-shell__main:has(.qa-wallet) {
+    padding: 0;
   }
 
-  .qa-wallet__coins {
+  /* Blocks instead of a grid: a browser can break a page only between blocks. */
+  .qa-shell .qa-wallet {
+    display: block;
+  }
+
+  .qa-wallet > section {
+    margin-block-start: 6mm;
+  }
+
+  .qa-shell .qa-wallet__notes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4mm 6mm;
+  }
+
+  .qa-shell .qa-wallet__coins {
     grid-template-columns: repeat(8, 1fr);
+    gap: 3mm;
   }
 
   .qa-bill,
-  .qa-coin {
+  .qa-coin,
+  .qa-wallet__own > div {
     break-inside: avoid;
+  }
+
+  .qa-wallet__stamp {
+    display: block;
+    margin-block-start: 6mm;
+    font-size: var(--text-caption);
   }
 
   .qa-bill__paper,

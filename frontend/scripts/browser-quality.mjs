@@ -274,6 +274,20 @@ async function waitForSettledPage(page) {
   );
 }
 
+/** A page that offers its link can copy it, and the words on the atlas door stay inside the door. */
+async function assertPageBlocks(page, label) {
+  const share = page.locator("[data-share-card] [data-copy-share-link]");
+  for (let index = 0; index < (await share.count()); index += 1) {
+    await share.nth(index).waitFor({ state: "visible", timeout: 10_000 });
+  }
+  const cut = await page.evaluate(() => {
+    const door = document.querySelector(".qa-onward__atlas")?.getBoundingClientRect();
+    const words = document.querySelector(".qa-onward__copy strong")?.getBoundingClientRect();
+    return Boolean(door && words && (words.top < door.top || words.right > door.right));
+  });
+  assert(!cut, `${label}: the title of the atlas door is cut off`);
+}
+
 async function assertNoHorizontalOverflow(page, label) {
   const dimensions = await page.evaluate(() => {
     const clientWidth = document.documentElement.clientWidth;
@@ -6527,6 +6541,7 @@ try {
         );
       }
       await assertNoHorizontalOverflow(page, `${surface.name}/${viewport.name}`);
+      await assertPageBlocks(page, `${surface.name}/${viewport.name}`);
       await assertKeyboardFocus(page, surface.name);
 
       if (viewport.name === "wide-1440" || viewport.name === "mobile-390") {

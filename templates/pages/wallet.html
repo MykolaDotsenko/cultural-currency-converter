@@ -159,6 +159,15 @@
             </dl>
           </section>
         {% endif %}
+        {% if wallet.rate_date %}
+          {# Only on paper, where the panel below cannot be opened. #}
+          <p class="qa-wallet__stamp">
+            {% blocktranslate trimmed with day=wallet.rate_date source=wallet.rate_source %}
+              Reference rate of {{ day }}, {{ source }}. Your bank may use another.
+            {% endblocktranslate %}
+            Cultural Currency Converter
+          </p>
+        {% endif %}
         <div class="qa-wallet__actions">
           <button class="qa-secondary-button"
                   type="button"
@@ -180,7 +189,7 @@
           <ul>
             {% for source in wallet.sources %}
               <li>
-                <a href="{{ source.url }}">{{ source.name }}</a>
+                <a href="{{ source.url }}">{{ source.name|local_text }}</a>
               </li>
             {% endfor %}
           </ul>

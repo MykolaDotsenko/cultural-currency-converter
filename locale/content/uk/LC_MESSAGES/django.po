@@ -7647,3 +7647,69 @@ msgstr "Уряд Великої Британії радить утриматис
 
 msgid "While martial law lasts, public holidays in Ukraine are ordinary working days. Some shops and offices may still choose to close."
 msgstr "Поки діє воєнний стан, державні свята в Україні є звичайними робочими днями. Деякі магазини й установи все ж можуть зачинитися."
+
+msgid "Central Bank of the UAE"
+msgstr "Центральний банк ОАЕ"
+
+msgid "Reserve Bank of Australia"
+msgstr "Резервний банк Австралії"
+
+msgid "Banco Central do Brasil"
+msgstr "Центральний банк Бразилії"
+
+msgid "Bank of Canada"
+msgstr "Банк Канади"
+
+msgid "Royal Canadian Mint"
+msgstr "Королівський монетний двір Канади"
+
+msgid "Swiss National Bank"
+msgstr "Швейцарський національний банк"
+
+msgid "Swissmint"
+msgstr "Швейцарський монетний двір"
+
+msgid "People’s Bank of China"
+msgstr "Народний банк Китаю"
+
+msgid "The €500 note is no longer printed, but it still counts as money."
+msgstr "Купюру 500 євро більше не друкують, але вона досі дійсна."
+
+msgid "The Royal Mint"
+msgstr "Королівський монетний двір Великої Британії"
+
+msgid "Cabinet Secretariat of Indonesia"
+msgstr "Секретаріат кабінету міністрів Індонезії"
+
+msgid "Older ₹2 and ₹5 notes are no longer printed, but you may still get one."
+msgstr "Старі купюри 2 і 5 рупій більше не друкують, але вони ще трапляються."
+
+msgid "Bank of Japan"
+msgstr "Банк Японії"
+
+msgid "Study with New Zealand"
+msgstr "Навчання в Новій Зеландії"
+
+msgid "Statistics Poland"
+msgstr "Статистичне управління Польщі"
+
+msgid "The S$1,000 note is no longer issued, but it still counts as money."
+msgstr "Купюру 1000 сингапурських доларів більше не випускають, але вона досі дійсна."
+
+msgid "Monetary Authority of Singapore"
+msgstr "Валютне управління Сінгапуру"
+
+msgid "Government of Thailand"
+msgstr "Уряд Таїланду"
+
+msgid "Central Bank of Türkiye"
+msgstr "Центральний банк Туреччини"
+
+msgid "Turkish State Mint"
+msgstr "Монетний двір Туреччини"
+
+msgid "United States Mint"
+msgstr "Монетний двір США"
+
+msgid "South African Reserve Bank"
+msgstr "Резервний банк ПАР"
