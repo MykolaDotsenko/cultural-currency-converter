@@ -13,8 +13,8 @@
 
 .qa-shell .qa-price-list__place {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 650;
+  font-size: var(--text-body);
+  font-weight: 600;
 }
 
 .qa-price-list__rows {
@@ -42,7 +42,7 @@
   margin: 0 0 0 auto;
   font-family: var(--font-display);
   font-optical-sizing: none;
-  font-size: 1.25rem;
+  font-size: var(--text-heading-3);
   font-variant-numeric: tabular-nums;
 }
 
@@ -55,7 +55,7 @@
 .qa-price-list__row abbr {
   color: var(--color-muted);
   font-family: var(--font-sans);
-  font-size: var(--text-meta);
+  font-size: var(--text-body-sm);
   text-decoration: none;
 }
 

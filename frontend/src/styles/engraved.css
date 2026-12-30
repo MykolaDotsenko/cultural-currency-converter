@@ -27,18 +27,18 @@ h2,
 }
 
 .qa-shell h1 {
-  font-weight: 430;
+  font-weight: 460;
   letter-spacing: -0.022em;
   line-height: 1.02;
 }
 
 .qa-shell h2 {
-  font-weight: 450;
+  font-weight: 460;
 }
 
 .qa-brand {
-  font-size: 1.25rem;
-  font-weight: 500;
+  font-size: var(--text-heading-3);
+  font-weight: 460;
   letter-spacing: -0.01em;
 }
 
@@ -52,7 +52,7 @@ h2,
 /* Small headings that only name a block of controls stay with the controls. */
 .qa-shell :is(.qa-result__title, h2.qa-foundation-kicker) {
   font-family: var(--font-sans);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .qa-shell .qa-place-value__count {
@@ -259,7 +259,7 @@ h2,
   overflow: hidden;
   overflow-wrap: break-word;
   padding: clamp(1.25rem, 4cqi, 2.5rem);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: var(--qa-note, #143028);
   color: var(--qa-note-ink);
 }
@@ -306,13 +306,13 @@ h2,
 }
 
 .qa-note-plate .qa-bilateral-result__place {
-  font-size: 1.25rem;
-  font-weight: 480;
+  font-size: var(--text-heading-3);
+  font-weight: 460;
 }
 
 .qa-note-plate .qa-result__output {
   font-size: min(clamp(3.4rem, 15cqi, 8rem), 23cqi);
-  font-weight: 420;
+  font-weight: 460;
   letter-spacing: -0.025em;
   line-height: 1;
 }
@@ -355,7 +355,7 @@ h2,
     }
 
     & .qa-bilateral-result__place {
-      font-size: 1rem;
+      font-size: var(--text-body);
     }
 
     & :is(.qa-bilateral-result__role, .qa-result__title, .qa-status-badge--reference) {
@@ -462,5 +462,5 @@ h2,
 :is(.qa-ai-explanation-entry h3, .qa-historical-trend-entry h3, #money-culture-entry-title) {
   font-family: var(--font-display);
   font-optical-sizing: none;
-  font-weight: 480;
+  font-weight: 460;
 }

@@ -1016,6 +1016,25 @@ A map of the world asks to be read as "cheap here, expensive there". Our data ca
 
 **Revisit when:** we have comparable price levels for past years.
 
+## ADR-061 — One scale, kept by a check
+
+**Status:** active; extends ADR-058
+
+Pages were made one by one, and each brought a size or a weight of its own. A count of 19 pages found 25 sizes, 13 weights and 14 shadows on them. Nobody notices one of these, but together they make a product look assembled from parts. On Windows, where the sans is Segoe UI, 650 and 600 even came out as two different weights.
+
+**Decision:** seven sizes of text, three of figures, three weights, two corners and a round one, and two shadows. `npm run css:contracts` fails when a style sheet uses a value outside the scale.
+
+- Labels of fields are ordinary phrases of 14 px instead of small capitals of 12 px.
+- Headings grow further than before when a person enlarges the text.
+- Sums on a plate, chart text, and drawn things such as a coin stay free. The check names these exceptions.
+- The rate card keeps its order when a person goes from today to a past day, and its only filled button is the one that brings something new.
+
+**What this costs:** a new look for one page needs a token first.
+
+**Rejected:** a rule in the documents alone. ADR-058 was one, and the pages drifted.
+
+**Revisit when:** a page has a real need that no step serves.
+
 ## Adding/changing a decision
 
 Create or update an ADR when a change affects a durable project-wide choice.

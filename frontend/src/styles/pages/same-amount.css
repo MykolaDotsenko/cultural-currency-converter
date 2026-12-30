@@ -48,7 +48,7 @@
 
 .qa-same-amount__money .qa-text-input {
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: var(--text-figure);
 }
 
 .qa-same-amount__destination-fieldset {
@@ -90,8 +90,8 @@
 
 .qa-same-amount__places small {
   color: var(--color-muted);
-  font-size: var(--text-meta);
-  font-weight: 450;
+  font-size: var(--text-body-sm);
+  font-weight: 460;
 }
 
 /* On a phone the city alone keeps two or three choices on a line. */
@@ -152,7 +152,7 @@
 
 .qa-same-amount__region > summary > small {
   color: var(--color-muted);
-  font-weight: 450;
+  font-weight: 460;
 }
 
 .qa-same-amount__region > summary::after {

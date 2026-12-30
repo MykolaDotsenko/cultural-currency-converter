@@ -87,7 +87,7 @@
   min-inline-size: 5.5rem;
   color: var(--color-brand);
   font-size: var(--text-body-sm);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 /* With enlarged text the button goes under the field instead of over it. */
@@ -134,7 +134,7 @@
 
 .qa-account-section h2,
 .qa-account-danger h2 {
-  font-size: 1.25rem;
+  font-size: var(--text-heading-3);
 }
 
 .qa-account-section form,

@@ -62,8 +62,8 @@
 .qa-context__eyebrow {
   margin-block-end: var(--qa-space-3);
   color: var(--color-muted);
-  font-size: var(--text-meta);
-  font-weight: 700;
+  font-size: var(--text-body-sm);
+  font-weight: 600;
   letter-spacing: 0.08em;
   overflow-wrap: anywhere;
   hyphens: auto;
@@ -84,7 +84,7 @@
 .qa-context__accent {
   inline-size: 3rem;
   block-size: 0.25rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--qa-context-accent);
 }
 
@@ -127,7 +127,7 @@
 .qa-foundation-spec dt {
   color: var(--color-muted);
   font-size: var(--text-body-sm);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .qa-foundation-spec dd {
@@ -144,9 +144,9 @@
 
 .qa-type-sample__number {
   margin: 0;
-  font-size: clamp(2.25rem, 8vw, 4.75rem);
+  font-size: var(--text-answer);
   font-variant-numeric: tabular-nums;
-  font-weight: 680;
+  font-weight: 600;
   letter-spacing: var(--qa-track-display);
   line-height: 0.98;
 }
@@ -154,7 +154,7 @@
 .qa-type-sample__meta {
   margin: 0;
   color: var(--color-muted);
-  font-size: var(--text-meta);
+  font-size: var(--text-body-sm);
 }
 
 @media (min-width: 48rem) {
@@ -236,7 +236,7 @@
   min-width: 0;
   padding: var(--qa-space-6);
   border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-surface);
 }
 
@@ -255,7 +255,7 @@
   .qa-converter-stage,
   .qa-component-sample {
     padding: var(--qa-space-5);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-xl);
   }
 }
 

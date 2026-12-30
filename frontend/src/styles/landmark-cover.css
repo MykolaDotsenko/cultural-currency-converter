@@ -40,7 +40,7 @@
 }
 
 .qa-landmark-cover__name {
-  font-size: var(--text-meta);
+  font-size: var(--text-body-sm);
   font-weight: 600;
 }
 
@@ -69,7 +69,7 @@
 .qa-landmark-cover--side {
   block-size: clamp(9rem, 20vw, 15rem);
   margin-block-end: var(--qa-space-5);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
 }
 
 .qa-landmark-cover--hero {
@@ -91,7 +91,7 @@
   gap: 0 clamp(1.5rem, 4vw, 3.5rem);
   align-content: center;
   overflow: hidden;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   box-shadow: 0 0 0 1px var(--qa-hairline);
 }
 
@@ -136,7 +136,7 @@
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--qa-hairline);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   box-shadow: none;
 }
 
@@ -179,7 +179,7 @@
 
 .qa-returning-trip-home--cover .qa-saved-row h3 + p {
   color: var(--color-ink);
-  font-weight: 620;
+  font-weight: 600;
 }
 
 .qa-returning-trip-home--cover > .qa-saved-state__privacy {
@@ -242,7 +242,7 @@
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--qa-hairline);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   box-shadow: none;
 }
 
@@ -294,7 +294,7 @@
 }
 
 .qa-explore-country__head h4 a:focus-visible::after {
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   outline: 3px solid var(--color-focus);
   outline-offset: -4px;
 }
@@ -414,7 +414,7 @@
 .qa-foundation-intro.qa-country-atmosphere:not(.qa-place-hero) {
   padding: clamp(1.25rem, 3vw, 2.5rem);
   border: 1px solid var(--qa-hairline);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
 }
 
 .qa-foundation-intro.qa-country-atmosphere:not(.qa-place-hero) > .qa-context-freshness-note {
@@ -431,7 +431,7 @@
 
 .qa-place-hero .qa-foundation-lede {
   margin-block-start: 0;
-  font-size: 1rem;
+  font-size: var(--text-body);
 }
 
 .qa-place-hero > .qa-context-freshness-note {

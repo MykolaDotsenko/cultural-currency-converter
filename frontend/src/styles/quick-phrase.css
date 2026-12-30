@@ -11,7 +11,7 @@
   margin-block-start: var(--qa-space-2);
   padding: var(--qa-space-1) var(--qa-space-1) var(--qa-space-1) var(--qa-space-4);
   border: 1px solid var(--color-border-control);
-  border-radius: 1.75rem;
+  border-radius: var(--radius-pill);
   background: var(--color-surface);
 }
 
@@ -66,7 +66,7 @@
 @media (max-width: 24rem) {
   .qa-quick-phrase__row {
     flex-wrap: wrap;
-    border-radius: 1.75rem;
+    border-radius: var(--radius-pill);
   }
 
   .qa-quick-phrase__input {

@@ -39,7 +39,7 @@
 }
 
 .qa-account-entry .qa-account-panel__lede {
-  font-size: 1rem;
+  font-size: var(--text-body);
 }
 
 .qa-shell .qa-account-entry__benefits {

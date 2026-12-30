@@ -42,7 +42,7 @@
 
 .qa-where__fields .qa-text-input {
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: var(--text-figure);
   font-variant-numeric: lining-nums;
 }
 
@@ -61,7 +61,7 @@
   min-block-size: 2.75rem;
   padding: 0.6rem min(1.1rem, 5vw);
   border: 1px solid var(--color-border-control);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--color-ink);
   font: inherit;
@@ -130,8 +130,8 @@
 
 .qa-where__row h3 {
   font-family: var(--font-display);
-  font-size: 1.25rem;
-  font-weight: 500;
+  font-size: var(--text-heading-3);
+  font-weight: 460;
   line-height: 1.25;
 }
 
@@ -230,7 +230,7 @@
 }
 
 .qa-where__about h3 {
-  font-size: 1rem;
+  font-size: var(--text-body);
 }
 
 .qa-cash > h2 {
@@ -262,8 +262,8 @@
 
 .qa-cash__rows h3 {
   font-family: var(--font-display);
-  font-size: 1.25rem;
-  font-weight: 500;
+  font-size: var(--text-heading-3);
+  font-weight: 460;
 }
 
 @media (forced-colors: active) {
@@ -279,7 +279,7 @@
 
 /* A city name never breaks inside a word, even with the text doubled on a small phone. */
 .qa-shell .qa-where .qa-answer-hero__plate > h1 {
-  font-size: min(clamp(2.4rem, 7.4vw, 5rem), 15vw);
+  font-size: min(var(--text-answer), 9.8vw);
 }
 
 .qa-where__about summary {

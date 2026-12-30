@@ -60,7 +60,7 @@
 
 .qa-place-card dd strong {
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: var(--text-figure);
   font-variant-numeric: lining-nums;
   font-weight: 460;
 }

@@ -130,7 +130,7 @@
 
 .qa-shell .qa-keepsake__plate > .qa-keepsake__place {
   color: var(--qa-accent-metal);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .qa-shell .qa-keepsake__plate > h2 {
@@ -151,7 +151,7 @@
 
 .qa-keepsake__then {
   margin-block-start: var(--qa-space-3);
-  font-size: clamp(2.6rem, 7vw, 4.6rem);
+  font-size: var(--text-answer);
 }
 
 .qa-keepsake__story {
@@ -168,7 +168,7 @@
 
 .qa-keepsake__now strong {
   margin-block-start: var(--qa-space-2);
-  font-size: clamp(1.9rem, 4.6vw, 3rem);
+  font-size: var(--text-title);
 }
 
 .qa-shell .qa-keepsake__plate > :is(.qa-keepsake__fact, .qa-keepsake__source) {
@@ -176,7 +176,7 @@
 }
 
 .qa-shell .qa-keepsake__plate > .qa-keepsake__source {
-  font-size: var(--text-meta);
+  font-size: var(--text-body-sm);
 }
 
 /* The trip in another year */
@@ -205,7 +205,7 @@
   max-inline-size: none;
   margin: 0;
   font-size: var(--text-heading-3);
-  font-weight: 560;
+  font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.2;
 }
@@ -214,8 +214,8 @@
   display: block;
   margin-block-start: var(--qa-space-3);
   color: var(--qa-context-accent);
-  font-size: clamp(min(4.25rem, 24vw), 15vw, 8.5rem);
-  font-weight: 420;
+  font-size: var(--text-year);
+  font-weight: 460;
   letter-spacing: var(--qa-track-display);
   line-height: 0.95;
   white-space: nowrap;
@@ -231,7 +231,7 @@
   margin-block-start: var(--qa-space-2);
   overflow-wrap: anywhere;
   font-family: var(--font-display);
-  font-size: min(clamp(2.25rem, 7vw, 3.8rem), 14vw);
+  font-size: var(--text-title);
   font-weight: 460;
   letter-spacing: -0.03em;
   line-height: 1.1;
@@ -266,7 +266,7 @@
 
 .qa-year-trip__stop {
   padding-inline: 0.75rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--color-brand);
 }
 
@@ -295,8 +295,8 @@
 
 .qa-shell .qa-year-trip__steps h2 {
   font-family: var(--font-sans);
-  font-size: 1rem;
-  font-weight: 650;
+  font-size: var(--text-body);
+  font-weight: 600;
 }
 
 .qa-shell .qa-year-trip__steps .qa-year-trip__figure {
@@ -360,8 +360,8 @@
 .qa-life__year {
   color: var(--qa-context-accent);
   font-family: var(--font-display);
-  font-size: clamp(2rem, 6vw, 3.4rem);
-  font-weight: 420;
+  font-size: var(--text-title);
+  font-weight: 460;
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: -0.03em;
   line-height: 1;
@@ -388,7 +388,7 @@ a.qa-life__year {
   display: block;
   color: var(--color-muted);
   font-family: var(--font-sans);
-  font-size: 1rem;
+  font-size: var(--text-body);
 }
 
 .qa-life__line > .qa-life__change {
@@ -399,7 +399,7 @@ a.qa-life__year {
 }
 
 .qa-shell .qa-life__change h3 {
-  font-size: 1.25rem;
+  font-size: var(--text-heading-3);
 }
 
 .qa-life__picture {
@@ -446,8 +446,8 @@ a.qa-life__year {
 
 .qa-life-table strong {
   font-family: var(--font-display);
-  font-size: clamp(1.1rem, 3.4vw, 1.7rem);
-  font-weight: 500;
+  font-size: var(--text-heading-3);
+  font-weight: 460;
 }
 
 .qa-life-table span {
@@ -494,7 +494,7 @@ a.qa-life__year {
     align-self: start;
     padding-block-start: var(--qa-space-4);
     border-block-start: 2px solid var(--qa-accent-metal);
-    font-size: 1.75rem;
+    font-size: var(--text-figure);
   }
 
   .qa-landmark-cover:is(.qa-landmark-cover--keepsake, .qa-landmark-cover--year-trip) {

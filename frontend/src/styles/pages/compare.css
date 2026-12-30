@@ -63,10 +63,7 @@
   overflow-wrap: break-word;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  overflow: hidden;
-  gap: 2px;
-  border: 1px solid var(--qa-hairline);
-  border-radius: var(--radius-lg);
+  gap: 0 var(--qa-space-5);
 }
 
 .qa-destination-comparison__half {
@@ -78,7 +75,7 @@
 }
 
 .qa-destination-comparison__half > .qa-field {
-  padding: var(--qa-space-4) min(var(--qa-space-5), 5vw) var(--qa-space-5);
+  padding-block: var(--qa-space-3);
 }
 
 .qa-destination-comparison__more {
@@ -114,7 +111,7 @@
 .qa-destination-comparison__more small {
   color: var(--color-muted);
   font-size: var(--text-body-sm);
-  font-weight: 450;
+  font-weight: 400;
 }
 
 .qa-destination-comparison__more[open] small {
@@ -248,7 +245,7 @@
 .qa-shell .qa-compare-place .qa-compare-place__amount {
   margin-block: var(--qa-space-3);
   font-size: clamp(2rem, 11cqi, 3.9rem);
-  font-weight: 420;
+  font-weight: 460;
   overflow-wrap: anywhere;
 }
 
@@ -309,7 +306,7 @@
 }
 
 .qa-shell .qa-destination-comparison-side > h3 {
-  font-size: 1.5rem;
+  font-size: var(--text-figure);
 }
 
 .qa-destination-comparison-side :is(p, dl, h4) {
@@ -317,12 +314,12 @@
 }
 
 .qa-destination-comparison-side h4 {
-  font-size: 1rem;
-  font-weight: 650;
+  font-size: var(--text-body);
+  font-weight: 600;
 }
 
 .qa-destination-comparison-side__band {
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .qa-destination-comparison-side__budget,
@@ -372,7 +369,7 @@
 
 .qa-destination-comparison-side__sum :is(dt, dd) {
   color: var(--color-ink);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .qa-destination-comparison-side__line {
@@ -384,7 +381,7 @@
 
 .qa-destination-comparison-side__line-value {
   font-variant-numeric: tabular-nums;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .qa-destination-comparison-side__rate {
@@ -465,6 +462,6 @@
   margin: 0;
   font-family: var(--font-display);
   font-size: var(--text-heading-2);
-  font-weight: 480;
+  font-weight: 460;
   line-height: 1.15;
 }

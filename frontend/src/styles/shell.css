@@ -43,7 +43,7 @@
   gap: var(--qa-space-3);
   color: var(--color-ink);
   font-size: var(--text-body-sm);
-  font-weight: 750;
+  font-weight: 600;
   letter-spacing: -0.015em;
 }
 
@@ -126,7 +126,7 @@
 
 .qa-footer__groups p {
   color: var(--qa-accent-metal);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .qa-footer a {
@@ -220,7 +220,7 @@
 .qa-appearance button[aria-pressed="true"] {
   border-block-end-color: var(--color-brand);
   color: var(--color-ink);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .qa-foundation-intro {
@@ -236,8 +236,8 @@
 .qa-foundation-kicker {
   margin-block-end: var(--qa-space-3);
   color: var(--color-brand);
-  font-size: var(--text-meta);
-  font-weight: 750;
+  font-size: var(--text-body-sm);
+  font-weight: 600;
   letter-spacing: 0.09em;
   text-transform: uppercase;
 }
@@ -544,7 +544,7 @@
   background: var(--color-surface);
   color: var(--color-ink);
   font-size: var(--text-body-sm);
-  font-weight: 650;
+  font-weight: 600;
   transition:
     background-color var(--qa-duration-fast) var(--qa-ease-enter),
     border-color var(--qa-duration-fast) var(--qa-ease-enter),
@@ -635,7 +635,7 @@
 .qa-primary-nav__link[aria-current] {
   border-block-end-color: var(--color-brand);
   color: var(--color-brand);
-  font-weight: 750;
+  font-weight: 600;
 }
 
 .qa-primary-nav__link:hover {
@@ -784,15 +784,15 @@
     margin-block: 0 var(--qa-space-5);
     padding: var(--qa-space-3);
     border: 1px solid var(--color-border-subtle);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-md);
     background: var(--color-surface);
   }
 
   .qa-mobile-trip-actions__title {
     margin-block-end: var(--qa-space-2);
     color: var(--color-muted);
-    font-size: var(--text-meta);
-    font-weight: 650;
+    font-size: var(--text-body-sm);
+    font-weight: 600;
   }
 
   .qa-mobile-trip-actions__links {
@@ -808,10 +808,10 @@
     align-items: center;
     justify-content: center;
     padding: var(--qa-space-2) var(--qa-space-1);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md);
     color: var(--color-ink);
     font-size: var(--text-body-sm);
-    font-weight: 650;
+    font-weight: 600;
     line-height: 1.25;
     overflow-wrap: anywhere;
     text-align: center;

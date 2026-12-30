@@ -63,7 +63,7 @@
 }
 
 .qa-measure__figures dt {
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .qa-measure__figures dd {
@@ -73,13 +73,13 @@
 
 .qa-measure__figures strong {
   font-family: var(--font-display);
-  font-size: clamp(2.8rem, 7vw, 4.2rem);
-  font-weight: 500;
+  font-size: var(--text-answer);
+  font-weight: 460;
   line-height: 1.1;
 }
 
 .qa-measure__figures .qa-measure__few {
-  font-size: 1.75rem;
+  font-size: var(--text-figure);
   line-height: 2.2;
 }
 

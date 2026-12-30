@@ -80,7 +80,7 @@
   border-radius: 50%;
   background: transparent;
   color: var(--color-brand);
-  font-size: 1.25rem;
+  font-size: var(--text-heading-3);
   line-height: 1;
   cursor: pointer;
 }
@@ -97,7 +97,7 @@
   background: transparent;
   color: var(--color-ink);
   font-family: var(--font-display);
-  font-size: 1.75rem;
+  font-size: var(--text-figure);
   font-variant-numeric: lining-nums tabular-nums;
   text-align: center;
   appearance: textfield;
@@ -185,7 +185,7 @@
 .qa-shell .qa-day-place__plate .qa-day-place__total {
   margin-block: var(--qa-space-3) var(--qa-space-2);
   font-family: var(--font-display);
-  font-size: clamp(2.3rem, 5.6vw, 3.9rem);
+  font-size: var(--text-answer);
   font-weight: 460;
   font-variant-numeric: lining-nums;
   letter-spacing: -0.025em;
@@ -243,7 +243,7 @@
   display: block;
   color: var(--color-muted);
   font-family: var(--font-sans);
-  font-size: var(--text-meta);
+  font-size: var(--text-body-sm);
 }
 
 .qa-shell .qa-day__heading {
@@ -262,7 +262,7 @@
 
 .qa-day__also > li {
   padding: var(--qa-space-5);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   border-block-start: 3px solid var(--qa-context-accent);
   background: var(--color-surface);
 }
@@ -273,7 +273,7 @@
 
 .qa-shell .qa-day__also-total {
   font-family: var(--font-display);
-  font-size: 1.75rem;
+  font-size: var(--text-figure);
 }
 
 .qa-day__actions {
