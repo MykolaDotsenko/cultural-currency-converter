@@ -408,6 +408,11 @@
     align-items: start;
   }
 
+  /* Longer than the window: the reader never sees the whole line at once. */
+  .qa-line__run {
+    block-size: clamp(30rem, 110svh, 70rem);
+  }
+
   .qa-day:nth-of-type(even) .qa-day__photo {
     order: 1;
   }

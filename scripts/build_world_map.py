@@ -17,7 +17,7 @@ from itertools import pairwise
 from pathlib import Path
 
 OUTPUT = Path(__file__).resolve().parents[1] / "apps/countries/data/world_map.json"
-DOOR = Path(__file__).resolve().parent.parent / "static/images/atlas-door.svg"
+DOOR = OUTPUT.with_name("atlas_door.svg")
 SHA256 = "f5631b33e68ce33313fdac43bec04eacb632b55d06030366920fa452aa033342"
 NUMERIC = {
     "784": "AE", "036": "AU", "076": "BR", "124": "CA", "756": "CH", "156": "CN", "203": "CZ",
@@ -205,14 +205,15 @@ def sheet(
     turns: tuple[int, ...] = (0,),
     net: tuple[int, tuple[int, int, int, int]],
     dots: dict[str, Point] | None = None,
+    parts: int = PARTS,
 ) -> dict[str, object]:
     """One sheet of paper."""
 
     left, right = corners[0][0], corners[1][0]
     top, bottom = corners[0][1], corners[1][1]
-    scale = WIDTH * PARTS / (right - left)
+    scale = WIDTH * parts / (right - left)
     height = round((bottom - top) * scale)
-    margin = 6 * PARTS
+    margin = 6 * parts
     drawn: dict[str, str] = {}
     for code, outlines in sorted(countries.items()):
         lines = []
@@ -227,9 +228,9 @@ def sheet(
             flat = [
                 ((x - left) * scale, (y - top) * scale) for x, y in (project(x, y) for x, y in cut)
             ]
-            flat = clip(flat, (-margin, -margin, WIDTH * PARTS + margin, height + margin))
-            if len(flat) > 3 and (size(flat) >= smallest * PARTS**2):
-                lines.append(simplify([*flat, flat[0]], tolerance * PARTS))
+            flat = clip(flat, (-margin, -margin, WIDTH * parts + margin, height + margin))
+            if len(flat) > 3 and (size(flat) >= smallest * parts**2):
+                lines.append(simplify([*flat, flat[0]], tolerance * parts))
         if not lines:
             continue
         drawn[code or "other"] = path_text(lines)
@@ -238,7 +239,7 @@ def sheet(
         return (x - left) * scale, (y - top) * scale
 
     return {
-        "width": WIDTH * PARTS,
+        "width": WIDTH * parts,
         "height": height,
         "grid": grid(project, spot, *net),
         "land": drawn,
@@ -251,25 +252,29 @@ def sheet(
 
 
 def door(world: dict[str, object], codes: set[str]) -> str:
-    """The map as one quiet picture for the home page: gold where we hold a record of prices."""
+    """The map as one quiet picture for the home page: gold where we hold a record of prices.
+
+    It stands inside the page, not in a file of its own, so it is coarser than the atlas.
+    """
 
     land = dict(world["land"])  # type: ignore[call-overload]
     other = land.pop("other")
     gold = "".join(path for code, path in sorted(land.items()) if code in codes)
     water = "".join(
-        f'<use href="#l" fill="none" stroke="{ink}" stroke-width="{width}"/>'
-        for width, ink in ((46, "#275047"), (43, "#0f2a25"), (28, "#33645a"), (25, "#0f2a25"),
-                           (12, "#4a8074"), (9, "#0f2a25"))
+        f'<use href="#door-land" fill="none" stroke="{ink}" stroke-width="{width}"/>'
+        for width, ink in ((23, "#275047"), (21.5, "#0f2a25"), (14, "#33645a"), (12.5, "#0f2a25"),
+                           (6, "#4a8074"), (4.5, "#0f2a25"))
     )  # fmt: skip
     return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {world["width"]} {world["height"]}">'
-        '<defs><pattern id="g" width="16" height="16" patternUnits="userSpaceOnUse" '
-        'patternTransform="rotate(45)"><rect width="16" height="16" fill="#d9ae5b"/>'
-        '<rect width="16" height="4" fill="#8d6a2c"/></pattern>'
-        f'<g id="l"><path d="{other}"/><path d="{gold}"/></g></defs>'
-        f'<path d="{world["grid"]}" fill="none" stroke="#2d5148" stroke-width="2.4"/>{water}'
-        f'<path d="{other}" fill="#21483f"/>'
-        f'<path d="{gold}" fill="url(#g)" stroke="#0f2a25" stroke-width="2.4"/></svg>\n'
+        f'<svg viewBox="0 0 {world["width"]} {world["height"]}" aria-hidden="true" focusable="false">'
+        '<defs><pattern id="door-ink" width="8" height="8" patternUnits="userSpaceOnUse" '
+        'patternTransform="rotate(45)"><rect width="8" height="8" fill="#d9ae5b"/>'
+        '<rect width="8" height="2" fill="#8d6a2c"/></pattern>'
+        f'<path id="door-other" d="{other}"/><path id="door-gold" d="{gold}"/>'
+        '<g id="door-land"><use href="#door-other"/><use href="#door-gold"/></g></defs>'
+        f'<path d="{world["grid"]}" fill="none" stroke="#2d5148" stroke-width="1.2"/>{water}'
+        '<use href="#door-other" fill="#21483f" stroke="#21483f" stroke-width="2"/>'
+        '<use href="#door-gold" fill="url(#door-ink)" stroke="#0f2a25" stroke-width="1.2"/></svg>\n'
     )
 
 
@@ -318,8 +323,9 @@ def main() -> None:
         countries,
         equal_earth,
         corners=((-x_edge, y_top), (x_edge, y_bottom)),
-        tolerance=1.1,
-        smallest=6,
+        tolerance=1.8,
+        smallest=16,
+        parts=2,
         only_north_of=-58,
         turns=(-360, 0, 360),
         net=(20, (MIDDLE - 180, -60, MIDDLE + 180, 84)),

@@ -1,13 +1,8 @@
-{% load i18n static %}
+{% load engraving i18n %}
 {# After the answer: one large door and three questions. Everything else is at the foot of the page. #}
 <section class="qa-onward" data-home-doors aria-labelledby="doors-title">
   <a class="qa-onward__atlas" href="{% url 'money_atlas' %}">
-    <img src="{% static 'images/atlas-door.svg' %}"
-         width="1000"
-         height="452"
-         alt=""
-         loading="lazy"
-         decoding="async">
+    {% atlas_door %}
     <span class="qa-onward__copy">
       <strong id="doors-title">{% translate "Where did your money go furthest?" %}</strong>
       <span>{% translate "Move the year from 1960 to today and watch the map change." %}</span>
