@@ -37,8 +37,8 @@ h3 {
 
 .qa-brand {
   gap: 0;
-  font-size: 1rem;
-  font-weight: 650;
+  font-size: var(--text-body);
+  font-weight: 600;
   letter-spacing: var(--qa-track-display);
 }
 
@@ -88,7 +88,7 @@ h3 {
   margin-block-end: var(--qa-space-4);
   color: var(--qa-accent-metal);
   font-size: var(--text-caption);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.13em;
 }
 
@@ -134,11 +134,9 @@ h3 {
 }
 
 .qa-field__label {
-  color: var(--color-muted);
-  font-size: min(0.75rem, 5vw);
-  font-weight: 650;
-  letter-spacing: 0.055em;
-  text-transform: uppercase;
+  color: var(--color-ink);
+  font-size: min(var(--text-body-sm), 6.5vw);
+  font-weight: 600;
 }
 
 .qa-field__message {
@@ -154,7 +152,7 @@ h3 {
   margin-block-end: var(--qa-space-2) !important;
   color: var(--qa-accent-metal) !important;
   font-size: var(--text-caption);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.12em;
 }
 
@@ -174,7 +172,7 @@ h3 {
 
 .qa-date-input {
   border-color: var(--qa-hairline);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: transparent;
 }
 
@@ -187,13 +185,8 @@ h3 {
   border-radius: var(--radius-md);
   background: var(--color-brand);
   font-size: var(--text-body-sm);
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: 0.01em;
-  box-shadow: 0 0.75rem 1.75rem rgb(23 63 54 / 0.14);
-}
-
-.qa-primary-button:hover {
-  box-shadow: 0 1rem 2.25rem rgb(23 63 54 / 0.18);
 }
 
 /* Result becomes the visual reward, not another nested card. */
@@ -211,10 +204,8 @@ h3 {
 
 .qa-result__title {
   color: var(--color-muted);
-  font-size: min(0.78rem, 6cqi);
-  font-weight: 650;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: min(var(--text-body-sm), 6cqi);
+  font-weight: 600;
 }
 
 .qa-status-badge {
@@ -224,7 +215,7 @@ h3 {
   background: transparent;
   color: var(--color-muted);
   font-size: var(--text-caption);
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: 0.035em;
 }
 
@@ -243,14 +234,14 @@ h3 {
 
 .qa-result__input {
   color: var(--color-muted);
-  font-size: min(0.95rem, 7.5cqi);
-  font-weight: 560;
+  font-size: min(var(--text-body), 7.5cqi);
+  font-weight: 600;
 }
 
 .qa-result__output {
   max-width: 100%;
-  font-size: clamp(3.4rem, 11vw, 7.25rem);
-  font-weight: 430;
+  font-size: var(--text-year);
+  font-weight: 460;
   letter-spacing: var(--qa-track-display);
   line-height: 0.88;
 }
@@ -263,7 +254,7 @@ h3 {
 
 .qa-result__currency {
   font-size: 0.24em;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.08em;
 }
 
@@ -307,7 +298,7 @@ h3 {
   align-items: center;
   padding-block: 0;
   color: var(--color-muted);
-  font-size: var(--text-meta);
+  font-size: var(--text-body-sm);
   font-weight: 600;
 }
 
@@ -326,7 +317,7 @@ h3 {
 .qa-destination-context__heading h3 {
   max-width: 18ch;
   font-size: var(--text-heading-2);
-  font-weight: 480;
+  font-weight: 460;
   letter-spacing: var(--qa-track-display);
   line-height: 1.02;
 }
@@ -343,7 +334,7 @@ h3 {
   border-radius: 0;
   background: transparent;
   color: var(--color-muted);
-  font-size: var(--text-meta);
+  font-size: var(--text-body-sm);
   font-weight: 600;
   text-decoration: none;
 }
@@ -381,7 +372,7 @@ h3 {
 
 .qa-context-section h4 {
   font-size: var(--text-heading-3);
-  font-weight: 520;
+  font-weight: 460;
   letter-spacing: var(--qa-track-display);
 }
 
@@ -413,10 +404,8 @@ h3 {
 
 .qa-payment-list dt {
   color: var(--color-tertiary);
-  font-size: var(--text-caption);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: var(--text-body-sm);
+  font-weight: 600;
 }
 
 .qa-payment-list dd {
@@ -461,7 +450,7 @@ h3 {
 .qa-story-surface h2,
 .qa-historical-trend-entry h3 {
   font-size: var(--text-heading-3);
-  font-weight: 500;
+  font-weight: 460;
   letter-spacing: var(--qa-track-display);
   line-height: 1.12;
 }
@@ -510,7 +499,7 @@ h3 {
 .qa-payment-estimate__heading h3 {
   max-width: 20ch;
   font-size: var(--text-heading-2);
-  font-weight: 500;
+  font-weight: 460;
   letter-spacing: var(--qa-track-display);
   line-height: 1.05;
 }
@@ -526,8 +515,8 @@ h3 {
 .qa-payment-estimate__reference {
   margin: 0;
   color: var(--color-tertiary) !important;
-  font-size: 0.78rem !important;
-  font-weight: 650;
+  font-size: var(--text-caption) !important;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -541,15 +530,15 @@ h3 {
 
 .qa-payment-estimate__amount {
   margin: 0;
-  font-size: clamp(2.6rem, 7vw, 5rem);
-  font-weight: 440;
+  font-size: var(--text-answer);
+  font-weight: 400;
   letter-spacing: var(--qa-track-display);
   line-height: 0.92;
 }
 
 .qa-payment-estimate__amount span {
   font-size: 0.24em;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.08em;
 }
 
@@ -575,10 +564,8 @@ h3 {
 
 .qa-payment-estimate__facts dt {
   color: var(--color-tertiary);
-  font-size: var(--text-caption);
-  font-weight: 700;
-  letter-spacing: 0.045em;
-  text-transform: uppercase;
+  font-size: var(--text-body-sm);
+  font-weight: 600;
 }
 
 .qa-payment-estimate__facts dd {
@@ -631,8 +618,8 @@ h3 {
 }
 
 .qa-historical-suggestion__title {
-  font-size: 1rem;
-  font-weight: 620;
+  font-size: var(--text-body);
+  font-weight: 600;
 }
 
 /* Saved/account surfaces: lists and form rhythm instead of dashboard cards. */
@@ -649,14 +636,14 @@ h3 {
 
 .qa-saved-section__heading h2 {
   font-size: var(--text-heading-2);
-  font-weight: 520;
+  font-weight: 460;
   letter-spacing: var(--qa-track-display);
 }
 
 .qa-saved-row__copy h3,
 .qa-saved-row__copy h4 {
-  font-size: 1rem;
-  font-weight: 650;
+  font-size: var(--text-body);
+  font-weight: 600;
 }
 
 .qa-saved-row {
@@ -691,7 +678,7 @@ h3 {
 
 .qa-account-panel__lede {
   max-width: 34rem;
-  font-size: 1rem;
+  font-size: var(--text-body);
 }
 
 .qa-account-form {
@@ -700,12 +687,6 @@ h3 {
 
 .qa-account-form .qa-field {
   gap: var(--qa-space-2);
-}
-
-.qa-account-form .qa-field__label {
-  color: var(--color-tertiary);
-  font-size: var(--text-caption);
-  letter-spacing: 0.055em;
 }
 
 /* Every field is one box of one height, so a sum, a list and a date line up side by side. */
@@ -754,8 +735,8 @@ select.qa-native-select {
 }
 
 .qa-rate-series__header h2 {
-  font-size: clamp(2rem, 4.5vw, 3.5rem);
-  font-weight: 470;
+  font-size: var(--text-title);
+  font-weight: 400;
   letter-spacing: var(--qa-track-display);
   line-height: 0.98;
 }
@@ -782,7 +763,7 @@ select.qa-native-select {
 .qa-rate-chart__heading h3,
 .qa-then-now__heading h3 {
   font-size: var(--text-heading-3);
-  font-weight: 520;
+  font-weight: 460;
   letter-spacing: var(--qa-track-display);
 }
 
@@ -805,15 +786,13 @@ select.qa-native-select {
 
 .qa-rate-series__facts dt {
   color: var(--color-tertiary);
-  font-size: var(--text-caption);
-  letter-spacing: 0.045em;
-  text-transform: uppercase;
+  font-size: var(--text-body-sm);
 }
 
 .qa-rate-series__facts dd {
   margin-block-start: var(--qa-space-2);
   color: var(--color-ink);
-  font-size: 1rem;
+  font-size: var(--text-body);
 }
 
 .qa-then-now,
@@ -849,21 +828,21 @@ select.qa-native-select {
 
 .qa-rate-series__table summary {
   color: var(--color-muted);
-  font-size: var(--text-meta);
-  font-weight: 620;
+  font-size: var(--text-body-sm);
+  font-weight: 600;
 }
 
 .qa-chart-period-control__item {
   border-color: var(--qa-hairline);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: transparent;
-  font-size: var(--text-meta);
+  font-size: var(--text-body-sm);
 }
 
 /* Picker: quiet editorial sheet. */
 .qa-picker-dialog {
   border-color: var(--qa-hairline);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-overlay);
 }
 
@@ -888,7 +867,7 @@ select.qa-native-select {
 
 .qa-picker-dialog__close {
   border-color: var(--qa-hairline);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: transparent;
 }
 
@@ -989,7 +968,7 @@ select.qa-native-select {
 
   .qa-product-intro .qa-foundation-lede {
     margin-block-start: var(--qa-space-4);
-    font-size: 1rem;
+    font-size: var(--text-body);
     line-height: 1.6;
   }
 
@@ -999,7 +978,7 @@ select.qa-native-select {
 
   .qa-result__output {
     gap: 0.12em 0.2em;
-    font-size: clamp(2.75rem, 15vw, 4.5rem);
+    font-size: var(--text-answer);
   }
 
   .qa-result__currency {
@@ -1072,7 +1051,7 @@ select.qa-native-select {
   margin-block-start: clamp(1.5rem, 4vw, 3rem);
   padding: clamp(1.35rem, 3vw, 2.25rem);
   border: 1px solid color-mix(in srgb, var(--color-ink) 10%, transparent);
-  border-radius: 1.5rem;
+  border-radius: var(--radius-xl);
   background: color-mix(in srgb, var(--color-canvas) 94%, var(--color-ink) 6%);
 }
 
@@ -1118,7 +1097,7 @@ select.qa-native-select {
 .qa-budget-interpretation__daily {
   color: var(--color-ink);
   font-size: var(--text-heading-3);
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: var(--qa-track-display);
 }
 
@@ -1127,7 +1106,7 @@ select.qa-native-select {
   margin-block-start: var(--qa-space-2);
   color: var(--color-ink);
   font-size: var(--text-body-sm);
-  font-weight: 500;
+  font-weight: 460;
   letter-spacing: normal;
 }
 
@@ -1140,7 +1119,7 @@ select.qa-native-select {
 
 .qa-budget-interpretation__band {
   color: var(--color-ink);
-  font-size: clamp(1.35rem, 3vw, 2rem);
+  font-size: var(--text-heading-2);
   font-weight: 600;
   letter-spacing: var(--qa-track-display);
 }
@@ -1196,7 +1175,7 @@ select.qa-native-select {
 .qa-budget-interpretation__line-title {
   margin: 0;
   color: var(--color-ink);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .qa-budget-interpretation__line-values {
@@ -1248,7 +1227,7 @@ select.qa-native-select {
   gap: var(--qa-space-2);
   padding: var(--qa-space-4);
   border: 1px solid color-mix(in srgb, var(--color-ink) 9%, transparent);
-  border-radius: 1rem;
+  border-radius: var(--radius-xl);
   background: color-mix(in srgb, var(--color-canvas) 97%, var(--color-ink) 3%);
 }
 
@@ -1415,7 +1394,7 @@ select.qa-native-select {
 .qa-destination-mode-intro .qa-foundation-lede,
 .qa-destination-comparison-intro .qa-foundation-lede {
   margin-block-start: var(--qa-space-4);
-  font-size: 1rem;
+  font-size: var(--text-body);
 }
 
 .qa-shell__main:has(> .qa-destination-mode-intro, > .qa-destination-comparison-intro) {
@@ -1438,7 +1417,7 @@ select.qa-native-select {
   align-content: center;
   color: var(--color-brand);
   cursor: pointer;
-  font-weight: 620;
+  font-weight: 600;
 }
 
 .qa-tool-panel__toggle:focus-visible {
@@ -1508,9 +1487,7 @@ details.qa-tool-panel:not([open]) {
 .qa-continuity-note strong {
   flex: 0 0 auto;
   color: var(--color-ink);
-  font-size: var(--text-meta);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: var(--text-body-sm);
 }
 
 .qa-context-empty,
@@ -1522,7 +1499,7 @@ details.qa-tool-panel:not([open]) {
   margin: 0;
   padding: var(--qa-space-5);
   border: 1px dashed var(--color-border-control);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--color-surface-soft) 66%, transparent);
   color: var(--color-muted);
   line-height: 1.6;
@@ -1548,7 +1525,7 @@ details.qa-tool-panel:not([open]) {
 .qa-media__caption a:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 3px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
 }
 
 @media (max-width: 40rem) {
@@ -1596,7 +1573,7 @@ details.qa-tool-panel:not([open]) {
   max-width: 48rem;
   padding: var(--qa-space-5);
   border: 1px dashed var(--color-border-control);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--color-surface-soft) 68%, transparent);
   color: var(--color-muted);
 }
@@ -1673,24 +1650,22 @@ details.qa-tool-panel:not([open]) {
 
 .qa-bilateral-result__role {
   color: var(--color-tertiary);
-  font-size: min(0.64rem, 4.5vw);
-  font-weight: 700;
-  letter-spacing: min(0.11em, 0.6vw);
-  text-transform: uppercase;
+  font-size: min(var(--text-body-sm), 4.5vw);
+  font-weight: 600;
 }
 
 .qa-bilateral-result__place {
   min-width: 0;
   overflow-wrap: anywhere;
   font-size: var(--text-body-lg);
-  font-weight: 560;
+  font-weight: 600;
   line-height: 1.15;
 }
 
 .qa-bilateral-result__currency {
   color: var(--qa-route-accent);
   font-size: var(--text-caption);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.08em;
 }
 
@@ -1701,10 +1676,8 @@ details.qa-tool-panel:not([open]) {
 .qa-media-role-label {
   margin: 0;
   color: var(--color-tertiary);
-  font-size: var(--text-caption);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: var(--text-body-sm);
+  font-weight: 600;
 }
 
 .qa-destination-context__hero {
@@ -1812,7 +1785,7 @@ details.qa-tool-panel:not([open]) {
   gap: var(--qa-space-5);
   padding: var(--qa-space-5);
   border: 1px solid var(--qa-hairline);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--color-brand-soft) 42%, transparent);
 }
 
@@ -1868,10 +1841,8 @@ details.qa-tool-panel:not([open]) {
 
 .qa-payment-guide__list dt {
   color: var(--color-tertiary);
-  font-size: var(--text-caption);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: var(--text-body-sm);
+  font-weight: 600;
 }
 
 .qa-payment-guide__list dd {
@@ -1962,9 +1933,7 @@ details.qa-tool-panel:not([open]) {
 }
 
 .qa-money-context-trust__grid strong {
-  font-size: var(--text-caption);
-  letter-spacing: 0.035em;
-  text-transform: uppercase;
+  font-size: var(--text-body-sm);
 }
 
 .qa-money-context-trust__grid span {
@@ -2020,8 +1989,8 @@ details.qa-tool-panel:not([open]) {
   align-items: center;
   cursor: pointer;
   color: var(--color-ink);
-  font-size: var(--text-meta);
-  font-weight: 700;
+  font-size: var(--text-body-sm);
+  font-weight: 600;
 }
 
 .qa-media__provenance-list {
@@ -2044,10 +2013,8 @@ details.qa-tool-panel:not([open]) {
 
 .qa-media__provenance-list dt {
   color: var(--color-tertiary);
-  font-size: var(--text-caption);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: var(--text-body-sm);
+  font-weight: 600;
 }
 
 .qa-media__provenance-list dd {
@@ -2061,8 +2028,8 @@ details.qa-tool-panel:not([open]) {
   display: inline-flex;
   margin-block-start: var(--qa-space-3);
   color: var(--color-brand-hover);
-  font-size: var(--text-meta);
-  font-weight: 700;
+  font-size: var(--text-body-sm);
+  font-weight: 600;
 }
 
 @media (max-width: 48rem) {
@@ -2163,11 +2130,9 @@ details.qa-tool-panel:not([open]) {
   padding-inline-start: var(--qa-space-3);
   border-inline-start: 0.2rem solid var(--qa-state-accent);
   color: var(--color-ink);
-  font-size: var(--text-caption);
-  font-weight: 750;
-  letter-spacing: 0.08em;
+  font-size: var(--text-body-sm);
+  font-weight: 600;
   line-height: 1.35;
-  text-transform: uppercase;
 }
 
 .qa-product-state__copy {
@@ -2234,8 +2199,8 @@ details.qa-tool-panel:not([open]) {
 .qa-progressive-disclosure > summary {
   width: fit-content;
   color: var(--color-ink);
-  font-size: var(--text-meta);
-  font-weight: 680;
+  font-size: var(--text-body-sm);
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -2256,7 +2221,7 @@ details.qa-tool-panel:not([open]) {
   margin-block: clamp(2rem, 5vw, 3.5rem);
   padding: clamp(1.25rem, 3vw, 1.75rem);
   border: 1px solid color-mix(in srgb, var(--qa-accent-metal) 28%, var(--qa-hairline));
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background:
     radial-gradient(
       circle at 8% 50%,

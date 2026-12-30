@@ -123,8 +123,8 @@
 
 .qa-ask__checked strong {
   font-family: var(--font-display);
-  font-size: 1.25rem;
-  font-weight: 400;
+  font-size: var(--text-heading-3);
+  font-weight: 460;
 }
 
 .qa-ask__topics h2 {
@@ -148,7 +148,7 @@
   border-block-start: 1px solid var(--qa-hairline);
   color: var(--color-ink);
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: var(--text-heading-3);
   text-decoration: none;
 }
 
@@ -218,7 +218,7 @@
 }
 
 .qa-ask__desk .qa-foundation-lede {
-  font-size: 1rem;
+  font-size: var(--text-body);
   line-height: 1.55;
 }
 
@@ -250,7 +250,7 @@
   block-size: 100%;
   overflow: hidden;
   border: 1px solid var(--qa-hairline);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-ink);
   text-decoration: none;

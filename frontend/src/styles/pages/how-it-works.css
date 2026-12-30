@@ -31,7 +31,7 @@
 
 .qa-shell .qa-tour h2 {
   margin: 0;
-  font-size: clamp(2rem, 5vw, 3.6rem);
+  font-size: var(--text-title);
   line-height: 1.08;
   text-wrap: balance;
 }
@@ -104,7 +104,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-optical-sizing: none;
-  font-size: clamp(1.45rem, 6vw, 4.5rem);
+  font-size: min(var(--text-answer), 7vw);
   font-variant-numeric: lining-nums;
   font-weight: 460;
   letter-spacing: var(--qa-track-display);
@@ -213,7 +213,7 @@
 .qa-tour__next li > a {
   min-block-size: 2rem;
   font-size: var(--text-body-lg);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .qa-tour__next li > span {
@@ -315,7 +315,7 @@
       counter-reset: qa-tour-year var(--qa-tour-year);
       font-family: var(--font-display);
       font-optical-sizing: none;
-      font-size: min(18vw, clamp(3.5rem, 11vw, 7.5rem));
+      font-size: var(--text-year);
       font-variant-numeric: lining-nums tabular-nums;
       line-height: 1;
       text-shadow: 0 2px 18px rgb(0 0 0 / 65%);

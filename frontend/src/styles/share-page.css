@@ -35,7 +35,7 @@
   aspect-ratio: 1200 / 630;
   object-fit: contain;
   border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: var(--color-canvas);
 }
 

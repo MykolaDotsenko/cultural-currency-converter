@@ -40,7 +40,7 @@
 .qa-when__step {
   min-block-size: 2.75rem;
   border: 1px solid var(--color-border-control);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-ink);
   cursor: pointer;
@@ -60,7 +60,7 @@
   background-repeat: no-repeat;
   background-size: 0.33rem 0.33rem;
   font-family: var(--font-display);
-  font-size: max(0.78rem, min(1.15rem, 4.9cqi));
+  font-size: max(var(--text-caption), min(1.15rem, 4.9cqi));
   font-variant-numeric: lining-nums tabular-nums;
 }
 
@@ -72,7 +72,7 @@
 .qa-when__step {
   flex: none;
   inline-size: 2.75rem;
-  font-size: 1.5rem;
+  font-size: var(--text-figure);
   line-height: 1;
 }
 
@@ -104,7 +104,7 @@
   min-block-size: 2.75rem;
   align-content: center;
   color: var(--color-brand);
-  font-weight: 620;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   text-align: center;
   text-decoration: none;
@@ -140,29 +140,10 @@
   justify-self: start;
 }
 
-/* On a phone the lists take the row of "Countries / Currencies", so the plates stay where they were
-   and the rate with its day stays on the first screen. The table steps through the days. */
+/* On a phone the three lists take a whole row. The table steps through the days. */
 @container (max-width: 27rem) {
   .qa-when__step {
     display: none;
-  }
-
-  [data-current-conversion-form]:has([value="historical"]:checked) {
-    & .qa-doors {
-      display: contents;
-    }
-
-    & .qa-rate-date {
-      margin-block: calc(-0.6 * var(--stage-pad)) -0.25rem;
-    }
-
-    & .qa-choose {
-      order: 1;
-    }
-
-    & :is(.qa-workspace__action, .qa-scene-credits, .qa-workspace__result) {
-      order: 2;
-    }
   }
 }
 

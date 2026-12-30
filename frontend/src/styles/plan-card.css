@@ -38,7 +38,7 @@
 .qa-shell .qa-plan__money .qa-text-input {
   font-family: var(--font-display);
   font-optical-sizing: none;
-  font-size: 1.5rem;
+  font-size: var(--text-figure);
 }
 
 .qa-plan__form .qa-primary-button {
@@ -92,7 +92,7 @@
   color: var(--color-ink);
   font-family: var(--font-display);
   font-optical-sizing: none;
-  font-size: 1.25rem;
+  font-size: var(--text-heading-3);
   text-decoration: none;
 }
 

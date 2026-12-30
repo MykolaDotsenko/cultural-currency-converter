@@ -21,7 +21,7 @@
 .qa-shell .qa-home-hero .qa-foundation-lede {
   max-inline-size: 72ch;
   margin-block: var(--qa-space-2) 0;
-  font-size: 1rem;
+  font-size: var(--text-body);
   line-height: 1.5;
 }
 
@@ -79,7 +79,7 @@
   padding: var(--qa-space-3) min(var(--qa-space-4), 5%);
   padding-inline-start: calc(min(5.25rem, 28%) + min(var(--qa-space-4), 5%));
   border: 1px solid var(--qa-hairline);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-ink);
   text-decoration: none;
@@ -110,9 +110,9 @@
 
 .qa-then-card__title {
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: var(--text-heading-3);
   font-variant-numeric: lining-nums;
-  font-weight: 450;
+  font-weight: 460;
   line-height: 1.15;
 }
 
@@ -158,7 +158,7 @@
 
   /* The card has one height every day, so the rate below always stays on the first screen. */
   .qa-then-card__title {
-    font-size: 1.25rem;
+    font-size: var(--text-heading-3);
   }
 }
 

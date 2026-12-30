@@ -42,7 +42,7 @@
   overflow: hidden;
   aspect-ratio: 4 / 3;
   min-block-size: 0;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: var(--qa-context-soft, var(--color-surface-soft));
 }
 
@@ -63,7 +63,7 @@
 
 .qa-country-photo__topic {
   color: var(--color-muted);
-  font-size: var(--text-meta);
+  font-size: var(--text-body-sm);
 }
 
 .qa-country-photo__title {
@@ -155,7 +155,7 @@
 .qa-guide-map__heading h2 {
   margin-block: var(--qa-space-2);
   font-size: var(--text-heading-3);
-  font-weight: 520;
+  font-weight: 460;
   line-height: 1.15;
   letter-spacing: var(--qa-track-display);
 }
@@ -190,13 +190,13 @@
 
 .qa-shell .qa-guide-map__link-title {
   font-size: var(--text-body-sm);
-  font-weight: 730;
+  font-weight: 600;
   line-height: 1.4;
 }
 
 .qa-shell .qa-guide-map__status {
   color: var(--color-muted);
-  font-size: var(--text-meta);
+  font-size: var(--text-body-sm);
   line-height: 1.45;
 }
 
@@ -237,7 +237,7 @@
 
 .qa-place-guide .qa-context-facts dt {
   margin-block-end: var(--qa-space-1);
-  font-weight: 680;
+  font-weight: 600;
 }
 
 .qa-place-guide .qa-context-facts dd {
@@ -381,7 +381,7 @@
 
 /* The titles stand in a narrow column beside their facts. */
 .qa-shell .qa-place-guide .qa-saved-section__heading h2 {
-  font-size: clamp(1.5rem, 2.2vw, 1.75rem);
+  font-size: var(--text-figure);
 }
 
 .qa-in-hand {

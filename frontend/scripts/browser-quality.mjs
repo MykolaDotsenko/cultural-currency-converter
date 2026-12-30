@@ -1577,6 +1577,7 @@ async function assertCurrentConverterFlow(page, consoleErrors) {
   await assertLiveRate();
   await assertSumComesBack();
   await assertMoneyAlone();
+  await assertQuietRateCard();
   await assertQuestionFieldKeepsItsName();
   await assertPlatesWaitForScripts();
   await assertPlaceNamesStayWhole();
@@ -4638,6 +4639,40 @@ async function assertPlatesWaitForScripts() {
       !(await page.locator("#source-picker-trigger").isVisible()),
       "current-converter/waiting: a button that cannot work stayed beside the lists",
     );
+  } finally {
+    await context.close();
+  }
+}
+
+/** From today to a past day the card keeps its order, and only today has a filled button. */
+async function assertQuietRateCard() {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const label = "current-converter/card";
+  try {
+    const page = await context.newPage();
+    const card = () =>
+      page.evaluate(() => {
+        const box = (part) => document.querySelector(part).getBoundingClientRect();
+        const line = [".qa-past", ".qa-live-line"].map(box).find(({ height }) => height > 0);
+        const button = document.querySelector(".qa-workspace__action > [type=submit]");
+        return {
+          switchAbovePlates: box(".qa-choose").bottom <= box(".qa-workspace__pair").top,
+          gap: button.getBoundingClientRect().top - line.bottom,
+          filled: getComputedStyle(button).backgroundColor !== "rgba(0, 0, 0, 0)",
+          sum: box("#live-answer").bottom,
+        };
+      });
+    for (const [path, filled] of [
+      ["/", true],
+      ["/historical-rates/", false],
+    ]) {
+      await page.goto(`${BASE_URL}${path}`, { waitUntil: "networkidle" });
+      const seen = await card();
+      assert(seen.switchAbovePlates, `${label}: the switch left its place on ${path}`);
+      assert(seen.gap <= 24, `${label}: ${seen.gap} px of nothing above the button on ${path}`);
+      assert(seen.filled === filled, `${label}: the button of ${path} has the wrong weight`);
+      assert(seen.sum <= 760, `${label}: the sum ends at ${seen.sum} on ${path}`);
+    }
   } finally {
     await context.close();
   }

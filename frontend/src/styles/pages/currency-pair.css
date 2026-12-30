@@ -65,7 +65,7 @@
   min-block-size: 2.75rem;
   align-items: center;
   color: var(--color-ink);
-  font-weight: 650;
+  font-weight: 600;
   text-decoration: underline;
   text-decoration-color: var(--color-border-control);
   text-underline-offset: 0.3em;
@@ -94,7 +94,7 @@
 .qa-pair__sums caption {
   padding-block-end: var(--qa-space-2);
   color: var(--color-muted);
-  font-weight: 650;
+  font-weight: 600;
   text-align: start;
 }
 
@@ -106,7 +106,7 @@
 }
 
 .qa-pair__sums tbody td {
-  font-weight: 650;
+  font-weight: 600;
   text-align: end;
 }
 
@@ -122,8 +122,8 @@
 .qa-shell .qa-pair__more h2 {
   color: var(--color-muted);
   font-family: var(--font-sans);
-  font-size: 1rem;
-  font-weight: 650;
+  font-size: var(--text-body);
+  font-weight: 600;
   letter-spacing: 0;
 }
 

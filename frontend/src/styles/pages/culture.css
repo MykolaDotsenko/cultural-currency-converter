@@ -70,7 +70,7 @@
   background: linear-gradient(transparent, rgb(10 14 12 / 0.86) 70%);
   color: #fff;
   font-size: var(--text-body-sm);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .qa-shell .qa-culture figcaption a {
@@ -92,8 +92,8 @@
   position: relative;
   color: inherit;
   font-family: var(--font-display);
-  font-size: clamp(2.6rem, 11vw, 4rem);
-  font-weight: 500;
+  font-size: var(--text-answer);
+  font-weight: 460;
   letter-spacing: -0.02em;
   line-height: 1;
 }
@@ -105,8 +105,8 @@
 
 .qa-culture h4 {
   font-family: var(--font-sans);
-  font-size: var(--text-meta);
-  font-weight: 650;
+  font-size: var(--text-body-sm);
+  font-weight: 600;
   color: var(--color-muted);
 }
 
@@ -129,7 +129,7 @@
   color: var(--color-ink);
   font-family: var(--font-display);
   font-size: var(--text-heading-2);
-  font-weight: 500;
+  font-weight: 460;
   line-height: 1.1;
 }
 
@@ -147,7 +147,7 @@
   border: 1px solid var(--color-border-control);
   border-radius: var(--radius-md);
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: var(--text-heading-3);
   font-variant-numeric: lining-nums;
   cursor: pointer;
 }
@@ -192,13 +192,13 @@
 .qa-culture__answer strong {
   display: block;
   font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-weight: 500;
+  font-size: var(--text-figure);
+  font-weight: 460;
   font-variant-numeric: lining-nums;
 }
 
 .qa-culture__answer a {
-  font-size: var(--text-meta);
+  font-size: var(--text-body-sm);
 }
 
 .qa-culture__pay {
@@ -221,7 +221,7 @@
 }
 
 .qa-culture__pay dt {
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .qa-culture__stories {
@@ -239,20 +239,20 @@
 
 .qa-shell .qa-culture h5 {
   font-family: var(--font-display);
-  font-size: 1.25rem;
-  font-weight: 500;
+  font-size: var(--text-heading-3);
+  font-weight: 460;
   line-height: 1.2;
 }
 
 .qa-shell .qa-culture__stories article:first-of-type h5 {
-  font-size: clamp(1.9rem, 8vw, 2.7rem);
+  font-size: var(--text-title);
   line-height: 1.05;
 }
 
 .qa-culture__year {
   color: var(--qa-accent-metal);
   font-family: var(--font-display);
-  font-size: 3.4rem;
+  font-size: var(--text-title);
   font-variant-numeric: lining-nums;
   line-height: 1;
 }
@@ -303,8 +303,8 @@
 
 .qa-culture__eras strong {
   font-family: var(--font-display);
-  font-size: 1.25rem;
-  font-weight: 500;
+  font-size: var(--text-heading-3);
+  font-weight: 460;
 }
 
 .qa-culture__eras span {
@@ -337,8 +337,8 @@
 
 .qa-culture__street strong {
   font-family: var(--font-display);
-  font-size: clamp(4.5rem, 24vw, 7.5rem);
-  font-weight: 500;
+  font-size: var(--text-year);
+  font-weight: 460;
   font-variant-numeric: lining-nums;
   letter-spacing: -0.03em;
   line-height: 0.85;
@@ -353,7 +353,7 @@
   margin-block-start: calc(clamp(2.25rem, 6vw, 3rem) * -1);
   border-block-end: 1px solid var(--qa-hairline);
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: var(--text-heading-3);
   text-decoration: none;
 }
 
@@ -367,7 +367,7 @@
   min-block-size: 3rem;
   align-items: center;
   border-block-end: 1px solid var(--qa-hairline);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 @keyframes qa-culture-rise {

@@ -6,7 +6,7 @@
 .qa-place-value > h3 {
   margin-block-end: var(--qa-space-5);
   font-size: var(--text-heading-2);
-  font-weight: 530;
+  font-weight: 460;
   letter-spacing: var(--qa-track-display);
 }
 
@@ -53,7 +53,7 @@
 .qa-place-value h4 {
   margin: 0 0 var(--qa-space-2);
   font-size: var(--text-body-sm);
-  font-weight: 680;
+  font-weight: 600;
 }
 
 .qa-place-value__cells p,
@@ -63,8 +63,8 @@
 
 .qa-place-value__cells .qa-place-value__count {
   margin-block-end: var(--qa-space-1);
-  font-size: clamp(1.05rem, 5.2vw, 2rem);
-  font-weight: 530;
+  font-size: min(var(--text-heading-2), 5.5vw);
+  font-weight: 460;
   letter-spacing: -0.03em;
   line-height: 1.15;
 }
@@ -74,7 +74,7 @@
 }
 
 .qa-place-value__evidence {
-  font-size: var(--text-meta);
+  font-size: var(--text-body-sm);
 }
 
 .qa-place-value__evidence + * {
@@ -197,7 +197,7 @@
 .qa-place-value__day strong {
   font-family: var(--font-display);
   font-size: 1.25em;
-  font-weight: 500;
+  font-weight: 460;
   white-space: nowrap;
 }
 
@@ -220,7 +220,7 @@
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--qa-hairline);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: var(--color-surface);
 }
 
@@ -251,7 +251,7 @@
 }
 
 .qa-shell .qa-look-next h4 {
-  font-size: 1.5rem;
+  font-size: var(--text-figure);
 }
 
 .qa-look-next__text h4 span {
@@ -305,7 +305,7 @@
   display: block;
   font-family: var(--font-display);
   font-size: min(clamp(2rem, 5cqi, 3rem), 11vw);
-  font-weight: 480;
+  font-weight: 460;
   line-height: 1.1;
 }
 
@@ -325,7 +325,7 @@
   min-block-size: 2.75rem;
   padding-inline: var(--qa-space-3);
   border: 1px solid var(--color-border-control);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--color-ink);
   text-decoration: none;
 }

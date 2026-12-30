@@ -65,7 +65,7 @@
 .qa-cover-page__photos legend {
   margin-block-end: var(--qa-space-2);
   padding: 0;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .qa-cover-photo {
@@ -101,7 +101,7 @@
 }
 
 .qa-cover-photo input:checked ~ span {
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .qa-cover-photo input:focus-visible + img {

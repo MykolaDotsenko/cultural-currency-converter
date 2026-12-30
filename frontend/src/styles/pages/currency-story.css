@@ -102,7 +102,7 @@
 
 .qa-money-tale__others a[aria-current] {
   color: var(--color-muted);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 @media (min-width: 48rem) {

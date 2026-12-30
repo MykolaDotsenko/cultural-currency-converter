@@ -170,11 +170,15 @@ Important component families include:
 
 Prefer simplifying an existing pattern before adding another component abstraction.
 
-**One field.** Every text field, list and search box shares one height, border and arrow (`.qa-text-input, .qa-native-select, .qa-picker-search`). A page never restyles its own.
+**One field.** Every text field, list and search box shares one height, border and arrow (`.qa-text-input, .qa-native-select, .qa-picker-search`). A page never restyles its own. The label above it is an ordinary short phrase in the ink of the page, never small capitals.
 
 **Many places to choose from** are chips that wrap, with whole countries behind one line. A bar that compares places starts at zero, and the home place is an ink tick on the same scale.
 
 **Buttons.** One filled button for the main step of a page (`.qa-primary-button`). Other steps are outlined (`.qa-secondary-button`). A step that only leads further is an underlined word (`.qa-saved-row__text-action`). Buttons in one row share one height (`.qa-saved-row__actions`), and in a page's hero there are at most two outlined ones.
+
+A button has no glow or shadow. When the answer is already on the screen, no button is filled: the historical rate offers "Sources and sharing" as an outlined one.
+
+**The rate card** has the same order in both modes: today or a past day, then countries or currencies, then the date, the two sides, the rate and one button.
 
 **A chosen chip** is filled with the brand green, in every list of chips.
 
@@ -293,9 +297,21 @@ Prefer:
 - source/destination as one bilateral instrument rather than two independent cards;
 - contextual sections that read like an editorial spread rather than a dashboard.
 
-### One scale of sizes
+### One scale
 
-Titles, headings and running text take their size from the tokens in `tokens.css` (ADR-058): one title or one answer on a page, two sizes of headings, and body, small, note and caption sizes. A page style sheet does not invent a size for them. Sums and years have more freedom: in a list they are 1.25, 1.5 or 1.75rem, and on a plate they follow the width of the plate.
+Sizes, weights, corners and shadows come from `tokens.css` (ADR-061). A page style sheet does not invent its own.
+
+| What | Steps |
+| --- | --- |
+| Text | title, heading 2, heading 3, large body, body, small, caption |
+| Figures | year, answer, figure |
+| Weight | 400 for running text, 460 for the serif, 600 for what is strong |
+| Corner | 10 px for fields, buttons and pictures; 18 px for cards; round for chips |
+| Shadow | none, card, overlay |
+
+A sum on a plate or a note may follow the width of that plate, and text in a chart keeps the units of its drawing. `npm run css:contracts` stops a value outside the scale.
+
+Small capitals are left for the line above a title and for "From" and "To" on the notes.
 
 The header, the content and the footer share one width, so their left edges stand on one line.
 
