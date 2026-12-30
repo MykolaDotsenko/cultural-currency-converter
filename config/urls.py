@@ -14,6 +14,7 @@ from apps.common.public_pages import robots_txt
 from apps.common.pwa import favicon, offline_shell, service_worker, web_app_manifest
 from apps.common.security import csp_report
 from apps.common.views import converter_preview, rate_series_preview, shell_preview
+from apps.culture.atlas_views import money_atlas, money_atlas_picture
 from apps.culture.currency_story_views import currency_story
 from apps.culture.daily_riddle_views import daily_riddle
 from apps.culture.link_pictures import (
@@ -57,6 +58,8 @@ from apps.exchange.api_v1_prices import api_v1_public_price_observations
 from apps.exchange.api_v1_shopping import api_v1_shopping_estimate
 from apps.exchange.views import (
     ask,
+    bill,
+    bill_to_show,
     budget_explanation,
     budget_interpretation,
     comparison_explanation,
@@ -94,6 +97,8 @@ from apps.exchange.views import (
     shopping_calculation,
     usual_day,
     usual_day_picture,
+    wallet,
+    wallet_picture,
     where_cash,
     where_dearer,
     where_further,
@@ -223,6 +228,10 @@ urlpatterns += i18n_patterns(
     path("privacy/counting/", set_counting, name="set_counting"),
     path("measurement/", measurement, name="measurement"),
     path("pocket/<str:country_code>/<slug:city_slug>/", pocket_guide, name="pocket_guide"),
+    path("bill/", bill, name="bill"),
+    path("bill/show/", bill_to_show, name="bill_to_show"),
+    path("wallet/", wallet, name="wallet"),
+    path("wallet/picture.jpg", wallet_picture, name="wallet_picture"),
     path("money-feel/", money_feel, name="money_feel"),
     path("money-feel/picture.jpg", money_feel_picture, name="money_feel_picture"),
     path("enough/", is_it_enough, name="is_it_enough"),
@@ -281,6 +290,8 @@ urlpatterns += i18n_patterns(
     path("budget/interpret/", budget_interpretation, name="budget_interpretation"),
     path("budget/explain/", budget_explanation, name="budget_explanation"),
     path("riddle/", daily_riddle, name="daily_riddle"),
+    path("atlas/", money_atlas, name="money_atlas"),
+    path("atlas/picture.jpg", money_atlas_picture, name="money_atlas_picture"),
     path("rates/", rates_through_time, name="rates_through_time"),
     path("rates/picture.jpg", rates_through_time_picture, name="rates_through_time_picture"),
     path("time-machine/", time_machine, name="time_machine"),

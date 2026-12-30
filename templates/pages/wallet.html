@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% load data_text engraving i18n pocket vite %}
+{% block title %}
+  {% if wallet %}
+    {% blocktranslate trimmed with name=wallet.name code=wallet.code home=wallet.home_code %}
+      Notes and coins, {{ name }}: {{ code }} in {{ home }} · Cultural Currency Converter
+    {% endblocktranslate %}
+  {% else %}
+    {% translate "Notes and coins in your own money · Cultural Currency Converter" %}
+  {% endif %}
+{% endblock %}
+{% block head_meta %}
+  <meta name="description"
+        content="{% translate 'Every note and coin of a foreign currency, what each one is worth in your own money and what it pays for there.' %}">
+  {% if wallet %}
+    {% blocktranslate trimmed with name=wallet.name asvar meta_og_title %}
+      Notes and coins: {{ name }}
+    {% endblocktranslate %}
+    <meta property="og:title" content="{{ meta_og_title }}">
+    <meta property="og:description"
+          content="{% translate 'What each one is worth in your own money and what it pays for there.' %}">
+  {% endif %}
+  <meta property="og:type" content="website">
+  {% include "components/media/social_preview_meta.html" %}
+  {% vite_asset "frontend/src/styles/pages/wallet.css" %}
+{% endblock %}
+{% block content %}
+  <div class="qa-wallet">
+    <header class="qa-wallet__intro">
+      <h1>
+        {% if wallet %}
+          {% blocktranslate trimmed with name=wallet.name %}
+            Notes and coins: {{ name }}
+          {% endblocktranslate %}
+        {% else %}
+          {% translate "Notes and coins" %}
+        {% endif %}
+      </h1>
+      <p class="qa-foundation-lede">{% translate "What each one is worth in your own money, before you hold it in your hand." %}</p>
+    </header>
+    {% if not ready %}
+      {% url 'explore' as explore_url %}
+      {% include "components/product_state.html" with state="unavailable" label=_("Not available") title=_("The notes and coins are not available right now.") detail=_("Try again in a moment.") action_href=explore_url action_label=_("Go to Explore") %}
+    {% else %}
+      <form method="get" action="{% url 'wallet' %}" class="qa-wallet__form">
+        {% for field in form %}
+          <label class="qa-field{% if field.errors %} qa-field--error{% endif %}">
+            <span class="qa-field__label">{{ field.label }}</span>
+            {{ field }}
+            {% for error in field.errors %}
+              <span class="qa-field__message qa-field__message--error"
+                    role="alert">{{ error }}</span>
+            {% endfor %}
+          </label>
+        {% endfor %}
+        <button class="qa-primary-button" type="submit">{% translate "Open the wallet" %}</button>
+      </form>
+      {% if wallet %}
+        {% note_plate_lines wallet.code %}
+        {% if wallet.asked %}
+          <section class="qa-wallet__handful" aria-labelledby="handful-title">
+            <h2 id="handful-title">
+              {% blocktranslate trimmed with sum=wallet.asked %}
+                To pay {{ sum }}, take out
+              {% endblocktranslate %}
+            </h2>
+            <p class="qa-wallet__sum">
+              {% if wallet.handful %}
+                {{ wallet.handful }}
+              {% else %}
+                {% translate "Nothing: this is less than the smallest coin." %}
+              {% endif %}
+            </p>
+            {% if wallet.left_over and wallet.handful %}
+              <p class="qa-wallet__quiet">
+                {% blocktranslate trimmed with rest=wallet.left_over %}
+                  No coin is small enough for the last {{ rest }}. Shops usually round such a sum.
+                {% endblocktranslate %}
+              </p>
+            {% endif %}
+          </section>
+        {% endif %}
+        {% if not wallet.rate_date and not wallet.same_money %}
+          <p class="qa-inline-alert" role="status">
+            {% translate "The rate is not available right now, so the notes stand without your money." %}
+          </p>
+        {% endif %}
+        <section aria-labelledby="notes-title">
+          <h2 id="notes-title">{% translate "Notes" %}</h2>
+          <ol class="qa-wallet__notes{% if wallet.handful %} qa-wallet__notes--counted{% endif %}">
+            {% for note in wallet.notes %}
+              <li class="qa-bill"
+                  data-tone="{{ note.tone }}"
+                  {% if note.needed %}data-needed{% endif %}>
+                <div class="qa-bill__paper">
+                  {% include "components/exchange/bank_note.html" %}
+                  <strong class="qa-bill__figure">{{ note.figure }} <span>{{ note.unit }}</span></strong>
+                  {% if note.needed %}
+                    <span class="qa-bill__count">× {{ note.needed }}</span>
+                  {% endif %}
+                </div>
+                {% if note.worth %}
+                  <p class="qa-bill__worth">
+                    <span class="qa-visually-hidden">{% translate "is about" %}</span>
+                    {{ note.worth }}
+                  </p>
+                {% endif %}
+                {% if note.buys %}<p class="qa-bill__buys">{{ note.buys }}</p>{% endif %}
+              </li>
+            {% endfor %}
+          </ol>
+          {% if wallet.place %}
+            <p class="qa-wallet__quiet">
+              {% blocktranslate trimmed with place=wallet.place %}
+                What a note pays for is counted by our prices {{ place }}.
+              {% endblocktranslate %}
+              <a href="{% url 'city_money_profile' wallet.place_code wallet.place_slug %}">{% translate "See these prices" %}</a>
+            </p>
+          {% endif %}
+        </section>
+        <section aria-labelledby="coins-title">
+          <h2 id="coins-title">{% translate "Coins" %}</h2>
+          <ol class="qa-wallet__coins{% if wallet.handful %} qa-wallet__coins--counted{% endif %}">
+            {% for coin in wallet.coins %}
+              <li class="qa-coin" {% if coin.needed %}data-needed{% endif %}>
+                <span class="qa-coin__face">
+                  <svg viewBox="-60 -60 120 120" aria-hidden="true" focusable="false">
+                    <circle class="qa-coin__edge" r="57" />
+                    <g class="qa-coin__rosette" transform="scale(.05)">
+                    <use href="#plate-ring-1" />
+                    </g>
+                  </svg>
+                  <strong>{{ coin.figure }}</strong>
+                  <span>{{ coin.unit }}</span>
+                </span>
+                {% if coin.needed %}<span class="qa-bill__count">× {{ coin.needed }}</span>{% endif %}
+                {% if coin.worth %}
+                  <span class="qa-coin__worth"><span class="qa-visually-hidden">{% translate "is about" %}</span> {{ coin.worth }}</span>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ol>
+          {% if wallet.remark %}<p class="qa-wallet__quiet">{{ wallet.remark|local_text }}</p>{% endif %}
+        </section>
+        {% if wallet.own_notes %}
+          <section aria-labelledby="own-notes-title">
+            <h2 id="own-notes-title">{% translate "Your own notes there" %}</h2>
+            <dl class="qa-wallet__own">
+              {% for row in wallet.own_notes %}
+                <div>
+                  <dt>{{ row.mine }}</dt>
+                  <dd>
+                    {{ row.theirs }}
+                  </dd>
+                </div>
+              {% endfor %}
+            </dl>
+          </section>
+        {% endif %}
+        <div class="qa-wallet__actions">
+          <button class="qa-secondary-button"
+                  type="button"
+                  data-print-page
+                  hidden>{% translate "Print this page" %}</button>
+          {% blocktranslate trimmed with name=wallet.name asvar share_title %}
+            Notes and coins: {{ name }}
+          {% endblocktranslate %}
+          {% include "components/share_actions.html" with share_title=share_title share_text=_("What each one is worth in your own money and what it pays for there.") picture_url=wallet.picture_url picture_name="wallet.jpg" %}
+        </div>
+        {% if wallet.place_code %}
+          {% pocket_copy wallet.place_code wallet.place_slug wallet.home_code %}
+        {% endif %}
+        <details class="qa-tool-panel">
+          <summary class="qa-tool-panel__toggle">{% translate "Where this comes from" %}</summary>
+          <p>
+            {% translate "The drawings are ours. Real notes and coins look different, and we show no copies of money in use." %}
+          </p>
+          <ul>
+            {% for source in wallet.sources %}
+              <li>
+                <a href="{{ source.url }}">{{ source.name }}</a>
+              </li>
+            {% endfor %}
+          </ul>
+          <p>
+            {% blocktranslate trimmed with day=wallet.checked %}
+              List of notes and coins checked {{ day }}.
+            {% endblocktranslate %}
+            {% if wallet.rate_date %}
+              {% blocktranslate trimmed with day=wallet.rate_date source=wallet.rate_source %}
+                Reference rate of {{ day }}, {{ source }}. Your bank may use another.
+              {% endblocktranslate %}
+            {% endif %}
+          </p>
+        </details>
+      {% endif %}
+    {% endif %}
+  </div>
+{% endblock %}

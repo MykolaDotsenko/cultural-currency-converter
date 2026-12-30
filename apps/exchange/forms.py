@@ -1523,10 +1523,10 @@ class CityPairForm(forms.Form):
 
 
 def _count_field(item: DayItem) -> forms.IntegerField:
-    return _stepper_field(item.question, low=0, high=MAX_COUNT, required=False)
+    return stepper_field(item.question, low=0, high=MAX_COUNT, required=False)
 
 
-def _stepper_field(label: str, *, low: int, high: int, required: bool) -> forms.IntegerField:
+def stepper_field(label: str, *, low: int, high: int, required: bool) -> forms.IntegerField:
     return forms.IntegerField(
         label=label,
         required=required,
@@ -1615,8 +1615,8 @@ class EnoughForm(forms.Form):
             self.fields[name].widget.attrs.update(
                 {"class": "qa-text-input", "inputmode": "decimal", "autocomplete": "off"}
             )
-        self.fields["days"] = _stepper_field(_("Days"), low=1, high=MAX_DAYS, required=True)
-        self.fields["people"] = _stepper_field(_("People"), low=1, high=MAX_PEOPLE, required=True)
+        self.fields["days"] = stepper_field(_("Days"), low=1, high=MAX_DAYS, required=True)
+        self.fields["people"] = stepper_field(_("People"), low=1, high=MAX_PEOPLE, required=True)
         for item in DAY_ITEMS:
             self.fields[item.key] = _count_field(item)
 

@@ -35,12 +35,15 @@ _GROUPS: tuple[tuple[Promise, tuple[_Entry, ...]], ...] = (
             ("is_it_enough", "", _("Is it enough?")),
             ("usual_day", "", _("A usual day there")),
             ("where_further", "", _("Where money buys more")),
+            ("wallet", "", _("Notes and coins")),
+            ("bill", "", _("A bill and a tip")),
             ("shopping_calculation", "", _("Shopping abroad")),
         ),
     ),
     (
         _("Money through time"),
         (
+            ("money_atlas", "", _("Money atlas")),
             ("time_machine", "", _("Time machine")),
             ("life_in_money", "", _("The money of one life")),
             ("family_sum", "", _("A family sum")),

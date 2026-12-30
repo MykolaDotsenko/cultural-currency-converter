@@ -91,3 +91,45 @@ def _lobed_curve(radius: int, lobes: int, depth: float, ripple: float) -> str:
         steps.append(f"q{round(control_x) - x} {round(control_y) - y} {next_x - x} {next_y - y}")
         x, y = next_x, next_y
     return "".join(steps) + "z"
+
+
+WAVE_WIDTH = 150
+WAVE_HEIGHT = 100
+_WAVE_LINES = 9
+_WAVE_POINTS = 14
+
+
+@lru_cache(maxsize=256)
+def wave_lines(code: str, family: int) -> tuple[str, ...]:
+    """One repeat of the woven band of a note: the lines meet again where the next one starts.
+
+    The band is centred on zero. ``family`` tells the bands of one currency apart.
+    """
+
+    seed = sha256(f"{code.strip().upper()}:{family}".encode()).digest()
+    waves = 1 + seed[0] % 2 + family % 2
+    swell = 0.3 + (seed[1] % 5) / 20
+    turns = 1 + (seed[2] + family) % 2
+    lines = []
+    for line in range(_WAVE_LINES):
+        shift = 2 * pi * line / _WAVE_LINES
+        points = []
+        for index in range(_WAVE_POINTS + 1):
+            along = 2 * pi * index / _WAVE_POINTS
+            reach = WAVE_HEIGHT / 2 * (1 - swell * (1 + cos(turns * along)) / 2)
+            points.append((WAVE_WIDTH * index / _WAVE_POINTS, reach * sin(waves * along + shift)))
+        lines.append(_open_curve(points))
+    return tuple(lines)
+
+
+def _open_curve(points: list[tuple[float, float]]) -> str:
+    """Soft bends through the middles of the steps, from the first point to the last."""
+
+    text = f"M{points[0][0]:.0f} {points[0][1]:.1f}"
+    for index in range(1, len(points) - 1):
+        x, y = points[index]
+        after_x, after_y = points[index + 1]
+        last = index == len(points) - 2
+        end_x, end_y = (after_x, after_y) if last else ((x + after_x) / 2, (y + after_y) / 2)
+        text += f"Q{x:.0f} {y:.1f} {end_x:.0f} {end_y:.1f}"
+    return text

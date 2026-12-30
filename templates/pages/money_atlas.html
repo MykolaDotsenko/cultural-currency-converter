@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% load country_names i18n l10n vite %}
+{% block title %}
+  {% if atlas %}
+    {% blocktranslate trimmed with country=atlas.home_name year=atlas.year %}
+      Money atlas: {{ country }}, {{ year }} · Cultural Currency Converter
+    {% endblocktranslate %}
+  {% else %}
+    {% translate "Money atlas · Cultural Currency Converter" %}
+  {% endif %}
+{% endblock %}
+{% block head_meta %}
+  <meta name="description"
+        content="{% translate 'A map of the world with a slider of years: where your money went further than today, and where less far, from 1960 on.' %}">
+  {% if atlas %}<meta property="og:title" content="{{ atlas.headline }}">{% endif %}
+  <meta property="og:description"
+        content="{% translate 'Where your money went further than today, and where less far.' %}">
+  <meta property="og:type" content="website">
+  {% include "components/media/social_preview_meta.html" %}
+  {% vite_asset "frontend/src/styles/pages/money-atlas.css" %}
+{% endblock %}
+{% block content %}
+  <p id="atlas-status" class="qa-visually-hidden" role="status">{{ atlas.headline }}</p>
+  <div id="atlas-page" class="qa-atlas-page">
+    <header class="qa-atlas-page__intro">
+      <h1>{% translate "Money atlas" %}</h1>
+      <p class="qa-foundation-lede">
+        {% translate "Where your money went further than it does today, and where less far. Move the year and watch the map." %}
+      </p>
+    </header>
+    <form method="get"
+          action="{% url 'money_atlas' %}"
+          class="qa-atlas"
+          data-rates-form
+          data-atlas
+          hx-get="{% url 'money_atlas' %}"
+          hx-trigger="submit, change from:find input[type=range]"
+          hx-target="#atlas-view"
+          hx-select="#atlas-view"
+          hx-select-oob="#atlas-status:innerHTML,#atlas-headline:innerHTML"
+          hx-swap="outerHTML show:none"
+          hx-sync="this:replace"
+          hx-replace-url="true">
+      <div class="qa-atlas__head">
+        <label class="qa-field">
+          <span class="qa-field__label">{{ form.home.label }}</span>
+          <select name="home"
+                  id="id_home"
+                  class="qa-native-select"
+                  hx-get="{% url 'money_atlas' %}"
+                  hx-trigger="change consume"
+                  hx-include="closest form"
+                  hx-target="#atlas-page"
+                  hx-select="#atlas-page"
+                  hx-select-oob="#atlas-status:innerHTML"
+                  hx-swap="outerHTML show:none"
+                  hx-replace-url="true">
+            {% for code, label in form.fields.home.choices %}
+              <option value="{{ code }}"
+                      {% if code == atlas.home %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <h2 id="atlas-headline">{{ atlas.headline }}</h2>
+      </div>
+      {% if form.errors %}
+        <div class="qa-inline-alert qa-inline-alert--error" role="alert">
+          {% for field in form %}
+            {% for error in field.errors %}<p>{{ field.label }}: {{ error }}</p>{% endfor %}
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% if atlas %}
+        {% include "components/culture/atlas_tones.html" %}
+        <div class="qa-atlas__plate">
+          {% for drawn in atlas.sheets %}
+            {% include "components/culture/atlas_sheet.html" %}
+          {% endfor %}
+          <p class="qa-atlas__word" data-atlas-word hidden></p>
+        </div>
+        {% localize off %}
+          <div class="qa-rates-slider">
+            <input id="atlas-year"
+                   type="range"
+                   name="year"
+                   min="{{ atlas.first }}"
+                   max="{{ atlas.last }}"
+                   value="{{ atlas.year }}"
+                   step="1"
+                   autocomplete="off"
+                   aria-valuetext="{{ atlas.year }}">
+            <p>
+              <label for="atlas-year">{{ form.year.label }}</label>
+              <output for="atlas-year" aria-live="off" data-atlas-year>{{ atlas.year }}</output>
+              <button class="qa-rates-play"
+                      type="button"
+                      data-rates-play="{% translate 'Stop' %}"
+                      hidden>{% translate "Play the years" %}</button>
+              <button class="qa-atlas__send" type="submit">{% translate "Show" %}</button>
+            </p>
+          </div>
+        {% endlocalize %}
+        <ul class="qa-atlas__key">
+          {% for name, words in key %}
+            <li>
+              <svg viewBox="0 0 112 64" aria-hidden="true" focusable="false">
+                <rect width="112" height="64" fill="url(#atlas-tone-{{ name }})" />
+              </svg>
+              {{ words }}
+            </li>
+          {% endfor %}
+        </ul>
+        {{ atlas.figures|json_script:"atlas-figures" }}
+      {% endif %}
+    </form>
+    <div id="atlas-view" class="qa-atlas-view">
+      {% if atlas %}
+        {% if atlas.further or atlas.less %}
+          {% translate "Further than today" as further_title %}
+          {% translate "Less far than today" as less_title %}
+          <div class="qa-atlas-lists">
+            {% include "components/culture/atlas_list.html" with title=further_title rows=atlas.further list_id="further" %}
+            {% include "components/culture/atlas_list.html" with title=less_title rows=atlas.less list_id="less" %}
+          </div>
+        {% endif %}
+        {% if atlas.missing %}
+          <p class="qa-atlas-view__quiet">
+            {% translate "No record for this year:" %} {{ atlas.missing|join:", " }}.
+          </p>
+        {% endif %}
+        {% include "components/share_actions.html" with share_title=atlas.headline share_text=_("Where your money went further than today, and where less far.") picture_url=atlas.picture_url picture_name="money-atlas.jpg" %}
+        <details class="qa-tool-panel">
+          <summary class="qa-tool-panel__toggle">{% translate "How to read this map" %}</summary>
+          <p>
+            {% blocktranslate trimmed with recent=atlas.recent %}
+              Every country is compared only with itself in {{ recent }}. “× 2” means that your money bought there twice as much as the same money buys there now. It does not mean that the country was cheap.
+            {% endblocktranslate %}
+          </p>
+          <p>
+            {% translate "We take the average rate of the year and how prices grew in both countries. Real trips also met bank fees, limits on taking money abroad and rates nobody could get on the street." %}
+          </p>
+          <p>
+            {% translate "Yearly exchange rates:" %} <a href="https://data.worldbank.org/indicator/PA.NUS.FCRF">{% translate "World Bank" %}</a>{% translate ", official rates from the IMF, CC BY 4.0" %}.
+            {% translate "Prices:" %} <a href="https://data.worldbank.org/indicator/FP.CPI.TOTL">{% translate "World Bank" %}</a>{% translate ", consumer price index from the IMF, CC BY 4.0" %}.
+            {% translate "Outlines:" %} <a href="https://www.naturalearthdata.com/">Natural Earth</a>{% translate ", with borders as the United Nations draws them" %}.
+            <a href="{% url 'how_it_works' %}">{% translate "How it works" %}</a>
+          </p>
+        </details>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

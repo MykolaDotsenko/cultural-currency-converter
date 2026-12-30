@@ -1,0 +1,22 @@
+{% load i18n %}
+{# The five strongest first; the rest wait under one line, so a phone does not scroll for ever. #}
+{% if rows %}
+  <section aria-labelledby="atlas-{{ list_id }}">
+    <h2 id="atlas-{{ list_id }}">{{ title }}</h2>
+    <ol>
+      {% for row in rows|slice:":5" %}
+        {% include "components/culture/atlas_row.html" %}
+      {% endfor %}
+    </ol>
+    {% if rows|length > 5 %}
+      <details>
+        <summary>{% translate "All countries" %} ({{ rows|length }})</summary>
+        <ol>
+          {% for row in rows|slice:"5:" %}
+            {% include "components/culture/atlas_row.html" %}
+          {% endfor %}
+        </ol>
+      </details>
+    {% endif %}
+  </section>
+{% endif %}

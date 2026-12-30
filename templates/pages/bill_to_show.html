@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load i18n vite %}
+{% block title %}
+  {% blocktranslate trimmed with total=bill.total %}
+    {{ total }} · Cultural Currency Converter
+  {% endblocktranslate %}
+{% endblock %}
+{% block head_meta %}
+  <meta name="robots" content="noindex">
+  {% vite_asset "frontend/src/styles/pages/bill.css" %}
+{% endblock %}
+{% block content %}
+  <article class="qa-show">
+    <h1>
+      <span>{% translate "In all" %}</span>
+      <strong>{{ bill.total }}</strong>
+    </h1>
+    <p>
+      {% if bill.tip %}
+        {% blocktranslate trimmed with bill=bill.amount tip=bill.tip %}
+          {{ bill }} + {{ tip }} tip
+        {% endblocktranslate %}
+      {% endif %}
+    </p>
+    {% if bill.people > 1 %}<p class="qa-show__split">{{ bill.people }} × {{ bill.each }}</p>{% endif %}
+    <a href="{{ bill.url }}">{% translate "Back to the bill" %}</a>
+  </article>
+{% endblock %}

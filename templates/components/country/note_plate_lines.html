@@ -1,0 +1,25 @@
+{% load l10n %}
+{% if rosette %}
+  {% localize off %}
+    {# Drawn from the letters of the currency code. It imitates no real note. #}
+    <svg class="qa-plate-lines"
+         width="0"
+         height="0"
+         aria-hidden="true"
+         focusable="false">
+      <defs>
+      {% for ring in rosette.rings %}
+        <path id="plate-line-{{ forloop.counter }}" d="{{ ring.path }}" />
+        <g id="plate-ring-{{ forloop.counter }}">
+        {% for angle in ring.angles %}
+          <use href="#plate-line-{{ forloop.parentloop.counter }}" transform="rotate({{ angle }})" />
+        {% endfor %}
+        </g>
+      {% endfor %}
+      {% for lines in waves %}
+        <path id="plate-wave-{{ forloop.counter }}" d="{% for line in lines %}{{ line }}{% endfor %}" />
+      {% endfor %}
+      </defs>
+    </svg>
+  {% endlocalize %}
+{% endif %}

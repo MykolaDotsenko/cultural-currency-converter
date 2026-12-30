@@ -4,7 +4,7 @@ from itertools import count
 
 from django import template
 
-from apps.countries.engraving import VIEW_RADIUS, currency_engraving
+from apps.countries.engraving import VIEW_RADIUS, currency_engraving, wave_lines
 
 register = template.Library()
 
@@ -45,3 +45,12 @@ def engraving_lines(code: str, placement: str) -> dict[str, object]:
     """The same lines without their own SVG element, for a drawing that already is one."""
 
     return _context(code, placement)
+
+
+@register.inclusion_tag("components/country/note_plate_lines.html")
+def note_plate_lines(code: str) -> dict[str, object]:
+    """The lines every note and coin of one currency is drawn from, once per page."""
+
+    context = _context(code, "note")
+    context["waves"] = [wave_lines(code, family) for family in range(3)]
+    return context

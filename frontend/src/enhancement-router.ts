@@ -21,6 +21,7 @@ const parts = {
   "Shopping barcode scanner": () => import("./behaviors/shopping-barcode-scanner"),
   "Price photo": () => import("./behaviors/price-photo"),
   Keepsake: () => import("./behaviors/keepsake"),
+  "Money atlas": () => import("./behaviors/money-atlas"),
   Riddle: () => import("./behaviors/daily-riddle"),
   "Rate chart": () => import("./behaviors/rate-chart"),
 } as const;
@@ -122,6 +123,12 @@ function loadRateCharts(root: EnhancementRoot): void {
   withPart("Rate chart", (part) => part.enhanceRateCharts(document));
 }
 
+function loadMoneyAtlas(root: EnhancementRoot): void {
+  if (!contains(root, "[data-atlas]")) return;
+
+  withPart("Money atlas", (part) => part.enhanceMoneyAtlas());
+}
+
 function loadRiddle(root: EnhancementRoot): void {
   if (!contains(root, "[data-riddle-today]")) return;
 
@@ -147,6 +154,7 @@ export function loadEnhancements(root: EnhancementRoot = document): void {
   loadPricePhotos(root);
   loadKeepsake(root);
   loadRateCharts(root);
+  loadMoneyAtlas(root);
   loadRiddle(root);
   loadShoppingBarcodeScanner(root);
 }
