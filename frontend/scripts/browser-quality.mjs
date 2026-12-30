@@ -5040,10 +5040,16 @@ async function assertLiveRate() {
       (await page.locator("#id_source_currency").inputValue()) === "JPY",
       "current-converter/live: the next visit did not open with the last pair",
     );
+    assert(
+      (await sum.inputValue()) === "20",
+      "current-converter/live: the page opened anew forgot the sum of this visit",
+    );
 
     // Back to the first pair, and then to another time: three lists beside the same sum.
     await page.locator("#swap-contexts").click();
-    await figure("1745000", "the pair did not turn back");
+    await figure("3490", "the pair did not turn back");
+    await sum.fill("100");
+    await figure("17450", "the turned pair has no answer for another sum");
     await sum.fill("20");
     await figure("3490", "the sum of the turned pair has no answer");
     const money = page.locator("#amount-currency");
